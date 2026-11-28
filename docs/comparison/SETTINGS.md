@@ -78,6 +78,7 @@ The settings an element takes whatever it is, one row per capability.
 | A mask | None | All | All (any property) | None | None | All (style) | n/r | Some (2/62) | Some (1/67) | None | None | None |
 | A saved style or preset reused on other blocks | Some (8/116, and a theme's styles) | Some (v4 classes) | All (tokens) | All (classes) | None | None | n/r | All (presets) | All (Global Block Styles) | All (Block Style) | None (Pro) | None |
 | Values per device | Some (7.1 styles) | All (some controls) | All (style) | All (style) | None | All (style) | n/r | Some (37/62) | Some (50/67) | All (some controls) | Some (v2 styles) | All blocks: placement, height, «Size», order, hiding, words |
+| An HTML tag of the owner's choice | Some (10/116) | Some (11/53) | Some (6/105) | None | None | All | Some (2/21) | Some (3/62) | Some (7/67) | All | Some (8/14) | Some (the text block's levels) |
 
 **Values.** The records hold few option lists for the shared settings and no ranges. Visibility is all, mobile, tablet or desktop in WP, a switch per breakpoint in EL, and desktop, tablet and mobile in ST. Position is default, absolute or fixed in EL's Advanced tab and static, relative, absolute, fixed or sticky in its v4 style, static by default in GJ; SP sticks to the top with an offset of 0. An entrance is slow, normal or fast with a delay in ms in EL, 400 ms with no delay and ease in SP, and a page load, a scroll into view or a hover in BI. A lock is move, remove or edit in WP. Display conditions are sign-in, role, browser, system and weekday in SP, and sign-in and role on KB's row. Overflow is visible, hidden or auto in EL v4, with scroll in GJ, visible by default; GJ's opacity starts at 1, its transition at 2 s on the width with ease (linear, ease, ease-in, ease-out or ease-in-out), and its states are hover, active and every second element. EL's mask is fit (the default), fill or custom, in nine positions or a custom one (the centre by default), with six repeats from none, its shapes listed in code; its v4 blend modes are sixteen. Saved looks: WP's block styles are fill or outline on the button, default, wide or dots on the separator, default, logos only or pill on the social links, and default or rounded on the image; KB's button presets are Default, Outline, Theme Base and Theme Outline (walked through). Per device: EL, KB, SP and ST on the controls that carry a device mark, never the colour (walked through); GB through a scope of all screens, tablet and mobile, or mobile, written as a media query (walked through); WS (Base, 991, 767 and 479), GJ (desktop, tablet, mobile landscape and mobile portrait) and BI (large, medium, small and extra small) any style per breakpoint; WP 7.1 typography, background, dimensions and border; PK none. Kadence, Spectra, Stackable and GenerateBlocks keep their option lists in edit code the records did not reach.
 
@@ -94,7 +95,7 @@ The WordPress libraries and Elementor give an element its cross-cutting settings
 - **A link on the whole element:** v0.8 ER-G, any block or group of blocks as a link.
 - **Reuse:** templates are copies; synced reuse is After v1.0: synced global blocks.
 - **Spacing:** a block's margin n/a: free placement ([ADR-0001](../adr/0001-hybrid-editor-model.md), [ADR-0024](../adr/0024-content-push-on-the-desktop-canvas.md)); padding inside a section or a box, as named steps with linked sides drawn on the canvas while they are set: 0.7.10 design round (ELEMENTS.md E51).
-- **Custom HTML attributes:** Not taken: no CSS in the content (FEATURES.md «Custom attributes»).
+- **Custom HTML attributes:** Not taken: Urd writes only the attributes it knows, and the sanitiser drops the rest; a plugin block can set its own (FEATURES.md «Custom attributes»).
 - **Display conditions:** a date window on a block (show from, show until) in v0.8 ER-H; by sign-in or role Not taken: server, as for member accounts (FEATURES.md «Member accounts (sign-up and login)»).
 - **A transform:** rotation, and «Size» from 0.4 to 2 (0.7.21.5), on every block; skew, flip, perspective and 3D Not taken: low value (FEATURES.md «Transforms 2D and 3D»).
 - **Filters and blend modes:** on pictures, four filters and twelve looks with a duotone (0.7.29.1-3) and sixteen blend modes (0.7.9.4); on other blocks through a scoped style, v0.8 OL-4.
@@ -104,6 +105,7 @@ The WordPress libraries and Elementor give an element its cross-cutting settings
 - **A mask:** mask shapes on the image block in v0.8 BE-2, and a text mask in v0.8 ER-B; the «Image gallery» background already cuts its pictures to one of fifteen shapes, and the «Back to top» button takes a shape ([ADR-0035](../adr/0035-shapes.md)).
 - **A saved style:** Copy style and Paste style carry a look from one block to another (0.7.20.8); a block's style as the site default in v0.8 DS-4, and named styles that another block can pick in v0.8 OL-4.
 - **Values per device:** the phone's own placement, height, «Size», order, hiding and words on every block ([ADR-0019](../adr/0019-synced-mobile-model.md), [ADR-0033](../adr/0033-words-of-its-own-on-the-phone.md)), with the nav bar's and a section's own values on the phone; other styles per screen Not taken ([ADR-0019](../adr/0019-synced-mobile-model.md)); a mark on what holds a value of the phone's own: 0.7.10 design round (ELEMENTS.md E52).
+- **An HTML tag:** a paragraph and H1 to H6 on the text block (0.7.9.5); a section's own landmark tag (header, article, aside or footer) in 0.7.40, the page itself being the `<main>`; span and div Not taken (the Text section); nested containers n/a (ELEMENTS.md #2).
 
 ## Per element
 
@@ -127,6 +129,8 @@ Urd: the heading levels of the text block (ELEMENTS.md #22).
 | A line above or below | SP, ST | Partial: a line block placed above or below | Not taken: as a setting of the heading; a line block does it |
 | A named style apart from the level (Display, Subtitle, Annotation) | WP | Missing | v0.8 DS-2 (text styles picked as a look apart from the heading level) |
 | A text stroke (outline) | EL, SQ | Missing | v0.8 BE-6 (a text stroke on the text block) |
+| Text colour for the whole heading | WP, EL, GJ, KB, SP, ST, GB | Partial: a colour on selected words through the text toolbar; none beside «Font for the whole text» and «Size for the whole text» | 0.7.10 design round (a colour for the whole text, beside its font and size) |
+| Vertical text, a writing mode | WP, KB (per device) | Missing | Not taken: not wanted on a site for ordinary people; the text box's rotation turns a label sideways |
 
 **Values.** The level runs h1 to h6 everywhere, with h2 as the default in WP, EL, KB, SP and GB; EL adds div, span and p, SQ offers H1 to H4, and KB and SP keep an HTML tag or a wrapper apart from the level (KB «heading», SP a div). The named sizes are EL's default, small, medium, large, XL and XXL (default «default»), PK's XXXL to XS (default M) and WP's S, M, L, XL and XXL from the theme (walked through), and WP 7.1 gives a heading the styles Default, Display, Subtitle and Annotation (walked through). Alignment is start, centre, end or justify in EL and left, centre or right in PK (default left). The highlight starts at #f76a0c in KB and white on #007cba in SP; SP's line under the heading starts 12 % wide, 2 px thick and #0170b9, and ST draws a line above and one below. SP adds a description under the heading (below it by default), and EL alone blends the heading's text with one of 16 modes. Per device: the alignment and the size in EL, KB, SP, ST and GB; the colour only through GB's scope switch and WP 7.1's «Responsive styles», never in EL, KB, SP or ST (walked through).
 
@@ -139,7 +143,7 @@ Urd: the text block (ELEMENTS.md #23 and #24).
 | Bold, italic, underline, strike and links in the text | WP, EL, WS, GJ, PK, SQ, SH | Has, with superscript, subscript, lists and a quote | - |
 | The tag (p, span, div) | EL, WS, ST, GB | Partial: paragraph, H1 to H6 (0.7.9.5), lists and quote; no span or div | Not taken: span and div |
 | Alignment | WP, EL, PK, SQ, SH | Has, justify included | - |
-| Text and link colour | WP, EL, PK, SQ, SH | Partial: a text colour and a highlight per selection; no link colour | v0.8 DS-2 (link styles) |
+| Text and link colour | WP, EL, PK, SQ, SH | Partial: a text colour and a highlight per selection; no colour for the whole text and no link colour | 0.7.10 design round (a colour for the whole text, beside its font and size); v0.8 DS-2 (link styles) |
 | Drop cap | WP, EL | Missing | v0.8 DS-2 (a drop cap behind a gate) |
 | Columns with a gap | EL, ST | Has: two to four columns with a gap on a plain text, fewer where the box is narrow (0.7.9.5) | - |
 | Bulleted and numbered lists | WP, WS, SQ, SH | Has: both in the text toolbar, with indent | - |
@@ -170,6 +174,7 @@ Urd: the button block (ELEMENTS.md #153, #154 and #155).
 | A group: alignment, gap and stacking on phones | WP, EL, KB, SP, ST, GB, SQ | n/a: buttons are placed freely, aligned and distributed on a multi-selection, and stacked by the phone's row grid | - |
 | A link, or a button for an action | WP, EL, KB | Partial: the button block is always a link; the form's send button and the basket are buttons | v0.8 ER-A (a popup opened by a click, through invoker commands) |
 | A link that opens in a lightbox | KB, ST | Missing | v0.8 ER-B (video in a lightbox) |
+| A free-text rel on the link | WP, ST | Partial: nofollow and sponsored for a web address (0.7.27); no rel in the owner's own words | Not taken: Urd writes only the rel words it knows, and the sanitiser drops the rest; a plugin block can set its own |
 
 **Values.** The looks are WP's Fill and Outline (default Fill), EL's Type Default, Info, Success, Warning and Danger, PK's primary and secondary (default primary), KB's presets Default, Outline, Theme Base and Theme Outline, SP's eight unnamed picture presets over a primary or secondary type, ST's Default, Ghost, Plain and Link (the KB, SP and ST looks walked through), and SQ's Primary, Secondary and Tertiary, each with a shape (square, rounded, pill or custom), an outline thickness and a padding of S, M, L or custom; GB's free version 2 button has none (walked through), its legacy version 1 button a variant role. EL's sizes are built in code the records did not reach (default sm), KB's size preset starts at standard and SP's size at default. ST's hover effect starts at Darken, with Lift and Scale beside it (walked through), and EL picks a hover animation. The element is a or button in WP (default a), button on EL's v4 button, and a link with a button role as a switch in KB. The icon stands after the label in SP and on the right in KB by default. Per device: EL (alignment, border, radius), KB (width, gap, radius), SP (size, gap, alignment), ST (width, minimum height, radius) and GB (alignment, stacking, filling the width).
 
@@ -210,7 +215,7 @@ Urd: the gallery block (ELEMENTS.md #50, #52 and #53).
 | Captions | WP, EL, KB, SP, SQ | Partial: the polaroid prints the alt text; no caption field | v0.8 ER-B (a caption per picture in every view) |
 | A link per image | WP, EL, KB, SP, SQ | Has, through the link editor (0.7.27) | - |
 | A lightbox with captions, a counter or thumbnails | EL, KB, SP, SQ | Partial: arrows, Escape and the alt text | v0.8 ER-B (a counter, thumbnails, swipe and zoom) |
-| Crop to one ratio | WP, KB, SP | Partial: square tiles on the grid and the polaroid and 4:3 on the carousel, each picture framed in the image editor; no ratio to choose | v0.8 ER-D (the carousel's tile ratio) |
+| Crop to one ratio | WP, KB, SP | Partial: square tiles on the grid and the polaroid and 4:3 on the carousel, each picture framed in the image editor; no ratio to choose | v0.8 ER-D (the carousel's tile ratio, and a ratio for the grid's tiles) |
 | Random order | WP, EL | Missing | Watch: a site that asks for a shuffled gallery |
 | Image size | WP, EL, KB, SP | Missing | v0.8 responsive pictures |
 | Lazy loading | EL, KB, SP | Has | - |
@@ -241,6 +246,8 @@ Urd: the video block (ELEMENTS.md #55 and #57).
 | An accessible name | KB, ST | Has: «Title (for screen readers)» | - |
 | Full screen | WS, ST | Has: allowed on the embed's player and on the file's controls | - |
 | A fit for a file in its box | BI | Missing | v0.8 ER-B (a fit choice on a file) |
+| Related videos at the end, and the player's own title, byline and portrait | EL, WS, GJ | Missing: none written into the player's address | 0.7.24.1 (the embed's own options: related videos, and Vimeo's title, byline and portrait) |
+| The play button on the cover: its icon, size and colour | EL, KB | Partial: a round play button in the accent colour (Delivered 0.7.24.1.1), with no choice | 0.7.9.7 (Small settings: the cover's play button) |
 
 **Values.** EL's source is YouTube, Vimeo, Dailymotion, VideoPress or a file (default YouTube), and GJ's provider HTML5, YouTube, YouTube with no cookie or Vimeo. EL's aspect ratio is 16:9, 21:9, 4:3, 3:2, 1:1 or 9:16 (default 16:9), and SQ's is automatic or chosen, upright included. Preload is metadata, auto or none, metadata by default in WP, EL and BI. The controls are on by default in WP, EL and PL and off in BI, whose film also starts by itself, muted and looping, and fills its box (contain, cover, fill or auto, default cover) at one of nine positions; SQ offers the controls All, Minimal or None. EL's suggested videos come from the video's channel or any video. WS's Vimeo player picks a quality from auto to 4K and loads lazily by default, and WS also sets Vimeo's picture-in-picture, speed and keyboard and YouTube's language and playlist; ST writes the video's name, description and upload date as structured data. Per device: only EL's play icon size and KB's media and its ratio.
 
@@ -293,6 +300,8 @@ Urd: the form block (ELEMENTS.md #171 to #199 and #325).
 | The fields' look (boxed or underlined, shape, fill, border) | KB, SP, SQ | Missing: one look from the theme | v0.8 ER-E (the form's designs in the design picker); v0.8 DS-3 (input tokens: radius, border width, colours) |
 | The form in a pop-up | SQ, SH | Missing | v0.8 ER-A (a popup block holding a form, opened by a click); opening by itself: Not taken: an overlay the visitor did not ask for (FEATURES.md «Promotional pop-ups») |
 | Stored entries with a CSV export | SQ, SH | Missing | Not taken: an endpoint provider has one (FEATURES.md «Submissions inbox») |
+| Copy and blind-copy recipients, and a reply-to, on the email a form sends | KB, SP | Missing: the mailto draft goes to one recipient with a subject | v0.8 ER-E (copy and blind-copy recipients, and a reply-to on the email the site's own function sends) |
+| A value apart from the shown words on a choice | KB, SP, BI | Missing: a choice sends its words as they stand | v0.8 ER-E (a value apart from the shown words) |
 
 **Values.** Field types: BI's input takes 18 HTML types (text, number, email, url, checkbox, radio, range, date, datetime-local, search, tel, time, file, month, week, password, color, hidden); KB has 14 field blocks (text, email, telephone, textarea, select, checkbox, radio, date, time, number, file, hidden, accept, captcha) and SP 12 (name, email, phone, textarea, select, checkbox, radio, date, toggle, url, hidden, accept); SQ lists 20 types, and SH's form app has text, multi-line, dropdown, radio, multiple choice, date, number and file fields beside email and phone. The multi-line field opens at 3 rows (KB) or 4 (SP, Urd). A file field takes 5 files of 10 MB (KB's defaults, SQ's limit) or 20 MB (SH). SP's placeholders and autocomplete tokens come per field type (name, email, tel-national, bday, url, off), and its phone field holds a pattern and the code +44 by default. The submit button says «Submit» (SP), «Click me» (BI) or «Send» (Urd). BI posts JSON, multipart or URL-encoded data (JSON by default); KB emails the owner with a subject, a sender, a reply-to the email field, cc and bcc, and SP to an address with cc, bcc and the subject «Form Submission». KB's honeypot is on by default, beside reCAPTCHA on its first form block (v3 by default) and a captcha block for reCAPTCHA (v2 by default), hCaptcha or Turnstile; SP's reCAPTCHA defaults to v2. SQ recommends at most 30 fields and SH allows 25 forms of 31 fields; neither sends the visitor a confirmation (SQ says so), an auto-reply stays not taken in Urd (FEATURES.md «Email notifications»), and SH delivers suspected spam with a [SPAM] prefix. Per device: KB (each field's width, the submit button's width and alignment) and SP (the gaps, the alignment). KB's and SP's style and layout lists live in edit code the records did not reach.
 
@@ -311,6 +320,8 @@ Urd: the FAQ block (ELEMENTS.md #102 to #104).
 | An open colour for the title and the icon | EL, KB, SP | Missing | 0.7.9.7 (Small settings) |
 | A divider between the items | SP, SQ | Has: the «List» design, bare rows with a rule between them | - |
 | A background, a border and rounded corners on the items | KB, SP, SQ | Partial: the «Cards» design takes a background, a border and a shadow; no corners of its own | v0.8 ER-I (box styles on more blocks: background, border, radius, shadow) |
+| The title's alignment | KB, EL, SQ | Missing | v0.8 ER-A (the title's alignment) |
+| The gap between the items | EL, SP, SQ | Missing: a fixed gap | v0.8 ER-A (the gap between items) |
 
 **Values.** The open state: WP an item open by default (off) and «Autoclose» (off), and its details block takes a name that groups separate toggles so one opens at a time; EL «Default State» first expanded or all collapsed (first expanded) and «Max Items Expanded» one or multiple (one); KB the open pane (the first) and «Start collapsed» (off); SP the first item expanded (on) and the others closed (on); ST «Start open» and «Only one panel open»; SQ the first item expanded and several open allowed, each a switch. The icon: WP shown (on), left or right (right); EL a plus and a minus, left or right; KB «basic» on the right, its other styles kept in code; SP a plus and a minus, 12 px per device; SQ an arrow or a plus with its size, thickness and place. The title's tag: WP H3; EL H1 to H6 or a div (div); SP a span. Columns: SP 2, 2 and 1 on the desktop, a tablet and a phone; BI a grid at a row width of 25 %; KB a column layout per device. EL opens an item in 400 ms. The title's alignment: KB left; EL start, centre, end or stretch per device; SQ an alignment of its own. The gap: EL per device; SP 10 px per device; SQ a row padding. Per device: EL (the title's place, the gaps, the icon's size), KB (borders, columns), SP (gaps, the icon's size, columns).
 
@@ -323,6 +334,15 @@ Urd has no tabs (ELEMENTS.md #105); v0.8 ER-A builds them on the APG tabs patter
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
 | The orientation: the tabs above the panel, or beside it | EL, WS, KB, SP, ST | Missing | v0.8 ER-A (tabs, vertical tabs included) |
+| The tab open at the start | WP, WS, BI, KB, SP, ST, PL | Missing | v0.8 ER-A (the tab open at the start) |
+| The alignment of the tab row | WP, EL, BI, KB, SP, ST | Missing | v0.8 ER-A (the tab row's alignment) |
+| The tabs' width, or tabs across the full width | EL, KB, ST | Missing | v0.8 ER-A (the tabs' width or full width) |
+| An icon on a tab's label | EL, KB, SP, ST | Missing | v0.8 ER-A (an icon on a tab) |
+| A look for the active tab | EL, BI, KB, SP, ST | Missing | v0.8 ER-A (a look for the active tab) |
+| On a phone, a tab row that scrolls sideways, or the panels stacked | EL, SP, ST | Missing | v0.8 ER-A (a row that scrolls sideways or the panels stacked on a phone) |
+| A minimum or equal tab height | KB, ST | Missing | v0.8 ER-A (a minimum or equal tab height) |
+| A transition between panels | EL, ST | Missing | v0.8 ER-A (a transition, with a still panel under reduced motion) |
+| The gap between tabs | EL, KB, ST | Missing | v0.8 ER-A (the gap between tabs) |
 
 **Values.** The orientation: EL horizontal or vertical (horizontal), its nested tabs in four directions (above, below, or at either side) per device; WS horizontal or vertical; KB a layout per device (tabs), its choices kept in code; SP a style per device (hstyle1 on the desktop, vstyle6 on a tablet, stack1 on a phone); ST horizontal or vertical. The tab open at the start: WP index 0; BI 1; KB 1, and a start tab per device; SP 0; ST and PL a tab named by its key («tab1» in PL). The tab row's alignment: WP left, centre, right, space between or stretch; BI centre, space between, space around, left or right; EL start, centre, end or stretch per device; KB left; SP left, its titles centred; ST per device. The tabs' width: EL a navigation width in %; KB a tab width of 4 on the desktop; ST a width per device, or full width (off). An icon on a tab: EL with its own icon when active; KB beside the title or alone, on the right; SP on the left at 16 px per device (off); ST shown (off). The active tab: EL a background, a border and a shadow; BI a background of its own; KB a title colour, background and border; SP a background and a text colour; ST a background, border, padding and size of its own. The phone: EL a horizontal scroll (off) from a chosen breakpoint (mobile); ST «Scrollable on mobile» (on); SP the stacked style. Height: KB a minimum per device; ST a minimum per device and equal tab heights (off). Gaps: EL per device; KB 10 on the desktop; ST per device. Transition: EL a duration; ST an effect. Only WS lets the arrow keys move focus without opening a tab (automatic or manual activation) and loops focus round the row; PL mounts the panels one at a time or all at once. Per device: EL, KB, SP and ST.
 
@@ -358,6 +378,7 @@ Urd: the countdown block (ELEMENTS.md #161).
 | Own words for the units | KB, SP, ST | Missing: the site language's words | Not taken: the units follow the site's language |
 | A separator between the units | KB, SP | Missing | 0.7.9.7 (Small settings) |
 | A box round each unit | SP, ST | Has: the «Boxes» design, or «Plain» without boxes | - |
+| The units' alignment in the block | KB, SP, ST | Missing: the units start at the left | 0.7.9.7 (Small settings: the units' alignment) |
 
 **Values.** The kind: KB a date (default), an evergreen timer of hours and minutes that resets after 30, or a repeat (off) with a daily frequency; SP a date (default); ST a due date (default) or a restart interval. The units: KB days, hours, minutes and seconds, each on; SP the same four, each on; ST the same four, each on, with two digits kept or not. The words: SP DAYS, HOURS, MINUTES and SECONDS, shown (on); ST Days, Hours, Minutes and Seconds; KB empty until set, with a word before and after the timer. The separator: SP on, a colon by default; KB a divider (off). At the end: KB none (default) or a redirect; SP the timer stays at zero (default), a redirect among its other choices; ST a message. The box: SP square (on), transparent by default, with a width per device, and the units in a column per device; ST a box (off) with a gap. The alignment: KB per device; SP centre per device; ST per device. Only KB adds a pause button (off) at the top right, and only SP sets how a screen reader hears the ticking (off). Per device: SP (alignment, box width and direction), ST (alignment, gaps), KB (alignment).
 
@@ -394,6 +415,7 @@ Urd: the quote block (ELEMENTS.md #31, #32, #137 and #138).
 | A style variant | WP, KB, SP | Has: «Large quote» and «Card with portrait» | - |
 | Several quotes in a grid or a carousel, with autoplay | KB, SP | Missing | v0.8 ER-D (a carousel view, with a quote source) |
 | The card's background, border or picture | KB, SP, ST, SQ | Partial: «As a card» on the theme's surface with a line in the accent colour | v0.8 ER-I (the quote card's background and border) |
+| A quote mark: shown or hidden, its icon and size | KB, SP | Partial: «Large quote» draws a mark in the quote's colour and «Card with portrait» none, with no choice | 0.7.9.7 (Small settings: the quote mark shown or hidden, its icon and size) |
 
 **Values.** EL puts the portrait aside or on top (default aside) and SP's testimonial below by default, the quote block's author picture on the left; EL aligns start, centre or end (default centre, per device) and SP's quote starts on the left. KB's testimonials start at the style basic in a grid of one column at each of six breakpoints, with a carousel waiting 7 s and a 400 ms transition, a rating of 5 and a quote icon of 50 px; SP's carousel plays by itself every 2 s with arrows and dots, one column on every device, stacking on tablets and below by default, with equal heights as a switch. WP's quote styles are default and plain. SP's quote shows a Tweet link by default (Not taken in Urd, ELEMENTS.md #31). Per device: EL (alignment), KB (columns), SP (columns, spacing) and ST (the container's width).
 
@@ -411,6 +433,7 @@ Urd: the stats block (ELEMENTS.md #115, #117 and #122).
 | An icon above the number, or a shape behind it | SP, ST | Missing | v0.8 ER-C (an icon above the figure) |
 | A bar or circle | EL, KB, SP, ST | Missing | v0.8 ER-C (a progress bar and ring) |
 | The number's colour and size | EL, KB, SP, ST | Missing | v0.8 ER-C (the figure's colour and size) |
+| The alignment of the number and its title | EL, KB, SP, ST | Missing: centred in every design | 0.7.9.7 (Small settings: the stats block's alignment) |
 
 **Values.** The count runs from 0 to 100 in EL and KB and from 0 to 80 of 100 in SP, over 2 s in EL, 2.5 s in KB and 1.5 s in SP (Urd 1.2 s). EL's thousands separator is default, dot, space, underline or apostrophe, SP's starts as a comma, and KB keeps 2 decimals by default. EL's title tag is h1 to h6, div, span or p (default div), placed before, after, at the start or at the end. KB's bar is a line, a circle, a semicircle or a line mask (5 stars by default), easing in, out, in and out or linear (default in and out), and fills only once in view; SP's layout starts as a number, with a circle (230 px, a stroke of 8) and a bar beside it; EL's progress bar takes the types default, info, success, warning and danger. Per device: EL (the title's position and alignment, the number's alignment), KB (the title's and the number's alignment), SP (alignment, icon size) and ST (bar thickness, text alignment).
 
@@ -441,6 +464,8 @@ Urd: the links block (ELEMENTS.md #142 and #143).
 | Size and spacing | WP, EL, SP, SQ | Partial: size 24 to 64 px | v0.8 ER-I (the same) |
 | Alignment and layout | WP, EL, SP, SQ | Missing | v0.8 ER-I (the same) |
 | The name beside each icon | WP | Has: the «Icon and name» design | - |
+| Hover colours for the icon and its background | EL, SP | Partial: the icon brightens under the pointer, with no colour of its own | 0.7.9.7 (Small settings: hover colours on the links block) |
+| A new tab as a choice | WP, EL | Partial: every link that leaves the site opens in a new tab | Not taken: as a choice; a link that leaves the site opens in a new tab by design |
 
 **Values.** WP's styles are default, logos only and pill shape; EL's shape is square, rounded or circle (default rounded), its colour Official Color or a custom one per icon, and its columns run from auto to 6 (per device); SQ draws no border, a square, a circle or a rounded square in Knockout, Outline or Solid with a thickness, in sizes XS to XL. SP's icons start at 30 px with a gap of 10, and EL's spacing at 5. WP shows the names and opens a new tab only when asked (both off by default). SP's share block lies horizontally by default and takes a picture in place of an icon. Per device: EL (size, spacing, columns, alignment) and SP (size, gap, alignment).
 
@@ -458,10 +483,13 @@ Urd: the menu, set in the Nav panel (ELEMENTS.md #80 to #83).
 | Submenus that open on hover or on a click | WP, WS, KB, SQ | Has: hover, hover closed by a click, or click only | - |
 | More than one submenu level | WP, KB, SH | Has: three levels under the bar (0.7.30.6), the second beside the panel or as a headed group in columns and the flyout (0.7.13.21) | - |
 | A phone menu behind a button | WP, KB, SQ, PL | Has: a panel below the bar or a full-screen sheet; the button's drawing and word chosen (0.7.13.21); the items' alignment, the submenu arrow, and the bar alone beside the sheet with its tools in the sheet's foot (0.7.13.17) | - |
-| The current page marked | WS, KB, SQ | Missing | 0.7.40 (the current page marked) |
+| The current page marked, and an on-page link marked while its section is in view | WS, KB, SQ | Missing | 0.7.40 (the current page marked, and a menu link to a spot marked while its section is in view) |
 | The gap between items | KB, SQ, PL | Has: the item spacing | - |
 | The submenu arrow: shown, and its look | WP, KB, SQ | Partial: an arrow on every item with a submenu, shown or hidden in the phone menu (0.7.13.17); no look of its own | 0.7.41.19 (an image as the submenu arrow, with an open animation) |
 | A mega menu: a wide panel with columns, pictures and icons | KB, SH | Partial: submenus in one to four columns and a full-width flyout, the second level as headed columns (0.7.13.21); no pictures or icons in the panel | Not taken: pictures or blocks in the panel until a real site needs one (ELEMENTS.md #81) |
+| The phone menu as a drawer from one side, with its width | KB | Partial: «Full screen» enters from the top, the bottom, the left or the right, or fades in; no drawer narrower than the screen | v0.8 ER-G (the phone menu as a drawer from one side, with its width) |
+| A delay before a submenu opens or closes on hover | WS | Partial: a fixed close delay of 250 ms, with no setting | v0.8 ER-G (a delay before a submenu opens or closes) |
+| The menu button's size and line thickness | KB, SQ | Missing: the drawing at one size | v0.8 ER-G (the menu button's size and line thickness) |
 
 **Values.** Submenus: WP open on hover, on a click or always (hover), with an arrow (on), nested up to 5 levels; KB opened by a click (off), a mega menu (off) 400 px wide per device with a picture or an icon per item, and a highlighted label; SQ on hover, one level, the dropdown icon's style, size, thickness, spacing and roundness set for the whole site, a fixed arrow on phones; SH two levels under the top item, drawn as dropdowns or a mega menu with columns and promotional pictures; WS a delay before a submenu opens, and a shorter one when the pointer moves between items. The phone menu: WP an overlay on phones (default), its button the «handle» drawing (on), its close button an icon, a word or both (icon); KB an off-canvas panel sliding from the left per device, 400 px wide per device, its button's icon 25 px per device with lines of 2 px, and a close icon of the same size; SQ the menu folding behind an icon whose style and thickness are set, when the links do not fit; PL a breakpoint of its own. Link kinds: SQ a web address, a file, email, phone, or a collection filtered by a category or a tag; SH the home page, search, collections, products, pages, blogs, posts, policies, the customer's account pages, web addresses and email. Per device: KB (its link colours, dropdowns, mega menu and off-canvas panel); none in WP, WS or PL.
 
@@ -489,6 +517,7 @@ Urd: the menu and the footer, set once for the site (ELEMENTS.md #11 and #12). O
 | An announcement bar above the header | SQ, SH | Partial: one message with a link, closed by the visitor, following the menu or scrolling away, kept off chosen pages (0.7.13.5); no bold, italic or links in the words, and one message | 0.7.41.18 (Announcement content: bold, italic and links, several messages that rotate) |
 | A footer built from sections and blocks | WP, SQ | Partial: ten footer templates with link columns, a link row, a bottom line, the legal line, the site's links, a call to action or a newsletter field and a background | After v1.0: synced global blocks (a synced section as the footer) |
 | Menus, a newsletter field and social links in the footer | SQ, SH | Has: link columns, a link row, a newsletter field and the site's links | - |
+| The cart as a word in the header (up to 10 characters) | SQ | Partial: the basket's word shows only beside its icon in the full-screen menu's foot | v0.8 ER-G (the cart as a word in the menu bar) |
 
 **Values.** KB: each row's layout, background and transparent background, border and rounding, padding, margin, minimum height and maximum width per device, and its items' gap (xs) and vertical alignment per device; a logo, link colours and button colours of their own for the sticky and the transparent header. WP: a template part's area and tag. SQ: a layout, a height and a full or inset width, set apart for the desktop and the phone; a fixed header, «Basic» or «Scroll back»; a solid, gradient or adaptive background; a drop shadow and a border; a button in the primary, secondary or tertiary style, an account login, social links with their icon style and colour, a cart, and a language switch; the cart as a cart, a basket or a bag, or up to 10 characters of text, with its size, border and count; the header and the footer hidden on chosen pages; the footer made of block sections; the announcement bar with bold, italic and links, the whole bar a link, closed by the visitor, on every page but cover pages. SH: a logo width, the menu as dropdowns or a mega menu, search, an account icon, a cart icon with a bubble, country or region and language selectors, sticky always or on scrolling up, and a colour scheme; the announcement bar with up to 12 messages stepped by arrows or rotating, a separator line and social icons; the footer with menus, an email sign-up, social icons, payment icons and policy links. Per device: KB (most row settings); SQ (layout, height and width).
 
@@ -500,7 +529,7 @@ Urd: the section (ELEMENTS.md #1 and #2).
 
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
-| The HTML tag | WP, EL, WS, KB, SP, GB | Partial: always a section | Watch: a page that needs an aside or an article landmark |
+| The HTML tag | WP, EL, WS, KB, SP, GB | Partial: always a section | 0.7.40 (a section's own landmark tag: header, article, aside or footer) |
 | The content width, boxed or full | EL, BI, KB, SP, ST, SQ | Has: the site's content width, and a section's own in Properties: the site's, full, or a width in px (0.7.10.20) | - |
 | A minimum height, or the screen's height | WP, EL, KB, SP, SQ | Has: any CSS length, and dragged edges | - |
 | A flex or grid layout with gaps | WP, EL, PK, KB, SP, GB, SQ | n/a: free placement; «Change layout» offers six layouts | - |
@@ -512,6 +541,10 @@ Urd: the section (ELEMENTS.md #1 and #2).
 | Text and link colours inside, or a colour theme per section | WP, EL, KB, SP, SQ, SH | Has: eight section themes | - |
 | Padding inside the section, with linked sides and named steps | WP, EL, KB, SP, ST, GB, GJ, PK | Missing: «Minimum height» and the pill on the seam set the room; no padding | 0.7.10 design round (ELEMENTS.md E51) |
 | A play and pause button on a background video | EL, KB | Missing: the video plays while the section is in view, and stands on its poster under reduced motion | 0.7.40 (a site-wide pause for motion) |
+| A shape divider's width | EL, KB, SP | Missing: the divider spans the section | v0.8 BE-3 (a divider's width) |
+| A YouTube or Vimeo video as the background | KB, SQ | Missing: a self-hosted file only | Not taken: a background cannot wait behind a cover, so the provider would be reached on every view ([ADR-0029](../adr/0029-the-privacy-page-follows-the-site.md) and the click-to-load rule of 0.7.24.1) |
+| Overflow: content past the section's edge clipped or shown | EL, SP | Missing: a block may hang over the seam | 0.7.9.7 (Small settings) |
+| A background video's start and end time | EL, SQ | Missing: the whole file loops | v0.8 ER-B |
 
 **Values.** The tag: WP's group and cover a div by default; EL's v4 containers and WS a list of landmarks (div, header, section, article, aside, footer, main, nav and more); GB sixteen tags; KB a div; SP a div, its section block a section. The content width: EL boxed or full (boxed); BI 1,200 px; SP full with a wide inner width, its section block boxed at 900 px with an inner width of 1,140 px; SQ a content width on classic sections. The height: EL default, fit to screen or a minimum (400 px, per device); KB 0 px per device; SQ «Fill Screen». The padding (the panels walked through on 28 November 2026): WP named steps linked by axis, drawn as a blue overlay while dragged; EL four linked sides per device under Advanced; KB named steps from SM to XXL per device (SM at the top and the bottom by default), drawn as a green band; SP four sides linked by default per device (20 px on its section block); ST named steps for all sides with a switch for each side, drawn as a green band; GB «Link all sides»; GJ four sides in px, %, em, rem, vh or vw; PK a vertical padding of 0 to 160 px in steps of 8; SH a space between sections for the whole site, up to 100 px. The shape dividers: EL its shapes kept in code, a width in % and a height per device, flip, invert and «Bring to Front»; KB none by default, white, 100 px high and 100 % wide per device; SP none, #333, 100 % wide, a height per device, the bottom one inverted by default, and the content above the shape (off); SQ at the bottom only, its shapes picked or shuffled, and a line along the edge, solid, dotted or none, S, M, L or a custom thickness. The background video: EL a source with a start and an end time, autoplay, mute and loop (on) and controls (on); KB a local file, YouTube or Vimeo, looped and muted, with buttons (off); SP a fallback picture and an overlay; SQ an upload of up to 60 seconds or a YouTube or Vimeo link, a playback speed and a fallback picture on phones. Overflow: EL default, hidden or auto; SP visible. Per device: EL, KB and SP vary nearly every layout setting, ST its padding, SQ the grid's row count.
 
@@ -573,6 +606,10 @@ Urd: the contents of one text or of the privacy page in their «Contents at the 
 |---|---|---|---|
 | The heading levels it lists | WP, KB, SP, ST | Partial: a text's second-level headings | 0.7.41.16 (Page index block: the sections, and the H2 and H3 headings when chosen) |
 | Smooth scrolling with an offset | KB, SP, ST | Has: every link to a spot lands under the menu, smoothly only without reduced motion (0.7.27.1) | - |
+| A numbered or a bulleted list | WP, KB, SP, ST | Missing | 0.7.41.16 (Page index block: a numbered or bulleted list) |
+| A title above the list | KB, SP, ST | Missing | 0.7.41.16 (Page index block: a title above the list) |
+| Folding, closed at the start | KB, SP | Partial: folded into one row on a phone | 0.7.41.16 (Page index block: folding closed at the start) |
+| Columns | KB, SP, ST | Missing | 0.7.41.16 (Page index block: columns) |
 
 **Values.** The levels: WP up to a maximum level; KB H1 to H6, each on; SP all six on; ST H2 to H6 on and H1 off. The list: WP numbered (on); KB a disc, with a link style (underline); SP a disc marker, or no bullets (off); ST numbered or not, with a list type and an indent. The title: KB «Table of Contents», shown (on); SP «Table Of Contents»; ST shown (on). Folding: KB a toggle (off) closed at the start (off) with an arrow; SP collapsible (off), closed at the start (off), with an angle-down icon, and nested entries that fold to a depth of 5 (off). Scrolling: KB smooth (off) with an offset of 40 and the entry in view marked (off); SP smooth (on) with an offset of 30 px; ST smooth, with an offset per device. Columns: KB 1; SP 1 per device; ST per device with a gap. A line between the entries: SP none (1 px, 15 px apart per device, when set). Per device: SP (width, columns, the line's gap), ST (columns, gaps, the offset), KB (the title's padding, the width).
 
@@ -608,6 +645,8 @@ Urd: the collection block (ELEMENTS.md #14, #88, #252 and #254).
 | Equal card heights in a row | SP | Partial: the cards of a row stand at one height; their title, date and text do not line up across it | v0.8 ER-D (the cards' rows lined up with subgrid) |
 | A separator in the meta line | KB, SP, ST | n/a: a card's meta line is its date alone | - |
 | Leaving out the entry being read | SP, ST | Missing: no entry has a page of its own | v0.8 entry pages (a related list on each entry page) |
+| The whole card, or its picture, as the entry's link | WP, SP, ST | Missing: the title is the link | v0.8 ER-D (the whole card or its picture as the entry's link) |
+| The heading level of a card's title | KB, SP, ST | Missing: the title is bold text | v0.8 ER-D (the heading level of a card's title) |
 
 **Values.** The number shown defaults to 5 (WP's latest posts) or 6 (KB, SP, ST, Urd), and SQ shows 1 to 20 posts a page. WP, KB, SP and ST sort newest first by date by default. The excerpt runs 55 words (WP), 40 (KB) or 15 (SP). Columns default to 3 (KB, SP), SP's stepping to 2 on tablets and 1 on phones, and ST's vary per device with no default in the records; Urd's cards fill the width at about 220 px each. The picture: WP's a thumbnail aligned left, centre or right; KB's beside the text at 2:3; SP's large and on top; ST's full size. Pagination shows 2 page numbers on each side of the current one (WP) or 3 (GB); GB moves between pages with a reload or in place, SP's pagination runs by script, and SP's masonry loads more with a «Load More» button. KB divides the meta line with a dot and the categories with a vertical line, SP its terms with a comma. SP's carousel plays by itself every 2,000 ms with a 500 ms slide, arrows and dots; its grid gives the cards one height and titles them as h4 by default, and says «No post found!» when empty. SQ lays a blog out as Basic grid, Masonry, Single column, Side by side or Alternating side by side, and a summary as Carousel, Grid, List or Wall, with text sizes S to XL. Per device: KB, SP and ST (the columns, the gaps, the picture's ratio).
 
@@ -618,7 +657,7 @@ Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #21
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
 | Options the owner names, each variant with its own price, picture and stock | SQ, SH | Partial: sizes and colours, a colour with its own picture; one price per product | v1.1 SHOP-2 (variants with their own price, SKU and image, and options the owner names); v1.1 SHOP-3 (stock per variant) |
-| The choices as buttons, a dropdown or swatches | SQ, SH | Partial: size and colour chips as buttons, a colour's picture shown while the pointer rests on its chip | 0.7.40 (variant choices as radios, a dropdown for an option with many values, and colour swatches with the colour named) |
+| The choices as buttons, a dropdown or swatches | SQ, SH | Partial: size and colour chips as buttons, a colour's picture shown while the pointer rests on its chip | 0.7.40 (variant choices as radios, a dropdown for an option with many values, and colour swatches with the colour named); v1.1 SHOP-2 (the look chosen per option) |
 | Sold out per variant, its label, or the product hidden | SQ, SH | Partial: the badge can say «sold out», typed by hand | v1.1 SHOP-3 (sold out from the published stock, said in text, and sold-out products hidden) |
 | A low-stock label below a threshold | SQ, SH | Missing | v1.1 SHOP-3 (a «few left» label below a threshold) |
 | A «from» price when the variants' prices differ | SQ | Missing: one price per product | v1.1 SHOP-6 («from» the lowest price) |
@@ -640,6 +679,8 @@ Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #21
 | A way on from an empty basket | SQ, SH | Partial: «Your basket is empty.» in words | v0.8 ER-D (an empty basket linking to a page the owner picks) |
 | Questions asked when a product is added (an engraving, a name on a shirt) | SQ | Missing | After v1.0: shop extensions (item modifiers) |
 | The currency and how prices are written | SQ, SH | Partial: a currency word per block, «kr» by default | v1.1 SHOP-6 (one currency for the site, prices in the site language's format) |
+| A second picture of the product's own on hover | SQ, SH | Partial: a colour's picture shown while the pointer rests on its chip; no second picture of the product's own | v0.8 ER-D (a second picture of the product's own on hover) |
+| A basket page of its own beside the drawer | SQ, SH | Missing: the drawer and the checkout page, which lists the order, stand for it | v1.1 the shop (SHOP-9) |
 
 **Values.** SQ takes up to 6 options and 250 variants a product, SH 3 options and 2,048 variants; SQ's choices are buttons or a dropdown, SH's pills, dropdowns or colour and image swatches. SQ's sold-out label is the owner's own words («Class Full»), its dropdown adds «(Sold out)» and its buttons dim; SH hides sold-out products through a collection rule. SH's cart opens as a drawer, a page or a pop-up notice, with a note field and chosen products in an empty drawer; SQ confirms an add with the mini cart's badge and View cart and Checkout, or «Added!» on the button alone, and its cart page links «Continue Shopping» to a chosen page and holds up to 500 items. SQ's header basket is a cart, basket or bag icon or up to 10 characters of text, its count with an optional 0; SH caps each item in the cart, at 50 by default for a store under 250 sales. SQ's store page shows 200 products a view, its columns, spacing and picture ratio set per page, and its product page has four layouts (Simple, Wrap, Half, Full). Urd: 1 to 6 columns or as many as fit, up to 100 products or all, a least and a most per basket line from 1 to 99, and the currency word «kr» by default. The records name no setting per device beyond SQ's phone settings on its single-product block.
 
@@ -660,6 +701,8 @@ Urd: the text block's lists, with plain bullets or numbers and links inside item
 | Numbered items and nesting | KB, ST | Has: numbered lists and indent in the text toolbar | - |
 | Alignment | EL, KB, SP, ST | Has: the text's alignment | - |
 | A colour for linked items on hover | EL, KB, SP | Missing | v0.8 DS-2 (link styles in text, hover) |
+| The space between items | EL, KB, SP, ST | Missing: the text's line height only | 0.7.9.7 (Small settings: the gap between an icon list's items) |
+| A shape behind each icon, and the icon's colour on hover | EL, KB, SP | Missing | 0.7.9.7 (Small settings: a shape behind each icon, and its hover colour) |
 
 **Values.** EL lays a list out traditional or inline (default traditional), with dividers solid, double, dotted or dashed (1 px and #ddd by default); SP's layout starts vertical. The icon starts at 14 px in EL and 16 px in SP and stands at the item's middle in KB and SP; EL starts with a check, KB with a check in a circle and SP with an arrow in a circle. KB keeps 10 between icon and text and 5 between items in one column. Per device: EL (icon size, alignment, space between items), KB (columns, gaps), SP (icon size, gap, layout) and ST (columns, column gap, icon size, row gap).
 
@@ -676,6 +719,7 @@ Urd: the feature-card presets, an icon block above a text box with a lift, and t
 | A shape behind the icon (stacked, framed, circle or square) | EL, KB, SP, ST | Missing | v0.8 ER-I (icon designs with a badge background) |
 | A surface under the whole box: background, border and shadow | KB, SP, ST, PK | Partial: the text box's colour, border, shadow and glass under the words, with the icon above it | v0.8 ER-I (a box surface under an image and its text as one card) |
 | Alignment of the content | EL, KB, SP, ST | Has: the text box's alignment | - |
+| Colours under the pointer on the title, the icon and the box | EL, KB, SP, ST | Partial: the shared lift, with no colour under the pointer | 0.7.9.7 (Small settings: hover colours on the info box) |
 
 **Values.** EL's icon stands on top by default, or at the start, the end or the bottom, and its picture box's image on top, left or right (default top), both per device; KB's media starts on top and is an icon, a picture or a number; SP's starts above the title. EL's title tag is h1 to h6, div, span or p (default h3), SP's h3 and KB's level 2; SP adds a prefix above the title (h3), a separator line and a call to action («Read More», none by default). EL's icon view is default, stacked or framed with the shape square, rounded or circle (default circle), and SP's icon shape starts at circle. KB links the whole box or only its «Learn More». PK's card is card or flat (default flat). Per device: EL (positions, alignment, spacing), KB (alignment, maximum width), SP (alignment, icon size, image width) and ST (the container's width and alignment).
 
@@ -689,6 +733,8 @@ Urd: the audio block, the browser's own player for an uploaded file with a title
 | A title or caption | WP | Has: a title over the player, written on the page | - |
 | A download link | EL, SQ | Missing | Not taken: a link to the file does it (0.7.27.9) |
 | A playlist with a track list | WP | Missing | Watch: a publications collection covers podcasts (ELEMENTS.md #62) |
+| Autoplay | WP, EL | Missing | Not taken: sound starts only when the visitor presses play (WCAG 1.4.2 asks for a way to stop any that starts by itself) |
+| The player's look | EL, SQ, WP | Missing: the browser's own player | v0.8 ER-B (the audio player's look) |
 
 **Values.** WP's audio takes autoplay, loop and preload, where Urd loops on a switch and always preloads the metadata, as on the video. EL's audio is a SoundCloud link whose player switches the buy, like, download and share buttons, the artwork, the comments, the play counts and the user name on or off (all on by default) and colours its controls; SQ takes an .mp3 or .m4a of up to 160 MB, or a link, in a Minimal player, light or dark, or a Classic one, with Apple Podcasts metadata. WP's playlist orders its tracks ascending and shows the track list, pictures, artists, numbers and lengths by default, with a waveform drawn as bars, mirror, line, blocks, dots or a seek bar. Nothing is set per device.
 
@@ -728,6 +774,7 @@ Urd: no «show more» yet (ELEMENTS.md #30, Missing); v0.8 ER-A builds it on `<d
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
 | Content folded away behind «Show more», opened in place | KB, ST | Missing | v0.8 ER-A («show more» on `<details>`) |
+| The height shown while folded, with a fade over the cut | KB | Missing | v0.8 ER-A (a folded height, with a fade over the cut) |
 
 **Values.** KB: «show more» and «show less» (on), open at the start per device (off), a folded height of 250 px per device, and a fade over the cut (off), 50 px high. ST builds it from inner text and button blocks, so its words and look are those blocks' own; its own records hold only the shared layout settings.
 
@@ -774,6 +821,7 @@ Urd: a search field in the calendar block over its events (ELEMENTS.md #91 and #
 | A results page with filters, sorting and pages | SQ, SH | Missing | v0.8 site search (a link to all results); v0.8 AR-3 (filters and sorting) |
 | Typo tolerance, synonyms and results pinned to a term | SH | Missing | v0.8 site search (typo-tolerant matching, a synonym list, pinned results) |
 | The field's width | WP, KB, SP | n/a: a block's frame is its width | - |
+| A visible label, or the owner's own placeholder | WP, KB, SP | Partial: the calendar's field says «Search the events» for everyone and to screen readers | v0.8 site search, to be weighed (a visible label or the owner's own placeholder) |
 
 **Values.** WP's button stands outside the field by default (its other places live in edit code the records did not reach), as words unless an icon is chosen, with the label shown; KB's search stands in place («standard», its other style in edit code) with no button, the button on the right when shown, a search and a close icon, and can search products only; SP lays out a field and a button by default, the placeholder «Type & Hit Enter», the button an icon or the word «Search», the field 100 % wide and the button 60 px. SQ's search block searches the whole site or one blog, events, gallery or store page, with a drop-down of live results and the /search page every site has; SH suggests 10 results by default, puts sold-out products last and searches in 33 languages. Urd's calendar field says «Search the events» and reads out the count of matches. Per device: KB (the field's width, the close icon's size).
 
@@ -792,6 +840,8 @@ Urd: the calendar block's filter chips (ELEMENTS.md #203, #204, #227 and #265 to
 | A filtered view at an address of its own | WP, SQ | Missing | v0.8 AR-3 (a filter set from the page address) |
 | A tag cloud | WP, SQ | Missing | v0.8 AR-3 (a tag cloud sized by count, with the count as text) |
 | An archive by month or year, with counts | WP, SQ | Partial: the collection's archive view by year | v0.8 AR-3 (month grouping, and a list of periods with their counts) |
+| The values as a dropdown | WP, SQ | Missing: chips only | v0.8 AR-3 (the values as a dropdown) |
+| Empty categories shown or hidden, and the order of the values | WP, SP | Missing | v0.8 AR-3 (empty categories shown or hidden, and the order of the values) |
 
 **Values.** WP's category list is links by default (or a dropdown), flat, without counts, children shown, empty categories hidden and its label shown; its tag cloud shows 45 tags in a default or outlined style, counts off; its archives group by month; its term query lists 10 by name, ascending; a term count sits in round brackets by default (none, round, square, curly, angle). SP's taxonomy list is a grid of 3 columns (2 on tablets, 1 on phones) or a list with disc bullets, counts shown, empty terms hidden and no hierarchy. SQ keeps up to 1,000 categories in three levels as store navigation at the top or the side, as a dropdown, a sub-menu or buttons, and up to 10 tag filters of 50 tags on stores of 200 products or fewer; SH has up to 25 filters drawn as lists, swatches or pictures, joined by «and» across filters and «or» within one, and none on collections over 5,000 products. Per device: SP (the columns, the gaps).
 
@@ -806,6 +856,7 @@ Urd: none of its own; the table block stands in (ELEMENTS.md #125). Of the eleve
 | A picture per item, its side and size | SP | Missing | v0.8 ER-C (a picture per item) |
 | A line between items, or dotted leaders to the price | SP | Partial: the table block's row lines | v0.8 ER-C (dotted leaders) |
 | Columns | SP | n/a: blocks are placed freely, so two lists stand side by side | - |
+| Several lists as tabs in one block | SQ | Missing | v0.8 ER-A (several price lists as tabs in one block) |
 
 **Values.** SP's list has 2 columns (2 on tablets, 1 on phones) with 10 px gaps and stacks from tablet width; a dashed line, 100 % wide and 1 px thick, runs between items, and each item's title is an h4; a picture sits left, aligned to the top, medium, 100 px wide; a new item says «Menu Item» at «$9». SQ writes its menus in a text format of its own for sections, items, prices and descriptions, with several menus as tabs in one block. Per device: SP (the gaps, the line's width, the picture's width).
 
@@ -826,8 +877,16 @@ Urd: the calendar block over public iCal feeds, in 41 designs (ELEMENTS.md #131 
 | An event's details from the grid | SQ | Has: a press opens the event in a pop-up with its description | - |
 | A narrow calendar | SQ | Has: a design of its own on a phone (0.7.19.21) | - |
 | A month grid of the site's own entries | WP, SQ | Missing: the calendar shows feeds | v0.8 events as a collection kind (event entries in a month view) |
+| A date to go to, or opening on a chosen month and year | WP | Missing: arrows through the months only | 0.7.41.22 (Calendar options: a go-to-date picker, or opening on a chosen month) |
+| A refresh interval, or a reload control for the feeds | - | Missing: feeds kept 10 minutes in the visitor's browser | 0.7.41.22 (Calendar options: a refresh interval or a reload control) |
+| A place filter | - | Partial: the search finds an event by its place; the chips go by calendar or title prefix | 0.7.41.22 (Calendar options: a place filter) |
+| A reminder (`VALARM`) in the downloaded .ics | - | Missing | 0.7.41.22 (Calendar options: a reminder in the .ics) |
+| «Add to calendar» links for Outlook.com and Yahoo per event | - | Missing: a Google link and an .ics per event | 0.7.41.22 (Calendar options: Outlook.com and Yahoo links per event) |
+| Which parts an event shows (time, place, picture, excerpt) | SQ | Partial: each design draws its own parts; the description's place and the table design's time and place columns are choices | 0.7.41.22 (Calendar options: the parts an event shows per block) |
 
 **Values.** WP's calendar takes a month and a year, the current month when neither is set. SQ lays events out as a list or a month grid, with times in 5-minute steps, the end required and no all-day events; it shows up to 30 past events, 250 upcoming and 350 in a month, up to two years ahead, and has no recurring events, sign-up or booking; its month block shows titles alone under 300 px. Urd: eight views in 41 designs; 1 to 3 events in the «next» card and 0 to 10 under «Later»; a maximum count, with the rest folded under «Show all» when chosen; the week from Monday, Sunday or the site language («Auto»); a 24-hour clock or a 12-hour one; repeating events read from the feed; and feeds kept 10 minutes in the visitor's browser. Per device: SQ's month block narrows to titles, and Urd draws a design of its own on a phone.
+
+The rows offered by «-» are gaps in Urd's own inventory of 21 October 2026 (the calendar), which no project read offers.
 
 ## Sources
 
