@@ -2,7 +2,7 @@
 
 This file answers what an element can be set to: the settings each kind of element offers in eleven open-source builders and block libraries, read in their source code, and where Urd stands on each. Which elements exist across the field is in [ELEMENTS.md](ELEMENTS.md) part 2, whose row numbers the sections below cite; whether Urd has a feature at all is in [FEATURES.md](FEATURES.md), and how the editors are built is in [CODE.md](CODE.md). What a link and an anchor can be in the same projects, and the rules drawn from it, is the survey of 21 October 2026 in [SURVEYS.md](SURVEYS.md#what-a-link-can-point-to-and-what-every-element-carries-21-october-2026). The source marks are explained in [README.md](README.md).
 
-**What was read.** On 21 October 2026 the settings registries of eleven projects were read from shallow clones of their default branches (GenerateBlocks from its wordpress.org build), and nothing was run: the `block.json` attributes and supports of Gutenberg, Kadence Blocks, Spectra, Stackable and GenerateBlocks, the `register_controls()` calls of Elementor's widgets, Webstudio's component metas, GrapesJS's traits and style-manager sectors, Puck's field types, Builder.io's inputs and Plasmic's code-component metas. Each setting was extracted as one record with its element, label, type, options, default, group and source path. Silex and Onlook were read too, but have no settings registry: Silex adds a few traits to GrapesJS, and Onlook edits React and Tailwind code directly. From 28 November 2026 the file also takes the options two builders' help centres document, SQ and SH, from their records of 19 October 2026 (primary), and the settings seen in the editors walked through that day (walked through): WP 7.1.5, EL 4.4.2 (the classic widgets), KB 3.9.2, SP 2.20.7, ST 3.20.3, GB 2.5.1, the GrapesJS demo 0.22.2 and the Puck demo.
+**What was read.** On 21 October 2026 the settings registries of eleven projects were read from shallow clones of their default branches (GenerateBlocks from its wordpress.org build), and nothing was run: the `block.json` attributes and supports of Gutenberg, Kadence Blocks, Spectra, Stackable and GenerateBlocks, the `register_controls()` calls of Elementor's widgets, Webstudio's component metas, GrapesJS's traits and style-manager sectors, Puck's field types, Builder.io's inputs and Plasmic's code-component metas. Each setting was extracted as one record with its element, label, type, options, default, group and source path. Silex and Onlook were read too, but have no settings registry: Silex adds a few traits to GrapesJS, and Onlook edits React and Tailwind code directly. From 28 November 2026 the file also takes the options two builders' help centres document, SQ and SH, from their records of 19 October 2026 (primary), and the settings seen in the editors walked through that day (walked through): WP 7.1.5, EL 4.4.2 (the classic widgets), KB 3.9.2, SP 2.20.7, ST 3.20.3, GB 2.5.1, the GrapesJS demo 0.22.2 and the Puck demo. From 29 November 2026 it also takes options read that day on SQ's and SH's own help pages (primary), and settings common in commerce themes that no builder's own page documents, written as patterns of the field: their rows are offered by «-», as are the gaps in Urd's own inventory under Calendar.
 
 **Limits.**
 - **Labels:** where the editor panels were not parsed (Kadence, Spectra, Stackable and GenerateBlocks keep them in edit files and built bundles), a label is the attribute name made readable, and the device variants of a setting count as one.
@@ -221,8 +221,11 @@ Urd: the gallery block (ELEMENTS.md #50, #52 and #53).
 | Lazy loading | EL, KB, SP | Has | - |
 | Autoplay, speed, pause on hover and loop | EL, KB, SP, ST, SH | Partial: the slideshow plays, holds on hover and focus, wraps and has a pause button; autoplay cannot be switched off | 0.7.40 (carousel semantics) |
 | Arrows, dots and slides per view | EL, KB, SP, ST, SH | Partial: arrows on both, dots on the slideshow, one slide per view | 0.7.40 (carousel semantics); v0.8 ER-D (dots on the carousel) |
+| A name for the slideshow, read by screen readers | - | Missing: the slideshow has no name of its own | 0.7.40 (carousel semantics: the slideshow's name and role description) |
 | A slide or fade transition | EL, SP | Partial: fade only | v0.8 ER-D (a slide transition) |
 | A focal point per picture | SQ | Has: each picture framed in the image editor (0.7.29.1-3) | - |
+| A counter (n of m) in place of the slideshow's dots | - | Missing | v0.8 ER-B |
+| A slideshow that shows the edges of the slides beside the current one, with its gap and corners | - | Missing | v0.8 ER-B |
 
 **Values.** SQ's gallery sections lay out as Grid: Simple, Masonry or Strips and Slideshow: Full, Simple or Reel, its gallery blocks as Carousel, Grid, Slideshow or Stack, with up to 250 pictures; KB's type starts at masonry and SP's layout at grid. Columns start at 3 in SP (per device) and in KB, which sets six breakpoints (3, 3, 3, 2, 1, 1), and at 4 in EL from a list built in code the records did not reach. KB crops to a ratio that starts at 3:2 landscape, WP crops by default with the aspect ratio auto, and EL's carousel stretches its pictures or not (default not). Autoplay waits 5 s in EL, 7 s in KB, 2 s in SP's carousel and 3 s in its slider, with a transition of 500 ms in EL and SP's carousel, 800 ms in SP's slider and 400 ms in KB; EL's effect is slide or fade (default slide), KB's slide type starts at fade and SP's slider at slide. EL's navigation is arrows and dots, arrows, dots or none (default both), and its caption the title, the caption or the description. KB shows captions at the bottom on hover, SP as an overlay on hover, SQ on hover in its slideshows. SP adds «Load More Images» after 9 pictures and a zoom under the pointer, KB a filter on every picture and a pause button, EL a right-to-left direction, and ST names its arrows and slides for screen readers. Per device: EL (slides shown and scrolled, alignment), KB (columns), SP (columns, gap, image size).
 
@@ -322,6 +325,7 @@ Urd: the FAQ block (ELEMENTS.md #102 to #104).
 | A background, a border and rounded corners on the items | KB, SP, SQ | Partial: the «Cards» design takes a background, a border and a shadow; no corners of its own | v0.8 ER-I (box styles on more blocks: background, border, radius, shadow) |
 | The title's alignment | KB, EL, SQ | Missing | v0.8 ER-A (the title's alignment) |
 | The gap between the items | EL, SP, SQ | Missing: a fixed gap | v0.8 ER-A (the gap between items) |
+| An icon of the owner's choice on each item, and the dividers' colour | SQ (the dividers' colour in its site styles) | Missing | v0.8 ER-A |
 
 **Values.** The open state: WP an item open by default (off) and «Autoclose» (off), and its details block takes a name that groups separate toggles so one opens at a time; EL «Default State» first expanded or all collapsed (first expanded) and «Max Items Expanded» one or multiple (one); KB the open pane (the first) and «Start collapsed» (off); SP the first item expanded (on) and the others closed (on); ST «Start open» and «Only one panel open»; SQ the first item expanded and several open allowed, each a switch. The icon: WP shown (on), left or right (right); EL a plus and a minus, left or right; KB «basic» on the right, its other styles kept in code; SP a plus and a minus, 12 px per device; SQ an arrow or a plus with its size, thickness and place. The title's tag: WP H3; EL H1 to H6 or a div (div); SP a span. Columns: SP 2, 2 and 1 on the desktop, a tablet and a phone; BI a grid at a row width of 25 %; KB a column layout per device. EL opens an item in 400 ms. The title's alignment: KB left; EL start, centre, end or stretch per device; SQ an alignment of its own. The gap: EL per device; SP 10 px per device; SQ a row padding. Per device: EL (the title's place, the gaps, the icon's size), KB (borders, columns), SP (gaps, the icon's size, columns).
 
@@ -396,6 +400,7 @@ Urd: the icon block (ELEMENTS.md #67).
 | Rotation | WP, EL, SP, ST | Has: the frame's rotation | - |
 | An accessible name, or decorative | KB, SP, ST | Partial: always decorative | v0.8 ER-G (an accessible name for an icon made a link) |
 | Alignment | EL, KB, SP | n/a: the icon stands centred in its frame, which is placed freely | - |
+| One stroke weight (thin, default, heavy) for every drawn icon on the site | - | Missing | 0.7.9.7 (Small settings) |
 
 **Values.** EL's view is default, stacked or framed (default default) with the shape square, rounded or circle (default circle), and its alignment start, centre or end (default centre). The size starts at 50 px in KB and 40 px in SP, SP's colour at #333 and its rotation at 0, and SP has an accessibility mode with a description, where ST takes an aria label. WP alone flips an icon horizontally or vertically. KB sets several icons in a row in one block, and gives each a tooltip. Per device: EL (size, rotation, alignment), KB (size), SP (size, alignment) and ST (size).
 
@@ -518,6 +523,9 @@ Urd: the menu and the footer, set once for the site (ELEMENTS.md #11 and #12). O
 | A footer built from sections and blocks | WP, SQ | Partial: ten footer templates with link columns, a link row, a bottom line, the legal line, the site's links, a call to action or a newsletter field and a background | After v1.0: synced global blocks (a synced section as the footer) |
 | Menus, a newsletter field and social links in the footer | SQ, SH | Has: link columns, a link row, a newsletter field and the site's links | - |
 | The cart as a word in the header (up to 10 characters) | SQ | Partial: the basket's word shows only beside its icon in the full-screen menu's foot | v0.8 ER-G (the cart as a word in the menu bar) |
+| A transparent header chosen per page type (home, product, collection), each with its own logo and text colour | - | Partial: «Transparent at the top of the page» for the whole site | v0.8 ER-G |
+| The header's tools (search, account, basket) as icons or as words, with the words' font, size and case | - | Partial: the tools as icons | v0.8 ER-G |
+| The phone menu opening its first group | - | Missing | v0.8 ER-G |
 
 **Values.** KB: each row's layout, background and transparent background, border and rounding, padding, margin, minimum height and maximum width per device, and its items' gap (xs) and vertical alignment per device; a logo, link colours and button colours of their own for the sticky and the transparent header. WP: a template part's area and tag. SQ: a layout, a height and a full or inset width, set apart for the desktop and the phone; a fixed header, «Basic» or «Scroll back»; a solid, gradient or adaptive background; a drop shadow and a border; a button in the primary, secondary or tertiary style, an account login, social links with their icon style and colour, a cart, and a language switch; the cart as a cart, a basket or a bag, or up to 10 characters of text, with its size, border and count; the header and the footer hidden on chosen pages; the footer made of block sections; the announcement bar with bold, italic and links, the whole bar a link, closed by the visitor, on every page but cover pages. SH: a logo width, the menu as dropdowns or a mega menu, search, an account icon, a cart icon with a bubble, country or region and language selectors, sticky always or on scrolling up, and a colour scheme; the announcement bar with up to 12 messages stepped by arrows or rotating, a separator line and social icons; the footer with menus, an email sign-up, social icons, payment icons and policy links. Per device: KB (most row settings); SQ (layout, height and width).
 
@@ -642,6 +650,7 @@ Urd: the collection block (ELEMENTS.md #14, #88, #252 and #254).
 | An item template built from elements | WP, WS, GJ, GB, PL | Missing: three fixed views | v0.8 entry pages (a card bound to the entry's fields) |
 | Which collection or post type it lists | WP, WS, PL, KB, SP, ST, GB, SQ | Has: a collection | - |
 | The layout (grid, list, masonry, side by side, carousel) | PL, SP, SQ, SH | Partial: cards, a list and an archive by year | v0.8 ER-D (one layout per view: grid, carousel or editorial, and a wall layout) |
+| A grid that turns into a carousel on the phone, with the cards' width there | - | Missing | v0.8 ER-D (one layout choice per collection view, with «carousel on the phone» for the grid and a phone card width) |
 | A carousel's autoplay, speed, arrows and dots | SP, SQ, SH | Missing | v0.8 ER-D (a carousel view with autoplay, a pause, dots and looping) |
 | Load more, or infinite scroll | SP, SH | Missing | v0.8 ER-D (load more, and infinite scroll as a third choice) |
 | Featured or sticky entries first | WP, KB, SQ | Missing | v0.8 AR-2 (a featured flag, to be weighed) |
@@ -651,21 +660,24 @@ Urd: the collection block (ELEMENTS.md #14, #88, #252 and #254).
 | Leaving out the entry being read | SP, ST | Missing: no entry has a page of its own | v0.8 entry pages (a related list on each entry page) |
 | The whole card, or its picture, as the entry's link | WP, SP, ST | Missing: the title is the link | v0.8 ER-D (the whole card or its picture as the entry's link) |
 | The heading level of a card's title | KB, SP, ST | Missing: the title is bold text | v0.8 ER-D (the heading level of a card's title) |
+| A «View all» link from a list to its collection page | - | Missing | v0.8 ER-D |
 
 **Values.** The number shown defaults to 5 (WP's latest posts) or 6 (KB, SP, ST, Urd), and SQ shows 1 to 20 posts a page. WP, KB, SP and ST sort newest first by date by default. The excerpt runs 55 words (WP), 40 (KB) or 15 (SP). Columns default to 3 (KB, SP), SP's stepping to 2 on tablets and 1 on phones, and ST's vary per device with no default in the records; Urd's cards fill the width at about 220 px each. The picture: WP's a thumbnail aligned left, centre or right; KB's beside the text at 2:3; SP's large and on top; ST's full size. Pagination shows 2 page numbers on each side of the current one (WP) or 3 (GB); GB moves between pages with a reload or in place, SP's pagination runs by script, and SP's masonry loads more with a «Load More» button. KB divides the meta line with a dot and the categories with a vertical line, SP its terms with a comma. SP's carousel plays by itself every 2,000 ms with a 500 ms slide, arrows and dots; its grid gives the cards one height and titles them as h4 by default, and says «No post found!» when empty. SQ lays a blog out as Basic grid, Masonry, Single column, Side by side or Alternating side by side, and a summary as Carousel, Grid, List or Wall, with text sizes S to XL. Per device: KB, SP and ST (the columns, the gaps, the picture's ratio).
 
 ### Product and cart
 
-Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #212 to #219 and #228 to #232). In the code read, commerce lives outside these projects: the WooCommerce and SureCart blocks were not read. Spectra's SureCart product and checkout blocks carry only the shared WordPress supports, and Stackable's pricing box and price are containers of ordinary blocks, so no product or cart setting reaches two of the eleven projects. The rows come from the help-centre records of 19 October 2026 (SQ, SH).
+Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #212 to #219 and #228 to #232). In the code read, commerce lives outside these projects: the WooCommerce and SureCart blocks were not read. Spectra's SureCart product and checkout blocks carry only the shared WordPress supports, and Stackable's pricing box and price are containers of ordinary blocks, so no product or cart setting reaches two of the eleven projects. The rows come from the help-centre records of 19 October 2026 (SQ, SH), the two builders' help pages read on 29 November 2026, and, offered by «-», patterns common in commerce themes.
 
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
 | Options the owner names, each variant with its own price, picture and stock | SQ, SH | Partial: sizes and colours, a colour with its own picture; one price per product | v1.1 SHOP-2 (variants with their own price, SKU and image, and options the owner names); v1.1 SHOP-3 (stock per variant) |
 | The choices as buttons, a dropdown or swatches | SQ, SH | Partial: size and colour chips as buttons, a colour's picture shown while the pointer rests on its chip | 0.7.40 (variant choices as radios, a dropdown for an option with many values, and colour swatches with the colour named); v1.1 SHOP-2 (the look chosen per option) |
+| A swatch's shape, size and border | SH | Missing: a colour choice is its name in words, with no swatch drawn | 0.7.40 (colour choices drawn as swatches, each colour given its value); v0.8 ER-I (product card designs, the chips for sizes and colours among them) |
 | Sold out per variant, its label, or the product hidden | SQ, SH | Partial: the badge can say «sold out», typed by hand | v1.1 SHOP-3 (sold out from the published stock, said in text, and sold-out products hidden) |
 | A low-stock label below a threshold | SQ, SH | Missing | v1.1 SHOP-3 (a «few left» label below a threshold) |
 | A «from» price when the variants' prices differ | SQ | Missing: one price per product | v1.1 SHOP-6 («from» the lowest price) |
 | A sale price beside the old one, with a sale badge | SQ, SH | Partial: a member price beside the price, and a badge typed by hand | v1.1 SHOP-6 (the sale price first and the old price struck through, both named in text) |
+| A note that taxes are included, beside the price | - | Missing | v1.1 SHOP-6 («inkl. mva» on prices when the site is registered for MVA) |
 | The parts a card shows (picture, title, price, text, choices, buy button, quick view) | SQ, SH | Missing: a card shows what its entry holds | v0.8 ER-D (the parts shown on product cards) |
 | The picture's ratio, shape and focal point | SQ, SH | Partial: a frame shape, rounding and focal point per product, set in the image editor; none for the block | v0.8 ER-D (the picture's aspect ratio on product cards); v0.8 DS-3 (the cards' image ratio) |
 | A grid with columns, or a carousel | SQ, SH | Partial: a grid of 1 to 6 columns, or as many as fit; no carousel | v0.8 ER-D (a carousel view for products) |
@@ -673,6 +685,8 @@ Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #21
 | A quick view, with a link to the product's own page | SQ, SH | Partial: a quick view in a dialog with the pictures, the text and the choices; no product page to link to | v0.8 product permalinks («See the product page» in the quick view) |
 | Zoom on the product's pictures | SQ, SH | Missing | v0.8 product permalinks (a closer view, by zoom or the lightbox) |
 | A quantity field beside the buy button | SQ, SH | Partial: a quantity field on a product with limits (0.7.10.26), else one at a time | v0.8 ER-D (a quantity field beside the buy button and in the quick view) |
+| The quantity field's look: square, rounded, a pill or the number alone, with its colours | SQ | Partial: a number field between minus and plus on a product with limits (0.7.10.26), in the theme's one look | v0.8 DS-3 (input tokens: radius, border width, colours) |
+| The buy button's style, shape and padding | SQ | Partial: one look, filled in the accent colour with the theme's small corners | v0.8 DS-3 (component tokens for buttons: radius, border width, case); v0.8 ER-I (product card designs: the card and its buy button) |
 | A most per order | SQ, SH | Has: a least and a most per basket line, 1 to 99, held by the payment (0.7.10.26) | - |
 | What follows an add: a notice or the basket drawer opening | SQ, SH | Partial: «Added to basket!» on the button for a moment | v0.8 ER-D (a notice on the page or the basket drawer opening) |
 | Straight to the checkout, past the basket | SQ, SH | Missing | v0.8 ER-D (straight to the checkout after an add, and a buy-now choice on one featured product) |
@@ -685,8 +699,10 @@ Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #21
 | The currency and how prices are written | SQ, SH | Partial: a currency word per block, «kr» by default | v1.1 SHOP-6 (one currency for the site, prices in the site language's format) |
 | A second picture of the product's own on hover | SQ, SH | Partial: a colour's picture shown while the pointer rests on its chip; no second picture of the product's own | v0.8 ER-D (a second picture of the product's own on hover) |
 | A basket page of its own beside the drawer | SQ, SH | Missing: the drawer and the checkout page, which lists the order, stand for it | v1.1 the shop (SHOP-9) |
+| The item count in the basket drawer's heading | - | Missing: the heading says «Basket» | v0.8 ER-D |
+| An add-to-basket animation, the picture flying to the basket, on or off for the site | - | Missing | v0.8 ER-D |
 
-**Values.** SQ takes up to 6 options and 250 variants a product, SH 3 options and 2,048 variants; SQ's choices are buttons or a dropdown, SH's pills, dropdowns or colour and image swatches. SQ's sold-out label is the owner's own words («Class Full»), its dropdown adds «(Sold out)» and its buttons dim; SH hides sold-out products through a collection rule. SH's cart opens as a drawer, a page or a pop-up notice, with a note field and chosen products in an empty drawer; SQ confirms an add with the mini cart's badge and View cart and Checkout, or «Added!» on the button alone, and its cart page links «Continue Shopping» to a chosen page and holds up to 500 items. SQ's header basket is a cart, basket or bag icon or up to 10 characters of text, its count with an optional 0; SH caps each item in the cart, at 50 by default for a store under 250 sales. SQ's store page shows 200 products a view, its columns, spacing and picture ratio set per page, and its product page has four layouts (Simple, Wrap, Half, Full). Urd: 1 to 6 columns or as many as fit, up to 100 products or all, a least and a most per basket line from 1 to 99, and the currency word «kr» by default. The records name no setting per device beyond SQ's phone settings on its single-product block.
+**Values.** SQ takes up to 6 options and 250 variants a product, SH 3 options and 2,048 variants; SQ's choices are buttons or a dropdown, SH's pills, dropdowns or colour and image swatches. SQ's sold-out label is the owner's own words («Class Full»), its dropdown adds «(Sold out)» and its buttons dim; SH hides sold-out products through a collection rule. SH's cart opens as a drawer, a page or a pop-up notice, with a note field and chosen products in an empty drawer; SQ confirms an add with the mini cart's badge and View cart and Checkout, or «Added!» on the button alone, and its cart page links «Continue Shopping» to a chosen page and holds up to 500 items. SQ's header basket is a cart, basket or bag icon or up to 10 characters of text, its count with an optional 0; SH caps each item in the cart, at 50 by default for a store under 250 sales. SQ's store page shows 200 products a view, its columns, spacing and picture ratio set per page, and its product page has four layouts (Simple, Wrap, Half, Full). Urd: 1 to 6 columns or as many as fit, up to 100 products or all, a least and a most per basket line from 1 to 99, and the currency word «kr» by default. The records name no setting per device beyond SQ's phone settings on its single-product block. SH draws a colour option's swatch as a circle, a square or none in its variant picker ([category metafields](https://help.shopify.com/en/manual/custom-data/metafields/category-metafields/using-category-metafields), primary); SQ's variant buttons take the radio look of its form styles, its quantity field is text only, square, rounded or a pill with a border and a background colour, and its buy button solid, outline or raised, square, rounded or a pill, with a small, medium or large padding ([store pages](https://support.squarespace.com/hc/en-us/articles/231746347-Styling-store-pages), primary, updated 5 November 2026); both read on 29 November 2026. In commerce themes a round swatch of about 30 px with a thin border is a common default, and a note that taxes are included can stand by the price.
 
 Urd has product cards over a products collection (columns, a maximum count, a quick view, a badge, a picture on hover, size and colour choices; ELEMENTS.md #206), the basket as a button or an icon with a drawer (#228 to #230), and the checkout block (#232) with its payment settings: Vipps, a card at Vipps or Stripe, PayPal, when Stripe takes the money, and payment instructions with a name and a text (0.7.28). The shop of v1.1 ([ADR-0027](../adr/0027-a-shop-without-a-database.md)) adds variants with their own price, published stock, shipping tables, discount codes and MVA (v1.1 SHOP-2 to SHOP-6).
 
@@ -764,6 +780,7 @@ Urd: no popup of the owner's own content (ELEMENTS.md #107, Partial: the lightbo
 | Opened by a button, a link, an icon or a picture | SP, WS | Missing | v0.8 ER-A (a popup block opened by a click, and popup links) |
 | Opened by itself: after a time, a scroll or a number of page views, on chosen pages and devices, shown again after a while | SQ, SH | Missing | Not taken: the popup never opens on a timer or on leaving the page (ELEMENTS.md #107, BACKLOG ER-A) |
 | A layout: a centred box, the full page or a corner | SQ, SH, SP | Missing | v0.8 ER-A (the popup's layouts: a centred box, full page, a corner) |
+| A drawer from the side of the page in place of a box | - | Missing | v0.8 ER-A (the drawer variant, with its side and width) |
 | A backdrop, closed by Escape, a click on it or a close button | SP, WS | Missing | v0.8 ER-A (closed with Escape and a backdrop click, focus returned) |
 | A sign-up form or buttons inside | SQ, SH | Missing | v0.8 ER-A (a newsletter form inside the popup) |
 | Anchored beside its button: the side and the alignment | WS | Missing | v0.8 ER-A (an anchored variant that opens beside its button) |
@@ -790,6 +807,8 @@ Urd: the «CTA banner» and the hero section templates («Hero», «Hero, centre
 |---|---|---|---|
 | A heading, a text and one or two buttons | SP, ST, SH | Has: the templates' text and button blocks, two buttons in «Hero, centred» | - |
 | A background picture with an overlay, and the height | ST, SH | Has: the section's background layers, a colour layer laid over the picture, and «Minimum height» | - |
+| The whole hero as one link | - | Missing: a link on its button or its words only | v0.8 ER-G (a section or a group of blocks as one link) |
+| A picture or a video of its own on the phone | - | Has: a block shown only on the phone beside one hidden there (Delivered 0.7.3.8) | - |
 | The text beside the buttons or above them, stacked on phones | SP, ST | n/a: the blocks are placed freely, and the phone's row grid stacks them | - |
 
 **Values.** SP: a title as an H3 and a text, aligned left per device; a button («Read More», primary) with an arrow icon, a second button (off); the button in the middle beside the text, 70 % and 30 % of the width per device, stacked from tablet width, the buttons 15 px apart per device; a link in a new tab (off). ST: the call to action and the hero built from inner blocks, aligned per device. SH: the image banner's height (adapting to the picture), the text's place and the opacity of the box behind it, and a colour scheme; the hero with media and nested text and button blocks.
@@ -807,6 +826,7 @@ Urd: the footer's newsletter sign-up, and a form block sent by mailto or to an e
 | A confirmation email (double opt-in) or a captcha | KB, SQ, SH | Partial: a honeypot | v0.9 (Turnstile, the footer newsletter's too); double opt-in: Not taken: the mail service does it (FEATURES.md «Lead capture») |
 | An unticked consent to marketing, with a small print | SQ, SH | Missing | 0.7.24.4 (an unticked consent split into member information and offers, with a link to the privacy page) |
 | The layout (stacked, side by side, full width) | SQ, SH | Partial: the field and its button in a row that wraps when narrow, or «Large centred» in the footer | v0.8 ER-E (the form's designs in the design picker) |
+| The button as words or an arrow, inside the field or beside it | - | Partial: the footer's sign-up button in words, beside the field | v0.8 ER-E (the form's designs in the design picker) |
 | The sign-up in a pop-up, opened by a click or by itself | SQ, SH | Missing | v0.8 ER-A (a corner popup holding a newsletter form, opened by a click); opening by itself: Not taken: an overlay the visitor did not ask for (FEATURES.md «Promotional pop-ups») |
 
 **Values.** SQ's sign-up adds a first and last name, each optional and requirable, a title, a description and a disclaimer; lays out as Stack or Float; ends with a message (HTML allowed) or a redirect; and needs reCAPTCHA, a confirmation email or both when it keeps the addresses itself, in up to 20 lists. SH's sign-up section holds one heading, one paragraph and one email form, with a colour scheme and a full-width choice, and its pop-up floats in a corner or covers the page, shown on all devices, the computer or the phone, on chosen page types, at once, after a delay or on the first to third page view, with a discount as a reward if the owner wants. KB's form sends to MailerLite groups or FluentCRM lists and tags, double opt-in off by default. Urd's footer sign-up has a heading, a line, the button's words («Sign up» by default), an endpoint or a mailto recipient, a success text and «Large centred». The records name no setting per device.
@@ -822,12 +842,13 @@ Urd: a search field in the calendar block over its events (ELEMENTS.md #91 and #
 | A button: words or an icon, its side, or none | WP, KB, SP | Missing: the calendar's field filters as it is typed in | v0.8 site search (named clear and submit buttons) |
 | An icon that opens the field, or a search over the whole screen | KB, SQ, SH | Partial: the calendar's field folds behind an icon on phones | v0.8 site search (the field or an icon in the menu bar, the icon opening the field or a full-screen search) |
 | Results while typing | SQ, SH | Partial: the calendar's events filter as the visitor types, the count read out | v0.8 site search (results while typing, the count announced once) |
+| A suggestion in the empty field, before anything is typed | - | Missing | v0.8 site search, to be weighed (an empty field shows a suggestion the owner picks) |
 | A results page with filters, sorting and pages | SQ, SH | Missing | v0.8 site search (a link to all results); v0.8 AR-3 (filters and sorting) |
 | Typo tolerance, synonyms and results pinned to a term | SH | Missing | v0.8 site search (typo-tolerant matching, a synonym list, pinned results) |
 | The field's width | WP, KB, SP | n/a: a block's frame is its width | - |
 | A visible label, or the owner's own placeholder | WP, KB, SP | Partial: the calendar's field says «Search the events» for everyone and to screen readers | v0.8 site search, to be weighed (a visible label or the owner's own placeholder) |
 
-**Values.** WP's button stands outside the field by default (its other places live in edit code the records did not reach), as words unless an icon is chosen, with the label shown; KB's search stands in place («standard», its other style in edit code) with no button, the button on the right when shown, a search and a close icon, and can search products only; SP lays out a field and a button by default, the placeholder «Type & Hit Enter», the button an icon or the word «Search», the field 100 % wide and the button 60 px. SQ's search block searches the whole site or one blog, events, gallery or store page, with a drop-down of live results and the /search page every site has; SH suggests 10 results by default, puts sold-out products last and searches in 33 languages. Urd's calendar field says «Search the events» and reads out the count of matches. Per device: KB (the field's width, the close icon's size).
+**Values.** WP's button stands outside the field by default (its other places live in edit code the records did not reach), as words unless an icon is chosen, with the label shown; KB's search stands in place («standard», its other style in edit code) with no button, the button on the right when shown, a search and a close icon, and can search products only; SP lays out a field and a button by default, the placeholder «Type & Hit Enter», the button an icon or the word «Search», the field 100 % wide and the button 60 px. SQ's search block searches the whole site or one blog, events, gallery or store page, with a drop-down of live results and the /search page every site has; SH suggests 10 results by default, puts sold-out products last and searches in 33 languages. SH's theme settings switch the suggestions on or off and show or hide a product's vendor and price in them ([theme settings](https://help.shopify.com/en/manual/online-store/themes/customizing-themes/theme-editor/theme-settings), primary, read 29 November 2026). Urd's calendar field says «Search the events» and reads out the count of matches. Per device: KB (the field's width, the close icon's size).
 
 ### Filters
 
@@ -837,6 +858,7 @@ Urd: the calendar block's filter chips (ELEMENTS.md #203, #204, #227 and #265 to
 |---|---|---|---|
 | Filtering by category or tag | WP, SP, SQ, SH | Partial: the calendar's chips, one per calendar or title prefix; none on collections or products | v0.8 AR-2 (a category and tags on entries and products); v0.8 AR-3 (collection filters) |
 | The values as links or chips | WP, SP, SQ, SH | Partial: chips in the calendar | v0.8 AR-3 (checkboxes drawn as chips, in a row or a side column) |
+| The filters in a row above the list or in a side column | SQ | Partial: the calendar's chips in a row above its events; no side column | v0.8 AR-3 (the filters in a row or a side column) |
 | A count beside each value | WP, SP, SQ | Missing | v0.8 AR-3 (a category list with counts) |
 | Nested categories, or the top level only | WP, SP, SQ | Missing | v0.8 AR-3 (nested categories, up to three levels, as shop navigation) |
 | Facets on products: price, availability, options, tags | SQ, SH | Missing | v0.8 AR-3 (facets for a price range, availability, size and colour; filters by tag) |
@@ -892,6 +914,51 @@ Urd: the calendar block over public iCal feeds, in 41 designs (ELEMENTS.md #131 
 
 The rows offered by «-» are gaps in Urd's own inventory of 21 October 2026 (the calendar), which no project read offers.
 
+### Marquee or ribbon
+
+Urd: the ribbon block and the gallery's ribbon view (ELEMENTS.md #28). None of the eleven projects' records holds a marquee; the rows come from SQ's scrolling block, read on its help page on 29 November 2026.
+
+| Setting | Offered by | Urd | Where |
+|---|---|---|---|
+| The items, and what stands between them | SQ | Has: words with a dot, a dash, a slash or a star between them, none, or a character of the owner's own | - |
+| The direction, left or right | SQ | Has | - |
+| The speed | SQ | Has: 10 to 300 px a second | - |
+| A pause on hover | SQ | Has: on by default, beside a pause button or a pause on touch | - |
+| A fade at the edges | SQ | Has: on by default | - |
+| The space between the items | SQ | Has: 8 to 120 px | - |
+| A link on the whole band | SQ | Missing | v0.8 ER-G (any block as a link) |
+| Still under reduced motion | SQ (on iOS) | Has | - |
+| A wave in the words, with its intensity and width | SQ | Missing | 0.7.9.7 (Small settings) |
+| The words in the heading or the body style, a size of the owner's own, and a solid or dotted stroke with its colour and thickness | SQ | Partial: four sizes and one outline | 0.7.9.7 (Small settings) |
+| Icons and logos rolling among the words in one band | - | Partial: words in the ribbon block and pictures in the gallery's ribbon view, never both | 0.7.9.7 (Small settings) |
+
+**Values.** SQ: a speed of 0.5x, 1x or 2x, words in the paragraph or heading style at S, M, L or a custom size, a wave with its intensity and width, a solid or dotted stroke with its colour and thickness, one link for the whole block, and no scrolling on iOS under Reduce Motion ([scrolling blocks](https://support.squarespace.com/hc/en-us/articles/4678429988493-Scrolling-blocks), primary, updated 5 November 2026). Commerce themes roll text, icons, logos and dividers in one band, about 24 px apart. Urd rolls, sways, steps or stands still, at 60 px a second by default, with a dwell of 0.5 to 10 s for the step, 40 px between the items, up to three stripes, a tilt of up to 10 degrees, four sizes, capitals, bold or outlined words, and a reach over the canvas, the page or the block's own box; the gallery's ribbon view rolls pictures.
+
+### Before and after
+
+Urd: none yet (ELEMENTS.md #112, Missing); v0.8 ER-B builds a before/after comparison. None of the eleven projects' records holds one, so the rows are patterns common in commerce themes, offered by «-».
+
+| Setting | Offered by | Urd | Where |
+|---|---|---|---|
+| Two pictures split by a handle the visitor drags | - | Missing | v0.8 ER-B (a before/after comparison) |
+| The split across or down | - | Missing | v0.8 ER-B (a vertical orientation) |
+| «Before» and «after» labels, at the start or the end of the split, on a background of their own | - | Missing | v0.8 ER-B («before» and «after» labels on the comparison) |
+| The handle's colours, and the pictures' ratio (portrait, square, landscape) | - | Missing | v0.8 ER-B |
+
+**Values.** The split runs across by default; the labels are off until switched on, and their place, text style, colour and background show only then; the pictures keep their own ratio or take portrait, square or landscape, and the handle takes colours of its own.
+
+### Hotspots
+
+Urd: none yet (ELEMENTS.md #110, Missing); v0.8 ER-B builds hotspots on an image. None of the eleven projects' records holds them, so the rows are patterns common in commerce themes, offered by «-».
+
+| Setting | Offered by | Urd | Where |
+|---|---|---|---|
+| Pins on a picture, each placed across and down in percent | - | Missing | v0.8 ER-B (hotspots on an image) |
+| A product shown from each pin, in a pop-over | - | Missing | v0.8 ER-B (hotspots on an image) |
+| The pin's colours (ring and centre), and the picture's overlay and height | - | Missing | v0.8 ER-B |
+
+**Values.** A new pin stands in the middle, 50 % across and down, drawn as a translucent ring around a solid centre; the picture takes an overlay and a height of its own (auto, 21:9, 16:9 or 4:3).
+
 ## Sources
 
 The repositories as read on 21 October 2026, each a shallow clone of the default branch at the commit named, read without running anything. The one-record-per-setting extracts and the extraction scripts were kept outside the repository.
@@ -911,3 +978,4 @@ The repositories as read on 21 October 2026, each a shallow clone of the default
 - **Popularity:** GitHub's repository counts and wordpress.org's plugin pages, both read on 21 October 2026 ([Gutenberg](https://wordpress.org/plugins/gutenberg/), [Elementor](https://wordpress.org/plugins/elementor/), [Kadence Blocks](https://wordpress.org/plugins/kadence-blocks/), [Spectra](https://wordpress.org/plugins/ultimate-addons-for-gutenberg/), [GenerateBlocks](https://wordpress.org/plugins/generateblocks/), [Stackable](https://wordpress.org/plugins/stackable-ultimate-gutenberg-blocks/)) (primary).
 - **The help-centre records of SQ and SH, 19 October 2026 (primary).** The two builders' help centres were read article by article into 1,009 records, one per function, each with the options its article documents, the article's URL and the date read; from 28 November 2026 those options are taken here beside the source code as the builders' own documentation. The records and the decisions made on them were kept outside the repository.
 - **The walkthroughs of 28 November 2026 (walked through).** WordPress 7.1.5 with Twenty Twenty-Five, Elementor 4.4.2 (its classic widgets), Kadence Blocks 3.9.2, Spectra 2.20.7, Stackable 3.20.3 and GenerateBlocks 2.5.1 ran in WordPress Playground, and the GrapesJS 0.22.2 webpage demo and the Puck demo in the browser, all without an account or a licence: a heading, a button and a section were selected, given a colour, another look and padding, and set at phone size, with each step's panel recorded. The steps, screenshots and accessibility trees were kept outside the repository.
+- **The help pages of SQ and SH, read 29 November 2026 (primary).** SH's [theme settings](https://help.shopify.com/en/manual/online-store/themes/customizing-themes/theme-editor/theme-settings) (search suggestions, the cart, badges, the page width, theme styles) and [category metafields](https://help.shopify.com/en/manual/custom-data/metafields/category-metafields/using-category-metafields) (swatches); SQ's [store pages](https://support.squarespace.com/hc/en-us/articles/231746347-Styling-store-pages) and [scrolling blocks](https://support.squarespace.com/hc/en-us/articles/4678429988493-Scrolling-blocks), both updated 5 November 2026. The rows offered by «-» outside the Calendar are patterns common in commerce themes, with no builder's own page behind them.
