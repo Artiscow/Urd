@@ -2,6 +2,10 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.10.36): the line's mark at the size of its word
+
+- [ ] A line with a word and a drawn icon as its mark, and another with a character: each mark at the word's size, no longer a quarter larger than it
+
 ### Test batch (0.7.9.6.1): the line's styles, its mark and an own colour
 
 - [ ] A line shape, «Line style»: Solid, Dashed, Dotted and Double each draw on the page as they show in the menu; Double at thickness 1 draws two lines with a gap, and the fold reads «3 px»

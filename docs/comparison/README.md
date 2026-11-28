@@ -9,9 +9,9 @@ The maps replace `docs/sammenligning/` (FUNKSJONSKART, ELEMENTKART and LAERDOMME
 | File | Answers | IDs |
 |---|---|---|
 | [FEATURES.md](FEATURES.md) | What the field offers and what Urd has, in 17 categories (from text editing to privacy, handover, AI and associations), and the full function catalogue: 647 rows of site and business functions at 26 builders and club platforms, and 346 rows of editor and design functions at 24 builders | C1-C139 |
-| [ELEMENTS.md](ELEMENTS.md) | How features are offered in the editor (delivery patterns), the keyboard-shortcut sets of 19 builders against Urd's own, and the full element catalogue: 313 elements from 39 builders and the main component libraries, plus 14 found elsewhere or added since, each with its native build and Urd's status | E1-E42 |
-| [DESIGN.md](DESIGN.md) | What modern sites look like in 2025-2026 (layout, typography, colour, surfaces, motion, backgrounds, imagery), how each pattern is built natively, what usability research says, and the patterns of association, club and event sites | D1-D64 |
-| [CODE.md](CODE.md) | How the builders are built: the editors read from their source code, the published output measured, the web platform as of October 2026 with Baseline dates, publishing and deploy, and what Urd takes and does not take | T1-T116 |
+| [ELEMENTS.md](ELEMENTS.md) | How features are offered in the editor (delivery patterns), the keyboard-shortcut sets of 19 builders against Urd's own, and the full element catalogue: 313 elements from 39 builders and the main component libraries, plus 14 found elsewhere or added since, each with its native build and Urd's status | E1-E63 |
+| [DESIGN.md](DESIGN.md) | What modern sites look like in 2025-2026 (layout, typography, colour, surfaces, motion, backgrounds, imagery), how each pattern is built natively, what usability research says, and the patterns of association, club and event sites | D1-D65 |
+| [CODE.md](CODE.md) | How the builders are built: the editors read from their source code, the published output measured, the web platform as of October 2026 with Baseline dates, publishing and deploy, and what Urd takes and does not take | T1-T117 |
 | [SETTINGS.md](SETTINGS.md) | The settings every element offers in eleven open-source builders and block libraries, read from their source code, against Urd's: what every element can carry, and per element what Urd has, what it lacks and where that is placed | - |
 | [SURVEYS.md](SURVEYS.md) | The dated surveys the ADRs and milestones cite, kept as decided | - |
 

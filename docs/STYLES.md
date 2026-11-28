@@ -1278,7 +1278,7 @@ The mark and the word between the strokes, as one item of the row, so the gap be
 
 ### `.urd-shape-chapter-mark`
 
-The mark before the word, a quarter larger than the word so a drawn icon reads beside capitals; an icon from Urd's set is sized to one em of it.
+The mark before the word, at the word's size; an icon from Urd's set is sized to one em of it.
 
 # blocks/timeline.css, rule by rule
 
