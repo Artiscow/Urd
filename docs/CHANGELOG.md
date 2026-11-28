@@ -8,6 +8,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.9.6.1 - The line's styles, its mark and an own colour recorded and reviewed, and the divider rows brought up to date - 28 November 2026
+
+- 0.7.10.34 carried the first part of the line stage without naming it: a line and an arrow's shaft drawn solid, dashed, dotted or double (`lineStyle`), a drawn icon or a character as a line's mark before its word (`icon`, `glyph`), and an own colour for any shape beside the theme colours (SCHEMA.md, docs/engine-notes/blocks/shape.md). It is recorded here and has its test batch; the rest of 0.7.9.6 stays on hold until the admin is designed again.
+- SETTINGS.md's divider rows still said Urd draws only solid lines in the four theme colours with a word. They name the styles, the mark and the own colour, four rows held for the line work are written (opacity, dash and gap, ends, a spacer across), and BACKLOG's 0.7.9.6 records the line's settings decided on 28 November 2026.
+
+The independent review before the commit found these:
+
+1. A mark's undo step was written under the block's bare key, so an unrelated change that followed on the same block (pinning, say) joined it and one undo took both. The mark's step has a key of its own.
+2. The Appearance fold called the theme's «Text on accent» an own colour. It names it.
+3. A stored line style the engine does not know showed its raw key in the fold. The fold reads only the four styles.
+4. «Reset» on a circle, rectangle or triangle wrote a line style into its props, and stood offered after a line's style was changed and the shape switched. The line style is a default only for a line or an arrow.
+5. A double line draws at least 3 px, while the fold showed the thickness set. The fold shows the thickness drawn.
+6. The mark's bin showed for an icon Urd does not know or a blank character, where the engine draws no mark. The bin reads the mark as the engine does.
+7. SCHEMA.md gave the new props as additive from 0.7.9.6, a number no commit has, and a limit on the character nothing enforces, and the engine note told what a solid line «always was». They name 0.7.10.34, drop the limit and describe.
+8. An unused list of the shape kinds was left in the menu's options. It is removed.
+9. Left for a decision: the mark stands a quarter larger than the word (1.25em), while the decision of 27 November 2026 says the word's size.
+
 ### 0.7.10.35 - The help centres' options, the law and the club tools in the maps, and every held setting given a place - 28 November 2026
 
 - The help centres' records were matched to their rows in October, but most of the options they list never reached them. About 40 rows of the site catalogue and 19 shop rows gain those options and the builder codes the shop-plan table holds, and the statuses are rechecked against the code: hiding a page is Has (0.7.23); templates, content import, inserting a link, the online store, service products and shop terms are Partial; the update notice (0.7.10.22) is named.
@@ -31,7 +48,7 @@ Each entry inherits the number of the backlog item the work belongs under, plus 
 - Spond's club website price, the menu's three submenu levels (0.7.30.6), ELEMENTS.md's Theme panel paragraph, its seven section themes and its device list are corrected, and nine Where cells still on 0.7.13 numbers name their 0.7.41 items.
 - comparison/README.md lacked marks for a page read through a search extract, a walkthrough and a study; it has them, and the E-rows added in this round carry them, with the users' quotes linked and E59's single-key shortcuts and paused motion added.
 - AGENTS.md's «Check the comparison before building» became «Check the field before building»: the local research is read as well as the maps, every setting the field has is shown to the owner before anything is built, and what the research holds that the maps lack is written into them in the same commit. Twice in 0.7.9.6 the research held settings the build missed.
-- Docs only, so the review before the commit was the mechanical checks (em dashes, link targets and anchors, builder codes, the research tool's name).
+- The commit also carries the first part of the line stage (0.7.9.6), which this entry did not name and no review saw before it was committed; 0.7.9.6.1 records it, reviews it and fixes what the review found. The documents were checked mechanically (em dashes, link targets and anchors, builder codes, the research tool's name).
 
 ### 0.7.0.112 - Bug Fixes: «Expand all groups» opens folds kept one at a time, «Keep mine» keeps the files that go together, and one amended file per ADR - 28 November 2026
 

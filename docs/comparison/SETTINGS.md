@@ -573,10 +573,14 @@ Urd: the «Space» block, the line shape and the chapter divider (ELEMENTS.md #6
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
 | A spacer's height | WP, EL, PK, KB, ST | Has: the «Space» block's frame, with a height of its own on the phone (Delivered 0.7.3.26.2) | Blocks panel |
-| The line style: WP's default, wide or dots, and a style solid by default with a drawn pattern's size (EL, KB, SP) | WP, EL, KB, SP | Partial: solid | 0.7.9 (line styles for the line shape) |
-| Width, thickness and colour, or a gradient (WP) | WP, EL, KB, SP, ST | Partial: four theme colours | 0.7.9 (an own colour) |
-| A text or an icon in the line, with its tag, its place along the line and its gap | EL, SP | Partial: a text label | 0.7.9 (an icon in the line) |
+| The line style: WP's default, wide or dots, and a style solid by default with a drawn pattern's size (EL, KB, SP) | WP, EL, KB, SP | Partial: solid, dashed, dotted and double on the line and the arrow (0.7.10.34); no drawn patterns | 0.7.9.6 (Lines) |
+| Width, thickness and colour, or a gradient (WP) | WP, EL, KB, SP, ST | Partial: the length and the thickness, and the four theme colours or an own colour (0.7.10.34); no gradient | 0.7.9.6 (Lines) |
+| A text or an icon in the line, with its tag, its place along the line and its gap | EL, SP | Partial: a word, and a drawn icon or a character as the line's mark (0.7.10.34); no choice of its place along the line, its gap or its tag | 0.7.9.6 (Lines) |
 | Alignment | WP, EL, KB, SP | n/a: placed freely | - |
+| The line's opacity | WP, KB | Missing | 0.7.9.6 (Lines) |
+| A dash's length and the gap between dashes | KB (stroke width and gap), EL (size and amount of a pattern), SP (pattern size) | Missing | 0.7.9.6 (Lines) |
+| The line's ends: rounded, an arrow, a circle or a square | WH (dashes and ends, 11 June 2026), SQ (the shape block's end caps) | Partial: the arrow's head | 0.7.9.6 (Lines) |
+| A spacer across as well as down | WP (a spacer's width), PK (vertical, horizontal or both) | n/a: placed freely, the «Space» block takes any width | - |
 
 **Values.** The spacer's height: WP 100 px, the same on every device, with a width for a spacer across; EL 50 px per device, in px, em, rem or vh; KB 60 px per device; PK 24 px, vertical, horizontal or both; ST per device; SQ's spacer block only in its classic editor. The line: WP's styles default, wide or dots (default), with a colour or a gradient and an opacity; EL a style kept in code (divider.php), solid by default, a weight of 1 for the plain styles and a size and an amount of 20 for the drawn patterns, 100 % wide per device, #000, a gap of 15 per device; KB the divider on by default, a style (solid, no list in the records), an opacity of 100, #eee, 80 % wide and 1 px thick per device, and a pattern's rotation of 40, stroke width of 4 and gap of 5; SP a style (solid, no list), 100 % wide and 3 px thick per device, a pattern size of 5 per device, #333; ST a colour, a height and a width per device; SQ's line block in the section theme's line colour at a fixed thickness. The text or icon: EL «Divider» in a span, placed left, centre or right with a gap per device, or a star icon in a default, stacked or framed view with its size and rotation per device; SP «Divider» as an H4, or a circle-check icon 30 px wide per device, with a gap of 15 per device. Alignment: WP centre, wide or full; EL, KB and SP per device.
 

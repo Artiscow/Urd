@@ -37,10 +37,6 @@ export const RIBBON_SEP_ICONS = {
 
 /** The styles a line and an arrow's shaft are drawn in, as the engine's LINE_STYLES (blocks/shape.js). */
 export const lineStyles = () => ['solid', 'dashed', 'dotted', 'double'].map((id) => [id, ta(`opt.lineStyle.${id}`)]);
-export const shapeKinds = () => [
-  ['line', ta('shape.line')], ['arrow', ta('shape.arrow')], ['circle', ta('shape.circle')],
-  ['rect', ta('shape.rect')], ['triangle', ta('shape.triangle')],
-];
 export const colorTokens = () => [
   ['accent', ta('color.accent')], ['text', ta('color.text')], ['surface', ta('color.surface')], ['bg', ta('color.bg')],
 ];

@@ -2,6 +2,16 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.9.6.1): the line's styles, its mark and an own colour
+
+- [ ] A line shape, «Line style»: Solid, Dashed, Dotted and Double each draw on the page as they show in the menu; Double at thickness 1 draws two lines with a gap, and the fold reads «3 px»
+- [ ] An arrow: its shaft takes the style and its head stays solid
+- [ ] A line's mark: pick a drawn icon, then a character; each takes the other's place, the bin takes it away, and Ctrl+Z after a later change on the same block undoes only that change
+- [ ] A line with a word and a mark: the mark stands before the word in the line's colour, and a screen reader reads the word only
+- [ ] «Colour» on each of the five shapes: a theme colour, «Text on accent» and a colour of your own; the fold names each, and an own colour stays the same in dark mode
+- [ ] A line made before (no style set) looks as it did
+- [ ] In nb and tr the line styles and the mark's row read in that language
+
 ### Test batch (0.7.0.112): «Expand all groups» with folds one at a time, «Keep mine» on files that go together, and one amended file per ADR
 
 - [ ] Urd settings, «The element menu», «Folds»: «One at a time». In Selection settings, «Expand all groups» opens every fold and its button turns; «Collapse all groups» closes them all; after that, opening a fold closes the one that was open, as before

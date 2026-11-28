@@ -13,13 +13,14 @@
   import { colorTokens, lineStyles } from '../options.js';
   import { makeGroupHelpers } from '../groups.js';
   import { ICONS } from '../../lib/icons.js';
+  import { iconSvg } from '$engine/icons.js';
   const ed = getContext('urd-editor');
   /** A fold counts the settings it holds now: one whose every setting stands in Pinned is left out, and one of a single setting is that setting alone. */
   const pinned = pinnedNow();
   const selectedBlock = $derived(ed.selectedBlock);
   const { mutateBlock, setBlockProp, setBlockProps, setBlockFrame, designWidth, shapePx, setShapeSizePx, themeSwatches } = ed;
   /** The mark a line carries, written as one undo step: a character or a drawn icon, each taking the other's place, or none. */
-  const setMark = (mark) => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => {
+  const setMark = (mark) => mutateBlock(`edit:${selectedBlock.blockId}:mark`, (b) => {
     delete b.props.icon;
     delete b.props.glyph;
     Object.assign(b.props, mark);
@@ -31,7 +32,7 @@
 {#if area === 'content'}
   <!-- The words and the mark a line carries; the shape itself is the design, first in Style -->
   {#if selectedBlock.props.kind === 'line'}
-    {@const marked = Boolean(selectedBlock.props.icon || selectedBlock.props.glyph)}
+    {@const marked = Boolean(iconSvg(selectedBlock.props.icon) || String(selectedBlock.props.glyph ?? '').trim())}
     <label title={ta('tip.shape.label')}>{ta('lbl.shapeLabel')}
       <input value={selectedBlock.props.label ?? ''}
         onchange={(e) => setBlockProp('label', e.target.value.trim() || undefined)} /></label>
@@ -89,9 +90,11 @@
   {@const lineKind = selectedBlock.props.kind === 'line' || selectedBlock.props.kind === 'arrow'}
   {@const stroked = lineKind || (['circle', 'rect'].includes(selectedBlock.props.kind) && !selectedBlock.props.fill)}
   {@const fillable = ['circle', 'rect'].includes(selectedBlock.props.kind)}
-  {@const colourName = colorTokens().find(([v]) => v === (selectedBlock.props.color ?? 'accent'))?.[1] ?? ta('menu.ownColour')}
-  {@const styled = lineKind && (selectedBlock.props.lineStyle ?? 'solid') !== 'solid'}
-  <Fold id="shape-look" title={ta('group.appearance')} value={`${colourName}${stroked ? ` · ${selectedBlock.props.thickness ?? 2} px` : ''}${styled ? ` · ${ta(`opt.lineStyle.${selectedBlock.props.lineStyle}`)}` : ''}`}
+  {@const colour = selectedBlock.props.color ?? 'accent'}
+  {@const colourName = colorTokens().find(([v]) => v === colour)?.[1] ?? (colour === 'accent-text' ? ta('palette.accentText') : ta('menu.ownColour'))}
+  {@const styled = lineKind && ['dashed', 'dotted', 'double'].includes(selectedBlock.props.lineStyle)}
+  {@const drawn = styled && selectedBlock.props.lineStyle === 'double' ? Math.max(3, selectedBlock.props.thickness ?? 2) : (selectedBlock.props.thickness ?? 2)}
+  <Fold id="shape-look" title={ta('group.appearance')} value={`${colourName}${stroked ? ` · ${drawn} px` : ''}${styled ? ` · ${ta(`opt.lineStyle.${selectedBlock.props.lineStyle}`)}` : ''}`}
     rows={pinned.left('shapeColor') + (stroked ? pinned.left('thickness') : 0) + (lineKind ? 1 : 0) + (fillable ? 1 : 0) + (lineKind || designWidth() ? 1 : 0)}
-    group={groupOf('shape-look', { color: 'accent', thickness: 2, fill: null, lineStyle: 'solid' })}>{@render shapeStroke()}</Fold>
+    group={groupOf('shape-look', lineKind ? { color: 'accent', thickness: 2, fill: null, lineStyle: 'solid' } : { color: 'accent', thickness: 2, fill: null })}>{@render shapeStroke()}</Fold>
 {/if}
