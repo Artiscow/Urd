@@ -94,7 +94,7 @@ The WordPress libraries and Elementor give an element its cross-cutting settings
 - **Typography:** a font weight in v0.8 FO-4, and letter case with the text styles in v0.8 DS-2.
 - **A link on the whole element:** v0.8 ER-G, any block or group of blocks as a link.
 - **Reuse:** templates are copies; synced reuse is After v1.0: synced global blocks.
-- **Spacing:** a block's margin n/a: free placement ([ADR-0001](../adr/0001-hybrid-editor-model.md), [ADR-0024](../adr/0024-content-push-on-the-desktop-canvas.md)); padding inside a section or a box, as named steps with linked sides drawn on the canvas while they are set: 0.7.10 design round (ELEMENTS.md E51).
+- **Spacing:** a block's margin n/a: free placement ([ADR-0001](../adr/0001-hybrid-editor-model.md), [ADR-0024](../adr/0024-content-push-on-the-desktop-canvas.md)); padding inside a section or a box, as named steps with linked sides drawn on the canvas while they are set: 0.7.43.2 Editing an element (ELEMENTS.md E51).
 - **Custom HTML attributes:** Not taken: Urd writes only the attributes it knows, and the sanitiser drops the rest; a plugin block can set its own (FEATURES.md «Custom attributes»).
 - **Display conditions:** a date window on a block (show from, show until) in v0.8 ER-H; by sign-in or role Not taken: server, as for member accounts (FEATURES.md «Member accounts (sign-up and login)»).
 - **A transform:** rotation, and «Size» from 0.4 to 2 (0.7.21.5), on every block; skew, flip, perspective and 3D Not taken: low value (FEATURES.md «Transforms 2D and 3D»).
@@ -104,7 +104,7 @@ The WordPress libraries and Elementor give an element its cross-cutting settings
 - **Overflow:** n/a: a block grows with its content, so nothing overflows it ([ADR-0024](../adr/0024-content-push-on-the-desktop-canvas.md)).
 - **A mask:** mask shapes on the image block in v0.8 BE-2, and a text mask in v0.8 ER-B; the «Image gallery» background already cuts its pictures to one of fifteen shapes, and the «Back to top» button takes a shape ([ADR-0035](../adr/0035-shapes.md)).
 - **A saved style:** Copy style and Paste style carry a look from one block to another (0.7.20.8); a block's style as the site default in v0.8 DS-4, and named styles that another block can pick in v0.8 OL-4.
-- **Values per device:** the phone's own placement, height, «Size», order, hiding and words on every block ([ADR-0019](../adr/0019-synced-mobile-model.md), [ADR-0033](../adr/0033-words-of-its-own-on-the-phone.md)), with the nav bar's and a section's own values on the phone; other styles per screen Not taken ([ADR-0019](../adr/0019-synced-mobile-model.md)); a mark on what holds a value of the phone's own: 0.7.10 design round (ELEMENTS.md E52).
+- **Values per device:** the phone's own placement, height, «Size», order, hiding and words on every block ([ADR-0019](../adr/0019-synced-mobile-model.md), [ADR-0033](../adr/0033-words-of-its-own-on-the-phone.md)), with the nav bar's and a section's own values on the phone; other styles per screen Not taken ([ADR-0019](../adr/0019-synced-mobile-model.md)); a mark on what holds a value of the phone's own: 0.7.43.2 Editing an element (ELEMENTS.md E52).
 - **An HTML tag:** a paragraph and H1 to H6 on the text block (0.7.9.5); a section's own landmark tag (header, article, aside or footer) in 0.7.40, the page itself being the `<main>`; span and div Not taken (the Text section); nested containers n/a (ELEMENTS.md #2).
 
 ## Per element
@@ -129,7 +129,7 @@ Urd: the heading levels of the text block (ELEMENTS.md #22).
 | A line above or below | SP, ST | Partial: a line block placed above or below | Not taken: as a setting of the heading; a line block does it |
 | A named style apart from the level (Display, Subtitle, Annotation) | WP | Missing | v0.8 DS-2 (text styles picked as a look apart from the heading level) |
 | A text stroke (outline) | EL, SQ | Missing | v0.8 BE-6 (a text stroke on the text block) |
-| Text colour for the whole heading | WP, EL, GJ, KB, SP, ST, GB | Partial: a colour on selected words through the text toolbar; none beside «Font for the whole text» and «Size for the whole text» | 0.7.10 design round (a colour for the whole text, beside its font and size) |
+| Text colour for the whole heading | WP, EL, GJ, KB, SP, ST, GB | Partial: a colour on selected words through the text toolbar; none beside «Font for the whole text» and «Size for the whole text» | 0.7.43.2 Editing an element (a colour for the whole text, beside its font and size) |
 | Vertical text, a writing mode | WP, KB (per device) | Missing | Not taken: not wanted on a site for ordinary people; the text box's rotation turns a label sideways |
 
 **Values.** The level runs h1 to h6 everywhere, with h2 as the default in WP, EL, KB, SP and GB; EL adds div, span and p, SQ offers H1 to H4, and KB and SP keep an HTML tag or a wrapper apart from the level (KB «heading», SP a div). The named sizes are EL's default, small, medium, large, XL and XXL (default «default»), PK's XXXL to XS (default M) and WP's S, M, L, XL and XXL from the theme (walked through), and WP 7.1 gives a heading the styles Default, Display, Subtitle and Annotation (walked through). Alignment is start, centre, end or justify in EL and left, centre or right in PK (default left). The highlight starts at #f76a0c in KB and white on #007cba in SP; SP's line under the heading starts 12 % wide, 2 px thick and #0170b9, and ST draws a line above and one below. SP adds a description under the heading (below it by default), and EL alone blends the heading's text with one of 16 modes. Per device: the alignment and the size in EL, KB, SP, ST and GB; the colour only through GB's scope switch and WP 7.1's «Responsive styles», never in EL, KB, SP or ST (walked through).
@@ -143,7 +143,7 @@ Urd: the text block (ELEMENTS.md #23 and #24).
 | Bold, italic, underline, strike and links in the text | WP, EL, WS, GJ, PK, SQ, SH | Has, with superscript, subscript, lists and a quote | - |
 | The tag (p, span, div) | EL, WS, ST, GB | Partial: paragraph, H1 to H6 (0.7.9.5), lists and quote; no span or div | Not taken: span and div |
 | Alignment | WP, EL, PK, SQ, SH | Has, justify included | - |
-| Text and link colour | WP, EL, PK, SQ, SH | Partial: a text colour and a highlight per selection; no colour for the whole text and no link colour | 0.7.10 design round (a colour for the whole text, beside its font and size); v0.8 DS-2 (link styles) |
+| Text and link colour | WP, EL, PK, SQ, SH | Partial: a text colour and a highlight per selection; no colour for the whole text and no link colour | 0.7.43.2 Editing an element (a colour for the whole text, beside its font and size); v0.8 DS-2 (link styles) |
 | Drop cap | WP, EL | Missing | v0.8 DS-2 (a drop cap behind a gate) |
 | Columns with a gap | EL, ST | Has: two to four columns with a gap on a plain text, fewer where the box is narrow (0.7.9.5) | - |
 | Bulleted and numbered lists | WP, WS, SQ, SH | Has: both in the text toolbar, with indent | - |
@@ -547,7 +547,7 @@ Urd: the section (ELEMENTS.md #1 and #2).
 | Shape dividers at the top and bottom, laid over the content, with a line along the edge | EL, KB, SP, SQ | Partial: five shapes with height, colour, mirror and invert; none over the content, and no line along the edge | v0.8 BE-3 (more shapes, a divider over the content, and a line style for its edge) |
 | A link on the whole container | EL, KB, SP | Missing | v0.8 ER-G (a section or a group of blocks as one link) |
 | Text and link colours inside, or a colour theme per section | WP, EL, KB, SP, SQ, SH | Has: eight section themes | - |
-| Padding inside the section, with linked sides and named steps | WP, EL, KB, SP, ST, GB, GJ, PK | Missing: «Minimum height» and the pill on the seam set the room; no padding | 0.7.10 design round (ELEMENTS.md E51) |
+| Padding inside the section, with linked sides and named steps | WP, EL, KB, SP, ST, GB, GJ, PK | Missing: «Minimum height» and the pill on the seam set the room; no padding | 0.7.43.2 Editing an element (ELEMENTS.md E51) |
 | A play and pause button on a background video | EL, KB | Missing: the video plays while the section is in view, and stands on its poster under reduced motion | 0.7.40 (a site-wide pause for motion) |
 | A shape divider's width | EL, KB, SP | Missing: the divider spans the section | v0.8 BE-3 (a divider's width) |
 | A YouTube or Vimeo video as the background | KB, SQ | Missing: a self-hosted file only | Not taken: a background cannot wait behind a cover, so the provider would be reached on every view ([ADR-0029](../adr/0029-the-privacy-page-follows-the-site.md) and the click-to-load rule of 0.7.24.1) |
