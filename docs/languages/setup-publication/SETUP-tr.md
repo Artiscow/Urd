@@ -67,7 +67,7 @@ Her zaman gerekli:
 | Text | `GITHUB_REPO` | Depon, `sahip/ad` biçiminde, örn. `Artiscow/sitem` |
 | Text | `GITHUB_CLIENT_ID` | 3. adımdaki Client ID |
 | **Secret** | `GITHUB_CLIENT_SECRET` | 3. adımdaki gizli anahtar |
-| Text | `ALLOWED_LOGINS` | Yayımlamasına izin verilen GitHub kullanıcı adları, virgülle ayrılmış, örn. `Artiscow` |
+| Text | `ALLOWED_LOGINS` | Giriş yapmasına ve yayımlamasına izin verilen GitHub kullanıcı adları, virgülle ayrılmış, örn. `Artiscow` |
 
 Yalnızca şu durumlarda:
 
@@ -81,7 +81,7 @@ Yalnızca şu durumlarda:
 ## 5. Çalıştığını denetle
 
 1. `https://<ad>.pages.dev/admin/` adresini aç, **GitHub ile giriş yap** düğmesine, ardından GitHub'ın sayfasında **Authorize** düğmesine bas.
-2. GitHub kullanıcı adın üst çubukta görünür. Önündeki bir uyarı işareti, kullanıcı adının `ALLOWED_LOGINS` içinde olmadığı anlamına gelir: yazımı denetle ve yeniden dağıt.
+2. GitHub kullanıcı adın üst çubukta görünür. Bunun yerine yönetim paneli «Bu GitHub hesabının bu siteye erişimi yok» diyorsa, kullanıcı adı `ALLOWED_LOGINS` içinde değildir: yazımı denetle ve yeniden dağıt.
 3. Bir metni değiştir, **Yayımla** düğmesine, ardından **Şimdi yayımla** düğmesine bas. Bir an sonra değişiklik deponda kaydedilmiş olur, bir dakika sonra da sitededir.
 
 Site kuruldu. Kılavuzun geri kalanı ihtiyaç duyduğun zamanlar içindir.
@@ -196,7 +196,7 @@ Herkese açık bir depoda, deponun geri kalanını okuyabildikleri gibi kayıtl�
 ## Yayımlama nasıl güvende tutulur
 
 - Oturumun yalnızca sitenin deposuna ulaşır ve her seferinde sekiz saat sürer; düzenleyici onu kendisi yeniler. Sayfanın kendi betiklerinin okuyamadığı bir çerezde tutulur.
-- Yalnızca `ALLOWED_LOGINS` içindeki kullanıcı adları yayımlayabilir; site bunu yalnızca düzenleyicide değil, her değişiklikte denetler.
+- Yalnızca `ALLOWED_LOGINS` içindeki kullanıcı adları giriş yapabilir ve yayımlayabilir; site bunu yalnızca düzenleyicide değil, girişte ve her değişiklikte denetler.
 - Yayımlama yalnızca sitenin içeriğini ve medyasını, eklenti listesini, site haritasını, `robots.txt` dosyasını, yönlendirmeleri ve sitenin kendi `index.html` dosyasının her sayfadaki kopyasını yazabilir ve bir eklentinin klasörünü silebilir. Sitenin kodu ve güvenlik dosyaları reddedilir; böylece bir düzenleme oturumunu ele geçiren biri kod yerleştiremez.
 - Taslak kaydetmek yalnızca `urd-drafts` dalına yazar, asla sitenin kendi dalına değil.
 
@@ -223,6 +223,7 @@ O zaman site, düzenleyici ve işlevler (Functions) birlikte `http://localhost:8
 | Girişte «Invalid OAuth state (try signing in again)» | GitHub'ın sayfasında Cancel düğmesine bastın, orada on dakikadan fazla geçti ya da tarayıcı çerezleri engelliyor; yeniden giriş yap |
 | Giriş yaparken GitHub bir 404 sayfası gösteriyor | Cloudflare'deki Client ID uygulamanınki değil ya da site, o eklendiğinden beri dağıtılmadı |
 | Yayımlarken «GitHub oturumu reddetti (süresi dolmuş token?) - yeniden oturum açın» ya da Taslaklar, Geçmiş veya Güncelleme'de «Geçersiz veya süresi dolmuş oturum» | Oturumun süresi doldu ya da GitHub tarafında sonlandırıldı. Oturumu kapatıp yeniden giriş yap |
+| Giriş yaparken «Bu GitHub hesabının bu siteye erişimi yok» | Kullanıcı adı `ALLOWED_LOGINS` içinde değil (yazımı denetle; büyük ve küçük harf fark etmez) |
 | ««X» GitHub kullanıcısının yayımlama erişimi yok» | Kullanıcı adı `ALLOWED_LOGINS` içinde değil (yazımı denetle; büyük ve küçük harf fark etmez) |
 | «GitHub'a commit gönderilemedi» | GitHub uygulaması sitenin deposuna kurulmamış ya da **Contents** izni **Read and write** değil; bir OAuth uygulamasıyla: depo özel ve `GITHUB_SCOPE` değeri `repo` değil. Birinin dalı aynı anda değiştirmiş olması da mümkün |
 | Yayımlama çalışıyor ama site değişmiyor | `GITHUB_ROOT_DIR` eksik ya da yanlış, bu yüzden değişiklik sitenin klasörünün dışına düşüyor (değişikliğin GitHub'da hangi dosyalara dokunduğunu denetle) |

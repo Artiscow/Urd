@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0003](../0003-publishing-via-github-oauth-and-pages-functions.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-11-29
+
+The protection decision amended 29 November 2026 (the allowlist held at the sign-in too, so only a login on it is signed in). Until then the allowlist was enforced in the mutating endpoints alone: any GitHub account could sign in, and the admin marked a signed-in login without publishing access. The decision read:
+
+- **Protection:** the `ALLOWED_LOGINS` allowlist is enforced in all mutating endpoints, and a **path allowlist** limits publishing to user data (content, media and the plugin index): Urd-owned code, configuration and headers are never written through publishing. A plugin's folder is the owner's code: publishing may delete it whole, so a plugin removed in the editor leaves the repo, and never writes in it, since a deletion cannot plant code. A page's routing copy (`<slug>/index.html`) is written from the `index.html` the repository holds, never from what the request sends, so a request cannot plant other HTML there. The allowlist lives in `functions/_lib/guard.js`; `_redirects` is governed by ADR-0015.
+
 ## Until 2026-11-23
 
 The OAuth decision, now the sign-in decision, amended 23 November 2026 (a GitHub App per site, the login asking for `offline_access`, and the sign-in renewed through the sign-in status).

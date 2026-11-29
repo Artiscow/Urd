@@ -25,9 +25,9 @@ afterEach(() => { globalThis.fetch = realFetch; });
 
 /**
  * A stand-in GitHub: the sign-in and the renewal at github.com, and the signed-in user for the tokens it treats as live.
- * `renewal` is GitHub's answer to a renewal; `live` the tokens /user accepts.
+ * `renewal` is GitHub's answer to a renewal; `live` the tokens /user accepts, the sign-in's own among them; `who` the login it names.
  */
-function github({ renewal = { access_token: 'ghu_new', expires_in: 28800, refresh_token: RENEWED, refresh_token_expires_in: 15897600 }, signIn = null, live = ['ghu_old', 'ghu_new'] } = {}) {
+function github({ renewal = { access_token: 'ghu_new', expires_in: 28800, refresh_token: RENEWED, refresh_token_expires_in: 15897600 }, signIn = null, live = ['ghu_old', 'ghu_new'], who = 'owner' } = {}) {
   const seen = { calls: [] };
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -37,7 +37,7 @@ function github({ renewal = { access_token: 'ghu_new', expires_in: 28800, refres
     if (u.href === 'https://github.com/login/oauth/access_token') return reply(body.grant_type === 'refresh_token' ? renewal : signIn);
     if (u.href === 'https://api.github.com/user') {
       const token = (init.headers?.authorization ?? '').replace(/^Bearer /, '');
-      return live.includes(token) ? reply({ login: 'owner' }) : reply({ message: 'Bad credentials' }, 401);
+      return live.includes(token) || token === signIn?.access_token ? reply({ login: who }) : reply({ message: 'Bad credentials' }, 401);
     }
     if (u.pathname === '/applications/id/token' && method === 'DELETE') return new Response(null, { status: 204 });
     return reply({ message: 'unexpected' }, 404);
@@ -205,6 +205,81 @@ test('signing out renews a sign-in that can be renewed and revokes the new one, 
   res = await logout({ request: request(`urd_gh=ghu_old; urd_ghr=${now() + 3600}.${REFRESH}`), env: ENV });
   assert.deepEqual(seen.calls.find((c) => c.method === 'DELETE').body, { access_token: 'ghu_old' });
   assert.equal(cookies(res).length, 2);
+});
+
+test('only a login on the site\'s list is signed in: any other gets no cookie, its token is revoked, and the admin is told', async () => {
+  const ask = () => callback({ request: new Request(`${ORIGIN}/api/github/callback?code=c1&state=s1`, { headers: { cookie: 'urd_state=s1' } }), env: ENV });
+  let seen = github({ signIn: { access_token: 'ghu_first', expires_in: 28800, refresh_token: REFRESH }, who: 'stranger' });
+  let res = await ask();
+  assert.equal(res.status, 302);
+  assert.equal(res.headers.get('location'), '/admin/?signin=refused');
+  assert.deepEqual(cookies(res).map((c) => c.split('=')[0]), ['urd_state'], 'no session cookie is written');
+  const revoke = seen.calls.find((c) => c.method === 'DELETE');
+  assert.equal(revoke.url, 'https://api.github.com/applications/id/token');
+  assert.deepEqual(revoke.body, { access_token: 'ghu_first' });
+
+  // The list is read without regard to case, as the publishing gate reads it.
+  github({ signIn: { access_token: 'ghu_first' }, who: 'Owner' });
+  res = await ask();
+  assert.equal(res.headers.get('location'), '/admin/');
+  assert.match(cookies(res)[0], /^urd_gh=ghu_first;/);
+
+  // GitHub not saying who signed in signs nobody in, and the token it gave is revoked.
+  seen = github({ signIn: { access_token: 'ghu_first' } });
+  const inner = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url) === 'https://api.github.com/user' ? reply({ message: 'down' }, 500) : inner(url, init));
+  res = await ask();
+  assert.equal(res.status, 503);
+  assert.equal(res.headers.get('set-cookie'), null);
+  assert.deepEqual(seen.calls.find((c) => c.method === 'DELETE').body, { access_token: 'ghu_first' });
+
+  // GitHub refusing the new token signs nobody in.
+  github({ signIn: { access_token: 'ghu_first' } });
+  const answering = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url) === 'https://api.github.com/user' ? reply({ message: 'Bad credentials' }, 401) : answering(url, init));
+  res = await ask();
+  assert.equal(res.status, 401);
+  assert.equal(res.headers.get('set-cookie'), null);
+
+  // A site with no list lets nobody in.
+  for (const list of ['', ' , ', undefined]) {
+    github({ signIn: { access_token: 'ghu_first' } });
+    res = await callback({ request: new Request(`${ORIGIN}/api/github/callback?code=c1&state=s1`, { headers: { cookie: 'urd_state=s1' } }), env: { ...ENV, ALLOWED_LOGINS: list } });
+    assert.equal(res.headers.get('location'), '/admin/?signin=refused');
+    assert.deepEqual(cookies(res).map((c) => c.split('=')[0]), ['urd_state']);
+  }
+});
+
+test('a signed-in login that is no longer on the list is signed out by the status call: both cookies end and the token is revoked', async () => {
+  const seen = github({ who: 'stranger' });
+  const res = await status(now() + 3600);
+  assert.deepEqual(await res.json(), { loggedIn: false, refused: true });
+  const ended = cookies(res);
+  assert.ok(ended.some((c) => /^urd_gh=; Max-Age=0;/.test(c)));
+  assert.ok(ended.some((c) => /^urd_ghr=; Max-Age=0;/.test(c)));
+  assert.deepEqual(seen.calls.find((c) => c.method === 'DELETE').body, { access_token: 'ghu_old' });
+
+  github();
+  assert.deepEqual((await (await status(now() + 3600)).json()).allowed, true, 'a login on the list is told as allowed');
+});
+
+test('a sign-in renewed and refused in the same status call: the renewed token is the one revoked, and no new cookie is written', async () => {
+  const seen = github({ who: 'stranger' });
+  const res = await status(now() - 60);
+  assert.equal(renewals(seen).length, 1);
+  assert.deepEqual(await res.json(), { loggedIn: false, refused: true });
+  assert.deepEqual(seen.calls.find((c) => c.method === 'DELETE').body, { access_token: 'ghu_new' });
+  const written = cookies(res);
+  assert.equal(written.length, 2);
+  assert.ok(written.every((c) => /^urd_ghr?=; Max-Age=0;/.test(c)), 'both cookies end, and the renewed sign-in is not written');
+});
+
+test('the editor tells a refused sign-in once, to who is not signed in, takes its mark off the address, and tells a sign-out by the status call', () => {
+  const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
+  const init = shell.slice(shell.indexOf('async function init()'));
+  assert.match(init, /await signedIn;\n\s*tellRefusedSignIn\(\);/, 'told once the sign-in status is known');
+  assert.match(shell, /if \(url\.searchParams\.get\('signin'\) !== 'refused'\) return;\n\s*url\.searchParams\.delete\('signin'\);\n\s*history\.replaceState\(history\.state, '', url\);\n\s*if \(!auth\) setStatus\(ta\('status\.signInRefused'\), 'error'\);/);
+  assert.match(shell, /if \(data\.refused\) setStatus\(ta\('status\.signInRefused'\), 'error'\);/);
 });
 
 test('the editor asks for the sign-in at the planned moment, before its other calls when it opens with a renewal due, and before publishing or saving drafts, one call at a time', () => {

@@ -5,7 +5,7 @@
 import { cfg } from '../../_lib/github.js';
 import { isCrossOrigin, isJsonRequest } from '../../_lib/auth.js';
 import { readCookie } from '../../_lib/cookies.js';
-import { SESSION_COOKIE, readRenewal, renewToken, endSessionCookies } from '../../_lib/session.js';
+import { SESSION_COOKIE, readRenewal, renewToken, revokeToken, endSessionCookies } from '../../_lib/session.js';
 
 const json = (body, status = 200, cookies = []) => {
   const headers = new Headers({ 'content-type': 'application/json' });
@@ -29,21 +29,7 @@ export async function onRequestPost({ request, env }) {
       const answer = await renewToken(config, renewal.refreshToken);
       if (answer) token = answer.access_token;
     }
-    if (token) {
-      try {
-        const { clientId, clientSecret } = config;
-        await fetch(`https://api.github.com/applications/${encodeURIComponent(clientId)}/token`, {
-          method: 'DELETE',
-          headers: {
-            authorization: `Basic ${btoa(`${clientId}:${clientSecret}`)}`,
-            accept: 'application/vnd.github+json',
-            'content-type': 'application/json',
-            'user-agent': 'urd-publisher',
-          },
-          body: JSON.stringify({ access_token: token }),
-        });
-      } catch { /* GitHub unreachable: the cookies are expired all the same */ }
-    }
+    if (token) await revokeToken(config, token);
   }
   return json({ signedOut: true }, 200, endSessionCookies());
 }

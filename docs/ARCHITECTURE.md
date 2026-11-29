@@ -318,8 +318,8 @@ Cloudflare Pages Functions - small serverless functions that ship with the repo 
 | Endpoint | Role |
 |---|---|
 | `GET /api/github/login` | Starts the GitHub sign-in (state cookie against CSRF) |
-| `GET /api/github/callback` | Exchanges the code for a token server-side; the token is stored in an httpOnly cookie and never reaches browser JS, and a token that expires keeps its refresh token beside it |
-| `GET /api/github/me` | Login status + enforces `ALLOWED_LOGINS`; renews a sign-in that has fallen due |
+| `GET /api/github/callback` | Exchanges the code for a token server-side and asks GitHub who signed in. A login in `ALLOWED_LOGINS` is signed in: the token is stored in an httpOnly cookie and never reaches browser JS, and a token that expires keeps its refresh token beside it. Any other login gets no cookie: its token is revoked and the admin opens at `/admin/?signin=refused`, which it tells as a message |
+| `GET /api/github/me` | Login status; renews a sign-in that has fallen due, and signs out a login that is no longer in `ALLOWED_LOGINS` (token revoked, both cookies ended, `refused` in the answer) |
 | `POST /api/github/commit` | The core: commits all changed files as ONE commit via the Git Data API |
 | `GET /api/github/latest` | HEAD + diff since the baseline SHA → conflict detection («Someone else has published») |
 | `GET /api/github/history` | Latest commits → basis for undoing a publish |

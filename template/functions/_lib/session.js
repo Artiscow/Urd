@@ -98,3 +98,23 @@ export async function renewToken(config, refreshToken) {
     return null;
   }
 }
+
+/**
+ * Revokes a sign-in's token at GitHub, so a copy of it stops working; an unreachable GitHub is passed over.
+ * @param {{clientId: string, clientSecret: string}} config
+ * @param {string} token
+ */
+export async function revokeToken(config, token) {
+  try {
+    await fetch(`https://api.github.com/applications/${encodeURIComponent(config.clientId)}/token`, {
+      method: 'DELETE',
+      headers: {
+        authorization: `Basic ${btoa(`${config.clientId}:${config.clientSecret}`)}`,
+        accept: 'application/vnd.github+json',
+        'content-type': 'application/json',
+        'user-agent': 'urd-publisher',
+      },
+      body: JSON.stringify({ access_token: token }),
+    });
+  } catch { /* GitHub unreachable: the token is left as it is */ }
+}

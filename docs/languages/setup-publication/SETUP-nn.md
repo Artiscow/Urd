@@ -67,7 +67,7 @@ Trengst alltid:
 | Text | `GITHUB_REPO` | Repoet ditt som `eigar/namn`, t.d. `Artiscow/min-nettstad` |
 | Text | `GITHUB_CLIENT_ID` | Client ID frå steg 3 |
 | **Secret** | `GITHUB_CLIENT_SECRET` | Løyndomen frå steg 3 |
-| Text | `ALLOWED_LOGINS` | GitHub-brukarnamna som får publisere, skilde med komma, t.d. `Artiscow` |
+| Text | `ALLOWED_LOGINS` | GitHub-brukarnamna som får logge inn og publisere, skilde med komma, t.d. `Artiscow` |
 
 Berre i desse tilfella:
 
@@ -81,7 +81,7 @@ Berre i desse tilfella:
 ## 5. Sjekk at det verkar
 
 1. Opne `https://<namn>.pages.dev/admin/`, trykk **Logg inn med GitHub**, og så **Authorize** på sida til GitHub.
-2. GitHub-brukarnamnet ditt blir vist i topplinja. Eit varselteikn framfor det tyder at brukarnamnet ikkje står i `ALLOWED_LOGINS`: sjekk stavinga, og deploy på nytt.
+2. GitHub-brukarnamnet ditt blir vist i topplinja. Seier admin i staden «Denne GitHub-kontoen har ikkje tilgang til denne nettstaden», står ikkje brukarnamnet i `ALLOWED_LOGINS`: sjekk stavinga, og deploy på nytt.
 3. Endre ein tekst, trykk **Publiser**, og så **Publiser nå**. Etter eit augeblink er endringa lagra i repoet ditt, og eit minutt seinare er ho på nettstaden.
 
 Nettstaden er sett opp. Resten av rettleiinga er til når du treng ho.
@@ -196,7 +196,7 @@ I eit offentleg repo kan alle lese dei lagra utkasta og notata på dei, slik dei
 ## Slik blir publiseringa halden trygg
 
 - Innlogginga di når berre repoet til nettstaden og varer åtte timar om gongen; editoren fornyar ho sjølv. Ho ligg i ein informasjonskapsel som sida sine eigne skript ikkje kan lese.
-- Berre brukarnamna i `ALLOWED_LOGINS` kan publisere; nettstaden sjekkar det ved kvar endring, ikkje berre i editoren.
+- Berre brukarnamna i `ALLOWED_LOGINS` kan logge inn og publisere; nettstaden sjekkar det ved innlogginga og ved kvar endring, ikkje berre i editoren.
 - Publisering kan berre skrive innhaldet og media til nettstaden, pluginlista, nettstadkartet, `robots.txt`, omdirigeringane og kopien kvar side har av `index.html`-fila til nettstaden, og kan slette mappa til ein plugin. Koden og tryggingsfilene til nettstaden blir avviste, så den som tok over ei redigeringsøkt, kunne ikkje plante kode.
 - Lagring av utkast skriv berre greina `urd-drafts`, aldri greina til sjølve nettstaden.
 
@@ -223,6 +223,7 @@ Då køyrer nettstaden, editoren og funksjonane på `http://localhost:8788`. Ei 
 | «Invalid OAuth state (try signing in again)» ved innlogging | Du trykte Cancel på sida til GitHub, det gjekk meir enn ti minutt der, eller nettlesaren blokkerer informasjonskapslar; logg inn igjen |
 | GitHub viser ei 404-side når du loggar inn | Client ID i Cloudflare er ikkje den til appen, eller nettstaden er ikkje deploya sidan ID-en blei lagd til |
 | «GitHub avviste innlogginga (utgått token?) - logg inn på nytt» ved publisering, eller «Ugyldig eller utgått innlogging» i Utkast, Historikk eller Oppdatering | Innlogginga har gått ut, eller ho blei avslutta hos GitHub. Logg ut og inn igjen |
+| «Denne GitHub-kontoen har ikkje tilgang til denne nettstaden» når du loggar inn | Brukarnamnet står ikkje i `ALLOWED_LOGINS` (sjekk stavinga; store og små bokstavar spelar inga rolle) |
 | «GitHub-brukaren «X» har ikkje publiseringstilgang» | Brukarnamnet står ikkje i `ALLOWED_LOGINS` (sjekk stavinga; store og små bokstavar spelar inga rolle) |
 | «Kunne ikkje committe til GitHub» | GitHub-appen er ikkje installert på repoet til nettstaden, eller løyvet **Contents** er ikkje **Read and write**; med ein OAuth-app er repoet privat og `GITHUB_SCOPE` ikkje `repo`. Det kan òg vere at nokon endra greina i same augeblinken |
 | Publiseringa verkar, men nettstaden endrar seg ikkje | `GITHUB_ROOT_DIR` manglar eller er feil, så endringa hamnar utanfor mappa til nettstaden (sjekk kva filer endringa rørte på GitHub) |

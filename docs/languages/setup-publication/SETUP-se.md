@@ -69,7 +69,7 @@ Dárbbašuvvojit álo:
 | Text | `GITHUB_REPO` | Du repo hámis `owner/name`, omd. `Artiscow/my-site` |
 | Text | `GITHUB_CLIENT_ID` | Client ID lávkkis 3 |
 | **Secret** | `GITHUB_CLIENT_SECRET` | Suollemasvuohta lávkkis 3 |
-| Text | `ALLOWED_LOGINS` | GitHub-geavaheaddjinamat mat besset almmuhit, kommain sirrejuvvon, omd. `Artiscow` |
+| Text | `ALLOWED_LOGINS` | GitHub-geavaheaddjinamat mat besset sisačálihit ja almmuhit, kommain sirrejuvvon, omd. `Artiscow` |
 
 Dušše dáin dilálašvuođain:
 
@@ -83,7 +83,7 @@ Dušše dáin dilálašvuođain:
 ## 5. Dárkkis ahte dat doaibmá
 
 1. Raba `https://<name>.pages.dev/admin/`, deaddil **Logge sisa GitHubain**, ja de **Authorize** GitHub-siiddus.
-2. Du GitHub-geavaheaddjinamma oidno bajimuš holggas. Várrehusmearka dan ovddabealde mearkkaša ahte geavaheaddjinamma ii leat `ALLOWED_LOGINS`-listtus: dárkkis čállinvuogi, ja álggat ođđa deploya.
+2. Du GitHub-geavaheaddjinamma oidno bajimuš holggas. Jos sisačáliheapmi biehttaluvvo («Denne GitHub-kontoen har ikke tilgang til dette nettstedet»), de geavaheaddjinamma ii leat `ALLOWED_LOGINS`-listtus: dárkkis čállinvuogi, ja álggat ođđa deploya.
 3. Rievdat teavstta, deaddil **Almmut**, ja de **Publiser nå**. Veaháš maŋŋel lea rievdadus vurkejuvvon du repoi, ja minuhta maŋŋel dat lea neahttabáikkis.
 
 Neahttabáiki lea dál ásahuvvon. Bagadusa eará oasit leat dasa go dárbbašat daid.
@@ -198,7 +198,7 @@ Almmolaš repos sáhttet buohkat lohkat vurkejuvvon konseapttaid ja daid mearkka
 ## Mo almmuheapmi doalahuvvo dorvvolažžan
 
 - Du sisačáliheapmi olaha dušše neahttabáikki repo ja bistá gávcci diimmu hávális; doaimmaheaddji ođasmahttá dan ieš. Dat vurkejuvvo diehtočoahkkui maid siiddu iežas skriptat eai sáhte lohkat.
-- Dušše `ALLOWED_LOGINS`-listtu geavaheaddjinamat sáhttet almmuhit; neahttabáiki dárkkista dan juohke rievdadusa oktavuođas, ii dušše doaimmaheaddjis.
+- Dušše `ALLOWED_LOGINS`-listtu geavaheaddjinamat sáhttet sisačálihit ja almmuhit; neahttabáiki dárkkista dan sisačáliheamis ja juohke rievdadusa oktavuođas, ii dušše doaimmaheaddjis.
 - Almmuheapmi sáhttá dušše čállit neahttabáikki sisdoalu ja mediafiillaid, plugin-listtu, neahttabáikekártta, `robots.txt`, ođđasitčujuhemiid ja juohke siiddu máŋgosa neahttabáikki iežas `index.html`-fiillas, ja sáhttá sihkkut plugin-máhpa. Neahttabáikki koda ja sihkkarvuođafiillat hilgojuvvojit, nu ahte olmmoš guhte válddii badjelasas doaimmahansešuvnna, ii sáhtášii bidjat koda.
 - Konseapttaid vurken čállá dušše `urd-drafts`-oaljji, ii goassege neahttabáikki iežas oaljji.
 
@@ -225,6 +225,7 @@ Dalle vudjet neahttabáiki, doaimmaheaddji ja funkšuvnnat čujuhusas `http://lo
 | «Invalid OAuth state (try signing in again)» sisačáliheamis | Deaddilit Cancel GitHub-siiddus, doppe manai eanet go logi minuhta, dahje fierpmádatlohkki hehtte diehtočoahkuid; čáliht sisa ođđasit |
 | GitHub čájeha 404-siiddu go čálihat sisa | Client ID Cloudflares ii leat appa Client ID, dahje ođđa deploy ii leat dahkkon dan rájes go dat lasihuvvui |
 | «GitHub hilggui sisačálihemi (boarásmuvvan token?) - čáliht sisa ođđasit» almmuhettiin, dahje «Gustohis dahje boarásmuvvan sisačáliheapmi» Utkast-lásis, Historihkka- dahje Ođasmahttin-panelas | Sisačáliheapmi lea nohkan, dahje dat lea loahpahuvvon GitHub-bealde. Čáliht olggos ja fas sisa |
+| «Denne GitHub-kontoen har ikke tilgang til dette nettstedet» go sisačálihat | Geavaheaddjinamma ii leat `ALLOWED_LOGINS`-listtus (dárkkis čállinvuogi; stuora ja smávva bustávat eai mearkkaš maidege) |
 | «GitHub-geavaheaddjis «X» ii leat almmuhanvuoigatvuohta» | Geavaheaddjinamma ii leat `ALLOWED_LOGINS`-listtus (dárkkis čállinvuogi; stuora ja smávva bustávat eai mearkkaš maidege) |
 | «Ii sáhttán committet GitHubii» | GitHub App ii leat sajáiduhttojuvvon neahttabáikki repoi, dahje **Contents**-lohpi ii leat **Read and write**; OAuth Appain repo lea priváhta ja `GITHUB_SCOPE` ii leat `repo`. Sáhttá maiddái leat nu ahte muhtin rievdadii oaljji seamma bottas |
 | Almmuheapmi doaibmá, muhto neahttabáiki ii rievdda | `GITHUB_ROOT_DIR` váilu dahje lea boastut, nu ahte rievdadus boahtá neahttabáikki máhpa olggobeallái (dárkkis GitHubas makkár fiillaid rievdadus guoskkahii) |

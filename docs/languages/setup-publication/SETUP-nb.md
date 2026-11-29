@@ -65,7 +65,7 @@ Trengs alltid:
 | Text | `GITHUB_REPO` | Repoet ditt som `eier/navn`, f.eks. `Artiscow/mitt-nettsted` |
 | Text | `GITHUB_CLIENT_ID` | Client ID fra steg 3 |
 | **Secret** | `GITHUB_CLIENT_SECRET` | Hemmeligheten fra steg 3 |
-| Text | `ALLOWED_LOGINS` | GitHub-brukernavnene som får publisere, adskilt med komma, f.eks. `Artiscow` |
+| Text | `ALLOWED_LOGINS` | GitHub-brukernavnene som får logge inn og publisere, adskilt med komma, f.eks. `Artiscow` |
 
 Bare i disse tilfellene:
 
@@ -79,7 +79,7 @@ Bare i disse tilfellene:
 ## 5. Sjekk at det virker
 
 1. Åpne `https://<navn>.pages.dev/admin/`, trykk **Logg inn med GitHub**, og så **Authorize** på GitHubs side.
-2. GitHub-brukernavnet ditt vises i topplinjen. Et varseltegn foran det betyr at brukernavnet ikke står i `ALLOWED_LOGINS`: sjekk stavingen, og deploy på nytt.
+2. GitHub-brukernavnet ditt vises i topplinjen. Sier admin i stedet «Denne GitHub-kontoen har ikke tilgang til dette nettstedet», står ikke brukernavnet i `ALLOWED_LOGINS`: sjekk stavingen, og deploy på nytt.
 3. Endre en tekst, trykk **Publiser**, og så **Publiser nå**. Etter et øyeblikk er endringen lagret i repoet ditt, og et minutt senere er den på nettstedet.
 
 Nettstedet er satt opp. Resten av guiden er til når du trenger det.
@@ -194,7 +194,7 @@ I et offentlig repo kan alle lese de lagrede utkastene og notatene på dem, slik
 ## Slik holdes publiseringen trygg
 
 - Innloggingen din når bare nettstedets repo og varer åtte timer om gangen; redigereren fornyer den selv. Den ligger i en informasjonskapsel sidens egne skript ikke kan lese.
-- Bare brukernavnene i `ALLOWED_LOGINS` kan publisere; nettstedet sjekker det ved hver endring, ikke bare i redigereren.
+- Bare brukernavnene i `ALLOWED_LOGINS` kan logge inn og publisere; nettstedet sjekker det ved innloggingen og ved hver endring, ikke bare i redigereren.
 - Publisering kan bare skrive nettstedets innhold og medier, pluginlista, nettstedskartet, `robots.txt`, omdirigeringene og hver sides kopi av nettstedets egen `index.html`, og kan slette en plugins mappe. Nettstedets kode og sikkerhetsfiler avvises, så den som tok over en redigeringsøkt, kunne ikke plante kode.
 - Lagring av utkast skriver bare grenen `urd-drafts`, aldri nettstedets egen gren.
 
@@ -221,6 +221,7 @@ Da kjører nettstedet, redigereren og funksjonene på `http://localhost:8788`. E
 | «Invalid OAuth state (try signing in again)» ved innlogging | Du trykket Cancel på GitHubs side, det gikk mer enn ti minutter der, eller nettleseren blokkerer informasjonskapsler; logg inn igjen |
 | GitHub viser en 404-side når du logger inn | Client ID i Cloudflare er ikke appens, eller nettstedet er ikke deployet siden den ble lagt til |
 | «GitHub avviste innloggingen (utløpt token?) - logg inn på nytt» ved publisering, eller «Ugyldig eller utløpt innlogging» i Utkast, Historikk eller Oppdatering | Innloggingen har gått ut, eller den ble avsluttet hos GitHub. Logg ut og inn igjen |
+| «Denne GitHub-kontoen har ikke tilgang til dette nettstedet» når du logger inn | Brukernavnet står ikke i `ALLOWED_LOGINS` (sjekk stavingen; store og små bokstaver spiller ingen rolle) |
 | «GitHub-brukeren «X» har ikke publiseringstilgang» | Brukernavnet står ikke i `ALLOWED_LOGINS` (sjekk stavingen; store og små bokstaver spiller ingen rolle) |
 | «Kunne ikke committe til GitHub» | GitHub-appen er ikke installert på nettstedets repo, eller tillatelsen **Contents** er ikke **Read and write**; med en OAuth-app er repoet privat og `GITHUB_SCOPE` ikke `repo`. Det kan også være at noen endret grenen i samme øyeblikk |
 | Publiseringen virker, men nettstedet endres ikke | `GITHUB_ROOT_DIR` mangler eller er feil, så endringen havner utenfor nettstedets mappe (sjekk hvilke filer endringen rørte på GitHub) |

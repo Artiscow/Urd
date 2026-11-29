@@ -67,7 +67,7 @@ Always needed:
 | Text | `GITHUB_REPO` | Your repo as `owner/name`, e.g. `Artiscow/my-site` |
 | Text | `GITHUB_CLIENT_ID` | The Client ID from step 3 |
 | **Secret** | `GITHUB_CLIENT_SECRET` | The secret from step 3 |
-| Text | `ALLOWED_LOGINS` | The GitHub usernames allowed to publish, separated by commas, e.g. `Artiscow` |
+| Text | `ALLOWED_LOGINS` | The GitHub usernames allowed to log in and publish, separated by commas, e.g. `Artiscow` |
 
 Only in these cases:
 
@@ -81,7 +81,7 @@ Only in these cases:
 ## 5. Check that it works
 
 1. Open `https://<name>.pages.dev/admin/`, press **Log in with GitHub**, and then **Authorize** on GitHub's page.
-2. Your GitHub username appears in the top bar. A warning sign in front of it means the username is not in `ALLOWED_LOGINS`: check the spelling, and deploy again.
+2. Your GitHub username appears in the top bar. If the admin says «This GitHub account does not have access to this site» instead, the username is not in `ALLOWED_LOGINS`: check the spelling, and deploy again.
 3. Change a text, press **Publish**, then **Publish now**. After a moment the change is saved in your repo, and about a minute later it is on the site.
 
 The site is set up. The rest of this guide is for when you need it.
@@ -196,7 +196,7 @@ On a public repo, anyone can read the saved drafts and the notes on them, as the
 ## How publishing is kept safe
 
 - Your login reaches the site's repo alone and lasts eight hours at a time; the editor renews it by itself. It is kept in a cookie the page's own scripts cannot read.
-- Only the usernames in `ALLOWED_LOGINS` can publish; the site checks this on every change, not only in the editor.
+- Only the usernames in `ALLOWED_LOGINS` can log in and publish; the site checks this at the login and on every change, not only in the editor.
 - Publishing can only write the site's content and media, the plugin list, the sitemap, `robots.txt`, the redirects and each page's copy of the site's own `index.html`, and can delete a plugin's folder. The site's code and security files are refused, so someone who took over an editor session could not plant code.
 - Saving drafts writes only the `urd-drafts` branch, never the site's own branch.
 
@@ -223,6 +223,7 @@ The site, the editor and the functions then all run on `http://localhost:8788`. 
 | «Invalid OAuth state (try signing in again)» when logging in | You pressed Cancel on GitHub's page, more than ten minutes passed there, or the browser blocks cookies; log in again |
 | GitHub shows a 404 page when you log in | The Client ID in Cloudflare is not the app's, or the site has not been deployed since it was added |
 | «GitHub rejected the login (expired token?) - sign in again» when publishing, or «Invalid or expired sign-in» in Drafts, History or Updates | The login has run out, or it was ended on GitHub's side. Log out and in again |
+| «This GitHub account does not have access to this site» when you log in | The username is not in `ALLOWED_LOGINS` (check the spelling; capital letters do not matter) |
 | «The GitHub user "X" does not have publishing access» | The username is not in `ALLOWED_LOGINS` (check the spelling; capital letters do not matter) |
 | «Could not commit to GitHub» | The GitHub App is not installed on the site's repo, or its **Contents** permission is not **Read and write**; with an OAuth App, the repo is private and `GITHUB_SCOPE` is not `repo`. It can also be someone changing the branch at the same moment |
 | Publishing works, but the site does not change | `GITHUB_ROOT_DIR` is missing or wrong, so the change lands outside the website's folder (check which files the change touched on GitHub) |

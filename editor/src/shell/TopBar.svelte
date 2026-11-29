@@ -341,9 +341,7 @@
       title={ed.chromeVisible ? ta('tip.chromeHide') : ta('tip.chromeShow')}
     >{#if ed.chromeVisible}{@html ICONS.eye} <span class="btn-label">{ta('ui.cleanView')}</span>{:else}{@html ICONS.pencil} <span class="btn-label">{ta('ui.edit')}</span>{/if}</button>
     {#if ed.auth?.loggedIn}
-      <span class="who" title={ed.auth.allowed ? ta('tip.hasPublishAccess') : ta('tip.noPublishAccess')}>
-        {#if !ed.auth.allowed}{@html ICONS.warn}{/if}{ed.auth.login}
-      </span>
+      <span class="who">{ed.auth.login}</span>
       <button type="button" class="ghost topbar-tall sign-out" title={ta('ui.signOut')} aria-label={ta('ui.signOut')} onclick={ed.signOut}>{@html ICONS.signOut}</button>
     {:else if ed.auth}
       <!-- Login keeps its text at all widths. -->

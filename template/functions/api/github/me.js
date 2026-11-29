@@ -1,10 +1,10 @@
 /**
- * GET /api/github/me: the sign-in status { loggedIn, login?, allowed?, renewIn?, renewFailed? }, renewing a sign-in that falls due, or soon with ?soon=1.
+ * GET /api/github/me: the status { loggedIn, login?, allowed?, refused?, renewIn?, renewFailed? }; renews a sign-in that falls due, ends one off the site's list.
  */
 import { cfg, currentUser } from '../../_lib/github.js';
 import { readCookie } from '../../_lib/cookies.js';
 import { isAllowedLogin } from '../../_lib/guard.js';
-import { SESSION_COOKIE, RENEW_SOON, readRenewal, renewDue, renewIn, renewToken, sessionCookies, nowSeconds } from '../../_lib/session.js';
+import { SESSION_COOKIE, RENEW_SOON, readRenewal, renewDue, renewIn, renewToken, revokeToken, sessionCookies, endSessionCookies, nowSeconds } from '../../_lib/session.js';
 
 const json = (body, status = 200, cookies = []) => {
   const headers = new Headers({ 'content-type': 'application/json' });
@@ -40,10 +40,16 @@ export async function onRequestGet({ request, env }) {
 
   try {
     const user = await currentUser(token);
+    if (!isAllowedLogin(user.login, env)) {
+      try {
+        await revokeToken(cfg(env), token);
+      } catch { /* the app not configured: the cookies end all the same */ }
+      return json({ loggedIn: false, refused: true }, 200, endSessionCookies());
+    }
     return json({
       loggedIn: true,
       login: user.login,
-      allowed: isAllowedLogin(user.login, env),
+      allowed: true,
       ...(expiresAt ? { renewIn: renewIn(expiresAt, now) } : {}),
     }, 200, cookies);
   } catch (err) {

@@ -286,6 +286,7 @@ async function init() {
   // The steps kept from the last session in this browser, taken up when the drafts are the ones they were kept with.
   await historyState.loadKept();
   await signedIn;
+  tellRefusedSignIn();
   // The publish baseline is fetched only when signed in.
   if (auth) updaterState.refreshBaseSha();
   // The update check runs at the start for a publisher, so a new Urd is told in the admin's navigation without the Updates panel open.
@@ -606,6 +607,15 @@ function planRenewal(seconds) {
   if (wait) renewTimer = setTimeout(() => checkAuth(), wait * 1000);
 }
 
+/** A sign-in the site refused (callback.js sends «?signin=refused») is told once to who is not signed in, and its mark leaves the address. */
+function tellRefusedSignIn() {
+  const url = new URL(location.href);
+  if (url.searchParams.get('signin') !== 'refused') return;
+  url.searchParams.delete('signin');
+  history.replaceState(history.state, '', url);
+  if (!auth) setStatus(ta('status.signInRefused'), 'error');
+}
+
 /** Renews the sign-in first where it falls due within RENEW_LEAD, before a call that reaches GitHub (a publish, a save of drafts). */
 async function renewIfDue() {
   if (renewDue(RENEW_LEAD)) await checkAuth({ soon: true });
@@ -647,6 +657,7 @@ async function readStatus({ soon = false } = {}, retried = false) {
     return readStatus({ soon }, true);
   }
   auth = data;
+  if (data.refused) setStatus(ta('status.signInRefused'), 'error');
   if (!data.renewFailed) planRenewal(data.renewIn);
 }
 
