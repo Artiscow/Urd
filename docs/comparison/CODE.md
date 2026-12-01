@@ -813,6 +813,7 @@ There has never been a «Safari 19»: Apple went from 18 straight to 26 in Septe
 | Web Locks / `BroadcastChannel` | 69 / 54 | 96 / 38 | 15.4 / 15.4 | Widely | Coordinating editor tabs that share the browser's drafts | [ws](https://webstatus.dev/features/web-locks), [ws](https://webstatus.dev/features/broadcast-channel) (primary) |
 | Origin private file system | 108 | 111 | 16.4 | Widely | Offline editor drafts | [ws](https://webstatus.dev/features/origin-private-file-system) (primary) |
 | File System Access (`showSaveFilePicker`) | 86 | no | no | Limited | Export, Chrome only; fallback `<a download>` | [ws](https://webstatus.dev/features/file-system-access) (primary) |
+| EyeDropper API (`new EyeDropper().open()`) | 95 on the desktop (96 per web-features); not on Android, nor on Linux under Wayland | no (Mozilla's position names concerns) | no (WebKit's position names concerns) | Limited | The colour picker's eyedropper, drawn only where `'EyeDropper' in window` (`ColorPicker.svelte`); elsewhere the picker works without it | [ws](https://webstatus.dev/features/eyedropper), [bcd](https://github.com/mdn/browser-compat-data/blob/main/api/EyeDropper.json) (primary, read 1 December 2026) |
 | `ariaNotify()` | 141 | 150 | 27 | **Newly, 14 September 2026** | Announce «Block moved» without live regions (the calendar and checkout use `aria-live` today): T64 | [ws](https://webstatus.dev/features/arianotify) (primary) |
 | Promise-returning scroll methods | 150 | no | no | Limited | `await el.scrollIntoView()` | [ws](https://webstatus.dev/features/scroll-promises) (primary) |
 | `CompressionStream` | 80 | 113 (Brotli 147) | 16.4 | Widely | Compress exported site bundles | [ws](https://webstatus.dev/features/compression-streams) (primary) |
@@ -1291,6 +1292,7 @@ Sources for the table: [Lighthouse: passive listeners](https://developer.chrome.
 - **`contrast-color()` in Firefox.** 146 per the Firefox 146 release notes and web.dev's April 2026 table; webstatus's data appeared to show 137.
 - **JPEG XL in Firefox.** Planned for 157, slipped to 158 (13 October 2026).
 - **Cookie Store and `hidden="until-found"`.** All three engines ship the core API, but web-features keeps them «limited» because of sub-features or partial support.
+- **EyeDropper in Chrome.** MDN's data says 95; webstatus says 96 (15 November 2021).
 - **Method.** The webstatus values came through an API extraction step and the important ones were cross-checked against MDN's data and release notes. Live Interop 2026 per-browser scores could not be read, since the dashboard needs JavaScript.
 
 ---
