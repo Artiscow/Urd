@@ -691,6 +691,7 @@ There has never been a «Safari 19»: Apple went from 18 straight to 26 in Septe
 | `light-dark()` for images | 150 | 150 | 27 | **Newly, 14 September 2026** | A logo per colour scheme without media queries: T62 | [ws](https://webstatus.dev/features/light-dark-image) (primary) |
 | `contrast-color()` | 147 | 146 | 26 | **Newly, 10 April 2026** | In use: text on accent surfaces (`theme.js:146`), black or white only | [web.dev April 2026](https://web.dev/blog/web-platform-04-2026), [ws](https://webstatus.dev/features/contrast-color) (primary) |
 | `color-mix()` | 111 | 113 | 16.2 | Widely (November 2025); more than two colours in Firefox 150 and Safari 27 | In use (193 in base.css) | [ws](https://webstatus.dev/features/color-mix) (primary) |
+| `oklch()` / `oklab()` | 111 | 113 | 15.4 | Widely (November 2025) | A colour typed as OKLCH kept as typed (0.7.9.9), and the theme made in OKLCH from one colour in v0.8 DS-4 (DESIGN.md D15), each with a plain fallback colour before it; the colour picker's palette is laid out in OKLCH and written as colour codes today (`colour-grid.js`) | [ws](https://webstatus.dev/features/oklab) (primary, read 2 December 2026) |
 | Relative colour syntax | 125 | 128 | 18 | Newly, September 2024 | Tints and shades from one brand token (an OKLCH theme from one colour, v0.8 DS-4) | [ws](https://webstatus.dev/features/relative-color) (primary) |
 | `alpha()` | 151 to 152 | 155 | 27 | Newly, 14 September 2026 | `alpha(from var(--brand) / .5)` | [ws](https://webstatus.dev/features/alpha) (primary) |
 | `progress()` | 138 | 155 | 26 | **Newly, 1 September 2026** | Fluid type and opacity driven by container width (the fluid type scale, v0.8 DS-1) | [ws](https://webstatus.dev/features/progress-function) (primary) |
@@ -726,6 +727,8 @@ There has never been a «Safari 19»: Apple went from 18 straight to 26 in Septe
 | `hanging-punctuation` | no | no | Partial since 10, full in 26.5 | Limited | Optical margins for the quote block | [bcd](https://github.com/mdn/browser-compat-data/blob/main/css/properties/hanging-punctuation.json) (primary) |
 | `initial-letter` | 110 | no (pref only) | `-webkit-` prefix since 9 | Limited | A drop cap behind a gate (v0.8 DS-2) | [bcd](https://github.com/mdn/browser-compat-data/blob/main/css/properties/initial-letter.json) (primary) |
 | `font-size-adjust` | 127 | 118 | 17 | Newly, July 2024 | Consistent x-height across the system font stacks Urd uses | [ws](https://webstatus.dev/features/font-size-adjust) (primary) |
+| `font-display` | 60 | 58 | 11.1 | Widely (July 2022) | `swap` or `fallback` in every `@font-face` of the larger choice of fonts and of the owner's own (v0.8 FO-1 and FO-2, T48), so the text shows in the system stack while a font loads; Figma Sites' `block` is the anti-pattern | [ws](https://webstatus.dev/features/font-display) (primary, read 2 December 2026) |
+| Font Loading API (`document.fonts`, `FontFace`) | 35 | 41 | 10 | Widely (July 2022) | A face loaded before its name is written in it, in the font picker (0.7.43.3) and on the Theme panel's card (0.7.43.4), once fonts are files (v0.8 FO-1 and FO-2); an owner's font file tried as a `FontFace` before it joins the list (FO-2) | [ws](https://webstatus.dev/features/font-loading) (primary, read 2 December 2026) |
 | `dynamic-range-limit` | 136 | no | 26 (partial) | Limited | Tone down HDR photos in galleries | [bcd](https://github.com/mdn/browser-compat-data/blob/main/css/properties/dynamic-range-limit.json) (primary) |
 | `@page` `size` and margins | 15 | 95 | 18.2 | Newly, December 2024 | Print styles (0.7.22): T78 | [ws](https://webstatus.dev/features/page-setup) (primary) |
 | Page-margin boxes (`@top-center` and friends) | 131 | no | no | Limited | Running headers and footers in print | [bcd](https://github.com/mdn/browser-compat-data/blob/main/css/at-rules/page.json) (primary) |
@@ -734,6 +737,7 @@ There has never been a «Safari 19»: Apple went from 18 straight to 26 in Septe
 | `@media (scripting)` | 120 | 113 | 17 | Widely | Styles for the no-JS end state (with T37) | [ws](https://webstatus.dev/features/scripting) (primary) |
 | `prefers-reduced-transparency` | 119 | no (pref) | no | Limited | The glass level (0.7.9) | [ws](https://webstatus.dev/features/prefers-reduced-transparency) (primary) |
 | `prefers-contrast` / `forced-colors` | 96 / 90 | 101 / 81 | 14.1 / 16 | Widely | Safe; editor outlines that survive forced colours (T8); the admin's contrast step (E56, T117) | [ws](https://webstatus.dev/features/prefers-contrast), [ws](https://webstatus.dev/features/forced-colors) (primary) |
+| `color-gamut` media query | 58 | 110 | 10 | Widely (August 2025) | Wide-gamut colours and the P3 boost of the OKLCH theme behind `@media (color-gamut: p3)`, v0.8 DS-4 (DESIGN.md D15), the sRGB colour staying the end state | [ws](https://webstatus.dev/features/color-gamut) (primary, read 2 December 2026) |
 
 #### HTML
 

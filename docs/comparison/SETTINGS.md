@@ -305,7 +305,7 @@ Urd: the form block (ELEMENTS.md #171 to #199 and #325).
 | A field filled from the page address | KB, SQ | Missing | v0.8 ER-E (a hidden field filled from the page address) |
 | Fields shown by an earlier answer | SQ | Missing | v0.8 ER-E (conditional fields) |
 | File upload: several files, a limit on their number and size | BI, KB, SQ, SH | Missing | Not taken: needs storage; an endpoint provider can do it (ELEMENTS.md #190) |
-| The fields' look (boxed or underlined, shape, fill, border) | KB, SP, SQ | Missing: one look from the theme | v0.8 ER-E (the form's designs in the design picker); v0.8 DS-3 (input tokens: radius, border width, colours) |
+| The fields' look (boxed or underlined, shape, fill, border) | KB, SP, SQ | Missing: one look from the theme | v0.8 ER-E (the form's designs in the design picker); 0.7.43.4 The site's look (form fields in the Theme panel: shape, look, border width, colours) |
 | The form in a pop-up | SQ, SH | Missing | v0.8 ER-A (a popup block holding a form, opened by a click); opening by itself: Not taken: an overlay the visitor did not ask for (FEATURES.md «Promotional pop-ups») |
 | Stored entries with a CSV export | SQ, SH | Missing | Not taken: an endpoint provider has one (FEATURES.md «Submissions inbox») |
 | Copy and blind-copy recipients, and a reply-to, on the email a form sends | KB, SP | Missing: the mailto draft goes to one recipient with a subject | v0.8 ER-E (copy and blind-copy recipients, and a reply-to on the email the site's own function sends) |
@@ -709,7 +709,7 @@ Urd: the product block, the basket and the checkout (ELEMENTS.md #206, #208, #21
 | A quick view, with a link to the product's own page | SQ, SH | Partial: a quick view in a dialog with the pictures, the text and the choices; no product page to link to | v0.8 product permalinks («See the product page» in the quick view) |
 | Zoom on the product's pictures | SQ, SH | Missing | v0.8 product permalinks (a closer view, by zoom or the lightbox) |
 | A quantity field beside the buy button | SQ, SH | Partial: a quantity field on a product with limits (0.7.10.26), else one at a time | v0.8 ER-D (a quantity field beside the buy button and in the quick view) |
-| The quantity field's look: square, rounded, a pill or the number alone, with its colours | SQ | Partial: a number field between minus and plus on a product with limits (0.7.10.26), in the theme's one look | v0.8 DS-3 (input tokens: radius, border width, colours) |
+| The quantity field's look: square, rounded, a pill or the number alone, with its colours | SQ | Partial: a number field between minus and plus on a product with limits (0.7.10.26), in the theme's one look | 0.7.43.4 The site's look (form fields in the Theme panel: shape, look, border width, colours) |
 | The buy button's style, shape and padding | SQ | Partial: one look, filled in the accent colour with the theme's small corners | v0.8 DS-3 (component tokens for buttons: radius, border width, case); v0.8 ER-I (product card designs: the card and its buy button) |
 | A most per order | SQ, SH | Has: a least and a most per basket line, 1 to 99, held by the payment (0.7.10.26) | - |
 | What follows an add: a notice or the basket drawer opening | SQ, SH | Partial: «Added to basket!» on the button for a moment | v0.8 ER-D (a notice on the page or the basket drawer opening) |
