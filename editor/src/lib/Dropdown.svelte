@@ -6,6 +6,7 @@
   import { untrack } from 'svelte';
   import { lingering, menuMotion } from './motion.svelte.js';
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
+  import { zoomOf } from './chrome-zoom.js';
 
   let { value = null, options = [], onchange, title = null, disabled = false, filled = false, compact = false, labelledby = null, fit = false, stay = false } = $props();
 
@@ -26,13 +27,15 @@
 
   function place() {
     const r = rootEl.getBoundingClientRect();
-    const height = Math.min(320, options.reduce((sum, option) => sum + (option[2] ? 76 : 32), 12));
-    const width = Math.max(r.width, 160);
+    // Placed on screen, the list's own size zoomed with the chrome, and set in its own px.
+    const z = zoomOf(rootEl);
+    const height = Math.min(320, options.reduce((sum, option) => sum + (option[2] ? 76 : 32), 12)) * z;
+    const width = Math.max(r.width, 160 * z);
     const below = r.bottom + height + 8 <= window.innerHeight;
     pos = {
-      top: below ? r.bottom + 4 : Math.max(8, r.top - height - 4),
-      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
-      width,
+      top: (below ? r.bottom + 4 : Math.max(8, r.top - height - 4)) / z,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) / z,
+      width: width / z,
     };
   }
 

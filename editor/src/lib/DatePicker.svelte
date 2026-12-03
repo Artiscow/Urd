@@ -7,6 +7,7 @@
   import { ta, adminLang } from '$engine/i18n.js';
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
   import { parseDateValue, formatDateValue, weekStartFor, weekdayNames, monthName, monthGrid, shiftMonth, shiftDays, todayParts, formatDateLabel } from './date-grid.js';
+  import { zoomOf } from './chrome-zoom.js';
 
   let { value = '', time = false, onchange, title = null, placeholder = null } = $props();
 
@@ -43,12 +44,14 @@
 
   function place() {
     const r = rootEl.getBoundingClientRect();
-    const height = time ? 372 : 330;
-    const width = 272;
+    // Placed on screen, the card's own size zoomed with the chrome, and set in its own px.
+    const z = zoomOf(rootEl);
+    const height = (time ? 372 : 330) * z;
+    const width = 272 * z;
     const below = r.bottom + height + 8 <= window.innerHeight;
     pos = {
-      top: below ? r.bottom + 4 : Math.max(8, r.top - height - 4),
-      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)),
+      top: (below ? r.bottom + 4 : Math.max(8, r.top - height - 4)) / z,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) / z,
     };
   }
 

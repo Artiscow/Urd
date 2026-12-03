@@ -22,6 +22,22 @@
     --urd-wash-7: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
   }
 
+  /* «Text size» scales the chrome whole, never the canvas; a help card on the body takes it as the chrome scale (hint.js), a chip inside the chrome by its zoom */
+  @supports (zoom: 1) {
+    .topbar, .panel-strip, .rail, .panel, .panel-handle, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .stage-area :is(section.ct, .it, .pt, .phone-dock),
+    :is(dialog.dx, .float-window):not(:is(.topbar, .panel-strip, .rail, .panel) *) {
+      zoom: var(--urd-text-size, 1);
+      --urd-zoom-here: var(--urd-text-size, 1);
+      --urd-chrome-scale: 1;
+    }
+  }
+
+  /* The window's units are zoomed too, so a length of the window is divided by the zoom it is drawn at */
+  :root {
+    --urd-zoom-here: 1;
+  }
+
   /* The admin's own slim scrollbar, in the theme's wash so it does not stand out */
   * {
     scrollbar-width: thin;
@@ -45,7 +61,7 @@
   .editor {
     display: flex;
     flex-direction: column;
-    height: 100vh;
+    height: calc(100vh / var(--urd-zoom-here));
   }
 
   .topbar.hidden,
@@ -147,7 +163,7 @@
     align-items: center;
     gap: 0.6rem;
     max-width: 44ch;
-    max-height: 40vh;
+    max-height: calc(40vh / var(--urd-zoom-here));
     overflow-y: auto;
     padding: 0.6em 0.9em;
     font-size: 0.85rem;
@@ -482,7 +498,7 @@
 
   /* The two-column collections editor: the panel widened while a collection is open, never past more than half the window */
   .panel.panel-wide {
-    width: min(680px, 50vw);
+    width: min(680px, calc(50vw / var(--urd-zoom-here)));
   }
 
   /* Two columns that scroll on their own (panels/CollectionsPanel.svelte), the panel standing still; a CSV import scrolls the panel as any other. */
@@ -607,13 +623,13 @@
 
   /* The block menu: a floating version of the Properties content next to the block */
   .block-menu {
-    --menu-w: min(400px, 100vw - var(--menu-min, 8px) - 8px);
+    --menu-w: min(400px, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
     position: fixed;
     z-index: 320;
-    left: clamp(var(--menu-min, 8px), var(--menu-left), 100vw - var(--menu-w) - 8px);
-    top: clamp(8px, var(--menu-top), 100vh - min(72vh, 620px) - 8px);
+    left: clamp(var(--menu-min, 8px), var(--menu-left), calc(100vw / var(--urd-zoom-here)) - var(--menu-w) - 8px);
+    top: clamp(8px, var(--menu-top), calc(100vh / var(--urd-zoom-here)) - min(calc(72vh / var(--urd-zoom-here)), 620px) - 8px);
     width: var(--menu-w);
-    max-height: min(72vh, 620px);
+    max-height: min(calc(72vh / var(--urd-zoom-here)), 620px);
     font-size: 0.85rem;
     display: flex;
     flex-direction: column;
@@ -657,16 +673,16 @@
 
   /* Wide: room for two columns of settings (MENU_WIDE_W in menu/state.svelte.js) */
   .block-menu.wide {
-    --menu-w: min(660px, 100vw - var(--menu-min, 8px) - 8px);
+    --menu-w: min(660px, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
   }
 
   /* Small: one group of a tool from the bar, 18 to 25 rem wide, kept inside the window by its measured size (fitSmallMenu in state/page.svelte.js). */
   .block-menu.small {
-    --menu-w: min(var(--menu-fit-w, 320px), 100vw - var(--menu-min, 8px) - 8px);
-    top: clamp(8px, var(--menu-top), 100vh - min(var(--menu-h, 620px), 72vh, 620px) - 8px);
+    --menu-w: min(var(--menu-fit-w, 320px), calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
+    top: clamp(8px, var(--menu-top), calc(100vh / var(--urd-zoom-here)) - min(var(--menu-h, 620px), calc(72vh / var(--urd-zoom-here)), 620px) - 8px);
     width: max-content;
-    min-width: min(18rem, 100vw - var(--menu-min, 8px) - 8px);
-    max-width: min(25rem, 100vw - var(--menu-min, 8px) - 8px);
+    min-width: min(18rem, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
+    max-width: min(25rem, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
   }
 
   /* The small window's name takes the room between its drawing and its buttons */
@@ -1196,8 +1212,8 @@
     cursor: default;
     display: grid;
     gap: 0.15rem;
-    width: min(22rem, 86vw);
-    max-height: min(64vh, 30rem);
+    width: min(22rem, calc(86vw / var(--urd-zoom-here)));
+    max-height: min(calc(64vh / var(--urd-zoom-here)), 30rem);
     padding: 0.4rem;
     overflow-y: auto;
     background: var(--urd-color-surface);
@@ -1207,7 +1223,7 @@
   }
 
   .cap-pop.cap-tiles {
-    width: min(27rem, 92vw);
+    width: min(27rem, calc(92vw / var(--urd-zoom-here)));
   }
 
   .cap-pop-title {
@@ -4123,7 +4139,7 @@
 
   /* One of several things a question weighs (publishing's warnings): its heading, then its lines; each after the first under a rule */
   .setup-card.confirm-wide {
-    width: min(32rem, calc(100vw - 2rem));
+    width: min(32rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
   }
 
   .confirm-section {
@@ -4152,14 +4168,17 @@
     inset: 0;
     z-index: 400;
     display: grid;
-    place-items: center;
+    /* A card taller than the window, at a large «Text size», scrolls from its top */
+    place-items: safe center;
+    overflow-y: auto;
+    padding-block: 1rem;
     background: var(--urd-scrim);
   }
 
   .setup-card {
     display: grid;
     gap: 0.8rem;
-    width: min(26rem, calc(100vw - 2rem));
+    width: min(26rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
     padding: 1.4rem;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
@@ -5177,7 +5196,7 @@
     right: 0;
     min-width: 17rem;
     max-width: 22rem;
-    max-height: min(40rem, calc(100vh - 5rem));
+    max-height: min(40rem, calc(calc(100vh / var(--urd-zoom-here)) - 5rem));
   }
 
   .publish-pop > * {
@@ -5234,39 +5253,21 @@
   /* ---- The fold steps: the top bar keeps one height and folds in fixed steps, its button texts first, then the clusters one at a time. */
   .badge-mini { display: none; }
 
-  /* Step 1: the buttons on the right become icons and the GitHub user is hidden; Publish keeps its word. */
-  @media (max-width: 1179px) {
-    .btn-label { display: none; }
-    .badge-mini { display: inline; }
-    .who { display: none; }
-  }
+  /* Step 1: the buttons on the right become icons and the GitHub user is hidden; Publish keeps its word (the steps are set by the shell, FOLD_LABELS and FOLD_MQ). */
+  .editor[data-fold~="labels"] .btn-label { display: none; }
+  .editor[data-fold~="labels"] .badge-mini { display: inline; }
+  .editor[data-fold~="labels"] .who { display: none; }
 
-  /* The page-tabs layout's Site menu takes room, so its steps come FOLD_OFFSET (80 px) earlier: each query below has a twin under its data-layout. */
-  @media (max-width: 1159px) {
-    .editor[data-layout="page-tabs"] .topbar { gap: 0.5rem; }
-    .editor[data-layout="page-tabs"] .topbar-group { gap: 0.5rem; }
-  }
+  /* Step 2: the View cluster becomes a menu, the first of the three to yield, and the gaps tighten. */
+  .editor[data-fold~="view"] .topbar { gap: 0.5rem; }
+  .editor[data-fold~="view"] .topbar-group { gap: 0.5rem; }
 
-  /* Step 2: the View cluster becomes a menu (FOLD_MQ.view), the first of the three to yield. */
-  @media (max-width: 1079px) {
-    .topbar { gap: 0.5rem; }
-    .topbar-group { gap: 0.5rem; }
+  /* The last step: the Zoom cluster becomes a menu, and the gaps and edge margins tighten fully. */
+  .editor[data-fold~="zoom"] .topbar {
+    gap: 0.4rem;
+    padding-inline: 0.7rem;
   }
-
-  /* Step 3: the Device cluster becomes a menu (FOLD_MQ.device). */
-  @media (max-width: 999px) {
-    .editor[data-layout="page-tabs"] .topbar { gap: 0.4rem; padding-inline: 0.7rem; }
-    .editor[data-layout="page-tabs"] .topbar-group { gap: 0.4rem; }
-  }
-
-  /* Step 4: the Zoom cluster becomes a menu (FOLD_MQ.zoom), the last of the three, and the gaps and edge margins tighten fully. */
-  @media (max-width: 919px) {
-    .topbar {
-      gap: 0.4rem;
-      padding-inline: 0.7rem;
-    }
-    .topbar-group { gap: 0.4rem; }
-  }
+  .editor[data-fold~="zoom"] .topbar-group { gap: 0.4rem; }
 
   /* The clusters' shell is one node for the outside-click check and draws no box, so its children stand in the top bar's flex. */
   .toolset { display: contents; }

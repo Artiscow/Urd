@@ -12,6 +12,8 @@
   import { ICONS } from '../lib/icons.js';
   import DraftsMarks from './DraftsMarks.svelte';
   import { partsState, PANEL_PARTS } from '../lib/parts.svelte.js';
+  import { ZOOMED } from '../lib/chrome-zoom.js';
+  import { chromeZoomState } from '../lib/zoom-state.svelte.js';
   const ed = getContext('urd-editor');
   let { name, variant = 'tab', menus = true } = $props();
   /** The menu stands beside its button (a row, an icon, a word) rather than under it (a tab). */
@@ -46,7 +48,7 @@
   let wrap = $state(null);
   let tab = $state(null);
   let list = $state(null);
-  let pos = $state({ top: 0, left: 0 });
+  let pos = $state({ top: 0, left: 0, maxHeight: 320 });
   let timer = null;
   /** Whether a mouse is on the tab or one of its menus, from its own pointer events. */
   let hovering = false;
@@ -78,15 +80,22 @@
     setOpen(next);
   }
 
-  /** The menu's place: under a tab, or beside a row, an icon or a word; inside the window, on the button's other side where there is no room. */
+  /** The chrome's zoom on the tab and its menus, which are placed on screen and set in their own px. */
+  const zoomState = chromeZoomState();
+  /* The tab's zoom, read as state so an open menu follows «Text size». */
+  const zoom = () => (tab?.closest(ZOOMED) ? zoomState.value : 1);
+
+  /** The menu's place on screen: under a tab, or beside a row, an icon or a word; inside the window, on the button's other side where there is no room. */
   function place() {
     if (!tab) return pos;
     const r = tab.getBoundingClientRect();
-    const width = list?.offsetWidth ?? 0;
-    const height = list?.offsetHeight ?? 0;
-    if (!beside) return { top: r.bottom, left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) };
-    const left = r.right + 2 + width > window.innerWidth - 8 && r.left - width - 2 >= 8 ? r.left - width - 2 : r.right + 2;
-    return { top: Math.max(8, Math.min(r.top - 5, window.innerHeight - height - 8)), left };
+    const z = zoom();
+    const width = (list?.offsetWidth ?? 0) * z;
+    const height = (list?.offsetHeight ?? 0) * z;
+    const room = (top) => ({ top, maxHeight: window.innerHeight - top - 8 });
+    if (!beside) return { ...room(r.bottom), left: Math.max(8, Math.min(r.left, window.innerWidth - width - 8)) };
+    const left = r.right + 2 * z + width > window.innerWidth - 8 && r.left - width - 2 * z >= 8 ? r.left - width - 2 * z : r.right + 2 * z;
+    return { ...room(Math.max(8, Math.min(r.top - 5 * z, window.innerHeight - height - 8))), left };
   }
 
   /** This tab, as the one whose menu stands open (tab-menu-open.svelte.js): a symbol, which the shared state keeps as it is. */
@@ -128,8 +137,9 @@
   function besideRow(row, from) {
     const r = row.getBoundingClientRect();
     const m = from.getBoundingClientRect();
-    const top = Math.max(8, Math.min(r.top - 5, window.innerHeight - 168));
-    return { top, left: m.right + 2, after: m.right + 2, before: m.left - 2, maxHeight: Math.max(160, window.innerHeight - top - 8) };
+    const z = zoom();
+    const top = Math.max(8, Math.min(r.top - 5 * z, window.innerHeight - 168 * z));
+    return { top, left: m.right + 2 * z, after: m.right + 2 * z, before: m.left - 2 * z, maxHeight: Math.max(160 * z, window.innerHeight - top - 8) };
   }
 
   /** The side a submenu of this width stands on: the one it prefers where the window has room, else the other, else held inside the window. */
@@ -153,7 +163,7 @@
     subPos = place;
     sub = id;
     await tick();
-    const { side, left } = sideFor(place, subEl?.offsetWidth ?? 0, 'right');
+    const { side, left } = sideFor(place, (subEl?.offsetWidth ?? 0) * zoom(), 'right');
     subSide = side;
     subPos = { ...place, left };
   }
@@ -169,7 +179,7 @@
     actPos = { ...place, left: subSide === 'left' ? place.before : place.after };
     act = id;
     await tick();
-    const { left } = sideFor(place, actEl?.offsetWidth ?? 0, subSide);
+    const { left } = sideFor(place, (actEl?.offsetWidth ?? 0) * zoom(), subSide);
     actPos = { ...place, left };
   }
 
@@ -396,7 +406,7 @@
       <!-- A press on a row keeps the focus where it is, so a browser that does not focus a pressed button never closes the menu under the click (the focusout above) -->
       <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
       <div class="tab-menu-list" class:lines={ed.tabMenus === 'lines'} id={menuId} popover="manual" role="group" aria-label={name === 'collections' ? ed.PANEL_LABELS[name] : ta('tip.panelTab.menu', { panel: ed.PANEL_LABELS[name] })}
-        style="top: {pos.top}px; left: {pos.left}px; max-height: calc(100vh - {pos.top}px - 8px)" bind:this={list} use:topLayer transition:menuMotion={{ duration: replaced ? 0 : undefined }} onmousedown={(e) => e.preventDefault()}>
+        style="top: {pos.top / zoom()}px; left: {pos.left / zoom()}px; max-height: {pos.maxHeight / zoom()}px" bind:this={list} use:topLayer transition:menuMotion={{ duration: replaced ? 0 : undefined }} onmousedown={(e) => e.preventDefault()}>
         {#if variant === 'rail'}
           <!-- Beside an icon, the panel's name heads the menu in the tooltip's place, and opens the panel -->
           <button type="button" class="tab-menu-head" onclick={() => { now(false); ed.togglePanel(name); }}>{label}</button>
@@ -425,7 +435,7 @@
         <!-- The submenu of a collection's entries, in the top layer beside its row; the mouse on it keeps it -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div class="tab-menu-list tab-menu-sub" class:lines={ed.tabMenus === 'lines'} id={`${menuId}-entries`} popover="manual" role="group" aria-label={subRow.name}
-          style="top: {subPos.top}px; left: {subPos.left}px; max-height: {subPos.maxHeight}px" bind:this={subEl} use:topLayer transition:menuMotion
+          style="top: {subPos.top / zoom()}px; left: {subPos.left / zoom()}px; max-height: {subPos.maxHeight / zoom()}px" bind:this={subEl} use:topLayer transition:menuMotion
           onpointerenter={() => clearTimeout(subTimer)} onpointerleave={(e) => { if (e.pointerType === 'mouse') clearTimeout(actTimer); }} onmousedown={(e) => e.preventDefault()}>
           <!-- The entries scroll where the window is too short for them, New entry standing in view under them -->
           <div class="tab-menu-scroll">
@@ -443,7 +453,7 @@
         <!-- The third menu: an entry's common actions, beside its row -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <div class="tab-menu-list tab-menu-sub" class:lines={ed.tabMenus === 'lines'} id={`${menuId}-actions`} popover="manual" role="group" aria-label={ed.plainTitle(actEntry.title) || ta('csv.noTitle')}
-          style="top: {actPos.top}px; left: {actPos.left}px; max-height: {actPos.maxHeight}px" bind:this={actEl} use:topLayer transition:menuMotion
+          style="top: {actPos.top / zoom()}px; left: {actPos.left / zoom()}px; max-height: {actPos.maxHeight / zoom()}px" bind:this={actEl} use:topLayer transition:menuMotion
           onpointerenter={() => { clearTimeout(actTimer); clearTimeout(subTimer); }} onmousedown={(e) => e.preventDefault()}>
           {#if actEntry.image}
             <button type="button" class="tab-menu-row" onclick={() => editEntryPicture(subRow.id, actEntry.id)}>{@html ICONS.image}<span class="tab-menu-name">{ta('tabMenu.editImage')}</span></button>

@@ -8,6 +8,7 @@
   import { ICONS } from './icons.js';
   import StepField from './StepField.svelte';
   import ColorPicker from './ColorPicker.svelte';
+  import { zoomOf } from './chrome-zoom.js';
 
   const ed = getContext('urd-editor');
   const pic = $derived(ed.picture);
@@ -99,7 +100,9 @@
   /** A pointer over the stage as a point on the picture. */
   function pointAt(event) {
     const r = boxEl.getBoundingClientRect();
-    return pointOnPicture({ clientX: event.clientX, clientY: event.clientY, centerX: r.left + r.width / 2, centerY: r.top + r.height / 2, width: box.w, height: box.h, angle, flipX: style.flipX, flipY: style.flipY });
+    // The pointer is on screen, the box's own size zoomed with the dialog.
+    const z = zoomOf(boxEl);
+    return pointOnPicture({ clientX: event.clientX, clientY: event.clientY, centerX: r.left + r.width / 2, centerY: r.top + r.height / 2, width: box.w * z, height: box.h * z, angle, flipX: style.flipX, flipY: style.flipY });
   }
 
   /** The frame moved over the picture, from wherever it is pressed, by as much as the pointer moves; one step, and one write to the page, when it is let go. */
@@ -526,15 +529,17 @@
 <style>
   /* The dialog covers the window over a dimmed backdrop; the card is the editor's face */
   .pe {
+    /* The window is the container its narrow layout asks, its own width at any «Text size» */
+    container: urd-window / inline-size;
     position: fixed;
     inset: 0;
     box-sizing: border-box;
-    width: 100vw;
+    width: calc(100vw / var(--urd-zoom-here));
     max-width: none;
-    height: 100vh;
+    height: calc(100vh / var(--urd-zoom-here));
     max-height: none;
     margin: 0;
-    padding: 2.5vh 2.5vw;
+    padding: calc(2.5vh / var(--urd-zoom-here)) calc(2.5vw / var(--urd-zoom-here));
     color: inherit;
     background: transparent;
     border: 0;
@@ -998,7 +1003,7 @@
   }
 
   /* A narrow window: the tools under the picture */
-  @media (max-width: 760px) {
+  @container urd-window (max-width: 760px) {
     .pe-card {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: auto minmax(14rem, 1fr) auto minmax(0, 40%) auto;

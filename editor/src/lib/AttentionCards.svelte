@@ -7,6 +7,7 @@
   import { canvasBarState } from '../state/canvas-bar.svelte.js';
   import { ICONS } from './icons.js';
   import { menuMotion } from './motion.svelte.js';
+  import { chromeZoomState } from './zoom-state.svelte.js';
 
   const ed = getContext('urd-editor');
 
@@ -14,6 +15,8 @@
   let heights = $state({});
   /** Counted up when the window or the stage changes size, or the stage is panned, so the cards' places are reckoned again. */
   let moved = $state(0);
+  /** The chrome's zoom: the cards are placed on screen and set in their own px. */
+  const zoom = chromeZoomState();
 
   /** Relative time in the admin's language («2 hours ago»). */
   function relativeTime(iso) {
@@ -85,14 +88,14 @@
       if (!attention?.needed) continue;
       const r = card.rect;
       const section = { left: ir.left + s * r.left, top: ir.top + s * Math.max(r.top, 0), right: ir.left + s * r.right, bottom: ir.top + s * r.bottom };
-      const h = heights[card.sectionId] ?? 96;
+      const h = (heights[card.sectionId] ?? 96) * zoom.value;
       // The section's and the block's bars stand beside the phone too (CanvasBar.svelte): the card stands clear of them.
-      const place = placeClearOf(section, { w: 260, h }, canvas, stage, [canvasBarState.sectionPlaced, canvasBarState.placed, canvasBarState.navPlaced]);
+      const place = placeClearOf(section, { w: 260 * zoom.value, h }, canvas, stage, [canvasBarState.sectionPlaced, canvasBarState.placed, canvasBarState.navPlaced]);
       const top = Math.max(place.top, below + 8);
       below = top + h;
       // The card names its section, as the order's column does: its first words, or its place on the page.
       const name = sectionWords(flagged) || ta('diff.section', { n: ed.sections.indexOf(flagged) + 1 });
-      out.push({ id: card.sectionId, left: place.left, top, name, text: reasonText(attention, flagged), when: relativeTime(attention.since) });
+      out.push({ id: card.sectionId, left: place.left / zoom.value, top: top / zoom.value, name, text: reasonText(attention, flagged), when: relativeTime(attention.since) });
     }
     return out;
   });

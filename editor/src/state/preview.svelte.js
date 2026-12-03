@@ -378,7 +378,7 @@ async function answerReady() {
   // The view, site and page sent here are marked as the handshake's: the preview drew them as it booted, and draws again only where they differ.
   bridge?.sendViewport(viewMode, { startup: true });
   // The zoom is sent on every ready handshake, so the handles are counter-scaled to admin size from the first render.
-  bridge?.sendZoom(scale);
+  bridge?.sendZoom(scale / (shellState.adminTextSize / 100));
   collectionsState.pushCollectionsToPreview();
   templatesState.pushTemplatesToPreview();
   // A copy made on another page pastes on this one.
@@ -567,9 +567,9 @@ export function effects() {
     bridge?.sendViewport(mode);
   });
 
-  // The zoom is reported so the editing handles counter-scale to the admin panels' size (urd-zoom in previewBridge).
+  // The zoom is reported over «Text size», so the editing handles stand at the admin panels' size (urd-zoom in previewBridge).
   $effect(() => {
-    const z = scale;
+    const z = scale / (shellState.adminTextSize / 100);
     bridge?.sendZoom(z);
   });
 

@@ -117,12 +117,12 @@
     position: fixed;
     inset: 0;
     box-sizing: border-box;
-    width: 100vw;
+    width: calc(100vw / var(--urd-zoom-here));
     max-width: none;
-    height: 100vh;
+    height: calc(100vh / var(--urd-zoom-here));
     max-height: none;
     margin: 0;
-    padding: 10vh 1rem 1rem;
+    padding: calc(10vh / var(--urd-zoom-here)) 1rem 1rem;
     color: var(--urd-color-text);
     background: transparent;
     border: 0;

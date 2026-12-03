@@ -155,7 +155,7 @@
   .steps-pop {
     width: max-content;
     min-width: 21rem;
-    max-width: min(30rem, calc(100vw - 2rem));
+    max-width: min(30rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
   }
 
   .steps-head {
@@ -176,7 +176,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-    max-height: min(24rem, 60vh);
+    max-height: min(24rem, calc(60vh / var(--urd-zoom-here)));
     overflow-x: hidden;
     overflow-y: auto;
     scrollbar-width: thin;

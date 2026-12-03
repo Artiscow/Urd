@@ -79,6 +79,11 @@ let adminScheme = $state(storedChoice('urd-admin-scheme', ['system', 'light', 'd
 let adminCustom = $state(storedCustom());
 let moreContrast = $state(storedChoice('urd-admin-contrast', ['system', 'on'], 'system'));
 let selectionColour = $state(storedChoice('urd-admin-selection', ['blue', 'accent'], 'blue'));
+/** «Text size» from 100 to 200 %, in steps of ten. */
+let adminTextSize = $state((() => {
+  const n = Number(localStorage.getItem('urd-admin-text-size'));
+  return n >= 100 && n <= 200 && n % 10 === 0 ? n : 100;
+})());
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const moreQuery = window.matchMedia('(prefers-contrast: more)');
@@ -99,6 +104,9 @@ function applyAdminTokens(tokens) {
   for (const [name, value] of Object.entries(cssVars(tokens, { selection: selectionColour }))) root.style.setProperty(name, value);
   root.style.colorScheme = tokens.scheme;
   root.dataset.adminScheme = tokens.scheme;
+  root.style.setProperty('--urd-text-size', String(adminTextSize / 100));
+  // A help card on the body takes «Text size» as its scale where the browser draws the zoom the chrome takes it by.
+  root.style.setProperty('--urd-chrome-scale', String(typeof CSS !== 'undefined' && CSS.supports?.('zoom', '2') ? adminTextSize / 100 : 1));
 }
 if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
@@ -1005,6 +1013,8 @@ function openShortcuts() {
 
 /* The widths at which the top bar's clusters fold into menus, View first and Zoom last, equal to the media queries (tests/topbar-fold.test.mjs). */
 const FOLD_MQ = { view: 1079, device: 999, zoom: 919 };
+/** The first step, at which the buttons on the right lose their words. */
+const FOLD_LABELS = 1179;
 
 /** The room the Site menu takes in the top bar, per layout, by which the clusters fold earlier; the CSS has the same steps (tests/topbar-fold.test.mjs). */
 const FOLD_OFFSET = { 'page-tabs': 80 };
@@ -1013,7 +1023,7 @@ let toolMenu = $state(null);
 
 let toolMenuEl = $state(null);
 
-let folded = $state({ view: false, device: false, zoom: false });
+let folded = $state({ labels: false, view: false, device: false, zoom: false });
 
 function toggleGuides() {
   guidesOn = !guidesOn;
@@ -1256,6 +1266,7 @@ export function effects() {
       keepChoice('urd-admin-scheme', adminScheme, 'system');
       keepChoice('urd-admin-contrast', moreContrast, 'system');
       keepChoice('urd-admin-selection', selectionColour, 'blue');
+      keepChoice('urd-admin-text-size', String(adminTextSize), '100');
       if (adminCustom) localStorage.setItem('urd-admin-custom', JSON.stringify(adminCustom));
     } catch {
       // The storage refused the write.
@@ -1306,16 +1317,18 @@ export function effects() {
   });
 
 
+  // The steps are measured in the chrome's own pixels, so a larger «Text size» folds the top bar sooner.
   $effect(() => {
     const extra = FOLD_OFFSET[adminLayout] ?? 0;
-    const offs = Object.entries(FOLD_MQ).map(([key, px]) => {
-      const mq = window.matchMedia(`(max-width: ${px + extra}px)`);
-      const sync = () => { folded[key] = mq.matches; };
-      sync();
-      mq.addEventListener('change', sync);
-      return () => mq.removeEventListener('change', sync);
-    });
-    return () => offs.forEach((off) => off());
+    const zoom = adminTextSize / 100;
+    const sync = () => {
+      const room = window.innerWidth / zoom;
+      folded.labels = room <= FOLD_LABELS;
+      for (const [key, px] of Object.entries(FOLD_MQ)) folded[key] = room <= px + extra;
+    };
+    sync();
+    window.addEventListener('resize', sync);
+    return () => window.removeEventListener('resize', sync);
   });
 
   /* A cluster that has unfolded again has no menu, so its choice is cleared; the Site menu, the sizes, the page switcher and the steps belong to no cluster. */
@@ -1385,6 +1398,8 @@ export const shellState = {
   get moreContrast() { return moreContrast; },
   set moreContrast(v) { moreContrast = v; },
   get selectionColour() { return selectionColour; },
+  get adminTextSize() { return adminTextSize; },
+  set adminTextSize(v) { adminTextSize = Math.min(200, Math.max(100, Math.round(Number(v) / 10) * 10)) || 100; },
   set selectionColour(v) { selectionColour = v; },
   sendAdminTheme,
   readableOn,
@@ -1550,6 +1565,7 @@ export const shellState = {
   get SETTINGS_PLACE_OPTIONS() { return SETTINGS_PLACE_OPTIONS; },
   get SETTINGS_PICTURES_OPTIONS() { return SETTINGS_PICTURES_OPTIONS; },
   FOLD_MQ,
+  FOLD_LABELS,
   get toolMenu() { return toolMenu; },
   set toolMenu(v) { toolMenu = v; },
   get toolMenuEl() { return toolMenuEl; },

@@ -755,7 +755,7 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
   const add = readFileSync(new URL('../editor/src/menu/CapabilityAdd.svelte', import.meta.url), 'utf8');
   assert.match(add, /const up = wanted > below && above > below;/);
   assert.match(add, /if \(form === 'button'\) node\.style\.width = `\$\{r\.width\}px`;/, 'an area\'s list as wide as its area');
-  assert.match(add, /node\.style\.maxHeight = `min\(64vh, 30rem, \$\{room\}px\)`;\s*node\.style\.top = `\$\{up \? r\.top - 4 - node\.offsetHeight : r\.bottom \+ 4\}px`;/, 'never taller than its style allows, and above its opener by its real height');
+  assert.match(add, /node\.style\.maxHeight = `min\(calc\(64vh \/ var\(--urd-zoom-here\)\), 30rem, \$\{room\}px\)`;\s*node\.style\.top = `\$\{up \? r\.top - 4 - node\.offsetHeight : r\.bottom \+ 4\}px`;/, 'never taller than its style allows, and above its opener by its real height');
   assert.match(add, /window\.addEventListener\('scroll', away, true\);/, 'placed again as the menu under it scrolls');
   const element = readFileSync(new URL('../editor/src/menu/ElementMenu.svelte', import.meta.url), 'utf8');
   // The heading holds the drawings, so an area holding nothing else still stands, in the tabbed menu too.

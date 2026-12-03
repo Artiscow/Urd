@@ -320,12 +320,14 @@
 
 <style>
   .dp-overlay {
+    /* The window is the container its narrow layout asks, its own width at any «Text size» */
+    container: urd-window / inline-size;
     position: fixed;
     inset: 0;
     box-sizing: border-box;
-    width: 100vw;
+    width: calc(100vw / var(--urd-zoom-here));
     max-width: none;
-    height: 100vh;
+    height: calc(100vh / var(--urd-zoom-here));
     max-height: none;
     margin: 0;
     padding: 1rem;
@@ -640,7 +642,7 @@
     border-radius: 999px;
   }
 
-  @media (width <= 820px) {
+  @container urd-window (width <= 820px) {
     .dp-body {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: minmax(0, 1fr) auto;

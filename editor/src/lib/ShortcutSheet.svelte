@@ -90,9 +90,9 @@
     position: fixed;
     inset: 0;
     box-sizing: border-box;
-    width: 100vw;
+    width: calc(100vw / var(--urd-zoom-here));
     max-width: none;
-    height: 100vh;
+    height: calc(100vh / var(--urd-zoom-here));
     max-height: none;
     margin: 0;
     padding: 1rem;

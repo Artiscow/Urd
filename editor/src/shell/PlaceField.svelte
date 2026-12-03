@@ -3,6 +3,7 @@
   import { lingering } from '../lib/motion.svelte.js';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import { zoomOf } from '../lib/chrome-zoom.js';
 
   /** places: [{ group, label, path }]; the field's own events go to oninput, onchange and onkeydown, a pick to onpick. */
   let { value = '', places = [], placeholder = '', title = '', label = '', invalid = false, warn = false, inputEl = $bindable(null), oninput, onchange, onkeydown, onpick } = $props();
@@ -31,14 +32,16 @@
     query = inputEl?.value ?? String(value ?? '');
     const rect = wrapEl.getBoundingClientRect();
     const below = window.innerHeight - rect.bottom;
-    popEl.style.left = `${Math.round(rect.left)}px`;
-    popEl.style.minWidth = `${Math.round(rect.width)}px`;
-    if (below < 240 && rect.top > below) {
+    // Placed on screen and set in the list's own px, zoomed with the chrome.
+    const z = zoomOf(popEl);
+    popEl.style.left = `${Math.round(rect.left) / z}px`;
+    popEl.style.minWidth = `${Math.round(rect.width) / z}px`;
+    if (below < 240 * z && rect.top > below) {
       popEl.style.top = 'auto';
-      popEl.style.bottom = `${Math.round(window.innerHeight - rect.top + 4)}px`;
+      popEl.style.bottom = `${Math.round(window.innerHeight - rect.top + 4) / z}px`;
     } else {
       popEl.style.bottom = 'auto';
-      popEl.style.top = `${Math.round(rect.bottom + 4)}px`;
+      popEl.style.top = `${Math.round(rect.bottom + 4) / z}px`;
     }
   }
 
@@ -132,7 +135,7 @@
   .pf-pop {
     position: fixed;
     inset: auto;
-    max-width: min(26rem, calc(100vw - 2rem));
+    max-width: min(26rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
     max-height: 18rem;
     margin: 0;
     padding: 0.3rem;

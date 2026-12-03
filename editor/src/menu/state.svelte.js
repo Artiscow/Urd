@@ -5,6 +5,7 @@ import { readChoices, writeChoices, togglePin, NO_CHOICE } from '../lib/quick-ro
 import { MENU_FORMS, FOLDS_MODES, EXTRA_MODES, SHORTCUTS_MODES, DESIGN_CHOICES, CAP_LISTS, CAP_ADD_FORMS } from './forms.js';
 import { earlierDefaultWrites } from '../lib/admin-designs.js';
 import { folds } from '../lib/folds.svelte.js';
+import { chromeZoom } from '../lib/chrome-zoom.js';
 
 /**
  * The form a menu opens in («Where the menu opens»), kept in the browser; the button in the menu's head switches between wide and it for the session.
@@ -66,9 +67,14 @@ export const menu = $state({
   cramped: false,
 });
 
+/** Whether the window leaves the floating menu room for its wide form, the room measured on screen and the menu zoomed with the chrome. */
+export function roomForWide() {
+  return menu.room >= MENU_WIDE_W * chromeZoom();
+}
+
 /** Whether the floating menu stands wide: chosen wide, with the room for it, and not given way to one column beside its block. */
 export function menuIsWide() {
-  return menu.wide && menu.room >= MENU_WIDE_W && !menu.cramped;
+  return menu.wide && roomForWide() && !menu.cramped;
 }
 
 /** A choice kept only where it differs from its default, the list's first. */

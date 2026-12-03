@@ -2,6 +2,7 @@
 import { tick } from 'svelte';
 import { ta } from '$engine/i18n.js';
 import { flatDropAt, reorderRows } from '../row-drag.js';
+import { zoomOf } from '../chrome-zoom.js';
 
 const TYPE = 'application/x-urd-row';
 /** What a press in a row leaves to the control under it: typing, selecting text and sliding. */
@@ -32,8 +33,10 @@ export function placesOf(rows) {
 /** One row glides from where it stood to where it stands now; one that came from further up or down passes over the others. */
 function glide(el, from) {
   const now = el.getBoundingClientRect();
-  const dx = from.left - now.left;
-  const dy = from.top - now.top;
+  // The places are on screen, the move in the row's own px.
+  const z = zoomOf(el);
+  const dx = (from.left - now.left) / z;
+  const dy = (from.top - now.top) / z;
   if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
   el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: GLIDE_MS, easing: GLIDE_EASE });
 }
@@ -304,9 +307,11 @@ export class RowDrag {
     }
     const b = row.getBoundingClientRect();
     const end = last.getBoundingClientRect();
-    const gap = parseFloat(getComputedStyle(this.#list).rowGap) || 0;
+    // The line stands on screen, outside the chrome's zoom; the list's gap and step are in its own px.
+    const z = zoomOf(this.#list);
+    const gap = (parseFloat(getComputedStyle(this.#list).rowGap) || 0) * z;
     const y = at.pos === 'before' ? b.top - gap / 2 : end.bottom + gap / 2;
-    const step = at.pos === 'into' ? TREE_STEP : 0;
+    const step = at.pos === 'into' ? TREE_STEP * z : 0;
     if (!this.#lineEl) {
       this.#lineEl = document.createElement('div');
       this.#lineEl.className = 'row-drag-line';

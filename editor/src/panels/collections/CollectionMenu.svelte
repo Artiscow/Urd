@@ -11,6 +11,7 @@
   import DatePicker from '../../lib/DatePicker.svelte';
   import { kindChoices, entriesFit, settableFields, fieldSummary, valuesInUse } from '../../lib/collection-bulk.js';
   import { collectionActions } from './actions.js';
+  import { zoomOf } from '../../lib/chrome-zoom.js';
 
   const ed = getContext('urd-editor');
   /** ticks: the selected entries; shownIds: the entries the search shows, which «Select all» takes; onticks: sets the selection. */
@@ -107,11 +108,14 @@
     const row = fieldRows[field]?.getBoundingClientRect();
     const box = subEl?.getBoundingClientRect();
     if (!row || !box) return;
-    const h = fieldEl.offsetHeight;
-    const right = box.right - 1 + SUB_W <= window.innerWidth - 8;
+    // Placed on screen, the card's own size zoomed with the chrome, and set in its own px.
+    const z = zoomOf(fieldEl);
+    const h = fieldEl.offsetHeight * z;
+    const w = SUB_W * z;
+    const right = box.right - 1 + w <= window.innerWidth - 8;
     fieldPos = {
-      top: Math.max(8, Math.min(row.top - 7, window.innerHeight - h - 8)),
-      left: right ? box.right - 1 : Math.max(8, box.left - SUB_W + 1),
+      top: Math.max(8, Math.min(row.top - 7 * z, window.innerHeight - h - 8)) / z,
+      left: (right ? box.right - z : Math.max(8, box.left - w + z)) / z,
     };
   }
 
@@ -196,7 +200,7 @@
   /** The card opened on the side of the ⋮ it has room on, inside the panel that would clip it, else the window. */
   function openCard() {
     const r = opener?.getBoundingClientRect();
-    const width = Math.min(17 * 16, window.innerWidth * 0.8);
+    const width = Math.min(17 * 16 * zoomOf(opener), window.innerWidth * 0.8);
     const edge = opener?.closest('aside.panel')?.getBoundingClientRect().left ?? 0;
     fromLeft = Boolean(r) && r.right - width < edge + 8;
     open = true;
@@ -250,12 +254,14 @@
     const item = items[sub]?.getBoundingClientRect();
     const box = card?.getBoundingClientRect();
     if (!item || !box) return;
-    const h = subEl.offsetHeight;
-    // Flush against the card, the two borders on one line, and the submenu's first row level with its item.
-    const right = box.right - 1 + SUB_W <= window.innerWidth - 8;
+    const z = zoomOf(subEl);
+    const h = subEl.offsetHeight * z;
+    const w = SUB_W * z;
+    // Flush against the card, the two borders on one line, and the submenu's first row level with its item; placed on screen and set in its own px.
+    const right = box.right - 1 + w <= window.innerWidth - 8;
     subPos = {
-      top: Math.max(8, Math.min(item.top - 7, window.innerHeight - h - 8)),
-      left: right ? box.right - 1 : Math.max(8, box.left - SUB_W + 1),
+      top: Math.max(8, Math.min(item.top - 7 * z, window.innerHeight - h - 8)) / z,
+      left: (right ? box.right - z : Math.max(8, box.left - w + z)) / z,
     };
   }
 
@@ -480,7 +486,7 @@
     z-index: 30;
     display: grid;
     gap: 2px;
-    width: min(17rem, 80vw);
+    width: min(17rem, calc(80vw / var(--urd-zoom-here)));
     padding: 6px;
     font-size: 0.85rem;
     background: var(--urd-color-bg);
@@ -500,7 +506,7 @@
     display: grid;
     gap: 2px;
     width: 272px;
-    max-height: calc(100vh - 16px);
+    max-height: calc(calc(100vh / var(--urd-zoom-here)) - 16px);
     padding: 6px;
     overflow-y: auto;
     font-size: 0.85rem;

@@ -3818,6 +3818,8 @@ export default {
     'tip.settings.moreContrast': 'Renere tekst og tydeligere kanter i admin, slik datamaskinens «mer kontrast» gir dem',
     'settings.selectionColour': 'Markeringsfarge',
     'tip.settings.selectionColour': 'Fargen rundt det som er valgt på siden',
+    'settings.textSize': 'Tekststørrelse',
+    'tip.settings.textSize': 'Adminens egen tekst og kontroller, større, uten å endre siden på lerretet',
     'settings.customColours': 'Farger',
     'tip.settings.customColours': 'De fem fargene Egendefinert er laget av, med kontrasten for hvert par under dem',
     'customColour.bg': 'Bakgrunn',

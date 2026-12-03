@@ -119,7 +119,7 @@
 
 <svelte:window onkeydown={ed.onKeydown} onpointerdown={ed.onPointerdownWindow} />
 
-<div class="editor" data-layout={ed.adminLayout}>
+<div class="editor" data-layout={ed.adminLayout} data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
     <button class="chrome-restore" onclick={ed.toggleChrome} title={ta('tip.backToEdit')}>{@html ICONS.pencil} {ta('ui.edit')}</button>

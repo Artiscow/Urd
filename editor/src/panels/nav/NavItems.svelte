@@ -16,6 +16,7 @@
   import { NAV_DEPTH } from '$engine/nav-model.js';
   import { ICONS } from '../../lib/icons.js';
   import { linkOf, setLinkOn, linkText } from '../../lib/link-edit.js';
+  import { zoomOf } from '../../lib/chrome-zoom.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
   const { addPage, siteMutate, themeSwatches } = ed;
@@ -34,7 +35,8 @@
     const hit = rows.find((r) => e.clientY >= r.rect.top && e.clientY <= r.rect.bottom);
     let drop = null;
     if (hit) {
-      drop = navDropAt(items, dragKey, hit.id, e.clientX - hit.rect.left, (e.clientY - hit.rect.top) / hit.rect.height, NAV_DEPTH);
+      // The pointer's distance into the row, on screen, in the row's own px that the step out is counted in.
+      drop = navDropAt(items, dragKey, hit.id, (e.clientX - hit.rect.left) / zoomOf(hit.el), (e.clientY - hit.rect.top) / hit.rect.height, NAV_DEPTH);
     } else {
       const next = rows.find((r) => r.rect.top + r.rect.height / 2 > e.clientY);
       const lastTop = [...rows].reverse().find((r) => !r.id.includes('.'));

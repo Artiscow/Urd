@@ -180,7 +180,7 @@
 
   .page-pop {
     width: 21rem;
-    max-width: calc(100vw - 2rem);
+    max-width: calc(calc(100vw / var(--urd-zoom-here)) - 2rem);
   }
 
   .page-find {
@@ -210,7 +210,7 @@
   .page-list {
     display: grid;
     gap: 2px;
-    max-height: min(22rem, 60vh);
+    max-height: min(22rem, calc(60vh / var(--urd-zoom-here)));
     overflow-y: auto;
     scrollbar-width: thin;
   }

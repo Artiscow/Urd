@@ -7,6 +7,7 @@
   import { looksInPlace } from '../look-choice.js';
   import PictureRow from './PictureRow.svelte';
   import SubHeading from './SubHeading.svelte';
+  import { zoomOf } from '../chrome-zoom.js';
 
   let { label, value, picture = '', title = undefined, current = null, designs = null, onpick = null, onopen, heading = true } = $props();
   const menuOnly = getContext('menu-only');
@@ -29,7 +30,9 @@
       if (!tile) return;
       const box = node.getBoundingClientRect();
       const at = tile.getBoundingClientRect();
-      if (at.top < box.top || at.bottom > box.bottom) node.scrollTop += at.top - box.top - (node.clientHeight - at.height) / 2;
+      // The boxes are on screen, the scroll in the grid's own px.
+      const z = zoomOf(node);
+      if (at.top < box.top || at.bottom > box.bottom) node.scrollTop += (at.top - box.top) / z - (node.clientHeight - at.height / z) / 2;
     });
     return () => cancelAnimationFrame(frame);
   };

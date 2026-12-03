@@ -14,6 +14,7 @@
   import { LINK_KINDS, readLink, writeLink, linkReady, webHref, hasLink } from './link-edit.js';
   import { siteFiles, heldPdf, heldName, fileLabel } from './file-links.js';
   import { ICONS } from './icons.js';
+  import { chromeZoom } from './chrome-zoom.js';
   const ed = getContext('urd-editor');
   /** request: the value, `shape`, `pagesOnly`, `here`, `anchor` (the field to stand beside) and `apply`; onclose: leaves. */
   let { request, onclose } = $props();
@@ -99,10 +100,12 @@
   /** Places the editor under its field, or above it when the field stands low, inside the window's edges. */
   function place() {
     const r = anchor.getBoundingClientRect();
-    const below = r.bottom + POP_HEIGHT + 8 <= window.innerHeight;
+    // Placed on screen, the dialog (dialog.dx) zoomed with the chrome, and set in its own px.
+    const z = chromeZoom();
+    const below = r.bottom + POP_HEIGHT * z + 8 <= window.innerHeight;
     pos = {
-      top: below ? r.bottom + 4 : Math.max(8, r.top - POP_HEIGHT - 4),
-      left: Math.max(8, Math.min(r.left, window.innerWidth - POP_WIDTH - 8)),
+      top: (below ? r.bottom + 4 : Math.max(8, r.top - POP_HEIGHT * z - 4)) / z,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - POP_WIDTH * z - 8)) / z,
     };
   }
 
@@ -450,9 +453,9 @@
     position: fixed;
     inset: 0;
     box-sizing: border-box;
-    width: 100vw;
+    width: calc(100vw / var(--urd-zoom-here));
     max-width: none;
-    height: 100vh;
+    height: calc(100vh / var(--urd-zoom-here));
     max-height: none;
     margin: 0;
     padding: 1rem;

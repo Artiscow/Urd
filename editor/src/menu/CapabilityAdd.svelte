@@ -12,6 +12,7 @@
   import { isAdded, keepCapability } from './capabilities.svelte.js';
   import { folds } from '../lib/folds.svelte.js';
   import { menu, quickChoice } from './state.svelte.js';
+  import { zoomOf, boxIn } from '../lib/chrome-zoom.js';
   const ed = getContext('urd-editor');
   /** The form this copy draws, the area for the forms in an area, and `cards`, the cards added from the area's foot this session by capability id. */
   let { form = 'head', area = null, cards = null } = $props();
@@ -113,19 +114,22 @@
   function placePop(node) {
     if (typeof node.showPopover === 'function') node.showPopover();
     const place = () => {
-      const r = opener.getBoundingClientRect();
+      // The opener and the window measured on screen, in the list's own px, zoomed with the chrome.
+      const z = zoomOf(node);
+      const r = boxIn(opener.getBoundingClientRect(), z);
+      const view = { w: window.innerWidth / z, h: window.innerHeight / z };
       if (form === 'button') node.style.width = `${r.width}px`;
       const w = node.offsetWidth;
       const left = form === 'head' ? r.right - w : r.left;
-      node.style.left = `${Math.max(8, Math.min(left, window.innerWidth - w - 8))}px`;
+      node.style.left = `${Math.max(8, Math.min(left, view.w - w - 8))}px`;
       // The list's own height, at most what its style allows, before the room decides where it stands; it is never taller than its style allows, nor than the room.
       node.style.maxHeight = '';
       const wanted = node.offsetHeight;
-      const below = window.innerHeight - r.bottom - 12;
+      const below = view.h - r.bottom - 12;
       const above = r.top - 12;
       const up = wanted > below && above > below;
       const room = Math.max(120, up ? above : below);
-      node.style.maxHeight = `min(64vh, 30rem, ${room}px)`;
+      node.style.maxHeight = `min(calc(64vh / var(--urd-zoom-here)), 30rem, ${room}px)`;
       node.style.top = `${up ? r.top - 4 - node.offsetHeight : r.bottom + 4}px`;
     };
     place();

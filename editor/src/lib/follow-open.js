@@ -2,6 +2,7 @@
  * Scrolls a fold or list opening past the window's foot along as it grows, its top kept in view.
  * The owner's wheel, touch, press or key stops it.
  */
+import { zoomOf } from './chrome-zoom.js';
 
 /** How long it follows, in ms: the fold's 0.24 s opening with room to spare. */
 const SPAN = 450;
@@ -27,7 +28,7 @@ export function followOpen(node) {
   const started = performance.now();
   let frame = 0;
   let scroller = null;
-  const top = Math.max(EDGE, parseFloat(getComputedStyle(node).scrollMarginTop) || 0);
+  const top = Math.max(EDGE, (parseFloat(getComputedStyle(node).scrollMarginTop) || 0) * zoomOf(node));
   const off = () => {
     cancelAnimationFrame(frame);
     for (const type of OWNER) window.removeEventListener(type, off, true);
@@ -37,9 +38,9 @@ export function followOpen(node) {
     if (scroller && node.isConnected) {
       const box = node.getBoundingClientRect();
       const view = scroller.getBoundingClientRect();
-      // As far as its foot needs, and no further than its top allows.
+      // As far as its foot needs, and no further than its top allows; measured on screen, scrolled in the scroller's own px.
       const by = Math.min(box.bottom - (view.bottom - EDGE), box.top - (view.top + top));
-      if (by > 0.5) scroller.scrollTop += by;
+      if (by > 0.5) scroller.scrollTop += by / zoomOf(scroller);
     }
     if (performance.now() - started < SPAN && node.isConnected) frame = requestAnimationFrame(step);
     else off();

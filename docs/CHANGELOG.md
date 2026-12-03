@@ -8,6 +8,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.5 - «Text size»: the admin's chrome from 100 to 200 %, the canvas apart - 3 December 2026
+
+- Urd settings gains «Text size», from 100 to 200 % in steps of ten and applied when the slider is let go; it zooms the admin's chrome whole (the top bar, the tabs, the panel, the windows, the toasts, the stage's tables and what floats over the canvas), never the canvas, and its words are in nb, en-GB and tr.
+- The engine's editing bars on the canvas grow with it, the editor sending the canvas zoom over the size, and the help cards take it as their scale.
+- Every part that measures on screen and places something in the chrome works in the chrome's own pixels through `lib/chrome-zoom.js` (about 25 files), and every length of the window in the admin's styles is divided by the zoom it is drawn at, so nothing runs off the screen.
+- The top bar's fold steps are set by the shell in the chrome's own pixels and read by app.css as `data-fold`, so a larger size folds the clusters into menus sooner; the shape window, the picture editor and the design picker take their narrow layout from their own width.
+- In a browser without CSS zoom the admin stays as it was, at 100 %.
+
+The independent review before the commit found these:
+
+1. The top bar's fold steps asked the window's width, so at 200 % it ran off the screen unfolded; the steps are measured in the chrome's own pixels (above).
+2. Three windows kept their wide layout when their own width was narrow; they ask their own width through a container query.
+3. The slider applied the size while it was dragged, so the panel holding it zoomed under the pointer; the size applies when the slider is let go.
+4. An opened fold could stop under its sticky heading, its margin read in the chrome's pixels against the screen's; it is turned into screen pixels.
+5. The Drafts pill, the panel's handle, the back-to-editing button, the look banner, the phone order and the stage's tables stayed at 100 %, and the help card on the body too; they take the size.
+6. The snap distance grows with the size as the handles do; ARCHITECTURE.md says so.
+7. The tab menu's place did not follow a size change while open; it reads the zoom as state.
+8. A browser without CSS zoom would have divided every place and window length by the size; the zoom stands behind `@supports`, and the helpers read 1 there.
+9. The zoom test's exception was never read apart, and the helpers, the stored size and the canvas's zoom had no test; each is held now.
+
 ### 0.7.43.5.4 - «Custom»: the admin's own colour theme from five colours, with the contrast of each pair - 3 December 2026
 
 - «Colour theme» offers «Custom»: five colour rows (Background, Panels, Text, Accent and Text on accent) under it, starting from the theme in use the first time it is chosen, shown whatever the computer is set to and kept after a reload, with «Light and dark» hidden while it is chosen (`settings/CustomTheme.svelte`).

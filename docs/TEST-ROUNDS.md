@@ -2,6 +2,16 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.5): «Text size», the admin's chrome from 100 to 200 %
+
+- [ ] Urd settings, «Text size»: drag to 150 % and let go; the top bar, the tabs, the panel, Urd settings itself and the toasts grow, while the page on the canvas keeps its zoom
+- [ ] At 150 % and 200 %: open a dropdown, the colour picker, a tab's menu, the right-click menu on the canvas and the text strip while typing; each opens at its button or its text, inside the window
+- [ ] Select a block at 200 %: its bar and handles on the canvas grow with the size and stand on the block
+- [ ] At 200 % in a narrow window: the top bar folds its clusters into menus and stays one row; the shape window, the picture editor and the design picker take their one-column layout
+- [ ] Drag a row in a list and a block on the canvas at 200 %: the drag and the snapping land where the pointer is
+- [ ] The welcome window at 200 % in a short window scrolls to its buttons
+- [ ] Reload: the size is kept; back at 100 % everything stands as before
+
 ### Test batch (0.7.43.5.4): «Custom», the admin's own colour theme
 
 - [ ] Urd settings, «Colour theme», «Custom»: five colour rows appear under it with the theme in use's colours, «Light and dark» hides, and the whole admin keeps the same colours

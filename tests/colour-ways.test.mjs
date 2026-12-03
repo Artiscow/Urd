@@ -231,7 +231,7 @@ test('the colour picker\'s card is as wide as the number it is placed by: its bo
   assert.equal(Number(left[2]), margin, 'the same margin at either edge');
   assert.doesNotMatch(open.replace(/const W = \d+;/, ''), new RegExp(`\\b${width}\\b`), 'openPicker names the width only through W');
   // The anchored branch: right edges aligned with the swatch, and kept inside the pane by the same width and margin.
-  const clamp = style.match(/left: clamp\(calc\(anchor\(--urd-pane left, 0px\) \+ (\d+)px\), calc\(anchor\(right\) - (\d+)px\), calc\(anchor\(--urd-pane right, 100vw\) - (\d+)px\)\);/);
+  const clamp = style.match(/left: clamp\(calc\(anchor\(--urd-pane left, 0px\) \+ (\d+)px\), calc\(anchor\(right\) - (\d+)px\), calc\(anchor\(--urd-pane right, calc\(100vw \/ var\(--urd-zoom-here\)\)\) - (\d+)px\)\);/);
   assert.ok(clamp, 'the anchored placement clamps the card inside its pane');
   const [, edge, aligned, far] = clamp.map(Number);
   assert.equal(edge, margin, 'the margin from the pane\'s left');

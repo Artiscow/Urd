@@ -2,6 +2,8 @@
  * How the admin's buttons answer a press («Button press»): the six feels, the stored one read back, and the ripple; the feel stands as `data-press` on the root.
  */
 
+import { zoomOf } from './chrome-zoom.js';
+
 /** The feels, Ripple the default. */
 export const PRESS_FEELS = ['ripple', 'press', 'nudge', 'sink', 'ring', 'spring'];
 
@@ -31,13 +33,15 @@ const running = new WeakMap();
  */
 export function ripple(control, point) {
   const box = control.getBoundingClientRect();
+  // The press is on screen, the ring set in the control's own px, zoomed with the chrome.
+  const z = zoomOf(control);
   const layer = document.createElement('span');
   layer.className = 'urd-ripple';
   layer.setAttribute('aria-hidden', 'true');
   const ring = document.createElement('span');
   ring.className = 'urd-ripple-ring';
-  ring.style.left = `${point.clientX - box.left}px`;
-  ring.style.top = `${point.clientY - box.top}px`;
+  ring.style.left = `${(point.clientX - box.left) / z}px`;
+  ring.style.top = `${(point.clientY - box.top) / z}px`;
   layer.append(ring);
   let held = running.get(control);
   if (!held) {

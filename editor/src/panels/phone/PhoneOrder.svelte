@@ -15,6 +15,7 @@
   import { ICONS, CAP_ICONS } from '../../lib/icons.js';
   import IconButton from '../../lib/rows/IconButton.svelte';
   import EmptyState from '../../lib/rows/EmptyState.svelte';
+  import { zoomOf } from '../../lib/chrome-zoom.js';
   const ed = getContext('urd-editor');
   /** The section the list is of; the section at work where none is named. */
   let { sectionId = null } = $props();
@@ -183,8 +184,10 @@
   function placeRowMenu(node) {
     if (!rowMenu) return;
     const { width, height } = node.getBoundingClientRect();
-    node.style.left = `${Math.max(8, Math.min(rowMenu.x, window.innerWidth - width - 8))}px`;
-    node.style.top = `${Math.max(8, Math.min(rowMenu.y, window.innerHeight - height - 8))}px`;
+    // Placed on screen and set in the menu's own px, zoomed with the chrome in the panel.
+    const z = zoomOf(node);
+    node.style.left = `${Math.max(8, Math.min(rowMenu.x, window.innerWidth - width - 8)) / z}px`;
+    node.style.top = `${Math.max(8, Math.min(rowMenu.y, window.innerHeight - height - 8)) / z}px`;
     (node.querySelector('button:not(:disabled)') ?? node).focus();
   }
 
@@ -372,7 +375,7 @@
     display: grid;
     gap: 2px;
     width: max-content;
-    max-width: min(17rem, 80vw);
+    max-width: min(17rem, calc(80vw / var(--urd-zoom-here)));
     padding: 6px;
     font-size: 0.85rem;
     color: var(--urd-color-text);

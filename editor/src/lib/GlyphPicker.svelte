@@ -14,6 +14,7 @@
   import { tick } from 'svelte';
   import { pictureEditorState } from '../state/picture-editor.svelte.js';
   import { ICONS } from './icons.js';
+  import { zoomOf } from './chrome-zoom.js';
 
   let { value = '★', icon = null, image = null, label = ta('gp.pickGlyph'), onpick, onicon, onimage, iconsOnly = false, onremove = undefined, removeLabel = undefined, blank = undefined } = $props();
 
@@ -75,11 +76,13 @@
     readRecents();
     query = '';
     const r = rootEl.getBoundingClientRect();
-    const W = 292;
-    const H = 380;
+    // Placed on screen, the card's own size zoomed with the chrome, and set in its own px.
+    const z = zoomOf(rootEl);
+    const W = 292 * z;
+    const H = 380 * z;
     const left = Math.max(8, Math.min(r.right - W, window.innerWidth - W - 8));
     const top = r.bottom + H + 8 > window.innerHeight ? Math.max(8, r.top - H - 8) : r.bottom + 6;
-    pos = { top, left };
+    pos = { top: top / z, left: left / z };
     open = true;
   }
 
@@ -302,7 +305,7 @@
       margin: 6px 0 0;
       top: anchor(bottom);
       /* Right edges aligned with the swatch, kept inside the pane it stands in (--urd-pane, named by namePane while open). */
-      left: clamp(calc(anchor(--urd-pane left, 0px) + 8px), calc(anchor(right) - 292px), calc(anchor(--urd-pane right, 100vw) - 300px));
+      left: clamp(calc(anchor(--urd-pane left, 0px) + 8px), calc(anchor(right) - 292px), calc(anchor(--urd-pane right, calc(100vw / var(--urd-zoom-here))) - 300px));
     }
 
     .gp-anchored:not(:popover-open) {

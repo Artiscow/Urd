@@ -9,6 +9,7 @@ import { folds } from '../lib/folds.svelte.js';
 import { onlyOf } from '../lib/only-group.js';
 import { BAR_ICONS } from '$engine/bar-tools.js';
 import { placeBesideBlock, clampPlace, givesWay } from '../lib/menu-place.js';
+import { chromeZoom } from '../lib/chrome-zoom.js';
 import { canvasBarState } from './canvas-bar.svelte.js';
 import { ta } from '$engine/i18n.js';
 import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneSized, forcesReadable } from '$engine/push-model.js';
@@ -300,7 +301,7 @@ function resetPhoneWords(sectionId, blockId) {
   if (selectedBlock?.blockId === blockId) syncSelectedBlock();
 }
 
-/** The floating menu, the gear on a block's or section's bar: its place in editor coordinates, null while closed; `section: true` holds a section's settings. */
+/** The floating menu from a block's or section's bar: its place on screen and a small panel's size in its own px; null while closed, `section: true` for a section. */
 let blockMenu = $state(null);
 
 /** The room for the floating menu, from the preview frame's left edge to its right, measured again as the window resizes. */
@@ -453,13 +454,14 @@ function onBlockDesign(msg) {
   else designPicker = { kind: 'block', blockId: selectedBlock.blockId, ...(phone && PHONE_DESIGNS[selectedBlock.type] ? { phone: true } : {}) };
 }
 
-/** The menu's box as the stylesheet sizes it (app.css .block-menu): the width for the chosen form, or a small panel's, the height its ceiling. */
+/** The menu's box on screen as the stylesheet sizes it (app.css .block-menu), zoomed with the chrome: the width for its form, the height its ceiling. */
 function menuSize(small = false) {
   measureMenuRoom();
+  const z = chromeZoom();
   // A small panel is as tall as what it holds: its measured height, once one has been measured, else the full menu's.
   return {
-    w: Math.min(small ? (smallMenuSize?.w ?? MENU_SMALL_W) : menuIsWide() ? MENU_WIDE_W : 400, window.innerWidth - 16),
-    h: small && smallMenuSize ? smallMenuSize.h : Math.min(window.innerHeight * 0.72, 620),
+    w: Math.min(z * (small ? (smallMenuSize?.w ?? MENU_SMALL_W) : menuIsWide() ? MENU_WIDE_W : 400), window.innerWidth - 16),
+    h: small && smallMenuSize ? smallMenuSize.h * z : Math.min(window.innerHeight * 0.72, 620 * z),
   };
 }
 
@@ -494,7 +496,8 @@ function menuPlaceFor(rect, small = false, section = false, { keepForm = false }
   // The wide menu gives way to one column where that covers clearly less of the block; a dragged menu keeps its form.
   if (!small && !keepForm) {
     menu.cramped = false;
-    menu.cramped = givesWay(block, room, { wide: menuIsWide(), wideW: MENU_WIDE_W, narrowW: 400, h: menuSize().h, min: menu.min, dragged: Boolean(menu.place), section: section && !phone, cover, strict: Boolean(phone) });
+    const z = chromeZoom();
+    menu.cramped = givesWay(block, room, { wide: menuIsWide(), wideW: MENU_WIDE_W * z, narrowW: 400 * z, h: menuSize().h, min: menu.min, dragged: Boolean(menu.place), section: section && !phone, cover, strict: Boolean(phone) });
   }
   const size = menuSize(small);
   if (menu.place) return clampPlace(menu.place, size, view, menu.min);

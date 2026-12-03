@@ -7,6 +7,7 @@
   import { dismiss } from '../../lib/dismiss.js';
   import { COMMON_SETS, shopSizeSets, wordedSet, numberedSet, withSizes } from '../../lib/size-presets.js';
   import { collectionActions } from './actions.js';
+  import { zoomOf } from '../../lib/chrome-zoom.js';
 
   const ed = getContext('urd-editor');
   let { id, entry, label, tip } = $props();
@@ -41,11 +42,14 @@
   function place() {
     if (!opener) return;
     const r = opener.getBoundingClientRect();
-    const h = card?.offsetHeight || 360;
+    // Placed on screen, the card's own size zoomed with the chrome, and set in its own px.
+    const z = zoomOf(opener);
+    const h = (card?.offsetHeight || 360) * z;
+    const w = CARD_W * z;
     const below = r.bottom + h + 8 <= window.innerHeight;
     pos = {
-      top: below ? r.bottom + 4 : Math.max(8, r.top - h - 4),
-      left: Math.max(8, Math.min(r.right - CARD_W, window.innerWidth - CARD_W - 8)),
+      top: (below ? r.bottom + 4 : Math.max(8, r.top - h - 4)) / z,
+      left: Math.max(8, Math.min(r.right - w, window.innerWidth - w - 8)) / z,
     };
   }
 
@@ -171,7 +175,7 @@
     gap: 2px;
     box-sizing: border-box;
     width: 320px;
-    max-height: calc(100vh - 16px);
+    max-height: calc(calc(100vh / var(--urd-zoom-here)) - 16px);
     padding: 6px;
     overflow-y: auto;
     font-size: 0.85rem;

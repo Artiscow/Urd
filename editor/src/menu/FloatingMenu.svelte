@@ -7,7 +7,8 @@
   import { BAR_ICONS } from '$engine/bar-tools.js';
   import { ICONS } from '../lib/icons.js';
   import { historyState } from '../state/history.svelte.js';
-  import { menu, menuLayout, MENU_WIDE_W } from './state.svelte.js';
+  import { menu, menuLayout, roomForWide } from './state.svelte.js';
+  import { chromeZoom } from '../lib/chrome-zoom.js';
   import ElementMenu from './ElementMenu.svelte';
   import CapabilityAdd from './CapabilityAdd.svelte';
   import BlockActions from './BlockActions.svelte';
@@ -15,10 +16,13 @@
   import SearchField from '../lib/rows/SearchField.svelte';
   import IconButton from '../lib/rows/IconButton.svelte';
   import { keepScroll } from '../lib/scroll-place.js';
+  import { chromeZoomState } from '../lib/zoom-state.svelte.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
-  /** Where the menu stands, in editor coordinates; a press outside it or Escape closes it (state/shell.svelte.js). */
+  /** Where the menu stands, on screen; a press outside it or Escape closes it (state/shell.svelte.js). */
   let { pos } = $props();
+  /** The chrome's zoom: the menu's place is kept on screen and set in its own px. */
+  const zoom = chromeZoomState();
   const { moveBlockMenu, menuBackToBlock } = ed;
   const layout = $derived(menuLayout());
   const only = $derived(pos.only ?? null);
@@ -67,7 +71,8 @@
     event.preventDefault();
     const head = event.currentTarget;
     const box = head.closest('.block-menu');
-    const size = { w: box.offsetWidth, h: box.offsetHeight };
+    const z = chromeZoom();
+    const size = { w: box.offsetWidth * z, h: box.offsetHeight * z };
     const start = { x: event.clientX, y: event.clientY, left: pos.left, top: pos.top };
     head.setPointerCapture(event.pointerId);
     dragging = true;
@@ -87,7 +92,7 @@
   const MENU_NARROW_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 5-4 5M16 4l-4 5 4 5"/></svg>';
 </script>
 
-<div class="block-menu" transition:menuMotion|global bind:this={rootEl} class:wide={!only && layout === 'wide'} class:small={Boolean(only)} class:dragging style="--menu-left: {pos.left}px; --menu-top: {pos.top}px; --menu-min: {menu.min}px{only && pos.h ? `; --menu-h: ${pos.h}px` : ''}{only && pos.w ? `; --menu-fit-w: ${pos.w}px` : ''}">
+<div class="block-menu" transition:menuMotion|global bind:this={rootEl} class:wide={!only && layout === 'wide'} class:small={Boolean(only)} class:dragging style="--menu-left: {pos.left / zoom.value}px; --menu-top: {pos.top / zoom.value}px; --menu-min: {menu.min / zoom.value}px{only && pos.h ? `; --menu-h: ${pos.h}px` : ''}{only && pos.w ? `; --menu-fit-w: ${pos.w}px` : ''}">
   <header class="block-menu-head" title={ta('tip.menu.dragHead')} data-tip-whole onpointerdown={dragHead}>
     {#if onlyIcon}<span class="block-menu-icon" aria-hidden="true">{@html onlyIcon}</span>{/if}
     <span class="block-menu-title">{only ? onlyTitle : pos.section ? ta('lbl.section') : ta('blocks.suffix', { label: ed.blockLabel(selectedBlock.type) })}</span>
@@ -103,7 +108,7 @@
       <IconButton icon={BACK_ICON} label={ta(pos.section ? 'menu.backToSection' : 'menu.backToBlock')} onclick={menuBackToBlock} />
     {/if}
     <!-- The head button switches between wide and the chosen form, drawn only where the window has room for the wide form -->
-    {#if !only && menu.room >= MENU_WIDE_W}<IconButton class="menu-width" icon={layout === 'wide' ? MENU_NARROW_ICON : MENU_WIDE_ICON} label={layout === 'wide' ? ta(menu.formPref === 'tabs' ? 'menu.toTabs' : 'menu.toNarrow') : ta('menu.toWide')}
+    {#if !only && roomForWide()}<IconButton class="menu-width" icon={layout === 'wide' ? MENU_NARROW_ICON : MENU_WIDE_ICON} label={layout === 'wide' ? ta(menu.formPref === 'tabs' ? 'menu.toTabs' : 'menu.toNarrow') : ta('menu.toWide')}
       onclick={() => { if (layout === 'wide') menu.wide = false; else if (menu.cramped) menu.cramped = false; else menu.wide = true; ed.placeMenuAgain(); }} />{/if}
   </header>
   {#if !only && !pos.section && actionsBelow}<div class="block-menu-actions"><BlockActions /></div>{/if}

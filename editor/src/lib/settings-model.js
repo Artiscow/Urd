@@ -186,6 +186,8 @@ export const SETTINGS_GROUPS = [
         get: (c) => c.ed.adminCustom ?? c.ed.adminFive, set: (c, [index, hex]) => c.ed.setCustomColour(index, hex) },
       { id: 'scheme', parent: 'theme', labelKey: 'settings.scheme', tipKey: 'tip.settings.scheme', kind: 'seg', when: (c) => c.ed.adminTheme !== 'custom',
         options: (c) => c.ed.ADMIN_SCHEMES, get: (c) => c.ed.adminScheme, set: (c, v) => { c.ed.adminScheme = v; } },
+      { id: 'textSize', labelKey: 'settings.textSize', tipKey: 'tip.settings.textSize', kind: 'range', min: 100, max: 200, step: 10, unit: '%', onRelease: true,
+        get: (c) => c.ed.adminTextSize, set: (c, v) => { c.ed.adminTextSize = v; } },
       { id: 'moreContrast', labelKey: 'settings.moreContrast', tipKey: 'tip.settings.moreContrast', kind: 'seg',
         options: (c) => c.ed.MORE_CONTRAST_OPTIONS, get: (c) => c.ed.moreContrast, set: (c, v) => { c.ed.moreContrast = v; } },
       { id: 'selectionColour', labelKey: 'settings.selectionColour', tipKey: 'tip.settings.selectionColour', kind: 'seg',

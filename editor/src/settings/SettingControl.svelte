@@ -30,7 +30,7 @@
   <Choice fill {label} {value} {options} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'range'}
   <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} shown={setting.unit ? `${value} ${setting.unit}` : undefined}
-    oninput={(v) => setting.set(c, v)} /></div>
+    oninput={setting.onRelease ? undefined : (v) => setting.set(c, v)} onchange={setting.onRelease ? (v) => setting.set(c, v) : undefined} /></div>
 {:else if setting.kind === 'custom'}
   <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => setting.set(c, [index, hex])} />
 {:else if setting.kind === 'text'}

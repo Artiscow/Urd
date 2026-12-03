@@ -3817,6 +3817,8 @@ export default {
     'tip.settings.moreContrast': 'Yönetimde daha saf metin ve daha belirgin kenarlar, bilgisayarın «daha fazla kontrast» ayarının verdiği gibi',
     'settings.selectionColour': 'Seçim rengi',
     'tip.settings.selectionColour': 'Sayfada seçili olanın çevresindeki renk',
+    'settings.textSize': 'Metin boyutu',
+    'tip.settings.textSize': 'Yönetimin kendi metni ve denetimleri daha büyük, tuvaldeki sayfa değişmeden',
     'settings.customColours': 'Renkler',
     'tip.settings.customColours': 'Özel temanın yapıldığı beş renk, her çiftin kontrastı altlarında',
     'customColour.bg': 'Arka plan',

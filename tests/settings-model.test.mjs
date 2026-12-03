@@ -24,6 +24,7 @@ function ctx() {
     moreContrast: 'system',
     SELECTION_COLOUR_OPTIONS: [['blue', 'Blue'], ['accent', 'Theme accent']],
     selectionColour: 'blue',
+    adminTextSize: 100,
     adminCustom: null,
     adminFive: THEME_SWATCHES.grey.dark,
     ADMIN_LAYOUT_OPTIONS: ['rail', 'sidebar', 'panel-tabs', 'top-tabs', 'page-tabs'].map((id) => [id, id]),

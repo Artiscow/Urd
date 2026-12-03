@@ -7,12 +7,11 @@
  *
  * 1. `flex-wrap: wrap` sneaks back into the topbar, and it becomes two rows
  *    again.
- * 2. The last three steps each move a tool cluster into a menu and therefore
- *    exist BOTH as a CSS threshold and as a number in FOLD_MQ. If they drift
- *    apart, there is a band where a cluster still sits unfolded while the CSS
- *    has tightened around it, or the other way around.
+ * 2. The steps are set by the shell (FOLD_LABELS, FOLD_MQ) in the chrome's own
+ *    pixels and read by the CSS ladder as data-fold keys, so a cluster and the
+ *    rules around it fold together at any «Text size».
  * 3. The short forms (the number in the mobile badge) are hidden by default
- *    and enabled in a media query with the SAME
+ *    and enabled in a fold step with a stronger
  *    specificity. Source order then decides: if the default rule comes after
  *    the query, it wins, and the short form stays invisible at exactly the
  *    widths it exists for.
@@ -54,20 +53,8 @@ for (const selector of ['.topbar', '.topbar-group']) {
    query elsewhere in the file does not count as a step. */
 const FOLD = CSS.slice(CSS.indexOf('---- The fold steps'));
 
-const cssSteps = () => [...FOLD.matchAll(/@media \(max-width:\s*(\d+)px\)/g)].map((m) => Number(m[1]));
-
-test('the fold steps exist and are strictly decreasing', () => {
-  assert.ok(FOLD.length > 0, 'could not find the fold-step section in app.css');
-  const steps = cssSteps();
-  // The button texts, the page-tabs layout's earlier steps and the three clusters: five at the least.
-  assert.ok(steps.length >= 5, `expected at least five fold steps, found ${steps.length}`);
-  for (let i = 1; i < steps.length; i += 1) {
-    assert.ok(
-      steps[i] < steps[i - 1],
-      `step ${i + 1} (${steps[i]}px) is not narrower than step ${i} (${steps[i - 1]}px), so one of them is dead`,
-    );
-  }
-});
+/** The fold keys the ladder in app.css turns on: `.editor[data-fold~="<key>"]`. */
+const cssKeys = () => new Set([...FOLD.matchAll(/\.editor\[data-fold~="(\w+)"\]/g)].map((m) => m[1]));
 
 /** The thresholds in FOLD_MQ, that is the steps that swap a cluster for a menu. */
 function jsSteps() {
@@ -78,33 +65,22 @@ function jsSteps() {
   );
 }
 
-test('the clusters fold one at a time, not all at the same threshold', () => {
+test('the clusters fold one at a time, after the buttons lose their words', () => {
   const steps = Object.values(jsSteps());
   assert.equal(steps.length, 3, 'expected three clusters with one threshold each');
   assert.equal(new Set(steps).size, 3, 'two clusters share a threshold, and the jump becomes twice as large');
+  const labels = Number(SRC.match(/const FOLD_LABELS = (\d+);/)?.[1]);
+  assert.ok(steps.every((px) => px < labels), 'the words go first');
 });
 
-test('every cluster threshold in JS has its twin in CSS', () => {
-  const css = new Set(cssSteps());
-  for (const [key, px] of Object.entries(jsSteps())) {
-    assert.ok(
-      css.has(px),
-      `FOLD_MQ.${key} is ${px}px, but no media query in the fold ladder uses the same number`,
-    );
-  }
-});
-
-test('a layout that folds earlier (FOLD_OFFSET) has every shifted step in CSS too, under its data-layout', () => {
-  const block = SRC.match(/const FOLD_OFFSET = \{([^}]*)\}/);
-  assert.ok(block, 'could not find FOLD_OFFSET in shell.svelte.js');
-  const css = new Set(cssSteps());
-  for (const m of block[1].matchAll(/'([a-z-]+)':\s*(\d+)/g)) {
-    const [, layout, extra] = m;
-    for (const [key, px] of Object.entries(jsSteps())) {
-      assert.ok(css.has(px + Number(extra)), `FOLD_MQ.${key} + FOLD_OFFSET.${layout} is ${px + Number(extra)}px, but no media query in the fold ladder uses the same number`);
-    }
-    assert.ok(FOLD.includes(`.editor[data-layout="${layout}"]`), `the fold ladder has no rules for data-layout="${layout}"`);
-  }
+test('the ladder in app.css is set by the shell, never by the window\'s own width, so «Text size» folds it sooner', () => {
+  assert.doesNotMatch(FOLD.slice(0, FOLD.indexOf('.toolset')), /@media/, 'no step asks the window');
+  const keys = cssKeys();
+  for (const key of keys) assert.ok(key === 'labels' || key in jsSteps(), `the ladder names a fold «${key}» the shell does not set`);
+  assert.ok(keys.has('labels') && keys.has('view') && keys.has('zoom'));
+  assert.match(SRC, /const room = window\.innerWidth \/ zoom;/, 'the room is the chrome\'s own');
+  assert.match(SRC, /folded\[key\] = room <= px \+ extra;/, 'a layout that folds earlier folds by its offset');
+  assert.match(readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf-8'), /data-fold=\{Object\.keys\(ed\.folded\)\.filter\(\(key\) => ed\.folded\[key\]\)\.join\(' '\)\}/);
 });
 
 for (const short of ['.badge-mini']) {
@@ -140,7 +116,7 @@ test('the Publish count is centred on its digits, and the Publish menu ends insi
   assert.match(NO_COMMENTS, /\.publish-count > span \{\s*text-box: trim-both cap alphabetic;\s*\}/, 'the number centred on its digits');
   assert.match(readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8'), /<span class="publish-count" aria-hidden="true"><span>\{ed\.publishGoing\.size\}<\/span><\/span>/, 'the count of what goes: the parts ticked, with the parts they cannot go without');
   assert.doesNotMatch(NO_COMMENTS.slice(NO_COMMENTS.indexOf('.publish-count {'), NO_COMMENTS.indexOf('}', NO_COMMENTS.indexOf('.publish-count {'))), /tabular-nums/, 'a 1 stands in the middle as a 6 does');
-  assert.match(NO_COMMENTS, /\.tool-pop\.publish-pop \{[^}]*max-height: min\(40rem, calc\(100vh - 5rem\)\);/);
+  assert.match(NO_COMMENTS, /\.tool-pop\.publish-pop \{[^}]*max-height: min\(40rem, calc\(calc\(100vh \/ var\(--urd-zoom-here\)\) - 5rem\)\);/);
   assert.match(NO_COMMENTS, /\.publish-pop > \.publish-rows \{\s*flex: 1 1 auto;\s*min-height: 4rem;\s*overflow-y: auto;/);
   assert.match(readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8'), /<div class="publish-rows"><UnpublishedRows /);
 });

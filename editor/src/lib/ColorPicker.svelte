@@ -11,6 +11,7 @@
   import { colourGrid, GRID_HUES, GRID_STRENGTHS, pickerStart } from './colour-grid.js';
   import { setsOf, newSetId, colourCode, SET_LIMITS } from './colour-sets.js';
   import ColourSetMaker from './ColourSetMaker.svelte';
+  import { zoomOf, boxIn } from './chrome-zoom.js';
 
   /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
   let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true, opaque = false } = $props();
@@ -268,19 +269,22 @@
 
   function openPicker() {
     prepare();
-    const r = rootEl.getBoundingClientRect();
+    // The boxes and the window measured on screen, in the card's own px, zoomed with the chrome.
+    const z = zoomOf(rootEl);
+    const r = boxIn(rootEl.getBoundingClientRect(), z);
+    const view = { w: window.innerWidth / z, h: window.innerHeight / z };
     const W = 236;
     const H = 380;
     // Inside the panel's right edge, so it never hangs over the preview; the width the panel lacks goes left, over the tool rail.
     const panel = rootEl.closest('.panel-body')?.getBoundingClientRect();
-    const rightEdge = panel ? panel.right : window.innerWidth;
+    const rightEdge = panel ? panel.right / z : view.w;
     const left = Math.max(8, Math.min(r.right - W, rightEdge - W - 8));
     // Under the swatch where it fits, else moved up as far as it must to stay in the window.
-    const top = Math.max(8, Math.min(r.bottom + 6, window.innerHeight - H - 8));
+    const top = Math.max(8, Math.min(r.bottom + 6, view.h - H - 8));
     // A picker inside another's card stands beside that card, its top at the swatch, so the card it changes stays in view.
-    const card = inCard ? rootEl.parentElement.closest('.cp-pop').getBoundingClientRect() : null;
+    const card = inCard ? boxIn(rootEl.parentElement.closest('.cp-pop').getBoundingClientRect(), z) : null;
     pos = card
-      ? { top: Math.max(8, Math.min(r.top, window.innerHeight - H - 8)), left: card.right + 8 + W <= window.innerWidth - 8 ? card.right + 8 : Math.max(8, card.left - W - 8) }
+      ? { top: Math.max(8, Math.min(r.top, view.h - H - 8)), left: card.right + 8 + W <= view.w - 8 ? card.right + 8 : Math.max(8, card.left - W - 8) }
       : { top, left };
     open = true;
   }
@@ -288,7 +292,7 @@
   /** The measured card keeps its foot inside the window as it grows (the set maker opening in it), moved up as far as it must. */
   function keepInWindow(node) {
     const ro = new ResizeObserver(() => {
-      const room = window.innerHeight - 8 - node.offsetHeight;
+      const room = window.innerHeight / zoomOf(node) - 8 - node.offsetHeight;
       if (pos.top > room) pos = { ...pos, top: Math.max(8, room) };
     });
     ro.observe(node);
@@ -783,7 +787,7 @@
     box-shadow: var(--urd-shadow-menu);
     color: var(--urd-color-text);
     /* A site with many sets makes a tall card: it scrolls within the window, never past it */
-    max-height: calc(100dvh - 16px);
+    max-height: calc(calc(100dvh / var(--urd-zoom-here)) - 16px);
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -795,7 +799,7 @@
       margin: 6px 0 0;
       top: anchor(bottom);
       /* Right edges aligned with the swatch, kept inside its pane (--urd-pane, named by namePane while open) */
-      left: clamp(calc(anchor(--urd-pane left, 0px) + 8px), calc(anchor(right) - 236px), calc(anchor(--urd-pane right, 100vw) - 244px));
+      left: clamp(calc(anchor(--urd-pane left, 0px) + 8px), calc(anchor(right) - 236px), calc(anchor(--urd-pane right, calc(100vw / var(--urd-zoom-here))) - 244px));
     }
 
     .cp-anchored:not(:popover-open) {

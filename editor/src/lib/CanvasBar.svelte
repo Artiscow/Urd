@@ -9,6 +9,7 @@
   import { canvasBarState as cb } from '../state/canvas-bar.svelte.js';
   import { historyState } from '../state/history.svelte.js';
   import { menuMotion } from './motion.svelte.js';
+  import { chromeZoomState } from './zoom-state.svelte.js';
   import { ICONS } from './icons.js';
 
   const ed = getContext('urd-editor');
@@ -26,6 +27,12 @@
   let nh = $state(0);
   /** Counted up when the window or the stage changes size, or the stage is panned, so the places are reckoned again. */
   let resized = $state(0);
+  /** The chrome's zoom: the bars are placed on screen and set in their own px. */
+  const zoom = chromeZoomState();
+  /** The bars' measured boxes on screen. */
+  const sectionSize = $derived({ w: (sw || 200) * zoom.value, h: (sh || 34) * zoom.value });
+  const blockSize = $derived({ w: (bw || 260) * zoom.value, h: (bh || 34) * zoom.value });
+  const navSize = $derived({ w: (nw || 130) * zoom.value, h: (nh || 128) * zoom.value });
   /** The row whose removal waits for its second press, by its action's place. */
   let armed = $state(null);
   /** Whether the mouse is on the menu, and which bar's ⋮ it is on ('block', 'section' or null). */
@@ -88,7 +95,7 @@
     if (!f || !shown || !cb.section.id || !cb.section.rect || !cb.section.tools.length) return null;
     const box = toWindow(cb.section.rect);
     if (box.bottom <= f.canvas.top || box.top >= f.canvas.bottom) return null;
-    return placeTextBar({ ...box, top: Math.max(box.top, f.canvas.top) }, { w: sw || 200, h: sh || 34 }, f.canvas, f.stage);
+    return placeTextBar({ ...box, top: Math.max(box.top, f.canvas.top) }, sectionSize, f.canvas, f.stage);
   });
   /** The section's bar where it is shown. */
   const sectionPlace = $derived(beside(sectionAt));
@@ -99,8 +106,8 @@
     if (!f || !shown || !cb.block.id || !cb.block.rect || !cb.block.tools.length) return null;
     const box = toWindow(cb.block.rect);
     if (box.bottom <= f.canvas.top || box.top >= f.canvas.bottom) return null;
-    const held = sectionPlace ? { left: sectionPlace.left, top: sectionPlace.top, w: sw || 200, h: sh || 34 } : null;
-    return placeClearOf(box, { w: bw || 260, h: bh || 34 }, f.canvas, f.stage, [held]);
+    const held = sectionPlace ? { left: sectionPlace.left, top: sectionPlace.top, ...sectionSize } : null;
+    return placeClearOf(box, blockSize, f.canvas, f.stage, [held]);
   });
   /** The block's bar where it is shown. */
   const blockPlace = $derived(beside(blockAt));
@@ -121,10 +128,10 @@
     const box = toWindow(cb.nav.rect);
     if (box.bottom <= f.canvas.top || box.top >= f.canvas.bottom) return null;
     const held = [
-      sectionPlace ? { left: sectionPlace.left, top: sectionPlace.top, w: sw || 200, h: sh || 34 } : null,
-      blockPlace ? { left: blockPlace.left, top: blockPlace.top, w: bw || 260, h: bh || 34 } : null,
+      sectionPlace ? { left: sectionPlace.left, top: sectionPlace.top, ...sectionSize } : null,
+      blockPlace ? { left: blockPlace.left, top: blockPlace.top, ...blockSize } : null,
     ];
-    return placeClearOf({ ...box, top: Math.max(box.top, f.canvas.top) }, { w: nw || 130, h: nh || 128 }, f.canvas, f.stage, held);
+    return placeClearOf({ ...box, top: Math.max(box.top, f.canvas.top) }, navSize, f.canvas, f.stage, held);
   });
 
   /** One step of a size, written as the phone's own value, an undo step of its own; a step past its bound does nothing. */
@@ -145,13 +152,13 @@
 
   // Where the bars stand, for the text bar and the review cards to stand clear of them beside the phone.
   $effect(() => {
-    cb.placed = blockPlace ? { blockId: cb.block.id, left: blockPlace.left, top: blockPlace.top, w: bw, h: bh, side: blockPlace.side } : null;
+    cb.placed = blockPlace ? { blockId: cb.block.id, left: blockPlace.left, top: blockPlace.top, w: bw * zoom.value, h: bh * zoom.value, side: blockPlace.side } : null;
   });
   $effect(() => {
-    cb.navPlaced = navPlace ? { left: navPlace.left, top: navPlace.top, w: nw, h: nh, side: navPlace.side } : null;
+    cb.navPlaced = navPlace ? { left: navPlace.left, top: navPlace.top, w: nw * zoom.value, h: nh * zoom.value, side: navPlace.side } : null;
   });
   $effect(() => {
-    cb.sectionPlaced = sectionPlace ? { sectionId: cb.section.id, left: sectionPlace.left, top: sectionPlace.top, w: sw, h: sh, side: sectionPlace.side } : null;
+    cb.sectionPlaced = sectionPlace ? { sectionId: cb.section.id, left: sectionPlace.left, top: sectionPlace.top, w: sw * zoom.value, h: sh * zoom.value, side: sectionPlace.side } : null;
   });
 
   /** The menu's place: under the ⋮ that opened it, away from the phone, else where it was opened; inside the window, left of a docked phone column. */
@@ -160,7 +167,7 @@
     const m = cb.menu;
     if (!menuOpen || !m) return null;
     const view = { w: Math.min(window.innerWidth, ed.frameWrapEl?.getBoundingClientRect().right ?? Infinity), h: window.innerHeight };
-    const size = { w: mw || 220, h: mh || 240 };
+    const size = { w: (mw || 220) * zoom.value, h: (mh || 240) * zoom.value };
     const more = m.editor ? moreEls[m.editor] : null;
     if (more) {
       const r = more.getBoundingClientRect();
@@ -306,7 +313,7 @@
 {#if sectionAt}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="canvas-bar" class:cb-off={!sectionPlace} role="toolbar" tabindex="-1" aria-label={ta('canvas.sectionTools')} aria-hidden={sectionPlace ? undefined : 'true'} inert={!sectionPlace} data-canvas-tool bind:offsetWidth={sw} bind:offsetHeight={sh}
-    style="left: {sectionAt.left}px; top: {sectionAt.top}px" onmousedown={keepFocus} transition:menuMotion>
+    style="left: {sectionAt.left / zoom.value}px; top: {sectionAt.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <span class="cb-name" title={sectionName}>{sectionName}</span>
     {@render tools('section', cb.section.tools)}
   </div>
@@ -315,7 +322,7 @@
 {#if navPlace}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="canvas-bar cb-nav" role="toolbar" tabindex="-1" aria-label={ta('canvas.navTools')} data-canvas-tool bind:offsetWidth={nw} bind:offsetHeight={nh}
-    style="left: {navPlace.left}px; top: {navPlace.top}px" onmousedown={keepFocus} transition:menuMotion>
+    style="left: {navPlace.left / zoom.value}px; top: {navPlace.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <span class="cb-nav-head">
       <span class="cb-name">{ta('canvas.navBarName')}</span>
       <button type="button" class="cb-tool" title={ta('canvas.navSettings')} aria-label={ta('canvas.navSettings')} onclick={navSettings}>{@html ICONS.gear}</button>
@@ -334,7 +341,7 @@
 {#if blockAt}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="canvas-bar" class:cb-off={!blockPlace} role="toolbar" tabindex="-1" aria-label={ta(cb.block.set ? 'canvas.setTools' : 'canvas.blockTools')} aria-hidden={blockPlace ? undefined : 'true'} inert={!blockPlace} data-canvas-tool bind:offsetWidth={bw} bind:offsetHeight={bh}
-    style="left: {blockAt.left}px; top: {blockAt.top}px" onmousedown={keepFocus} transition:menuMotion>
+    style="left: {blockAt.left / zoom.value}px; top: {blockAt.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <!-- A set's bar is named by its count, the first of its tools -->
     {#if blockName && !cb.block.set}<span class="cb-name" title={blockName}>{blockName}</span>{/if}
     {@render tools('block', cb.block.tools)}
@@ -343,7 +350,7 @@
 
 {#if menuOpen && menuPlace}
   <div class="canvas-menu" role="menu" aria-label={cb.menu.label} tabindex="-1" data-canvas-tool bind:this={menuEl} bind:offsetWidth={mw} bind:offsetHeight={mh}
-    style="left: {menuPlace.left}px; top: {menuPlace.top}px" onkeydown={menuKey} onpointerenter={menuEnter} onpointerleave={menuLeave} transition:menuMotion>
+    style="left: {menuPlace.left / zoom.value}px; top: {menuPlace.top / zoom.value}px" onkeydown={menuKey} onpointerenter={menuEnter} onpointerleave={menuLeave} transition:menuMotion>
     {#each cb.menu.rows as row, i (i)}
       {#if row.sep}
         <div class="cm-sep" role="separator"></div>
@@ -369,7 +376,7 @@
     gap: 2px;
     box-sizing: border-box;
     width: max-content;
-    max-width: calc(100vw - 16px);
+    max-width: calc(calc(100vw / var(--urd-zoom-here)) - 16px);
     padding: 4px;
     background: var(--urd-color-surface);
     color: var(--urd-color-text);

@@ -8,9 +8,11 @@
   import Dropdown from './Dropdown.svelte';
   import ColorPicker from './ColorPicker.svelte';
   import { placeClearOf } from './menu-place.js';
+  import { chromeZoom } from './chrome-zoom.js';
   import { textBarState as bar } from '../state/text-bar.svelte.js';
   import { canvasBarState } from '../state/canvas-bar.svelte.js';
   import { menuMotion, rowMotion } from './motion.svelte.js';
+  import { chromeZoomState } from './zoom-state.svelte.js';
 
   const ed = getContext('urd-editor');
 
@@ -58,6 +60,8 @@
   let recent = $state(readRecentGlyphs());
   /** Counted up when the window or the stage changes size, or the stage is panned, so the bar's place is reckoned again. */
   let resized = $state(0);
+  /** The chrome's zoom: the bar is placed on screen and set in its own px. */
+  const zoom = chromeZoomState();
 
   const sel = $derived(bar.selection);
   const open = $derived(Boolean(bar.blockId && bar.rect && sel && ed.chromeVisible && !ed.looking));
@@ -74,16 +78,19 @@
     const ir = frame.getBoundingClientRect();
     const stage = wrap.getBoundingClientRect();
     const s = ed.scale || 1;
+    const z = zoom.value;
     const r = bar.rect;
     const block = { left: ir.left + s * r.left, top: ir.top + s * r.top, right: ir.left + s * r.right, bottom: ir.top + s * r.bottom };
     const canvas = { left: Math.max(ir.left, stage.left), right: Math.min(ir.right, stage.right) };
     // In the phone view the block's and the section's bars stand by the canvas too (CanvasBar.svelte): the text bar stands clear of them.
-    return placeClearOf(block, { w: w || 440, h: h || 120 }, canvas, stage, [canvasBarState.placed, canvasBarState.sectionPlaced, canvasBarState.navPlaced]);
+    const at = placeClearOf(block, { w: (w || 440) * z, h: (h || 120) * z }, canvas, stage, [canvasBarState.placed, canvasBarState.sectionPlaced, canvasBarState.navPlaced]);
+    // Placed on screen, set in the bar's own zoomed px.
+    return { left: at.left / z, top: at.top / z };
   });
 
   /** The least room beside the phone the bar stands in. */
   const BESIDE_MIN = 300;
-  /** The widest the bar may stand: the room beside the canvas when it stands beside the phone, else the stage's width. */
+  /** The widest the bar may stand, in its own px: the room beside the canvas when it stands beside the phone, else the stage's width. */
   const roomFor = $derived.by(() => {
     void resized;
     const frame = ed.iframeEl;
@@ -91,9 +98,10 @@
     if (!open || !frame || !wrap) return BESIDE_MIN;
     const ir = frame.getBoundingClientRect();
     const stage = wrap.getBoundingClientRect();
+    const z = zoom.value;
     // The room placeTextBar asks of a bar beside the canvas: its box, the gap to the canvas and the margin to the stage's edge, a pixel to spare.
     const beside = Math.floor(Math.max(Math.max(ir.left, stage.left) - stage.left, stage.right - Math.min(ir.right, stage.right)) - 22);
-    return beside >= BESIDE_MIN ? beside : Math.floor(stage.width - 16);
+    return beside >= BESIDE_MIN * z ? beside / z : Math.floor(stage.width - 16) / z;
   });
 
   /** The width that holds the tools' groups in two even lines, the bar's own edges included, in px; 0 until measured. */
@@ -108,7 +116,8 @@
   function markLineStarts(node) {
     const mark = () => {
       const groups = [...node.querySelectorAll('.tb-group')];
-      const widths = groups.map((group) => group.getBoundingClientRect().width + (Number.parseFloat(getComputedStyle(group).marginLeft) || 0));
+      const z = chromeZoom();
+      const widths = groups.map((group) => group.getBoundingClientRect().width / z + (Number.parseFloat(getComputedStyle(group).marginLeft) || 0));
       const total = widths.reduce((sum, w) => sum + w, 0);
       let first = 0;
       let best = total;
@@ -197,7 +206,7 @@
   <!-- The bar holds the mouse's press so the text keeps its focus; its tools are buttons and fields of their own -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="text-bar" role="toolbar" aria-label={ta('tt.toolbar')} tabindex="-1" bind:this={barEl} bind:offsetWidth={w} bind:offsetHeight={h}
-    style="left: {place.left}px; top: {place.top}px; max-width: min({twoLines ? Math.min(roomFor, twoLines) : roomFor}px, calc(100vw - 16px))" onmousedown={keepFocus} transition:menuMotion>
+    style="left: {place.left}px; top: {place.top}px; max-width: min({twoLines ? Math.min(roomFor, twoLines) : roomFor}px, calc(100vw / var(--urd-zoom-here) - 16px))" onmousedown={keepFocus} transition:menuMotion>
     <div class="tb-tools" {@attach markLineStarts}>
     <div class="tb-row">
       <span class="tb-group">

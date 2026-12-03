@@ -11,6 +11,7 @@
   import { ta } from '$engine/i18n.js';
   import { matchAny } from '$engine/search-langs.js';
   import { searchLangs } from './search-langs.svelte.js';
+  import { zoomOf } from './chrome-zoom.js';
 
   // `iconsOnly` is the picker for a mark that can only be a drawn icon: the Images tab is left out.
   let { icon = '', image = '', images = [], label = ta('mp.pickMark'), noneLabel = ta('common.none'), klass = '', iconsOnly = false, onpick, onfile, children } = $props();
@@ -75,11 +76,13 @@
   function openPicker() {
     onOpen();
     const r = rootEl.getBoundingClientRect();
-    const W = 286;
-    const H = 332;
+    // Placed on screen, the card's own size zoomed with the chrome, and set in its own px.
+    const z = zoomOf(rootEl);
+    const W = 286 * z;
+    const H = 332 * z;
     pos = {
-      left: Math.max(8, Math.min(r.left, window.innerWidth - W - 8)),
-      top: r.bottom + H + 8 > window.innerHeight ? Math.max(8, r.top - H - 8) : r.bottom + 6,
+      left: Math.max(8, Math.min(r.left, window.innerWidth - W - 8)) / z,
+      top: (r.bottom + H + 8 > window.innerHeight ? Math.max(8, r.top - H - 8) : r.bottom + 6) / z,
     };
     open = true;
   }

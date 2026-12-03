@@ -3817,6 +3817,8 @@ export default {
     'tip.settings.moreContrast': 'Purer text and clearer edges in the admin, as the computer\'s «more contrast» gives them',
     'settings.selectionColour': 'Selection colour',
     'tip.settings.selectionColour': 'The colour round what is selected on the page',
+    'settings.textSize': 'Text size',
+    'tip.settings.textSize': 'The admin\'s own text and controls, larger, without changing the page on the canvas',
     'settings.customColours': 'Colours',
     'tip.settings.customColours': 'The five colours Custom is made of, with the contrast of each pair under them',
     'customColour.bg': 'Background',
