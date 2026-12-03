@@ -20,8 +20,8 @@ export const DEFAULT_THEME = 'grey';
 
 /** System shows the light versions once every admin colour stands on the tokens (tests/admin-colours.test.mjs holds the two together). */
 export const SYSTEM_SHOWS_LIGHT = true;
-/** «Custom» is offered once its five colour rows are built. */
-export const CUSTOM_OFFERED = false;
+/** «Custom» is offered, with its five colour rows in Urd settings. */
+export const CUSTOM_OFFERED = true;
 
 /** The colours that keep their own meaning in every theme: the removal's red and its edges, an error, the mark that asks for something, and a done state. */
 const FIXED = {
@@ -155,6 +155,12 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'the accent on the dark stage', fg: t.stageAccent, bg: t.stage, min: 3 },
     { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
+}
+
+/** The weakest of the status colours' pairs, by how near it stands to its floor, as one pair for «Custom»'s chips. */
+export function weakestStatus(pairs) {
+  const status = pairs.filter((p) => /^(?:an error|a done state|the mark|text on the mark)/.test(p.name));
+  return status.reduce((weak, p) => (p.ratio / p.min < weak.ratio / weak.min ? p : weak));
 }
 
 /**

@@ -39,7 +39,7 @@ const menusShown = (c) => {
   return true;
 };
 
-/** The sections, each in its group (`band`): `kind` is choice, seg, range or text, `parent` draws a setting under its own, `part` marks an admin design's part. */
+/** The sections, each in its group (`band`): `kind` is choice, seg, range, text or custom, `parent` draws one under its own, `part` marks an admin design's part. */
 export const SETTINGS_GROUPS = [
   {
     id: 'design',
@@ -182,6 +182,8 @@ export const SETTINGS_GROUPS = [
     settings: [
       { id: 'theme', labelKey: 'settings.theme', tipKey: 'topbar.adminTheme.title', kind: 'choice', look: 'theme', pictureState: (c) => ({ custom: c.ed.adminCustom ?? c.ed.adminFive }),
         options: (c) => c.ed.ADMIN_THEMES, get: (c) => c.ed.adminTheme, set: (c, v) => { c.ed.adminTheme = v; } },
+      { id: 'customColours', parent: 'theme', labelKey: 'settings.customColours', tipKey: 'tip.settings.customColours', kind: 'custom', when: (c) => c.ed.adminTheme === 'custom',
+        get: (c) => c.ed.adminCustom ?? c.ed.adminFive, set: (c, [index, hex]) => c.ed.setCustomColour(index, hex) },
       { id: 'scheme', parent: 'theme', labelKey: 'settings.scheme', tipKey: 'tip.settings.scheme', kind: 'seg', when: (c) => c.ed.adminTheme !== 'custom',
         options: (c) => c.ed.ADMIN_SCHEMES, get: (c) => c.ed.adminScheme, set: (c, v) => { c.ed.adminScheme = v; } },
       { id: 'moreContrast', labelKey: 'settings.moreContrast', tipKey: 'tip.settings.moreContrast', kind: 'seg',

@@ -8,6 +8,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.4 - «Custom»: the admin's own colour theme from five colours, with the contrast of each pair - 3 December 2026
+
+- «Colour theme» offers «Custom»: five colour rows (Background, Panels, Text, Accent and Text on accent) under it, starting from the theme in use the first time it is chosen, shown whatever the computer is set to and kept after a reload, with «Light and dark» hidden while it is chosen (`settings/CustomTheme.svelte`).
+- Under the rows, a chip for each pair the five colours set and one for the status colours tells the contrast with its figure, a drawn mark and «Passes» or «Fails», weighed against the floors of more contrast when it is in force; the words are in nb, en-GB and tr.
+- The colour picker takes an `opaque` choice that leaves its opacity out, which Custom's rows use, with no site colour sets made from them.
+- The «Own admin colour themes» item of 0.7.43.5 is delivered.
+
+The independent review before the commit found these:
+
+1. A colour picked with an opacity was thrown away, and every later drag in that opening with it; Custom's picker shows no opacity, and a colour with one keeps its first six digits.
+2. A Custom with a light Background and dark Panels showed five «Passes» while its error, done and mark colours read at about 2.1:1 on the panels; a sixth chip shows the status colours by the weakest of them, and the chips are drawn in the text's colour with only the mark coloured, so they read even when the status colours fail.
+3. Under more contrast the chips weighed the ordinary floors, so a text at 6.9:1 said «Passes»; they weigh the floors in force.
+4. A figure was rounded up past its floor («4.5:1 Fails» for 4.49); figures round down.
+5. The picker in Urd settings could make, rename and delete the site's colour sets; it no longer offers sets there.
+6. The chips were keyed by their translated names and the five rows had no group named by «Colours»; they are keyed by place and named as a group, and a stale comment on the settings' kinds is corrected.
+7. Tests now hold Custom's rows showing and the scheme hiding, its row writing through, the five pairs' order, the status chip's flag, and the opacity left out.
+
 ### 0.7.43.5.3 - Every admin colour on the tokens, and the light versions following the computer - 3 December 2026
 
 - app.css's 205 colours and those of 63 components stand on the tokens: the edges of fields, buttons, chips and switches at the 3:1 edge where they measured 1.6 to 1.9:1, dividers and hovers on washes of the text, shadows and the scrim on their tokens, and the mark, errors, done states and the removal's red on colours of their own in dark and light.

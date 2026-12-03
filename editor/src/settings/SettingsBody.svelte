@@ -42,7 +42,7 @@
             <SettingControl setting={s} {c} pictures={ed.settingsPictures} {compact} nameId="{idPrefix}-h-{group.id}" />
           </div>
         {:else}
-          <div class="st-row" class:st-row-stack={pictured(s, ed.settingsPictures) || s.kind === 'text'} class:st-row-seg={s.kind === 'seg'}
+          <div class="st-row" class:st-row-stack={pictured(s, ed.settingsPictures) || s.kind === 'text' || s.kind === 'custom'} class:st-row-seg={s.kind === 'seg'}
             class:st-has-sub={group.settings[i + 1]?.parent === s.id} class:st-sub={!!s.parent} data-st-row={s.id} title={ta(s.tipKey)}>
             <span class="st-name">
               <span id="{idPrefix}-n-{s.id}">{ta(s.labelKey)}</span>

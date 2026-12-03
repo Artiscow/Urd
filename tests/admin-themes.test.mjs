@@ -104,3 +104,20 @@ test('every admin rule that writes on the accent takes the accent\'s text colour
   assert.deepEqual(wrong, []);
 });
 
+
+test('«Custom»\'s chips: the first five pairs are the five colours\' own, and the weakest status colour stands for them all', async () => {
+  const { weakestStatus } = await import('../editor/src/lib/admin-themes.js');
+  assert.deepEqual(tokenPairs(deriveTokens(THEMES.grey.dark)).slice(0, 5).map((p) => p.name), ['text', 'quiet text', 'edges', 'accent', 'text on accent']);
+  // A light Background with dark Panels: the five pass, while the status colours, set by the Background, fail on the Panels.
+  const mixed = deriveTokens(['#f0f0f0', '#1a1a1a', '#eeeeee', '#7aa2f7', '#000000']);
+  assert.ok(tokenPairs(mixed).slice(0, 5).every((p) => p.ratio >= p.min), 'the five pass');
+  const weak = weakestStatus(tokenPairs(mixed));
+  assert.ok(weak.ratio < weak.min, `the status colours are flagged: ${weak.name} at ${weak.ratio.toFixed(2)}:1`);
+});
+
+test('«Custom» takes a colour without its opacity, and the chips weigh more contrast when it is in force', () => {
+  assert.match(SHELL, /function setCustomColour\(index, colour\) \{\n {2}const hex = String\(colour \?\? ''\)\.slice\(0, 7\);/, 'an opacity is left out');
+  const custom = readFileSync(new URL('../editor/src/settings/CustomTheme.svelte', import.meta.url), 'utf8');
+  assert.match(custom, /tokenPairs\(tokens, \{ more \}\)/);
+  assert.match(custom, /newSets=\{false\} opaque/, 'the picker makes no site colour sets and shows no opacity');
+});

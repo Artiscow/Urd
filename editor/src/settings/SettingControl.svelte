@@ -1,11 +1,12 @@
 <script>
-  /* One Urd setting's control: pictures, a dropdown, a segment, a slider or a text field; `c` is the context it writes through, `compact` the narrow column. */
+  /* One Urd setting's control, from pictures to Custom's colours; `c` is the context it writes through, `compact` the narrow column. */
   import { ta } from '$engine/i18n.js';
   import Dropdown from '../lib/Dropdown.svelte';
   import Choice from '../lib/Choice.svelte';
   import { pictured } from '../lib/settings-model.js';
   import { settingPicture } from '../lib/settings-pictures.js';
   import SliderRow from '../lib/rows/SliderRow.svelte';
+  import CustomTheme from './CustomTheme.svelte';
 
   let { setting, c, pictures = 'pictures', compact = false, nameId, label = '' } = $props();
   const options = $derived(setting.options ? setting.options(c) : []);
@@ -30,6 +31,8 @@
 {:else if setting.kind === 'range'}
   <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} shown={setting.unit ? `${value} ${setting.unit}` : undefined}
     oninput={(v) => setting.set(c, v)} /></div>
+{:else if setting.kind === 'custom'}
+  <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => setting.set(c, [index, hex])} />
 {:else if setting.kind === 'text'}
   <input type="text" class="st-text" spellcheck="false" placeholder={setting.placeholderKey ? ta(setting.placeholderKey) : ''}
     aria-labelledby={nameId} value={value} onchange={(e) => setting.set(c, e.target.value)} />

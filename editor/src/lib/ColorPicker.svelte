@@ -12,8 +12,8 @@
   import { setsOf, newSetId, colourCode, SET_LIMITS } from './colour-sets.js';
   import ColourSetMaker from './ColourSetMaker.svelte';
 
-  /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none. */
-  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true } = $props();
+  /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
+  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true, opaque = false } = $props();
   const ed = getContext('urd-editor');
 
   /** The site's sets, the live set gathered at each opening, the set open under the grid (LIVE, a key no set's id can be), and whether it is being changed. */
@@ -187,7 +187,7 @@
   /** Outgoing value: #rrggbb, or #rrggbbaa when an alpha is chosen. */
   function currentColor() {
     const hex = currentHex();
-    return a >= 0.995 ? hex : hex + Math.round(a * 255).toString(16).padStart(2, '0');
+    return opaque || a >= 0.995 ? hex : hex + Math.round(a * 255).toString(16).padStart(2, '0');
   }
 
   /** Sends the colour on; `reseed` false keeps the HSL numbers as typed (onChannel). */
@@ -569,10 +569,12 @@
           </div>
           <input class="cp-hue" type="range" min="0" max="360" step="1" value={h} aria-label={ta('cp.hue')}
             oninput={(e) => { h = Number(e.target.value); commit(); }} />
+          {#if !opaque}
           <input class="cp-alpha" type="range" min="0" max="100" step="1" value={Math.round(a * 100)}
             title={ta('cp.opacity')} aria-label={ta('cp.opacity')}
             style="background: linear-gradient(to right, transparent, {currentHex()}), repeating-conic-gradient(rgb(255 255 255 / 35%) 0 25%, rgb(0 0 0 / 35%) 0 50%) 0 0 / 10px 10px"
             oninput={(e) => { a = Number(e.target.value) / 100; commit(); }} />
+          {/if}
           <!-- The eyedropper beside the format, then the code or the three numbers in the format chosen, and the opacity -->
           <span class="cp-row">
             {#if hasEyeDropper}
@@ -597,8 +599,10 @@
                   <input type="number" min="0" max={CHANNEL_MAX[format][i]} value={n} aria-label={names[i]} onchange={(e) => onChannel(i, e.currentTarget)} /></label>
               {/each}
             {/if}
+            {#if !opaque}
             <label class="cp-num cp-opacity" title={ta('cp.opacity')}>
               <input type="number" min="0" max="100" value={Math.round(a * 100)} aria-label={ta('cp.opacity')} onchange={(e) => onOpacity(e.currentTarget)} /><span aria-hidden="true">%</span></label>
+            {/if}
           </span>
         {:else}
           {#if making}

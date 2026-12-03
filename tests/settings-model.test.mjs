@@ -10,13 +10,14 @@ import './_svelte-loader.mjs';
 
 // The pictures read the guide colours' shades from the engine, through the editor's $engine alias.
 const { settingPicture, picturedIds, THEME_SWATCHES } = await import('../editor/src/lib/settings-pictures.js');
+const { CUSTOM_OFFERED } = await import('../editor/src/lib/admin-themes.js');
 
 const dict = (await engineImport('locales/admin/nb.js')).default.strings;
 
 /** A context with the editor fields the settings read, as the windows pass it. */
 function ctx() {
   const ed = {
-    ADMIN_THEMES: Object.keys(THEME_SWATCHES).map((id) => [id, id]),
+    ADMIN_THEMES: [...Object.keys(THEME_SWATCHES), ...(CUSTOM_OFFERED ? ['custom'] : [])].map((id) => [id, id]),
     ADMIN_SCHEMES: [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']],
     adminScheme: 'system',
     MORE_CONTRAST_OPTIONS: [['system', 'Follow the computer'], ['on', 'On']],
@@ -195,3 +196,13 @@ test('the element menu\'s «Folds» and «Settings in a group» say what each ch
   assert.match(choice, /aria-pressed=\{key\(v\) === key\(value\)\} title=\{tip \?\? ''\}/, 'an empty title stops the row\'s tooltip from showing over the option');
 });
 
+
+test('«Custom» shows its colours and hides «Light and dark», and a theme of Urd\'s the reverse; its row writes through setCustomColour', () => {
+  const c = ctx();
+  const shown = (theme) => visibleGroups('', null, { ...c, ed: { ...c.ed, adminTheme: theme } }).flatMap((g) => g.settings).map((s) => s.id);
+  assert.ok(shown('custom').includes('customColours') && !shown('custom').includes('scheme'));
+  assert.ok(!shown('grey').includes('customColours') && shown('grey').includes('scheme'));
+  const calls = [];
+  row('customColours').set({ ...c, ed: { ...c.ed, setCustomColour: (...a) => calls.push(a) } }, [2, '#eeeeee']);
+  assert.deepEqual(calls, [[2, '#eeeeee']]);
+});

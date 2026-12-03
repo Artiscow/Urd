@@ -90,7 +90,8 @@ moreQuery.addEventListener('change', (e) => { systemMore = e.matches; });
 /** The five colours the admin is drawn with now. */
 const adminFive = $derived(fiveFor({ theme: adminTheme, scheme: adminScheme, custom: adminCustom, systemDark }));
 /** The tokens worked out from them, with more contrast when the computer or «More contrast» asks for it. */
-const adminTokens = $derived(deriveTokens(adminFive, { more: moreContrast === 'on' || systemMore }));
+const adminMore = $derived(moreContrast === 'on' || systemMore);
+const adminTokens = $derived(deriveTokens(adminFive, { more: adminMore }));
 
 /** Writes the tokens on the admin's root as CSS variables, with the scheme native controls and scrollbars follow. */
 function applyAdminTokens(tokens) {
@@ -127,8 +128,9 @@ function setAdminTheme(id) {
   adminTheme = id;
 }
 
-/** Sets one of Custom's five colours. */
-function setCustomColour(index, hex) {
+/** Sets one of Custom's five colours, any opacity left out. */
+function setCustomColour(index, colour) {
+  const hex = String(colour ?? '').slice(0, 7);
   if (!rgbOf(hex) || index < 0 || index > 4) return;
   const five = [...(adminCustom ?? adminFive)];
   five[index] = hex.toLowerCase();
@@ -1379,6 +1381,7 @@ export const shellState = {
   setCustomColour,
   get adminFive() { return adminFive; },
   get adminTokens() { return adminTokens; },
+  get adminMore() { return adminMore; },
   get moreContrast() { return moreContrast; },
   set moreContrast(v) { moreContrast = v; },
   get selectionColour() { return selectionColour; },

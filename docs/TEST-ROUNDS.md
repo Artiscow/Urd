@@ -2,6 +2,15 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.4): «Custom», the admin's own colour theme
+
+- [ ] Urd settings, «Colour theme», «Custom»: five colour rows appear under it with the theme in use's colours, «Light and dark» hides, and the whole admin keeps the same colours
+- [ ] Change each of the five colours: the admin follows at once, and the colour picker there shows no opacity and offers no colour sets
+- [ ] The chips under the rows: each shows its figure, a mark and «Passes» or «Fails»; a text colour close to the panels makes «Text» fail, and a light Background with dark Panels makes «Status colours» fail
+- [ ] Reload the admin, and switch the computer between light and dark: Custom keeps its colours
+- [ ] Choose another theme and Custom again: Custom's own colours come back
+- [ ] In nb and tr the rows and chips read in that language
+
 ### Test batch (0.7.43.5.3): every admin colour on the tokens, the light versions following the computer
 
 - [ ] On a light computer with «Colour theme» on System, the admin opens in the theme's light version: the panels, fields, menus, windows and the canvas's bars read cleanly, with clear edges on fields and buttons
