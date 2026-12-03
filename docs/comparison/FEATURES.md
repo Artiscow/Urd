@@ -2296,7 +2296,7 @@ The legal floor for associations is «forskrift om universell utforming av IKT-l
 | ARIA labels | FR, DV, BR | ARIA attributes | Partial: the engine writes ARIA on its own controls; no accessible-name field for the owner, no landmark names and no `aria-current` | 0.7.40; ER-G |
 | Tab-order customisation | FR | Keyboard order | n/a: the reading order follows `y` | 0.7.40 checks it |
 | Keyboard-operable editor | WP, SQ (shortcut pages only), FS, BR, WF (shortcut pages only), CV | Region navigation; Tab through panels; box select; Tab between a page's elements, each announced, and Ctrl+F1 to the toolbar (CV) | Missing | 0.7.40 |
-| Single-key shortcuts can be turned off | Figma (by name) | A setting that stops the tool's single-key shortcuts from acting while typing (Figma), as WCAG 2.1.4 asks: turned off, remapped or active only on focus | Missing: «/», «?», 1, 2, 3 and G act on a single key, with no way to turn them off | 0.7.43.5 The visual language (ELEMENTS.md E59); 0.7.40 |
+| Single-key shortcuts can be turned off | Figma (by name) | A setting that stops the tool's single-key shortcuts from acting while typing (Figma), as WCAG 2.1.4 asks: turned off, remapped or active only on focus | Missing: «/», «?», 1, 2, 3 and G act on a single key, with no way to turn them off | 0.7.40 The accessibility round (the admin's own accessibility; the switch drawn in 0.7.43.5 The visual language, ELEMENTS.md E59) |
 | Form accessibility | EL | Autocomplete; message semantics | Partial: labels, fieldsets and required marks; no autocomplete tokens, no `aria-invalid` and no status role on the form message | 0.7.40 |
 | AI SEO or visibility audit | DU, SH | Copilot audits; an AI check of the store's setup before launch (SH) | Missing | Not taken |
 
