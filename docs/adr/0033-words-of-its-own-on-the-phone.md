@@ -1,7 +1,7 @@
 # ADR-0033: Words of its own on the phone
 
 Date: 13 November 2026
-Status: Accepted. Extends the synced mobile model ([ADR-0019](0019-synced-mobile-model.md)), whose per-block override held the placement only, with the words a block says on the phone. Chosen in the design pass of BACKLOG 0.7.3.16 on 13 November 2026; decision 5 amended 14 November 2026 (the review names the block whose desktop words changed, with ADR-0019 decision 5 narrowed), earlier text in [amended/](amended/0033-words-of-its-own-on-the-phone.md).
+Status: Accepted. Extends the synced mobile model ([ADR-0019](0019-synced-mobile-model.md)), whose per-block override held the placement only, with the words a block says on the phone. Chosen in the design pass of BACKLOG 0.7.3.16 on 13 November 2026. Decisions 2 and 4 amended 3 December 2026 (formatting in the phone view, the words' row among the phone's settings), earlier text in [amended/](amended/0033-words-of-its-own-on-the-phone.md).
 
 ## Context
 
@@ -14,9 +14,9 @@ A published page draws one DOM for the width it is opened at: it chooses the des
 ## Decision
 
 1. **A block's words can be the phone's own, per block, for the props that hold words.** They are kept in an additive field beside `props`, `phoneProps`, keyed as `props` are, holding only the words that differ from the desktop's. Which props hold words is a registry per block type (`PHONE_WORDS`): the text block's text first, then the single text fields of other blocks. A list of words (questions, events, rows) is not among them, since its items would have to be matched one by one and an item added on the desktop would not reach the phone's copy, the double maintenance ADR-0019 rejected; collection and product words are the collection's, shared by every page.
-2. **Writing in the phone view writes the phone's words.** The typing says it is the phone's, and the editor keeps only the typed words that differ from the desktop's; words typed back to the desktop's are the desktop's again. The desktop's props and frame are never written from the phone view. A text's style is the design's and reaches both texts.
+2. **Writing in the phone view writes the phone's words, and formatting goes where the words are.** The typing says it is the phone's, and the editor keeps only the typed words that differ from the desktop's; words typed back to the desktop's are the desktop's again. Formatting made in the phone view (bold, italics, a colour) writes the words it is made on: shared words, so it reaches both layouts, or the phone's own, so it reaches the phone only. A style for the whole text is the design's and reaches both. The desktop's frame is never written from the phone view.
 3. **The phone draws its words in the desktop's place, in the editor and on the published page alike.** The words are merged in where a block is drawn, in the phone's viewport only, so the page holds one copy of its words at any width ([ADR-0001](0001-hybrid-editor-model.md), the preview is production).
-4. **The phone's words are marked and have their own way back.** A block with them carries a mark in the phone view, «Words on the phone» in its Placement says whether they are the desktop's or its own, and the Phone panel's row has a round mark; each way back gives the block the desktop's words in one undo step. The resets of the phone's placement keep them, since they are content the owner wrote, as hiding a block on phones is intent.
+4. **The phone's words are marked and have their own way back.** A block with them carries a mark in the phone view, «Words on the phone» among its phone's settings says whether they are the desktop's or its own, and the section's «Blocks in their order» row has a round mark; each way back gives the block the desktop's words in one undo step. The resets of the phone's placement keep them, since they are content the owner wrote, as hiding a block on phones is intent.
 5. **An edit of a block's desktop words under the phone's own flags its section for the mobile review** (ADR-0019 decision 5), naming the block, so the owner sees that the phone's copy may need the same change.
 
 ## Alternatives rejected

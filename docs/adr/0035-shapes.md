@@ -1,7 +1,7 @@
 # ADR-0035: Shapes
 
 Date: 19 November 2026
-Status: Accepted. Chosen in the design pass of BACKLOG 0.7.13.14 on 19 November 2026, from three sketches of a shape gallery and four ways to shape by hand. The first user is the «Back to top» button.
+Status: Accepted. Chosen in the design pass of BACKLOG 0.7.13.14 on 19 November 2026, from three sketches of a shape gallery and four ways to shape by hand. The first user is the «Back to top» button. Decisions 2 to 5 amended 3 December 2026 (shapes in parts with holes and colours, shipped shapes as points, the library and the window's two tabs, chosen in BACKLOG 0.7.43.3), earlier text in [amended/](amended/0035-shapes.md).
 
 ## Context
 
@@ -15,13 +15,13 @@ An outline that Urd draws itself, as one SVG path, is the same in every browser,
 
 1. **A shape is a piece of its own, not the button's.** The engine has one shape model (`shape-model.js`) that knows nothing of what is shaped. The «Back to top» button is its first user (`site.layout.toTop.shape`); a picture, an icon's background or a button can take the same shape later through the same model and the same window.
 
-2. **A shape is one outline in a 100 by 100 box, drawn by Urd.** It is an SVG path wherever it is shown, and the same path is the mask of what is cut to it. No shape depends on a CSS feature that a browser may lack.
+2. **A shape is drawn by Urd in a 100 by 100 box, as one outline or as parts.** Each part is an SVG path wherever it is shown, with a colour of its own; a part can cut a hole in another, and the parts together, holes left open, are the mask of what is cut to the shape. No shape depends on a CSS feature that a browser may lack.
 
-3. **A shape is stored one of two ways: its values, or its points.** The values are a round outline or a polygon, with its corners, bulge, turn and stretch, an edge of waves, a point drawn out of one side and a wobble; each is stored only where it differs from the circle. The points are a shape drawn by hand, each point with a corner of its own. A shape with points is drawn from them.
+3. **A shape is stored one of two ways: its values, or its points.** The values are a round outline or a polygon, with its corners, bulge, turn and stretch, an edge of waves, a point drawn out of one side and a wobble; each is stored only where it differs from the circle. The points are a shape drawn by hand, or a shipped shape no set of values makes (an arrow, a bubble, a heart), each point with a corner of its own and each part in its own list. A shape with points is drawn from them.
 
-4. **The shipped shapes are sets of values.** A shape Urd ships is a name for a set of the values, so picking one fills the sliders and every shipped shape can be changed. They are picked in the shape window beside the sliders, drawn live from their values, with no picture files.
+4. **The shipped shapes stand in a library.** A shape Urd ships is a set of the values where the sliders make it, so picking it fills the sliders, and points where they cannot; every shipped shape can be changed. The library opens beside the settings column with its search, «Recent» and eight groups (Basic, Polygons and stars, Arrows, Callouts, Symbols, Banners and frames, Flowchart, Maths) as chips, each shape drawn live, with no picture files.
 
-5. **Shaping by values and drawing by hand are apart.** The shape window has two views. The first holds the shipped shapes and the values' sliders on one screen. «Shape manually» hands the shape over to the second as points, where they are dragged and each corner is set. The handover goes one way: a drawn shape keeps the values it came from beside its points, and taking the drawing away returns to them.
+5. **Shaping by values and drawing by hand are apart, in two tabs.** The shape window has two tabs, «Shapes» and «Custom». «Shapes» holds the values' sliders; «Custom» takes the shape over as points, where they are dragged, each corner is set and a part is added. The handover goes one way: a drawn shape keeps the values it came from beside its points, and taking the drawing away returns to them. Beside the shape the window holds the colours of what it shapes: the fill, the edge, the mark and each part.
 
 6. **The mark on a shape stands at the shape's own middle.** The middle is the outline's, by its area, so a mark sits lower on a shape with a point at the top. The owner can drag the mark to a place of its own, stored with the shape.
 

@@ -2,6 +2,18 @@
 
 The earlier wording of [ADR-0033](../0033-words-of-its-own-on-the-phone.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-03
+
+Decisions 2 and 4 amended 3 December 2026 (formatting in the phone view, the words' row among the phone's settings).
+
+## ADR-0033: Words of its own on the phone
+
+Status: Accepted. Extends the synced mobile model ([ADR-0019](../0019-synced-mobile-model.md)), whose per-block override held the placement only, with the words a block says on the phone. Chosen in the design pass of BACKLOG 0.7.3.16 on 13 November 2026; decision 5 amended 14 November 2026 (the review names the block whose desktop words changed, with ADR-0019 decision 5 narrowed), earlier text in [amended/](0033-words-of-its-own-on-the-phone.md).
+
+2. **Writing in the phone view writes the phone's words.** The typing says it is the phone's, and the editor keeps only the typed words that differ from the desktop's; words typed back to the desktop's are the desktop's again. The desktop's props and frame are never written from the phone view. A text's style is the design's and reaches both texts.
+
+4. **The phone's words are marked and have their own way back.** A block with them carries a mark in the phone view, «Words on the phone» in its Placement says whether they are the desktop's or its own, and the Phone panel's row has a round mark; each way back gives the block the desktop's words in one undo step. The resets of the phone's placement keep them, since they are content the owner wrote, as hiding a block on phones is intent.
+
 ## Until 2026-11-14
 
 Decision 5 amended 14 November 2026 (the review names the block whose desktop words changed, with ADR-0019 decision 5 narrowed).

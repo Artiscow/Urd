@@ -1,7 +1,7 @@
-# ADR-0030: Admin designs
+# ADR-0030: One admin, and the owner's own settings
 
 Date: 9 November 2026
-Status: Accepted. Builds on the row kit of [ADR-0016](0016-panel-language.md) (0.7.30), which draws every surface from shared parts, so a design can change the frame around the rows without changing the rows. The designs and their parts were chosen on the Admin Designs canvas on 7 November 2026 and named on 8 November 2026 (BACKLOG 0.7.33.1 and 0.7.33.2). Decision 2 amended 11 November 2026 (a part whose default changes has its earlier default read once per browser), earlier text in [amended/](amended/0030-admin-designs.md).
+Status: Accepted. Builds on the row kit of [ADR-0016](0016-panel-language.md). Decisions 1 to 5 amended 3 December 2026 (one admin in place of the four designs, the owner's own settings in groups), earlier text in [amended/](amended/0030-admin-designs.md).
 
 ## Context
 
@@ -9,23 +9,18 @@ The admin's choices grew one at a time in Urd settings: how the panels are reach
 
 Thirteen separate rows give no way to say «the whole admin like this», and a fourteenth row that names a design would be a third place where the truth can disagree with the parts.
 
+The admin was designed again in BACKLOG 0.7.43 (28 November to 3 December 2026), drawn on the canvas «Admin Redesign»: one shell, one place for the selection's settings and one bar per selection. The parts the four designs chose between have nothing left to choose with them, and the research behind the redesign found that two shells side by side confuse, and that a redesign is felt as a loss unless it is done once and whole.
+
 ## Decision
 
-1. **A design is a full set of parts, and a part is one of Urd's choices.** `editor/src/lib/admin-designs.js` lists the parts, each with the key it is stored under, its options with the default first, and the row of Urd settings that sets it today; a part with no row yet, or with options its row does not offer yet, names the step that builds what it chooses. Four designs set every part: Floating menu (the default), Small panels, Side panel and One column. A part a design leaves without effect (what it chooses between is not there, as the sidebar's folds outside the sidebar) is written at its default and not weighed.
-2. **The parts keep their keys, and a changed default is read once.** Each part is stored where its choice has always been stored, only where it differs from its default; the element menu's form takes the width's key, so a stored «narrow» is the form one column beside the block. An owner with nothing stored stands in the default design, and an owner with stored choices stands in it with those parts changed. Since a key that holds nothing means the default of its time, a part whose default changes has its earlier default read once per browser behind a mark: where the parts read with it make a design other than the default, it is written, so that design reads as it did, and after the mark a key that holds nothing is the new default.
-3. **Which design stands is read, never stored.** The design that stands is the one whose weighed parts differ least from the parts, the earlier one on a tie, and the parts that differ from it are listed («Floating menu, changed»). There is no stored design to disagree with the parts.
-4. **Choosing a design writes every part at once, and one step takes it back.** The values before the choice are kept and written back by the step's undo; the step lives with the settings window that offers the designs, not in the site's undo history.
-5. **A design never touches the owner's taste or the site's own.** The colour theme, the language, the button press, look choices as pictures or words, spell check, moving rows, the panels on a fresh load and the panel to start with stay the owner's own; the update notice and the analytics token stay the site's. None is a part.
+1. **One admin, with no designs.** The admin has one shell, one place for the selection's settings ([ADR-0016](0016-panel-language.md) decision 3) and one language of pickers, chosen on the canvas «Admin Redesign»; no design of the whole admin is offered, and nothing in it is set by one.
+2. **What stays a choice is the owner's own, per browser, in groups of at most six.** Urd settings' «This browser» holds them: «Look» (Colour theme, Selection colour, Corners, Button press, Canvas loading, The phone view), «Size» (Text size, Density), «Panels» (Panels open on hover, The selection's settings, Search in the bar, Open panel with Panel to start with), «Editing» (Text tools, The text editor, Numbers, Moving rows, Spell check in the texts), «Guides and grid» (Grid drawn as, Gaps drawn as, Guide colour with Guide strength, Snap colour) and «Language and keys» (Language, Single-key shortcuts). Each is stored only where it differs from its default. A setting added later joins the group it belongs to, and a group that would pass six is split.
+3. **A setting the old admin stored never stops the new one.** The keys of choices no longer offered are left unread; a setting that lives on keeps its key, so its value carries over. The admin opens without an error whatever a browser holds.
+4. **«Restore defaults» sets every one back at once, and one step takes it back.** It stands at the foot of «This browser» on the removal's red ([ADR-0038](0038-the-admins-visual-language.md)) and sets every setting there to its default, Language included, which then follows the browser's; «Custom»'s five colours are kept, so choosing «Custom» again brings them back. The values before it are written back by the step's undo, which lives with the settings window, not in the site's undo history.
+5. **The owner's settings never touch the site's own.** The update notice, the analytics token, and the grid's cell size and snapping stand under «This site», shared by everyone who edits the site; nothing under «This browser» changes what a visitor sees.
 
 ## Consequences
 
-- `tests/admin-designs.test.mjs` holds the default design equal to every part's default, each design to the parts' options, a design to read back as itself once written, the values before it to take it back, every part with a row to that row (marked `part` in `lib/settings-model.js`) and every marked row to a part, the existing parts to the keys the state stores them under, and the names to the three core dictionaries.
-- The settings window (0.7.33.4 and 0.7.33.5) draws the design first and the parts under it; a part that has no effect while a design stands is hidden there.
-- The element menu's forms, the folds, the extra settings and the shortcuts are built (0.7.33.6), the toolbar on the blocks and the sections (0.7.33.7), and how a design is chosen (0.7.33.8), so every part has its row in Urd settings, and the default design is the admin a browser with nothing stored opens with.
-- Since the standing design is read from the parts, an owner who changes many parts by hand may see another design named as the nearest; the parts are the truth, and the name follows them.
-
-## Addendum
-
-24 November 2026 (0.7.39.2): the cover the canvas and the live phone stand under while a page loads («Canvas loading» in Urd settings) is one of decision 5's own settings of the owner, kept per browser and set by no design.
-
-24 November 2026 (0.7.0.96): the grid moved from a panel of its own into Urd settings; how it is drawn («Grid drawn as») is one of decision 5's own settings of the owner, kept per browser, and its cell size and snapping («Grid cell size», «Snap to grid», under «This site») are the site's own, shared by everyone who edits it; no design sets any of them.
+- `tests/admin-designs.test.mjs` gives way to a test that holds every row of «This browser» to a group of at most six, every row's words to the three core dictionaries, and «Restore defaults» to setting every row it names back and to taking them back in one step.
+- `editor/src/lib/admin-designs.js`, the rows that set the four designs' parts and «Pictures in these settings» go when the shell is built.
+- The addenda's settings («Canvas loading», «Grid drawn as», the grid's cell size and snapping) now stand in decisions 2 and 5, and the addenda go.

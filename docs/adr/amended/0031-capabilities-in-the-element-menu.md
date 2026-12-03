@@ -1,6 +1,30 @@
-# Amendments to ADR-0031: Capabilities in the element menu
+# Amendments to ADR-0031: Capabilities in the selection's settings
 
 The earlier wording of [ADR-0031](../0031-capabilities-in-the-element-menu.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
+
+## Until 2026-12-03
+
+Decisions 1, 3, 5 and 6 amended 3 December 2026 (one way to add beside the search, tabs in place of areas, Pinned gone); the title changed with them.
+
+## ADR-0031: Capabilities in the element menu
+
+Status: Accepted. Builds on the setting rows of the row kit ([ADR-0016](../0016-panel-language.md), 0.7.33.10), which let every row tell whether the block holds a value of its own, and on the admin designs of [ADR-0030](../0030-admin-designs.md), whose parts the way to add becomes one of. Chosen on the Design canvas «Adding a Setting» on 9 November 2026 (BACKLOG 0.7.33.11), and planned in a plan round the same day (BACKLOG 0.7.33.12). Decision 5 amended 19 November 2026 (the names in a column, a card added standing in its name's place), earlier text in [amended/](0031-capabilities-in-the-element-menu.md).
+
+1. **A capability is a group of settings a block can carry but does not use, and it takes no room until it is added.** The capabilities stand in one pure catalogue, `editor/src/menu/capabilities.js`. Each entry says:
+   - its area;
+   - the Pinned rows that hold its settings;
+   - the block types and the view that carry it;
+   - when the block uses it;
+   - what adding it sets (a switch-like capability is switched on);
+   - how it is taken back.
+
+   The catalogue is read wherever the menu is drawn, including where effects do not run. The shared capabilities stand on every block: the motion, the box (where the block has one), pinning while scrolling, hiding on phones, the name for links and the decor. A block's own capabilities are listed with its family.
+
+3. **A card holds every setting of its capability and a way back; what the capability does is told where it is added.** A capability that is one switch is a card of one line, with an On/Off chip for the switch. The way back takes every setting to the standard in one undo step, and the capability back to where it is added from. A capability whose settings all stand in Pinned is neither a card nor offered, since Pinned holds it. The name for links is taken away only while no link on the page, in the menu or in the footer reaches the block by it.
+
+5. **The way to add is a part of the admin designs.** It comes in five forms, folded cards (the default, named «A column of names»: a quiet column of names at the foot of each area, a card added standing in its name's place, and the cards folding to one line at their name), the menu's head, chips at the foot of each area, one add button per area, and icons in the area's heading, chosen in Urd settings («Adding extras»). The list the «+» opens is a list by default, each capability with its drawing and a line on what it does and what the block has already dimmed at its foot, or tiles in two columns («The add list», chosen on the Design canvas «Capability Cards» on 9 November 2026).
+
+6. **«Settings in a group» stays for the groups that are not capabilities.** A card shows all its settings.
 
 ## Until 2026-11-19
 
