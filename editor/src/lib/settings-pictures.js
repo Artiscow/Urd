@@ -117,6 +117,15 @@ const PHONE_COLUMNS = {
   boxes: boxed(4, 3, 56, 6) + line(7, 5, 20, 2) + boxed(4, 11, 56, 6, ACCENT, 1) + line(7, 13, 16, 2) + dim(8, 19, 52, 5, 0.16) + line(11, 20.5, 24, 2) + dim(8, 25.5, 52, 5, 0.16) + line(11, 27, 18, 2) + boxed(4, 32.5, 56, 6) + line(7, 34.5, 18, 2),
 };
 
+/** «The phone view»: the phone on the stage, as a plain narrow page, in its outline, or with its status bar, island and home bar in the accent. */
+const phonePage = (x, y, h) => line(x + 2, y + 3, 9) + line(x + 2, y + 7, 11) + dim(x + 2, y + 11, 11, 7, 0.24) + line(x + 2, y + h - 6, 7);
+const PHONE_VIEWS = {
+  plain: dim(1, 1, W - 2, H - 2, 0.05) + `<rect x="24.5" y="4.5" width="15" height="31" rx="1" fill="currentColor" opacity="0.12" stroke="${ACCENT}" stroke-width="0.8"/>` + phonePage(24.5, 4.5, 31),
+  outline: dim(1, 1, W - 2, H - 2, 0.05) + `<rect x="23" y="3" width="18" height="34" rx="4.5" stroke="${ACCENT}" stroke-width="1.6"/><rect x="24.5" y="4.5" width="15" height="31" rx="3" fill="currentColor" opacity="0.12"/>` + phonePage(24.5, 4.5, 31),
+  island: dim(1, 1, W - 2, H - 2, 0.05) + `<rect x="23" y="3" width="18" height="34" rx="4.5" stroke="currentColor" stroke-width="1.6" opacity="0.6"/><rect x="24.5" y="4.5" width="15" height="31" rx="3" fill="currentColor" opacity="0.12"/>`
+    + phonePage(24.5, 8, 27.5) + acc(29, 5.5, 6, 2, 1) + `<rect x="25.5" y="5.6" width="2.5" height="1.6" fill="${ACCENT}" opacity="0.7"/><rect x="36" y="5.6" width="2.5" height="1.6" fill="${ACCENT}" opacity="0.7"/>` + acc(28.5, 33.2, 7, 1, 0.5),
+};
+
 /** How a button answers a press: a button in the middle of each picture, drawn as it stands mid-press, with the feel's own mark. */
 const btn = (x, y, w, h, o = 0.5) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" fill="currentColor" opacity="${o}"/>`;
 const PRESS = {
@@ -379,6 +388,7 @@ const LOOKS = {
   phoneColumn: PHONE_COLUMNS,
   press: PRESS,
   canvasCover: CANVAS_COVERS,
+  phoneView: PHONE_VIEWS,
   gridLook: GRID_LOOK_PICS,
   gapLook: GAP_LOOK_PICS,
   guideColour: GUIDE_COLOUR_PICS,

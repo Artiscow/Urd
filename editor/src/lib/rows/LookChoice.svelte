@@ -133,11 +133,6 @@
     border-color: color-mix(in srgb, currentColor 32%, transparent);
   }
 
-  .look-tile:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 1px;
-  }
-
   /* The design in use: ringed in the accent, as the settings' own tiles mark their choice */
   .look-tile.on {
     border-color: var(--urd-color-accent);

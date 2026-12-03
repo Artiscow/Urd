@@ -215,7 +215,7 @@
     display: inline-flex;
     flex: none;
     opacity: 0.5;
-    transition: transform 0.2s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   .open .saved-chev {

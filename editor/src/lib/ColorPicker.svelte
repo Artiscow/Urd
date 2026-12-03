@@ -957,15 +957,6 @@
     color: var(--urd-color-accent-text);
   }
 
-  .cp-tabs button:focus-visible,
-  .cp-formats button:focus-visible,
-  .cp-tile:focus-visible,
-  .cp-cell:focus-visible,
-  .cp-eye:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
-
   .cp-pane {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -1042,6 +1033,7 @@
     border-radius: 6px;
     padding: 0 8px;
     text-transform: lowercase;
+    font-variant-numeric: tabular-nums;
   }
 
   .cp-num {
@@ -1060,6 +1052,18 @@
 
   .cp-num:focus-within {
     border-color: var(--urd-color-accent);
+  }
+
+  /* A number field is drawn by its frame, so the frame carries the input's focus ring */
+  .cp-num:has(input:focus-visible) {
+    outline: 2px solid var(--urd-focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--urd-focus-inner);
+  }
+
+  .cp-num input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   .cp-num span {
@@ -1087,6 +1091,7 @@
     -moz-appearance: textfield;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .cp-num input::-webkit-inner-spin-button,
@@ -1141,11 +1146,6 @@
     opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
-  }
-
-  .cp-strengths button:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
   }
 
   .cp-palette {
@@ -1225,12 +1225,6 @@
   .cp-chip :global(svg) {
     width: 10px;
     height: 10px;
-  }
-
-  .cp-chip:focus-visible,
-  .cp-tool:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
   }
 
   .cp-set-head {

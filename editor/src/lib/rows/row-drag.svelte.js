@@ -3,6 +3,7 @@ import { tick } from 'svelte';
 import { ta } from '$engine/i18n.js';
 import { flatDropAt, reorderRows } from '../row-drag.js';
 import { zoomOf } from '../chrome-zoom.js';
+import { MOTION } from '../motion.svelte.js';
 
 const TYPE = 'application/x-urd-row';
 /** What a press in a row leaves to the control under it: typing, selecting text and sliding. */
@@ -13,7 +14,7 @@ const CARD_MAX = 416;
 
 const still = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 /** How long a row glides to its new place as a move lands. */
-const GLIDE_MS = 180;
+const GLIDE_MS = MOTION.state;
 const GLIDE_EASE = 'cubic-bezier(0.2, 0.8, 0.2, 1)';
 
 /** True while a move lands, so the slot leaves at once and the rows glide into the room it leaves. */
@@ -110,7 +111,7 @@ export function slotOut(node) {
   if (landing) return { duration: 0 };
   const h = node.offsetHeight;
   const gap = parseFloat(getComputedStyle(node.parentElement ?? node).rowGap) || 0;
-  return { duration: still() ? 0 : 150, css: (t) => `height: ${t * h}px; min-height: 0; margin-top: ${(t - 1) * gap}px; opacity: ${t}; animation: none;` };
+  return { duration: still() ? 0 : MOTION.state, css: (t) => `height: ${t * h}px; min-height: 0; margin-top: ${(t - 1) * gap}px; opacity: ${t}; animation: none;` };
 }
 
 /**

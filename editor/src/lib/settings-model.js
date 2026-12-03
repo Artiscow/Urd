@@ -202,6 +202,8 @@ export const SETTINGS_GROUPS = [
         options: (c) => c.ed.PRESS_OPTIONS, get: (c) => c.ed.pressFeel, set: (c, v) => c.ed.setPressFeel(v) },
       { id: 'canvasCover', labelKey: 'settings.canvasCover', tipKey: 'tip.settings.canvasCover', kind: 'choice', look: 'canvasCover',
         options: (c) => c.ed.CANVAS_COVER_OPTIONS, get: (c) => c.ed.canvasCover, set: (c, v) => c.ed.setCanvasCover(v) },
+      { id: 'phoneView', labelKey: 'settings.phoneView', tipKey: 'tip.settings.phoneView', kind: 'choice', look: 'phoneView',
+        options: (c) => c.ed.PHONE_VIEW_OPTIONS, get: (c) => c.ed.phoneView, set: (c, v) => { c.ed.phoneView = v; } },
       { id: 'pictures', labelKey: 'settings.pictures', tipKey: 'tip.settings.pictures', kind: 'seg',
         options: (c) => c.ed.SETTINGS_PICTURES_OPTIONS, get: (c) => c.ed.settingsPictures, set: (c, v) => c.ed.setSettingsPictures(v) },
     ],

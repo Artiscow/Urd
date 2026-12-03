@@ -26,7 +26,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   .choice.stacked {
@@ -77,9 +77,10 @@
     padding: 5px 11px;
     cursor: pointer;
     white-space: nowrap;
-    transition: color 0.18s ease, background 0.12s ease, transform 0.05s ease;
+    transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease, transform 0.05s ease;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .choice.stacked .choice-seg button {
@@ -106,7 +107,7 @@
   }
 
   .choice-seg button:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
+    --urd-ring-offset: -2px;
+    --urd-ring-shadow: var(--urd-ring-in);
   }
 </style>

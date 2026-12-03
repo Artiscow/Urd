@@ -3,6 +3,7 @@
  */
 
 import { zoomOf } from './chrome-zoom.js';
+import { MOTION } from './motion.svelte.js';
 
 const round = (n) => Math.round(n * 10) / 10;
 
@@ -49,7 +50,7 @@ export function installSegSlide(root = document) {
       if (!now || now === before || !now.isConnected) return;
       const move = slideFrom(from, now.getBoundingClientRect(), zoomOf(now));
       if (!move) return;
-      now.animate([move, { left: '0px', top: '0px', right: '0px', bottom: '0px' }], { duration: 220, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pseudoElement: '::before' });
+      now.animate([move, { left: '0px', top: '0px', right: '0px', bottom: '0px' }], { duration: MOTION.state, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)', pseudoElement: '::before' });
     });
   }, true);
 }

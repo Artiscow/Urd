@@ -52,6 +52,8 @@ function ctx() {
     pressFeel: 'ripple',
     CANVAS_COVER_OPTIONS: ['circle', 'stave', 'tiles', 'stone'].map((id) => [id, id]),
     canvasCover: 'circle',
+    PHONE_VIEW_OPTIONS: ['plain', 'outline', 'island'].map((id) => [id, id]),
+    phoneView: 'outline',
     DRAG_MARK_OPTIONS: [['slot', 'Slot'], ['line', 'Line']],
     dragMark: 'slot',
     GRID_LOOK_OPTIONS: ['lines', 'dots', 'drag'].map((id) => [id, id]),

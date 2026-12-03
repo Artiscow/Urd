@@ -147,7 +147,7 @@ const NOT_A_DELETION = new Set(['menu.removeSetting', 'tip.collections.deleteSel
 /** The admin's English words, so a button is read by what it says, a text that begins with Remove or Delete, as well as by its key's name. */
 const EN_WORDS = (await engineImport('locales/admin/en-GB.js')).default.strings;
 
-test('every deletion draws a bin on the dark red, in the admin and on the canvas, never the cross that closes things', () => {
+test('every deletion draws a bin on the removal\'s red, in the admin and on the canvas, never the cross that closes things', () => {
   // In the admin: every button whose words name a removal or a deletion, an icon alone, words with it or a menu's row, draws ICONS.bin and is marked as a deletion (`danger`, or a class that names it); the action rows' deletions alike.
   const wrong = [];
   const keysIn = (text) => [...text.matchAll(/ta\('([\w.-]+)'/g)].map((m) => m[1]);

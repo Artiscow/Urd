@@ -8,6 +8,36 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.8 - The visual language built: the focus ring, motion, scrollbars, sizes and shadows on the tokens, and «The phone view» - 3 December 2026
+
+- One shared rule draws the focus ring on everything focused by the keyboard, a near-black 2 px band inside a white 2 px outline; rows in lists draw it inward, a field drawn by its frame carries its input's ring, and about 40 component rules that drew a focus of their own no longer do (`tests/admin-focus.test.mjs`).
+- The chrome on the canvas draws the same ring in colours the admin sends; in forced colours the panels' filled field and an open nav card get a border.
+- Motion stands on two tokens, 150 ms for a change of state and 240 ms for what opens and closes, in CSS and as `MOTION` in `lib/motion.svelte.js`; under reduced motion every transition in the admin and the canvas chrome carries only colour, light and fades.
+- The scrollbar's thumb is a colour of its own, reaching 3:1 on the panels and the Background in every theme, and the `::-webkit-scrollbar` rules are gone.
+- The row kit's single-line rows (fold heads, link rows, switch rows, the number, colour and select rows) take «Density»'s height, and the Density tip says the admin's rows again.
+- Text in the row kit, the shared windows and the shell's frame stands on the 16, 14 and 12 px tokens on lines of 24, 20 and 16 px; `tests/admin-sizes.test.mjs` holds the 49 files still setting sizes of their own to a list that only shrinks.
+- On touch an icon button answers a press within 44 px of its centre.
+- The canvas's menus and bars take the admin's menu shadow and corners, sent with its colours; each «Toolbar look» keeps the shape it is named for.
+- Shortcut keys and web and email addresses stand in the fixed-width font, and figures are of even width across the admin and in the canvas's readouts.
+- The admin's headings stood in the site's heading font, which base.css gives h1 to h6; they take the admin's font.
+- Urd settings gains «The phone view»: «Plain», «Outline» (the default) or «Outline with island», whose status bar the page stands under, 50 px shorter; its words are in nb, en-GB and tr, and ARCHITECTURE.md describes it.
+- AGENTS.md gains «Every admin surface draws from the tokens», and «Every removal is a bin on dark red» reads «on the removal's red»; the «No accent line on the left» change and the sentence on «Log out» and the resets move to the shell stage's «Built» step.
+- BACKLOG: the «Built» step of 0.7.43.5 is delivered, and the stage gains «One set of icons»; the maps mark E56 and T117 delivered, the dark editor row as Partial, and E59's ring and forced colours as delivered.
+
+The independent review before the commit found these:
+
+1. «Corners» changed the shape some «Toolbar look»s are named for, «Large and round» squaring at None and «Accent squares» turning to pills at Full; each look's tools are held to their shape.
+2. SVG handles in the shape window got only the white band, a box-shadow not painting on SVG; parts of an SVG keep their own focus drawing.
+3. The «By area» bar clipped the ring on its tools; it draws inward there.
+4. The nav card's frame ran on the state time while its fold ran on the open time; both run on the open time, and so does Urd settings' sub-list.
+5. A large dialog still opened in 0.1 s and closed in 0.08 s, and the row slot's shrink wrote 150; both stand on the tokens, and a test finds a state or open time written in a script.
+6. The ring's inner band faded in after the outline, buttons transitioning their shadow; the ring shows at once.
+7. Two tables focused by script kept a dead `outline: none`; it is gone.
+8. The keyframe check passed a file on any turned-off animation in it, the handed-away ring check on any frame in the file, and the even-figures check a declaration placed before the shorthand; each is tied to its own element or order.
+9. The sizes check let a token inside `calc()`, keywords and percentages through, and the shadow check blurs under 8 px; both are strict.
+10. The shell stage's done-when did not name the moved AGENTS.md changes, and the island's shorter page was undocumented; both are written.
+11. Two doubled blank lines were left behind; they are gone.
+
 ### 0.7.43.5.7 - The admin's type: the platform's own font, 12 px as the floor, and labels in sentence case - 3 December 2026
 
 - The admin and the chrome the engine draws on the canvas name the platform's own font before `system-ui` (`--urd-font-ui` in app.css, `--urd-chrome-font` in preview.css, the help card and the canvas dropdown), and fixed-width text a font token of its own; the admin's windows that took the site's body font, and the rail's monospace, take the admin's font.

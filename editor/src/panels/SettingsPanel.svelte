@@ -45,12 +45,13 @@
 
   .st-keys kbd {
     padding: 0 0.4rem;
-    font: 600 var(--urd-text-small)/1.5 var(--urd-font-ui);
+    font: 600 var(--urd-text-small)/1.5 var(--urd-font-mono);
     border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: 5px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .st-version {

@@ -155,10 +155,6 @@
     line-height: 1.55;
   }
 
-  .rw-body:focus {
-    outline: none;
-  }
-
   /* The footer's buttons stand at one size, a closing one beside the action, whatever the panel around the window gives its own */
   .rw-foot :global(:is(.ghost, .primary)) {
     box-sizing: border-box;

@@ -237,8 +237,6 @@
   }
 
   .cl-head:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
-    border-radius: 7px;
+    border-radius: 7px; --urd-ring-offset: -2px; --urd-ring-shadow: var(--urd-ring-in);
   }
 </style>

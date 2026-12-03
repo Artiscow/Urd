@@ -626,7 +626,7 @@
   .dp-stage {
     position: relative;
     overflow: hidden;
-    transition: height 120ms ease-out;
+    transition: height var(--urd-motion-state) ease-out;
   }
 
   .dp-stage iframe {

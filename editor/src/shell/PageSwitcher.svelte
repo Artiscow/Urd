@@ -194,13 +194,25 @@
     opacity: 0.95;
   }
 
+  /* The find field is drawn by its frame, so the frame carries the input's focus ring */
+  .page-find:has(input:focus-visible) {
+    outline: 2px solid var(--urd-focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--urd-focus-inner);
+  }
+
+  .page-find input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
   .page-find input {
     flex: 1;
     min-width: 0;
     height: 2rem;
     padding: 0;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     color: inherit;
     background: transparent;
     border: 0;
@@ -317,7 +329,7 @@
 
   .page-none {
     padding: 0.5rem 0.6rem;
-    font-size: 0.82rem;
+    font-size: var(--urd-text-body);
     opacity: 0.6;
   }
 

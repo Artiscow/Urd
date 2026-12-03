@@ -338,7 +338,6 @@
   .dp-day:hover,
   .dp-day.cursor:focus-visible {
     background: color-mix(in srgb, currentColor 10%, transparent);
-    outline: none;
   }
 
   .dp-day.selected {

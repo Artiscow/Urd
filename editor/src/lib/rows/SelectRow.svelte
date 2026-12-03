@@ -14,12 +14,12 @@
   .row-select {
     display: grid;
     gap: 5px;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   .row-select-inline {
     flex-wrap: wrap;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   /* The label takes the room the dropdown leaves and breaks its words before the dropdown has to go under it */

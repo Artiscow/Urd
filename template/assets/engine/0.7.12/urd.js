@@ -454,7 +454,7 @@ function enablePreview(state, opts, queue) {
       window.UrdPreviewEdit?.toggleGridOverlays(msg.visible, state.page, state.site);
     } else if (msg?.type === 'urd-admin-theme' && msg.colors) {
       // The admin colour theme, set as `--urd-admin-*` variables that only the editor's chrome in the preview reads, never the page's own content.
-      for (const key of ['bg', 'surface', 'accent', 'text', 'accent-text', 'quiet', 'edge', 'select', 'danger', 'on-danger', 'danger-hover', 'danger-edge', 'danger-edge-hover']) {
+      for (const key of ['bg', 'surface', 'accent', 'text', 'accent-text', 'quiet', 'edge', 'thumb', 'select', 'danger', 'on-danger', 'danger-hover', 'danger-edge', 'danger-edge-hover', 'focus-inner', 'focus-outer', 'shadow-menu', 'radius-control', 'radius-float']) {
         if (typeof msg.colors[key] === 'string') {
           document.documentElement.style.setProperty(`--urd-admin-${key}`, msg.colors[key]);
         }

@@ -70,7 +70,9 @@ test('the admin names the platform\'s own font before system-ui, and its sizes a
   assert.match(APP, /--urd-font-mono: ui-monospace,/);
   assert.match(APP, /--urd-text-title: 1rem;\s*--urd-text-body: 0\.875rem;\s*--urd-text-small: 0\.75rem;/);
   assert.match(APP, /--urd-small-track: 0\.033em;\s*--urd-small-word: 0\.117em;/, 'Material\'s 0.4 px at 12 px, with word spacing at 3.5 times it');
-  assert.match(APP, /body \{ font-family: var\(--urd-font-ui\); \}\s*small \{ font-size: var\(--urd-text-small\); letter-spacing: var\(--urd-small-track\); word-spacing: var\(--urd-small-word\); \}/, 'a <small> stands at the floor, never the browser\'s smaller');
+  assert.match(APP, /--urd-leading-title: 1\.5;\s*--urd-leading-body: 1\.43;\s*--urd-leading-small: 1\.33;/, 'lines of 24, 20 and 16 px at 16, 14 and 12 px');
+  assert.match(APP, /h1, h2, h3, h4, h5, h6 \{ font-family: inherit; line-height: var\(--urd-leading-title\); \}/, 'the admin\'s headings in its own font, never the site\'s heading font that base.css gives them');
+  assert.match(APP, /body \{ font-family: var\(--urd-font-ui\); font-variant-numeric: tabular-nums; line-height: var\(--urd-leading-body\); \}\s*h1, h2, h3, h4, h5, h6 \{[^}]*\}\s*kbd \{ font-family: var\(--urd-font-mono\); \}\s*small \{ font-size: var\(--urd-text-small\); line-height: var\(--urd-leading-small\); letter-spacing: var\(--urd-small-track\); word-spacing: var\(--urd-small-word\); \}/, 'a <small> stands at the floor, never the browser\'s smaller');
   assert.match(PREVIEW, /\.urd-preview \{\s*--urd-chrome-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;/);
 });
 
@@ -153,4 +155,27 @@ test('a component that draws emphasis draws it by weight, never in italics', () 
     return /<em[\s>]/.test(markup) && !/(?:^|[\s}])em \{[^}]*font-style: normal;/.test(text);
   });
   assert.deepEqual(italic, []);
+});
+
+test('slugs, colour codes, addresses and shortcuts stand in the fixed-width font, and figures are of even width', () => {
+  const body = (name, sel) => rulesOf(name, readFileSync(SRC + name, 'utf8')).filter(([s]) => s === sel).map(([, b]) => b).join('\n');
+  for (const [name, sel] of [['lib/ColorPicker.svelte', '.cp-hex'], ['shell/PageSwitcher.svelte', '.page-path'], ['shell/PlaceField.svelte', '.pf-path'], ['lib/LinkDialog.svelte', '.ld-address']]) {
+    assert.match(body(name, sel), /var\(--urd-font-mono\)/, `${name} ${sel}`);
+  }
+  const kbd = ADMIN.filter(([, sel]) => sel.split(',').some((s) => /(?:^|\s)kbd\b|\.kp-esc\b/.test(s.trim())))
+    .filter(([, , b]) => /(?<![\w-])font(?:-family)?\s*:/.test(b) && !/var\(--urd-font-mono\)/.test(b)).map(([f, sel]) => `${f} ${sel}`);
+  assert.deepEqual(kbd, [], 'every shortcut key stands in the fixed-width font');
+  const shorthand = ADMIN.filter(([, , b]) => {
+    const sizes = [...b.matchAll(/(?<![\w-])font:\s*([^;}]+)/g)].filter((m) => m[1].trim() !== 'inherit');
+    if (!sizes.length) return false;
+    const even = b.lastIndexOf('font-variant-numeric: tabular-nums');
+    return even < sizes.at(-1).index;
+  }).map(([f, sel]) => `${f} ${sel}`);
+  assert.deepEqual(shorthand, [], 'a font shorthand resets the figures, so its rule sets them even again');
+  const proportional = ADMIN.filter(([, , b]) => [...b.matchAll(/font-variant-numeric:\s*([^;}]+)/g)].some((m) => m[1].trim() !== 'tabular-nums')).map(([f, sel]) => `${f} ${sel}`);
+  assert.deepEqual(proportional, []);
+  assert.match(PREVIEW, /\.urd-preview \.urd-ctx-item kbd \{[^}]*font-family: var\(--urd-chrome-mono\);/);
+  for (const readout of ['urd-edit-readout', 'urd-seam-readout', 'urd-spacer-size', 'urd-phone-num']) {
+    assert.match(PREVIEW, new RegExp(`\\.${readout} \\{[^}]*font-variant-numeric: tabular-nums;`), readout);
+  }
 });

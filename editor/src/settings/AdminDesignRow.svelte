@@ -81,11 +81,6 @@
     border-color: var(--urd-color-accent);
   }
 
-  .ad-act:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
-
   .ad-act :global(svg) {
     width: 13px;
     height: 13px;

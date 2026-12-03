@@ -19,20 +19,25 @@ globalThis.HTMLDialogElement = class {
 const { fadingDialog, dialogOut } = await import('../editor/src/lib/motion.svelte.js');
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 
+/** The motion tokens app.css sets on :root, by name. */
+const TOKENS = Object.fromEntries([...CSS.matchAll(/(--urd-motion-[a-z]+): ([\d.]+m?s|var\(--urd-motion-[a-z]+\));/g)].map(([, name, time]) => [name, time]));
+/** A CSS time, or a motion token, as the time a browser computes. */
+const timeOf = (time) => TOKENS[time.match(/^var\((--urd-motion-[a-z]+)\)$/)?.[1]] ?? time;
 /** A CSS time as milliseconds. */
-const msOf = (time) => Number.parseFloat(time) * (time.endsWith('ms') ? 1 : 1000);
+const msOf = (time) => Number.parseFloat(timeOf(time)) * (timeOf(time).endsWith('ms') ? 1 : 1000);
 
 /** The closing fade's durations in app.css, a dialog's and a large one's, beside the opening fade's, which stands while the dialog is open. */
 function closingFades() {
-  const plain = CSS.match(/\n\s*dialog\.dx\.dx-closing,\s*dialog\.dx\.dx-closing::backdrop \{\s*opacity: 0;\s*transition: opacity ([\d.]+m?s) [\w-]+;\s*\}/);
-  const large = CSS.match(/\n\s*dialog\.dx\.dx-large\.dx-closing,\s*dialog\.dx\.dx-large\.dx-closing::backdrop \{ transition-duration: ([\d.]+m?s); \}/);
-  const opening = CSS.match(/\n\s*dialog\.dx\[open\],\s*dialog\.dx\[open\]::backdrop \{\s*opacity: 1;\s*transition: opacity ([\d.]+m?s) [\w-]+;\s*\}/);
-  const openingLarge = CSS.match(/\n\s*dialog\.dx\.dx-large\[open\],\s*dialog\.dx\.dx-large\[open\]::backdrop \{ transition-duration: ([\d.]+m?s); \}/);
+  const plain = CSS.match(/\n\s*dialog\.dx\.dx-closing,\s*dialog\.dx\.dx-closing::backdrop \{\s*opacity: 0;\s*transition: opacity ([\d.]+m?s|var\(--urd-motion-[a-z]+\)) [\w-]+;\s*\}/);
+  const large = CSS.match(/\n\s*dialog\.dx\.dx-large\.dx-closing,\s*dialog\.dx\.dx-large\.dx-closing::backdrop \{ transition-duration: ([\d.]+m?s|var\(--urd-motion-[a-z]+\)); \}/);
+  const opening = CSS.match(/\n\s*dialog\.dx\[open\],\s*dialog\.dx\[open\]::backdrop \{\s*opacity: 1;\s*transition: opacity ([\d.]+m?s|var\(--urd-motion-[a-z]+\)) [\w-]+;\s*\}/);
+  const openingLarge = CSS.match(/\n\s*dialog\.dx\.dx-large\[open\],\s*dialog\.dx\.dx-large\[open\]::backdrop \{ transition-duration: ([\d.]+m?s|var\(--urd-motion-[a-z]+\)); \}/);
   assert.ok(plain, 'app.css fades a closing dialog and its backdrop out');
   assert.ok(large, 'and a large one faster');
   assert.ok(opening && openingLarge, 'and fades an open one in');
-  assert.notEqual(msOf(opening[1]), msOf(plain[1]), 'the opening and closing fades differ, so a wait read without the class shows');
-  return { plain: plain[1], large: large[1], opening: opening[1], openingLarge: openingLarge[1] };
+  // The stand-in keeps its opening time apart from the closing one, so a wait read without the closing class shows.
+  const apart = (open, close) => (msOf(open) === msOf(close) ? `${msOf(open) + 1}ms` : timeOf(open));
+  return { plain: timeOf(plain[1]), large: timeOf(large[1]), opening: apart(opening[1], plain[1]), openingLarge: apart(openingLarge[1], large[1]) };
 }
 
 /** A stand-in dialog whose computed style holds the closing fade while the dx-closing class stands on it and the opening fade otherwise, as a browser's would. */
@@ -123,4 +128,76 @@ test('under reduced motion a dialog closes at once, in app.css and in the module
   } finally {
     reduced = false;
   }
+});
+
+const MOTION_SRC = readFileSync(new URL('../editor/src/lib/motion.svelte.js', import.meta.url), 'utf8');
+const { MOTION } = await import('../editor/src/lib/motion.svelte.js');
+const PREVIEW = readFileSync(new URL(`../template/assets/engine/${JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine}/preview.css`, import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+const SRC = new URL('../editor/src/', import.meta.url);
+const { readdirSync, statSync } = await import('node:fs');
+const { fileURLToPath } = await import('node:url');
+const ROOT = fileURLToPath(SRC);
+const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
+/** Each admin style sheet: app.css whole, and each component's <style> blocks, comments taken out. */
+const SHEETS = walk(ROOT).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => {
+  const text = readFileSync(f, 'utf8');
+  const css = f.endsWith('.css') ? text : [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/gi)].map((m) => m[1]).join('\n');
+  return [f.slice(ROOT.length), css.replace(/\/\*[\s\S]*?\*\//g, '')];
+});
+/** The properties a transition keeps under reduced motion: colour, light and fades, nothing that moves. */
+const STILL = 'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, filter !important';
+
+test('motion stands on two tokens, 150 ms for a change of state and 240 ms for what opens and closes, the same in the script and on the canvas', () => {
+  assert.deepEqual(MOTION, { state: 150, open: 240 });
+  assert.equal(TOKENS['--urd-motion-state'], '150ms');
+  assert.equal(TOKENS['--urd-motion-open'], '240ms');
+  assert.match(PREVIEW, /--urd-chrome-motion-state: 150ms;\s*--urd-chrome-motion-open: 240ms;/);
+  for (const name of ['cardFold', 'menuMotion', 'dockMotion', 'rowMotion']) {
+    const body = MOTION_SRC.slice(MOTION_SRC.indexOf(`export function ${name}`)).split('\n}\n')[0];
+    assert.match(body, /still\(\) \? 0 : (?:\(duration \?\? )?MOTION\.open/, `${name} opens and closes on MOTION.open, at once under reduced motion`);
+  }
+});
+
+test('under reduced motion a transition in the admin, and in the chrome on the canvas, carries colour, light and fades alone', () => {
+  assert.ok(CSS.includes(`@media (prefers-reduced-motion: reduce) {\n    *, ::before, ::after {\n      transition-property: ${STILL};`));
+  assert.ok(PREVIEW.includes(`transition-property: ${STILL};`));
+  assert.doesNotMatch(STILL, /transform|translate|scale|rotate|height|width|top|left|margin|padding|inset|grid-template/);
+});
+
+test('no admin sheet writes out a state or open duration: above 0.1 s, at once, and up to 0.3 s a time stands on a token', () => {
+  const at = (css) => [...css.matchAll(/(?<![\w-])(?:transition|animation)(?:-duration|-delay)?\s*:\s*([^;}]+)/g)]
+    .flatMap(([, value]) => value.match(/(?<![\w.-])\d*\.?\d+m?s\b/g) ?? [])
+    .filter((time) => msOf(time) > 100 && msOf(time) <= 300);
+  const found = [...SHEETS.map(([f, css]) => [f, at(css)]), ['preview.css', at(PREVIEW)]].filter(([, times]) => times.length).map(([f, times]) => `${f}: ${times.join(' ')}`);
+  assert.deepEqual(found, []);
+});
+
+test('an animation that moves something is turned off under reduced motion for the element it runs on, or runs only where motion is welcome', () => {
+  const moving = /(?:^|[\s;{])(?:transform|translate|scale|rotate|height|min-height|width|top|left|margin[\w-]*|padding[\w-]*|inset)\s*:/;
+  /** The rules inside each media block of a query, as [selector, body]. */
+  const inMedia = (css, query) => [...css.matchAll(new RegExp(`@media \\(${query}\\) \\{((?:[^{}]*\\{[^{}]*\\})*)\\s*\\}`, 'g'))]
+    .flatMap((m) => [...m[1].matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim().replace(/\s+/g, ' '), body]));
+  const classes = (sel) => sel.match(/\.[\w-]+/g) ?? [];
+  for (const [f, css] of SHEETS) {
+    const reduced = inMedia(css, 'prefers-reduced-motion: reduce').filter(([, body]) => /animation(?:-name)?: none|animation-duration: 0s|display: none/.test(body));
+    const welcome = inMedia(css, 'prefers-reduced-motion: no-preference');
+    for (const [, name, frames] of css.matchAll(/@keyframes ([\w-]+) \{((?:[^{}]*\{[^{}]*\})*)\s*\}/g)) {
+      if (!moving.test(frames)) continue;
+      const users = [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim().replace(/\s+/g, ' '), body])
+        .filter(([, body]) => new RegExp(`animation(?:-name)?:\\s*${name}\\b`).test(body));
+      for (const [sel] of users) {
+        if (welcome.some(([s]) => s === sel)) continue;
+        // The reduced rule names the element, or a class it begins with, as a ripple's ring stands in its hidden ripple.
+        const own = reduced.some(([s]) => s.split(',').some((one) => classes(one.trim()).some((c) => classes(sel).some((k) => k.startsWith(c)))));
+        assert.ok(own, `${f} @keyframes ${name} on ${sel}`);
+      }
+    }
+  }
+});
+
+test('the script\'s motion stands on MOTION: no state or open time written out in the editor\'s scripts', () => {
+  const scripts = walk(ROOT).filter((name) => /\.(js|svelte)$/.test(name)).map((name) => [name.slice(ROOT.length), readFileSync(name, 'utf8')]);
+  const found = scripts.flatMap(([name, text]) => [...text.matchAll(/duration:\s*(?:still\(\)\s*\?\s*0\s*:\s*)?(\d+)\b/g)]
+    .filter((m) => Number(m[1]) > 100 && Number(m[1]) <= 300).map((m) => `${name}: ${m[0]}`));
+  assert.deepEqual(found, []);
 });

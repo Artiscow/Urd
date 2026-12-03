@@ -621,8 +621,8 @@
   }
 
   .pe-stage:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
+    --urd-ring-offset: -2px;
+    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   .pe-box {

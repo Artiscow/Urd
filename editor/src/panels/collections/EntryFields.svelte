@@ -209,11 +209,6 @@
     border-radius: 6px;
   }
 
-  .entry-image-edit:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
-
   .entry-qty {
     padding-left: 0.9rem;
   }

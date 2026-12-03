@@ -386,6 +386,7 @@
     font: 600 var(--urd-text-small)/1 var(--urd-font-ui);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .cb-tool {
@@ -518,6 +519,7 @@
     border-radius: 10px;
     box-shadow: var(--urd-shadow-menu);
     font: 500 13px/1.3 var(--urd-font-ui);
+    font-variant-numeric: tabular-nums;
   }
 
   .cm-row {
@@ -543,6 +545,7 @@
     margin-left: auto;
     padding-left: 16px;
     font: inherit;
+    font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
     opacity: 0.65;
     letter-spacing: var(--urd-small-track);
@@ -553,7 +556,6 @@
   .cm-row:focus-visible {
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
-    outline: none;
   }
 
   .cm-row.first {

@@ -148,6 +148,5 @@
 
   .st-text:focus {
     border-color: var(--urd-color-accent);
-    outline: none;
   }
 </style>

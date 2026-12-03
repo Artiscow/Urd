@@ -17,7 +17,7 @@
     justify-items: center;
     gap: 0.5rem;
     padding: 0.9rem;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     text-align: center;
     border: 1px dashed color-mix(in srgb, currentColor 22%, transparent);
     border-radius: var(--urd-radius-float);

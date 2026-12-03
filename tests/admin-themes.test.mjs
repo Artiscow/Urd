@@ -132,9 +132,43 @@ test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» t
   assert.match(SHELL, /root\.dataset\.adminDensity = adminDensity;\s*root\.dataset\.adminCorners = adminCorners;/, 'the shell writes both on the root');
   const radii = [...css.matchAll(/border-radius: ([^;]+);/g)].map((m) => m[1]);
   const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
-  assert.deepEqual(fixed, ['9px', '7px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview');
+  assert.deepEqual(fixed, ['9px', '7px', '8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview and the plain phone\'s page');
   assert.match(css, /@media \(pointer: coarse\) \{\s*:root \{ --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-density="compact"\] \{ --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch rows of 48 px, or 44 px when Compact, after the densities');
   const body = readFileSync(new URL('../editor/src/settings/SettingsBody.svelte', import.meta.url), 'utf8');
   assert.match(body, /\.st-row \{[^}]*min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 0;/, 'Urd settings\' rows take the density');
   assert.match(body, /\.compact \.st-row \{[^}]*padding: var\(--urd-row-pad\) 0;/, 'the docked settings\' rows take it too');
+});
+
+test('the scrollbars follow the theme: the scheme on the root for the browser\'s own, and a slim thumb at 3:1 on the panels and the Background', () => {
+  assert.match(SHELL, /root\.style\.colorScheme = tokens\.scheme;/, 'the browser\'s scrollbars and controls take the theme\'s light or dark');
+  assert.match(CSS, /\* \{\s*scrollbar-width: thin;\s*scrollbar-color: var\(--urd-color-thumb\) transparent;\s*\}/);
+  for (const id of THEME_IDS) for (const v of ['dark', 'light']) {
+    const names = tokenPairs(deriveTokens(THEMES[id][v])).map((p) => p.name);
+    assert.ok(names.includes('the scrollbar on the panels') && names.includes('the scrollbar on the Background'), `${id} ${v} weighs its thumb`);
+  }
+  const src = fileURLToPath(new URL('../editor/src/', import.meta.url));
+  const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
+  for (const f of walk(src).filter((name) => /\.(css|svelte)$/.test(name))) {
+    const text = readFileSync(f, 'utf8');
+    assert.doesNotMatch(text, /::-webkit-scrollbar/, `${f.slice(src.length)} styles the scrollbar the standard way only`);
+    for (const [, value] of text.matchAll(/scrollbar-color:\s*([^;}]+)/g)) assert.equal(value.trim(), 'var(--urd-color-thumb) transparent', f.slice(src.length));
+  }
+  const preview = readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8');
+  assert.equal((preview.match(/scrollbar-width: thin;\s*scrollbar-color: var\(--urd-admin-thumb, #6b7280\) transparent;/g) ?? []).length, 2, 'the chrome\'s lists on the canvas too');
+  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'edge', 'thumb', 'select'/);
+});
+
+test('«The phone view» draws the phone Plain, in its Outline (the default) or with its island, the page standing under the status bar', () => {
+  assert.match(SHELL, /const PHONE_VIEWS = \['plain', 'outline', 'island'\];/);
+  assert.match(SHELL, /let phoneView = \$state\(storedChoice\('urd-admin-phone-view', PHONE_VIEWS, 'outline'\)\);/);
+  assert.match(SHELL, /keepChoice\('urd-admin-phone-view', phoneView, 'outline'\);/, 'kept per browser, only where it differs from the default');
+  const preview = readFileSync(new URL('../editor/src/state/preview.svelte.js', import.meta.url), 'utf8');
+  assert.match(preview, /const STATUS_H = 50;\s*let statusH = \$derived\(viewMode === 'mobile' && shellState\.phoneView === 'island' \? STATUS_H : 0\);/);
+  assert.match(preview, /let iframeH = \$derived\(\(targetH > 0 \? targetH : \(scale > 0 \? frameH \/ scale : frameH\)\) - statusH\);/, 'the page is the status bar shorter');
+  const stage = readFileSync(new URL('../editor/src/shell/PreviewStage.svelte', import.meta.url), 'utf8');
+  assert.match(stage, /data-phone=\{ed\.phoneView\}/);
+  assert.match(stage, /margin-top:\{ed\.statusH \* ed\.scale\}px/, 'and stands under it');
+  assert.match(stage, /\{#if ed\.statusH\}[\s\S]*class="phone-status" aria-hidden="true"[\s\S]*class="phone-island" aria-hidden="true"[\s\S]*class="phone-home" aria-hidden="true"/);
+  assert.match(CSS, /\.frame-wrap\.mobile\[data-phone="plain"\] \.stage \{\s*border-radius: calc\(8px \* var\(--stage-scale, 1\)\);/);
+  assert.match(CSS, /\.frame-wrap\.mobile \.phone-island \{/);
 });

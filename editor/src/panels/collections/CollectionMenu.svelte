@@ -565,7 +565,6 @@
   .cm-sub > button:hover:not(:disabled),
   .cm-sub > button:focus-visible {
     background: var(--urd-wash-2);
-    outline: none;
   }
 
   /* The light follows the pointer at once: while another row of the same list is under it, the row whose submenu still stands until the next opens goes dark */
@@ -587,6 +586,7 @@
 
   .cm-card kbd {
     font: inherit;
+    font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
     opacity: 0.6;
     letter-spacing: var(--urd-small-track);
@@ -750,7 +750,6 @@
 
   .cm-input:focus {
     border-color: var(--urd-color-accent);
-    outline: none;
   }
 
   .cm-card > .cm-input,

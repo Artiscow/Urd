@@ -112,14 +112,14 @@
     background-size: 16px 16px;
     /* The phone view's rounded canvas keeps its corners */
     border-radius: inherit;
-    transition: opacity 0.28s ease, visibility 0s;
+    transition: opacity var(--urd-motion-open) ease, visibility 0s;
   }
 
   .canvas-cover.lifted {
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
-    transition: opacity 0.28s ease, visibility 0s 0.28s;
+    transition: opacity var(--urd-motion-open) ease, visibility 0s var(--urd-motion-open);
   }
 
   /* The drawing stands at once, its first part drawn (the first step's point), so the cover is never seen without it */

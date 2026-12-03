@@ -5,31 +5,34 @@
 import { fly, slide } from 'svelte/transition';
 import { cubicOut } from 'svelte/easing';
 
+/** The motion tokens of app.css (ADR-0038 decision 5) in milliseconds: a change of state, and what opens and closes. */
+export const MOTION = { state: 150, open: 240 };
+
 /** How long a pop-up in the top layer takes to fade out (app.css); its content stays drawn that long. */
-export const POP_OUT_MS = 150;
+export const POP_OUT_MS = MOTION.open;
 
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** A card's fold in a list (lib/rows/CardList.svelte): its height grows from nothing and shrinks back, its content clipped, so the cards under it move with it. */
 export function cardFold(node) {
   const height = node.offsetHeight;
-  return { duration: still() ? 0 : 160, easing: cubicOut, css: (t) => `height: ${t * height}px; overflow: clip;` };
+  return { duration: still() ? 0 : MOTION.open, easing: cubicOut, css: (t) => `height: ${t * height}px; overflow: clip;` };
 }
 
 /** A menu or a pop-up a block draws: it slides down a little and fades in, and back out. */
 export function menuMotion(node, params = {}) {
   const { duration, ...rest } = params;
-  return fly(node, { y: -6, duration: still() ? 0 : (duration ?? 150), ...rest });
+  return fly(node, { y: -6, duration: still() ? 0 : (duration ?? MOTION.open), ...rest });
 }
 
 /** A column at the stage's edge (panels/phone/PhoneDock.svelte): its width grows from nothing to its own and shrinks back, its content clipped to it. */
 export function dockMotion(node, params = {}) {
-  return slide(node, { axis: 'x', duration: still() ? 0 : 200, ...params });
+  return slide(node, { axis: 'x', duration: still() ? 0 : MOTION.open, ...params });
 }
 
 /** A row that opens in a list: its body grows from nothing to its height, and shrinks back. */
 export function rowMotion(node, params = {}) {
-  return slide(node, { duration: still() ? 0 : 200, ...params });
+  return slide(node, { duration: still() ? 0 : MOTION.open, ...params });
 }
 
 /**

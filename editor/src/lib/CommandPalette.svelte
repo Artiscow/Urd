@@ -159,6 +159,18 @@
     border-bottom: 1px solid color-mix(in srgb, currentColor 12%, transparent);
   }
 
+  /* The search's row carries the field's focus ring, drawn inward along the card's top */
+  .kp-field:has(.kp-input:focus-visible) {
+    outline: 2px solid var(--urd-focus-outer);
+    outline-offset: -2px;
+    box-shadow: var(--urd-ring-in);
+  }
+
+  .kp-input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
   .kp-field :global(svg) {
     flex-shrink: 0;
     width: 16px;
@@ -171,7 +183,7 @@
     min-width: 0;
     padding: 0.2rem 0;
     font: inherit;
-    font-size: 1rem;
+    font-size: var(--urd-text-title);
     color: inherit;
     background: transparent;
     border: 0;
@@ -180,12 +192,13 @@
 
   .kp-esc {
     padding: 2px 6px;
-    font: 600 var(--urd-text-small)/1.4 var(--urd-font-ui);
+    font: 600 var(--urd-text-small)/1.4 var(--urd-font-mono);
     opacity: 0.55;
     border: 1px solid currentColor;
     border-radius: min(var(--urd-radius-control), 4px);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .kp-list {
@@ -243,7 +256,7 @@
     min-width: 0;
     padding: 0.5rem 0.6rem;
     font: inherit;
-    font-size: 0.92rem;
+    font-size: var(--urd-text-body);
     color: inherit;
     text-align: left;
     background: transparent;
@@ -270,7 +283,7 @@
 
   .kp-none {
     margin: 0.8rem 0.6rem;
-    font-size: 0.9rem;
+    font-size: var(--urd-text-body);
     opacity: 0.6;
   }
 </style>

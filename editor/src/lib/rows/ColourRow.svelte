@@ -14,6 +14,6 @@
 
 <style>
   .row-colour {
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 </style>

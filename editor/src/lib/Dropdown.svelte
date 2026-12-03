@@ -210,7 +210,7 @@
   .dd-caret svg {
     width: 0.75em;
     height: 0.75em;
-    transition: transform 0.15s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   .dd-caret-open svg {

@@ -116,6 +116,7 @@
     border-radius: 4px;
     background: var(--urd-wash-2);
     font: max(0.92em, var(--urd-text-small)) var(--urd-font-mono);
+    font-variant-numeric: tabular-nums;
   }
 
   .release-notes :global(pre) {

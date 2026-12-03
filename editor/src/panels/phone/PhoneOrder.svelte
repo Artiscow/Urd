@@ -242,7 +242,6 @@
   onDestroy(() => ed.bridge?.sendLight([]));
 </script>
 
-
 <!-- The slot where a dragged row lands, set in to the level it would stand at -->
 {#snippet slot(level)}<div class="row-drag-slot" style:margin-left="{level * 1.3}rem" {@attach drag.slot} out:slotOut></div>{/snippet}
 
@@ -385,10 +384,6 @@
     box-shadow: var(--urd-shadow-window);
   }
 
-  .pp-menu:focus {
-    outline: none;
-  }
-
   .pp-menu > button {
     display: flex;
     align-items: center;
@@ -407,7 +402,6 @@
   .pp-menu > button:hover:not(:disabled),
   .pp-menu > button:focus-visible {
     background: var(--urd-wash-2);
-    outline: none;
   }
 
   .pp-menu > button:disabled {

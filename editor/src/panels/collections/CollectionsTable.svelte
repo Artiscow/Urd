@@ -338,8 +338,6 @@
   }
 
   .ct-open:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 3px;
     border-radius: 3px;
   }
 

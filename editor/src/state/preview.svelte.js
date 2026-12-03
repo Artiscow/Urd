@@ -175,8 +175,12 @@ function stepZoom(dir) {
   zoomMode = 'manual';
 }
 
+/** The phone's status bar over the page in «Outline with island» (ADR-0038 decision 7), in the page's pixels: the page stands under it. */
+const STATUS_H = 50;
+let statusH = $derived(viewMode === 'mobile' && shellState.phoneView === 'island' ? STATUS_H : 0);
+
 // A size with a height stands the iframe in that height, the stage's bottom edge the fold; otherwise the iframe is made taller to fill the panel at its scale.
-let iframeH = $derived(targetH > 0 ? targetH : (scale > 0 ? frameH / scale : frameH));
+let iframeH = $derived((targetH > 0 ? targetH : (scale > 0 ? frameH / scale : frameH)) - statusH);
 
 let stageW = $derived(targetW * scale);
 
@@ -675,6 +679,7 @@ export const previewState = {
   set scale(v) { scale = v; },
   stepZoom,
   get iframeH() { return iframeH; },
+  get statusH() { return statusH; },
   set iframeH(v) { iframeH = v; },
   get stageW() { return stageW; },
   set stageW(v) { stageW = v; },

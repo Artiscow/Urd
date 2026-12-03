@@ -2,6 +2,22 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.8): the focus ring, motion, scrollbars, sizes and shadows, and «The phone view»
+
+- [ ] Tab through the top bar, a panel and Urd settings in a dark and a light theme: every focused control shows the ring, a dark band inside a white one, and rows in lists show it inside their edge
+- [ ] Click into a text field: the ring stands round it; in a stepped number field, the colour picker's numbers and the command palette's search it stands round the whole field
+- [ ] Select a block on the canvas and Tab to its bar: its tools show the same ring, inside the clusters in the «By area» look
+- [ ] With the computer's high contrast (forced colours) on: the focus ring's outline stays, and the panels' filled fields and an open nav card show a border
+- [ ] With reduced motion on in the computer: nothing slides, grows or turns; hover colours still fade; menus, folds and dialogs open and close at once
+- [ ] Menus, pop-ups and folds open and close in about a quarter of a second; a dialog fades in and out
+- [ ] The scrollbars are thin, and their thumb is clearly visible on the panels and on the Background in light and dark, Ember's light version included
+- [ ] «Density» Compact makes the panels' fold heads, link rows and switch rows 32 px, Comfortable 40; on a phone or tablet 44 and 48
+- [ ] The panels' and top bar's words read at 14 px and the panel titles at 16 px in the computer's own font; figures in a column line up; shortcut keys and web addresses stand in a fixed-width font
+- [ ] On a touch screen an icon button answers a tap a little outside its drawing
+- [ ] «Corners» None and Full change the canvas's bars and menus too: «Accent squares» stays near square, «Large and round» stays round, the capsules keep their round ends, and the bars' shadow matches the menus'
+- [ ] Urd settings, «The phone view»: «Plain» shows the page with small corners and no frame, «Outline» the phone's frame, «Outline with island» adds the status bar, island and home bar with the page starting under the bar
+- [ ] The three phone looks at a set phone size and with «Phone, no height»: in each, a selected block's bar and menu stand at the block
+
 ### Test batch (0.7.43.5.7): the admin's type
 
 - [ ] The admin's text stands in the computer's own font (Segoe UI on Windows, San Francisco on a Mac, the desktop's font on Linux), in the panels, the windows and the canvas's bars alike

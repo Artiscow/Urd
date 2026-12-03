@@ -21,7 +21,7 @@
 <style>
   .row-colours {
     align-items: flex-start;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   .row-colours > .row-label {

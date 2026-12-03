@@ -4,7 +4,7 @@
 import { ta } from '$engine/i18n.js';
 import { TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_SIZES, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_DESIGNS } from '../menu/forms.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
-import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
+import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, FOCUS, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_PANEL_LAYOUTS, PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
@@ -46,6 +46,9 @@ const MORE_CONTRAST_OPTIONS = $derived([['system', ta('moreContrast.system')], [
 const SELECTION_COLOUR_OPTIONS = $derived([['blue', ta('selectionColour.blue')], ['accent', ta('selectionColour.accent')]]);
 const DENSITY_OPTIONS = $derived([['comfortable', ta('density.comfortable')], ['compact', ta('density.compact')]]);
 const CORNERS_OPTIONS = $derived(['none', 'small', 'medium', 'large', 'full'].map((id) => [id, ta(`corners.${id}`)]));
+/** «The phone view» (ADR-0038 decision 7): how the phone is drawn on the stage. */
+const PHONE_VIEWS = ['plain', 'outline', 'island'];
+const PHONE_VIEW_OPTIONS = $derived(PHONE_VIEWS.map((id) => [id, ta(`opt.phoneView.${id}`)]));
 
 // A stored Norwegian theme id is mapped on read, and the effect below writes the current id back.
 const LEGACY_ADMIN_THEMES = { lilla: 'purple', bronn: 'well', gull: 'gold', graa: 'grey', nordlys: 'aurora', skumring: 'dusk', glo: 'ember' };
@@ -83,6 +86,7 @@ let moreContrast = $state(storedChoice('urd-admin-contrast', ['system', 'on'], '
 let selectionColour = $state(storedChoice('urd-admin-selection', ['blue', 'accent'], 'blue'));
 let adminDensity = $state(storedChoice('urd-admin-density', ['comfortable', 'compact'], 'comfortable'));
 let adminCorners = $state(storedChoice('urd-admin-corners', ['none', 'small', 'medium', 'large', 'full'], 'medium'));
+let phoneView = $state(storedChoice('urd-admin-phone-view', PHONE_VIEWS, 'outline'));
 /** «Text size» from 100 to 200 %, in steps of ten. */
 let adminTextSize = $state((() => {
   const n = Number(localStorage.getItem('urd-admin-text-size'));
@@ -127,12 +131,18 @@ function sendAdminTheme() {
     'accent-text': t.onAccent,
     quiet: t.quiet,
     edge: t.edge,
+    thumb: t.thumb,
     select: selectionColour === 'accent' ? t.accent : SELECTION_BLUE,
     danger: t.danger,
     'on-danger': t.onDanger,
     'danger-hover': t.dangerHover,
     'danger-edge': t.dangerEdge,
     'danger-edge-hover': t.dangerEdgeHover,
+    'focus-inner': FOCUS.inner,
+    'focus-outer': FOCUS.outer,
+    'shadow-menu': cssVars(t)['--urd-shadow-menu'],
+    'radius-control': CORNERS[adminCorners].control,
+    'radius-float': CORNERS[adminCorners].float,
   });
 }
 
@@ -1275,6 +1285,7 @@ export function effects() {
       keepChoice('urd-admin-text-size', String(adminTextSize), '100');
       keepChoice('urd-admin-density', adminDensity, 'comfortable');
       keepChoice('urd-admin-corners', adminCorners, 'medium');
+      keepChoice('urd-admin-phone-view', phoneView, 'outline');
       if (adminCustom) localStorage.setItem('urd-admin-custom', JSON.stringify(adminCustom));
     } catch {
       // The storage refused the write.
@@ -1412,6 +1423,9 @@ export const shellState = {
   set adminDensity(v) { adminDensity = v; },
   get adminCorners() { return adminCorners; },
   set adminCorners(v) { adminCorners = v; },
+  get PHONE_VIEW_OPTIONS() { return PHONE_VIEW_OPTIONS; },
+  get phoneView() { return phoneView; },
+  set phoneView(v) { phoneView = PHONE_VIEWS.includes(v) ? v : 'outline'; },
   get adminTextSize() { return adminTextSize; },
   set adminTextSize(v) { adminTextSize = Math.min(200, Math.max(100, Math.round(Number(v) / 10) * 10)) || 100; },
   set selectionColour(v) { selectionColour = v; },

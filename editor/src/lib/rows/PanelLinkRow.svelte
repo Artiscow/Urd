@@ -16,9 +16,10 @@
     justify-content: space-between;
     gap: 0.6rem;
     width: 100%;
-    padding: 0.45rem 0.7rem;
+    min-height: var(--urd-row);
+    padding: var(--urd-row-pad) 0.7rem;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     color: inherit;
     text-align: left;
     background: color-mix(in srgb, currentColor 5%, transparent);

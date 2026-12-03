@@ -104,7 +104,6 @@
     color: var(--urd-color-text);
     font-family: var(--urd-font-ui);
     font-size: 0.85rem;
-    outline: none;
     --it-refused: var(--urd-color-error);
     --it-new: var(--urd-color-ok);
     --it-changed: var(--urd-color-mark);

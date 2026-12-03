@@ -221,7 +221,7 @@
     box-sizing: border-box;
     min-width: 1.7em;
     padding: 0.1rem 0.4rem;
-    font: 600 var(--urd-text-small)/1.4 var(--urd-font-ui);
+    font: 600 var(--urd-text-small)/1.4 var(--urd-font-mono);
     color: inherit;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-color-edge);
@@ -230,6 +230,7 @@
     white-space: nowrap;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   /* A pointer's action is not a key: a dashed outline without the key's depth */

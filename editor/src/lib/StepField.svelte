@@ -85,6 +85,18 @@
     border-color: var(--urd-color-accent);
   }
 
+  /* The field is drawn by its frame, so the frame carries the input's focus ring */
+  .step-field:has(input:focus-visible) {
+    outline: 2px solid var(--urd-focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--urd-focus-inner);
+  }
+
+  .step-field input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
   .step-field input {
     min-width: 0;
     width: 100%;

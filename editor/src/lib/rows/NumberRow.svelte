@@ -11,7 +11,7 @@
 
 <style>
   .row-number {
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   /* The field as wide as a number of a few digits with its unit and arrows, so the words beside it keep their line */

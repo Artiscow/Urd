@@ -278,10 +278,10 @@
 {#snippet otherKinds()}
   {#if link.kind === 'web'}
     <label class="field-stack" title={ta('tip.link.web')}>{ta('link.url')}
-      <input bind:value={link.url} placeholder="https://" spellcheck="false" autocomplete="off" /></label>
+      <input class="ld-address" bind:value={link.url} placeholder="https://" spellcheck="false" autocomplete="off" /></label>
   {:else if link.kind === 'email'}
     <label title={ta('tip.link.email')} class="field-stack">{ta('link.email')}
-      <input type="email" bind:value={link.email} spellcheck="false" autocomplete="off" /></label>
+      <input class="ld-address" type="email" bind:value={link.email} spellcheck="false" autocomplete="off" /></label>
     <label class="field-stack" title={ta('tip.link.subject')}>{ta('link.subject')}
       <input bind:value={link.subject} /></label>
   {:else if link.kind === 'phone'}
@@ -711,5 +711,10 @@
 
   .ld-gap {
     flex: 1;
+  }
+
+  /* A web or email address stands in the fixed-width font */
+  .ld-address {
+    font-family: var(--urd-font-mono);
   }
 </style>

@@ -8,7 +8,7 @@
 <style>
   .row-error {
     margin: 0;
-    font-size: 0.8rem;
+    font-size: var(--urd-text-body);
     color: var(--urd-color-error);
   }
 

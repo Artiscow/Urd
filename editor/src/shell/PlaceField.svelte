@@ -178,7 +178,6 @@
   .pf-place:hover,
   .pf-place:focus-visible {
     background: var(--urd-wash-2);
-    outline: none;
   }
 
   .pf-label {

@@ -118,7 +118,6 @@
     color: var(--urd-color-text);
     font-family: var(--urd-font-ui);
     font-size: 0.88rem;
-    outline: none;
   }
 
   .pt-head {

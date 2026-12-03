@@ -120,7 +120,7 @@
   }
 
   .dest-lead {
-    font-size: 0.88rem;
+    font-size: var(--urd-text-body);
   }
 
   /* A choice as a tile with a drawn dot, the chosen one on a faint accent surface */
@@ -132,7 +132,7 @@
     gap: 0.6rem;
     height: 2.7rem;
     padding: 0 0.75rem;
-    font-size: 0.92rem;
+    font-size: var(--urd-text-body);
     text-align: left;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
@@ -168,7 +168,7 @@
     height: 1.9rem;
     min-height: 0;
     padding: 0 0.55rem;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     background: var(--urd-wash-2);
     border: 1px solid var(--urd-color-edge);
     border-radius: var(--urd-radius-control);

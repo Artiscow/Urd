@@ -574,7 +574,6 @@
   .lp-edge:hover,
   .lp-edge:focus-visible {
     background: color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
-    outline: none;
   }
 
   .lp-bar {
@@ -622,7 +621,7 @@
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-3);
     border-radius: 999px;
-    box-shadow: 0 4px 14px var(--urd-shade-3);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   .lp-grip:active {

@@ -41,7 +41,7 @@
     --urd-radius-float: 12px;
   }
 
-  /* Type: the platform's own font named before system-ui, three sizes with 12 px as the floor, and 12 px text a little wider (ADR-0038 decision 5) */
+  /* Type: the platform's own font named before system-ui, three sizes on lines of 24, 20 and 16 px, 12 px as the floor and a little wider (ADR-0038 decision 5) */
   :root {
     --urd-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
     --urd-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
@@ -50,9 +50,48 @@
     --urd-text-small: 0.75rem;
     --urd-small-track: 0.033em;
     --urd-small-word: 0.117em;
+    --urd-leading-title: 1.5;
+    --urd-leading-body: 1.43;
+    --urd-leading-small: 1.33;
   }
-  body { font-family: var(--urd-font-ui); }
-  small { font-size: var(--urd-text-small); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+  body { font-family: var(--urd-font-ui); font-variant-numeric: tabular-nums; line-height: var(--urd-leading-body); }
+  h1, h2, h3, h4, h5, h6 { font-family: inherit; line-height: var(--urd-leading-title); }
+  kbd { font-family: var(--urd-font-mono); }
+  small { font-size: var(--urd-text-small); line-height: var(--urd-leading-small); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+
+  /* Motion (ADR-0038 decision 5): 150 ms for a change of state and 240 ms for what opens and closes (MOTION in lib/motion.svelte.js) */
+  :root {
+    --urd-motion-state: 150ms;
+    --urd-motion-open: 240ms;
+  }
+
+  /* Under reduced motion nothing moves: a transition carries colour, light and fades alone, and what moved stands in its end state at once */
+  @media (prefers-reduced-motion: reduce) {
+    *, ::before, ::after {
+      transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, filter !important;
+    }
+  }
+
+  /* On touch an icon button answers a press over 44 px around its centre, its drawing kept (ADR-0038 decision 5) */
+  @media (pointer: coarse) {
+    :where(.icon-btn) { position: relative; }
+    .icon-btn::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
+  }
+
+  /* The focus ring (ADR-0038 decision 4): a near-black band inside a white one, the outer an outline so it stays in forced colours; a drawing's parts keep their own */
+  :root { --urd-ring-in: inset 0 0 0 4px var(--urd-focus-inner); }
+  :focus-visible:not(svg *) {
+    outline: 2px solid var(--urd-focus-outer) !important;
+    outline-offset: var(--urd-ring-offset, 2px) !important;
+    box-shadow: var(--urd-ring-shadow, 0 0 0 2px var(--urd-focus-inner)) !important;
+    transition-duration: 0s !important;
+  }
+
+  /* In forced colours the shadows are gone: a field drawn by its fill and a card drawn by its shadow keep a real border (ADR-0038 decision 3) */
+  @media (forced-colors: active) {
+    .panel-body .field-filled,
+    .nav-item.open { border: 1px solid CanvasText; }
+  }
   :root[data-admin-density="compact"] { --urd-row: 32px; --urd-row-pad: 2px; }
   :root[data-admin-corners="none"] { --urd-radius-control: 0px; --urd-radius-float: 0px; }
   :root[data-admin-corners="small"] { --urd-radius-control: 4px; --urd-radius-float: 8px; }
@@ -68,24 +107,10 @@
     --urd-zoom-here: 1;
   }
 
-  /* The admin's own slim scrollbar, in the theme's wash so it does not stand out */
+  /* The admin's slim scrollbar, its thumb at 3:1 on the panels and the Background alike; the browser's own scrollbar follows the scheme where it draws none */
   * {
     scrollbar-width: thin;
-    scrollbar-color: var(--urd-wash-5) transparent;
-  }
-
-  ::-webkit-scrollbar {
-    width: 8px;
-    height: 8px;
-  }
-
-  ::-webkit-scrollbar-thumb {
-    background: var(--urd-wash-5);
-    border-radius: 999px;
-  }
-
-  ::-webkit-scrollbar-track {
-    background: transparent;
+    scrollbar-color: var(--urd-color-thumb) transparent;
   }
 
   .editor {
@@ -131,7 +156,7 @@
     padding: 0.6rem 1.4rem 0.6rem 1rem;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-2);
-    font-size: 0.9rem;
+    font-size: var(--urd-text-body);
   }
 
   /* .rail-brand owns the mark's shape; only the glyph's and word's own sizes live here. */
@@ -157,7 +182,6 @@
   .topbar-group > * {
     flex: none;
   }
-
 
   .topbar-right {
     margin-left: auto;
@@ -399,7 +423,7 @@
     border-radius: 0;
     background: transparent;
     padding: 0.5rem 0.6rem;
-    font-size: 0.86rem;
+    font-size: var(--urd-text-body);
     opacity: 0.75;
     box-shadow: inset 0 -2px 0 transparent;
   }
@@ -419,7 +443,7 @@
     padding: 0 1rem;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-2);
-    font-size: 0.86rem;
+    font-size: var(--urd-text-body);
   }
   .panel-strip.hidden { display: none; }
   .strip-group {
@@ -463,7 +487,7 @@
   .tool-pop.site-pop .ghost.site-row:is(:hover, :focus-visible, .menu-open):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
   .tool-pop.site-pop .ghost.site-row.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { color: var(--urd-color-accent); border-color: transparent; }
   /* The Site button: a framed button as the page switcher beside it, its arrow turning and its border and text in the accent while its menu stands open */
-  .topnav-caret { display: inline-flex; transition: transform 0.2s ease; }
+  .topnav-caret { display: inline-flex; transition: transform var(--urd-motion-state) ease; }
   .topnav-btn.active .topnav-caret { transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) {
     .topnav-caret { transition: none; }
@@ -488,7 +512,7 @@
     gap: 0.35rem;
     min-width: 0;
     font-weight: 700;
-    font-size: 0.8rem;
+    font-size: var(--urd-text-body);
   }
 
   /* Height in em: the rune stays just above cap height, as in the logo file. */
@@ -515,7 +539,6 @@
     color: var(--urd-color-accent);
   }
 
-
   .panel {
     width: 300px;
     flex-shrink: 0;
@@ -526,7 +549,7 @@
     overflow-y: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
-    font-size: 0.88rem;
+    font-size: var(--urd-text-body);
   }
 
   /* The two-column collections editor: the panel widened while a collection is open, never past more than half the window */
@@ -599,7 +622,7 @@
 
   .panel h2 {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--urd-text-title);
   }
 
   .fold-sub {
@@ -611,7 +634,7 @@
   .fold-toggle .ft-top,
   .fold-toggle .ft-bot {
     transform-box: view-box;
-    transition: transform 0.2s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   .fold-toggle .ft-top { transform-origin: 12px 7px; }
@@ -753,8 +776,6 @@
   .block-menu-head .menu-width {
     margin-left: auto;
   }
-
-
 
   /* The title gives way to the search field where the head is narrow */
   .block-menu-title {
@@ -1443,7 +1464,7 @@
     display: inline-flex;
     flex: none;
     opacity: 0.6;
-    transition: rotate 0.2s ease;
+    transition: rotate var(--urd-motion-state) ease;
   }
 
   .cap-fold[aria-expanded='true'] .cap-caret {
@@ -1663,6 +1684,7 @@
     opacity: 0.85;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .help-chip:hover,
@@ -1892,7 +1914,6 @@
     border-color: var(--urd-color-accent);
   }
 
-
   /* A group of the element menu: the title to the left, the current value muted to the right */
   .menu-group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     gap: 0.6rem;
@@ -2081,7 +2102,7 @@
     border-radius: 999px;
     background: var(--urd-wash-3);
     cursor: pointer;
-    transition: background 0.15s ease, border-color 0.15s ease;
+    transition: background var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease;
   }
 
   input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
@@ -2093,7 +2114,7 @@
     height: calc(1.2rem - 6px);
     border-radius: 50%;
     background: var(--urd-color-text);
-    transition: transform 0.15s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
@@ -2151,18 +2172,13 @@
     transform: none;
   }
 
-  input[type='checkbox'].tick-box:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
-
   /* All the row buttons in a panel (blocks, groups, file picker) share one height and layout. */
   .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     display: flex;
     align-items: center;
-    min-height: 2.2rem;
-    padding: 0.35em 0.8em;
+    min-height: var(--urd-row);
+    padding: var(--urd-row-pad) 0.8em;
     box-sizing: border-box;
   }
 
@@ -2181,7 +2197,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.6rem;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   .panel-body input[type='range']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
@@ -2208,7 +2224,7 @@
   .panel-body input[type='url']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .panel-body input[type='number']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
@@ -2410,6 +2426,18 @@
     border-color: var(--urd-color-accent);
   }
 
+  /* The chips' frame carries the focus ring of the field typed into */
+  .entry-chips:has(input:focus-visible) {
+    outline: 2px solid var(--urd-focus-outer);
+    outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--urd-focus-inner);
+  }
+
+  .entry-chips input:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+
   /* The entry's picture large enough to tell what it shows, its change and removal beside it */
   .entry-image {
     display: grid;
@@ -2514,7 +2542,7 @@
     border-radius: min(var(--urd-radius-control), 12px);
     background: color-mix(in srgb, currentColor 3%, transparent);
     /* The card's frame changes in step with the fold, one motion rather than a snap and a slide */
-    transition: background-color 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out;
+    transition: background-color var(--urd-motion-open) ease-out, border-color var(--urd-motion-open) ease-out, box-shadow var(--urd-motion-open) ease-out;
   }
 
   .nav-item.open {
@@ -2568,7 +2596,7 @@
   }
 
   .nav-chev svg {
-    transition: transform 0.15s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   /* Only the open card's own chevron turns, never those of the cards inside it */
@@ -2605,9 +2633,6 @@
     .nav-chev svg { transition: none; }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .nav-item { transition: none; }
-  }
 
   .nav-body {
     display: grid;
@@ -2664,7 +2689,6 @@
     margin-left: 3.9rem;
   }
 
-
   .nav-grip {
     flex: 0 0 auto;
     display: inline-flex;
@@ -2682,7 +2706,7 @@
   /* The row kit's drag (lib/rows/row-drag.svelte.js): the row dims in place, its one-line card follows the pointer, and a slot or a line marks where it lands. */
   [data-row-dragging] {
     opacity: 0.4;
-    animation: row-drag-dim 0.15s ease-out;
+    animation: row-drag-dim var(--urd-motion-state) ease-out;
   }
 
   @keyframes row-drag-dim {
@@ -2728,7 +2752,7 @@
     border: 1px dashed var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 9%, transparent);
     pointer-events: none;
-    animation: row-drag-slot-in 0.15s ease-out;
+    animation: row-drag-slot-in var(--urd-motion-state) ease-out;
   }
 
   .row-drag-slot > * {
@@ -2797,7 +2821,7 @@
     background: var(--urd-color-accent);
     pointer-events: none;
     transition: top 0.1s ease;
-    animation: row-drag-line-in 0.12s ease-out;
+    animation: row-drag-line-in var(--urd-motion-state) ease-out;
   }
 
   @keyframes row-drag-line-in {
@@ -3142,11 +3166,6 @@
     touch-action: none;
   }
 
-  .grad-handle:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 1px;
-  }
-
   .grad-handle.dragging {
     cursor: grabbing;
     transform: translate(-50%, -50%) scale(1.2);
@@ -3207,11 +3226,6 @@
   .icon-btn.quiet:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     opacity: 1;
     background: var(--urd-wash-2);
-  }
-
-  .icon-btn.quiet:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 1px;
   }
 
   .icon-btn svg {
@@ -3806,8 +3820,8 @@
   }
 
   .pp-row:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
+    --urd-ring-offset: -2px;
+    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   .pp-row.pp-still {
@@ -3994,11 +4008,6 @@
   .pp-way.pp-way-stack:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: color-mix(in srgb, var(--urd-color-accent) 85%, var(--urd-color-text));
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
-  }
-
-  .pp-way:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
   }
 
   .pp-way:hover .pp-way-is,
@@ -4328,10 +4337,14 @@
     font: 600 var(--urd-text-small) var(--urd-font-ui); text-align: center;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
   .tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile.on { opacity: 1; border-color: var(--urd-color-accent); background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent); }
-  .tile:focus-visible { outline: 2px solid var(--urd-color-accent); outline-offset: -2px; }
+  .tile:focus-visible {
+    --urd-ring-offset: -2px;
+    --urd-ring-shadow: var(--urd-ring-in);
+  }
   /* The Blocks panel's palette: tiles that add a block rather than choose, at full strength, the name on up to two lines */
   .palette-grid .tile { opacity: 1; font-size: var(--urd-text-small); padding: 9px 4px 7px; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .palette-grid .tile span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: center; }
@@ -4369,7 +4382,6 @@
   }
 
   .panel-body .field-filled:focus {
-    outline: none;
     border-bottom-color: var(--urd-color-accent);
   }
 
@@ -4418,7 +4430,7 @@
 
   .panel-body textarea:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     line-height: 1.4;
     color: inherit;
     background: transparent;
@@ -4460,7 +4472,7 @@
     opacity: 0.6;
     -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
     mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition: transform 0.18s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   .group[open] > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
@@ -4524,7 +4536,7 @@
   .group::details-content {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.24s cubic-bezier(0.4, 0, 0.2, 1), content-visibility 0.24s allow-discrete;
+    transition: grid-template-rows var(--urd-motion-open) cubic-bezier(0.4, 0, 0.2, 1), content-visibility var(--urd-motion-open) allow-discrete;
   }
   .group[open]::details-content { grid-template-rows: 1fr; }
   @supports (interpolate-size: allow-keywords) {
@@ -4533,24 +4545,24 @@
       display: flow-root;
       block-size: 0;
       overflow-y: clip;
-      transition: block-size 0.24s cubic-bezier(0.4, 0, 0.2, 1), content-visibility 0.24s allow-discrete;
+      transition: block-size var(--urd-motion-open) cubic-bezier(0.4, 0, 0.2, 1), content-visibility var(--urd-motion-open) allow-discrete;
     }
     .group[open]::details-content {
       block-size: auto;
       overflow-y: visible;
-      transition: block-size 0.24s cubic-bezier(0.4, 0, 0.2, 1), content-visibility 0.24s allow-discrete, overflow-y 0s 0.24s allow-discrete;
+      transition: block-size var(--urd-motion-open) cubic-bezier(0.4, 0, 0.2, 1), content-visibility var(--urd-motion-open) allow-discrete, overflow-y 0s var(--urd-motion-open) allow-discrete;
     }
   }
   .group > .group-items {
     min-height: 0;
     margin-top: 0;
     overflow-y: clip;
-    transition: margin-top 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: margin-top var(--urd-motion-open) cubic-bezier(0.4, 0, 0.2, 1);
   }
   .group[open] > .group-items {
     margin-top: 0.4rem;
     overflow-y: visible;
-    transition: margin-top 0.24s cubic-bezier(0.4, 0, 0.2, 1), overflow-y 0s 0.24s allow-discrete;
+    transition: margin-top var(--urd-motion-open) cubic-bezier(0.4, 0, 0.2, 1), overflow-y 0s var(--urd-motion-open) allow-discrete;
   }
   /* Two rules, so a browser that does not know ::details-content still keeps the content's own transitions still */
   @media (prefers-reduced-motion: reduce) {
@@ -4562,7 +4574,7 @@
 
   /* A top-layer pop-up fades and slides in and out, keeping its top-layer place through the fade by overlay; lib/motion.svelte.js keeps its content drawn. */
   :is(.dd-anchored, .cp-anchored, .gp-anchored, .dp-anchored, .mp-anchored, .sp-anchored, .pf-pop) {
-    transition: opacity 0.15s ease, transform 0.15s ease, display 0.15s allow-discrete, overlay 0.15s allow-discrete;
+    transition: opacity var(--urd-motion-open) ease, transform var(--urd-motion-open) ease, display var(--urd-motion-open) allow-discrete, overlay var(--urd-motion-open) allow-discrete;
   }
   :is(.dd-anchored, .cp-anchored, .gp-anchored, .dp-anchored, .mp-anchored, .sp-anchored, .pf-pop):not(:popover-open) {
     opacity: 0;
@@ -4582,10 +4594,10 @@
   dialog.dx[open],
   dialog.dx[open]::backdrop {
     opacity: 1;
-    transition: opacity 0.16s ease-out;
+    transition: opacity var(--urd-motion-open) ease-out;
   }
   dialog.dx.dx-large[open],
-  dialog.dx.dx-large[open]::backdrop { transition-duration: 0.1s; }
+  dialog.dx.dx-large[open]::backdrop { transition-duration: var(--urd-motion-state); }
   @starting-style {
     dialog.dx[open],
     dialog.dx[open]::backdrop { opacity: 0; }
@@ -4593,10 +4605,10 @@
   dialog.dx.dx-closing,
   dialog.dx.dx-closing::backdrop {
     opacity: 0;
-    transition: opacity 0.12s ease-in;
+    transition: opacity var(--urd-motion-open) ease-in;
   }
   dialog.dx.dx-large.dx-closing,
-  dialog.dx.dx-large.dx-closing::backdrop { transition-duration: 0.08s; }
+  dialog.dx.dx-large.dx-closing::backdrop { transition-duration: var(--urd-motion-state); }
   @media (prefers-reduced-motion: reduce) {
     dialog.dx[open],
     dialog.dx[open]::backdrop,
@@ -4605,9 +4617,9 @@
   }
 
   /* The panel language (ADR-0016): shared building blocks the panels compose; the context classes below add only margins and child styles. */
-  .ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
+  .ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: var(--urd-row); }
   .mini-label { font-size: var(--urd-text-small); font-weight: 600; letter-spacing: var(--urd-small-track); opacity: 0.6; word-spacing: var(--urd-small-word); }
-  .chip { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; padding: 2px 9px; font: 600 var(--urd-text-small) var(--urd-font-ui); background: transparent; color: inherit; opacity: 0.75; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+  .chip { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; padding: 2px 9px; font: 600 var(--urd-text-small) var(--urd-font-ui); background: transparent; color: inherit; opacity: 0.75; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
   .sample { padding: 11px 12px; background: color-mix(in srgb, currentColor 5%, transparent); border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: var(--urd-radius-float); }
 
   /* The content-width sample (ADR-0018): one strip per common screen width, the track the screen and the fill the content, a fluid strip dimmed. */
@@ -4628,7 +4640,7 @@
     height: 100%;
     margin-inline: auto;
     background: var(--urd-color-accent);
-    transition: width 0.12s ease;
+    transition: width var(--urd-motion-state) ease;
   }
   .cw-bar.fluid .cw-fill { background: color-mix(in srgb, var(--urd-color-accent) 35%, transparent); }
   .cw-margin { text-align: right; font-size: var(--urd-text-small); opacity: 0.7; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
@@ -4650,9 +4662,9 @@
 
   /* Colors: the segments and the palette rows (Light and Dark) */
   .seg { display: inline-flex; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
   /* The chosen button's pill is a layer under every button's words, so lib/seg-slide.js can slide it from the old choice to the new. */
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ position: relative; transition: color 0.18s ease, background 0.12s ease; }
+  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ position: relative; transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease; }
   .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ color: var(--urd-color-accent-text); }
   .seg button.on:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ background: transparent; }
   .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::before{ content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--urd-color-accent); }
@@ -4661,7 +4673,7 @@
   .palcells .cp:not(.cp-pop *) { display: block; width: 100%; }
   .palcells .cp-swatch:not(.cp-pop *) { width: 100%; height: 32px; }
   .palcells .palcap { text-align: center; font-size: var(--urd-text-small); opacity: 0.6; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-  .palcells .palhex { text-align: center; font: 400 var(--urd-text-small) var(--urd-font-mono); opacity: 0.7; overflow-wrap: anywhere; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+  .palcells .palhex { text-align: center; font: 400 var(--urd-text-small) var(--urd-font-mono); opacity: 0.7; overflow-wrap: anywhere; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
   .palcells.autopal .palcol { opacity: 0.7; }
 
   /* Preview: how each color affects the page (light + dark with dual mode) */
@@ -4685,6 +4697,7 @@
 
   /* Toggle rows: the words at the left and the toggle at the far right, row-reverse flipping the markup's input-first order. */
   .gridmenu-snap {
+    min-height: var(--urd-row);
     flex-direction: row-reverse;
     justify-content: space-between;
     text-align: left;
@@ -4801,7 +4814,7 @@
     justify-content: center;
     gap: 0.4em;
     background: var(--urd-wash-2);
-    transition: background 0.12s ease, border-color 0.12s ease;
+    transition: background var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease;
   }
 
   button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
@@ -4824,7 +4837,7 @@
   /* The press feel (Urd settings «Button press», lib/press-feel.js): each button answers a press as data-press on the root says, Ripple by default. */
   :root button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   :root .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    transition: color 0.18s ease, background-color 0.12s ease, border-color 0.12s ease, translate 0.14s ease-out, scale 0.16s ease-out, filter 0.12s ease, box-shadow 0.22s ease-out;
+    transition: color var(--urd-motion-state) ease, background-color var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease, translate var(--urd-motion-state) ease-out, scale var(--urd-motion-state) ease-out, filter var(--urd-motion-state) ease, box-shadow var(--urd-motion-open) ease-out;
   }
 
   [data-press='sink'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
@@ -4882,7 +4895,7 @@
     /* Spring: in quickly, back out on a curve that overshoots a little as the press lets go */
     [data-press='spring'] button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
     [data-press='spring'] .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-      transition: color 0.18s ease, background-color 0.12s ease, border-color 0.12s ease, scale 0.3s cubic-bezier(0.3, 1.6, 0.55, 1), filter 0.12s ease;
+      transition: color var(--urd-motion-state) ease, background-color var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease, scale var(--urd-motion-open) cubic-bezier(0.3, 1.6, 0.55, 1), filter var(--urd-motion-state) ease;
     }
 
     [data-press='spring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
@@ -4908,11 +4921,13 @@
   .frame-wrap .stage .stage-handle:is(:hover, :active, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: transparent;
     border-color: transparent;
-    box-shadow: none;
     filter: none;
-    outline: none;
     scale: none;
     translate: none;
+  }
+  .frame-wrap .stage .stage-handle:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
   }
   .frame-wrap .stage-handle .urd-ripple {
     display: none;
@@ -4936,9 +4951,6 @@
     border-color: transparent;
     color: var(--urd-color-accent-text);
   }
-
-
-
 
   /* A saved draft looked at in the canvas (shell/LookBanner.svelte): the canvas framed in the amber of a draft not this browser's */
   .frame-wrap.looking {
@@ -5034,8 +5046,9 @@
   }
   /* The keyboard's focus rings the pill */
   .stage-handle:focus-visible::before {
-    outline: 2px solid var(--urd-color-accent);
+    outline: 2px solid var(--urd-focus-outer);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--urd-focus-inner);
   }
   .stage-handle:hover::after,
   .stage-handle:focus-visible::after,
@@ -5200,6 +5213,73 @@
     background: var(--phone-bezel);
   }
 
+  /* «The phone view» Plain (ADR-0038 decision 7): the page as a narrow canvas with small corners, no bezel */
+  .frame-wrap.mobile[data-phone="plain"] .stage {
+    border-radius: calc(8px * var(--stage-scale, 1));
+    box-shadow: none;
+  }
+
+  .frame-wrap.mobile[data-phone="plain"].looking .stage::after {
+    border-radius: calc(8px * var(--stage-scale, 1));
+  }
+
+  .frame-wrap.mobile[data-phone="plain"] .stage iframe {
+    border-radius: 8px;
+  }
+
+  /* «Outline with island»: the status bar above the page, the island over it, and the home bar over the page's foot, scaled with the phone */
+  .frame-wrap.mobile[data-phone="island"] .stage iframe {
+    border-radius: 0 0 28px 28px;
+  }
+
+  .frame-wrap.mobile .phone-status {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: calc(var(--phone-status) * var(--stage-scale, 1));
+    padding: 0 calc(30px * var(--stage-scale, 1)) 0 calc(34px * var(--stage-scale, 1));
+    font: 600 calc(15px * var(--stage-scale, 1)) / 1 var(--urd-font-ui);
+    color: var(--urd-color-text);
+    background: var(--phone-bezel);
+    border-radius: calc(28px * var(--stage-scale, 1)) calc(28px * var(--stage-scale, 1)) 0 0;
+    pointer-events: none;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .frame-wrap.mobile .phone-status svg {
+    width: calc(44px * var(--stage-scale, 1));
+    height: calc(14px * var(--stage-scale, 1));
+  }
+
+  .frame-wrap.mobile .phone-island {
+    position: absolute;
+    top: calc(11px * var(--stage-scale, 1));
+    left: 50%;
+    z-index: 2;
+    width: calc(118px * var(--stage-scale, 1));
+    height: calc(34px * var(--stage-scale, 1));
+    background: var(--urd-color-stage);
+    border-radius: calc(17px * var(--stage-scale, 1));
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
+  .frame-wrap.mobile .phone-home {
+    position: absolute;
+    bottom: calc(8px * var(--stage-scale, 1));
+    left: 50%;
+    z-index: 2;
+    width: calc(134px * var(--stage-scale, 1));
+    height: calc(5px * var(--stage-scale, 1));
+    background: color-mix(in srgb, var(--urd-color-stage) 80%, transparent);
+    border-radius: calc(3px * var(--stage-scale, 1));
+    transform: translateX(-50%);
+    pointer-events: none;
+  }
+
   .viewswitch,
   .zoomswitch {
     display: flex;
@@ -5325,7 +5405,9 @@
   }
 
   .publish-pop .publish-foot {
-    font-size: 0.78rem;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
     opacity: 0.75;
   }
 
@@ -5440,7 +5522,7 @@
   }
 
   .zoom-readout {
-    font-size: 0.8rem;
+    font-size: var(--urd-text-body);
     opacity: 0.7;
     padding: 0 0.3em;
     min-width: 3.2em;
@@ -5482,7 +5564,7 @@
   .legal-chip svg { width: 0.85em; height: 0.85em; }
   /* A fold a link or a tab's menu opened: its heading lit for a moment (showFold in state/shell.svelte.js) */
   .group > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    transition: box-shadow 0.6s ease, border-color 0.12s ease;
+    transition: box-shadow 0.6s ease, border-color var(--urd-motion-state) ease;
   }
   .group.fold-lit > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
@@ -5569,7 +5651,7 @@
   }
   /* The sidebar's tree: the open panel's folds under its word, indented, and the word's arrow turned down */
   .rail .side-name { margin-right: auto; }
-  .rail .side-more { display: inline-flex; margin-left: 0.6rem; opacity: 0.55; transition: transform 0.2s ease; }
+  .rail .side-more { display: inline-flex; margin-left: 0.6rem; opacity: 0.55; transition: transform var(--urd-motion-state) ease; }
   .rail .side-more.open { transform: rotate(90deg); }
   .rail .side-item { display: flex; flex-direction: column; }
   /* Folds that open under a resting mouse keep the scrollbar's room, so a fold opening never brings a scrollbar over its word, which would close it again */
@@ -5593,7 +5675,7 @@
     display: inline-flex;
     margin-left: 4px;
     opacity: 0.6;
-    transition: transform 0.15s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
   .tab-menu .panel-tab.menu-open .tab-menu-caret { opacity: 1; transform: rotate(180deg); }
   @media (prefers-reduced-motion: reduce) {
@@ -5614,7 +5696,7 @@
     color: inherit;
     background: var(--urd-color-surface);
     box-shadow: var(--urd-shadow-menu);
-    font-size: 0.8rem;
+    font-size: var(--urd-text-body);
     overflow-y: auto;
   }
   .tab-menu-group { display: flex; flex-direction: column; }

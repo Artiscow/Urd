@@ -489,6 +489,7 @@
     opacity: 0.65;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .sw-tools {
@@ -528,11 +529,6 @@
 
   .sw-tile.on {
     border-color: var(--urd-color-accent);
-  }
-
-  .sw-tile:focus-visible {
-    outline: 2px solid var(--urd-color-text);
-    outline-offset: 1px;
   }
 
   @media (hover: hover) {

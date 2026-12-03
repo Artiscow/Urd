@@ -320,7 +320,7 @@
   .st-nav-sub {
     display: grid;
     grid-template-rows: 0fr;
-    transition: grid-template-rows 0.2s ease;
+    transition: grid-template-rows var(--urd-motion-open) ease;
   }
 
   .st-nav-sub.open {
@@ -359,7 +359,6 @@
     padding-left: 1.2rem;
   }
 
-
   .st-nav-subitem:hover,
   .st-nav-subitem:focus-visible {
     background: var(--urd-wash-1);
@@ -374,8 +373,8 @@
 
   .st-nav-subitem:focus-visible,
   .st-nav-item:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
+    --urd-ring-offset: -2px;
+    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -470,12 +469,13 @@
 
   .st-keys kbd {
     padding: 0 0.4rem;
-    font: 600 var(--urd-text-small)/1.5 var(--urd-font-ui);
+    font: 600 var(--urd-text-small)/1.5 var(--urd-font-mono);
     border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: var(--urd-radius-control);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .st-version {

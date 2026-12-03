@@ -352,6 +352,7 @@
     border-radius: 6px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .sm-field {
@@ -488,9 +489,11 @@
     cursor: pointer;
   }
 
-  .sm-file:focus-within {
-    outline: 2px solid var(--urd-color-accent);
+  /* The file field is drawn by its label, so the label carries the focus ring of the hidden field */
+  .sm-file:has(input:focus-visible) {
+    outline: 2px solid var(--urd-focus-outer);
     outline-offset: 2px;
+    box-shadow: 0 0 0 2px var(--urd-focus-inner);
   }
 
   .sm-hint {
@@ -587,8 +590,4 @@
     word-spacing: var(--urd-small-word);
   }
 
-  :is(.sm-back, .sm-seg button, .sm-chip, .sm-btn, .sm-pic, .sm-lock):focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
 </style>

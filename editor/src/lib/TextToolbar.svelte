@@ -317,6 +317,7 @@
     font: 600 var(--urd-text-small)/1 var(--urd-font-ui);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The tools' groups in one flow, wrapping only where the bar's room ends; a row of the markup is no box of its own */
@@ -398,6 +399,7 @@
     font: 600 var(--urd-text-small)/1.2 var(--urd-font-ui);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The number fields (size, letter spacing): an empty field takes the theme's */
@@ -411,6 +413,7 @@
     border-radius: 5px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .tb-size {
@@ -468,6 +471,7 @@
     letter-spacing: var(--urd-small-track);
     opacity: 0.6;
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .text-bar .tb-lh {

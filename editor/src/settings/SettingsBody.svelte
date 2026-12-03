@@ -187,11 +187,6 @@
     opacity: 1;
   }
 
-  .st-note:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
-
   .st-shared {
     display: inline-flex;
     align-items: center;

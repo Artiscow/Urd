@@ -230,7 +230,6 @@
   .sp-card > .sp-item:hover,
   .sp-card > .sp-item:focus-visible {
     background: var(--urd-wash-2);
-    outline: none;
   }
 
   .sp-sizes {
@@ -295,7 +294,6 @@
 
   .sp-fields input:focus {
     border-color: var(--urd-color-accent);
-    outline: none;
   }
 
   .sp-preview {

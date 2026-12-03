@@ -183,8 +183,8 @@
 
   .unpub-go:focus-visible,
   .unpub-chev:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
+    --urd-ring-offset: -2px;
+    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   .unpub-sign {
@@ -255,7 +255,7 @@
   .unpub-chev :global(svg) {
     width: 0.75rem;
     height: 0.75rem;
-    transition: transform 0.15s ease;
+    transition: transform var(--urd-motion-state) ease;
   }
 
   .unpub-chev.open :global(svg) {

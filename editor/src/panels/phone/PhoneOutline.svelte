@@ -249,22 +249,23 @@
     background: currentColor;
     opacity: 0;
     pointer-events: none;
-    transition: opacity 0.12s ease;
+    transition: opacity var(--urd-motion-state) ease;
   }
 
   .pc-sec:has(> .pc-name:hover)::before {
     opacity: 0.06;
   }
 
+  /* The section's row carries the ring of its name, drawn inward */
   .pc-sec:has(> .pc-name:focus-visible) {
-    outline: 2px solid var(--urd-color-accent);
+    outline: 2px solid var(--urd-focus-outer);
     outline-offset: -2px;
+    box-shadow: var(--urd-ring-in);
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .pc-sec::before {
-      transition: none;
-    }
+  .pc-sec > .pc-name:focus-visible {
+    outline: none !important;
+    box-shadow: none !important;
   }
 
   .pc-n,

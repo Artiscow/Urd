@@ -23,7 +23,7 @@
   .row-slider {
     display: grid;
     gap: 4px;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
   }
 
   .row-slider-line {
@@ -101,8 +101,6 @@
   }
 
   .row-slider.inline input:focus-visible {
-    outline: 2px solid currentColor;
-    outline-offset: 2px;
     border-radius: var(--urd-radius-control);
   }
 </style>

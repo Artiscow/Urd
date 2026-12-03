@@ -31,7 +31,7 @@
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-size: 0.8rem;
+    font-size: var(--urd-text-body);
   }
 
   .row-picture .menu-group-value {

@@ -152,6 +152,7 @@
     color: var(--urd-color-text);
     font: 500 12.5px/1.35 var(--urd-font-ui);
     box-shadow: var(--urd-shadow-menu);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The section the card is about, in the review flag's amber, one line cut short with an ellipsis */
@@ -188,14 +189,11 @@
     cursor: pointer;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   .rc-done:hover {
     background: color-mix(in srgb, var(--urd-color-mark) 85%, var(--urd-color-text));
   }
 
-  .rc-done:focus-visible {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 2px;
-  }
 </style>

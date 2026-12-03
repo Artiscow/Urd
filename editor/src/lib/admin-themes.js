@@ -35,6 +35,16 @@ const FIXED = {
   },
 };
 export const SELECTION_BLUE = '#3b6fd8';
+/** «Corners» (decision 5): the corners of controls and of what floats at each choice, as app.css draws them and the canvas is sent them. */
+export const CORNERS = {
+  none: { control: '0px', float: '0px' },
+  small: { control: '4px', float: '8px' },
+  medium: { control: '7px', float: '12px' },
+  large: { control: '12px', float: '18px' },
+  full: { control: '999px', float: '24px' },
+};
+/** The focus ring's two bands (decision 4), near-black inside and white outside, the same in every theme. */
+export const FOCUS = { inner: '#151515', outer: '#ffffff' };
 /** The strongest wash a status colour stands on behind its own words. */
 export const STATUS_WASH = 0.14;
 
@@ -105,6 +115,13 @@ function toward(panel, text, need, from) {
   return mix(panel, text, t);
 }
 
+/** The same step taken on until it reaches `need` against the Background too, for a scrollbar that stands on either. */
+function towardBoth(panel, bg, text, need, from) {
+  let t = from;
+  while ((contrast(mix(panel, text, t), panel) < need || contrast(mix(panel, text, t), bg) < need) && t < 1) t = Math.round((t + 0.01) * 100) / 100;
+  return mix(panel, text, t);
+}
+
 /**
  * The tokens a theme's five colours give: the five, the quiet text and the edges at their floors, the fills, and the fixed colours.
  * @param {string[]} five Background, Panels, Text, Accent and Text on accent
@@ -124,6 +141,7 @@ export function deriveTokens(five, { more = false } = {}) {
     text,
     quiet: toward(panel, text, (light ? floors.quietLight : floors.quietDark) + 0.05, 0.55),
     edge: toward(panel, text, floors.edge + 0.05, 0.3),
+    thumb: towardBoth(panel, bg, text, floors.edge + 0.05, 0.3),
     fill: mix(panel, text, 0.06),
     well: mix(panel, '#000000', light ? 0.05 : 0.18),
     stage: light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3),
@@ -154,6 +172,8 @@ export function tokenPairs(t, { more = false } = {}) {
     ]),
     { name: 'the accent on the dark stage', fg: t.stageAccent, bg: t.stage, min: 3 },
     { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
+    { name: 'the scrollbar on the panels', fg: t.thumb, bg: t.panel, min: floors.edge },
+    { name: 'the scrollbar on the Background', fg: t.thumb, bg: t.bg, min: floors.edge },
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
 }
 
@@ -183,6 +203,7 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-text': t.text,
     '--urd-color-quiet': t.quiet,
     '--urd-color-edge': t.edge,
+    '--urd-color-thumb': t.thumb,
     '--urd-color-fill': t.fill,
     '--urd-color-fill-hover': t.fillHover,
     '--urd-color-chosen': t.chosen,
@@ -205,6 +226,8 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-on-mark': t.onMark,
     '--urd-color-ok': t.ok,
     '--urd-color-select': selection === 'accent' ? t.accent : SELECTION_BLUE,
+    '--urd-focus-inner': FOCUS.inner,
+    '--urd-focus-outer': FOCUS.outer,
     ...Object.fromEntries(depth.shade.map((a, i) => [`--urd-shade-${i + 1}`, `rgb(0 0 0 / ${a}%)`])),
     '--urd-scrim': `rgb(0 0 0 / ${depth.scrim}%)`,
     '--urd-shadow-menu': depth.menu,

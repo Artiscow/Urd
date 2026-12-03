@@ -65,17 +65,26 @@
 
 <!-- The stage's press is the pointer's way to deselect; the keyboard's is Esc on the canvas. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="frame-wrap" class:mobile={ed.viewMode === 'mobile'} class:pan={ed.canPan} class:fold={ed.targetH > 0} class:looking={Boolean(ed.looking)} bind:this={ed.frameWrapEl} onpointerdown={onStagePress} onwheel={onStageWheel}>
+<div class="frame-wrap" data-phone={ed.phoneView} class:mobile={ed.viewMode === 'mobile'} class:pan={ed.canPan} class:fold={ed.targetH > 0} class:looking={Boolean(ed.looking)} bind:this={ed.frameWrapEl} onpointerdown={onStagePress} onwheel={onStageWheel}>
   <!-- A saved draft looked at: its banner over the canvas, the canvas framed in amber -->
   <LookBanner />
   <!-- .stage has the scaled size, so the frame scrolls and centres a real box. -->
-  <div class="stage" class:dragging style="width:{ed.stageW}px; height:{ed.stageH}px; --stage-scale:{ed.scale}" bind:this={stageEl}>
+  <div class="stage" class:dragging style="width:{ed.stageW}px; height:{ed.stageH}px; --stage-scale:{ed.scale}; --phone-status:{ed.statusH}px" bind:this={stageEl}>
+    {#if ed.statusH}
+      <!-- The phone's status bar, island and home bar, drawn round the page in «Outline with island» -->
+      <div class="phone-status" aria-hidden="true">
+        <span>9:41</span>
+        <svg viewBox="0 0 44 14" fill="currentColor"><rect x="0" y="9" width="3" height="4" rx="1"/><rect x="5" y="7" width="3" height="6" rx="1"/><rect x="10" y="5" width="3" height="8" rx="1"/><rect x="15" y="3" width="3" height="10" rx="1"/><rect x="21.75" y="1.75" width="20.5" height="10.5" rx="3" fill="none" stroke="currentColor" stroke-width="1.5"/><rect x="24" y="4" width="12" height="6" rx="1.5"/></svg>
+      </div>
+      <span class="phone-island" aria-hidden="true"></span>
+      <span class="phone-home" aria-hidden="true"></span>
+    {/if}
     <iframe
       bind:this={ed.iframeEl}
       title={ta('ui.previewTitle')}
       {src}
       onload={ed.onIframeLoad}
-      style="width:{ed.targetW}px; height:{ed.iframeH}px; transform:scale({ed.scale}); transform-origin:top left"
+      style="width:{ed.targetW}px; height:{ed.iframeH}px; margin-top:{ed.statusH * ed.scale}px; transform:scale({ed.scale}); transform-origin:top left"
     ></iframe>
     <CanvasCover covered={ed.canvasCovered} step={ed.canvasStep} look={ed.canvasCover} />
     {#if ed.chromeVisible && !ed.looking}
