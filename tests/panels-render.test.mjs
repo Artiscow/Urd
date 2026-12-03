@@ -415,7 +415,7 @@ test('the element menu\'s rule for a label\'s parts leaves the colour picker\'s 
   assert.match(css, /\.panel-body :is\(\.emenu-col, \.emenu-pinned\) label:not\(\.gridmenu-snap\):not\(:where\(\.dd \*, \.cp \*, \.gp \*, \.mp \*, \.dp-overlay \*, \.choice \*, \.step-field \*\)\) > \* \{\s*flex: none;/, 'a number field in the picker shrinks beside its unit, so the per cent sign stays in its box');
   assert.doesNotMatch(css, /label:not\(\.gridmenu-snap\) > \* \{/);
   const phone = readFileSync(new URL('../editor/src/shell/LivePhone.svelte', import.meta.url), 'utf8');
-  assert.match(phone, /\.lp-bar :global\(\.icon-btn\[aria-pressed='true'\]\) \{\s*color: var\(--urd-color-accent, #2bbfa5\);\s*background: color-mix\(in srgb, var\(--urd-color-accent, #2bbfa5\) 22%, transparent\);\s*opacity: 1;/);
+  assert.match(phone, /\.lp-bar :global\(\.icon-btn\[aria-pressed='true'\]\) \{\s*color: var\(--urd-color-accent\);\s*background: color-mix\(in srgb, var\(--urd-color-accent\) 22%, transparent\);\s*opacity: 1;/);
   assert.equal((phone.match(/label=\{ta\('ui\.livePhoneFollow'\)\} pressed=\{look\.follow\}/g) ?? []).length, 2, 'the toggle in the column\'s bar and in the floating one');
 });
 

@@ -83,7 +83,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     background: transparent;
     border: 0;
@@ -105,7 +105,7 @@
     width: min(860px, 100%);
     height: min(680px, 100%);
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 14px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
@@ -119,7 +119,7 @@
     padding: 1rem 0.6rem;
     overflow-y: auto;
     scrollbar-width: thin;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
   }
 
   .ps-list h2 {
@@ -149,7 +149,7 @@
 
   /* The chosen page: its name on a faint accent surface, never a line at the edge */
   .ps-page[aria-current='true'] {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   .ps-page-name {

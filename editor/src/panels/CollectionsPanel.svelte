@@ -309,7 +309,7 @@
     z-index: 2;
     display: grid;
     gap: 0.5rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
   }
 
   .coll-list-head {
@@ -355,7 +355,7 @@
     z-index: 2;
     padding-bottom: 0.5rem;
     border-bottom: 1px solid rgb(255 255 255 / 8%);
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
   }
 
   .coll-entry-name {

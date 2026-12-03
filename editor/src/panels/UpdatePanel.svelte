@@ -379,7 +379,7 @@
 <style>
   /* The tidy waiting for its second press stands in the accent, which names what it will do */
   .tidy-media.armed {
-    color: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 </style>

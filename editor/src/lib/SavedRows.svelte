@@ -155,7 +155,7 @@
   }
 
   .saved-pic.drawn {
-    background: var(--urd-color-bg, #f3f2ee);
+    background: var(--urd-color-bg);
   }
 
   .saved-pic :global(svg) {
@@ -302,7 +302,7 @@
     align-items: center;
     gap: 0.3rem;
     font-size: 0.76rem;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -106,7 +106,7 @@
     position: sticky;
     bottom: 0;
     padding: 0.7rem 0 0.2rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-top: 1px solid rgb(255 255 255 / 8%);
   }
 </style>

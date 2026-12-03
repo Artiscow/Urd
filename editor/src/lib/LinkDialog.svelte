@@ -456,7 +456,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
   }
@@ -476,7 +476,7 @@
     box-sizing: border-box;
     margin: 0;
     padding: 0;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
     z-index: 100010;
@@ -491,7 +491,7 @@
     padding: 0.8rem 1rem 1rem;
     overflow: hidden;
     font-size: 0.9rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 12px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -511,7 +511,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 0.8rem 0 0.8rem 0.6rem;
-    background: color-mix(in srgb, var(--urd-color-surface, #151a23) 70%, black);
+    background: color-mix(in srgb, var(--urd-color-surface) 70%, black);
   }
 
   .ld-rail-head {
@@ -538,13 +538,13 @@
     margin: 0;
     width: 0.95rem;
     height: 0.95rem;
-    accent-color: var(--urd-admin-accent, var(--urd-color-accent, #7c5cff));
+    accent-color: var(--urd-admin-accent);
   }
 
   .ld-kind.on {
     font-weight: 600;
     opacity: 1;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
   }
 
   .ld-main {
@@ -565,7 +565,7 @@
     padding: 0.6rem 0.7rem 0.7rem;
     gap: 0.5rem;
     font-size: 0.85rem;
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .ld-head {
@@ -650,8 +650,8 @@
   }
 
   .ld-row.on {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .ld-sub {

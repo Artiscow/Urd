@@ -375,8 +375,8 @@
     max-width: min(17rem, 80vw);
     padding: 6px;
     font-size: 0.85rem;
-    color: var(--urd-color-text, #e8eaf0);
-    background: var(--urd-color-bg, #0f1218);
+    color: var(--urd-color-text);
+    background: var(--urd-color-bg);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgb(0 0 0 / 55%);

@@ -129,15 +129,15 @@
   }
 
   .look-tile:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 1px;
   }
 
   /* The design in use: ringed in the accent, as the settings' own tiles mark their choice */
   .look-tile.on {
-    border-color: var(--urd-color-accent, #7c5cff);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 10%, transparent);
+    border-color: var(--urd-color-accent);
+    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
 
   /* Each picture whole and centred on a dark surface, as the design picker shows them */

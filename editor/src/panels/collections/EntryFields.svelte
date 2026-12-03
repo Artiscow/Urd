@@ -210,7 +210,7 @@
   }
 
   .entry-image-edit:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 

@@ -2,6 +2,15 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.2): the admin's colour themes on one set of tokens
+
+- [ ] Urd settings, «Colour theme»: each of the eight themes, Heather among them, colours the top bar, the panels and the canvas's bars in its dark version, and a theme chosen before the update opens as it was
+- [ ] «Light and dark»: «Light» shows the theme's light version in the top bar and the welcome window, with the area round the page still dark; «Dark» keeps the dark one; «System» shows the dark versions for now
+- [ ] «More contrast», «On»: the text turns pure white in dark and pure black in light, with quiet text and edges clearer; with the computer's own «more contrast» on, «Follow the computer» does the same
+- [ ] «Selection colour»: a selected block is outlined in blue in every theme, and so are the marquee and the resize handle; «Theme accent» draws them in the theme's accent
+- [ ] Reload the admin: the theme, «Light and dark», «More contrast» and «Selection colour» stay as chosen
+- [ ] In nb and tr the new rows and their «?» read in that language
+
 ### Test batch (0.7.43.1.1): sign-in only for the logins on the site's list
 
 - [ ] On a deployed site, sign in with a GitHub account on the site's list (`ALLOWED_LOGINS`): the admin opens signed in, with the login in the top bar and no warning beside it

@@ -162,8 +162,8 @@
   }
 
   .sp-btn[aria-expanded='true'] {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   .sp-card {
@@ -175,8 +175,8 @@
     padding: 6px;
     overflow-y: auto;
     font-size: 0.85rem;
-    color: var(--urd-color-text, #e8eaf0);
-    background: var(--urd-color-bg, #0f1218);
+    color: var(--urd-color-text);
+    background: var(--urd-color-bg);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
@@ -277,13 +277,13 @@
     font: inherit;
     font-size: 0.85rem;
     color: inherit;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 6px;
   }
 
   .sp-fields input:focus {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
     outline: none;
   }
 
@@ -298,7 +298,7 @@
     padding: 1px 8px;
     font-size: 0.75rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .sp-add {
@@ -309,7 +309,7 @@
     font-weight: 600;
     color: var(--urd-color-accent-text);
     cursor: pointer;
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border: 0;
     border-radius: 6px;
   }

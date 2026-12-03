@@ -1,7 +1,7 @@
 # ADR-0030: One admin, and the owner's own settings
 
 Date: 9 November 2026
-Status: Accepted. Builds on the row kit of [ADR-0016](0016-panel-language.md). Decisions 1 to 5 amended 3 December 2026 (one admin in place of the four designs, the owner's own settings in groups), earlier text in [amended/](amended/0030-admin-designs.md).
+Status: Accepted. Builds on the row kit of [ADR-0016](0016-panel-language.md). Decision 2 amended a second time 3 December 2026 («More contrast» joins «Size»), earlier text in [amended/](amended/0030-admin-designs.md).
 
 ## Context
 
@@ -14,7 +14,7 @@ The admin was designed again in BACKLOG 0.7.43 (28 November to 3 December 2026),
 ## Decision
 
 1. **One admin, with no designs.** The admin has one shell, one place for the selection's settings ([ADR-0016](0016-panel-language.md) decision 3) and one language of pickers, chosen on the canvas «Admin Redesign»; no design of the whole admin is offered, and nothing in it is set by one.
-2. **What stays a choice is the owner's own, per browser, in groups of at most six.** Urd settings' «This browser» holds them: «Look» (Colour theme, Selection colour, Corners, Button press, Canvas loading, The phone view), «Size» (Text size, Density), «Panels» (Panels open on hover, The selection's settings, Search in the bar, Open panel with Panel to start with), «Editing» (Text tools, The text editor, Numbers, Moving rows, Spell check in the texts), «Guides and grid» (Grid drawn as, Gaps drawn as, Guide colour with Guide strength, Snap colour) and «Language and keys» (Language, Single-key shortcuts). Each is stored only where it differs from its default. A setting added later joins the group it belongs to, and a group that would pass six is split.
+2. **What stays a choice is the owner's own, per browser, in groups of at most six.** Urd settings' «This browser» holds them: «Look» (Colour theme, Selection colour, Corners, Button press, Canvas loading, The phone view), «Size» (Text size, Density, More contrast), «Panels» (Panels open on hover, The selection's settings, Search in the bar, Open panel with Panel to start with), «Editing» (Text tools, The text editor, Numbers, Moving rows, Spell check in the texts), «Guides and grid» (Grid drawn as, Gaps drawn as, Guide colour with Guide strength, Snap colour) and «Language and keys» (Language, Single-key shortcuts). Each is stored only where it differs from its default. A setting added later joins the group it belongs to, and a group that would pass six is split.
 3. **A setting the old admin stored never stops the new one.** The keys of choices no longer offered are left unread; a setting that lives on keeps its key, so its value carries over. The admin opens without an error whatever a browser holds.
 4. **«Restore defaults» sets every one back at once, and one step takes it back.** It stands at the foot of «This browser» on the removal's red ([ADR-0038](0038-the-admins-visual-language.md)) and sets every setting there to its default, Language included, which then follows the browser's; «Custom»'s five colours are kept, so choosing «Custom» again brings them back. The values before it are written back by the step's undo, which lives with the settings window, not in the site's undo history.
 5. **The owner's settings never touch the site's own.** The update notice, the analytics token, and the grid's cell size and snapping stand under «This site», shared by everyone who edits the site; nothing under «This browser» changes what a visitor sees.

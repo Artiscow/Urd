@@ -4,6 +4,7 @@
 import { ta } from '$engine/i18n.js';
 import { TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_SIZES, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_DESIGNS } from '../menu/forms.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
+import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_PANEL_LAYOUTS, PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
@@ -37,37 +38,98 @@ import { redirectsState } from './redirects.svelte.js';
 import { partsState, PANEL_PARTS } from '../lib/parts.svelte.js';
 import { updaterState } from './updater.svelte.js';
 
-/** The admin's own colour themes, picked in the top bar and stored per browser; the site's theme is the Theme panel's. */
-const ADMIN_THEMES = $derived([
-  ['purple', ta('adminTheme.purple')],
-  ['well', ta('adminTheme.well')],
-  ['gold', ta('adminTheme.gold')],
-  ['grey', ta('adminTheme.grey')],
-  ['aurora', ta('adminTheme.aurora')],
-  ['dusk', ta('adminTheme.dusk')],
-  ['ember', ta('adminTheme.ember')],
-]);
+/** The admin's own colour themes (ADR-0038) and «Custom», stored per browser; the site's theme is the Theme panel's. */
+const ADMIN_THEMES = $derived([...THEME_IDS.map((id) => [id, ta(`adminTheme.${id}`)]), ...(CUSTOM_OFFERED ? [['custom', ta('adminTheme.custom')]] : [])]);
+/** Whether the theme's dark or light version shows: the computer's, or one kept. */
+const ADMIN_SCHEMES = $derived([['system', ta('adminScheme.system')], ['light', ta('adminScheme.light')], ['dark', ta('adminScheme.dark')]]);
+const MORE_CONTRAST_OPTIONS = $derived([['system', ta('moreContrast.system')], ['on', ta('moreContrast.on')]]);
+const SELECTION_COLOUR_OPTIONS = $derived([['blue', ta('selectionColour.blue')], ['accent', ta('selectionColour.accent')]]);
 
 // A stored Norwegian theme id is mapped on read, and the effect below writes the current id back.
 const LEGACY_ADMIN_THEMES = { lilla: 'purple', bronn: 'well', gull: 'gold', graa: 'grey', nordlys: 'aurora', skumring: 'dusk', glo: 'ember' };
 
+/** A choice kept in this browser, or its default when none of `ids` is stored. */
+function storedChoice(key, ids, fallback) {
+  const stored = localStorage.getItem(key);
+  return ids.includes(stored) ? stored : fallback;
+}
+
+/** Stores a choice only where it differs from its default (ADR-0030 decision 2). */
+function keepChoice(key, value, fallback) {
+  if (value === fallback) localStorage.removeItem(key);
+  else localStorage.setItem(key, value);
+}
+
+/** Custom's five colours kept in this browser, or null before it is first chosen. */
+function storedCustom() {
+  try {
+    const five = JSON.parse(localStorage.getItem('urd-admin-custom') ?? 'null');
+    return Array.isArray(five) && five.length === 5 && five.every((c) => rgbOf(c)) ? five : null;
+  } catch {
+    return null;
+  }
+}
+
 let adminTheme = $state((() => {
   const stored = localStorage.getItem('urd-admin-theme');
-  return LEGACY_ADMIN_THEMES[stored] ?? stored ?? 'grey';
+  const id = LEGACY_ADMIN_THEMES[stored] ?? stored;
+  return (id === 'custom' && CUSTOM_OFFERED && storedCustom()) || THEME_IDS.includes(id) ? id : DEFAULT_THEME;
 })());
+let adminScheme = $state(storedChoice('urd-admin-scheme', ['system', 'light', 'dark'], 'system'));
+let adminCustom = $state(storedCustom());
+let moreContrast = $state(storedChoice('urd-admin-contrast', ['system', 'on'], 'system'));
+let selectionColour = $state(storedChoice('urd-admin-selection', ['blue', 'accent'], 'blue'));
 
-/** Reports the admin's theme colours to the preview, read from the document's variables, so the editor's menus there follow the admin. */
+const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
+const moreQuery = window.matchMedia('(prefers-contrast: more)');
+let systemDark = $state(darkQuery.matches);
+let systemMore = $state(moreQuery.matches);
+darkQuery.addEventListener('change', (e) => { systemDark = e.matches; });
+moreQuery.addEventListener('change', (e) => { systemMore = e.matches; });
+
+/** The five colours the admin is drawn with now. */
+const adminFive = $derived(fiveFor({ theme: adminTheme, scheme: adminScheme, custom: adminCustom, systemDark }));
+/** The tokens worked out from them, with more contrast when the computer or «More contrast» asks for it. */
+const adminTokens = $derived(deriveTokens(adminFive, { more: moreContrast === 'on' || systemMore }));
+
+/** Writes the tokens on the admin's root as CSS variables, with the scheme native controls and scrollbars follow. */
+function applyAdminTokens(tokens) {
+  const root = document.documentElement;
+  for (const [name, value] of Object.entries(cssVars(tokens, { selection: selectionColour }))) root.style.setProperty(name, value);
+  root.style.colorScheme = tokens.scheme;
+  root.dataset.adminScheme = tokens.scheme;
+}
+if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
+
+/** Reports the admin's tokens to the preview, so the editor's bars and menus there follow the admin. */
 function sendAdminTheme() {
-  const style = getComputedStyle(document.documentElement);
-  const accent = style.getPropertyValue('--urd-color-accent').trim();
+  const t = adminTokens;
   previewState.bridge?.sendAdminTheme({
-    bg: style.getPropertyValue('--urd-color-bg').trim(),
-    surface: style.getPropertyValue('--urd-color-surface').trim(),
-    accent,
-    text: style.getPropertyValue('--urd-color-text').trim(),
-    // Readable text on the admin accent, black or white by its contrast.
-    'accent-text': readableOn(accent),
+    bg: t.bg,
+    surface: t.panel,
+    accent: t.accent,
+    text: t.text,
+    'accent-text': t.onAccent,
+    quiet: t.quiet,
+    edge: t.edge,
+    select: selectionColour === 'accent' ? t.accent : SELECTION_BLUE,
+    danger: t.danger,
+    'on-danger': t.onDanger,
   });
+}
+
+/** Chooses a theme; Custom starts from the five colours in use the first time it is chosen. */
+function setAdminTheme(id) {
+  if (id === 'custom' && !adminCustom) adminCustom = [...adminFive];
+  adminTheme = id;
+}
+
+/** Sets one of Custom's five colours. */
+function setCustomColour(index, hex) {
+  if (!rgbOf(hex) || index < 0 || index > 4) return;
+  const five = [...(adminCustom ?? adminFive)];
+  five[index] = hex.toLowerCase();
+  adminCustom = five;
 }
 
 /** Black or white text - whichever has the best WCAG contrast against the background. */
@@ -1181,9 +1243,18 @@ export function effects() {
   });
 
   $effect(() => {
-    document.documentElement.dataset.adminTheme = adminTheme;
-    localStorage.setItem('urd-admin-theme', adminTheme);
+    applyAdminTokens(adminTokens);
     sendAdminTheme();
+    // A full storage keeps the theme drawn; the choice is then kept for this visit only.
+    try {
+      keepChoice('urd-admin-theme', adminTheme, DEFAULT_THEME);
+      keepChoice('urd-admin-scheme', adminScheme, 'system');
+      keepChoice('urd-admin-contrast', moreContrast, 'system');
+      keepChoice('urd-admin-selection', selectionColour, 'blue');
+      if (adminCustom) localStorage.setItem('urd-admin-custom', JSON.stringify(adminCustom));
+    } catch {
+      // The storage refused the write.
+    }
   });
 
   // The drag mark on the root, where the row kit's drag reads it as a drag starts.
@@ -1293,9 +1364,22 @@ export function effects() {
 /** What the other parts read and write through, and the effects the shell runs once. */
 export const shellState = {
   get ADMIN_THEMES() { return ADMIN_THEMES; },
+  get ADMIN_SCHEMES() { return ADMIN_SCHEMES; },
+  get MORE_CONTRAST_OPTIONS() { return MORE_CONTRAST_OPTIONS; },
+  get SELECTION_COLOUR_OPTIONS() { return SELECTION_COLOUR_OPTIONS; },
   LEGACY_ADMIN_THEMES,
   get adminTheme() { return adminTheme; },
-  set adminTheme(v) { adminTheme = v; },
+  set adminTheme(v) { setAdminTheme(v); },
+  get adminScheme() { return adminScheme; },
+  set adminScheme(v) { adminScheme = v; },
+  get adminCustom() { return adminCustom; },
+  setCustomColour,
+  get adminFive() { return adminFive; },
+  get adminTokens() { return adminTokens; },
+  get moreContrast() { return moreContrast; },
+  set moreContrast(v) { moreContrast = v; },
+  get selectionColour() { return selectionColour; },
+  set selectionColour(v) { selectionColour = v; },
   sendAdminTheme,
   readableOn,
   get status() { return status; },

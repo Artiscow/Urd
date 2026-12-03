@@ -2,17 +2,8 @@
  * The admin's global stylesheet: themes, top bar, panels, element menu and stage.
  * A control's rule keeps out of the lib components by a :not(:where()) guard.
  */
-  /* The Urd brand palette for the logo and the mark, the same in every admin theme. */
-  :root {
-    --urd-brand: #15b39a;         /* well-teal (primary, Urd's well + Yggdrasil) */
-    --urd-brand-bronze: #c9a227;  /* runestone bronze */
-    --urd-brand-indigo: #7c5cff;  /* fate indigo */
-    --urd-brand-mono: #eaf1ed;    /* monochrome (off-white) */
-  }
-
   /* The help card (hint.js) takes the admin's colours from the --urd-admin-* variables, here the theme's own tokens. */
   :root {
-    --urd-color-accent-text: #000000;
     --urd-admin-bg: var(--urd-color-bg);
     --urd-admin-surface: var(--urd-color-surface);
     --urd-admin-accent: var(--urd-color-accent);
@@ -20,70 +11,21 @@
     --urd-admin-text: var(--urd-color-text);
   }
 
-  /* The admin's colour themes, picked in the top bar, set the engine's variables in the admin document alone. */
-  :root[data-admin-theme='purple'] {
-    --urd-color-bg: #0b0e17;
-    --urd-color-surface: #151a2b;
-    --urd-color-accent: #7c5cff;
-    --urd-color-accent-text: #000000;
-    --urd-color-text: #e8eaf0;
+  /* The washes: the theme's text laid over a surface at set strengths, the hovers, lines and wells the admin draws (lib/admin-themes.js sets the rest). */
+  :root {
+    --urd-wash-1: color-mix(in srgb, var(--urd-color-text) 5%, transparent);
+    --urd-wash-2: color-mix(in srgb, var(--urd-color-text) 8%, transparent);
+    --urd-wash-3: color-mix(in srgb, var(--urd-color-text) 12%, transparent);
+    --urd-wash-4: color-mix(in srgb, var(--urd-color-text) 16%, transparent);
+    --urd-wash-5: color-mix(in srgb, var(--urd-color-text) 22%, transparent);
+    --urd-wash-6: color-mix(in srgb, var(--urd-color-text) 32%, transparent);
+    --urd-wash-7: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
   }
 
-  :root[data-admin-theme='well'] {
-    --urd-color-bg: #0b1418;
-    --urd-color-surface: #13232a;
-    --urd-color-accent: #2ec8b5;
-    --urd-color-accent-text: #000000;
-    --urd-color-text: #e4eef0;
-  }
-
-  :root[data-admin-theme='gold'] {
-    --urd-color-bg: #100e0a;
-    --urd-color-surface: #1c1812;
-    --urd-color-accent: #d9a441;
-    --urd-color-accent-text: #000000;
-    --urd-color-text: #ede8dc;
-  }
-
-  :root[data-admin-theme='grey'] {
-    --urd-color-bg: #0e0f11;
-    --urd-color-surface: #191b1e;
-    --urd-color-accent: #5f6a75;
-    --urd-color-accent-text: #ffffff;
-    --urd-color-text: #e6e8ea;
-  }
-
-  /* Northern lights: the Nord palette (arctic, low saturation) */
-  :root[data-admin-theme='aurora'] {
-    --urd-color-bg: #232831;
-    --urd-color-surface: #2e3440;
-    --urd-color-accent: #5e81ac;
-    --urd-color-accent-text: #000000;
-    --urd-color-text: #eceff4;
-  }
-
-  /* Dusk: Tokyo Night (neon night, blue) */
-  :root[data-admin-theme='dusk'] {
-    --urd-color-bg: #16161e;
-    --urd-color-surface: #1a1b26;
-    --urd-color-accent: #3d59a1;
-    --urd-color-accent-text: #ffffff;
-    --urd-color-text: #c0caf5;
-  }
-
-  /* Ember: Gruvbox (warm, glowing orange) */
-  :root[data-admin-theme='ember'] {
-    --urd-color-bg: #1d2021;
-    --urd-color-surface: #282828;
-    --urd-color-accent: #d65d0e;
-    --urd-color-accent-text: #000000;
-    --urd-color-text: #ebdbb2;
-  }
-
-  /* Our own slim, dark scrollbar across the admin, so it does not stand out */
+  /* The admin's own slim scrollbar, in the theme's wash so it does not stand out */
   * {
     scrollbar-width: thin;
-    scrollbar-color: rgb(255 255 255 / 22%) transparent;
+    scrollbar-color: var(--urd-wash-5) transparent;
   }
 
   ::-webkit-scrollbar {
@@ -92,7 +34,7 @@
   }
 
   ::-webkit-scrollbar-thumb {
-    background: rgb(255 255 255 / 22%);
+    background: var(--urd-wash-5);
     border-radius: 999px;
   }
 
@@ -120,7 +62,7 @@
     z-index: 200;
     font: inherit;
     color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border: 0;
     border-radius: 999px;
     padding: 0.4em 1em;
@@ -141,7 +83,7 @@
     gap: 0.5rem 0.75rem;
     /* A wider padding on the right keeps Publish clear of the window's edge. */
     padding: 0.6rem 1.4rem 0.6rem 1rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-bottom: 1px solid rgb(255 255 255 / 8%);
     font-size: 0.9rem;
   }
@@ -187,7 +129,7 @@
   }
 
   .badge {
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
     border-radius: 999px;
     padding: 0.15em 0.7em;
@@ -210,7 +152,7 @@
     padding: 0.6em 0.9em;
     font-size: 0.85rem;
     border-radius: 10px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
   }
@@ -226,7 +168,7 @@
     padding: 0.25em 0.7em;
     font: inherit;
     font-weight: 600;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     cursor: pointer;
     background: transparent;
     border: 1px solid rgb(255 255 255 / 25%);
@@ -234,7 +176,7 @@
   }
 
   .toast-act:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .toast.ok {
@@ -289,7 +231,7 @@
     padding: 0.55rem 0;
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.74rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-right: 1px solid rgb(255 255 255 / 8%);
     overflow-y: auto;
   }
@@ -340,7 +282,7 @@
     border-radius: 8px;
   }
   .rail-icons .rail-icon.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
   }
   /* The update notice: a dot at an icon's corner, or after a word, in the accent. */
@@ -352,10 +294,10 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--urd-color-accent, #7c5cff);
-    box-shadow: 0 0 0 2px var(--urd-color-surface, #151a23);
+    background: var(--urd-color-accent);
+    box-shadow: 0 0 0 2px var(--urd-color-surface);
   }
-  .rail-icon.active .update-dot { background: var(--urd-color-surface, #151a23); box-shadow: 0 0 0 2px var(--urd-color-accent, #7c5cff); }
+  .rail-icon.active .update-dot { background: var(--urd-color-surface); box-shadow: 0 0 0 2px var(--urd-color-accent); }
   .update-dot-inline {
     position: static;
     display: inline-block;
@@ -366,13 +308,13 @@
   .topnav-btn { position: relative; }
   .topnav-btn .update-dot { top: -3px; right: -3px; }
   .topbar .update-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
     border-radius: 999px;
-    color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
+    color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
   }
   .topbar .update-pill:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 26%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
   }
   .rail-divider {
     width: 1.5rem;
@@ -416,8 +358,8 @@
   .panel-tab:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { opacity: 1; }
   .panel-tab.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     opacity: 1;
-    color: var(--urd-color-accent, #7c5cff);
-    box-shadow: inset 0 -2px 0 var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
+    box-shadow: inset 0 -2px 0 var(--urd-color-accent);
   }
 
   /* The strip of every panel under the top bar («top-tabs»). */
@@ -427,7 +369,7 @@
     align-items: center;
     gap: 0 0.1rem;
     padding: 0 1rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-bottom: 1px solid rgb(255 255 255 / 8%);
     font-size: 0.86rem;
   }
@@ -451,9 +393,9 @@
   /* The top bar's Site menu («page-tabs»). */
   .topnav { display: inline-flex; align-items: center; gap: 0.25rem; }
   .topnav-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 10%, transparent);
+    color: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
   /* The Site menu of «The page's tabs»: the same compact rows and small group labels as the tabs' menus, the open panel's name in the accent */
   .tool-pop.site-pop { min-width: 10rem; gap: 0; padding: 4px; border-radius: 9px; font-size: 0.8rem; }
@@ -470,7 +412,7 @@
     white-space: nowrap;
   }
   .tool-pop.site-pop .ghost.site-row:is(:hover, :focus-visible, .menu-open):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
-  .tool-pop.site-pop .ghost.site-row.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { color: var(--urd-color-accent, #7c5cff); border-color: transparent; }
+  .tool-pop.site-pop .ghost.site-row.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { color: var(--urd-color-accent); border-color: transparent; }
   /* The Site button: a framed button as the page switcher beside it, its arrow turning and its border and text in the accent while its menu stands open */
   .topnav-caret { display: inline-flex; transition: transform 0.2s ease; }
   .topnav-btn.active .topnav-caret { transform: rotate(180deg); }
@@ -513,15 +455,15 @@
   }
 
   .rail-gear.active {
-    border-color: var(--urd-color-accent, #7c5cff) !important;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent) !important;
+    border-color: var(--urd-color-accent) !important;
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent) !important;
   }
 
   /* The open panel: its name in the accent on a faint surface, never a line at the edge; the weight stays, so the names never shift on a selection */
   .rail button.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     opacity: 1;
     background: rgb(255 255 255 / 8%);
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
 
@@ -530,7 +472,7 @@
     flex-shrink: 0;
     /* A thin scrollbar gutter is always reserved, so the content keeps its width, and the gutter gives the right edge its room. */
     padding: 0.9rem 0.6rem 0.9rem 0.9rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-right: 1px solid rgb(255 255 255 / 8%);
     overflow-y: auto;
     scrollbar-gutter: stable;
@@ -596,7 +538,7 @@
     border: 0;
     border-right: 1px solid rgb(255 255 255 / 8%);
     border-radius: 0;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     color: inherit;
     opacity: 0.7;
     padding: 0;
@@ -675,7 +617,7 @@
     font-size: 0.85rem;
     display: flex;
     flex-direction: column;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 10px;
     box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
@@ -705,7 +647,7 @@
   .block-menu-icon {
     display: inline-flex;
     flex: none;
-    color: var(--urd-color-accent, #2ec8b5);
+    color: var(--urd-color-accent);
   }
 
   .block-menu-icon svg {
@@ -842,7 +784,7 @@
   }
 
   .emenu-col {
-    --look-ground: color-mix(in srgb, #000 18%, var(--urd-color-surface, #151a23));
+    --look-ground: color-mix(in srgb, #000 18%, var(--urd-color-surface));
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
@@ -867,7 +809,7 @@
   }
 
   .emenu-two .emenu-col {
-    --look-ground: var(--urd-color-surface, #151a23);
+    --look-ground: var(--urd-color-surface);
     gap: 0.5rem;
     padding: 0;
     background: none;
@@ -925,13 +867,13 @@
   }
 
   .emenu-chip:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .emenu-chip.on {
-    color: var(--urd-color-accent-text, #fff);
-    background: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent-text);
+    background: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 
   /* The forms with tabs: the three areas over one area in view, the area's own heading left out since the tab names it */
@@ -962,7 +904,7 @@
   }
 
   .emenu-pinned-rows.tiles .emenu-pinned-item {
-    --look-ground: color-mix(in srgb, #fff 4%, var(--urd-color-surface, #151a23));
+    --look-ground: color-mix(in srgb, #fff 4%, var(--urd-color-surface));
     min-width: 0;
     padding: 0.5rem;
     background: rgb(255 255 255 / 4%);
@@ -1029,14 +971,14 @@
     padding: 0.2rem 0.65rem;
     font-size: 0.78rem;
     color: inherit;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--urd-color-accent, #7c5cff) 28%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--urd-color-accent) 28%, transparent);
     border-radius: 999px;
   }
 
   .menu-group-foot-line .menu-extra:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)):is(:hover, :focus-visible, [aria-expanded='true']) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 24%, transparent);
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 55%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 24%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
   }
 
   .menu-extra svg {
@@ -1093,7 +1035,7 @@
   }
 
   .menu-extra-list .menu-extra-part .menu-extra-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)):is(:hover, :focus-visible) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 20%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 20%, transparent);
     border-color: transparent;
   }
 
@@ -1113,9 +1055,9 @@
     display: grid;
     gap: 0.45rem;
     padding: 0.5rem 0.6rem 0.6rem;
-    border: 1px solid color-mix(in srgb, var(--urd-color-accent, #7c5cff) 35%, transparent);
+    border: 1px solid color-mix(in srgb, var(--urd-color-accent) 35%, transparent);
     border-radius: 8px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 4%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 4%, transparent);
   }
 
   .cap-head {
@@ -1167,9 +1109,9 @@
   }
 
   .cap-chip[aria-checked='true']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 55%, transparent);
+    color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
     opacity: 1;
   }
 
@@ -1184,7 +1126,7 @@
   }
 
   @keyframes cap-glow {
-    from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent, #7c5cff) 50%, transparent); }
+    from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 50%, transparent); }
     to { box-shadow: 0 0 0 0 transparent; }
   }
 
@@ -1238,7 +1180,7 @@
     padding: 0;
     color: var(--urd-color-accent-text);
     cursor: pointer;
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border: 0;
     border-radius: 6px;
   }
@@ -1258,7 +1200,7 @@
     max-height: min(64vh, 30rem);
     padding: 0.4rem;
     overflow-y: auto;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 10px;
     box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
@@ -1320,7 +1262,7 @@
   }
 
   .cap-tiles .cap-opt:is(:hover, :focus-visible) {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   /* The ways to add at an area's foot («Adding extras»): dashed chips under a small heading, or one dashed line that opens their list, dim until reached. */
@@ -1372,14 +1314,14 @@
   .emenu-area :is(.cap-add-chip, .cap-add-btn):is(:hover, :focus-visible, [aria-expanded='true']):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     color: inherit;
     background: transparent;
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .emenu-area :is(.cap-add-chip, .cap-add-btn) svg {
     flex: none;
     width: 12px;
     height: 12px;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   /* A column of names: what an area can take, quiet names at its foot lit in the accent when reached; an added card stands in its name's place. */
@@ -1406,7 +1348,7 @@
   }
 
   .emenu-area .cap-add-name:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     background: transparent;
   }
 
@@ -1479,22 +1421,22 @@
     min-height: 0;
     padding: 0;
     color: color-mix(in srgb, currentColor 60%, transparent);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
-    border: 1px dashed color-mix(in srgb, var(--urd-color-accent, #7c5cff) 50%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--urd-color-accent) 50%, transparent);
     border-radius: 6px;
   }
 
   .emenu-head .cap-icon-btn.lit:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     color: inherit;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 34%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 34%, transparent);
     border-style: solid;
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 70%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
   }
 
   .emenu-head .cap-icon-btn:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     color: inherit;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 26%, transparent);
-    border-color: var(--urd-color-accent, #7c5cff);
+    background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
+    border-color: var(--urd-color-accent);
   }
 
   .emenu-head .cap-icon-btn svg {
@@ -1507,8 +1449,8 @@
     place-items: center;
     width: 2rem;
     height: 2rem;
-    color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     border-radius: 8px;
   }
 
@@ -1619,7 +1561,7 @@
     top: 0;
     z-index: 2;
     padding: 0.55rem 0 0.4rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-bottom: 1px solid rgb(255 255 255 / 8%);
   }
 
@@ -1819,13 +1761,13 @@
     margin: 0;
     border-radius: 50%;
     opacity: 1;
-    color: var(--urd-color-text, #e8eaf0);
-    background: color-mix(in srgb, var(--urd-color-text, #e8eaf0) 16%, var(--look-ground, var(--urd-color-surface, #151a23)));
-    box-shadow: 0 0 0 3px var(--look-ground, var(--urd-color-surface, #151a23));
+    color: var(--urd-color-text);
+    background: color-mix(in srgb, var(--urd-color-text) 16%, var(--look-ground, var(--urd-color-surface)));
+    box-shadow: 0 0 0 3px var(--look-ground, var(--urd-color-surface));
   }
 
   .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-text, #e8eaf0) 28%, var(--look-ground, var(--urd-color-surface, #151a23)));
+    background: color-mix(in srgb, var(--urd-color-text) 28%, var(--look-ground, var(--urd-color-surface)));
   }
 
   .setting:has(> .setting-reset) > .setting-body > .row-picture:first-child {
@@ -1860,7 +1802,7 @@
 
   /* The pin itself is the kit's small quiet icon button (Pin.svelte), in the accent while its setting stands in Pinned */
   .icon-btn.menu-pin.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     opacity: 1;
   }
 
@@ -1886,7 +1828,7 @@
   }
 
   .menu-row:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
 
@@ -2091,8 +2033,8 @@
   }
 
   input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 
   input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
@@ -2116,14 +2058,14 @@
     height: 8px;
     border-radius: 0;
     background: none;
-    border: solid var(--urd-color-bg, #0f1218);
+    border: solid var(--urd-color-bg);
     border-width: 0 2px 2px 0;
     transform: rotate(45deg) scale(0);
   }
 
   input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 
   input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
@@ -2131,8 +2073,8 @@
   }
 
   input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 
   input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
@@ -2145,7 +2087,7 @@
   }
 
   input[type='checkbox'].tick-box:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 
@@ -2179,7 +2121,7 @@
 
   .panel-body input[type='range']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     width: 100%;
-    accent-color: var(--urd-color-accent, #7c5cff);
+    accent-color: var(--urd-color-accent);
   }
 
   .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
@@ -2360,7 +2302,7 @@
     padding: 2px 2px 2px 8px;
     font-size: 0.8rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   /* A size's deletion in its chip: the bin on the dark red every deletion draws (.icon-btn.danger), round in the chip's end */
@@ -2400,7 +2342,7 @@
   }
 
   .entry-chips:focus-within {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   /* The entry's picture large enough to tell what it shows, its change and removal beside it */
@@ -2484,7 +2426,7 @@
 
   /* The page open on the canvas: its name in the accent and bold */
   .page-row.current .page-title {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     font-weight: 600;
   }
 
@@ -2509,7 +2451,7 @@
   }
 
   .nav-item.open {
-    border-color: var(--urd-admin-accent, #6c5ce7);
+    border-color: var(--urd-admin-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
     box-shadow: 0 8px 22px rgb(0 0 0 / 25%);
   }
@@ -2547,7 +2489,7 @@
   .nav-head-mark {
     flex: 0 0 auto;
     display: inline-flex;
-    color: var(--urd-admin-accent, #6c5ce7);
+    color: var(--urd-admin-accent);
     opacity: 0.85;
   }
 
@@ -2882,7 +2824,7 @@
   }
 
   .lrow-tile:hover {
-    border-color: var(--urd-admin-accent, #6c5ce7) !important;
+    border-color: var(--urd-admin-accent) !important;
   }
 
   .lrow-tile-mark {
@@ -2892,8 +2834,8 @@
     place-items: center;
     border-radius: 12px;
     overflow: hidden;
-    color: var(--urd-admin-accent, #6c5ce7);
-    background: color-mix(in srgb, var(--urd-admin-accent, #6c5ce7) 18%, transparent);
+    color: var(--urd-admin-accent);
+    background: color-mix(in srgb, var(--urd-admin-accent) 18%, transparent);
   }
 
   .lrow-tile-mark svg {
@@ -3000,7 +2942,7 @@
   }
 
   .lbtn-mark:hover {
-    border-color: var(--urd-admin-accent, #6c5ce7) !important;
+    border-color: var(--urd-admin-accent) !important;
   }
 
   .lbtn-mark svg { width: 1.05rem; height: 1.05rem; }
@@ -3193,7 +3135,7 @@
   }
 
   .icon-btn.quiet:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 1px;
   }
 
@@ -3248,7 +3190,7 @@
   }
 
   .page-template-card.picked .page-template-pick {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .page-template-thumb {
@@ -3315,7 +3257,7 @@
   }
 
   .rs-card.on {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .rs-sample {
@@ -3387,8 +3329,8 @@
   }
 
   .po-card.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border-color: var(--urd-color-accent, #7c5cff);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
+    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
   }
 
   .po-strip {
@@ -3413,7 +3355,7 @@
 
   .po-strip .po-pic {
     height: 11px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 70%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
   }
 
   .po-strip .po-space {
@@ -3426,7 +3368,7 @@
     width: 40%;
     height: 5px;
     border-radius: 3px;
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
   }
 
   /* A phone layout preset drawn small (section/PhoneSectionRows.svelte): a screen of eight cell columns, each cell's blocks drawn as the cards draw them. */
@@ -3481,7 +3423,7 @@
 
   .pl-sketch .po-pic {
     height: 11px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 70%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
   }
 
   .pl-sketch .po-space {
@@ -3494,7 +3436,7 @@
     width: 45%;
     height: 5px;
     border-radius: 3px;
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
   }
 
   .po-card:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3597,8 +3539,8 @@
   }
 
   .po-row-shapes > button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
     opacity: 1;
   }
 
@@ -3669,13 +3611,13 @@
   }
 
   .po-compose .po-compose-act > .po-save:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 60%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
   }
 
   .po-compose .po-compose-act > .po-save:is(:hover, :focus-visible):not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 30%, transparent);
-    border-color: var(--urd-color-accent, #7c5cff);
+    background: color-mix(in srgb, var(--urd-color-accent) 30%, transparent);
+    border-color: var(--urd-color-accent);
   }
 
   .po-compose .po-compose-act > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3722,7 +3664,7 @@
 
   .po-match svg {
     flex: none;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   /* The phone order's list (panels/phone/PhoneOrder.svelte): one line per block, a stack's head over its blocks in a step, the stack one tinted card. */
@@ -3935,7 +3877,7 @@
 
   .pp-way.pp-way-stack:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: var(--urd-color-accent);
-    color: var(--urd-color-accent-text, #052620);
+    color: var(--urd-color-accent-text);
   }
 
   .pp-way > span {
@@ -4045,8 +3987,8 @@
   }
 
   .toolbar-row .tbtn.active {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .panel-body .toolbar-row .tb-grow {
@@ -4064,7 +4006,7 @@
   }
 
   .history-row.head {
-    border-left-color: var(--urd-color-accent, #7c5cff);
+    border-left-color: var(--urd-color-accent);
   }
 
   .history-msg {
@@ -4095,7 +4037,7 @@
     overflow-wrap: anywhere;
   }
   a.update-release { color: inherit; text-decoration: none; }
-  a.update-release:is(:hover, :focus-visible) { color: var(--urd-color-accent, #7c5cff); text-decoration: underline; text-underline-offset: 2px; }
+  a.update-release:is(:hover, :focus-visible) { color: var(--urd-color-accent); text-decoration: underline; text-underline-offset: 2px; }
   .update-release svg { flex: none; width: 0.75em; height: 0.75em; opacity: 0.7; align-self: center; }
 
   .update-row {
@@ -4137,9 +4079,9 @@
     display: grid;
     gap: 0.3rem;
     padding: 0.45rem 0.55rem;
-    border: 1px solid color-mix(in srgb, var(--urd-color-accent, #7c5cff) 45%, transparent);
+    border: 1px solid color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
     border-radius: 8px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 10%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
   .update-headers-card .update-run { margin-top: 0.2rem; }
   .update-name { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
@@ -4148,7 +4090,7 @@
   .update-said { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; font-size: 0.78rem; line-height: 1.4; }
   .update-said li { display: flex; gap: 0.45rem; align-items: flex-start; }
   .update-said-mark { display: inline-grid; flex: none; place-items: center; width: 1rem; height: 1rem; margin-top: 0.05rem; opacity: 0.8; }
-  .update-said-add, .update-said-kept { color: var(--urd-color-accent, #7c5cff); opacity: 1; }
+  .update-said-add, .update-said-kept { color: var(--urd-color-accent); opacity: 1; }
   .update-said-more { padding-left: 1.45rem; opacity: 0.7; }
   .update-headers-hand { background: rgb(224 176 74 / 8%); border-color: rgb(224 176 74 / 45%); }
   .update-read { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; width: 100%; }
@@ -4163,7 +4105,7 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
   }
-  .update-github { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--urd-color-accent, #7c5cff); }
+  .update-github { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--urd-color-accent); }
 
   /* A dialog's own words: a question's lines and the setup wizard's welcome, muted under the heading */
   .dialog-line {
@@ -4218,7 +4160,7 @@
     gap: 0.8rem;
     width: min(26rem, calc(100vw - 2rem));
     padding: 1.4rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 12px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -4436,7 +4378,7 @@
   }
 
   .group[open] > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   /* The placement group is a section fold, not a chip: a plain heading row without the pill's frame. */
@@ -4676,9 +4618,9 @@
     width: 14px;
     height: 14px;
     transform: translate(-50%, -50%);
-    border: 2px solid var(--urd-color-accent, #15b39a);
+    border: 2px solid var(--urd-color-accent);
     border-radius: 50%;
-    background: color-mix(in srgb, var(--urd-color-accent, #15b39a) 30%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 30%, transparent);
     box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
     pointer-events: none;
   }
@@ -4774,13 +4716,13 @@
 
   /* A button filled with the accent keeps its fill under the pointer, a ring in its words' colour marking it */
   :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head):hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border-color: transparent;
   }
 
   /* Its ring stands aside while it is pressed, for the press feel's own */
   :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head):hover:not(:active):not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--urd-color-accent-text, #fff) 40%, transparent);
+    box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--urd-color-accent-text) 40%, transparent);
   }
 
   /* The press feel (Urd settings «Button press», lib/press-feel.js): each button answers a press as data-press on the root says, Ripple by default. */
@@ -4823,7 +4765,7 @@
 
   [data-press='ring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   [data-press='ring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent, #7c5cff) 45%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
     transition-duration: 0.04s;
   }
 
@@ -4894,7 +4836,7 @@
   }
 
   .primary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border-color: transparent;
     color: var(--urd-color-accent-text);
   }
@@ -4927,8 +4869,8 @@
     justify-content: safe center;
     align-items: safe center;
     /* The ground around the canvas, in both views: the admin's own surface, deeper, with a faint grid of dots, so the page is the brightest thing on it */
-    background-color: color-mix(in srgb, var(--urd-color-bg, #0f1419) 70%, black);
-    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text, #e8eaf0) 9%, transparent) 1px, transparent 1.4px);
+    background-color: var(--urd-color-stage);
+    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text) 9%, transparent) 1px, transparent 1.4px);
     background-size: 16px 16px;
     background-attachment: local;
     /* The surface around the canvas takes no selection, so a double press on it never selects the canvas whole; the page inside keeps its own. */
@@ -4977,14 +4919,14 @@
     box-sizing: border-box;
     width: 10px;
     height: 44px;
-    border: 1px solid color-mix(in srgb, var(--urd-color-text, #e8eaf0) 24%, transparent);
+    border: 1px solid color-mix(in srgb, var(--urd-color-text) 24%, transparent);
     border-radius: 999px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
   }
   .stage-handle::after {
     width: 2px;
     height: 26px;
-    background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--urd-color-text, #e8eaf0) 60%, transparent) 1px, transparent 1px) 0 0 / 2px 6px repeat-y;
+    background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--urd-color-text) 60%, transparent) 1px, transparent 1px) 0 0 / 2px 6px repeat-y;
   }
   .stage-handle.out:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     right: -18px;
@@ -4992,17 +4934,17 @@
   .stage-handle:hover::before,
   .stage-handle:focus-visible::before,
   .stage.dragging .stage-handle::before {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
   /* The keyboard's focus rings the pill */
   .stage-handle:focus-visible::before {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
   .stage-handle:hover::after,
   .stage-handle:focus-visible::after,
   .stage.dragging .stage-handle::after {
-    background-image: radial-gradient(circle at 1px 1px, var(--urd-color-accent, #7c5cff) 1px, transparent 1px);
+    background-image: radial-gradient(circle at 1px 1px, var(--urd-color-accent) 1px, transparent 1px);
   }
   .stage.dragging iframe { pointer-events: none; }
   .stage-readout {
@@ -5012,8 +4954,8 @@
     transform: translateY(-50%);
     padding: 4px 8px;
     border-radius: 6px;
-    background: var(--urd-color-text, #e8eaf0);
-    color: var(--urd-color-bg, #0b0d12);
+    background: var(--urd-color-text);
+    color: var(--urd-color-bg);
     font-size: 0.75rem;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
@@ -5024,7 +4966,7 @@
     position: absolute;
     top: 0;
     height: 100%;
-    border-left: 1px dashed color-mix(in srgb, var(--urd-color-accent, #7c5cff) 70%, transparent);
+    border-left: 1px dashed color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
     z-index: 3;
     pointer-events: none;
   }
@@ -5035,7 +4977,7 @@
     font-size: 0.6rem;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     white-space: nowrap;
   }
   /* The Phone device's size menu and the dragged width's chip in the Device cluster. */
@@ -5058,10 +5000,10 @@
   }
   .tool-pop .device-size:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
   .tool-pop .device-size.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     color: inherit;
   }
-  .tool-pop .device-size.active .device-size-px { color: var(--urd-color-accent, #7c5cff); opacity: 1; }
+  .tool-pop .device-size.active .device-size-px { color: var(--urd-color-accent); opacity: 1; }
   .device-size-px { margin-left: auto; padding-left: 1rem; opacity: 0.6; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
   /* Every size's ratio in a column of its own at the right, so the ratios line up under each other. */
   .device-ratio { flex: none; min-width: 3.4rem; padding-left: 0.6rem; text-align: right; opacity: 0.5; font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -5088,8 +5030,8 @@
   }
   .tool-pop .ghost.device-ratio-chip:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
   .tool-pop .ghost.device-ratio-chip.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
   .device-own {
     display: flex;
@@ -5102,7 +5044,7 @@
     font-size: 0.85rem;
     border-radius: 0 0 6px 6px;
   }
-  .device-own.active { background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent); }
+  .device-own.active { background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent); }
   .device-own > span:first-child { white-space: nowrap; }
   .device-own-fields { display: inline-flex; align-items: center; gap: 0.3rem; }
   .device-own-fields .tb-num {
@@ -5119,7 +5061,7 @@
     display: inline-flex;
     align-items: center;
     padding: 0.3rem 0.6rem;
-    border: 1px solid var(--urd-color-accent, #7c5cff);
+    border: 1px solid var(--urd-color-accent);
     border-radius: 9px;
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
@@ -5139,11 +5081,11 @@
 
   /* The phone frame: round corners, a thin bezel with a faint edge and a soft shadow on the stage, so it keeps its thickness at any zoom; the radius scales. */
   .frame-wrap.mobile .stage {
-    --phone-bezel: color-mix(in srgb, var(--urd-color-surface, #151a23) 85%, black);
+    --phone-bezel: color-mix(in srgb, var(--urd-color-surface) 85%, black);
     border-radius: calc(28px * var(--stage-scale, 1));
     box-shadow:
       0 0 0 6px var(--phone-bezel),
-      0 0 0 7px color-mix(in srgb, var(--urd-color-text, #e8eaf0) 14%, transparent),
+      0 0 0 7px color-mix(in srgb, var(--urd-color-text) 14%, transparent),
       0 18px 48px rgb(0 0 0 / 55%);
   }
 
@@ -5192,7 +5134,7 @@
     min-height: 0;
     padding-block: 0;
   }
-  .toolgrp .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: var(--urd-color-accent, #7c5cff); }
+  .toolgrp .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: var(--urd-color-accent); }
 
   /* Publish with its menu: the count of what waits inside the button, and the menu under its right edge with the acts, the rows of what waits and the last publish */
   .publish-wrap {
@@ -5259,7 +5201,7 @@
   }
 
   .publish-pop .publish-main:not(:disabled) {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     font-weight: 600;
   }
 
@@ -5267,7 +5209,7 @@
   .publish-pop .publish-kept {
     margin-left: auto;
     padding-left: 0.6rem;
-    color: var(--urd-color-text, #e7e9ee);
+    color: var(--urd-color-text);
     font-size: 0.74rem;
     font-weight: 400;
     opacity: 0.6;
@@ -5361,7 +5303,7 @@
     padding: 6px;
     border-radius: 10px;
     border: 1px solid rgb(255 255 255 / 12%);
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
   }
 
@@ -5373,8 +5315,8 @@
   }
 
   .tool-pop .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 15%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
   }
 
   /* The Screen setting in a tool menu: the mode segment and the size fields on one compact row. */
@@ -5406,8 +5348,8 @@
 
   .viewswitch .active,
   .zoomswitch .active {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 15%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
   }
 
   .zoom-readout {
@@ -5456,7 +5398,7 @@
     transition: box-shadow 0.6s ease, border-color 0.12s ease;
   }
   .group.fold-lit > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent, #7c5cff) 55%, transparent);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
     .group > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { transition: none; }
@@ -5509,7 +5451,7 @@
   .rail-icon.active .legal-dot {
     background: #e2b84a;
   }
-  .rail-icon.active .legal-dot { box-shadow: 0 0 0 2px var(--urd-color-accent, #7c5cff); }
+  .rail-icon.active .legal-dot { box-shadow: 0 0 0 2px var(--urd-color-accent); }
 
   /* A panel's tab with a menu of its folds (shell/PanelTab.svelte): the name, the Legal dot on its corner taking no room, and the arrow after it. */
   .tab-menu {
@@ -5581,7 +5523,7 @@
     border-radius: 9px;
     border: 1px solid rgb(255 255 255 / 12%);
     color: inherit;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
     font-size: 0.8rem;
     overflow-y: auto;

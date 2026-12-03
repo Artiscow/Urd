@@ -50,7 +50,7 @@
   }
 
   .drafts-state.done {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     opacity: 1;
   }
 

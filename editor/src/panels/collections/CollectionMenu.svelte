@@ -483,7 +483,7 @@
     width: min(17rem, 80vw);
     padding: 6px;
     font-size: 0.85rem;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
@@ -504,8 +504,8 @@
     padding: 6px;
     overflow-y: auto;
     font-size: 0.85rem;
-    color: var(--urd-color-text, #e8eaf0);
-    background: var(--urd-color-bg, #0f1218);
+    color: var(--urd-color-text);
+    background: var(--urd-color-bg);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 10px;
     box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
@@ -705,8 +705,8 @@
 
   .cm-chip.on,
   .cm-chip:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   /* Clearing in red, apart from setting */
@@ -728,13 +728,13 @@
     padding: 0 0.5rem;
     font: inherit;
     color: inherit;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 6px;
   }
 
   .cm-input:focus {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
     outline: none;
   }
 
@@ -788,7 +788,7 @@
     justify-content: center;
     font-weight: 600;
     color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border-color: transparent;
   }
 
@@ -804,6 +804,6 @@
 
   .cm-check {
     display: inline-flex;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 </style>

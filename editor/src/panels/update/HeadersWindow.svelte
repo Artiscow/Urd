@@ -240,14 +240,14 @@
   }
 
   .hw-add {
-    color: var(--urd-color-accent-text, #000);
-    background: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent-text);
+    background: var(--urd-color-accent);
     border-color: transparent;
   }
 
   .hw-kept {
-    color: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 
   .hw-take {
@@ -259,7 +259,7 @@
     padding: 0.05em 0.5em;
     font-size: 0.75rem;
     font-weight: 600;
-    border: 1px solid var(--urd-color-accent, #7c5cff);
+    border: 1px solid var(--urd-color-accent);
     border-radius: 999px;
   }
 
@@ -293,7 +293,7 @@
   }
 
   .hw-yours {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .hw-tag {
@@ -376,7 +376,7 @@
 
   .hw-switch {
     padding: 0.3rem 0.1rem;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     font: inherit;
     font-weight: 600;
     text-decoration: underline;

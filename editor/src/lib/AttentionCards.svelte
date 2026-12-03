@@ -145,8 +145,8 @@
     padding: 10px 12px;
     border-radius: 10px;
     border: 1px solid color-mix(in srgb, #e2b84a 55%, transparent);
-    background: color-mix(in srgb, var(--urd-color-surface, #151a23) 92%, #e2b84a);
-    color: var(--urd-color-text, #e6e8ea);
+    background: color-mix(in srgb, var(--urd-color-surface) 92%, #e2b84a);
+    color: var(--urd-color-text);
     font: 500 12.5px/1.35 system-ui, sans-serif;
     box-shadow: 0 8px 22px rgb(0 0 0 / 35%);
   }

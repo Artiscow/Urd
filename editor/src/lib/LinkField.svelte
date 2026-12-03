@@ -93,7 +93,7 @@
   }
 
   .link-field:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .link-field.empty .link-field-text {

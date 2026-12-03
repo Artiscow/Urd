@@ -108,7 +108,7 @@
   }
 
   .release-notes :global(li::marker) {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   .release-notes :global(code) {
@@ -131,7 +131,7 @@
   }
 
   .release-notes :global(a) {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     text-underline-offset: 2px;
   }
 
@@ -145,7 +145,7 @@
   }
 
   .release-notes :global(.rn-alert-name) {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   .release-notes :global(hr) {

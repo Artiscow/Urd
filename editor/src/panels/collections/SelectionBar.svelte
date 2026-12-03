@@ -39,8 +39,8 @@
     align-items: center;
     gap: 0.35rem;
     padding: 0.3rem 0.35rem 0.3rem 0.25rem;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
-    border: 1px solid var(--urd-color-accent, #7c5cff);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    border: 1px solid var(--urd-color-accent);
     border-radius: 8px;
   }
 

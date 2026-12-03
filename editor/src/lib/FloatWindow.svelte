@@ -54,9 +54,9 @@
     max-height: calc(100vh - 16px);
     border: 1px solid rgb(255 255 255 / 12%);
     border-radius: 11px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
-    color: var(--urd-color-text, #e7e9ee);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, -apple-system, "Segoe UI", sans-serif);
   }
 

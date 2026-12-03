@@ -329,7 +329,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
   }
@@ -354,7 +354,7 @@
     min-height: 0;
     padding: 1rem 1.1rem 1.1rem;
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 12px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -424,9 +424,9 @@
   }
 
   .dp-views button.on {
-    color: var(--urd-color-accent-text, #fff);
-    background: var(--urd-color-accent, #7c5cff);
-    border-color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent-text);
+    background: var(--urd-color-accent);
+    border-color: var(--urd-color-accent);
   }
 
   .dp-body {
@@ -476,11 +476,11 @@
 
   .dp-tile:hover,
   .dp-tile.on {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .dp-tile.on {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-accent, #7c5cff) 45%, transparent);
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
   }
 
   .dp-pic {
@@ -523,8 +523,8 @@
     padding: 0.1rem 0.45rem;
     font-size: 0.66rem;
     font-weight: 700;
-    color: var(--urd-color-accent-text, #fff);
-    background: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent-text);
+    background: var(--urd-color-accent);
     border-radius: 999px;
   }
 
@@ -633,9 +633,9 @@
     padding: 0.6rem 1rem;
     font: inherit;
     font-weight: 700;
-    color: var(--urd-color-accent-text, #fff);
+    color: var(--urd-color-accent-text);
     cursor: pointer;
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border: 0;
     border-radius: 999px;
   }

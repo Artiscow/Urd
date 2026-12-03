@@ -370,7 +370,7 @@
 <style>
   /* The colours of where a change stands: this browser's amber, the saved accent, the live green */
   .tone-browser { --tone: #e2b84a; }
-  .tone-saved { --tone: var(--urd-color-accent, #7c5cff); }
+  .tone-saved { --tone: var(--urd-color-accent); }
   .tone-live { --tone: #5fbf8f; }
 
   .dw-grip {
@@ -419,7 +419,7 @@
     padding: 6px;
     border: 1px solid rgb(255 255 255 / 12%);
     border-radius: 9px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     box-shadow: 0 12px 26px rgb(0 0 0 / 45%);
   }
 
@@ -492,7 +492,7 @@
 
   .dw-tab.on {
     opacity: 1;
-    box-shadow: inset 0 -2px 0 var(--urd-color-accent, #7c5cff);
+    box-shadow: inset 0 -2px 0 var(--urd-color-accent);
   }
 
   .dw-tab i,
@@ -539,7 +539,7 @@
     padding: 0.1rem 0.3rem;
     border: 0;
     background: none;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     font: inherit;
     font-size: 0.76rem;
     cursor: pointer;
@@ -600,7 +600,7 @@
   }
 
   .dw-pic.drawn {
-    background: var(--urd-color-bg, #f3f2ee);
+    background: var(--urd-color-bg);
   }
 
   .dw-pic :global(svg) {
@@ -673,7 +673,7 @@
     display: grid;
     gap: 0.4rem;
     padding: 0.5rem;
-    border: 1px solid var(--urd-color-accent, #7c5cff);
+    border: 1px solid var(--urd-color-accent);
     border-radius: 9px;
   }
 
@@ -694,7 +694,7 @@
     padding: 0 0.35rem 0 0.8rem;
     border: 1px solid rgb(255 255 255 / 12%);
     border-radius: 999px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
     color: inherit;
     font: inherit;

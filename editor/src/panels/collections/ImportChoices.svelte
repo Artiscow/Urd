@@ -67,7 +67,7 @@
   .ic-primary {
     font-weight: 600;
     color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border-color: transparent;
   }
 
@@ -77,7 +77,7 @@
   }
 
   .ic-btn:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 </style>

@@ -540,7 +540,7 @@
     display: flex;
     flex: none;
     flex-direction: column;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-left: 1px solid rgb(255 255 255 / 8%);
   }
 
@@ -550,8 +550,8 @@
     min-height: 0;
     display: grid;
     place-items: center;
-    background-color: color-mix(in srgb, var(--urd-color-bg, #0f1419) 70%, black);
-    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text, #e8eaf0) 9%, transparent) 1px, transparent 1.4px);
+    background-color: color-mix(in srgb, var(--urd-color-bg) 70%, black);
+    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text) 9%, transparent) 1px, transparent 1.4px);
     background-size: 16px 16px;
   }
 
@@ -573,7 +573,7 @@
 
   .lp-edge:hover,
   .lp-edge:focus-visible {
-    background: color-mix(in srgb, var(--urd-color-accent, #2bbfa5) 45%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
     outline: none;
   }
 
@@ -619,7 +619,7 @@
     user-select: none;
     padding: 0.2rem 0.3rem 0.2rem 0.4rem;
     cursor: grab;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 10%);
     border-radius: 999px;
     box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
@@ -653,26 +653,26 @@
   }
 
   .lp-seg button.on {
-    color: var(--urd-color-accent, #2bbfa5);
-    background: color-mix(in srgb, var(--urd-color-accent, #2bbfa5) 22%, transparent);
+    color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
   }
 
   /* A toggle of the bar that is on (the two scrolling together), marked as the size chosen is */
   .lp-bar :global(.icon-btn[aria-pressed='true']) {
-    color: var(--urd-color-accent, #2bbfa5);
-    background: color-mix(in srgb, var(--urd-color-accent, #2bbfa5) 22%, transparent);
+    color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
     opacity: 1;
   }
 
   /* The phone in its bezel, as the phone view draws it, the page scaled into it from its top left corner */
   .lp-phone {
-    --phone-bezel: color-mix(in srgb, var(--urd-color-surface, #151a23) 85%, black);
+    --phone-bezel: color-mix(in srgb, var(--urd-color-surface) 85%, black);
     position: relative;
     overflow: hidden;
     border-radius: calc(44px * var(--lp-scale, 1));
     box-shadow:
       0 0 0 calc(10px * var(--lp-scale, 1)) var(--phone-bezel),
-      0 0 0 calc(10px * var(--lp-scale, 1) + 1px) color-mix(in srgb, var(--urd-color-text, #e8eaf0) 14%, transparent),
+      0 0 0 calc(10px * var(--lp-scale, 1) + 1px) color-mix(in srgb, var(--urd-color-text) 14%, transparent),
       0 14px 34px rgb(0 0 0 / 45%);
   }
 
@@ -698,10 +698,10 @@
     position: absolute;
     pointer-events: none;
     border-radius: 3px;
-    box-shadow: 0 0 0 1px var(--urd-color-accent, #2bbfa5);
+    box-shadow: 0 0 0 1px var(--urd-color-select);
   }
 
   .lp-ring.picked {
-    box-shadow: 0 0 0 2px var(--urd-color-accent, #2bbfa5);
+    box-shadow: 0 0 0 2px var(--urd-color-select);
   }
 </style>

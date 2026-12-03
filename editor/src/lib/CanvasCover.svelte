@@ -106,9 +106,9 @@
     z-index: 3;
     display: grid;
     place-items: center;
-    color: var(--urd-color-text, #e8eaf0);
-    background-color: color-mix(in srgb, var(--urd-color-bg, #0f1419) 70%, black);
-    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text, #e8eaf0) 9%, transparent) 1px, transparent 1.4px);
+    color: var(--urd-color-text);
+    background-color: color-mix(in srgb, var(--urd-color-bg) 70%, black);
+    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text) 9%, transparent) 1px, transparent 1.4px);
     background-size: 16px 16px;
     /* The phone view's rounded canvas keeps its corners */
     border-radius: inherit;
@@ -170,7 +170,7 @@
   }
 
   .cc-art :global(.cc-glow) {
-    filter: drop-shadow(0 0 3px var(--urd-color-accent, #7c5cff));
+    filter: drop-shadow(0 0 3px var(--urd-color-accent));
   }
 
   .cc-art :global(.cc-mote) {

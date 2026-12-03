@@ -162,8 +162,8 @@
   }
 
   .page-btn.open {
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 60%, transparent);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 12%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent);
   }
 
   .page-btn-name {
@@ -230,11 +230,11 @@
 
   /* The open page: its name on a faint accent surface, never a line at the edge */
   .page-row-sw.current {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   .page-row-sw.current.marked {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 26%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
   }
 
   .page-open {

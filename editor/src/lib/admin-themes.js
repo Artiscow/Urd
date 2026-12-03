@@ -1,0 +1,174 @@
+/** The admin's colour themes (ADR-0038), each five colours in a dark and a light version, and the tokens the admin reads as CSS variables. */
+
+/** The five colours a theme is made of, in this order. */
+export const FIVE = ['bg', 'panel', 'text', 'accent', 'onAccent'];
+
+/** The eight themes in their order, each five colours dark and light. */
+export const THEMES = {
+  grey: { dark: ['#0e0f11', '#191b1e', '#e8e8e8', '#9aa5b1', '#000000'], light: ['#eceef0', '#f9fafb', '#191919', '#4b5563', '#ffffff'] },
+  purple: { dark: ['#0d0f15', '#181c28', '#e8e8ea', '#7c5cff', '#000000'], light: ['#eaeaf3', '#f8f8fc', '#191919', '#5b3fd9', '#ffffff'] },
+  well: { dark: ['#0d1316', '#172226', '#e8e9e9', '#2ec8b5', '#000000'], light: ['#e2eeec', '#f6faf8', '#191919', '#0b7a6d', '#ffffff'] },
+  gold: { dark: ['#0f0e0b', '#1a1814', '#e8e8e8', '#d9a441', '#000000'], light: ['#eae5dd', '#f7f6f3', '#191918', '#8a5a0b', '#ffffff'] },
+  aurora: { dark: ['#242830', '#2f343f', '#eaebec', '#88c0d0', '#000000'], light: ['#d9dee8', '#eceff3', '#181818', '#4c6a92', '#ffffff'] },
+  dusk: { dark: ['#16161e', '#1b1c25', '#e8e8e9', '#7aa2f7', '#000000'], light: ['#d5d6db', '#e9e9ed', '#171718', '#2e5fb0', '#ffffff'] },
+  ember: { dark: ['#1d2021', '#282828', '#eaeaea', '#d65d0e', '#000000'], light: ['#e2d7bb', '#f2ebd0', '#181815', '#af3a03', '#ffffff'] },
+  heather: { dark: ['#18151d', '#221e28', '#e9e8ea', '#e38aae', '#000000'], light: ['#eee6ef', '#faf8fa', '#191919', '#a33d6c', '#ffffff'] },
+};
+
+export const THEME_IDS = Object.keys(THEMES);
+export const DEFAULT_THEME = 'grey';
+
+/** System shows the light versions once every admin colour stands on the tokens (tests/admin-colours.test.mjs holds the two together). */
+export const SYSTEM_SHOWS_LIGHT = false;
+/** «Custom» is offered once its five colour rows are built. */
+export const CUSTOM_OFFERED = false;
+
+/** The colours that keep their own meaning in every theme: the removal's red, the mark that asks for something, a done state, and the selection's blue. */
+const FIXED = {
+  dark: { danger: '#5e1c22', onDanger: '#ffd4d4', dangerHover: '#7a222a', dangerArmed: '#c62828', onDangerArmed: '#ffffff', mark: '#e2b84a', ok: '#2bbfa5' },
+  light: { danger: '#a51d2d', onDanger: '#ffffff', dangerHover: '#b42536', dangerArmed: '#c0303f', onDangerArmed: '#ffffff', mark: '#a16207', ok: '#0b7a6d' },
+};
+export const SELECTION_BLUE = '#3b6fd8';
+/** The area round the page stays dark in the light versions too (decision 7). */
+const STAGE_IN_LIGHT = '#1f2124';
+
+/** Urd's own colours for the logo and the mark, the same in every theme. */
+const BRAND = { '--urd-brand': '#15b39a', '--urd-brand-bronze': '#c9a227', '--urd-brand-indigo': '#7c5cff', '--urd-brand-mono': '#eaf1ed' };
+
+/** Shades, the scrim behind a window and the two shadows (decision 5), lighter in the light versions. */
+const DEPTH = {
+  dark: { shade: [15, 25, 40, 55], scrim: 55, menu: '0 8px 24px rgb(0 0 0 / 40%)', window: '0 16px 48px rgb(0 0 0 / 55%)' },
+  light: { shade: [6, 10, 16, 24], scrim: 35, menu: '0 8px 24px rgb(0 0 0 / 14%)', window: '0 16px 48px rgb(0 0 0 / 22%)' },
+};
+
+/** The floors every theme's pairs reach (decision 3): text 4.5:1, quiet text 4.5:1 light and 7:1 dark, edges and the accent 3:1. */
+export const FLOORS = {
+  normal: { text: 4.5, quietLight: 4.5, quietDark: 7, edge: 3 },
+  more: { text: 7, quietLight: 7, quietDark: 9, edge: 4.5 },
+};
+
+/** A colour as [r, g, b] from 0 to 255, or null when it is not a six-digit hex. */
+export function rgbOf(hex) {
+  const m = /^#([0-9a-f]{6})$/i.exec(String(hex ?? '').trim());
+  if (!m) return null;
+  return [0, 2, 4].map((i) => Number.parseInt(m[1].slice(i, i + 2), 16));
+}
+
+/** Two colours mixed in sRGB, `t` of the way from `a` to `b`. */
+export function mix(a, b, t) {
+  const [x, y] = [rgbOf(a), rgbOf(b)];
+  if (!x || !y) return a;
+  const k = Math.min(1, Math.max(0, t));
+  return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')}`;
+}
+
+/** A colour's relative luminance (WCAG 2). */
+export function luminance(hex) {
+  const c = rgbOf(hex);
+  if (!c) return 0;
+  const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** The contrast ratio of two colours (WCAG 2). */
+export function contrast(a, b) {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+/** Whether a theme is a light one, read from its Background (ADR-0038 decision 4). */
+export function isLight(five) {
+  return luminance(five[0]) > 0.4;
+}
+
+/** The first step from the panel toward the text that reaches `need` against the panel, from `from` up in steps of 0.01. */
+function toward(panel, text, need, from) {
+  let t = from;
+  while (contrast(mix(panel, text, t), panel) < need && t < 1) t = Math.round((t + 0.01) * 100) / 100;
+  return mix(panel, text, t);
+}
+
+/**
+ * The tokens a theme's five colours give: the five, the quiet text and the edges at their floors, the fills, and the fixed colours.
+ * @param {string[]} five Background, Panels, Text, Accent and Text on accent
+ * @param {{more?: boolean}} [opts] More contrast: pure text, quiet text and edges raised, the background darkened away from the panels
+ */
+export function deriveTokens(five, { more = false } = {}) {
+  const light = isLight(five);
+  const [bg0, panel, text0, accent, onAccent] = five;
+  const floors = more ? FLOORS.more : FLOORS.normal;
+  const text = more ? (contrast(panel, '#ffffff') >= contrast(panel, '#000000') ? '#ffffff' : '#000000') : text0;
+  const bg = more ? mix(bg0, '#000000', light ? 0.08 : 0.5) : bg0;
+  const fixed = FIXED[light ? 'light' : 'dark'];
+  return {
+    scheme: light ? 'light' : 'dark',
+    bg,
+    panel,
+    text,
+    quiet: toward(panel, text, (light ? floors.quietLight : floors.quietDark) + 0.05, 0.55),
+    edge: toward(panel, text, floors.edge + 0.05, 0.3),
+    fill: mix(panel, text, 0.06),
+    stage: light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3),
+    fillHover: mix(panel, text, 0.1),
+    chosen: mix(panel, text, 0.16),
+    accent,
+    onAccent,
+    ...fixed,
+  };
+}
+
+/** The pairs a theme is held to, each with its floor: text, quiet text and edges on the panels, the accent, and the words on the accent and on the red. */
+export function tokenPairs(t, { more = false } = {}) {
+  const floors = more ? FLOORS.more : FLOORS.normal;
+  return [
+    { name: 'text', fg: t.text, bg: t.panel, min: floors.text },
+    { name: 'quiet text', fg: t.quiet, bg: t.panel, min: t.scheme === 'light' ? floors.quietLight : floors.quietDark },
+    { name: 'edges', fg: t.edge, bg: t.panel, min: floors.edge },
+    { name: 'accent', fg: t.accent, bg: t.panel, min: 3 },
+    { name: 'text on accent', fg: t.onAccent, bg: t.accent, min: 4.5 },
+    { name: 'text on the removal\'s red', fg: t.onDanger, bg: t.danger, min: 4.5 },
+    { name: 'text on the armed removal', fg: t.onDangerArmed, bg: t.dangerArmed, min: 4.5 },
+  ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
+}
+
+/**
+ * The five colours the admin is drawn with: the chosen theme's version for the scheme, or Custom's own whatever the computer is set to.
+ * @param {{theme: string, scheme: 'system'|'light'|'dark', custom?: string[]|null, systemDark: boolean}} pick
+ */
+export function fiveFor({ theme, scheme, custom, systemDark }) {
+  if (CUSTOM_OFFERED && theme === 'custom' && Array.isArray(custom) && custom.length === 5 && custom.every(rgbOf)) return custom;
+  const t = THEMES[theme] ?? THEMES[DEFAULT_THEME];
+  const dark = scheme === 'dark' || (scheme === 'system' && (systemDark || !SYSTEM_SHOWS_LIGHT));
+  return dark ? t.dark : t.light;
+}
+
+/** The CSS variables the tokens set on the admin's root: the colours, the selection's, the shades and shadows, and Urd's own. */
+export function cssVars(t, { selection = 'blue' } = {}) {
+  const depth = DEPTH[t.scheme];
+  return {
+    '--urd-color-bg': t.bg,
+    '--urd-color-surface': t.panel,
+    '--urd-color-text': t.text,
+    '--urd-color-quiet': t.quiet,
+    '--urd-color-edge': t.edge,
+    '--urd-color-fill': t.fill,
+    '--urd-color-fill-hover': t.fillHover,
+    '--urd-color-chosen': t.chosen,
+    '--urd-color-stage': t.stage,
+    '--urd-color-accent': t.accent,
+    '--urd-color-accent-text': t.onAccent,
+    '--urd-color-danger': t.danger,
+    '--urd-color-on-danger': t.onDanger,
+    '--urd-color-danger-hover': t.dangerHover,
+    '--urd-color-danger-armed': t.dangerArmed,
+    '--urd-color-on-danger-armed': t.onDangerArmed,
+    '--urd-color-mark': t.mark,
+    '--urd-color-ok': t.ok,
+    '--urd-color-select': selection === 'accent' ? t.accent : SELECTION_BLUE,
+    ...Object.fromEntries(depth.shade.map((a, i) => [`--urd-shade-${i + 1}`, `rgb(0 0 0 / ${a}%)`])),
+    '--urd-scrim': `rgb(0 0 0 / ${depth.scrim}%)`,
+    '--urd-shadow-menu': depth.menu,
+    '--urd-shadow-window': depth.window,
+    ...BRAND,
+  };
+}

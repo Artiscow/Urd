@@ -70,9 +70,9 @@
   }
 
   .st-tile.on {
-    border-color: var(--urd-color-accent, #7c5cff);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 10%, transparent);
+    border-color: var(--urd-color-accent);
+    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
 
   .st-pic {
@@ -118,7 +118,7 @@
   /* In the accent, as a panel's sliders are (app.css .panel-body) */
   .st-range :global(input[type='range']) {
     width: 100%;
-    accent-color: var(--urd-color-accent, #7c5cff);
+    accent-color: var(--urd-color-accent);
   }
 
   /* A text field in the admin's own box: the darker ground, a faint border that turns to the accent while it has the focus */
@@ -131,7 +131,7 @@
     font: inherit;
     font-size: 0.88rem;
     color: inherit;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
     border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 8px;
   }
@@ -142,7 +142,7 @@
   }
 
   .st-text:focus {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
     outline: none;
   }
 </style>

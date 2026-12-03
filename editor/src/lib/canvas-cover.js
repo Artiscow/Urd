@@ -31,9 +31,9 @@ export function coverLookOf(raw) {
   return COVER_LOOKS.includes(raw) ? raw : 'circle';
 }
 
-const ACCENT = 'var(--urd-color-accent, #7c5cff)';
+const ACCENT = 'var(--urd-color-accent)';
 /** The canvas's ground, which the cover lies in (app.css .frame-wrap). */
-const GROUND = 'color-mix(in srgb, var(--urd-color-bg, #0f1419) 70%, black)';
+const GROUND = 'color-mix(in srgb, var(--urd-color-bg) 70%, black)';
 const LIGHT = `color-mix(in srgb, ${ACCENT} 55%, white)`;
 
 /** The three runes of Urd's name, ᚢ ᚱ ᛞ, in a 120 by 120 box. */
@@ -87,7 +87,7 @@ const ART = {
   stone: () => `<path d="M12 112 H108" ${stroke('currentColor', 1, ' stroke-opacity="0.12"')}/>`
     + `<path d="M30 112 L22 68 L30 30 L52 12 L80 15 L97 46 L95 112 Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2" stroke-linejoin="round"/>`
     + `<path d="M30 30 L44 36 L52 12 M44 36 L80 15 M22 68 L28 63 L30 30 M97 46 L91 49" ${stroke('currentColor', 1, ' stroke-opacity="0.1"')}/>`
-    + `<g transform="translate(9 18) scale(0.85)">${runes(stroke('var(--urd-color-bg, #0b0e17)', 5), SPANS.stoneCut)}<g class="cc-glow">${runes(stroke(LIGHT, 2.6), SPANS.stoneLit)}</g></g>`
+    + `<g transform="translate(9 18) scale(0.85)">${runes(stroke('var(--urd-color-bg)', 5), SPANS.stoneCut)}<g class="cc-glow">${runes(stroke(LIGHT, 2.6), SPANS.stoneLit)}</g></g>`
     + [[38, 104, 1.3, 0], [52, 108, 1, 0.5], [66, 102, 1.4, 1], [80, 106, 1.1, 1.5], [90, 100, 1.2, 2], [58, 110, 1, 2.4]]
       .map(([cx, cy, r, d]) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="cc-mote" style="--d:${d}s" fill="${LIGHT}" opacity="0"/>`).join(''),
 };

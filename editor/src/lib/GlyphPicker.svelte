@@ -288,7 +288,7 @@
     max-height: 380px;
     overflow-y: auto;
     color: inherit;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 18%);
     border-radius: 10px;
     box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
@@ -361,13 +361,13 @@
   }
 
   .gp-cell.active {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   /* The cell the keyboard walk has marked (cell-walk.js) */
   .gp-cell:global(.picked) {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: -2px;
   }
 

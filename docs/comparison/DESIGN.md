@@ -323,6 +323,7 @@ Hostinger proxies Google Fonts through its own origin, so no request reaches Goo
   - Dark text on a light ground did better in visual acuity and proofreading for younger (18-33) and older (60-85) adults alike ([Piepenbrock et al. 2013](https://doi.org/10.1080/00140139.2013.790485), research), and its advantage grows as the characters get smaller ([Piepenbrock et al. 2014](https://doi.org/10.1177/0018720813515509), research).
   - Light text on dark raised the cognitive load of older adults in a bright room and of younger adults in a dim one; older adults felt better with dark on light, while younger adults were drawn to dark ([Sethi and Ziat 2023](https://doi.org/10.1080/00140139.2022.2160879), research).
   - Figma treats dark mode as standard for 2026 (above).
+  - No evidence was found that the blue light of screens harms the eyes, strain coming from blinking less (AAO); blue-light lenses probably do nothing for eye strain (Cochrane 2023, 17 randomised trials); and Night Shift did not improve sleep (Duraccio et al. 2021, research) (the research of 3 December 2026); dark mode is therefore never offered as easier on the eyes.
   - So: follow the system preference by default, and offer a toggle. A dark palette costs most in small text.
 - **Lasting or fad.** Lasting.
 - **Urd today.** Light and dark through `light-dark()` and an alternative palette. A first visit follows `prefers-color-scheme`; the toggle in the nav overrides it, and the visitor's choice is remembered in localStorage (code: `theme.js`). This is D53.

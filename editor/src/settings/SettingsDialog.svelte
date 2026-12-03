@@ -229,7 +229,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
     font-family: var(--urd-font-body, system-ui, sans-serif);
@@ -247,7 +247,7 @@
   .st-card {
     box-sizing: border-box;
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 12px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -268,7 +268,7 @@
     box-sizing: border-box;
     min-height: 0;
     padding: 1.1rem 0.8rem;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
     border-right: 1px solid rgb(255 255 255 / 8%);
   }
 
@@ -293,7 +293,7 @@
     font: inherit;
     font-size: 0.82rem;
     color: inherit;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 8px;
   }
@@ -368,13 +368,13 @@
 
   /* The setting in view, as its section's entry is marked: on a faint accent surface, under the pointer as well */
   .st-nav-subitem[aria-current='true'] {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     opacity: 1;
   }
 
   .st-nav-subitem:focus-visible,
   .st-nav-item:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: -2px;
   }
 
@@ -419,7 +419,7 @@
 
   /* The section in view: its name on a faint accent surface, never a line at the edge */
   .st-nav-item[aria-current='true'] {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   .st-nav-item :global(svg) {
@@ -436,7 +436,7 @@
   .st-nav-shared {
     font-size: 0.68rem;
     font-weight: 600;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   .st-nav-end {
@@ -459,7 +459,7 @@
   }
 
   .st-keys:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .st-keys span {
@@ -498,13 +498,13 @@
     height: 2.2rem;
     color: inherit;
     cursor: pointer;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 8px;
   }
 
   .st-close:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   /* The sheet: the head across the top, the look at the left on the surface and the rows at the right on the darker ground */
@@ -530,7 +530,7 @@
   .st-head .st-search {
     width: 16rem;
     margin: 0;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
   }
 
   .st-head .st-version {
@@ -557,7 +557,7 @@
   .st-col-plain {
     display: flex;
     flex-direction: column;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
   }
 
   .st-col-plain .st-keys {

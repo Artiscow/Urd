@@ -23,7 +23,7 @@
   .phone-dock {
     flex: none;
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-left: 1px solid rgb(255 255 255 / 8%);
   }
 
@@ -46,7 +46,7 @@
     line-height: 0;
     color: inherit;
     cursor: pointer;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 0;
     border-left: 1px solid rgb(255 255 255 / 8%);
     opacity: 0.7;

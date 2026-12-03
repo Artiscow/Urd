@@ -8,6 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.2 - The admin's colours on one set of tokens: eight themes in dark and light, more contrast and the selection's blue - 3 December 2026
+
+- Every admin colour theme is five colours in a dark and a light version, at the tints chosen on the canvas, in one module (`editor/src/lib/admin-themes.js`) that works out quiet text, edges, fills, shades and shadows at the floors of ADR-0038; Heather is new, and the theme blocks in app.css are gone.
+- The admin writes the tokens on its root and sends them to the canvas; «Colour theme» gains «Light and dark» (System, Light, Dark), «More contrast» (following the computer, or on) and «Selection colour» (one blue, or the theme's accent), each stored only where it differs from its default, with their words in nb, en-GB and tr.
+- The canvas draws the selection, the marquee, the resize handle and the live phone's ring in the selection colour, and the area round the page stays dark in the light versions.
+- 425 colour fallbacks in 61 files are gone, and a test holds the 64 files still drawing colours of their own to a list that only shrinks; «System» shows the dark versions and «Custom» is held back until the list is empty and Custom's rows are built (BACKLOG 0.7.43.5).
+- The field check before the build was read again from the maps and the research archive (the page «Visual Language Field Check», raw notes outside the repo) and reviewed; BACKLOG 0.7.43.5 holds what it chose and left out with the reasons, ADR-0038 decisions 1, 3, 4, 5 and 6 and ADR-0030 decision 2 are amended with their earlier wording kept, and the 400 % zoom test is placed in 0.7.40.
+- The maps gain the 44 facts the research archive held and they lacked, in E56, E57, E59, T117, «Dark editor UI», «Editor preferences» and DESIGN.md's «Dark mode», with Windows' tooltip delays (500 ms, and 100 ms to the next) as the source of the tooltip's timing.
+- The maps were wrong in four places, found in the review of the field check: Fluent 2 has six shadow levels, not seven; quiet text at 7:1 in dark reads weaker than 4.5:1 in light, about 8:1 matching it; Figma's labels are nouns and its tooltips describe; and the reason for not taking pure text named every platform, where iOS and Fluent's dark use it.
+
+The independent review before the commit found these:
+
+1. «More contrast» mixed the light versions' background toward white, into the panels (Northern lights fell to 1.00:1); it now darkens the background away from the panels in both versions.
+2. Pure text under «More contrast» followed the theme's lightness, so a mid-grey Custom panel got white at 3.2:1; it now takes the better of white and black.
+3. Light or dark was read from the Panels, where ADR-0038 decision 4 says the Background; it reads the Background.
+4. A full browser storage threw before the theme was drawn; the theme is now drawn and sent first and stored after.
+5. A stored «Custom» without its colours left the owner stuck on it; it falls back to Neutral grey.
+6. The light versions would have shown before the panels can draw them, and «Custom» was offered with no way to change it; both are held back until they can be drawn (above).
+7. The area round the page turned mid-grey in the light versions, against decision 7, and the marquee, the resize handle and the live phone's ring kept the accent; the area stays dark and the marks take the selection colour.
+8. ARCHITECTURE.md still named seven themes and four message keys, a comment called the old grey the default, and the amended file left out the two consequences that changed; all three are corrected, and the colour list can no longer grow.
+
 ### 0.7.43.6.3 - Stage 0.7.43.6 finished, every «Built» line exact and the maps saying what was chosen - 3 December 2026
 
 - Every «Built» line in 0.7.43 now names what can be observed in the chosen design, and 0.7.43.8's last walk names the board's count for each task (3, 2, 2, 3, 7, 3, 1 and 4). Stage 0.7.43.6 is delivered.

@@ -47,9 +47,9 @@
     padding: 0.4rem 0.5rem 0.4rem 0.7rem;
     border: 1px solid color-mix(in srgb, #e2b84a 60%, transparent);
     border-radius: 10px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     box-shadow: 0 10px 26px rgb(0 0 0 / 45%);
-    color: var(--urd-color-text, #e7e9ee);
+    color: var(--urd-color-text);
     font-size: 0.82rem;
   }
 

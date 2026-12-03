@@ -180,7 +180,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendSpellcheck(on) {
       post({ type: 'urd-spellcheck', on });
     },
-    /** The admin color theme: the editor menus in the preview follow admin, not the site. */
+    /** The admin's tokens: the editor's bars and menus in the preview follow the admin, not the site, and the selection takes its colour. */
     sendAdminTheme(colors) {
       post({ type: 'urd-admin-theme', colors });
     },

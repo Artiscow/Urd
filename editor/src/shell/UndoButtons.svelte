@@ -246,7 +246,7 @@
   /* «now»: the step the draft stands on, on a faint accent surface, never a line at the edge */
   .step-row.step-now,
   .step-row.step-now:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   /* «Discard drafts» takes every unpublished change, so it stands in the panels' dark red */
@@ -278,11 +278,11 @@
   .step-row.step-redo-all {
     flex: none;
     width: auto;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   .step-row.step-redo-all:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 28%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 28%, transparent);
   }
 
   .steps-sep {

@@ -79,8 +79,8 @@
 
   /* The open collection: a faint accent surface and border, never a line at the edge */
   .cl-collection.selected {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
   }
 
   .cl-collection-words {

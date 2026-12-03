@@ -82,7 +82,7 @@
   }
 
   .step-field:focus-within {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .step-field input {

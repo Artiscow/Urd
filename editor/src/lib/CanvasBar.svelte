@@ -371,8 +371,8 @@
     width: max-content;
     max-width: calc(100vw - 16px);
     padding: 4px;
-    background: var(--urd-color-surface, #151a23);
-    color: var(--urd-color-text, #e8eaf0);
+    background: var(--urd-color-surface);
+    color: var(--urd-color-text);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
@@ -401,8 +401,8 @@
 
   /* A tool that stands pressed (a calendar's example events): the admin's accent rings it */
   .cb-tool.on {
-    background: color-mix(in srgb, var(--urd-color-accent, #5f6a75) 18%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-accent, #5f6a75) 75%, currentColor);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-accent) 75%, currentColor);
   }
 
   /* The section's link name, as its bar on the page shows it */
@@ -501,9 +501,9 @@
     min-width: 214px;
     padding: 6px;
     box-sizing: border-box;
-    background: var(--urd-color-surface, #1b2030);
-    color: var(--urd-color-text, #e9ebf2);
-    border: 1px solid color-mix(in srgb, var(--urd-color-text, #e8eaf0) 20%, transparent);
+    background: var(--urd-color-surface);
+    color: var(--urd-color-text);
+    border: 1px solid color-mix(in srgb, var(--urd-color-text) 20%, transparent);
     border-radius: 10px;
     box-shadow: 0 14px 34px rgb(0 0 0 / 55%);
     font: 500 13px/1.3 system-ui, sans-serif;
@@ -538,8 +538,8 @@
 
   .cm-row:hover,
   .cm-row:focus-visible {
-    background: var(--urd-color-accent, #5f6a75);
-    color: var(--urd-color-accent-text, #fff);
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
     outline: none;
   }
 

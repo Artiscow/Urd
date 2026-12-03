@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0030](../0030-admin-designs.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-03 (2)
+
+Decision 2 amended a second time 3 December 2026 («More contrast» joins «Size»).
+
+## ADR-0030: One admin, and the owner's own settings
+
+Status: Accepted. Builds on the row kit of [ADR-0016](../0016-panel-language.md). Decisions 1 to 5 amended 3 December 2026 (one admin in place of the four designs, the owner's own settings in groups), earlier text in [amended/](0030-admin-designs.md).
+
+2. **What stays a choice is the owner's own, per browser, in groups of at most six.** Urd settings' «This browser» holds them: «Look» (Colour theme, Selection colour, Corners, Button press, Canvas loading, The phone view), «Size» (Text size, Density), «Panels» (Panels open on hover, The selection's settings, Search in the bar, Open panel with Panel to start with), «Editing» (Text tools, The text editor, Numbers, Moving rows, Spell check in the texts), «Guides and grid» (Grid drawn as, Gaps drawn as, Guide colour with Guide strength, Snap colour) and «Language and keys» (Language, Single-key shortcuts). Each is stored only where it differs from its default. A setting added later joins the group it belongs to, and a group that would pass six is split.
+
 ## Until 2026-12-03
 
 Decisions 1 to 5 amended 3 December 2026 (one admin in place of the four designs, the owner's own settings in groups); the title, the consequences and the addenda changed with them.

@@ -596,8 +596,8 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
 .urd-preview .urd-add-section {
   --urd-color-bg: var(--urd-admin-bg, #0e0f11);
   --urd-color-surface: var(--urd-admin-surface, #191b1e);
-  --urd-color-accent: var(--urd-admin-accent, #5f6a75);
-  --urd-color-text: var(--urd-admin-text, #e6e8ea);
+  --urd-color-accent: var(--urd-admin-accent, #9aa5b1);
+  --urd-color-text: var(--urd-admin-text, #e8e8e8);
 }
 
 .urd-preview .urd-section:hover .urd-add-block {
@@ -1175,13 +1175,13 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
 .urd-preview .urd-marquee {
   position: absolute;
   z-index: 1002;
-  border: 1px dashed var(--urd-admin-accent, #5f6a75);
-  background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 12%, transparent);
+  border: 1px dashed var(--urd-admin-select, #3b6fd8);
+  background: color-mix(in srgb, var(--urd-admin-select, #3b6fd8) 12%, transparent);
   pointer-events: none;
 }
 
 .urd-preview .urd-block.urd-multi-selected {
-  outline: calc(2px * var(--urd-chrome-scale, 1)) dashed var(--urd-admin-accent, #5f6a75);
+  outline: calc(2px * var(--urd-chrome-scale, 1)) dashed var(--urd-admin-select, #3b6fd8);
   outline-offset: -1px;
 }
 
@@ -1913,7 +1913,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   width: 12px;
   height: 12px;
   border-radius: 3px;
-  background: var(--urd-admin-accent, #5f6a75);
+  background: var(--urd-admin-select, #3b6fd8);
   cursor: nwse-resize;
   display: none;
   z-index: 1000;
@@ -2051,7 +2051,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 /* Selected block: a persistent outline and always visible handles */
 /* The selection outline overlaps the box edge by a pixel, leaving no seam between the two in the scaled preview. */
 .urd-preview .urd-block.urd-selected {
-  outline: calc(2px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-accent, #5f6a75);
+  outline: calc(2px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-select, #3b6fd8);
   outline-offset: -1px;
 }
 
@@ -2061,7 +2061,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 }
 
 .urd-preview .urd-block.urd-selected:focus {
-  outline: calc(2px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-accent, #5f6a75);
+  outline: calc(2px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-select, #3b6fd8);
 }
 
 /* A blended picture's stand-in (preview-blend.js): while the tools are on, it draws the picture and its blend under the block, which draws its tools alone. */

@@ -123,7 +123,7 @@
     max-height: none;
     margin: 0;
     padding: 10vh 1rem 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
   }
@@ -145,7 +145,7 @@
     width: min(560px, 100%);
     max-height: min(520px, 100%);
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
     border-radius: 14px;
     box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
@@ -231,7 +231,7 @@
   .kp-row:hover .kp-pin,
   .kp-row.marked .kp-pin,
   .kp-pin:focus-visible { opacity: 0.75; }
-  .kp-pin.on { opacity: 1; color: var(--urd-color-accent, #7c5cff); }
+  .kp-pin.on { opacity: 1; color: var(--urd-color-accent); }
   .kp-item {
     display: flex;
     align-items: baseline;

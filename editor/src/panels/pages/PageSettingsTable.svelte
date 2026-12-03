@@ -114,8 +114,8 @@
     z-index: 5;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    background: var(--urd-color-surface, #151a23);
-    color: var(--urd-color-text, #e8eaf0);
+    background: var(--urd-color-surface);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     font-size: 0.88rem;
     outline: none;
@@ -165,7 +165,7 @@
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-bottom: 1px solid rgb(255 255 255 / 10%);
     opacity: 0.85;
   }
@@ -182,7 +182,7 @@
 
   /* The chosen row: its name in the accent, never a line at the edge */
   .pt-table tr.selected td {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 8%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 8%, transparent);
   }
 
   .pt-open {
@@ -197,7 +197,7 @@
   }
 
   .pt-open[aria-current='true'] {
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   .pt-path {
@@ -230,7 +230,7 @@
     overflow-y: auto;
     scrollbar-width: thin;
     border-left: 1px solid rgb(255 255 255 / 8%);
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
   }
 
   .pt-drawer-head {

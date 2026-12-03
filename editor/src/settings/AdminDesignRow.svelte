@@ -76,11 +76,11 @@
   }
 
   .ad-act:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .ad-act:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 

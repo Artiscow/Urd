@@ -137,9 +137,9 @@
     margin: 0;
     padding: 0.3rem;
     overflow-y: auto;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 9px;
     box-shadow: 0 14px 34px rgb(0 0 0 / 50%);

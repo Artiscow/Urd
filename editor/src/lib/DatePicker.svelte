@@ -241,7 +241,7 @@
     box-sizing: border-box;
     padding: 10px;
     color: inherit;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 18%);
     border-radius: 10px;
     box-shadow: 0 12px 36px rgb(0 0 0 / 55%);

@@ -257,7 +257,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     background: transparent;
     border: 0;
@@ -278,7 +278,7 @@
     width: min(860px, 100%);
     max-height: min(680px, 100%);
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 14px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
@@ -319,7 +319,7 @@
   }
 
   .rd-tool.on {
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 60%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
   }
 
   /* The host's limits, counted in the lines publishing writes; amber past them */
@@ -364,7 +364,7 @@
   }
 
   .rd-paste textarea:focus {
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 70%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
   }
 
   .rd-paste textarea::placeholder {

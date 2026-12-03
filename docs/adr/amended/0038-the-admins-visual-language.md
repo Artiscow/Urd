@@ -1,0 +1,22 @@
+# Amendments to ADR-0038: The admin's visual language
+
+The earlier wording of [ADR-0038](../0038-the-admins-visual-language.md), newest first. Each section names an amendment and holds the decisions that changed.
+
+## Until 2026-12-03
+
+Decisions 1, 3, 4, 5 and 6 amended 3 December 2026 at the field check before the stage was built (colours moved first and the rest with each stage, the contrast chips' words, an admin «More contrast», the focus ring's bands, motion and text size, the tooltip's timing and a «?» opened by a press); the first and third consequences changed with them.
+
+## ADR-0038: The admin's visual language
+
+Status: Accepted. Chosen in BACKLOG 0.7.43.5 and 0.7.43.6 on the canvas «Admin Redesign» (the pages «The admin's look», «Colour themes», «Theme tints», «Reading and use», «The sheet» and «The whole»), after the field check of 2 December 2026 and the reading research of 3 December 2026.
+
+1. **One set of tokens per theme.** Every admin surface takes its sizes, colours, corners, shadows and motion from shared tokens; a literal outside them is a test finding.
+3. **Contrast is derived and checked.** A theme's lines, quiet text, fields and hover fills are derived from its five colours at these floors: text and quiet text at 4.5:1 in the light versions and quiet text at 7:1 in the dark ones, the edges of controls and the accent at 3:1 against the panels, and the text on the accent at 4.5:1; a test computes every theme, and Custom shows its figures beside its colours, red where one fails. The main text is near-white in dark and near-black in light, as the Mac's labels are; under the computer's «more contrast» it is pure, quiet text rises to 7:1 in light and 9:1 in dark, and the edges to 4.5:1. In forced colours a floating part keeps a real border.
+4. **The selection, removals and the focus keep colours of their own.** The selection on the page is one blue in every theme by default, so it stands apart from whatever colours the owner's page has; «Selection colour» in Urd settings can give it the theme's accent instead. Removals («Delete», the bins, «Log out») and the two resets of a whole («Restore defaults» and «Reset to the template's look») stand on the removal's red: a dark red in the dark versions and a clearer red with white in the light ones, and in «Custom» the one that suits the lightness of its Background. The focus ring is two bands, near-black inside and white outside, 9:1 against each other, so it shows on any colour, the page's included.
+5. **Type, rows and shapes.** Text is 16 px for titles, 14 px for labels, values and body, and 12 px as the floor, for short labels only; help text is 16 px on lines of 1.5, at most 60 characters long; group labels are in sentence case at 12 px semibold; the admin's own text has no italics; slugs, colour codes, addresses and shortcuts stand in a fixed-width font, and figures are of even width. A row is 40 px (Comfortable, the default) or 32 px (Compact), 48 px on touch, and grows with its text; targets are 24 px at the least, 44 px on touch. Corners are 7 px on controls and 12 px on what floats at «Corners» Medium, the default (from None to Full in Urd settings), with two shadows, one for a menu and one for a window. One set of icons is drawn on the 16 px grid, at 16 and 20 px. Motion takes 150 ms for a change of state and 240 ms for what opens and closes, and everything happens at once under reduced motion. «Text size» scales the admin from 100 to 200 %, apart from the canvas's zoom.
+6. **Words beside icons, and one drawn tooltip.** Every icon that is not universal has its word beside it; undo, redo, close, the bin and the help chip «?» stand alone, and on a narrow canvas the text strip turns its least used words into their marks before it moves any tool into «⋯». One tooltip drawn by the admin names a control and its shortcut (on a worded button, only the shortcut), shown after 500 ms and on keyboard focus, open while the pointer is on it and closed with Escape; the browser's title text is not the admin's tooltip.
+
+Consequences, the first and the third:
+
+- A test holds every admin surface to the tokens, every theme's pairs to the contrast of decision 3, and no text under the floor (BACKLOG 0.7.43.5, «Built»).
+- The owner's settings named here (Colour theme, Text size, Density, Corners, Selection colour, The phone view) are the owner's own per browser ([ADR-0030](../0030-admin-designs.md) decision 2).

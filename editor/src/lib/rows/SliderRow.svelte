@@ -43,7 +43,7 @@
   }
 
   .row-slider.inline {
-    --slider-fill: var(--urd-color-accent, #7c5cff);
+    --slider-fill: var(--urd-color-accent);
     --slider-rest: color-mix(in srgb, currentColor 30%, transparent);
     grid-template-columns: var(--row-name, 6.4em) minmax(0, 1fr);
     align-items: center;

@@ -106,7 +106,7 @@
     inset: 0 -0.6rem;
     z-index: -1;
     border-radius: 8px;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 22%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
     animation: st-flash 1.9s ease-out forwards;
     pointer-events: none;
   }
@@ -180,12 +180,12 @@
 
   .st-note:hover,
   .st-note:focus-visible {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
     opacity: 1;
   }
 
   .st-note:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 
@@ -197,9 +197,9 @@
     font-size: 0.68rem;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
     text-transform: none;
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
     border-radius: 999px;
   }
 
@@ -211,7 +211,7 @@
     margin: 0;
     padding: 0.45rem 0 0.35rem;
     font-size: 0.85rem;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
   }
 
   .compact .st-row {

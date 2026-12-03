@@ -70,7 +70,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
   }
@@ -92,7 +92,7 @@
     width: min(780px, 100%);
     max-height: min(820px, 100%);
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 14px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -143,7 +143,7 @@
   }
 
   .rw-close:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .rw-body {

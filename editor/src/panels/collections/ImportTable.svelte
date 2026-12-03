@@ -100,8 +100,8 @@
     z-index: 6;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    background: var(--urd-color-surface, #151a23);
-    color: var(--urd-color-text, #e8eaf0);
+    background: var(--urd-color-surface);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     font-size: 0.85rem;
     outline: none;
@@ -163,8 +163,8 @@
   }
 
   .it-chip.on {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 16%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
   .it-dot {
@@ -206,7 +206,7 @@
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border-bottom: 1px solid rgb(255 255 255 / 10%);
     opacity: 0.85;
   }

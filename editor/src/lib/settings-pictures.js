@@ -3,19 +3,12 @@
  */
 import { COVER_LOOKS, coverPicture } from './canvas-cover.js';
 import { SHADES } from '$engine/guide-colours.js';
+import { THEMES, CUSTOM_OFFERED } from './admin-themes.js';
 
-const ACCENT = 'var(--urd-color-accent, #7c5cff)';
+const ACCENT = 'var(--urd-color-accent)';
 
-/** The admin themes' colours, as app.css paints them, for the swatches. */
-export const THEME_SWATCHES = {
-  purple: { bg: '#0b0e17', surface: '#151a2b', accent: '#7c5cff', text: '#e8eaf0' },
-  well: { bg: '#0b1418', surface: '#13232a', accent: '#2ec8b5', text: '#e4eef0' },
-  gold: { bg: '#100e0a', surface: '#1c1812', accent: '#d9a441', text: '#ede8dc' },
-  grey: { bg: '#0e0f11', surface: '#191b1e', accent: '#5f6a75', text: '#e6e8ea' },
-  aurora: { bg: '#232831', surface: '#2e3440', accent: '#5e81ac', text: '#eceff4' },
-  dusk: { bg: '#16161e', surface: '#1a1b26', accent: '#3d59a1', text: '#c0caf5' },
-  ember: { bg: '#1d2021', surface: '#282828', accent: '#d65d0e', text: '#ebdbb2' },
-};
+/** The admin themes' five colours, dark and light, for the swatches (admin-themes.js). */
+export const THEME_SWATCHES = THEMES;
 
 const W = 64;
 const H = 40;
@@ -396,21 +389,27 @@ const LOOKS = {
   dragMark: DRAG_MARKS,
 };
 
-/** A theme's swatch: its background with its surface, a line in its accent and a line in its text colour. */
-export function themeSwatch(id) {
+/** A theme's swatch: its dark version left and its light version right, each a small admin in its colours; Custom's five on both halves. */
+export function themeSwatch(id, custom) {
+  const five = id === 'custom' ? custom ?? THEME_SWATCHES.grey.dark : null;
   const t = THEME_SWATCHES[id];
-  if (!t) return null;
-  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" fill="none"><rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="3" fill="${t.bg}" stroke="currentColor" opacity="0.9"/><rect x="1" y="1" width="20" height="${H - 2}" rx="2" fill="${t.surface}"/><rect x="4" y="6" width="12" height="3" rx="1" fill="${t.accent}"/><rect x="4" y="13" width="14" height="2" fill="${t.text}" opacity="0.6"/><rect x="4" y="18" width="10" height="2" fill="${t.text}" opacity="0.6"/><rect x="26" y="8" width="30" height="4" rx="1" fill="${t.text}" opacity="0.8"/><rect x="26" y="16" width="24" height="2" fill="${t.text}" opacity="0.45"/><rect x="26" y="21" width="28" height="2" fill="${t.text}" opacity="0.45"/><rect x="26" y="28" width="12" height="5" rx="2.5" fill="${t.accent}"/></svg>`;
+  if (!t && !five) return null;
+  const half = ([bg, panel, text, accent], x) => `<rect x="${x}" y="1" width="31" height="${H - 2}" fill="${bg}"/><rect x="${x}" y="1" width="11" height="${H - 2}" fill="${panel}"/>`
+    + `<rect x="${x + 2}" y="6" width="7" height="3" rx="1" fill="${accent}"/><rect x="${x + 2}" y="13" width="7" height="2" fill="${text}" opacity="0.6"/>`
+    + `<rect x="${x + 14}" y="8" width="14" height="4" rx="1" fill="${text}" opacity="0.8"/><rect x="${x + 14}" y="16" width="11" height="2" fill="${text}" opacity="0.45"/>`
+    + `<rect x="${x + 14}" y="28" width="8" height="5" rx="2.5" fill="${accent}"/>`;
+  const body = five ? half(five, 1) + half(five, 32) : half(t.dark, 1) + half(t.light, 32);
+  return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true" fill="none">${body}<rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="3" stroke="currentColor" opacity="0.9"/></svg>`;
 }
 
 /**
  * The picture of one option of a look, or null for an option no picture is drawn for.
  * @param {string} look
  * @param {string} id
- * @param {{auto?: string, near?: Map<string, object>}} [state] For the snap colours: Auto's pick on this site, and the colours close to the site's
+ * @param {{auto?: string, near?: Map<string, object>, custom?: string[]}} [state] The snap colours' Auto pick and near colours, or Custom's five colours
  */
 export function settingPicture(look, id, state) {
-  if (look === 'theme') return themeSwatch(id);
+  if (look === 'theme') return themeSwatch(id, state?.custom);
   if (look === 'snapColour' && state && LOOKS.snapColour[id]) {
     return frame((id === 'auto' ? autoMark(state.auto ?? 'magenta') : twoShades(id)) + (state.near?.has(id) ? nearMark : ''));
   }
@@ -420,6 +419,6 @@ export function settingPicture(look, id, state) {
 
 /** The ids every look has a picture for, for the test that holds the pictures complete against the options. */
 export function picturedIds(look) {
-  if (look === 'theme') return Object.keys(THEME_SWATCHES);
+  if (look === 'theme') return [...Object.keys(THEME_SWATCHES), ...(CUSTOM_OFFERED ? ['custom'] : [])];
   return Object.keys(LOOKS[look] ?? {});
 }

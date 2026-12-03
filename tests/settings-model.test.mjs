@@ -17,6 +17,14 @@ const dict = (await engineImport('locales/admin/nb.js')).default.strings;
 function ctx() {
   const ed = {
     ADMIN_THEMES: Object.keys(THEME_SWATCHES).map((id) => [id, id]),
+    ADMIN_SCHEMES: [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']],
+    adminScheme: 'system',
+    MORE_CONTRAST_OPTIONS: [['system', 'Follow the computer'], ['on', 'On']],
+    moreContrast: 'system',
+    SELECTION_COLOUR_OPTIONS: [['blue', 'Blue'], ['accent', 'Theme accent']],
+    selectionColour: 'blue',
+    adminCustom: null,
+    adminFive: THEME_SWATCHES.grey.dark,
     ADMIN_LAYOUT_OPTIONS: ['rail', 'sidebar', 'panel-tabs', 'top-tabs', 'page-tabs'].map((id) => [id, id]),
     SETTINGS_PLACE_OPTIONS: SETTINGS_PLACES.map((id) => [id, id]),
     SETTINGS_PICTURES_OPTIONS: [['pictures', 'Pictures'], ['words', 'Words']],

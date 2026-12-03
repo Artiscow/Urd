@@ -180,7 +180,7 @@
 
   /* A ticked row: a faint accent surface, the chosen one keeping its frame */
   .cl-row.ticked {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 9%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 9%, transparent);
   }
 
   /* The entry's picture, small and square, or the image mark where it has none */
@@ -230,12 +230,12 @@
 
   /* The chosen entry: a faint accent surface and border, never a line at the edge */
   .cl-row.selected {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
   }
 
   .cl-head:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: -2px;
     border-radius: 7px;
   }

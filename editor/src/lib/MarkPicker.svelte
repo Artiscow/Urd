@@ -241,7 +241,7 @@
     padding: 8px;
     border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 10px;
-    background: var(--urd-admin-surface, #151a23);
+    background: var(--urd-admin-surface);
     box-shadow: 0 16px 40px rgb(0 0 0 / 55%);
   }
 
@@ -297,8 +297,8 @@
   }
 
   .mp-tab.on {
-    background: var(--urd-admin-accent, #6c5ce7);
-    color: var(--urd-admin-accent-text, #fff);
+    background: var(--urd-admin-accent);
+    color: var(--urd-admin-accent-text);
     opacity: 1;
     font-weight: 600;
   }
@@ -351,17 +351,17 @@
 
   .mp-cell:hover,
   .mp-cell:focus-visible {
-    border-color: var(--urd-admin-accent, #6c5ce7);
+    border-color: var(--urd-admin-accent);
   }
 
   .mp-cell.active {
-    border-color: var(--urd-admin-accent, #6c5ce7);
-    background: color-mix(in srgb, var(--urd-admin-accent, #6c5ce7) 30%, transparent);
+    border-color: var(--urd-admin-accent);
+    background: color-mix(in srgb, var(--urd-admin-accent) 30%, transparent);
   }
 
   /* The cell the keyboard walk has marked (cell-walk.js) */
   .mp-cell:global(.picked) {
-    outline: 2px solid var(--urd-admin-accent, #6c5ce7);
+    outline: 2px solid var(--urd-admin-accent);
     outline-offset: -2px;
   }
 

@@ -773,11 +773,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 8px;
     padding: 10px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 18%);
     border-radius: 10px;
     box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     /* A site with many sets makes a tall card: it scrolls within the window, never past it */
     max-height: calc(100dvh - 16px);
     overflow-y: auto;
@@ -941,8 +941,8 @@
   .cp-tabs button[aria-selected='true'],
   .cp-formats button[aria-pressed='true'] {
     opacity: 1;
-    background: var(--urd-color-accent, #7c5cff);
-    color: var(--urd-color-accent-text, #fff);
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
   }
 
   .cp-tabs button:focus-visible,
@@ -950,7 +950,7 @@
   .cp-tile:focus-visible,
   .cp-cell:focus-visible,
   .cp-eye:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 
@@ -987,8 +987,8 @@
   }
 
   .cp-tile.active {
-    border-color: var(--urd-color-accent, #7c5cff);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
+    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
   }
 
   .cp-tile-colour {
@@ -1045,7 +1045,7 @@
   }
 
   .cp-num:focus-within {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .cp-num span {
@@ -1119,12 +1119,12 @@
 
   .cp-strengths button[aria-pressed='true'] {
     opacity: 1;
-    background: var(--urd-color-accent, #7c5cff);
-    color: var(--urd-color-accent-text, #fff);
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
   }
 
   .cp-strengths button:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 
@@ -1148,7 +1148,7 @@
   }
 
   .cp-cell.active {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 1px;
   }
 
@@ -1181,8 +1181,8 @@
   }
 
   .cp-chip[aria-pressed='true'] {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .cp-chip-add {
@@ -1207,7 +1207,7 @@
 
   .cp-chip:focus-visible,
   .cp-tool:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 
@@ -1257,7 +1257,7 @@
   }
 
   .cp-tool[aria-pressed='true'] {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .cp-tool.danger {

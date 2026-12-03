@@ -553,7 +553,7 @@
     grid-template-columns: minmax(0, 1fr) 21rem;
     grid-template-rows: auto minmax(0, 1fr) auto auto;
     min-height: 0;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 12px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -589,8 +589,8 @@
   }
 
   .pe-icon.on {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .pe-hold {
@@ -600,7 +600,7 @@
   }
 
   .pe-hold[aria-pressed='true'] {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   /* The stage: a checked ground the picture stands on, the picture as large as it allows */
@@ -616,7 +616,7 @@
   }
 
   .pe-stage:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: -2px;
   }
 
@@ -733,8 +733,8 @@
   }
 
   .pe-chip.on {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .pe-slider {
@@ -752,7 +752,7 @@
 
   .pe-slider input {
     width: 100%;
-    accent-color: var(--urd-color-accent, #7c5cff);
+    accent-color: var(--urd-color-accent);
   }
 
   .pe-duo {
@@ -852,7 +852,7 @@
   }
 
   .pe-look.on .pe-look-pic {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   .pe-look-pic img {
@@ -887,7 +887,7 @@
 
   .pe-own.on :global(.cp-swatch:not(.cp-pop *)) {
     border-color: #fff;
-    box-shadow: 0 0 0 2px var(--urd-color-accent, #7c5cff);
+    box-shadow: 0 0 0 2px var(--urd-color-accent);
   }
 
   /* Until an own colour is chosen the picker shows the colour wheel, not a swatch that is already beside it */
@@ -897,7 +897,7 @@
 
   .pe-swatch.on {
     border-color: #fff;
-    box-shadow: 0 0 0 2px var(--urd-color-accent, #7c5cff);
+    box-shadow: 0 0 0 2px var(--urd-color-accent);
   }
 
   /* «None»: a ring with a stroke across */
@@ -935,7 +935,7 @@
     display: block;
     height: 100%;
     border-radius: inherit;
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
   }
 
   .pe-budget.over {

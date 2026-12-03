@@ -300,8 +300,8 @@
     box-sizing: border-box;
     width: max-content;
     padding: 4px 6px;
-    background: var(--urd-color-surface, #151a23);
-    color: var(--urd-color-text, #e8eaf0);
+    background: var(--urd-color-surface);
+    color: var(--urd-color-text);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 8px;
     box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
@@ -372,8 +372,8 @@
 
   /* A tool the selection stands in (bold, an alignment, a list) or a sub-row standing open: the admin's accent rings it */
   .text-bar button.on {
-    background: color-mix(in srgb, var(--urd-color-accent, #5f6a75) 18%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-accent, #5f6a75) 75%, currentColor);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-accent) 75%, currentColor);
   }
 
   /* A choice in the bar shows its whole name, never cut short */
@@ -432,7 +432,7 @@
     place-items: center;
     padding: 1px 3px;
     border-radius: 3px;
-    color: var(--urd-color-accent-text, #fff);
+    color: var(--urd-color-accent-text);
   }
 
   .tb-hl-none {

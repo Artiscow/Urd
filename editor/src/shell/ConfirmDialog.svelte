@@ -140,8 +140,8 @@
   }
 
   .dest-choice.on {
-    border-color: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 70%, transparent);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 12%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent);
   }
 
   .dest-pick {
@@ -192,8 +192,8 @@
   }
 
   .on .dest-dot {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: radial-gradient(circle, var(--urd-color-accent, #7c5cff) 40%, transparent 45%);
+    border-color: var(--urd-color-accent);
+    background: radial-gradient(circle, var(--urd-color-accent) 40%, transparent 45%);
     opacity: 1;
   }
 </style>

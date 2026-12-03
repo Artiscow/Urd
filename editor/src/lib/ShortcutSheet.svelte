@@ -96,7 +96,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     background: transparent;
     border: 0;
   }
@@ -119,7 +119,7 @@
     max-height: min(760px, 100%);
     padding: 1rem 1.1rem 1.1rem;
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 15%);
     border-radius: 12px;
     box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
@@ -150,7 +150,7 @@
   }
 
   .sk-close:hover {
-    border-color: var(--urd-color-accent, #7c5cff);
+    border-color: var(--urd-color-accent);
   }
 
   /* The groups flow into two columns of their natural height, each group kept whole, and the body scrolls them when the window is short */

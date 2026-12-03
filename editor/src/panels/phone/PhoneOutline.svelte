@@ -187,7 +187,7 @@
     box-sizing: border-box;
     height: 36px;
     padding: 0 0.2rem;
-    background: color-mix(in srgb, var(--urd-color-text, #e8eaf0) 7%, var(--urd-color-surface, #151a23));
+    background: color-mix(in srgb, var(--urd-color-text) 7%, var(--urd-color-surface));
     border: 1px solid rgb(255 255 255 / 12%);
     border-radius: 7px;
   }
@@ -340,7 +340,7 @@
   }
 
   .pc-table .pc-sec.pc-at {
-    background: color-mix(in srgb, var(--urd-color-accent) 24%, var(--urd-color-surface, #151a23));
+    background: color-mix(in srgb, var(--urd-color-accent) 24%, var(--urd-color-surface));
   }
 
   .pc-table .pc-rows {
@@ -398,13 +398,13 @@
 
   .pc-flat .pc-sec {
     height: 32px;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 0;
     border-radius: 6px;
   }
 
   .pc-flat .pc-sec.pc-at {
-    background: color-mix(in srgb, var(--urd-color-accent) 20%, var(--urd-color-surface, #151a23));
+    background: color-mix(in srgb, var(--urd-color-accent) 20%, var(--urd-color-surface));
   }
 
   .pc-flat .pc-rows {

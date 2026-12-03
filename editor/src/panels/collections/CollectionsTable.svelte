@@ -216,8 +216,8 @@
     z-index: 5;
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
-    background: var(--urd-color-surface, #151a23);
-    color: var(--urd-color-text, #e8eaf0);
+    background: var(--urd-color-surface);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     font-size: 0.88rem;
   }
@@ -236,7 +236,7 @@
   }
 
   .ct-table tbody tr.ticked {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 9%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 9%, transparent);
   }
 
   .ct-head {
@@ -259,7 +259,7 @@
     padding: 0 0.6rem;
     font: inherit;
     color: inherit;
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
     border: 1px solid rgb(255 255 255 / 14%);
     border-radius: 8px;
   }
@@ -323,7 +323,7 @@
 
   /* The chosen entry's row: a faint accent surface, never a line at the edge */
   .ct-table tbody tr.selected {
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 14%, transparent);
+    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
   }
 
   .ct-open {
@@ -338,7 +338,7 @@
   }
 
   .ct-open:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 3px;
     border-radius: 3px;
   }
@@ -387,7 +387,7 @@
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
     border-left: 1px solid rgb(255 255 255 / 8%);
-    background: var(--urd-color-bg, #0f1218);
+    background: var(--urd-color-bg);
   }
 
   .ct-drawer-head {

@@ -119,7 +119,7 @@
   }
 
   .unpub-band.saved::before {
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
   }
 
   /* A part saved on another device since: the line under its row, with the way to take the saved one */
@@ -183,7 +183,7 @@
 
   .unpub-go:focus-visible,
   .unpub-chev:focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: -2px;
   }
 

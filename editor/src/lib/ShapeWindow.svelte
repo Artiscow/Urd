@@ -331,7 +331,7 @@
     max-height: none;
     margin: 0;
     padding: 1rem;
-    color: var(--urd-color-text, #e8eaf0);
+    color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     background: transparent;
     border: 0;
@@ -352,7 +352,7 @@
     width: min(1060px, 100%);
     max-height: 100%;
     overflow: hidden;
-    background: var(--urd-color-surface, #151a23);
+    background: var(--urd-color-surface);
     border: 1px solid rgb(255 255 255 / 16%);
     border-radius: 14px;
     box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
@@ -413,7 +413,7 @@
   }
 
   .sw-shape {
-    fill: color-mix(in srgb, var(--urd-color-accent, #2ec4a6) 85%, black);
+    fill: color-mix(in srgb, var(--urd-color-accent) 85%, black);
   }
 
   .sw-arrow {
@@ -451,13 +451,13 @@
   }
 
   .sw-handle {
-    fill: var(--urd-color-surface, #151a23);
-    stroke: var(--urd-color-accent, #2ec4a6);
+    fill: var(--urd-color-surface);
+    stroke: var(--urd-color-accent);
     stroke-width: 1.6;
   }
 
   .sw-point-at.sel .sw-handle {
-    fill: var(--urd-color-accent, #2ec4a6);
+    fill: var(--urd-color-accent);
   }
 
   .sw-point-at:focus-visible .sw-handle {
@@ -518,7 +518,7 @@
   }
 
   .sw-tile.on {
-    border-color: var(--urd-color-accent, #2ec4a6);
+    border-color: var(--urd-color-accent);
   }
 
   .sw-tile:focus-visible {

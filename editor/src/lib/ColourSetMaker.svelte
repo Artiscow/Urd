@@ -314,12 +314,12 @@
   .sm-way :global(svg) {
     width: 15px;
     height: 15px;
-    color: var(--urd-color-accent, #7c5cff);
+    color: var(--urd-color-accent);
   }
 
   .sm-way[aria-pressed='true'] {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .sm-row {
@@ -393,8 +393,8 @@
   .sm-seg button[aria-pressed='true'],
   .sm-lock[aria-pressed='true'] {
     opacity: 1;
-    background: var(--urd-color-accent, #7c5cff);
-    color: var(--urd-color-accent-text, #fff);
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
   }
 
   .sm-chips {
@@ -414,8 +414,8 @@
   }
 
   .sm-chip[aria-pressed='true'] {
-    border-color: var(--urd-color-accent, #7c5cff);
-    background: color-mix(in srgb, var(--urd-color-accent, #7c5cff) 18%, transparent);
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
   .sm-btn {
@@ -446,9 +446,9 @@
   }
 
   .sm-make {
-    background: var(--urd-color-accent, #7c5cff);
+    background: var(--urd-color-accent);
     border-color: transparent;
-    color: var(--urd-color-accent-text, #fff);
+    color: var(--urd-color-accent-text);
   }
 
   .sm-btn:disabled {
@@ -475,7 +475,7 @@
   }
 
   .sm-file:focus-within {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 
@@ -509,7 +509,7 @@
   }
 
   .sm-pic[aria-pressed='true'] {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 1px;
   }
 
@@ -570,7 +570,7 @@
   }
 
   :is(.sm-back, .sm-seg button, .sm-chip, .sm-btn, .sm-pic, .sm-lock):focus-visible {
-    outline: 2px solid var(--urd-color-accent, #7c5cff);
+    outline: 2px solid var(--urd-color-accent);
     outline-offset: 2px;
   }
 </style>
