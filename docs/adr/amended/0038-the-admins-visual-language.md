@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0038](../0038-the-admins-visual-language.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2026-12-03 (2)
+
+Decision 5 amended 3 December 2026 while «Density» was built (Compact rows of 44 px on touch).
+
+## ADR-0038: The admin's visual language
+
+Status: Accepted. Chosen in BACKLOG 0.7.43.5 and 0.7.43.6 on the canvas «Admin Redesign» (the pages «The admin's look», «Colour themes», «Theme tints», «Reading and use», «The sheet» and «The whole»), after the field check of 2 December 2026 and the reading research of 3 December 2026. Decisions 1, 3, 4, 5 and 6 amended 3 December 2026 at the field check before the stage was built (colours moved first and the rest with each stage, the contrast chips' words, an admin «More contrast», the focus ring's bands, motion and text size, the tooltip's timing and a «?» opened by a press), earlier text in [amended/](0038-the-admins-visual-language.md).
+
+5. **Type, rows and shapes.** Text is 16 px for titles, 14 px for labels, values and body, and 12 px as the floor, for short labels only; help text is 16 px on lines of 1.5, at most 60 characters long; group labels are in sentence case at 12 px semibold, and text at 12 px carries a little extra letter and word spacing; the admin's text stands in the platform's own font, named before `system-ui`; the admin's own text has no italics; slugs, colour codes, addresses and shortcuts stand in a fixed-width font, and figures are of even width. A row is 40 px (Comfortable, the default) or 32 px (Compact), 48 px on touch, and grows with its text; targets are 24 px at the least, 44 px on touch. Corners are 7 px on controls and 12 px on what floats at «Corners» Medium, the default (from None to Full in Urd settings), with two shadows, one for a menu and one for a window. One set of icons is drawn on the 16 px grid, at 16 and 20 px. Motion takes 150 ms for a change of state and 240 ms for what opens and closes; under reduced motion nothing moves, what opens and closes doing so at once, while a change of colour or a short fade stays and «Button press» shows only its colour change. «Text size» scales the admin's chrome whole from 100 to 200 %, the docked settings included, apart from the canvas's zoom.
+
 ## Until 2026-12-03
 
 Decisions 1, 3, 4, 5 and 6 amended 3 December 2026 at the field check before the stage was built (colours moved first and the rest with each stage, the contrast chips' words, an admin «More contrast», the focus ring's bands, motion and text size, the tooltip's timing and a «?» opened by a press); the first and third consequences changed with them.

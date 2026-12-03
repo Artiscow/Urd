@@ -92,7 +92,7 @@
     cursor: pointer;
     background: color-mix(in srgb, currentColor 5%, transparent);
     border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-    border-radius: 9px;
+    border-radius: var(--urd-radius-float);
   }
 
   /* A design beyond the run stands only in the design's own small panel, which shows them all */
@@ -151,7 +151,7 @@
     aspect-ratio: 16 / 10;
     overflow: hidden;
     background: color-mix(in srgb, currentColor 8%, transparent);
-    border-radius: 5px;
+    border-radius: min(var(--urd-radius-control), 6px);
   }
 
   .look-pic img {

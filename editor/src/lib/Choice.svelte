@@ -47,8 +47,8 @@
     display: inline-flex;
     flex: 0 0 auto;
     isolation: isolate;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: 999px;
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
     overflow: hidden;
   }
 
@@ -65,7 +65,7 @@
   .choice.stacked .choice-seg {
     display: flex;
     flex-wrap: wrap;
-    border-radius: 10px;
+    border-radius: min(var(--urd-radius-control), 12px);
   }
 
   .choice-seg button {

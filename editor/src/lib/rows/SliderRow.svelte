@@ -73,13 +73,13 @@
   .row-slider.inline input::-webkit-slider-runnable-track {
     height: 4px;
     background: var(--fill);
-    border-radius: 4px;
+    border-radius: 2px;
   }
 
   .row-slider.inline input::-moz-range-track {
     height: 4px;
     background: var(--fill);
-    border-radius: 4px;
+    border-radius: 2px;
   }
 
   .row-slider.inline input::-webkit-slider-thumb {
@@ -103,6 +103,6 @@
   .row-slider.inline input:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 </style>

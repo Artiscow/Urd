@@ -121,3 +121,20 @@ test('«Custom» takes a colour without its opacity, and the chips weigh more co
   assert.match(custom, /tokenPairs\(tokens, \{ more \}\)/);
   assert.match(custom, /newSets=\{false\} opaque/, 'the picker makes no site colour sets and shows no opacity');
 });
+
+test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» the corners of controls and of what floats, Medium at 7 and 12 px', () => {
+  const css = CSS;
+  assert.match(css, /:root \{\s*--urd-row: 40px;\s*--urd-row-pad: 6px;\s*--urd-radius-control: 7px;\s*--urd-radius-float: 12px;\s*\}/);
+  assert.match(css, /:root\[data-admin-density="compact"\] \{ --urd-row: 32px; --urd-row-pad: 2px; \}/);
+  for (const [corner, control, float] of [['none', '0px', '0px'], ['small', '4px', '8px'], ['large', '12px', '18px'], ['full', '999px', '24px']]) {
+    assert.match(css, new RegExp(`:root\\[data-admin-corners="${corner}"\\] \\{ --urd-radius-control: ${control}; --urd-radius-float: ${float}; \\}`));
+  }
+  assert.match(SHELL, /root\.dataset\.adminDensity = adminDensity;\s*root\.dataset\.adminCorners = adminCorners;/, 'the shell writes both on the root');
+  const radii = [...css.matchAll(/border-radius: ([^;]+);/g)].map((m) => m[1]);
+  const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
+  assert.deepEqual(fixed, ['9px', '7px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview');
+  assert.match(css, /@media \(pointer: coarse\) \{\s*:root \{ --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-density="compact"\] \{ --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch rows of 48 px, or 44 px when Compact, after the densities');
+  const body = readFileSync(new URL('../editor/src/settings/SettingsBody.svelte', import.meta.url), 'utf8');
+  assert.match(body, /\.st-row \{[^}]*min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 0;/, 'Urd settings\' rows take the density');
+  assert.match(body, /\.compact \.st-row \{[^}]*padding: var\(--urd-row-pad\) 0;/, 'the docked settings\' rows take it too');
+});

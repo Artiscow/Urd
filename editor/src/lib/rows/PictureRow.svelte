@@ -14,7 +14,7 @@
     width: 2.5rem;
     height: 1.65rem;
     object-fit: cover;
-    border-radius: 4px;
+    border-radius: min(var(--urd-radius-control), 4px);
     background: color-mix(in srgb, currentColor 8%, transparent);
   }
 

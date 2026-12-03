@@ -92,7 +92,7 @@
     flex: none;
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 5px;
+    border-radius: min(var(--urd-radius-control), 4px);
     object-fit: cover;
   }
 

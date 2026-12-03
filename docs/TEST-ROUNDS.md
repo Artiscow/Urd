@@ -2,6 +2,15 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.6): «Density» and «Corners»
+
+- [ ] Urd settings, «Look and language», «Density»: Compact brings the rows of Urd settings closer, in the window and in the docked panel; Comfortable gives them back their room
+- [ ] On a phone or tablet, Compact makes the rows of Urd settings a little closer than Comfortable, never smaller than a finger's target
+- [ ] «Corners»: None, Small, Medium, Large and Full each round the top bar's buttons, the tabs, fields, dropdowns, the segment buttons, the panel's folds, the element menu, the confirm window and the command palette (Ctrl+K)
+- [ ] At «Full»: a text field, a page's row in Pages, a list's row and the command palette's rows keep softly rounded corners, never an ellipse; the menus and windows round to 24 px
+- [ ] The segment buttons have the controls' corners and edge at the default Medium
+- [ ] Reload: Density and Corners stay as chosen; in nb and tr their words read in that language
+
 ### Test batch (0.7.43.5.5): «Text size», the admin's chrome from 100 to 200 %
 
 - [ ] Urd settings, «Text size»: drag to 150 % and let go; the top bar, the tabs, the panel, Urd settings itself and the toasts grow, while the page on the canvas keeps its zoom

@@ -33,6 +33,23 @@
     }
   }
 
+  /* «Density» sets a row's height, 48 or 44 px on touch; «Corners» sets the corners of controls and of what floats (ADR-0038 decision 5) */
+  :root {
+    --urd-row: 40px;
+    --urd-row-pad: 6px;
+    --urd-radius-control: 7px;
+    --urd-radius-float: 12px;
+  }
+  :root[data-admin-density="compact"] { --urd-row: 32px; --urd-row-pad: 2px; }
+  :root[data-admin-corners="none"] { --urd-radius-control: 0px; --urd-radius-float: 0px; }
+  :root[data-admin-corners="small"] { --urd-radius-control: 4px; --urd-radius-float: 8px; }
+  :root[data-admin-corners="large"] { --urd-radius-control: 12px; --urd-radius-float: 18px; }
+  :root[data-admin-corners="full"] { --urd-radius-control: 999px; --urd-radius-float: 24px; }
+  @media (pointer: coarse) {
+    :root { --urd-row: 48px; --urd-row-pad: 8px; }
+    :root[data-admin-density="compact"] { --urd-row: 44px; --urd-row-pad: 6px; }
+  }
+
   /* The window's units are zoomed too, so a length of the window is divided by the zoom it is drawn at */
   :root {
     --urd-zoom-here: 1;
@@ -167,7 +184,7 @@
     overflow-y: auto;
     padding: 0.6em 0.9em;
     font-size: 0.85rem;
-    border-radius: 10px;
+    border-radius: var(--urd-radius-float);
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
     box-shadow: var(--urd-shadow-menu);
@@ -188,7 +205,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   .toast-act:hover {
@@ -295,7 +312,7 @@
     height: 2.25rem;
     padding: 0;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
   .rail-icons .rail-icon.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: var(--urd-color-accent);
@@ -414,7 +431,7 @@
     background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
   /* The Site menu of «The page's tabs»: the same compact rows and small group labels as the tabs' menus, the open panel's name in the accent */
-  .tool-pop.site-pop { min-width: 10rem; gap: 0; padding: 4px; border-radius: 9px; font-size: 0.8rem; }
+  .tool-pop.site-pop { min-width: 10rem; gap: 0; padding: 4px; border-radius: var(--urd-radius-float); font-size: 0.8rem; }
   .tool-pop.site-pop .mini-label { padding: 6px 9px 3px; font-size: 0.56rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; opacity: 0.5; }
   .tool-pop.site-pop .mini-label:not(:first-child) { margin-top: 7px; }
   .tool-pop.site-pop .ghost.site-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -422,7 +439,7 @@
     padding: 0 9px;
     gap: 10px;
     border-color: transparent;
-    border-radius: 5px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     font-size: inherit;
     white-space: nowrap;
@@ -603,7 +620,7 @@
     padding: 3px 5px;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 5px;
+    border-radius: var(--urd-radius-control);
     color: inherit;
     opacity: 0.7;
     cursor: pointer;
@@ -635,7 +652,7 @@
     flex-direction: column;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 10px;
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-menu);
   }
 
@@ -768,7 +785,7 @@
     color: inherit;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-color-edge);
-    border-radius: 7px;
+    border-radius: var(--urd-radius-control);
   }
 
   .panel-body > .menu-search-wrap {
@@ -807,7 +824,7 @@
     min-width: 0;
     padding: 0.6rem;
     background: var(--urd-shade-1);
-    border-radius: 10px;
+    border-radius: var(--urd-radius-float);
   }
 
   /* Wide: two plain columns, each area whole in one of them (ElementMenu.svelte places them), so a fold that opens grows in its own column. */
@@ -925,7 +942,7 @@
     padding: 0.5rem;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-wash-3);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
   }
 
   /* The shortcuts «The search field»: the field alone over the menu's body, the head without it */
@@ -948,7 +965,7 @@
     padding: 0.55rem 0.7rem;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-wash-3);
-    border-radius: 9px;
+    border-radius: var(--urd-radius-float);
   }
 
   .emenu-card-name {
@@ -1009,7 +1026,7 @@
     padding: 0.25rem;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-wash-3);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
   }
 
   /* The rows to add, and under a line those added, which a press takes away */
@@ -1042,7 +1059,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   /* The list's rows answer the pointer at once in the chip's soft accent tint, over the buttons' own fade and hover. */
@@ -1072,7 +1089,7 @@
     gap: 0.45rem;
     padding: 0.5rem 0.6rem 0.6rem;
     border: 1px solid color-mix(in srgb, var(--urd-color-accent) 35%, transparent);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     background: color-mix(in srgb, var(--urd-color-accent) 4%, transparent);
   }
 
@@ -1172,7 +1189,7 @@
   :is(.block-menu-head, .block-menu-actions, .panel-head-tools) .icon-btn:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   .block-actions {
@@ -1198,7 +1215,7 @@
     cursor: pointer;
     background: var(--urd-color-accent);
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   /* The add list in the top layer, placed under its «+» by CapabilityAdd.svelte, without the browser's popover look or the head's weight and cursor. */
@@ -1218,7 +1235,7 @@
     overflow-y: auto;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 10px;
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-menu);
   }
 
@@ -1259,7 +1276,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
   }
 
   .cap-opt:is(:hover, :focus-visible) {
@@ -1324,7 +1341,7 @@
     color: color-mix(in srgb, currentColor 72%, transparent);
     background: transparent;
     border: 1px dashed var(--urd-color-edge);
-    border-radius: 7px;
+    border-radius: var(--urd-radius-control);
   }
 
   .emenu-area :is(.cap-add-chip, .cap-add-btn):is(:hover, :focus-visible, [aria-expanded='true']):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -1439,7 +1456,7 @@
     color: color-mix(in srgb, currentColor 60%, transparent);
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
     border: 1px dashed color-mix(in srgb, var(--urd-color-accent) 50%, transparent);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   .emenu-head .cap-icon-btn.lit:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -1467,7 +1484,7 @@
     height: 2rem;
     color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
 
   .cap-opt-words {
@@ -1836,7 +1853,7 @@
     text-align: left;
     cursor: pointer;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   .menu-row:has(> .row-picture-img) {
@@ -2064,7 +2081,7 @@
     height: 16px;
     margin: 0;
     border: 1.5px solid var(--urd-color-edge);
-    border-radius: 4px;
+    border-radius: min(var(--urd-radius-control), 4px);
     background: transparent;
   }
 
@@ -2164,7 +2181,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     height: 2.2rem;
     padding: 0 0.5em;
     min-width: 0;
@@ -2291,7 +2308,7 @@
   .entry-color-thumb {
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 4px;
+    border-radius: min(var(--urd-radius-control), 4px);
     object-fit: cover;
   }
 
@@ -2309,7 +2326,7 @@
     min-height: 2rem;
     padding: 3px;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: min(var(--urd-radius-control), 12px);
   }
 
   .entry-chip {
@@ -2409,7 +2426,7 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 0.2rem;
     border: 1px solid var(--urd-wash-3);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     padding: 0.5rem 0.6rem;
   }
 
@@ -2461,7 +2478,7 @@
     flex-direction: column;
     align-items: stretch;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: min(var(--urd-radius-control), 12px);
     background: color-mix(in srgb, currentColor 3%, transparent);
     /* The card's frame changes in step with the fold, one motion rather than a snap and a slide */
     transition: background-color 0.16s ease-out, border-color 0.16s ease-out, box-shadow 0.16s ease-out;
@@ -2592,7 +2609,7 @@
     height: 1.6rem;
     display: inline-grid;
     place-items: center;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     object-fit: cover;
     background: var(--urd-wash-2);
   }
@@ -2659,7 +2676,7 @@
     gap: 0.55rem;
     height: 2.75rem;
     padding: 0 0.75rem 0 0.3rem;
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     font-size: 0.875rem;
     overflow: hidden;
   }
@@ -2697,7 +2714,7 @@
     flex: none;
     width: 1.75rem;
     height: 1.75rem;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     object-fit: cover;
   }
 
@@ -2836,7 +2853,7 @@
     gap: 5px;
     padding: 9px 5px;
     border: 1px solid var(--urd-wash-3) !important;
-    border-radius: 9px;
+    border-radius: var(--urd-radius-float);
     background: var(--urd-wash-1) !important;
   }
 
@@ -2849,7 +2866,7 @@
     height: 2.6rem;
     display: grid;
     place-items: center;
-    border-radius: 12px;
+    border-radius: var(--urd-radius-float);
     overflow: hidden;
     color: var(--urd-admin-accent);
     background: color-mix(in srgb, var(--urd-admin-accent) 18%, transparent);
@@ -2953,7 +2970,7 @@
     width: 2.2rem;
     height: 2.2rem;
     border: 1px solid var(--urd-wash-4) !important;
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     background: var(--urd-wash-1) !important;
     overflow: hidden;
   }
@@ -3135,7 +3152,7 @@
   .panel-body .icon-btn.sm:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     width: 1.5rem;
     height: 1.5rem;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   .icon-btn.quiet:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3202,7 +3219,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 9px;
+    border-radius: var(--urd-radius-float);
     cursor: pointer;
   }
 
@@ -3218,7 +3235,7 @@
     display: block;
     width: 100%;
     height: auto;
-    border-radius: 5px;
+    border-radius: min(var(--urd-radius-control), 6px);
   }
 
   .page-template-name {
@@ -3242,7 +3259,7 @@
     align-items: center;
     justify-content: center;
     border: 1px solid var(--urd-color-danger-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     background: var(--urd-color-danger);
     color: var(--urd-color-on-danger);
     cursor: pointer;
@@ -3269,7 +3286,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     cursor: pointer;
   }
 
@@ -3283,7 +3300,7 @@
     gap: 4px;
     height: 2rem;
     padding: 0 6px;
-    border-radius: 5px;
+    border-radius: var(--urd-radius-control);
     border: 1px solid var(--urd-shade-1);
   }
 
@@ -3336,7 +3353,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     cursor: pointer;
   }
 
@@ -3409,7 +3426,7 @@
     padding: 5px 6px;
     overflow: hidden;
     background: color-mix(in srgb, currentColor 6%, transparent);
-    border-radius: 5px;
+    border-radius: min(var(--urd-radius-control), 6px);
   }
 
   .pl-sketch > span {
@@ -3503,7 +3520,7 @@
     margin-top: 0.35rem;
     padding: 0.5rem;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
   }
 
   .pl-sketch.po-compose-sketch {
@@ -3545,7 +3562,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     opacity: 0.7;
     cursor: pointer;
   }
@@ -3574,7 +3591,7 @@
     font-weight: 600;
     background: transparent;
     border: 1px dashed var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     opacity: 0.8;
   }
 
@@ -3618,7 +3635,7 @@
     text-wrap: balance;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     cursor: pointer;
   }
 
@@ -3665,7 +3682,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     cursor: pointer;
   }
 
@@ -3704,7 +3721,7 @@
     min-width: 0;
     min-height: 32px;
     padding: 0.2rem 0.4rem 0.2rem 0.25rem;
-    border-radius: 7px;
+    border-radius: min(var(--urd-radius-control), 12px);
     background: color-mix(in srgb, currentColor 3%, transparent);
     font-size: 0.82rem;
     cursor: grab;
@@ -3749,7 +3766,7 @@
   }
 
   .pp-stack-head {
-    border-radius: 7px 7px 0 0;
+    border-radius: min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px) 0 0;
     background: color-mix(in srgb, var(--urd-color-accent) 8%, transparent);
     font-weight: 600;
   }
@@ -3761,7 +3778,7 @@
   }
 
   .pp-member-last {
-    border-radius: 0 0 7px 7px;
+    border-radius: 0 0 min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px);
   }
 
   .pp-row.drop-target {
@@ -3786,7 +3803,7 @@
     width: 1.6rem;
     height: 1.2rem;
     padding: 0 0.2rem;
-    border-radius: 4px;
+    border-radius: min(var(--urd-radius-control), 4px);
     background: color-mix(in srgb, currentColor 7%, transparent);
   }
 
@@ -3848,7 +3865,7 @@
     flex: none;
     padding: 0.05rem 0.35rem;
     border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
-    border-radius: 4px;
+    border-radius: var(--urd-radius-control);
     font-size: 0.7rem;
     font-variant-numeric: tabular-nums;
     opacity: 0.8;
@@ -3956,7 +3973,7 @@
   .site-icon-preview {
     width: 1.6rem;
     height: 1.6rem;
-    border-radius: 4px;
+    border-radius: min(var(--urd-radius-control), 4px);
     object-fit: cover;
   }
 
@@ -4097,7 +4114,7 @@
     gap: 0.3rem;
     padding: 0.45rem 0.55rem;
     border: 1px solid color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
   .update-headers-card .update-run { margin-top: 0.2rem; }
@@ -4111,7 +4128,7 @@
   .update-said-more { padding-left: 1.45rem; opacity: 0.7; }
   .update-headers-hand { background: color-mix(in srgb, var(--urd-color-mark) 8%, transparent); border-color: color-mix(in srgb, var(--urd-color-mark) 45%, transparent); }
   .update-read { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; width: 100%; }
-  .update-notes-card { display: grid; gap: 0.45rem; padding: 0.55rem 0.6rem; border: 1px solid var(--urd-wash-3); border-radius: 8px; }
+  .update-notes-card { display: grid; gap: 0.45rem; padding: 0.55rem 0.6rem; border: 1px solid var(--urd-wash-3); border-radius: var(--urd-radius-float); }
   .update-excerpt {
     display: -webkit-box;
     margin: 0;
@@ -4182,7 +4199,7 @@
     padding: 1.4rem;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 12px;
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-window);
   }
 
@@ -4206,7 +4223,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     height: 2.2rem;
     padding: 0 0.6em;
   }
@@ -4250,7 +4267,7 @@
     padding: 8px 2px 6px; min-width: 0;
     background: color-mix(in srgb, currentColor 5%, transparent);
     border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: 8px; cursor: pointer; color: inherit; opacity: 0.75;
+    border-radius: var(--urd-radius-float); cursor: pointer; color: inherit; opacity: 0.75;
     font: 600 10px system-ui, sans-serif; text-align: center;
   }
   .tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -4270,7 +4287,7 @@
   /* A picture's row: the thumbnail square at the height of its column (squareBeside in lib/square-beside.js), the picker and the file's row in the column */
   .logo-pick { display: flex; align-items: flex-start; gap: 12px; }
   .logo-thumb {
-    box-sizing: border-box; width: 2.2rem; height: 2.2rem; flex: 0 0 auto; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; width: 2.2rem; height: 2.2rem; flex: 0 0 auto; border-radius: var(--urd-radius-float); display: inline-flex; align-items: center; justify-content: center;
     background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); overflow: hidden;
   }
   .logo-thumb img { max-width: 82%; max-height: 82%; }
@@ -4289,7 +4306,7 @@
     background: color-mix(in srgb, currentColor 7%, transparent);
     border: 0;
     border-bottom: 2px solid transparent;
-    border-radius: 6px 6px 2px 2px;
+    border-radius: min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px) 2px 2px;
   }
 
   .panel-body .field-filled:focus {
@@ -4347,7 +4364,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: min(var(--urd-radius-control), 12px);
     padding: 0.4em 0.5em;
     min-width: 0;
     resize: vertical;
@@ -4371,7 +4388,7 @@
     cursor: pointer;
     user-select: none;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   /* The fold marker: a drawn chevron along the row while closed, turned down when open; child combinators keep a nested group to its own state. */
@@ -4532,7 +4549,7 @@
   .ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
   .mini-label { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.6; }
   .chip { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; padding: 2px 9px; font: 600 10px system-ui, sans-serif; background: transparent; color: inherit; opacity: 0.75; }
-  .sample { padding: 11px 12px; background: color-mix(in srgb, currentColor 5%, transparent); border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: 9px; }
+  .sample { padding: 11px 12px; background: color-mix(in srgb, currentColor 5%, transparent); border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: var(--urd-radius-float); }
 
   /* The content-width sample (ADR-0018): one strip per common screen width, the track the screen and the fill the content, a fluid strip dimmed. */
   .cw-sample { display: grid; gap: 5px; }
@@ -4564,7 +4581,7 @@
   .theme-preset {
     flex: 1; min-width: 0; padding: 0; cursor: pointer; color: inherit; background: transparent;
     display: flex; flex-direction: column; align-items: stretch;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 9px; overflow: hidden;
+    border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: var(--urd-radius-float); overflow: hidden;
   }
   .theme-preset:hover { border-color: var(--urd-color-accent); }
   .theme-preset.sel { outline: 2px solid var(--urd-color-accent); outline-offset: 1px; }
@@ -4573,7 +4590,7 @@
   .theme-preset small { display: block; text-align: center; font-size: 9px; padding: 2px 0 3px; opacity: 0.8; }
 
   /* Colors: the segments and the palette rows (Light and Dark) */
-  .seg { display: inline-flex; isolation: isolate; border: 1px solid color-mix(in srgb, currentColor 18%, transparent); border-radius: 999px; overflow: hidden; }
+  .seg { display: inline-flex; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
   .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 11px system-ui, sans-serif; padding: 3px 11px; cursor: pointer; }
   /* The chosen button's pill is a layer under every button's words, so lib/seg-slide.js can slide it from the old choice to the new. */
   .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ position: relative; transition: color 0.18s ease, background 0.12s ease; }
@@ -4626,7 +4643,7 @@
     aspect-ratio: 16 / 9;
     margin: 4px 0 6px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     background: color-mix(in srgb, currentColor 7%, transparent);
     cursor: crosshair;
     touch-action: none;
@@ -4658,7 +4675,7 @@
     width: 28px;
     height: 28px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: 7px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     color: inherit;
     font-size: 16px;
@@ -4671,7 +4688,7 @@
     text-align: center;
     padding: 5px 4px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: 7px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     color: inherit;
     font-variant-numeric: tabular-nums;
@@ -4683,7 +4700,7 @@
     flex: 1;
     padding: 5px 8px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: 7px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     color: inherit;
     font-size: 0.85em;
@@ -4711,7 +4728,7 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     padding: 0.35em 0.8em;
     cursor: pointer;
     text-decoration: none;
@@ -4973,7 +4990,7 @@
     right: 16px;
     transform: translateY(-50%);
     padding: 4px 8px;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     background: var(--urd-color-text);
     color: var(--urd-color-bg);
     font-size: 0.75rem;
@@ -5014,7 +5031,7 @@
     width: 100%;
     padding: 0.45rem 0.6rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     font-size: 0.88rem;
   }
@@ -5062,7 +5079,7 @@
     padding: 0.35rem 0.6rem;
     border-top: 1px solid var(--urd-wash-3);
     font-size: 0.85rem;
-    border-radius: 0 0 6px 6px;
+    border-radius: 0 0 min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px);
   }
   .device-own.active { background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent); }
   .device-own > span:first-child { white-space: nowrap; }
@@ -5075,14 +5092,14 @@
     color: inherit;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
   .free-chip {
     display: inline-flex;
     align-items: center;
     padding: 0.3rem 0.6rem;
     border: 1px solid var(--urd-color-accent);
-    border-radius: 9px;
+    border-radius: var(--urd-radius-control);
     font-size: 0.8rem;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
@@ -5135,7 +5152,7 @@
     gap: 2px;
     padding: 2px;
     border: 1px solid var(--urd-wash-3);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
   }
 
   .toolgrp .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: transparent; }
@@ -5305,7 +5322,7 @@
     gap: 2px;
     min-width: 10.5rem;
     padding: 6px;
-    border-radius: 10px;
+    border-radius: var(--urd-radius-float);
     border: 1px solid var(--urd-wash-3);
     background: var(--urd-color-surface);
     box-shadow: var(--urd-shadow-menu);
@@ -5480,7 +5497,7 @@
     margin-bottom: 4px;
     font-weight: 600;
     border-bottom: 1px solid var(--urd-wash-3);
-    border-radius: 5px 5px 0 0;
+    border-radius: min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px) 0 0;
   }
   /* The sidebar's tree: the open panel's folds under its word, indented, and the word's arrow turned down */
   .rail .side-name { margin-right: auto; }
@@ -5524,7 +5541,7 @@
     flex-direction: column;
     width: max-content;
     padding: 4px;
-    border-radius: 9px;
+    border-radius: var(--urd-radius-float);
     border: 1px solid var(--urd-wash-3);
     color: inherit;
     background: var(--urd-color-surface);
@@ -5551,7 +5568,7 @@
     height: 28px;
     padding: 0 9px;
     border-color: transparent;
-    border-radius: 5px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     text-align: left;
     white-space: nowrap;

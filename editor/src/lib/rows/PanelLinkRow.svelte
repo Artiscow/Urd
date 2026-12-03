@@ -23,7 +23,7 @@
     text-align: left;
     background: color-mix(in srgb, currentColor 5%, transparent);
     border: 1px solid transparent;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     cursor: pointer;
   }
 

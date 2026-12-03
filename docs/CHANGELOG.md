@@ -8,6 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.6 - «Density» and «Corners»: the rows of Urd settings closer, and the admin's corners from None to Full - 3 December 2026
+
+- Urd settings gains «Density» under «Look and language», Comfortable (rows of 40 px, the default) or Compact (32 px), and 48 or 44 px on touch; it sets the rows of Urd settings in the window and in the panel, and the row kit takes it when its sizes move onto the tokens.
+- «Corners» beside it, None, Small, Medium (the default, 7 px on controls and 12 px on what floats), Large or Full, rounds the shell's buttons, fields, menus, folds and windows, the row kit, the dropdown, the confirm window and the command palette; a box taller than a line keeps its corners at 12 px at most, and a small mark at 4 px.
+- The segment buttons, in Urd settings and in the panels, change from pills to the controls' corners with the controls' edge colour.
+- Both are kept per browser (`urd-admin-density`, `urd-admin-corners`, ARCHITECTURE.md), and their words are in nb, en-GB and tr.
+- `tests/admin-corners.test.mjs` finds a corner written out in the admin, apart from the site's preview and the phone's frame, and holds the 48 files still holding one to a list that only shrinks.
+
+The independent review before the commit found these:
+
+1. Corners given as several values were half moved, one corner on the token and the others fixed; every value of a corner stands on the tokens.
+2. «Full» turned boxes of several lines into ellipses (a text field, a page's row and the page stack's head and foot, the entry chips, the import's rows, a list's row, a filled field, the device menu and the tab menu's head); they keep their corners at 12 px at most.
+3. Small boxes (a key, a count, a picture in a card) swelled under «Large» and «Full»; they keep 4 or 6 px at most.
+4. Compact padded Urd settings' rows as Comfortable did, and the docked settings' own padding overrode the token; both take the density's padding.
+5. The touch rows lost to Compact where both applied, and with that fixed Density did nothing on touch, both choices giving 48 px; Compact gives 44 px there, the smallest touch target, and ADR-0038 decision 5 says so, its earlier wording in its amended file.
+6. The Urd settings window and three controls (the rail's icons, the free chip and the capability tiles) took the wrong corners; the window takes the corners of what floats and the controls the controls'.
+7. The tip promised Density for the whole admin while only Urd settings' rows take it; the tip says so in all three languages.
+8. The confirm window and the command palette kept corners of their own; they take the tokens.
+9. The test passed a corner in a component and a corner above 14 px; the new test reads every component and every value from 4 px up.
+10. ARCHITECTURE.md did not list the two stored keys; it does.
+
 ### 0.7.43.5.5 - «Text size»: the admin's chrome from 100 to 200 %, the canvas apart - 3 December 2026
 
 - Urd settings gains «Text size», from 100 to 200 % in steps of ten and applied when the slider is let go; it zooms the admin's chrome whole (the top bar, the tabs, the panel, the windows, the toasts, the stage's tables and what floats over the canvas), never the canvas, and its words are in nb, en-GB and tr.

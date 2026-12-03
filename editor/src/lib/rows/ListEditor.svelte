@@ -69,7 +69,7 @@
     align-items: flex-start;
     gap: 6px;
     min-width: 0;
-    border-radius: 6px;
+    border-radius: min(var(--urd-radius-control), 12px);
   }
 
   .row-list-grip {

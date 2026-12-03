@@ -249,7 +249,7 @@
     overflow: hidden;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 12px;
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-window);
   }
 
@@ -295,7 +295,7 @@
     color: inherit;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
 
   /* The list scrolls on its own where the window is too low for every section */
@@ -351,7 +351,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     opacity: 0.78;
   }
 
@@ -410,7 +410,7 @@
     cursor: pointer;
     background: transparent;
     border: 0;
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
 
   .st-nav-item:hover {
@@ -455,7 +455,7 @@
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
 
   .st-keys:hover {
@@ -471,7 +471,7 @@
     font: 600 11px/1.5 system-ui, sans-serif;
     border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
-    border-radius: 5px;
+    border-radius: var(--urd-radius-control);
   }
 
   .st-version {
@@ -500,7 +500,7 @@
     cursor: pointer;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
 
   .st-close:hover {

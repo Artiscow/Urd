@@ -20,7 +20,7 @@
     font-size: 0.85rem;
     text-align: center;
     border: 1px dashed color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
   }
 
   .row-empty > span {

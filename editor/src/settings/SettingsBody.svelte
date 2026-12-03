@@ -81,11 +81,12 @@
 
   /* A row: the name at the left, the control in a column of its own at the right; a pictured choice and a text field stand under the name at the full width */
   .st-row {
+    min-height: var(--urd-row);
     display: grid;
     grid-template-columns: minmax(0, 1fr) 14rem;
     gap: 0.4rem 1rem;
     align-items: center;
-    padding: 0.5rem 0;
+    padding: var(--urd-row-pad) 0;
     border-bottom: 1px solid var(--urd-wash-2);
   }
 
@@ -105,7 +106,7 @@
     position: absolute;
     inset: 0 -0.6rem;
     z-index: -1;
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
     animation: st-flash 1.9s ease-out forwards;
     pointer-events: none;
@@ -217,7 +218,7 @@
   .compact .st-row {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.35rem;
-    padding: 0.4rem 0;
+    padding: var(--urd-row-pad) 0;
     border-bottom: 0;
   }
 

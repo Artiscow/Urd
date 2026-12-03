@@ -65,7 +65,7 @@
     cursor: pointer;
     background: color-mix(in srgb, currentColor 5%, transparent);
     border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
-    border-radius: 9px;
+    border-radius: var(--urd-radius-float);
   }
 
   .st-tile:hover {
@@ -136,7 +136,7 @@
     color: inherit;
     background: var(--urd-color-bg);
     border: 1px solid var(--urd-color-edge);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-control);
   }
 
   .st-text::placeholder {

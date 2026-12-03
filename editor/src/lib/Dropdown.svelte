@@ -156,7 +156,7 @@
     text-align: left;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     padding: 0.45em 0.6em;
     cursor: pointer;
   }
@@ -231,7 +231,7 @@
     color: inherit;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-menu);
   }
 
@@ -261,7 +261,7 @@
     text-align: left;
     background: transparent;
     border: 0;
-    border-radius: 5px;
+    border-radius: var(--urd-radius-control);
     padding: 0.4em 0.6em;
     min-height: 0;
     cursor: pointer;

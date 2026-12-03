@@ -136,7 +136,7 @@
     text-align: left;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
+    border-radius: min(var(--urd-radius-control), 12px);
   }
 
   .dest-choice.on {
@@ -171,7 +171,7 @@
     font-size: 0.85rem;
     background: var(--urd-wash-2);
     border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
   }
 
   .dest-choice:not(.on) :global(.dd-btn) {

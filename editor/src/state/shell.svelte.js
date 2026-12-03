@@ -44,6 +44,8 @@ const ADMIN_THEMES = $derived([...THEME_IDS.map((id) => [id, ta(`adminTheme.${id
 const ADMIN_SCHEMES = $derived([['system', ta('adminScheme.system')], ['light', ta('adminScheme.light')], ['dark', ta('adminScheme.dark')]]);
 const MORE_CONTRAST_OPTIONS = $derived([['system', ta('moreContrast.system')], ['on', ta('moreContrast.on')]]);
 const SELECTION_COLOUR_OPTIONS = $derived([['blue', ta('selectionColour.blue')], ['accent', ta('selectionColour.accent')]]);
+const DENSITY_OPTIONS = $derived([['comfortable', ta('density.comfortable')], ['compact', ta('density.compact')]]);
+const CORNERS_OPTIONS = $derived(['none', 'small', 'medium', 'large', 'full'].map((id) => [id, ta(`corners.${id}`)]));
 
 // A stored Norwegian theme id is mapped on read, and the effect below writes the current id back.
 const LEGACY_ADMIN_THEMES = { lilla: 'purple', bronn: 'well', gull: 'gold', graa: 'grey', nordlys: 'aurora', skumring: 'dusk', glo: 'ember' };
@@ -79,6 +81,8 @@ let adminScheme = $state(storedChoice('urd-admin-scheme', ['system', 'light', 'd
 let adminCustom = $state(storedCustom());
 let moreContrast = $state(storedChoice('urd-admin-contrast', ['system', 'on'], 'system'));
 let selectionColour = $state(storedChoice('urd-admin-selection', ['blue', 'accent'], 'blue'));
+let adminDensity = $state(storedChoice('urd-admin-density', ['comfortable', 'compact'], 'comfortable'));
+let adminCorners = $state(storedChoice('urd-admin-corners', ['none', 'small', 'medium', 'large', 'full'], 'medium'));
 /** «Text size» from 100 to 200 %, in steps of ten. */
 let adminTextSize = $state((() => {
   const n = Number(localStorage.getItem('urd-admin-text-size'));
@@ -104,6 +108,8 @@ function applyAdminTokens(tokens) {
   for (const [name, value] of Object.entries(cssVars(tokens, { selection: selectionColour }))) root.style.setProperty(name, value);
   root.style.colorScheme = tokens.scheme;
   root.dataset.adminScheme = tokens.scheme;
+  root.dataset.adminDensity = adminDensity;
+  root.dataset.adminCorners = adminCorners;
   root.style.setProperty('--urd-text-size', String(adminTextSize / 100));
   // A help card on the body takes «Text size» as its scale where the browser draws the zoom the chrome takes it by.
   root.style.setProperty('--urd-chrome-scale', String(typeof CSS !== 'undefined' && CSS.supports?.('zoom', '2') ? adminTextSize / 100 : 1));
@@ -1267,6 +1273,8 @@ export function effects() {
       keepChoice('urd-admin-contrast', moreContrast, 'system');
       keepChoice('urd-admin-selection', selectionColour, 'blue');
       keepChoice('urd-admin-text-size', String(adminTextSize), '100');
+      keepChoice('urd-admin-density', adminDensity, 'comfortable');
+      keepChoice('urd-admin-corners', adminCorners, 'medium');
       if (adminCustom) localStorage.setItem('urd-admin-custom', JSON.stringify(adminCustom));
     } catch {
       // The storage refused the write.
@@ -1398,6 +1406,12 @@ export const shellState = {
   get moreContrast() { return moreContrast; },
   set moreContrast(v) { moreContrast = v; },
   get selectionColour() { return selectionColour; },
+  get DENSITY_OPTIONS() { return DENSITY_OPTIONS; },
+  get CORNERS_OPTIONS() { return CORNERS_OPTIONS; },
+  get adminDensity() { return adminDensity; },
+  set adminDensity(v) { adminDensity = v; },
+  get adminCorners() { return adminCorners; },
+  set adminCorners(v) { adminCorners = v; },
   get adminTextSize() { return adminTextSize; },
   set adminTextSize(v) { adminTextSize = Math.min(200, Math.max(100, Math.round(Number(v) / 10) * 10)) || 100; },
   set selectionColour(v) { selectionColour = v; },

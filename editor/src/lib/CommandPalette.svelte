@@ -147,7 +147,7 @@
     overflow: hidden;
     background: var(--urd-color-surface);
     border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
-    border-radius: 14px;
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-window);
   }
 
@@ -183,7 +183,7 @@
     font: 600 10px/1.4 system-ui, sans-serif;
     opacity: 0.55;
     border: 1px solid currentColor;
-    border-radius: 5px;
+    border-radius: min(var(--urd-radius-control), 4px);
   }
 
   .kp-list {
@@ -207,7 +207,7 @@
   .kp-row {
     display: flex;
     align-items: center;
-    border-radius: 8px;
+    border-radius: min(var(--urd-radius-control), 12px);
   }
   .kp-row.marked { background: var(--urd-wash-2); }
   /* The row carries the one highlight, for the pointer and the arrow keys alike; the item keeps none of the shell's button hover. */
@@ -221,7 +221,7 @@
     height: 1.8rem;
     margin-right: 0.2rem;
     border: 0;
-    border-radius: 6px;
+    border-radius: var(--urd-radius-control);
     background: transparent;
     color: inherit;
     opacity: 0.3;
@@ -246,7 +246,7 @@
     text-align: left;
     background: transparent;
     border: 0;
-    border-radius: 8px;
+    border-radius: min(var(--urd-radius-control), 12px);
     cursor: pointer;
   }
 
