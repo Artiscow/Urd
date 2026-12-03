@@ -52,10 +52,10 @@
     display: flex;
     flex-direction: column;
     max-height: calc(100vh - 16px);
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 11px;
     background: var(--urd-color-surface);
-    box-shadow: 0 18px 40px rgb(0 0 0 / 50%);
+    box-shadow: var(--urd-shadow-window);
     color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, -apple-system, "Segoe UI", sans-serif);
   }

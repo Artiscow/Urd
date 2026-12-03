@@ -95,7 +95,7 @@
   }
 
   .ps-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   /* The pages down the left on the darker ground, the fields at the right in their own scroll */
@@ -106,9 +106,9 @@
     height: min(680px, 100%);
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 14px;
-    box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .ps-list {
@@ -144,7 +144,7 @@
   }
 
   .ps-page:hover {
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   /* The chosen page: its name on a faint accent surface, never a line at the edge */
@@ -187,7 +187,7 @@
   }
 
   .ps-hidden {
-    color: #d9b44a;
+    color: var(--urd-color-mark);
     opacity: 1;
   }
 
@@ -196,7 +196,7 @@
     align-items: flex-start;
     gap: 0.6rem;
     padding: 1rem 1.1rem 0.7rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .ps-words {
@@ -230,12 +230,12 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
   .ps-x:hover {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   .ps-body {

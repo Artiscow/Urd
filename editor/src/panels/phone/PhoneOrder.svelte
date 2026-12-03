@@ -377,9 +377,9 @@
     font-size: 0.85rem;
     color: var(--urd-color-text);
     background: var(--urd-color-bg);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .pp-menu:focus {
@@ -403,7 +403,7 @@
 
   .pp-menu > button:hover:not(:disabled),
   .pp-menu > button:focus-visible {
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     outline: none;
   }
 

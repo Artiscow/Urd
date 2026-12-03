@@ -467,7 +467,7 @@
   }
 
   .ld-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   /* Beside the field: a small box placed by measuring (place), no backdrop, the panel's own look */
@@ -492,9 +492,9 @@
     overflow: hidden;
     font-size: 0.9rem;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 12px;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   /* The dialog with the rail: the kinds on the left on a darker ground, the picked row in the surface's own colour.
@@ -511,7 +511,7 @@
     flex-direction: column;
     gap: 2px;
     padding: 0.8rem 0 0.8rem 0.6rem;
-    background: color-mix(in srgb, var(--urd-color-surface) 70%, black);
+    background: var(--urd-color-well);
   }
 
   .ld-rail-head {
@@ -613,8 +613,8 @@
     padding: 0.4rem 0.6rem;
     font: inherit;
     color: inherit;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 15%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 7px;
   }
 
@@ -646,7 +646,7 @@
   }
 
   .ld-row:hover {
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   .ld-row.on {
@@ -690,7 +690,7 @@
   }
 
   .ld-note.place-error {
-    color: #e05252;
+    color: var(--urd-color-error);
   }
 
   .ld-none {

@@ -60,7 +60,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 8px;
   }
 

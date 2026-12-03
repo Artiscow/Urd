@@ -151,8 +151,8 @@
     font: inherit;
     color: inherit;
     text-align: left;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 18%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     padding: 0.45em 0.6em;
     cursor: pointer;
@@ -227,9 +227,9 @@
     padding: 5px;
     color: inherit;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
-    box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   /* The anchored branch: the popover is placed against the button by CSS, at least as wide as the button. */
@@ -279,7 +279,7 @@
   }
 
   .dd-opt:hover {
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
   .dd-opt.selected {

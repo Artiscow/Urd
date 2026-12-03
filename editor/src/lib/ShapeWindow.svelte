@@ -343,7 +343,7 @@
   }
 
   .sw-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   .sw-card {
@@ -353,9 +353,9 @@
     max-height: 100%;
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 14px;
-    box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .sw-head {
@@ -364,7 +364,7 @@
     align-items: center;
     gap: 0.5rem 0.75rem;
     padding: 0.7rem 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 12%);
+    border-bottom: 1px solid var(--urd-wash-3);
   }
 
   .sw-head h2 {
@@ -388,7 +388,7 @@
 
   .sw-view {
     padding: 1.1rem;
-    background: rgb(0 0 0 / 28%) radial-gradient(rgb(255 255 255 / 7%) 1px, transparent 1px) 0 0 / 14px 14px;
+    background: var(--urd-shade-2) radial-gradient(var(--urd-wash-2) 1px, transparent 1px) 0 0 / 14px 14px;
   }
 
   .sw-stick {
@@ -413,12 +413,12 @@
   }
 
   .sw-shape {
-    fill: color-mix(in srgb, var(--urd-color-accent) 85%, black);
+    fill: color-mix(in srgb, var(--urd-color-accent) 85%, var(--urd-color-stage));
   }
 
   .sw-arrow {
     fill: none;
-    stroke: #fff;
+    stroke: var(--urd-color-accent-text);
     stroke-width: 7;
     stroke-linecap: round;
     stroke-linejoin: round;
@@ -432,13 +432,13 @@
 
   .sw-mark-hit {
     fill: transparent;
-    stroke: rgb(255 255 255 / 38%);
+    stroke: color-mix(in srgb, var(--urd-color-accent-text) 45%, transparent);
     stroke-width: 0.8;
     stroke-dasharray: 2 2;
   }
 
   .sw-mark:focus .sw-mark-hit {
-    stroke: #fff;
+    stroke: var(--urd-color-accent-text);
   }
 
   .sw-point-at {
@@ -461,13 +461,13 @@
   }
 
   .sw-point-at:focus-visible .sw-handle {
-    stroke: #fff;
+    stroke: var(--urd-color-text);
     stroke-width: 2.2;
   }
 
   @media (hover: hover) {
     .sw-mark:hover .sw-mark-hit {
-      stroke: #fff;
+      stroke: var(--urd-color-accent-text);
     }
   }
 
@@ -511,7 +511,7 @@
     color: inherit;
     font: 600 0.66rem / 1.15 inherit;
     text-align: center;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     border: 1px solid transparent;
     border-radius: 8px;
     cursor: pointer;
@@ -522,13 +522,13 @@
   }
 
   .sw-tile:focus-visible {
-    outline: 2px solid #fff;
+    outline: 2px solid var(--urd-color-text);
     outline-offset: 1px;
   }
 
   @media (hover: hover) {
     .sw-tile:hover {
-      border-color: rgb(255 255 255 / 25%);
+      border-color: var(--urd-wash-5);
     }
   }
 
@@ -580,7 +580,7 @@
 
   .sw-point {
     padding: 0.6rem 0.75rem;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 </style>

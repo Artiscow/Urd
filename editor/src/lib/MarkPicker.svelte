@@ -239,10 +239,10 @@
     z-index: 100050;
     width: 286px;
     padding: 8px;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
     background: var(--urd-admin-surface);
-    box-shadow: 0 16px 40px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   /* The anchored branch: CSS places the card under the trigger and flips it away from the viewport edge. */
@@ -276,7 +276,7 @@
     padding: 3px;
     margin-bottom: 8px;
     border-radius: 8px;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   .mp-tab {
@@ -312,9 +312,9 @@
     width: 100%;
     margin-bottom: 8px;
     padding: 6px 9px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     color: inherit;
     font: inherit;
     font-size: 0.82rem;
@@ -343,7 +343,7 @@
     padding: 0;
     border: 1px solid transparent;
     border-radius: 7px;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
     color: inherit;
     cursor: pointer;
     overflow: hidden;
@@ -383,7 +383,7 @@
 
   .mp-none,
   .mp-upload {
-    border: 1px dashed rgb(255 255 255 / 22%);
+    border: 1px dashed var(--urd-color-edge);
     background: none;
     opacity: 0.8;
   }

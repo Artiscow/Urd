@@ -15,7 +15,7 @@
   const templateIds = $derived(ed.templateIds);
   const { addPage, handleDeleteTemplate, selectPage, templateStores } = ed;
 
-  /** The new page's name turned down: the field keeps it in dark red with the reason as its tooltip, until the next keystroke. */
+  /** The new page's name turned down: the field keeps it in the error colour with the reason as its tooltip, until the next keystroke. */
   let newPageError = $state(null);
 
   async function createPage() {
@@ -137,7 +137,7 @@
   }
 
   .page-row :global(.row-hidden) {
-    color: #d9b44a;
+    color: var(--urd-color-mark);
   }
 
   /* The count of parts still to fill in, in the same amber as a hidden page's eye */
@@ -146,8 +146,8 @@
     min-width: 1.2rem;
     padding: 0 0.3rem;
     border-radius: 999px;
-    background: color-mix(in srgb, #d9b44a 22%, transparent);
-    color: #d9b44a;
+    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
+    color: var(--urd-color-mark);
     font-family: ui-monospace, monospace;
     font-size: 0.72rem;
     line-height: 1.2rem;

@@ -8,6 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.3 - Every admin colour on the tokens, and the light versions following the computer - 3 December 2026
+
+- app.css's 205 colours and those of 63 components stand on the tokens: the edges of fields, buttons, chips and switches at the 3:1 edge where they measured 1.6 to 1.9:1, dividers and hovers on washes of the text, shadows and the scrim on their tokens, and the mark, errors, done states and the removal's red on colours of their own in dark and light.
+- The colour list is empty, so «System» shows the light versions on a light computer; the colour test keeps only the colour picker's spectrum, hue and opacity and the picture editor's checkers, crop, knobs and hue wheel apart, rule by rule.
+- What stands on the dark area round the page (its dots, the loading cover and the cover's picture in Urd settings) draws in a light colour of its own, and the cover's runes in the accent lifted until it reads at 3:1 there.
+- The canvas's removals take the admin's red with its hover and edges, and the page in the canvas follows the computer's light or dark, never the admin's.
+- The status colours used as words are darker in the light versions and the error lighter in the dark ones, with their washes at 14 % at most, so each reads at 4.5:1 on the panels, on its wash and on the Background; the theme test holds all three.
+
+The independent review before the commit found these:
+
+1. «Undo the publish», «Discard drafts» and the picture editor's removal stood on an error wash with error words at 2.4 to 3.8:1; they stand on the removal's red.
+2. The mark and the done green as words fell under 4.5:1 in the light versions (4.07:1 in Dusk) and to 3.1 to 3.8:1 on their washes; darker colours and lighter washes (above).
+3. The converter laid theme tokens over the picture editor's crop, its thirds, the checkers and the colour picker's knob rings, which stand on content, and a token's hover in the colour picker turned white on light panels; the drawing rules keep their own colours and the hover takes the quiet text.
+4. The switch's knob on the accent was the text colour, at 2.3:1 in light; it takes the accent's own text.
+5. The runestone's cut runes were stroked in the Background, near-white on the dark stage in light, and the rune circle's accent read at 2.1 to 3.1:1 there; both take the stage's colours (above).
+6. The shape window's focused point drew black on its dark ground, and its idle ring dark on the accent in light; they take the text and a mix of the accent's text.
+7. Twelve windows' backdrops used a shade of 24 % in light where the scrim exists; they use the scrim.
+8. Nine fields kept hairline borders at 1.4 to 1.6:1 beside the 3:1 edges, the confirm window's red button had an error-coloured border, and the phone's bezel ring was dark on the dark stage in light; they take the edge, the removal's edge and the stage's light colour.
+9. The canvas's removals kept the dark versions' red in a light admin; they take the admin's red.
+10. About twenty comments still said «dark red» or assumed a dark admin; they name the removal's red and the error colour.
+
 ### 0.7.43.5.2 - The admin's colours on one set of tokens: eight themes in dark and light, more contrast and the selection's blue - 3 December 2026
 
 - Every admin colour theme is five colours in a dark and a light version, at the tints chosen on the canvas, in one module (`editor/src/lib/admin-themes.js`) that works out quiet text, edges, fills, shades and shadows at the floors of ADR-0038; Heather is new, and the theme blocks in app.css are gone.

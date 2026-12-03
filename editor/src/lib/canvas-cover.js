@@ -31,10 +31,10 @@ export function coverLookOf(raw) {
   return COVER_LOOKS.includes(raw) ? raw : 'circle';
 }
 
-const ACCENT = 'var(--urd-color-accent)';
+const ACCENT = 'var(--urd-color-stage-accent)';
 /** The canvas's ground, which the cover lies in (app.css .frame-wrap). */
-const GROUND = 'color-mix(in srgb, var(--urd-color-bg) 70%, black)';
-const LIGHT = `color-mix(in srgb, ${ACCENT} 55%, white)`;
+const GROUND = 'var(--urd-color-stage)';
+const LIGHT = `color-mix(in srgb, ${ACCENT} 55%, var(--urd-color-on-stage))`;
 
 /** The three runes of Urd's name, ᚢ ᚱ ᛞ, in a 120 by 120 box. */
 const RUNES = ['M28 76 V46 L44 53 V76', 'M54 76 V46 L65 54 L54 62 L66 76', 'M76 46 V76 L92 46 V76 M76 46 L92 76'];
@@ -87,7 +87,7 @@ const ART = {
   stone: () => `<path d="M12 112 H108" ${stroke('currentColor', 1, ' stroke-opacity="0.12"')}/>`
     + `<path d="M30 112 L22 68 L30 30 L52 12 L80 15 L97 46 L95 112 Z" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-opacity="0.18" stroke-width="1.2" stroke-linejoin="round"/>`
     + `<path d="M30 30 L44 36 L52 12 M44 36 L80 15 M22 68 L28 63 L30 30 M97 46 L91 49" ${stroke('currentColor', 1, ' stroke-opacity="0.1"')}/>`
-    + `<g transform="translate(9 18) scale(0.85)">${runes(stroke('var(--urd-color-bg)', 5), SPANS.stoneCut)}<g class="cc-glow">${runes(stroke(LIGHT, 2.6), SPANS.stoneLit)}</g></g>`
+    + `<g transform="translate(9 18) scale(0.85)">${runes(stroke(GROUND, 5), SPANS.stoneCut)}<g class="cc-glow">${runes(stroke(LIGHT, 2.6), SPANS.stoneLit)}</g></g>`
     + [[38, 104, 1.3, 0], [52, 108, 1, 0.5], [66, 102, 1.4, 1], [80, 106, 1.1, 1.5], [90, 100, 1.2, 2], [58, 110, 1, 2.4]]
       .map(([cx, cy, r, d]) => `<circle cx="${cx}" cy="${cy}" r="${r}" class="cc-mote" style="--d:${d}s" fill="${LIGHT}" opacity="0"/>`).join(''),
 };
@@ -107,5 +107,5 @@ export function coverArt(look) {
  * @returns {string}
  */
 export function coverPicture(look) {
-  return `<rect x="1" y="1" width="62" height="38" rx="2" fill="${GROUND}"/><svg x="14" y="2" width="36" height="36" viewBox="0 0 120 120" overflow="visible">${ART[coverLookOf(look)]()}</svg>`;
+  return `<rect x="1" y="1" width="62" height="38" rx="2" fill="${GROUND}"/><svg x="14" y="2" width="36" height="36" viewBox="0 0 120 120" overflow="visible" style="color: var(--urd-color-on-stage)">${ART[coverLookOf(look)]()}</svg>`;
 }

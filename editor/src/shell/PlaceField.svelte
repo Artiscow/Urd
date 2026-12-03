@@ -87,9 +87,9 @@
     font-size: 0.8rem;
   }
 
-  /* A warning: amber, the reason in the tooltip; an error is the panels' dark red (aria-invalid) */
+  /* A warning: amber, the reason in the tooltip; an error takes the error colour (aria-invalid) */
   .pf .pf-input.warn {
-    border-color: color-mix(in srgb, #d9b44a 70%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-mark) 70%, transparent);
   }
 
   /* The arrow inside the field's frame at its right end, on a faint fill of its own, kept in the field under the shell's hover and press */
@@ -107,7 +107,7 @@
     padding: 0;
     color: inherit;
     cursor: pointer;
-    background: rgb(255 255 255 / 9%);
+    background: var(--urd-wash-2);
     border: 0;
     border-radius: 5px;
     opacity: 0.85;
@@ -116,7 +116,7 @@
 
   .pf .pf-caret:hover,
   .pf .pf-caret.open {
-    background: rgb(255 255 255 / 17%);
+    background: var(--urd-wash-4);
     border-color: transparent;
     opacity: 1;
   }
@@ -140,9 +140,9 @@
     color: var(--urd-color-text);
     font-family: var(--urd-font-body, system-ui, sans-serif);
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 9px;
-    box-shadow: 0 14px 34px rgb(0 0 0 / 50%);
+    box-shadow: var(--urd-shadow-menu);
     scrollbar-width: thin;
   }
 
@@ -174,7 +174,7 @@
 
   .pf-place:hover,
   .pf-place:focus-visible {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
     outline: none;
   }
 

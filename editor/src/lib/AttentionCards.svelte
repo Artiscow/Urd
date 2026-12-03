@@ -144,18 +144,18 @@
     width: 260px;
     padding: 10px 12px;
     border-radius: 10px;
-    border: 1px solid color-mix(in srgb, #e2b84a 55%, transparent);
-    background: color-mix(in srgb, var(--urd-color-surface) 92%, #e2b84a);
+    border: 1px solid color-mix(in srgb, var(--urd-color-mark) 55%, transparent);
+    background: color-mix(in srgb, var(--urd-color-surface) 92%, var(--urd-color-mark));
     color: var(--urd-color-text);
     font: 500 12.5px/1.35 system-ui, sans-serif;
-    box-shadow: 0 8px 22px rgb(0 0 0 / 35%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   /* The section the card is about, in the review flag's amber, one line cut short with an ellipsis */
   .rc-name {
     max-width: 100%;
     overflow: hidden;
-    color: #e2b84a;
+    color: var(--urd-color-mark);
     font-size: 10.5px;
     font-weight: 700;
     letter-spacing: 0.04em;
@@ -177,14 +177,14 @@
     border: 0;
     border-radius: 999px;
     padding: 4px 12px;
-    background: #e2b84a;
-    color: #1a1508;
+    background: var(--urd-color-mark);
+    color: var(--urd-color-on-mark);
     font: 600 12px system-ui, sans-serif;
     cursor: pointer;
   }
 
   .rc-done:hover {
-    background: color-mix(in srgb, #e2b84a 85%, white);
+    background: color-mix(in srgb, var(--urd-color-mark) 85%, var(--urd-color-text));
   }
 
   .rc-done:focus-visible {

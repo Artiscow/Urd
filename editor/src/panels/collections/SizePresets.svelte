@@ -157,7 +157,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -177,9 +177,9 @@
     font-size: 0.85rem;
     color: var(--urd-color-text);
     background: var(--urd-color-bg);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .sp-fixed {
@@ -223,7 +223,7 @@
 
   .sp-card > .sp-item:hover,
   .sp-card > .sp-item:focus-visible {
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     outline: none;
   }
 
@@ -251,7 +251,7 @@
     height: 1px;
     margin: 3px 0;
     border: 0;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
   .sp-fields {
@@ -278,7 +278,7 @@
     font-size: 0.85rem;
     color: inherit;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
   }
 

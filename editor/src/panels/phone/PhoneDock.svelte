@@ -24,7 +24,7 @@
     flex: none;
     overflow: hidden;
     background: var(--urd-color-surface);
-    border-left: 1px solid rgb(255 255 255 / 8%);
+    border-left: 1px solid var(--urd-wash-2);
   }
 
   .phone-dock-body {
@@ -48,7 +48,7 @@
     cursor: pointer;
     background: var(--urd-color-surface);
     border: 0;
-    border-left: 1px solid rgb(255 255 255 / 8%);
+    border-left: 1px solid var(--urd-wash-2);
     opacity: 0.7;
   }
 

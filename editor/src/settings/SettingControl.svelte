@@ -132,7 +132,7 @@
     font-size: 0.88rem;
     color: inherit;
     background: var(--urd-color-bg);
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 8px;
   }
 

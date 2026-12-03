@@ -230,7 +230,7 @@
   display: inline-flex;
 }
 
-/* A saved colour's deletion: the bin on the dark red every deletion draws, small on the swatch's corner */
+/* A saved colour's deletion: the bin on the removal's red every deletion draws, small on the swatch's corner */
 .urd-cp-del {
   position: absolute;
   top: -6px;
@@ -241,18 +241,18 @@
   align-items: center;
   justify-content: center;
   padding: 0;
-  border: 1px solid #7d2a31;
+  border: 1px solid var(--urd-admin-danger-edge, #7d2a31);
   border-radius: 50%;
-  background: #5e1c22;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger, #5e1c22);
+  color: var(--urd-admin-on-danger, #ffd4d4);
   font-size: 10px;
   line-height: 1;
   cursor: pointer;
 }
 
 .urd-cp-del:is(:hover, :focus-visible) {
-  background: #7a222a;
-  border-color: #9a3a42;
+  background: var(--urd-admin-danger-hover, #7a222a);
+  border-color: var(--urd-admin-danger-edge-hover, #9a3a42);
 }
 
 .urd-cp-del svg {
@@ -310,14 +310,14 @@ body.urd-marqueeing {
   background: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 12%, transparent);
 }
 
-/* The delete button in the selection bar: the bin on the dark red of every deletion, lighter on hover. */
+/* The delete button in the selection bar: the bin on the removal's red of every deletion, lighter on hover. */
 .urd-multi-toolbar .urd-multi-delete {
-  background: #5e1c22;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger, #5e1c22);
+  color: var(--urd-admin-on-danger, #ffd4d4);
 }
 
 .urd-multi-toolbar .urd-multi-delete:is(:hover, :focus-visible) {
-  background: #7a222a;
+  background: var(--urd-admin-danger-hover, #7a222a);
 }
 
 /* The drag handle in the selection bar: the whole selection is dragged as one. */
@@ -1586,16 +1586,16 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   font-weight: 700;
 }
 
-/* A deletion: the bin and its words on the dark red every deletion stands on, lighter under the pointer, brightest while a second press waits */
+/* A deletion: the bin and its words on the removal's red every deletion stands on, lighter under the pointer, brightest while a second press waits */
 .urd-preview .urd-ctx-danger {
-  color: #ffd4d4;
-  background: #5e1c22;
+  color: var(--urd-admin-on-danger, #ffd4d4);
+  background: var(--urd-admin-danger, #5e1c22);
 }
 
 .urd-preview .urd-ctx-danger:hover,
 .urd-preview .urd-ctx-danger:focus-visible {
-  color: #ffd4d4;
-  background: #7a222a;
+  color: var(--urd-admin-on-danger, #ffd4d4);
+  background: var(--urd-admin-danger-hover, #7a222a);
 }
 
 .urd-preview .urd-ctx-danger svg {
@@ -1705,8 +1705,8 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 }
 
 .urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) .urd-edit-delete {
-  background: #5e1c22;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger, #5e1c22);
+  color: var(--urd-admin-on-danger, #ffd4d4);
 }
 
 /* By area: the tools in three joined clusters, Content, Style and Placement, each its own shade of the accent */
@@ -1862,7 +1862,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 }
 
 .urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) .urd-edit-delete:is(:hover, :focus-visible) {
-  background: #7a222a;
+  background: var(--urd-admin-danger-hover, #7a222a);
 }
 
 /* Areas apart: one capsule, a line between Content, Style and Placement */
@@ -1892,15 +1892,15 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   }
 }
 
-/* The block's delete on its bar: a bin on the dark red of every deletion, the admin's too, lighter on hover; each look above keeps it so */
+/* The block's delete on its bar: a bin on the removal's red of every deletion, the admin's too, lighter on hover; each look above keeps it so */
 .urd-preview .urd-edit-toolbar .urd-edit-delete {
   cursor: pointer;
-  background: #5e1c22;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger, #5e1c22);
+  color: var(--urd-admin-on-danger, #ffd4d4);
 }
 
 .urd-preview .urd-edit-toolbar .urd-edit-delete:is(:hover, :focus-visible) {
-  background: #7a222a;
+  background: var(--urd-admin-danger-hover, #7a222a);
 }
 
 .urd-preview .urd-edit-resize {
@@ -2808,8 +2808,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border-radius: 5px;
   padding: 4px 5px;
   cursor: pointer;
-  background: #5e1c22;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger, #5e1c22);
+  color: var(--urd-admin-on-danger, #ffd4d4);
   line-height: 0;
 }
 
@@ -2818,7 +2818,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 }
 
 .urd-preview .urd-preset-menu .urd-template-delete:is(:hover, :focus-visible) {
-  background: #7a222a;
+  background: var(--urd-admin-danger-hover, #7a222a);
 }
 
 .urd-preview .urd-template-empty {
@@ -2966,15 +2966,15 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   color: var(--urd-admin-accent-text, #fff);
 }
 
-/* The section's delete: the bin on the dark red of every removal, lighter on hover, bright red while armed (preview-edit.js armedButton). */
+/* The section's delete: the bin on the removal's red of every removal, lighter on hover, bright red while armed (preview-edit.js armedButton). */
 .urd-preview .urd-section-toolbar button.urd-sec-delete {
-  background: #5e1c22;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger, #5e1c22);
+  color: var(--urd-admin-on-danger, #ffd4d4);
 }
 
 .urd-preview .urd-section-toolbar button.urd-sec-delete:is(:hover, :focus-visible) {
-  background: #7a222a;
-  color: #ffd4d4;
+  background: var(--urd-admin-danger-hover, #7a222a);
+  color: var(--urd-admin-on-danger, #ffd4d4);
 }
 
 .urd-preview .urd-section-toolbar button.urd-sec-delete.urd-armed {

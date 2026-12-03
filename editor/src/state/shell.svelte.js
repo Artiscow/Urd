@@ -115,6 +115,9 @@ function sendAdminTheme() {
     select: selectionColour === 'accent' ? t.accent : SELECTION_BLUE,
     danger: t.danger,
     'on-danger': t.onDanger,
+    'danger-hover': t.dangerHover,
+    'danger-edge': t.dangerEdge,
+    'danger-edge-hover': t.dangerEdgeHover,
   });
 }
 
@@ -369,7 +372,7 @@ async function init() {
 // The editor's own confirm(): a promise-based modal, one at a time.
 let confirmBox = $state(null);
 
-/** `sections`: several things to weigh, each under its heading ({heading, lines}); `danger`: the answer undoes much, and its button is dark red. */
+/** `sections`: several things to weigh, each under its heading ({heading, lines}); `danger`: the answer undoes much, and its button stands on the removal's red. */
 function askConfirm({ title, lines = [], sections = [], okLabel = ta('confirm.ok'), cancelLabel = ta('confirm.cancel'), danger = false }) {
   return new Promise((resolve) => {
     confirmBox = { title, lines, sections, okLabel, cancelLabel, danger, resolve };

@@ -27,8 +27,8 @@
     padding: 0 0.3rem;
     box-sizing: border-box;
     border-radius: 999px;
-    background: color-mix(in srgb, #e2b84a 22%, transparent);
-    color: #e2b84a;
+    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
+    color: var(--urd-color-mark);
     font-weight: 700;
     line-height: 1;
     vertical-align: 0.1cap;
@@ -71,8 +71,8 @@
     min-width: 0.85rem;
     height: 0.85rem;
     padding: 0 0.2rem;
-    background: #e2b84a;
-    color: #1a1500;
+    background: var(--urd-color-mark);
+    color: var(--urd-color-on-mark);
     font-size: 0.72rem;
     vertical-align: baseline;
   }

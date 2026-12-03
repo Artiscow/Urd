@@ -244,7 +244,7 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.7rem 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .ct-title {
@@ -260,7 +260,7 @@
     font: inherit;
     color: inherit;
     background: var(--urd-color-bg);
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -309,7 +309,7 @@
 
   .ct-table td {
     padding: 0.45rem 0.5rem;
-    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-top: 1px solid var(--urd-wash-2);
     vertical-align: middle;
   }
 
@@ -318,7 +318,7 @@
   }
 
   .ct-table tbody tr:hover {
-    background: rgb(255 255 255 / 4%);
+    background: var(--urd-wash-1);
   }
 
   /* The chosen entry's row: a faint accent surface, never a line at the edge */
@@ -359,11 +359,11 @@
     height: 2.4rem;
     overflow: hidden;
     border-radius: 6px;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   .ct-thumb.empty {
-    border: 1px dashed rgb(255 255 255 / 22%);
+    border: 1px dashed var(--urd-color-edge);
     opacity: 0.6;
   }
 
@@ -386,7 +386,7 @@
     display: grid;
     grid-template-rows: auto minmax(0, 1fr);
     min-height: 0;
-    border-left: 1px solid rgb(255 255 255 / 8%);
+    border-left: 1px solid var(--urd-wash-2);
     background: var(--urd-color-bg);
   }
 

@@ -162,7 +162,7 @@
 
   .pc-away:hover,
   .pc-away:focus-visible {
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     opacity: 1;
   }
 
@@ -188,7 +188,7 @@
     height: 36px;
     padding: 0 0.2rem;
     background: color-mix(in srgb, var(--urd-color-text) 7%, var(--urd-color-surface));
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 7px;
   }
 
@@ -294,7 +294,7 @@
     flex: none;
     place-items: center;
     width: 1.3rem;
-    color: #e2b84a;
+    color: var(--urd-color-mark);
   }
 
   /* The gear of a section that is not at work is out of reach as well as out of sight, so a press where it would stand opens nothing */

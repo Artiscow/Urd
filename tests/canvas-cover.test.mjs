@@ -23,10 +23,10 @@ test('each look draws the three runes of Urd\'s name in the admin theme\'s colou
     const art = coverArt(look);
     assert.match(art, /^<svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">[\s\S]*<\/svg>$/, look);
     for (const d of runes) assert.ok(art.includes(`d="${d}"`), `${look} draws ${d}`);
-    assert.ok(art.includes('var(--urd-color-accent'), `${look} draws in the theme's accent`);
+    assert.ok(art.includes('var(--urd-color-stage-accent)'), `${look} draws in the theme's accent, lifted to read on the dark stage`);
     assert.doesNotMatch(art, /<(?:script|text|foreignObject|image)\b|\son\w+=|href=/i, `${look} is drawn shapes alone`);
     // Every colour is the admin's own, a literal only as a variable's fallback.
-    for (const hex of art.matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.match(art.slice(Math.max(0, hex.index - 30), hex.index), /var\(--urd-color-[a-z]+, $/, `${look}: ${hex[0]} stands as a fallback`);
+    for (const hex of art.matchAll(/#[0-9a-f]{3,8}\b/gi)) assert.match(art.slice(Math.max(0, hex.index - 30), hex.index), /var\(--urd-color-[a-z-]+, $/, `${look}: ${hex[0]} stands as a fallback`);
     assert.equal((art.match(/<svg\b/g) ?? []).length, 1, look);
     assert.ok(coverPicture(look).includes(`d="${runes[0]}"`), `${look}'s picture is its drawing`);
   }

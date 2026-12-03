@@ -373,9 +373,9 @@
     padding: 4px;
     background: var(--urd-color-surface);
     color: var(--urd-color-text);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+    box-shadow: var(--urd-shadow-menu);
     font: 600 12px/1 system-ui, sans-serif;
   }
 
@@ -485,14 +485,14 @@
     padding: 0 9px;
   }
 
-  /* The block's bin: on the dark red of every removal, lighter under the pointer */
+  /* The block's bin: on the removal's red of every removal, lighter under the pointer */
   .cb-tool.danger {
-    color: #ffd4d4;
-    background: #5e1c22;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
   }
 
   .cb-tool.danger:is(:hover, :focus-visible) {
-    background: #7a222a;
+    background: var(--urd-color-danger-hover);
   }
 
   .canvas-menu {
@@ -505,7 +505,7 @@
     color: var(--urd-color-text);
     border: 1px solid color-mix(in srgb, var(--urd-color-text) 20%, transparent);
     border-radius: 10px;
-    box-shadow: 0 14px 34px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-menu);
     font: 500 13px/1.3 system-ui, sans-serif;
   }
 
@@ -557,20 +557,20 @@
     color: inherit;
   }
 
-  /* A removal: the bin and its words on the dark red, lighter under the pointer, brightest while a second press waits */
+  /* A removal: the bin and its words on the removal's red, lighter under the pointer, brightest while a second press waits */
   .cm-row.danger {
-    color: #ffd4d4;
-    background: #5e1c22;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
   }
 
   .cm-row.danger:is(:hover, :focus-visible) {
-    color: #ffd4d4;
-    background: #7a222a;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger-hover);
   }
 
   .cm-row.danger.armed {
-    color: #fff;
-    background: #c62828;
+    color: var(--urd-color-on-danger-armed);
+    background: var(--urd-color-danger-armed);
     font-weight: 700;
   }
 

@@ -151,7 +151,7 @@
     });
   }
 
-  /** The title typed for «new page as menu item», and the reason it was turned down, shown as the field's dark red and its tooltip until the next keystroke. */
+  /** The title typed for «new page as menu item», and the reason it was turned down, shown as the field's error colour and its tooltip until the next keystroke. */
   let navNewPageTitle = $state('');
   let navNewPageError = $state(null);
 

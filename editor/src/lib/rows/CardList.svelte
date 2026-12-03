@@ -99,8 +99,8 @@
   .card-list-icon {
     display: inline-grid;
     place-items: center;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
   }
 
   .card-list-icon > :global(svg) {
@@ -111,7 +111,7 @@
   .card-list-warn {
     display: inline-flex;
     flex: none;
-    color: #f5a09a;
+    color: var(--urd-color-error);
   }
 
   /* The chevron stands at the head's right edge, with a detail or without */

@@ -16,7 +16,7 @@
   let newFromEl = $state(null);
   let downOnBackdrop = false;
 
-  /** Text typed into a rule's field that cannot be an address, by `<index>:<field>`: it stays in its field in dark red. */
+  /** Text typed into a rule's field that cannot be an address, by `<index>:<field>`: it stays in its field in the error colour. */
   let typed = $state({});
   /** The new rule at the foot, written once both its addresses are sound. */
   let fresh = $state({ from: '', to: '', status: 301, error: null });
@@ -269,7 +269,7 @@
   }
 
   .rd-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   .rd-card {
@@ -279,9 +279,9 @@
     max-height: min(680px, 100%);
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 14px;
-    box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .rd-head {
@@ -289,7 +289,7 @@
     align-items: center;
     gap: 0.6rem;
     padding: 1rem 1.1rem 0.8rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .rd-head h2 {
@@ -332,7 +332,7 @@
   }
 
   .rd-count.over {
-    color: #d9b44a;
+    color: var(--urd-color-mark);
     opacity: 1;
   }
 
@@ -342,8 +342,8 @@
     gap: 0.5rem;
     margin: 0.45rem 1.1rem 0;
     padding: 0.6rem;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 9px;
   }
 
@@ -357,8 +357,8 @@
     line-height: 1.5;
     color: inherit;
     resize: vertical;
-    background: rgb(0 0 0 / 18%);
-    border: 1px solid rgb(255 255 255 / 18%);
+    background: var(--urd-shade-1);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
     outline: none;
   }
@@ -419,6 +419,6 @@
   .rd-fresh {
     padding-top: 0.45rem;
     margin-top: 0.2rem;
-    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-top: 1px solid var(--urd-wash-2);
   }
 </style>

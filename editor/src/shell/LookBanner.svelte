@@ -45,17 +45,17 @@
     width: max-content;
     max-width: calc(100% - 24px);
     padding: 0.4rem 0.5rem 0.4rem 0.7rem;
-    border: 1px solid color-mix(in srgb, #e2b84a 60%, transparent);
+    border: 1px solid color-mix(in srgb, var(--urd-color-mark) 60%, transparent);
     border-radius: 10px;
     background: var(--urd-color-surface);
-    box-shadow: 0 10px 26px rgb(0 0 0 / 45%);
+    box-shadow: var(--urd-shadow-menu);
     color: var(--urd-color-text);
     font-size: 0.82rem;
   }
 
   .look-eye {
     display: inline-flex;
-    color: #e2b84a;
+    color: var(--urd-color-mark);
   }
 
   .look-words {

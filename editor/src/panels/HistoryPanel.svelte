@@ -145,28 +145,30 @@
 </div>
 
 <style>
-  /* Undoing a publish takes the live site back, so it stands in the panels' dark red */
+  /* Undoing a publish takes the live site back, so it stands on the removal's red */
   .panel-body .ghost.revert-last {
     gap: 0.45rem;
-    border-color: #b23b3b;
-    background: rgb(150 35 35 / 30%);
-    color: #f2b8b3;
+    border-color: var(--urd-color-danger-edge);
+    background: var(--urd-color-danger);
+    color: var(--urd-color-on-danger);
   }
 
   .panel-body .ghost.revert-last:hover:not(:disabled) {
-    background: rgb(150 35 35 / 48%);
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
-  /* Discarding the drafts takes every unpublished change, so it stands under the rows in the panels' dark red, the revert's look */
+  /* Discarding the drafts takes every unpublished change, so it stands under the rows on the removal's red, the revert's look */
   .panel-body .ghost.discard-drafts {
     margin-top: 0.3rem;
     gap: 0.4rem;
-    border-color: #b23b3b;
-    background: rgb(150 35 35 / 30%);
-    color: #f2b8b3;
+    border-color: var(--urd-color-danger-edge);
+    background: var(--urd-color-danger);
+    color: var(--urd-color-on-danger);
   }
 
   .panel-body .ghost.discard-drafts:hover:not(:disabled) {
-    background: rgb(150 35 35 / 48%);
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 </style>

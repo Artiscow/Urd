@@ -194,8 +194,8 @@
     align-items: flex-start;
     margin: 0;
     padding: 0.7rem 0.85rem;
-    background: rgb(224 176 74 / 10%);
-    border: 1px solid rgb(224 176 74 / 45%);
+    background: color-mix(in srgb, var(--urd-color-mark) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--urd-color-mark) 45%, transparent);
     border-radius: 10px;
   }
 
@@ -203,7 +203,7 @@
     display: inline-flex;
     flex: none;
     margin-top: 0.2rem;
-    color: #e0b04a;
+    color: var(--urd-color-mark);
   }
 
   .hw-list,
@@ -235,7 +235,7 @@
     width: 1.35rem;
     height: 1.35rem;
     margin-top: 0.1rem;
-    border: 1.5px solid rgb(255 255 255 / 35%);
+    border: 1.5px solid var(--urd-color-edge);
     border-radius: 999px;
   }
 
@@ -286,7 +286,7 @@
   .hw-chip {
     padding: 0.1em 0.65em;
     font-size: 0.88rem;
-    background: rgb(255 255 255 / 9%);
+    background: var(--urd-wash-2);
     border: 1px solid transparent;
     border-radius: 999px;
     overflow-wrap: anywhere;
@@ -335,7 +335,7 @@
     font-size: 0.85rem;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     border-radius: 8px;
   }
 
@@ -360,7 +360,7 @@
   .hw-failed {
     flex-basis: 100%;
     font-size: 0.85rem;
-    color: #e0b04a;
+    color: var(--urd-color-mark);
   }
 
   /* What a copy did, said to a screen reader alone */

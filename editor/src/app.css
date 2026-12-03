@@ -84,7 +84,7 @@
     /* A wider padding on the right keeps Publish clear of the window's edge. */
     padding: 0.6rem 1.4rem 0.6rem 1rem;
     background: var(--urd-color-surface);
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
     font-size: 0.9rem;
   }
 
@@ -153,8 +153,8 @@
     font-size: 0.85rem;
     border-radius: 10px;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
-    box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+    border: 1px solid var(--urd-wash-4);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   /* A long message wraps inside the toast, also an address or a reply from GitHub without spaces in it. */
@@ -171,7 +171,7 @@
     color: var(--urd-color-text);
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 25%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -180,13 +180,13 @@
   }
 
   .toast.ok {
-    border-color: rgb(46 204 113 / 45%);
-    color: #7ee2a8;
+    border-color: color-mix(in srgb, var(--urd-color-ok) 45%, transparent);
+    color: var(--urd-color-ok);
   }
 
   .toast.error {
-    border-color: rgb(231 76 60 / 45%);
-    color: #f5a09a;
+    border-color: color-mix(in srgb, var(--urd-color-error) 45%, transparent);
+    color: var(--urd-color-error);
   }
 
   .toast-x {
@@ -232,7 +232,7 @@
     font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
     font-size: 0.74rem;
     background: var(--urd-color-surface);
-    border-right: 1px solid rgb(255 255 255 / 8%);
+    border-right: 1px solid var(--urd-wash-2);
     overflow-y: auto;
   }
 
@@ -251,7 +251,7 @@
 
   .rail button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .tab-menu-list *)){
     opacity: 1;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   /* The settings gear at the bottom of the rail + the popover above it.
@@ -320,7 +320,7 @@
     width: 1.5rem;
     height: 1px;
     margin: 0.4rem 0;
-    background: rgb(255 255 255 / 14%);
+    background: var(--urd-wash-4);
   }
   .rail-settings-stack {
     flex-direction: column;
@@ -337,7 +337,7 @@
     gap: 0.5rem;
     margin: -0.3rem 0 0.8rem;
     padding-bottom: 0.2rem;
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--urd-wash-3);
   }
   .panel-nav-row { display: flex; align-items: center; gap: 0.4rem; }
   .panel-nav-row .update-dot { top: -3px; right: -3px; }
@@ -370,7 +370,7 @@
     gap: 0 0.1rem;
     padding: 0 1rem;
     background: var(--urd-color-surface);
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
     font-size: 0.86rem;
   }
   .panel-strip.hidden { display: none; }
@@ -385,7 +385,7 @@
     width: 1px;
     height: 1.1rem;
     margin: 0 0.6rem;
-    background: rgb(255 255 255 / 14%);
+    background: var(--urd-wash-4);
   }
   .strip-end { margin-left: auto; display: inline-flex; }
   .panel-strip .rail-gear { padding: 0.25rem 0.4rem; }
@@ -411,7 +411,7 @@
     font-size: inherit;
     white-space: nowrap;
   }
-  .tool-pop.site-pop .ghost.site-row:is(:hover, :focus-visible, .menu-open):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
+  .tool-pop.site-pop .ghost.site-row:is(:hover, :focus-visible, .menu-open):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
   .tool-pop.site-pop .ghost.site-row.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { color: var(--urd-color-accent); border-color: transparent; }
   /* The Site button: a framed button as the page switcher beside it, its arrow turning and its border and text in the accent while its menu stands open */
   .topnav-caret { display: inline-flex; transition: transform 0.2s ease; }
@@ -428,7 +428,7 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.55rem 0 0.1rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
     margin-inline: 0.9rem;
   }
 
@@ -462,7 +462,7 @@
   /* The open panel: its name in the accent on a faint surface, never a line at the edge; the weight stays, so the names never shift on a selection */
   .rail button.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     opacity: 1;
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     color: var(--urd-color-accent);
   }
 
@@ -473,7 +473,7 @@
     /* A thin scrollbar gutter is always reserved, so the content keeps its width, and the gutter gives the right edge its room. */
     padding: 0.9rem 0.6rem 0.9rem 0.9rem;
     background: var(--urd-color-surface);
-    border-right: 1px solid rgb(255 255 255 / 8%);
+    border-right: 1px solid var(--urd-wash-2);
     overflow-y: auto;
     scrollbar-gutter: stable;
     scrollbar-width: thin;
@@ -536,7 +536,7 @@
     flex: none;
     width: 1.6rem;
     border: 0;
-    border-right: 1px solid rgb(255 255 255 / 8%);
+    border-right: 1px solid var(--urd-wash-2);
     border-radius: 0;
     background: var(--urd-color-surface);
     color: inherit;
@@ -586,7 +586,7 @@
     align-items: center;
     padding: 3px 5px;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 5px;
     color: inherit;
     opacity: 0.7;
@@ -618,9 +618,9 @@
     display: flex;
     flex-direction: column;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 12px 32px rgb(0 0 0 / 50%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   .block-menu-head {
@@ -631,7 +631,7 @@
     padding: 0.45rem 0.8rem;
     font-weight: 600;
     font-size: 0.85rem;
-    border-bottom: 1px solid rgb(255 255 255 / 12%);
+    border-bottom: 1px solid var(--urd-wash-3);
     /* The head is the handle that moves the menu. */
     cursor: grab;
     user-select: none;
@@ -750,8 +750,8 @@
     font-size: 0.82rem;
     font-weight: 400;
     color: inherit;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 16%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 7px;
   }
 
@@ -784,13 +784,13 @@
   }
 
   .emenu-col {
-    --look-ground: color-mix(in srgb, #000 18%, var(--urd-color-surface));
+    --look-ground: var(--urd-color-well);
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
     min-width: 0;
     padding: 0.6rem;
-    background: rgb(0 0 0 / 18%);
+    background: var(--urd-shade-1);
     border-radius: 10px;
   }
 
@@ -818,7 +818,7 @@
 
   .emenu-two .emenu-col > :is(.emenu-head, .emenu-title) {
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   /* An area with nothing in it but its heading is not drawn: no empty column, no empty heading */
@@ -904,11 +904,11 @@
   }
 
   .emenu-pinned-rows.tiles .emenu-pinned-item {
-    --look-ground: color-mix(in srgb, #fff 4%, var(--urd-color-surface));
+    --look-ground: color-mix(in srgb, var(--urd-color-text) 4%, var(--urd-color-surface));
     min-width: 0;
     padding: 0.5rem;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -930,8 +930,8 @@
     justify-content: space-between;
     gap: 0.5rem;
     padding: 0.55rem 0.7rem;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 9px;
   }
 
@@ -991,8 +991,8 @@
     display: grid;
     gap: 0.25rem;
     padding: 0.25rem;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -1003,7 +1003,7 @@
 
   .menu-extra-part + .menu-extra-part {
     padding-top: 0.25rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
   }
 
   .menu-extra-list .menu-extra-opt {
@@ -1103,7 +1103,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
     opacity: 0.7;
   }
@@ -1169,7 +1169,7 @@
   .block-menu-actions {
     display: flex;
     padding: 0.4rem 0.8rem;
-    border-bottom: 1px solid rgb(255 255 255 / 12%);
+    border-bottom: 1px solid var(--urd-wash-3);
   }
 
   .cap-add-head:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -1201,9 +1201,9 @@
     padding: 0.4rem;
     overflow-y: auto;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 10px 28px rgb(0 0 0 / 45%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   .cap-pop.cap-tiles {
@@ -1247,7 +1247,7 @@
   }
 
   .cap-opt:is(:hover, :focus-visible) {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   /* As tiles: the drawing over the words, each tile framed */
@@ -1257,8 +1257,8 @@
     align-content: start;
     min-height: 6rem;
     padding: 0.6rem;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
   }
 
   .cap-tiles .cap-opt:is(:hover, :focus-visible) {
@@ -1290,7 +1290,7 @@
     font-size: 0.82rem;
     color: color-mix(in srgb, currentColor 72%, transparent);
     background: transparent;
-    border: 1px dashed rgb(255 255 255 / 22%);
+    border: 1px dashed var(--urd-color-edge);
     border-radius: 999px;
   }
 
@@ -1307,7 +1307,7 @@
     font-size: 0.84rem;
     color: color-mix(in srgb, currentColor 72%, transparent);
     background: transparent;
-    border: 1px dashed rgb(255 255 255 / 22%);
+    border: 1px dashed var(--urd-color-edge);
     border-radius: 7px;
   }
 
@@ -1491,12 +1491,12 @@
   .emenu-root.narrow .emenu-pinned {
     margin-bottom: 0.8rem;
     padding-bottom: 0.8rem;
-    border-bottom: 1px solid rgb(255 255 255 / 12%);
+    border-bottom: 1px solid var(--urd-wash-3);
   }
 
   .emenu-two .emenu-pinned > .emenu-head {
     padding-bottom: 0.35rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .emenu-pinned-rows {
@@ -1562,7 +1562,7 @@
     z-index: 2;
     padding: 0.55rem 0 0.4rem;
     background: var(--urd-color-surface);
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   /* A card or a fold brought into view comes to rest below the sticky heading, not under it */
@@ -1597,8 +1597,8 @@
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: color-mix(in srgb, var(--urd-color-accent) 80%, black);
-    color: #fff;
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
     font: 700 12px/1 system-ui, sans-serif;
     cursor: pointer;
     opacity: 0.85;
@@ -1819,7 +1819,7 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -2013,9 +2013,9 @@
     height: 1.2rem;
     flex-shrink: 0;
     position: relative;
-    border: 1px solid rgb(255 255 255 / 25%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
     cursor: pointer;
     transition: background 0.15s ease, border-color 0.15s ease;
   }
@@ -2028,7 +2028,7 @@
     width: calc(1.2rem - 6px);
     height: calc(1.2rem - 6px);
     border-radius: 50%;
-    background: #e8eaf0;
+    background: var(--urd-color-text);
     transition: transform 0.15s ease;
   }
 
@@ -2039,6 +2039,7 @@
 
   input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
     transform: translateX(0.9rem);
+    background: var(--urd-color-accent-text);
   }
 
   /* A tick box where a list ticks its rows (the Collections panel's entries and table), not a switch: a small square with a drawn tick, the half state a dash */
@@ -2046,7 +2047,7 @@
     width: 16px;
     height: 16px;
     margin: 0;
-    border: 1.5px solid rgb(255 255 255 / 45%);
+    border: 1.5px solid var(--urd-color-edge);
     border-radius: 4px;
     background: transparent;
   }
@@ -2146,17 +2147,17 @@
     font-size: 0.85rem;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     height: 2.2rem;
     padding: 0 0.5em;
     min-width: 0;
   }
 
-  /* A field whose value was turned down (a page's name or address): it keeps what was typed on a dark red ground, the reason in its tooltip */
+  /* A field whose value was turned down (a page's name or address): it keeps what was typed on the error's wash, the reason in its tooltip */
   .panel-body input[aria-invalid='true'] {
-    border-color: #b23b3b;
-    background: rgb(150 35 35 / 30%);
+    border-color: var(--urd-color-error);
+    background: color-mix(in srgb, var(--urd-color-error) 14%, transparent);
   }
 
   /* The page and nav rows: title/label takes the space, the tools are narrow */
@@ -2259,12 +2260,12 @@
 
   /* A colour name another colour has too: the field's frame and a mark in the amber the panels warn in */
   .panel-body .entry-color.twice input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    border-color: #e2b84a;
+    border-color: var(--urd-color-mark);
   }
 
   .entry-color-warn {
     display: inline-flex;
-    color: #e2b84a;
+    color: var(--urd-color-mark);
   }
 
   .entry-color-pick {
@@ -2291,7 +2292,7 @@
     gap: 4px;
     min-height: 2rem;
     padding: 3px;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -2305,7 +2306,7 @@
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
-  /* A size's deletion in its chip: the bin on the dark red every deletion draws (.icon-btn.danger), round in the chip's end */
+  /* A size's deletion in its chip: the bin on the removal's red every deletion draws (.icon-btn.danger), round in the chip's end */
   .panel-body .entry-chip-x:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
     display: inline-grid;
     place-items: center;
@@ -2313,15 +2314,15 @@
     height: 1.2rem;
     min-height: 0;
     padding: 0;
-    border: 1px solid #7d2a31;
+    border: 1px solid var(--urd-color-danger-edge);
     border-radius: 999px;
-    color: #ffd4d4;
-    background: #5e1c22;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
   }
 
   .panel-body .entry-chip-x:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   .entry-chip-x svg {
@@ -2391,13 +2392,13 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 0.2rem;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
     padding: 0.5rem 0.6rem;
   }
 
   .plugin-row.plugin-broken {
-    border-color: color-mix(in srgb, #e05252 55%, transparent);
+    border-color: color-mix(in srgb, var(--urd-color-error) 55%, transparent);
   }
 
   .plugin-head {
@@ -2453,7 +2454,7 @@
   .nav-item.open {
     border-color: var(--urd-admin-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
-    box-shadow: 0 8px 22px rgb(0 0 0 / 25%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   .nav-head {
@@ -2577,7 +2578,7 @@
     place-items: center;
     border-radius: 6px;
     object-fit: cover;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   .nav-item.child {
@@ -2687,8 +2688,8 @@
   .row-drag-icon {
     display: inline-grid;
     place-items: center;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
   }
 
   .row-drag-icon > svg {
@@ -2818,9 +2819,9 @@
     justify-items: center;
     gap: 5px;
     padding: 9px 5px;
-    border: 1px solid rgb(255 255 255 / 12%) !important;
+    border: 1px solid var(--urd-wash-3) !important;
     border-radius: 9px;
-    background: rgb(255 255 255 / 4%) !important;
+    background: var(--urd-wash-1) !important;
   }
 
   .lrow-tile:hover {
@@ -2888,7 +2889,7 @@
   }
 
   .linkish:hover { opacity: 1; }
-  .linkish.danger:hover { color: #f5a09a; opacity: 1; }
+  .linkish.danger:hover { color: var(--urd-color-error); opacity: 1; }
 
   /* The launcher button's own mark beside its name. */
   .lbtn-pick {
@@ -2914,14 +2915,14 @@
   .cal-slots + .setting {
     padding-top: 0.6rem;
     margin-top: 0.2rem;
-    border-top: 1px solid rgb(255 255 255 / 12%);
+    border-top: 1px solid var(--urd-wash-3);
   }
 
   .cal-ref-swatch {
     flex: none;
     width: 0.9rem;
     height: 0.9rem;
-    border: 1px solid rgb(255 255 255 / 25%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
   }
   .cal-ref-name {
@@ -2935,9 +2936,9 @@
   .lbtn-mark {
     width: 2.2rem;
     height: 2.2rem;
-    border: 1px solid rgb(255 255 255 / 18%) !important;
+    border: 1px solid var(--urd-wash-4) !important;
     border-radius: 8px;
-    background: rgb(255 255 255 / 6%) !important;
+    background: var(--urd-wash-1) !important;
     overflow: hidden;
   }
 
@@ -2955,7 +2956,7 @@
 
   /* A field whose value can never be used (a shared folder's address that cannot be read): drawn as unusable. */
   .bad-target {
-    border-color: #e05252;
+    border-color: var(--urd-color-error);
   }
 
   /* The answer from a shared folder: how many pictures it holds, or why it could not be read. */
@@ -2967,7 +2968,7 @@
   }
 
   .folder-status.err {
-    color: #f5a09a;
+    color: var(--urd-color-error);
   }
 
   /* A switch that cannot be used until another is on. */
@@ -2997,7 +2998,7 @@
     align-items: center;
     gap: 0.3rem 0.35rem;
     padding-bottom: 0.4rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .nav-row > .nav-target,
@@ -3131,7 +3132,7 @@
   .icon-btn.quiet:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .icon-btn.quiet:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     opacity: 1;
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
   }
 
   .icon-btn.quiet:focus-visible:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3143,24 +3144,24 @@
     display: block;
   }
 
-  /* Every removal: the bin on a removal's dark red, lighter under the pointer, brightest while a removal at its second press waits (ActionRow.svelte). */
+  /* Every removal: the bin on the removal's red, lighter under the pointer, brightest while a removal at its second press waits (ActionRow.svelte). */
   .icon-btn.danger:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .ghost.action.danger:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: #ffd4d4;
-    background: #5e1c22;
-    border-color: #7d2a31;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
+    border-color: var(--urd-color-danger-edge);
   }
 
   .icon-btn.danger:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .ghost.action.danger:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   .icon-btn.danger.armed:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: #fff;
-    background: #c62828;
-    border-color: #e04848;
+    color: var(--urd-color-on-danger-armed);
+    background: var(--urd-color-danger-armed);
+    border-color: var(--urd-color-danger-armed-edge);
   }
 
   /* The template grid for a new page: cards with a page thumbnail, the picked one what «+ Create page» starts from. */
@@ -3184,7 +3185,7 @@
     font: inherit;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 9px;
     cursor: pointer;
   }
@@ -3213,7 +3214,7 @@
     opacity: 0.85;
   }
 
-  /* A template's deletion on its card: the admin's bin on the dark red of a removal */
+  /* A template's deletion on its card: the admin's bin on the removal's red */
   .page-template-del {
     position: absolute;
     top: 0.3rem;
@@ -3224,16 +3225,16 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid #7d2a31;
+    border: 1px solid var(--urd-color-danger-edge);
     border-radius: 6px;
-    background: #5e1c22;
-    color: #ffd4d4;
+    background: var(--urd-color-danger);
+    color: var(--urd-color-on-danger);
     cursor: pointer;
   }
 
   .page-template-card > .page-template-del:is(:hover, :focus-visible) {
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   /* The section theme picker: live samples in the site's theme colours, a background with a line of text, a card chip and an accent dot. */
@@ -3251,7 +3252,7 @@
     font: inherit;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     cursor: pointer;
   }
@@ -3267,7 +3268,7 @@
     height: 2rem;
     padding: 0 6px;
     border-radius: 5px;
-    border: 1px solid rgb(0 0 0 / 15%);
+    border: 1px solid var(--urd-shade-1);
   }
 
   .rs-sample i {
@@ -3284,7 +3285,7 @@
   .rs-chip {
     width: 15px;
     height: 11px;
-    border: 1px solid rgb(0 0 0 / 10%);
+    border: 1px solid var(--urd-shade-1);
   }
 
   .rs-dot {
@@ -3318,14 +3319,14 @@
     font: inherit;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     cursor: pointer;
   }
 
   .po-card:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: rgb(255 255 255 / 26%);
+    border-color: var(--urd-color-quiet);
   }
 
   .po-card.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3485,7 +3486,7 @@
     gap: 0.5rem;
     margin-top: 0.35rem;
     padding: 0.5rem;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -3527,7 +3528,7 @@
     padding: 0;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
     opacity: 0.7;
     cursor: pointer;
@@ -3556,14 +3557,14 @@
     font-size: 0.75rem;
     font-weight: 600;
     background: transparent;
-    border: 1px dashed rgb(255 255 255 / 20%);
+    border: 1px dashed var(--urd-color-edge);
     border-radius: 6px;
     opacity: 0.8;
   }
 
   .po-compose .po-add-row.ghost:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: rgb(255 255 255 / 32%);
+    border-color: var(--urd-color-quiet);
     opacity: 1;
   }
 
@@ -3600,14 +3601,14 @@
     text-align: center;
     text-wrap: balance;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     cursor: pointer;
   }
 
   .po-compose .po-compose-act > button:is(:hover, :focus-visible):not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: rgb(255 255 255 / 32%);
+    border-color: var(--urd-color-quiet);
   }
 
   .po-compose .po-compose-act > .po-save:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3647,14 +3648,14 @@
     line-height: 1.2;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     cursor: pointer;
   }
 
   .po-match > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: rgb(255 255 255 / 26%);
+    border-color: var(--urd-color-quiet);
   }
 
   .po-match > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3870,8 +3871,8 @@
     padding: 0;
     border: 0;
     border-radius: 50%;
-    background: #e2b84a;
-    color: #1a1508;
+    background: var(--urd-color-mark);
+    color: var(--urd-color-on-mark);
     cursor: pointer;
   }
 
@@ -3896,12 +3897,12 @@
   }
 
   .pp-way:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, #e2b84a 85%, white);
-    box-shadow: 0 0 0 2px color-mix(in srgb, #e2b84a 45%, transparent);
+    background: color-mix(in srgb, var(--urd-color-mark) 85%, var(--urd-color-text));
+    box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-mark) 45%, transparent);
   }
 
   .pp-way.pp-way-stack:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-accent) 85%, white);
+    background: color-mix(in srgb, var(--urd-color-accent) 85%, var(--urd-color-text));
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
   }
 
@@ -4001,7 +4002,7 @@
     display: grid;
     gap: 0.15rem;
     padding: 0.35rem 0 0.4rem 0.5rem;
-    border-left: 2px solid rgb(255 255 255 / 12%);
+    border-left: 2px solid var(--urd-wash-3);
     font-size: 0.83rem;
   }
 
@@ -4068,7 +4069,7 @@
 
   .update-flags { display: flex; align-items: center; gap: 0.4rem; flex: none; }
 
-  .update-warn { color: #e0b04a; display: inline-flex; }
+  .update-warn { color: var(--urd-color-mark); display: inline-flex; }
 
   .update-opt-head { margin-top: 0.4rem; }
 
@@ -4092,9 +4093,9 @@
   .update-said-mark { display: inline-grid; flex: none; place-items: center; width: 1rem; height: 1rem; margin-top: 0.05rem; opacity: 0.8; }
   .update-said-add, .update-said-kept { color: var(--urd-color-accent); opacity: 1; }
   .update-said-more { padding-left: 1.45rem; opacity: 0.7; }
-  .update-headers-hand { background: rgb(224 176 74 / 8%); border-color: rgb(224 176 74 / 45%); }
+  .update-headers-hand { background: color-mix(in srgb, var(--urd-color-mark) 8%, transparent); border-color: color-mix(in srgb, var(--urd-color-mark) 45%, transparent); }
   .update-read { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; width: 100%; }
-  .update-notes-card { display: grid; gap: 0.45rem; padding: 0.55rem 0.6rem; border: 1px solid rgb(255 255 255 / 12%); border-radius: 8px; }
+  .update-notes-card { display: grid; gap: 0.45rem; padding: 0.55rem 0.6rem; border: 1px solid var(--urd-wash-3); border-radius: 8px; }
   .update-excerpt {
     display: -webkit-box;
     margin: 0;
@@ -4137,7 +4138,7 @@
 
   .confirm-section + .confirm-section {
     padding-top: 0.8rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
   }
 
   /* A warning's own way to act on it, under its lines */
@@ -4152,7 +4153,7 @@
     z-index: 400;
     display: grid;
     place-items: center;
-    background: rgb(0 0 0 / 55%);
+    background: var(--urd-scrim);
   }
 
   .setup-card {
@@ -4161,9 +4162,9 @@
     width: min(26rem, calc(100vw - 2rem));
     padding: 1.4rem;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 12px;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .setup-card h2 {
@@ -4185,7 +4186,7 @@
     font: inherit;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     height: 2.2rem;
     padding: 0 0.6em;
@@ -4326,7 +4327,7 @@
     line-height: 1.4;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     padding: 0.4em 0.5em;
     min-width: 0;
@@ -4350,7 +4351,7 @@
     justify-content: space-between;
     cursor: pointer;
     user-select: none;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -4362,8 +4363,8 @@
     height: 0.55em;
     background: currentColor;
     opacity: 0.6;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
     transition: transform 0.18s ease;
   }
 
@@ -4621,7 +4622,7 @@
     border: 2px solid var(--urd-color-accent);
     border-radius: 50%;
     background: color-mix(in srgb, var(--urd-color-accent) 30%, transparent);
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
+    box-shadow: 0 0 0 1px var(--urd-shade-3);
     pointer-events: none;
   }
   label.sub:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
@@ -4673,7 +4674,7 @@
 
   .gridmenu-divider {
     border: 0;
-    border-top: 1px solid rgb(255 255 255 / 12%);
+    border-top: 1px solid var(--urd-wash-3);
     margin: 0.2rem 0;
   }
 
@@ -4690,7 +4691,7 @@
     font: inherit;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     padding: 0.35em 0.8em;
     cursor: pointer;
@@ -4704,14 +4705,14 @@
     align-items: center;
     justify-content: center;
     gap: 0.4em;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
     transition: background 0.12s ease, border-color 0.12s ease;
   }
 
   button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .ghost:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: rgb(255 255 255 / 13%);
-    border-color: rgb(255 255 255 / 38%);
+    background: var(--urd-wash-3);
+    border-color: var(--urd-color-quiet);
   }
 
   /* A button filled with the accent keeps its fill under the pointer, a ring in its words' colour marking it */
@@ -4733,7 +4734,7 @@
 
   [data-press='sink'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   [data-press='sink'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    box-shadow: inset 0 2px 4px rgb(0 0 0 / 45%);
+    box-shadow: inset 0 2px 4px var(--urd-shade-3);
     filter: brightness(0.85);
     transition-duration: 0.05s;
   }
@@ -4855,7 +4856,7 @@
     position: absolute;
     inset: 0;
     z-index: 1;
-    border: 3px solid #e2b84a;
+    border: 3px solid var(--urd-color-mark);
     pointer-events: none;
   }
 
@@ -4870,7 +4871,7 @@
     align-items: safe center;
     /* The ground around the canvas, in both views: the admin's own surface, deeper, with a faint grid of dots, so the page is the brightest thing on it */
     background-color: var(--urd-color-stage);
-    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text) 9%, transparent) 1px, transparent 1.4px);
+    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-on-stage) 9%, transparent) 1px, transparent 1.4px);
     background-size: 16px 16px;
     background-attachment: local;
     /* The surface around the canvas takes no selection, so a double press on it never selects the canvas whole; the page inside keeps its own. */
@@ -4985,7 +4986,7 @@
   .device-one { display: inline-flex; }
   .device-one .device-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { gap: 0.2em; padding-inline: 0.45em 0.3em; }
   .device-one .device-btn svg:last-child { opacity: 0.7; }
-  .device-one .device-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 13%); }
+  .device-one .device-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-3); }
   /* The sizes: plain rows with the size in grey, the current one tinted. */
   .device-pop { min-width: 18rem; padding: 0.4rem; }
   .device-pop .mini-label { padding: 0.3rem 0.6rem 0.2rem; }
@@ -4998,7 +4999,7 @@
     background: transparent;
     font-size: 0.88rem;
   }
-  .tool-pop .device-size:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
+  .tool-pop .device-size:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
   .tool-pop .device-size.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     color: inherit;
@@ -5014,7 +5015,7 @@
     gap: 0.35rem;
     margin-top: 0.3rem;
     padding: 0.45rem 0.6rem 0.35rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
     font-size: 0.85rem;
   }
   .device-ratio-chips { display: flex; flex-wrap: wrap; gap: 4px; }
@@ -5024,11 +5025,11 @@
     padding: 0.2rem 0.55rem;
     font-size: 0.78rem;
     font-variant-numeric: tabular-nums;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
     background: transparent;
   }
-  .tool-pop .ghost.device-ratio-chip:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
+  .tool-pop .ghost.device-ratio-chip:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
   .tool-pop .ghost.device-ratio-chip.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
@@ -5040,7 +5041,7 @@
     gap: 0.5rem;
     margin-top: 0.3rem;
     padding: 0.35rem 0.6rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
     font-size: 0.85rem;
     border-radius: 0 0 6px 6px;
   }
@@ -5054,7 +5055,7 @@
     font-size: 0.85rem;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
   .free-chip {
@@ -5070,7 +5071,9 @@
 
   iframe {
     border: 0;
-    background: #fff;
+    background: var(--urd-color-stage);
+    /* The page follows the computer's light or dark, never the admin's own */
+    color-scheme: light dark;
     display: block;
   }
 
@@ -5081,12 +5084,12 @@
 
   /* The phone frame: round corners, a thin bezel with a faint edge and a soft shadow on the stage, so it keeps its thickness at any zoom; the radius scales. */
   .frame-wrap.mobile .stage {
-    --phone-bezel: color-mix(in srgb, var(--urd-color-surface) 85%, black);
+    --phone-bezel: color-mix(in srgb, var(--urd-color-surface) 85%, var(--urd-color-stage));
     border-radius: calc(28px * var(--stage-scale, 1));
     box-shadow:
       0 0 0 6px var(--phone-bezel),
-      0 0 0 7px color-mix(in srgb, var(--urd-color-text) 14%, transparent),
-      0 18px 48px rgb(0 0 0 / 55%);
+      0 0 0 7px color-mix(in srgb, var(--urd-color-on-stage) 14%, transparent),
+      0 18px 48px var(--urd-shade-4);
   }
 
   .frame-wrap.mobile.looking .stage::after {
@@ -5112,7 +5115,7 @@
     align-items: center;
     gap: 2px;
     padding: 2px;
-    border: 1px solid rgb(255 255 255 / 11%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -5216,7 +5219,7 @@
   }
 
   .publish-pop .publish-red:not(:disabled) {
-    color: #f2b8b3;
+    color: var(--urd-color-error);
   }
 
   .publish-pop .publish-foot {
@@ -5302,9 +5305,9 @@
     min-width: 10.5rem;
     padding: 6px;
     border-radius: 10px;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     background: var(--urd-color-surface);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   /* A vertical menu: icon and words start at the left edge, not centred as buttons are. */
@@ -5361,8 +5364,8 @@
   }
 
   .badge.attention {
-    background: rgb(226 184 74 / 20%);
-    color: #e2b84a;
+    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
+    color: var(--urd-color-mark);
     border: 0;
     font: inherit;
     font-size: 0.78rem;
@@ -5385,12 +5388,12 @@
     font-size: 0.78em;
     line-height: 1.5;
     white-space: nowrap;
-    color: #7ee2a8;
-    background: rgb(46 204 113 / 14%);
+    color: var(--urd-color-ok);
+    background: color-mix(in srgb, var(--urd-color-ok) 14%, transparent);
   }
   .legal-chip.warn {
-    color: #e2b84a;
-    background: rgb(226 184 74 / 16%);
+    color: var(--urd-color-mark);
+    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
   }
   .legal-chip svg { width: 0.85em; height: 0.85em; }
   /* A fold a link or a tab's menu opened: its heading lit for a moment (showFold in state/shell.svelte.js) */
@@ -5410,7 +5413,7 @@
     height: 7px;
     margin-left: 0.4rem;
     border-radius: 50%;
-    background: #e2b84a;
+    background: var(--urd-color-mark);
     vertical-align: middle;
   }
   /* A kind's keeping: its name over its dropdown, as a stacked label stands, the name labelling the dropdown by id */
@@ -5437,7 +5440,7 @@
     vertical-align: middle;
   }
   .panel-body input.legal-need:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border-color: rgb(226 184 74 / 70%);
+    border-color: color-mix(in srgb, var(--urd-color-mark) 70%, transparent);
   }
   .legal-page-row {
     display: flex;
@@ -5449,7 +5452,7 @@
   /* The amber dot: something the law asks for is missing (lib/legal-model.js) */
   .legal-dot,
   .rail-icon.active .legal-dot {
-    background: #e2b84a;
+    background: var(--urd-color-mark);
   }
   .rail-icon.active .legal-dot { box-shadow: 0 0 0 2px var(--urd-color-accent); }
 
@@ -5475,7 +5478,7 @@
     height: 30px;
     margin-bottom: 4px;
     font-weight: 600;
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--urd-wash-3);
     border-radius: 5px 5px 0 0;
   }
   /* The sidebar's tree: the open panel's folds under its word, indented, and the word's arrow turned down */
@@ -5498,7 +5501,7 @@
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: #e2b84a;
+    background: var(--urd-color-mark);
   }
   .tab-menu-caret {
     display: inline-flex;
@@ -5521,10 +5524,10 @@
     width: max-content;
     padding: 4px;
     border-radius: 9px;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     color: inherit;
     background: var(--urd-color-surface);
-    box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+    box-shadow: var(--urd-shadow-menu);
     font-size: 0.8rem;
     overflow-y: auto;
   }
@@ -5561,14 +5564,14 @@
     left: 9px;
     right: 9px;
     height: 1px;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
   .tab-menu-list.lines .tab-menu-row:is(:hover, :focus-within)::before,
   .tab-menu-list.lines .tab-menu-row:is(:hover, :focus-within) + .tab-menu-row::before { opacity: 0; }
   .tab-menu-act { display: inline-flex; flex: none; opacity: 0.6; }
   /* A collection's row with entries, its arrow, and the row whose submenu stands open lit as a hovered one */
   .tab-menu-more { display: inline-flex; flex: none; margin-left: 14px; opacity: 0.6; }
-  .tab-menu .tab-menu-list button.sub-open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: rgb(255 255 255 / 8%); }
+  .tab-menu .tab-menu-list button.sub-open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
   /* The light follows the pointer at once: while another row of the same list is under it, the row whose submenu still stands until the next opens goes dark */
   .tab-menu .tab-menu-list:has(button:hover) button.sub-open:not(:hover):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: transparent; }
   /* The submenu of a collection's entries: as tall as the window allows, scrolling beyond, its long titles cut with an ellipsis */
@@ -5583,7 +5586,7 @@
   .tab-menu .tab-menu-list button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
   .tab-menu .tab-menu-list button:focus-visible:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     border-color: transparent;
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
   }
   .tab-menu-name { margin-right: auto; }
   .tab-menu-mark {
@@ -5591,7 +5594,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #e2b84a;
+    background: var(--urd-color-mark);
   }
 
   /* A pop-up that does not fit under its anchor: moved up until its foot stands at the window's foot (the colour picker's first fallback) */

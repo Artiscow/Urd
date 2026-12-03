@@ -105,9 +105,9 @@
     font-family: var(--urd-font-body, system-ui, sans-serif);
     font-size: 0.85rem;
     outline: none;
-    --it-refused: #f07171;
-    --it-new: #63d18f;
-    --it-changed: #e9b44c;
+    --it-refused: var(--urd-color-error);
+    --it-new: var(--urd-color-ok);
+    --it-changed: var(--urd-color-mark);
   }
 
   .it-bar {
@@ -116,7 +116,7 @@
     align-items: center;
     gap: 0.6rem 1rem;
     padding: 0.7rem 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .it-words {
@@ -152,7 +152,7 @@
     white-space: nowrap;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
   }
 
@@ -207,7 +207,7 @@
     text-align: left;
     white-space: nowrap;
     background: var(--urd-color-surface);
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--urd-wash-3);
     opacity: 0.85;
   }
 
@@ -215,7 +215,7 @@
     max-width: 16rem;
     padding: 0.4rem 0.5rem;
     vertical-align: top;
-    border-bottom: 1px solid rgb(255 255 255 / 6%);
+    border-bottom: 1px solid var(--urd-wash-1);
   }
 
   .it-table td s,
@@ -279,7 +279,7 @@
     font-weight: 600;
     white-space: normal;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
   }
 
   .it-p-refused { color: var(--it-refused); border-color: transparent; background: color-mix(in srgb, var(--it-refused) 14%, transparent); border-radius: 6px; }

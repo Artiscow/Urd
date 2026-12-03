@@ -607,7 +607,7 @@ function showContextMenu(el, x, y, label, build, from = null) {
     b.className = `urd-ctx-item${opts.danger ? ' urd-ctx-danger' : ''}`;
     b.setAttribute('role', 'menuitem');
     b.tabIndex = -1;
-    // A deletion draws the bin before its words, on the dark red every deletion stands on (preview.css).
+    // A deletion draws the bin before its words, on the removal's red every deletion stands on (preview.css).
     if (opts.danger) b.insertAdjacentHTML('beforeend', BIN_SVG);
     const span = document.createElement('span');
     span.textContent = text;

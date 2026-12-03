@@ -14,28 +14,37 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).i
 /** A colour written out: a hex value, an rgb() or hsl() in either syntax, or a named white or black. */
 const LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(|(?<![\w-])(?:white|black)(?![\w-])/gi;
 
-/** The files whose colours are what they draw: the colour picker's spectrum and the swatches of the site's own colours. */
-const KEEP = new Set([]);
+/** The rules whose colours are what they draw: the colour picker's spectrum, hue and opacity, and the picture editor's checkers, crop, knobs and hue wheel. */
+const KEEP = {
+  'lib/ColorPicker.svelte': { rules: /^\.cp-(?:cursor|hue|alpha)\b/, inline: true },
+  'lib/PictureEditor.svelte': { rules: /^\.pe-(?:stage|window|handle|own|swatch\.on)\b/, inline: false },
+};
 
 /** The files still holding a colour of their own, each moved to the tokens in turn; the list only shrinks. */
 const LEFT = new Set(JSON.parse(readFileSync(new URL('./admin-colours-left.json', import.meta.url), 'utf8')));
 
-/** The styles of a file the rule reads: app.css whole, and a component's <style> and its markup's style attributes. */
-function stylesOf(file, text) {
+/** The styles of a file the rule reads: app.css whole, and a component's <style> and its markup's style attributes, less the rules KEEP holds. */
+function stylesOf(file, text, keep) {
   if (file.endsWith('.css')) return text;
-  const style = text.match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i)?.[1] ?? '';
+  const style = (text.match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i)?.[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const rules = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => !keep?.rules.test(sel.trim())).map(([, , body]) => body).join('\n');
   const markup = text.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
-  const inline = [...markup.matchAll(/\bstyle(?::[\w-]+)?=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)].map((m) => m[1] ?? m[2] ?? m[3]).join('\n');
-  return `${style}\n${inline}`;
+  const inline = keep?.inline ? '' : [...markup.matchAll(/\bstyle(?::[\w-]+)?=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)].map((m) => m[1] ?? m[2] ?? m[3]).join('\n');
+  return `${rules}\n${inline}`;
 }
 
 /** The colours written out in a file's styles, comments taken out. */
 function literalsIn(file) {
-  const css = stylesOf(file, readFileSync(file, 'utf8')).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const name = file.slice(SRC.length);
+  const css = stylesOf(file, readFileSync(file, 'utf8'), KEEP[name]).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
   return css.match(LITERAL) ?? [];
 }
 
 const FILES = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length)).sort();
+
+test('KEEP holds the drawing rules only: the colour picker\'s chrome draws from the tokens', () => {
+  assert.ok(KEEP['lib/ColorPicker.svelte'].rules.test('.cp-hue::-webkit-slider-thumb') && !KEEP['lib/ColorPicker.svelte'].rules.test('.cp-token:hover'));
+});
 
 test('literalsIn finds a colour in any notation, and passes a token', () => {
   assert.equal(LITERAL.test('color: #fff'), true);
@@ -44,7 +53,7 @@ test('literalsIn finds a colour in any notation, and passes a token', () => {
 });
 
 test('no admin file outside the list draws a colour of its own', () => {
-  const found = FILES.filter((f) => !LEFT.has(f) && !KEEP.has(f)).flatMap((f) => literalsIn(`${SRC}${f}`).map((hit) => `${f}: ${hit}`));
+  const found = FILES.filter((f) => !LEFT.has(f)).flatMap((f) => literalsIn(`${SRC}${f}`).map((hit) => `${f}: ${hit}`));
   assert.deepEqual(found, []);
 });
 

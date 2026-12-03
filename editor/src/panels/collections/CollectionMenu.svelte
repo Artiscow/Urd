@@ -484,9 +484,9 @@
     padding: 6px;
     font-size: 0.85rem;
     background: var(--urd-color-bg);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .cm-card.cm-card-left {
@@ -506,9 +506,9 @@
     font-size: 0.85rem;
     color: var(--urd-color-text);
     background: var(--urd-color-bg);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 14px 40px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .cm-sub-fixed {
@@ -558,7 +558,7 @@
   .cm-sub > .cm-sub-on,
   .cm-sub > button:hover:not(:disabled),
   .cm-sub > button:focus-visible {
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     outline: none;
   }
 
@@ -590,13 +590,13 @@
     height: 1px;
     margin: 3px 0;
     border: 0;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
-  /* The deletions on the dark red of a removal (app.css .icon-btn.danger), lighter under the pointer; what needs a selection is greyed without one */
+  /* The deletions on the removal's red (app.css .icon-btn.danger), lighter under the pointer; what needs a selection is greyed without one */
   .cm-card > .cm-danger {
-    color: #ffd4d4;
-    background: #5e1c22;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
   }
 
   .cm-card > .cm-danger + .cm-danger {
@@ -605,7 +605,7 @@
 
   .cm-card > .cm-danger:hover:not(:disabled),
   .cm-card > .cm-danger:focus-visible {
-    background: #7a222a;
+    background: var(--urd-color-danger-hover);
   }
 
   .cm-bin {
@@ -699,7 +699,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
   }
 
@@ -711,8 +711,8 @@
 
   /* Clearing in red, apart from setting */
   .cm-card .cm-clear {
-    color: #f08a8a;
-    border-color: rgb(224 82 82 / 45%);
+    color: var(--urd-color-error);
+    border-color: color-mix(in srgb, var(--urd-color-error) 45%, transparent);
   }
 
   .cm-card .cm-clear:disabled {
@@ -729,7 +729,7 @@
     font: inherit;
     color: inherit;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
   }
 
@@ -749,7 +749,7 @@
     height: 1px;
     margin: 3px 0;
     border: 0;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
   .cm-new {
@@ -780,7 +780,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 

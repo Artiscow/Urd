@@ -369,9 +369,9 @@
 
 <style>
   /* The colours of where a change stands: this browser's amber, the saved accent, the live green */
-  .tone-browser { --tone: #e2b84a; }
+  .tone-browser { --tone: var(--urd-color-mark); }
   .tone-saved { --tone: var(--urd-color-accent); }
-  .tone-live { --tone: #5fbf8f; }
+  .tone-live { --tone: var(--urd-color-ok); }
 
   .dw-grip {
     display: inline-flex;
@@ -390,8 +390,8 @@
     align-items: center;
     padding: 0.12rem 0.5rem;
     border-radius: 999px;
-    background: repeating-linear-gradient(-45deg, #e2b84a 0 6px, #d6a93c 6px 12px);
-    color: #1a1500;
+    background: repeating-linear-gradient(-45deg, var(--urd-color-mark) 0 6px, color-mix(in srgb, var(--urd-color-mark) 82%, var(--urd-color-text)) 6px 12px);
+    color: var(--urd-color-on-mark);
     font-size: 0.64rem;
     font-weight: 700;
     letter-spacing: 0.06em;
@@ -417,10 +417,10 @@
     gap: 2px;
     width: min(18rem, calc(100% - 1rem));
     padding: 6px;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 9px;
     background: var(--urd-color-surface);
-    box-shadow: 0 12px 26px rgb(0 0 0 / 45%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   .dw-switch {
@@ -472,7 +472,7 @@
     display: flex;
     gap: 2px;
     padding: 0 0.5rem;
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--urd-wash-3);
   }
 
   .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -559,7 +559,7 @@
   }
 
   .dw-row:hover {
-    background: rgb(255 255 255 / 5%);
+    background: var(--urd-wash-1);
   }
 
   .dw-tick {
@@ -594,8 +594,8 @@
     width: 34px;
     height: 42px;
     border-radius: 5px;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     overflow: hidden;
   }
 
@@ -634,7 +634,7 @@
     align-items: center;
     gap: 0.4rem;
     padding: 0 0.4rem 0.35rem 2rem;
-    color: #e2b84a;
+    color: var(--urd-color-mark);
     font-size: 0.76rem;
   }
 
@@ -651,7 +651,7 @@
 
   .dw-foot {
     padding: 0.5rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
   }
 
   .dw-acts {
@@ -692,10 +692,10 @@
     gap: 0.6rem;
     height: 2.2rem;
     padding: 0 0.35rem 0 0.8rem;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 999px;
     background: var(--urd-color-surface);
-    box-shadow: 0 10px 24px rgb(0 0 0 / 40%);
+    box-shadow: var(--urd-shadow-menu);
     color: inherit;
     font: inherit;
     font-size: 0.8rem;
@@ -715,6 +715,6 @@
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 50%;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 </style>

@@ -107,7 +107,7 @@
   }
 
   .sk-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   .sk-card {
@@ -120,9 +120,9 @@
     padding: 1rem 1.1rem 1.1rem;
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 12px;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .sk-head {
@@ -145,7 +145,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -223,8 +223,8 @@
     padding: 0.1rem 0.4rem;
     font: 600 11px/1.4 system-ui, sans-serif;
     color: inherit;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 22%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: 5px;
     white-space: nowrap;

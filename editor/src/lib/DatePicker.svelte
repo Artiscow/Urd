@@ -212,8 +212,8 @@
     font: inherit;
     color: inherit;
     text-align: left;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 18%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     padding: 0.45em 0.6em;
     cursor: pointer;
@@ -242,9 +242,9 @@
     padding: 10px;
     color: inherit;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-menu);
   }
 
   @supports (anchor-name: --a) {
@@ -290,7 +290,7 @@
     padding: 0;
     color: inherit;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
     cursor: pointer;
   }
@@ -370,8 +370,8 @@
     padding: 0.35em 0.5em;
     font: inherit;
     color: inherit;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 18%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 

@@ -189,7 +189,7 @@
     gap: 0.45rem;
     margin: 0.1rem 0.1rem 0.3rem;
     padding: 0 0.55rem;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
     opacity: 0.95;
   }
@@ -225,7 +225,7 @@
   }
 
   .page-row-sw.marked {
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   /* The open page: its name on a faint accent surface, never a line at the edge */
@@ -272,7 +272,7 @@
 
   /* A page hidden from visitors: its crossed eye in amber */
   .page-mark.page-hidden {
-    color: #d9b44a;
+    color: var(--urd-color-mark);
     opacity: 1;
   }
 
@@ -286,7 +286,7 @@
     height: 6px;
     flex: none;
     border-radius: 50%;
-    background: #d9b44a;
+    background: var(--urd-color-mark);
   }
 
   .page-path {
@@ -322,7 +322,7 @@
   .page-sep {
     height: 1px;
     margin: 0.25rem 0.2rem;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
   .page-act {
@@ -334,7 +334,7 @@
 
   .page-act:hover,
   .page-gear:hover {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
     border-color: transparent;
   }
 

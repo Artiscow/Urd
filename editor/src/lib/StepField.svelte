@@ -76,7 +76,7 @@
     align-items: center;
     box-sizing: border-box;
     height: 1.9rem;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     overflow: hidden;
   }
@@ -108,7 +108,7 @@
     display: grid;
     grid-template-rows: 1fr 1fr;
     align-self: stretch;
-    border-left: 1px solid rgb(255 255 255 / 14%);
+    border-left: 1px solid var(--urd-wash-4);
   }
 
   .step-arrows button {
@@ -124,10 +124,10 @@
   }
 
   .step-arrows button:first-child {
-    border-bottom: 1px solid rgb(255 255 255 / 14%);
+    border-bottom: 1px solid var(--urd-wash-4);
   }
 
   .step-arrows button:hover {
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 </style>

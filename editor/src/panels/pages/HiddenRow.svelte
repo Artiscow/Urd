@@ -39,13 +39,13 @@
     gap: 0.45rem;
     padding: 0.5rem 1.1rem;
     font-size: 0.84rem;
-    background: color-mix(in srgb, #d9b44a 11%, transparent);
-    border-bottom: 1px solid color-mix(in srgb, #d9b44a 32%, transparent);
+    background: color-mix(in srgb, var(--urd-color-mark) 11%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--urd-color-mark) 32%, transparent);
   }
 
   .hidden-ico {
     display: inline-flex;
-    color: #d9b44a;
+    color: var(--urd-color-mark);
   }
 
   .hidden-words {

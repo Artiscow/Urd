@@ -241,16 +241,16 @@
   }
 
   .st-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   .st-card {
     box-sizing: border-box;
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 12px;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   /* The dialog: the sections down the left on the darker ground, the rows at the right in their own scroll */
@@ -269,7 +269,7 @@
     min-height: 0;
     padding: 1.1rem 0.8rem;
     background: var(--urd-color-bg);
-    border-right: 1px solid rgb(255 255 255 / 8%);
+    border-right: 1px solid var(--urd-wash-2);
   }
 
   .st-nav h2,
@@ -294,7 +294,7 @@
     font-size: 0.82rem;
     color: inherit;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -362,7 +362,7 @@
 
   .st-nav-subitem:hover,
   .st-nav-subitem:focus-visible {
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     opacity: 1;
   }
 
@@ -414,7 +414,7 @@
   }
 
   .st-nav-item:hover {
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
   }
 
   /* The section in view: its name on a faint accent surface, never a line at the edge */
@@ -454,7 +454,7 @@
     text-align: left;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -469,7 +469,7 @@
   .st-keys kbd {
     padding: 0 0.4rem;
     font: 600 11px/1.5 system-ui, sans-serif;
-    border: 1px solid rgb(255 255 255 / 22%);
+    border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: 5px;
   }
@@ -499,7 +499,7 @@
     color: inherit;
     cursor: pointer;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -520,7 +520,7 @@
     align-items: center;
     gap: 0.8rem;
     padding: 0.9rem 1.2rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .st-head h2 {

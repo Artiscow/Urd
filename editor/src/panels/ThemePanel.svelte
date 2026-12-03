@@ -126,7 +126,7 @@
   {#snippet themePreview(pal, cap)}
     <div class="theme-pvw">
       {#if cap}<div class="mini-label tpv-cap">{cap}</div>{/if}
-      <div class="tpv-demo" style="--tv-bg:{themeHex(pal.bg, pal)};--tv-surface:{themeHex(pal.surface, pal)};--tv-text:{themeHex(pal.text, pal)};--tv-accent:{themeHex(pal.accent, pal)};--tv-accent-ink:{themeHex(pal['accent-text'] ?? readableOn(themeHex(pal.accent ?? '#000000', pal)), pal)}">
+      <div class="tpv-demo" style="--tv-bg:{themeHex(pal.bg, pal)};--tv-surface:{themeHex(pal.surface, pal)};--tv-text:{themeHex(pal.text, pal)};--tv-accent:{themeHex(pal.accent, pal)};--tv-accent-ink:{themeHex(pal['accent-text'] ?? paletteFallback('accent-text', pal), pal)}">
         <div class="tpv-h">{ta('preview.heading')}</div>
         <div class="tpv-card">{ta('preview.cardBody')}</div>
         <div class="tpv-row"><span class="tpv-btn">{ta('preview.button')}</span><span class="tpv-lnk">{ta('preview.link')}</span></div>

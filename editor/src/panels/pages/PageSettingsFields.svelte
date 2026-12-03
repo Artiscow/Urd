@@ -43,7 +43,7 @@
     ed.savePageAsTemplate(page);
   }
 
-  /* The name and address are the Pages panel row's own fields (typedPageFields): a refused entry is dark red with its reason as the tooltip. */
+  /* The name and address are the Pages panel row's own fields (typedPageFields): a refused entry takes the error colour with its reason as the tooltip. */
   const nameError = $derived(ed.pageFieldError(id, 'title'));
   const addressError = $derived(ed.pageFieldError(id, 'slug'));
   /** The page's published address where it differs from the current one, kept working by the switch under it; never /, as a rule from / would hide the front page. */
@@ -209,7 +209,7 @@
   /* Each part but the first stands under a rule, so the three read as three */
   .ps-part + .ps-part {
     padding-top: 1rem;
-    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-top: 1px solid var(--urd-wash-2);
   }
 
   /* Two fields that belong together: under each other in a panel, side by side in the dialog */
@@ -240,8 +240,8 @@
   /* In the dialog's width every switch stands on its own faint tile with its name, so a switch is never read as the next one's */
   .ps-wide :global(.gridmenu-snap) {
     padding: 0.55rem 0.75rem;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -268,7 +268,7 @@
     font-weight: 600;
     white-space: nowrap;
     text-overflow: ellipsis;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     border-radius: 6px;
   }
 
@@ -297,7 +297,7 @@
 
   .ps-locked {
     height: 2.2rem;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     border-radius: 6px;
   }
 
@@ -313,7 +313,7 @@
     width: 3.6rem;
     height: 2.2rem;
     object-fit: cover;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
   }
 

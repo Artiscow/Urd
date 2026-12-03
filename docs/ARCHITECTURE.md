@@ -160,7 +160,7 @@ The editor drives the real page in its iframe (`?preview=1`) over `postMessage`,
 - `{ type: 'urd-bar-press', bar, id, index, rest }`: A tool of a bar drawn beside the phone pressed: the page presses the tool at that place on the block's or the section's own bar; rest, the ⋮ opened by a resting mouse
 - `{ type: 'urd-section-settings', sectionId }`: A section's settings asked for from the Phone panel: the page opens them as the gear on the section's bar does
 - `{ type: 'urd-ctx-run', index } / { type: 'urd-ctx-closed', focus }`: A row of the phone view's menu chosen in the editor, or the menu closed there without one; focus, closed with a key, gives the block its focus back
-- `{ type: 'urd-admin-theme', colors }`: The admin's tokens {bg, surface, accent, text, accent-text, quiet, edge, select, danger, on-danger} (lib/admin-themes.js): the editor's bars and menus in the preview follow the admin, not the site, and the selection is drawn in its colour
+- `{ type: 'urd-admin-theme', colors }`: The admin's tokens {bg, surface, accent, text, accent-text, quiet, edge, select, danger, on-danger, danger-hover, danger-edge, danger-edge-hover} (lib/admin-themes.js): the editor's bars and menus in the preview follow the admin, not the site, and the selection is drawn in its colour
 - `{ type: 'urd-templates', templates }`: The template drafts: a list of {id, name, kind, section?, blocks?, page?}; the My templates tab reads them
 - `{ type: 'urd-insert-template', id }`: The Blocks panel's My templates: insert a block-group template into the active section
 - `{ type: 'urd-zoom', scale }`: The canvas zoom; the handles counter-scale so they keep their admin size

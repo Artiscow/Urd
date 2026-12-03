@@ -243,14 +243,14 @@
     align-items: center;
     justify-content: center;
     font-size: 1.1rem;
-    color: #e8eaf0;
-    border: 1px solid rgb(255 255 255 / 25%);
+    color: var(--urd-color-text);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
     cursor: pointer;
   }
 
-  /* The mark's removal: the bin on the dark red every removal draws (app.css .icon-btn.danger), small on the button's top right corner */
+  /* The mark's removal: the bin on the removal's red every removal draws (app.css .icon-btn.danger), small on the button's top right corner */
   .gp-remove {
     position: absolute;
     top: -6px;
@@ -264,16 +264,16 @@
     justify-content: center;
     padding: 0;
     line-height: 1;
-    color: #ffd4d4;
-    background: #5e1c22;
-    border: 1px solid #7d2a31;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
+    border: 1px solid var(--urd-color-danger-edge);
     border-radius: 50%;
     cursor: pointer;
   }
 
   .gp-remove:is(:hover, :focus-visible) {
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   .gp-remove :global(svg) {
@@ -289,9 +289,9 @@
     overflow-y: auto;
     color: inherit;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 12px 32px rgb(0 0 0 / 45%);
+    box-shadow: var(--urd-shadow-menu);
     padding: 8px;
   }
 
@@ -320,9 +320,9 @@
     width: 100%;
     margin-bottom: 6px;
     padding: 6px 9px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     color: inherit;
     font: inherit;
     font-size: 12px;
@@ -352,12 +352,12 @@
     padding: 5px 0;
     cursor: pointer;
     text-align: center;
-    /* Buttons do not inherit the text colour; this keeps glyphs and SVG icons light in the dark menu. */
-    color: #e8eaf0;
+    /* Buttons do not inherit the text colour; this keeps glyphs and SVG icons in the menu's text colour. */
+    color: var(--urd-color-text);
   }
 
   .gp-cell:hover {
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
   .gp-cell.active {
@@ -409,9 +409,9 @@
     gap: 7px;
     margin-bottom: 6px;
     padding: 7px 9px;
-    border: 1px solid rgb(255 255 255 / 22%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 7px;
-    background: rgb(255 255 255 / 9%);
+    background: var(--urd-wash-2);
     color: inherit;
     font: inherit;
     font-size: 12px;
@@ -420,8 +420,8 @@
   }
 
   .gp-upload:is(:hover, :focus-visible) {
-    background: rgb(255 255 255 / 15%);
-    border-color: rgb(255 255 255 / 32%);
+    background: var(--urd-wash-4);
+    border-color: var(--urd-color-quiet);
   }
 
   .gp-hint {

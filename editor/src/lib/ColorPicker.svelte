@@ -719,7 +719,7 @@
     width: 3rem;
     height: 2.2rem;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 25%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     cursor: pointer;
   }
@@ -727,11 +727,11 @@
   /* Empty (no color chosen): checkerboard + slash, reading as "none". */
   .cp-swatch.cp-empty {
     background:
-      linear-gradient(to top right, transparent 46%, rgb(255 255 255 / 45%) 46% 54%, transparent 54%),
-      repeating-conic-gradient(rgb(255 255 255 / 12%) 0 25%, transparent 0 50%) 0 0 / 12px 12px !important;
+      linear-gradient(to top right, transparent 46%, var(--urd-wash-7) 46% 54%, transparent 54%),
+      repeating-conic-gradient(var(--urd-wash-3) 0 25%, transparent 0 50%) 0 0 / 12px 12px !important;
   }
 
-  /* The colour's removal: the bin on the dark red every removal draws (app.css .icon-btn.danger), small on the swatch's top right corner */
+  /* The colour's removal: the bin on the removal's red every removal draws (app.css .icon-btn.danger), small on the swatch's top right corner */
   .cp-remove {
     position: absolute;
     top: -6px;
@@ -745,16 +745,16 @@
     justify-content: center;
     padding: 0;
     line-height: 1;
-    color: #ffd4d4;
-    background: #5e1c22;
-    border: 1px solid #7d2a31;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
+    border: 1px solid var(--urd-color-danger-edge);
     border-radius: 50%;
     cursor: pointer;
   }
 
   .cp-remove:is(:hover, :focus-visible) {
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   .cp-remove :global(svg) {
@@ -774,9 +774,9 @@
     gap: 8px;
     padding: 10px;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
-    box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-menu);
     color: var(--urd-color-text);
     /* A site with many sets makes a tall card: it scrolls within the window, never past it */
     max-height: calc(100dvh - 16px);
@@ -905,8 +905,8 @@
     min-width: 0;
     display: flex;
     padding: 2px;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -977,13 +977,13 @@
     font-size: 12px;
     line-height: 1.25;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     cursor: pointer;
   }
 
   .cp-tile:hover {
-    border-color: rgb(255 255 255 / 32%);
+    border-color: var(--urd-color-quiet);
   }
 
   .cp-tile.active {
@@ -994,7 +994,7 @@
   .cp-tile-colour {
     height: 26px;
     border-radius: 5px;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
   }
 
   /* Custom: the eyedropper drawn as the card's other controls, the code or the three numbers, and the opacity */
@@ -1006,14 +1006,14 @@
     place-items: center;
     padding: 0;
     color: inherit;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     cursor: pointer;
   }
 
   .cp-eye:hover {
-    border-color: rgb(255 255 255 / 40%);
+    border-color: var(--urd-color-quiet);
   }
 
   .cp-hex {
@@ -1023,8 +1023,8 @@
     box-sizing: border-box;
     font: 500 13px/1.2 ui-monospace, monospace;
     color: inherit;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     padding: 0 8px;
     text-transform: lowercase;
@@ -1039,8 +1039,8 @@
     align-items: center;
     gap: 3px;
     padding: 0 5px;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -1091,8 +1091,8 @@
     flex-wrap: wrap;
     gap: 2px;
     padding: 2px;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -1138,13 +1138,13 @@
     aspect-ratio: 1;
     min-width: 0;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 3px;
     cursor: pointer;
   }
 
   .cp-cell:hover {
-    border-color: rgb(255 255 255 / 70%);
+    border-color: var(--urd-color-quiet);
   }
 
   .cp-cell.active {
@@ -1165,7 +1165,7 @@
     gap: 4px;
     min-height: 22px;
     padding: 2px 8px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
     background: transparent;
     color: inherit;
@@ -1177,7 +1177,7 @@
   }
 
   .cp-chip:hover {
-    border-color: rgb(255 255 255 / 34%);
+    border-color: var(--urd-color-quiet);
   }
 
   .cp-chip[aria-pressed='true'] {
@@ -1237,8 +1237,8 @@
     font: inherit;
     font-size: 12px;
     color: inherit;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -1250,8 +1250,8 @@
     place-items: center;
     padding: 0;
     color: inherit;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     cursor: pointer;
   }
@@ -1261,13 +1261,13 @@
   }
 
   .cp-tool.danger {
-    color: #ffd4d4;
-    background: #5e1c22;
-    border-color: #7d2a31;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
+    border-color: var(--urd-color-danger-edge);
   }
 
   .cp-tool.danger:is(:hover, :focus-visible) {
-    background: #7a222a;
+    background: var(--urd-color-danger-hover);
   }
 
   .cp-tool :global(svg) {
@@ -1286,7 +1286,7 @@
     display: grid;
   }
 
-  /* A colour of a set being changed: the bin on the dark red of every removal, on its corner */
+  /* A colour of a set being changed: the bin on the removal's red of every removal, on its corner */
   .cp-cell-del {
     position: absolute;
     top: -5px;
@@ -1297,15 +1297,15 @@
     display: grid;
     place-items: center;
     padding: 0;
-    border: 1px solid #7d2a31;
+    border: 1px solid var(--urd-color-danger-edge);
     border-radius: 50%;
-    background: #5e1c22;
-    color: #ffd4d4;
+    background: var(--urd-color-danger);
+    color: var(--urd-color-on-danger);
     cursor: pointer;
   }
 
   .cp-cell-del:is(:hover, :focus-visible) {
-    background: #7a222a;
+    background: var(--urd-color-danger-hover);
   }
 
   .cp-cell-del :global(svg) {
@@ -1320,7 +1320,7 @@
 
   .cp-sep {
     height: 1px;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 
   .cp-tokens {
@@ -1333,17 +1333,17 @@
     width: 22px;
     height: 22px;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 30%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 50%;
     cursor: pointer;
   }
 
   .cp-token:hover {
-    border-color: #fff;
+    border-color: var(--urd-color-quiet);
   }
 
   .cp-swatch.linked {
-    outline: 2px solid rgb(255 255 255 / 45%);
+    outline: 2px solid var(--urd-wash-7);
     outline-offset: -3px;
   }
 
@@ -1367,8 +1367,8 @@
     justify-content: center;
     padding: 0;
     color: inherit;
-    background: rgb(255 255 255 / 8%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-wash-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 5px;
     font-size: 12px;
     line-height: 1;
@@ -1376,7 +1376,7 @@
   }
 
   .cp-add:hover {
-    background: rgb(255 255 255 / 15%);
+    background: var(--urd-wash-4);
   }
 
   .cp-saved {
@@ -1384,7 +1384,7 @@
     display: inline-flex;
   }
 
-  /* A saved colour's deletion: the bin on the dark red every deletion draws (app.css .icon-btn.danger), small on the swatch's corner */
+  /* A saved colour's deletion: the bin on the removal's red every deletion draws (app.css .icon-btn.danger), small on the swatch's corner */
   .cp-del {
     position: absolute;
     top: -6px;
@@ -1396,18 +1396,18 @@
     align-items: center;
     justify-content: center;
     padding: 0;
-    border: 1px solid #7d2a31;
+    border: 1px solid var(--urd-color-danger-edge);
     border-radius: 50%;
-    background: #5e1c22;
-    color: #ffd4d4;
+    background: var(--urd-color-danger);
+    color: var(--urd-color-on-danger);
     font-size: 10px;
     line-height: 1;
     cursor: pointer;
   }
 
   .cp-del:is(:hover, :focus-visible) {
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   .cp-del :global(svg) {

@@ -181,10 +181,10 @@ test('every deletion draws a bin on the dark red, in the admin and on the canvas
     for (const m of source.matchAll(/\{ id: 'delete', icon: (ICONS\.\w+)(, danger: true)?/g)) if (m[1] !== 'ICONS.bin' || !m[2]) wrong.push(`${where}: an action row's delete draws ${m[1]}${m[2] ? '' : ', not marked as a deletion'}`);
   }
   assert.deepEqual(wrong, []);
-  // A deletion stands on the dark red, under the pointer as well, above the buttons' own hover.
+  // A deletion stands on the removal's red, under the pointer as well, above the buttons' own hover.
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.icon-btn\.danger:not\([^{]*\{\s*color: #ffd4d4;\s*background: #5e1c22;/);
-  assert.match(css, /\.icon-btn\.danger:is\(:hover, :focus-visible\)[^{]*\{\s*background: #7a222a;\s*border-color: #9a3a42;/);
+  assert.match(css, /\.icon-btn\.danger:not\([^{]*\{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/);
+  assert.match(css, /\.icon-btn\.danger:is\(:hover, :focus-visible\)[^{]*\{\s*background: var\(--urd-color-danger-hover\);\s*border-color: var\(--urd-color-danger-edge-hover\);/);
   // On the canvas: the block's, the section's, the selection's and a template's deletions draw the same bin.
   const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
   const edit = readFileSync(new URL(`../template/assets/engine/${ENGINE}/preview-edit.js`, import.meta.url), 'utf8');
@@ -195,13 +195,13 @@ test('every deletion draws a bin on the dark red, in the admin and on the canvas
   assert.match(edit, /if \(opts\.danger\) b\.insertAdjacentHTML\('beforeend', BIN_SVG\);/, 'the right-click menu\'s deletions');
   assert.match(readFileSync(new URL(`../template/assets/engine/${ENGINE}/color-picker.js`, import.meta.url), 'utf8'), /del\.innerHTML = BIN_SVG;/, 'a saved colour on the canvas');
   const base = readStyles();
-  assert.match(base, /\.urd-preview \.urd-ctx-danger \{\s*color: #ffd4d4;\s*background: #5e1c22;/);
-  // The phone view's bar and menus the editor draws for the canvas (CanvasBar.svelte): the block's bin and a menu's removal on the same dark red, the menu's drawing the bin.
+  assert.match(base, /\.urd-preview \.urd-ctx-danger \{\s*color: var\(--urd-admin-on-danger, #ffd4d4\);\s*background: var\(--urd-admin-danger, #5e1c22\);/);
+  // The phone view's bar and menus the editor draws for the canvas (CanvasBar.svelte): the block's bin and a menu's removal on the removal's red, the menu's drawing the bin.
   const canvasBar = readFileSync(new URL('../editor/src/lib/CanvasBar.svelte', import.meta.url), 'utf8');
-  assert.match(canvasBar, /\.cb-tool\.danger \{\s*color: #ffd4d4;\s*background: #5e1c22;/, 'the bin on the bar beside the phone');
-  assert.match(canvasBar, /\.cm-row\.danger \{\s*color: #ffd4d4;\s*background: #5e1c22;/, 'a removal in the menu beside the phone');
+  assert.match(canvasBar, /\.cb-tool\.danger \{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'the bin on the bar beside the phone');
+  assert.match(canvasBar, /\.cm-row\.danger \{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'a removal in the menu beside the phone');
   assert.match(canvasBar, /\{#if row\.danger\}\{@html ICONS\.bin\}\{\/if\}/, 'the menu\'s removal draws the bin');
-  assert.match(base, /\.urd-cp-del \{[^}]*background: #5e1c22;/);
+  assert.match(base, /\.urd-cp-del \{[^}]*background: var\(--urd-admin-danger, #5e1c22\);/);
 });
 
 test('a menu\'s rows answer the pointer at once, a submenu\'s row included, and a picture\'s thumbnail stands as tall as its picker', () => {

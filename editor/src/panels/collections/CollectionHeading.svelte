@@ -74,7 +74,7 @@
 
   .coll-heading-up:hover {
     opacity: 1;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   .coll-heading-sep {
@@ -97,6 +97,6 @@
   }
 
   .coll-heading-pick :global(.dd-btn:hover) {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 </style>

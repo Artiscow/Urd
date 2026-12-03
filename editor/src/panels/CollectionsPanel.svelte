@@ -300,7 +300,7 @@
     display: flex;
     flex-direction: column;
     padding-right: 0.6rem;
-    border-right: 1px solid rgb(255 255 255 / 8%);
+    border-right: 1px solid var(--urd-wash-2);
   }
 
   .coll-list-head,
@@ -315,7 +315,7 @@
   .coll-list-head {
     top: 0;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .coll-list-body {
@@ -326,7 +326,7 @@
   .coll-list-foot {
     bottom: 0;
     padding-top: 0.5rem;
-    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-top: 1px solid var(--urd-wash-2);
   }
 
   .coll-cols .coll-search input,
@@ -354,7 +354,7 @@
     top: 0;
     z-index: 2;
     padding-bottom: 0.5rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
     background: var(--urd-color-surface);
   }
 

@@ -67,7 +67,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -75,22 +75,22 @@
     border-color: transparent;
   }
 
-  /* The deletion of the ticked entries, in the admin's bin on the dark red of a removal */
+  /* The deletion of the ticked entries, in the admin's bin on the removal's red */
   .sb-danger {
-    color: #ffd4d4;
-    background: #5e1c22;
-    border-color: #7d2a31;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
+    border-color: var(--urd-color-danger-edge);
   }
 
   .sb-danger:is(:hover, :focus-visible) {
-    background: #7a222a;
-    border-color: #9a3a42;
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
   }
 
   .sb-divider {
     flex: none;
     width: 1px;
     height: 1.2rem;
-    background: rgb(255 255 255 / 20%);
+    background: var(--urd-wash-5);
   }
 </style>

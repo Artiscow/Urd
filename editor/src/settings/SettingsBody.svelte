@@ -86,7 +86,7 @@
     gap: 0.4rem 1rem;
     align-items: center;
     padding: 0.5rem 0;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .st-row-stack {

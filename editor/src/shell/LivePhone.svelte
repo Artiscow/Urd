@@ -541,7 +541,7 @@
     flex: none;
     flex-direction: column;
     background: var(--urd-color-surface);
-    border-left: 1px solid rgb(255 255 255 / 8%);
+    border-left: 1px solid var(--urd-wash-2);
   }
 
   /* The canvas's own ground (app.css .frame-wrap), in the admin's theme */
@@ -550,8 +550,8 @@
     min-height: 0;
     display: grid;
     place-items: center;
-    background-color: color-mix(in srgb, var(--urd-color-bg) 70%, black);
-    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-text) 9%, transparent) 1px, transparent 1.4px);
+    background-color: var(--urd-color-stage);
+    background-image: radial-gradient(color-mix(in srgb, var(--urd-color-on-stage) 9%, transparent) 1px, transparent 1.4px);
     background-size: 16px 16px;
   }
 
@@ -584,7 +584,7 @@
     gap: 0.35rem;
     padding: 0.35rem 0.5rem;
     font-size: 0.82rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .lp-grow {
@@ -620,9 +620,9 @@
     padding: 0.2rem 0.3rem 0.2rem 0.4rem;
     cursor: grab;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 10%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 999px;
-    box-shadow: 0 4px 14px rgb(0 0 0 / 35%);
+    box-shadow: 0 4px 14px var(--urd-shade-3);
   }
 
   .lp-grip:active {
@@ -638,7 +638,7 @@
   .lp-seg {
     display: inline-flex;
     overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 6px;
   }
 
@@ -666,21 +666,21 @@
 
   /* The phone in its bezel, as the phone view draws it, the page scaled into it from its top left corner */
   .lp-phone {
-    --phone-bezel: color-mix(in srgb, var(--urd-color-surface) 85%, black);
+    --phone-bezel: color-mix(in srgb, var(--urd-color-surface) 85%, var(--urd-color-stage));
     position: relative;
     overflow: hidden;
     border-radius: calc(44px * var(--lp-scale, 1));
     box-shadow:
       0 0 0 calc(10px * var(--lp-scale, 1)) var(--phone-bezel),
-      0 0 0 calc(10px * var(--lp-scale, 1) + 1px) color-mix(in srgb, var(--urd-color-text) 14%, transparent),
-      0 14px 34px rgb(0 0 0 / 45%);
+      0 0 0 calc(10px * var(--lp-scale, 1) + 1px) color-mix(in srgb, var(--urd-color-on-stage) 14%, transparent),
+      0 14px 34px var(--urd-shade-3);
   }
 
   .floating .lp-phone {
     margin: calc(12px * var(--lp-scale, 1));
   }
 
-  /* No ground of the frame's own (the admin gives its iframes a white one), so no light line shows at the edge */
+  /* No ground of the frame's own (the admin gives its iframes the stage's), so no light line shows at the edge */
   .lp-phone iframe {
     display: block;
     border: 0;

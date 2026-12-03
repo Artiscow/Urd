@@ -129,6 +129,6 @@
   }
 
   .anchor-error {
-    border-color: #e05252;
+    border-color: var(--urd-color-error);
   }
 </style>

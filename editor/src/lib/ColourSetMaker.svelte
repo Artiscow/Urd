@@ -255,15 +255,15 @@
     display: grid;
     place-items: center;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
-    background: rgb(0 0 0 / 22%);
+    background: var(--urd-shade-2);
     color: inherit;
     cursor: pointer;
   }
 
   .sm-back:hover {
-    border-color: rgb(255 255 255 / 40%);
+    border-color: var(--urd-color-quiet);
   }
 
   .sm-back :global(svg) {
@@ -294,7 +294,7 @@
     align-content: start;
     gap: 3px;
     padding: 5px 1px 4px;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
     background: transparent;
     color: inherit;
@@ -308,7 +308,7 @@
   }
 
   .sm-way:hover {
-    border-color: rgb(255 255 255 / 32%);
+    border-color: var(--urd-color-quiet);
   }
 
   .sm-way :global(svg) {
@@ -343,8 +343,8 @@
     padding: 0 7px;
     font: 12px/1.3 ui-monospace, monospace;
     color: inherit;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -366,8 +366,8 @@
 
   .sm-seg {
     padding: 2px;
-    background: rgb(0 0 0 / 22%);
-    border: 1px solid rgb(255 255 255 / 12%);
+    background: var(--urd-shade-2);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -404,7 +404,7 @@
   .sm-chip {
     min-height: 22px;
     padding: 2px 8px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
     background: transparent;
     color: inherit;
@@ -425,9 +425,9 @@
     gap: 5px;
     height: 26px;
     padding: 0 9px;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
-    background: rgb(0 0 0 / 22%);
+    background: var(--urd-shade-2);
     color: inherit;
     font-family: inherit;
     font-size: 11.5px;
@@ -461,7 +461,7 @@
     display: grid;
     place-items: center;
     height: 28px;
-    border: 1px dashed rgb(255 255 255 / 28%);
+    border: 1px dashed var(--urd-color-edge);
     border-radius: 6px;
     font-size: 11.5px;
     cursor: pointer;
@@ -495,9 +495,9 @@
     padding: 0;
     aspect-ratio: 4 / 3;
     overflow: hidden;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 5px;
-    background: rgb(0 0 0 / 22%);
+    background: var(--urd-shade-2);
     cursor: pointer;
   }
 
@@ -529,7 +529,7 @@
     width: 100%;
     height: 40px;
     border-radius: 4px;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
   }
 
   .sm-lock {
@@ -538,9 +538,9 @@
     display: grid;
     place-items: center;
     padding: 0;
-    border: 1px solid rgb(255 255 255 / 20%);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 5px;
-    background: rgb(0 0 0 / 22%);
+    background: var(--urd-shade-2);
     color: inherit;
     cursor: pointer;
   }
@@ -559,7 +559,7 @@
   .sm-cell {
     aspect-ratio: 1;
     border-radius: 3px;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
   }
 
   .sm-cell-text {

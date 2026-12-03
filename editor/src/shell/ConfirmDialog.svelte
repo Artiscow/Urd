@@ -77,15 +77,15 @@
 {/if}
 
 <style>
-  /* An answer that undoes much: the panels' dark red, not the accent */
+  /* An answer that undoes much: the removal's red, not the accent */
   .setup-actions .primary.danger {
-    background: #8f2b2b;
-    border-color: #b23b3b;
-    color: #fff;
+    background: var(--urd-color-danger);
+    border-color: var(--urd-color-danger-edge);
+    color: var(--urd-color-on-danger);
   }
 
   .setup-actions .primary.danger:hover {
-    background: #a33434;
+    background: var(--urd-color-danger-hover);
   }
 
   /* The card is the dialog's face; the dialog itself covers the window and centres it over a dimmed backdrop, so a press beside the card lands on the dialog */
@@ -111,7 +111,7 @@
   }
 
   .confirm-dialog::backdrop {
-    background: rgb(0 0 0 / 55%);
+    background: var(--urd-scrim);
   }
 
   .dest {
@@ -135,7 +135,7 @@
     font-size: 0.92rem;
     text-align: left;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 14%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -169,8 +169,8 @@
     min-height: 0;
     padding: 0 0.55rem;
     font-size: 0.85rem;
-    background: rgb(255 255 255 / 7%);
-    border: 1px solid rgb(255 255 255 / 20%);
+    background: var(--urd-wash-2);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 

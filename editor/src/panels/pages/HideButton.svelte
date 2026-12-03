@@ -31,14 +31,14 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     opacity: 0.85;
   }
 
   .hide-btn:hover:not(:disabled) {
     opacity: 1;
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   .hide-btn:disabled {
@@ -48,9 +48,9 @@
 
   /* Hidden: pressed in amber, the state the page is in */
   .hide-btn.on {
-    color: #d9b44a;
-    border-color: color-mix(in srgb, #d9b44a 60%, transparent);
-    background: color-mix(in srgb, #d9b44a 12%, transparent);
+    color: var(--urd-color-mark);
+    border-color: color-mix(in srgb, var(--urd-color-mark) 60%, transparent);
+    background: color-mix(in srgb, var(--urd-color-mark) 12%, transparent);
     opacity: 1;
   }
 </style>

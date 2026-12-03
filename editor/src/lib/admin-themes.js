@@ -19,18 +19,28 @@ export const THEME_IDS = Object.keys(THEMES);
 export const DEFAULT_THEME = 'grey';
 
 /** System shows the light versions once every admin colour stands on the tokens (tests/admin-colours.test.mjs holds the two together). */
-export const SYSTEM_SHOWS_LIGHT = false;
+export const SYSTEM_SHOWS_LIGHT = true;
 /** «Custom» is offered once its five colour rows are built. */
 export const CUSTOM_OFFERED = false;
 
-/** The colours that keep their own meaning in every theme: the removal's red, the mark that asks for something, a done state, and the selection's blue. */
+/** The colours that keep their own meaning in every theme: the removal's red and its edges, an error, the mark that asks for something, and a done state. */
 const FIXED = {
-  dark: { danger: '#5e1c22', onDanger: '#ffd4d4', dangerHover: '#7a222a', dangerArmed: '#c62828', onDangerArmed: '#ffffff', mark: '#e2b84a', ok: '#2bbfa5' },
-  light: { danger: '#a51d2d', onDanger: '#ffffff', dangerHover: '#b42536', dangerArmed: '#c0303f', onDangerArmed: '#ffffff', mark: '#a16207', ok: '#0b7a6d' },
+  dark: {
+    danger: '#5e1c22', onDanger: '#ffd4d4', dangerHover: '#7a222a', dangerArmed: '#c62828', onDangerArmed: '#ffffff',
+    dangerEdge: '#7d2a31', dangerEdgeHover: '#9a3a42', dangerArmedEdge: '#e04848', error: '#f8b2ad', mark: '#e2b84a', onMark: '#1a1508', ok: '#7ee2a8',
+  },
+  light: {
+    danger: '#a51d2d', onDanger: '#ffffff', dangerHover: '#b42536', dangerArmed: '#c0303f', onDangerArmed: '#ffffff',
+    dangerEdge: '#8a1623', dangerEdgeHover: '#7a1420', dangerArmedEdge: '#a01b2b', error: '#9a1c12', mark: '#734500', onMark: '#ffffff', ok: '#0c5a2e',
+  },
 };
 export const SELECTION_BLUE = '#3b6fd8';
-/** The area round the page stays dark in the light versions too (decision 7). */
+/** The strongest wash a status colour stands on behind its own words. */
+export const STATUS_WASH = 0.14;
+
+/** The area round the page stays dark in the light versions too (decision 7), with light marks on it. */
 const STAGE_IN_LIGHT = '#1f2124';
+const ON_STAGE = '#e8e8e8';
 
 /** Urd's own colours for the logo and the mark, the same in every theme. */
 const BRAND = { '--urd-brand': '#15b39a', '--urd-brand-bronze': '#c9a227', '--urd-brand-indigo': '#7c5cff', '--urd-brand-mono': '#eaf1ed' };
@@ -81,6 +91,13 @@ export function isLight(five) {
   return luminance(five[0]) > 0.4;
 }
 
+/** The accent lifted toward white until it reads at 3:1 on the dark stage, keeping its hue. */
+function lifted(accent, stage) {
+  let t = 0;
+  while (contrast(mix(accent, '#ffffff', t), stage) < 3.05 && t < 1) t = Math.round((t + 0.05) * 100) / 100;
+  return mix(accent, '#ffffff', t);
+}
+
 /** The first step from the panel toward the text that reaches `need` against the panel, from `from` up in steps of 0.01. */
 function toward(panel, text, need, from) {
   let t = from;
@@ -108,7 +125,9 @@ export function deriveTokens(five, { more = false } = {}) {
     quiet: toward(panel, text, (light ? floors.quietLight : floors.quietDark) + 0.05, 0.55),
     edge: toward(panel, text, floors.edge + 0.05, 0.3),
     fill: mix(panel, text, 0.06),
+    well: mix(panel, '#000000', light ? 0.05 : 0.18),
     stage: light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3),
+    stageAccent: lifted(accent, light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3)),
     fillHover: mix(panel, text, 0.1),
     chosen: mix(panel, text, 0.16),
     accent,
@@ -128,6 +147,13 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'text on accent', fg: t.onAccent, bg: t.accent, min: 4.5 },
     { name: 'text on the removal\'s red', fg: t.onDanger, bg: t.danger, min: 4.5 },
     { name: 'text on the armed removal', fg: t.onDangerArmed, bg: t.dangerArmed, min: 4.5 },
+    ...[['an error', t.error], ['a done state', t.ok], ['the mark', t.mark]].flatMap(([name, c]) => [
+      { name, fg: c, bg: t.panel, min: 4.5 },
+      { name: `${name} on its wash`, fg: c, bg: mix(t.panel, c, STATUS_WASH), min: 4.5 },
+      { name: `${name} on the Background`, fg: c, bg: t.bg, min: 4.5 },
+    ]),
+    { name: 'the accent on the dark stage', fg: t.stageAccent, bg: t.stage, min: 3 },
+    { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
 }
 
@@ -154,7 +180,10 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-fill': t.fill,
     '--urd-color-fill-hover': t.fillHover,
     '--urd-color-chosen': t.chosen,
+    '--urd-color-well': t.well,
     '--urd-color-stage': t.stage,
+    '--urd-color-on-stage': ON_STAGE,
+    '--urd-color-stage-accent': t.stageAccent,
     '--urd-color-accent': t.accent,
     '--urd-color-accent-text': t.onAccent,
     '--urd-color-danger': t.danger,
@@ -162,7 +191,12 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-danger-hover': t.dangerHover,
     '--urd-color-danger-armed': t.dangerArmed,
     '--urd-color-on-danger-armed': t.onDangerArmed,
+    '--urd-color-danger-edge': t.dangerEdge,
+    '--urd-color-danger-edge-hover': t.dangerEdgeHover,
+    '--urd-color-danger-armed-edge': t.dangerArmedEdge,
+    '--urd-color-error': t.error,
     '--urd-color-mark': t.mark,
+    '--urd-color-on-mark': t.onMark,
     '--urd-color-ok': t.ok,
     '--urd-color-select': selection === 'accent' ? t.accent : SELECTION_BLUE,
     ...Object.fromEntries(depth.shade.map((a, i) => [`--urd-shade-${i + 1}`, `rgb(0 0 0 / ${a}%)`])),

@@ -205,7 +205,7 @@
     overflow: hidden;
     cursor: pointer;
     background: none;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 6px;
   }
 

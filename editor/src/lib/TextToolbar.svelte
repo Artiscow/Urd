@@ -302,9 +302,9 @@
     padding: 4px 6px;
     background: var(--urd-color-surface);
     color: var(--urd-color-text);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
-    box-shadow: 0 8px 24px rgb(0 0 0 / 45%);
+    box-shadow: var(--urd-shadow-menu);
     font: 600 12px/1 system-ui, sans-serif;
   }
 
@@ -438,7 +438,7 @@
   .tb-hl-none {
     color: inherit;
     border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
-    background: linear-gradient(to top right, transparent 44%, #e05252 44% 56%, transparent 56%);
+    background: linear-gradient(to top right, transparent 44%, var(--urd-color-error) 44% 56%, transparent 56%);
   }
 
   .tb-sep {

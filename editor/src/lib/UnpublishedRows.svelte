@@ -115,7 +115,7 @@
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #e2b84a;
+    background: var(--urd-color-mark);
   }
 
   .unpub-band.saved::before {
@@ -178,7 +178,7 @@
   .unpub-go:focus-visible,
   .unpub-chev:hover,
   .unpub-chev:focus-visible {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   .unpub-go:focus-visible,
@@ -194,8 +194,8 @@
     width: 1.6rem;
     height: 1.6rem;
     border-radius: 6px;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     opacity: 0.8;
   }
 

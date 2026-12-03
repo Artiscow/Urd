@@ -135,7 +135,7 @@
   }
 
   .kp-overlay::backdrop {
-    background: rgb(0 0 0 / 55%);
+    background: var(--urd-scrim);
   }
 
   .kp-card {
@@ -148,7 +148,7 @@
     background: var(--urd-color-surface);
     border: 1px solid color-mix(in srgb, currentColor 16%, transparent);
     border-radius: 14px;
-    box-shadow: 0 24px 60px rgb(0 0 0 / 50%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .kp-field {
@@ -209,7 +209,7 @@
     align-items: center;
     border-radius: 8px;
   }
-  .kp-row.marked { background: rgb(255 255 255 / 8%); }
+  .kp-row.marked { background: var(--urd-wash-2); }
   /* The row carries the one highlight, for the pointer and the arrow keys alike; the item keeps none of the shell's button hover. */
   .kp-item:hover { background: transparent; }
   .kp-pin {

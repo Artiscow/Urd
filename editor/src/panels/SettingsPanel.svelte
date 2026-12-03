@@ -46,7 +46,7 @@
   .st-keys kbd {
     padding: 0 0.4rem;
     font: 600 11px/1.5 system-ui, sans-serif;
-    border: 1px solid rgb(255 255 255 / 22%);
+    border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: 5px;
   }

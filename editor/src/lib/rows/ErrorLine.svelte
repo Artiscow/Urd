@@ -9,11 +9,11 @@
   .row-error {
     margin: 0;
     font-size: 0.8rem;
-    color: #e05252;
+    color: var(--urd-color-error);
   }
 
   .row-error.warn {
-    color: #e2b84a;
+    color: var(--urd-color-mark);
   }
 
   .row-error.note {

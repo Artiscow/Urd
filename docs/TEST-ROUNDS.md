@@ -2,6 +2,16 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.3): every admin colour on the tokens, the light versions following the computer
+
+- [ ] On a light computer with «Colour theme» on System, the admin opens in the theme's light version: the panels, fields, menus, windows and the canvas's bars read cleanly, with clear edges on fields and buttons
+- [ ] Switch the computer between light and dark with the admin open: it follows at once
+- [ ] In a light version the area round the page, the loading cover and the phone's frame stay dark, with light marks on them and the cover's runes in the accent
+- [ ] A removal in a light version (a bin, «Delete», «Discard drafts», «Undo the publish», the confirm window's red button, a bin on the canvas): the clearer red with white words
+- [ ] The status pills (a page's warning, the legal mark, the import's new, changed and refused) read clearly in light and dark
+- [ ] With «Dark» chosen on a light computer, a site that follows the visitor's light or dark shows its light version in the canvas
+- [ ] The colour picker's spectrum, knobs and checkers and the picture editor's crop and knobs look as before in light and dark
+
 ### Test batch (0.7.43.5.2): the admin's colour themes on one set of tokens
 
 - [ ] Urd settings, «Colour theme»: each of the eight themes, Heather among them, colours the top bar, the panels and the canvas's bars in its dark version, and a theme chosen before the update opens as it was

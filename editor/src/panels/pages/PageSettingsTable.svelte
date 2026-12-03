@@ -126,7 +126,7 @@
     align-items: center;
     gap: 0.6rem;
     padding: 0.7rem 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .pt-title {
@@ -166,14 +166,14 @@
     text-align: left;
     white-space: nowrap;
     background: var(--urd-color-surface);
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--urd-wash-3);
     opacity: 0.85;
   }
 
   .pt-table td {
     padding: 0.35rem 0.5rem;
     vertical-align: middle;
-    border-bottom: 1px solid rgb(255 255 255 / 6%);
+    border-bottom: 1px solid var(--urd-wash-1);
   }
 
   .pt-c {
@@ -212,8 +212,8 @@
     font: inherit;
     font-size: 0.84rem;
     color: inherit;
-    background: rgb(255 255 255 / 4%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -229,7 +229,7 @@
     padding: 1rem;
     overflow-y: auto;
     scrollbar-width: thin;
-    border-left: 1px solid rgb(255 255 255 / 8%);
+    border-left: 1px solid var(--urd-wash-2);
     background: var(--urd-color-bg);
   }
 

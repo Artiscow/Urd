@@ -81,7 +81,7 @@
   }
 
   .rw-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   /* The card reads at a comfortable width and scrolls its body, its heading and footer standing still */
@@ -93,9 +93,9 @@
     max-height: min(820px, 100%);
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 14px;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .rw-head {
@@ -104,7 +104,7 @@
     justify-content: space-between;
     gap: 1rem;
     padding: 1.2rem 1.4rem 0.9rem;
-    border-bottom: 1px solid rgb(255 255 255 / 10%);
+    border-bottom: 1px solid var(--urd-wash-3);
   }
 
   .rw-titles {
@@ -138,7 +138,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -174,6 +174,6 @@
     justify-content: flex-end;
     gap: 0.6rem;
     padding: 0.85rem 1.4rem;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--urd-wash-3);
   }
 </style>

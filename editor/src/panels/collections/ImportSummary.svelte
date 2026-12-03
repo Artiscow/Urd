@@ -88,7 +88,7 @@
     white-space: nowrap;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
   }
 
@@ -121,9 +121,9 @@
 
   /* The kinds of row, each its own colour: not stored, new and changed; the rest in the text colour */
   .ip-chips, .ip-rows {
-    --ip-refused: #f07171;
-    --ip-new: #63d18f;
-    --ip-changed: #e9b44c;
+    --ip-refused: var(--urd-color-error);
+    --ip-new: var(--urd-color-ok);
+    --ip-changed: var(--urd-color-mark);
   }
 
   .ip-d-refused { --ip-c: var(--ip-refused); }
@@ -155,7 +155,7 @@
   }
 
   .ip-row:hover {
-    background: rgb(255 255 255 / 4%);
+    background: var(--urd-wash-1);
   }
 
   .ip-thumb {
@@ -215,7 +215,7 @@
     font-weight: 600;
     white-space: nowrap;
     border-radius: 999px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
   }
 
   .ip-p-refused { color: var(--ip-refused); border-color: transparent; background: color-mix(in srgb, var(--ip-refused) 14%, transparent); }

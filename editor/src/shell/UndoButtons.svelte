@@ -117,7 +117,7 @@
     align-items: center;
     gap: 0;
     padding: 2px;
-    border: 1px solid rgb(255 255 255 / 11%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
 
@@ -134,7 +134,7 @@
 
   .undo-btn:hover:not(:disabled),
   .undo-caret:hover:not(:disabled) {
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
   }
 
   .undo-caret {
@@ -148,7 +148,7 @@
   }
 
   .undo-caret.open {
-    background: rgb(255 255 255 / 13%);
+    background: var(--urd-wash-3);
   }
 
   /* As wide as the longest step needs, from 21rem to 30rem; a longer one is cut short with an ellipsis */
@@ -195,7 +195,7 @@
 
   /* A row's hover is a faint surface, without the shell's button border */
   .step-row:hover:not(:disabled) {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
     border-color: transparent;
   }
 
@@ -249,14 +249,14 @@
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
-  /* «Discard drafts» takes every unpublished change, so it stands in the panels' dark red */
+  /* «Discard drafts» takes every unpublished change, so it stands on the removal's red */
   .step-row.step-start:not(:disabled) {
-    background: rgb(150 35 35 / 30%);
-    color: #f2b8b3;
+    background: var(--urd-color-danger);
+    color: var(--urd-color-on-danger);
   }
 
   .step-row.step-start:hover:not(:disabled) {
-    background: rgb(150 35 35 / 48%);
+    background: var(--urd-color-danger-hover);
   }
 
   .step-row.step-start:disabled {
@@ -288,6 +288,6 @@
   .steps-sep {
     height: 1px;
     margin: 0.25rem 0.2rem;
-    background: rgb(255 255 255 / 10%);
+    background: var(--urd-wash-3);
   }
 </style>

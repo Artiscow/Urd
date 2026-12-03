@@ -114,7 +114,7 @@
   .release-notes :global(code) {
     padding: 0.05em 0.3em;
     border-radius: 4px;
-    background: rgb(255 255 255 / 8%);
+    background: var(--urd-wash-2);
     font: 0.92em ui-monospace, monospace;
   }
 
@@ -122,7 +122,7 @@
     padding: 0.5rem 0.6rem;
     overflow-x: auto;
     border-radius: 6px;
-    background: rgb(0 0 0 / 25%);
+    background: var(--urd-shade-2);
   }
 
   .release-notes :global(pre code) {
@@ -141,7 +141,7 @@
     margin: 0;
     padding: 0.4rem 0.6rem;
     border-radius: 6px;
-    background: rgb(255 255 255 / 5%);
+    background: var(--urd-wash-1);
   }
 
   .release-notes :global(.rn-alert-name) {
@@ -150,7 +150,7 @@
 
   .release-notes :global(hr) {
     border: 0;
-    border-top: 1px solid rgb(255 255 255 / 14%);
+    border-top: 1px solid var(--urd-wash-4);
   }
 
 </style>

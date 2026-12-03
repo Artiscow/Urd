@@ -74,7 +74,7 @@
   }
 
   .ip-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   .ip-card {
@@ -84,9 +84,9 @@
     max-height: min(720px, 100%);
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 14px;
-    box-shadow: 0 30px 80px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   .ip-head {
@@ -94,7 +94,7 @@
     align-items: flex-start;
     gap: 0.6rem;
     padding: 1rem 1.1rem 0.7rem;
-    border-bottom: 1px solid rgb(255 255 255 / 8%);
+    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .ip-words {
@@ -126,7 +126,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
   }
 
@@ -143,7 +143,7 @@
 
   .ip-cells:hover,
   .ip-x:hover {
-    background: rgb(255 255 255 / 7%);
+    background: var(--urd-wash-2);
   }
 
   .ip-body {
@@ -162,6 +162,6 @@
 
   .ip-foot {
     padding: 0.8rem 1.1rem;
-    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-top: 1px solid var(--urd-wash-2);
   }
 </style>

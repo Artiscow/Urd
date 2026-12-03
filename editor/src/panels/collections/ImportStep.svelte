@@ -85,7 +85,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 18%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
   }
 
@@ -107,6 +107,6 @@
     bottom: 0;
     padding: 0.7rem 0 0.2rem;
     background: var(--urd-color-surface);
-    border-top: 1px solid rgb(255 255 255 / 8%);
+    border-top: 1px solid var(--urd-wash-2);
   }
 </style>

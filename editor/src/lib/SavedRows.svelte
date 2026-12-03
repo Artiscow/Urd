@@ -116,8 +116,8 @@
 
   /* An open row stands in a frame of its own, with its acts under it */
   .saved-item.open {
-    border-color: rgb(255 255 255 / 12%);
-    background: rgb(255 255 255 / 3%);
+    border-color: var(--urd-wash-3);
+    background: var(--urd-wash-1);
   }
 
   .saved-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -138,7 +138,7 @@
   }
 
   .saved-row:hover {
-    background: rgb(255 255 255 / 5%);
+    background: var(--urd-wash-1);
   }
 
   /* The picture: a page drawn in the site's colours, or the part's sign in the same frame */
@@ -149,8 +149,8 @@
     width: 34px;
     height: 42px;
     border-radius: 5px;
-    background: rgb(255 255 255 / 5%);
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-wash-3);
     overflow: hidden;
   }
 
@@ -202,8 +202,8 @@
     flex: none;
     padding: 0 0.4rem;
     border-radius: 999px;
-    background: color-mix(in srgb, #e2b84a 18%, transparent);
-    color: #e2b84a;
+    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
+    color: var(--urd-color-mark);
     font-size: 0.68rem;
     font-weight: 600;
   }
@@ -258,7 +258,7 @@
   }
 
   .saved-diff-line:hover:not(:disabled) {
-    background: rgb(255 255 255 / 6%);
+    background: var(--urd-wash-1);
     opacity: 1;
   }
 
@@ -275,7 +275,7 @@
     width: 6px;
     height: 6px;
     border-radius: 2px;
-    background: #e2b84a;
+    background: var(--urd-color-mark);
   }
 
   /* Changed here too: a dashed box in the amber of what this browser holds */
@@ -283,7 +283,7 @@
     display: grid;
     gap: 0.4rem;
     padding: 0.5rem;
-    border: 1px dashed color-mix(in srgb, #e2b84a 55%, transparent);
+    border: 1px dashed color-mix(in srgb, var(--urd-color-mark) 55%, transparent);
     border-radius: 8px;
     font-size: 0.8rem;
   }

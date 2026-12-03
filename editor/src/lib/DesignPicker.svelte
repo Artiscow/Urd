@@ -342,7 +342,7 @@
   }
 
   .dp-overlay::backdrop {
-    background: rgb(0 0 0 / 60%);
+    background: var(--urd-scrim);
   }
 
   .dp-card {
@@ -355,9 +355,9 @@
     padding: 1rem 1.1rem 1.1rem;
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 12px;
-    box-shadow: 0 16px 48px rgb(0 0 0 / 55%);
+    box-shadow: var(--urd-shadow-window);
   }
 
   /* Without the filter row the body takes the second row, which holds the rest of the card's height. */
@@ -383,8 +383,8 @@
     padding: 0.45rem 0.7rem;
     font: inherit;
     color: inherit;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 15%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
   }
 
@@ -401,7 +401,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
   }
 
@@ -419,7 +419,7 @@
     color: inherit;
     cursor: pointer;
     background: transparent;
-    border: 1px solid rgb(255 255 255 / 15%);
+    border: 1px solid var(--urd-wash-4);
     border-radius: 999px;
   }
 
@@ -470,7 +470,7 @@
     text-align: center;
     cursor: pointer;
     background: transparent;
-    border: 1.5px solid rgb(255 255 255 / 12%);
+    border: 1.5px solid var(--urd-wash-3);
     border-radius: 0.6rem;
   }
 
@@ -487,8 +487,8 @@
     display: block;
     aspect-ratio: 16 / 9;
     overflow: hidden;
-    background: #0e1512;
-    border: 1px solid rgb(255 255 255 / 10%);
+    background: var(--urd-color-stage);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 0.4rem;
   }
 
@@ -613,7 +613,7 @@
     max-height: 100%;
     overflow: hidden auto;
     scrollbar-gutter: stable;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--urd-wash-3);
     border-radius: 0.6rem;
   }
 

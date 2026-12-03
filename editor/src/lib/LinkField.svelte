@@ -87,8 +87,8 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
-    background: rgb(255 255 255 / 6%);
-    border: 1px solid rgb(255 255 255 / 15%);
+    background: var(--urd-wash-1);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
 
@@ -107,8 +107,8 @@
   }
 
   .link-field.missing {
-    color: #e2b84a;
-    border-color: color-mix(in srgb, #e2b84a 60%, transparent);
+    color: var(--urd-color-mark);
+    border-color: color-mix(in srgb, var(--urd-color-mark) 60%, transparent);
   }
 
   .link-field.missing .link-field-icon {
