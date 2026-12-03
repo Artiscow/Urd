@@ -8,6 +8,7 @@
   import { matchAny } from '$engine/search-langs.js';
   import { searchLangs } from './search-langs.svelte.js';
   import { keepScroll } from './scroll-place.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   let { source, site = null, page = null, plugins = [], collections = null, place = null, onpick, onclose } = $props();
   /** Where the list was left for this kind of design (lib/scroll-place.js). */
@@ -239,8 +240,8 @@
       <h2>{source.title}</h2>
       <input class="dp-search" type="search" bind:this={searchEl} bind:value={query} placeholder={source.searchLabel} aria-label={source.searchLabel} onkeydown={searchKeys} />
       <span class="dp-count">{source.countText(count)}</span>
-      <button type="button" class="dp-close" aria-label={ta('ui.close')} title={ta('ui.close')} onclick={() => dialogEl.close()}>
-        <svg viewBox="0 0 16 16" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg>
+      <button type="button" class="dp-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={() => dialogEl.close()}>
+        {@html adminIcon('close')}
       </button>
     </div>
     {#if source.filters}
@@ -260,7 +261,7 @@
             <div class="dp-grid">
               {#each family.designs as d (d.id)}
                 <button type="button" class="dp-tile" class:on={d.id === chosen} class:current={source.current !== null && d.id === source.current} aria-pressed={d.id === chosen}
-                  data-id={d.id} title={source.name(d)} onclick={() => (chosen = d.id)} ondblclick={() => pick(d.id)}
+                  data-id={d.id} data-tip={source.name(d)} onclick={() => (chosen = d.id)} ondblclick={() => pick(d.id)}
                   onpointermove={(e) => hoverSoon(d.id, e)} onkeydown={(e) => tileKeys(e, d.id)}>
                   <span class="dp-pic">
                     {#if broken.has(d.id) || !source.picture(d.id)}

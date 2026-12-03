@@ -4,7 +4,7 @@
   let { label, to, title = undefined, onclick, value = undefined } = $props();
 </script>
 
-<button type="button" class="row-link" {title} {onclick}>
+<button type="button" class="row-link" data-tip={title} {onclick}>
   <span class="row-link-name">{label}{#if value}<span class="row-link-value">{@render value()}</span>{/if}</span>
   <span class="row-link-to">{to}{@html ICONS.chevronRight}</span>
 </button>

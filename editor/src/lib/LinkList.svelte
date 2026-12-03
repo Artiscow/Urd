@@ -20,7 +20,7 @@
         <GlyphPicker iconsOnly value="" icon={link.image ? null : (link.icon || null)} image={link.image || null} label={ta('blocks.icon')}
           onicon={(id) => onchange(i, { icon: id, image: '' })}
           onimage={(dataUrl) => onchange(i, { image: dataUrl, icon: '' })} />
-        <input class="nav-target" value={link.label ?? ''} placeholder={link.icon ? ICON_LIBRARY[link.icon]?.label : ta('lbl.linkLabel')} title={ta('tip.link.label')}
+        <input class="nav-target" value={link.label ?? ''} placeholder={link.icon ? ICON_LIBRARY[link.icon]?.label : ta('lbl.linkLabel')} data-tip={ta('tip.link.label')} aria-label={ta('tip.link.label')}
           data-link-label={link.id}
           onchange={(e) => onchange(i, { label: e.target.value.trim() })} />
         {#if link.image}

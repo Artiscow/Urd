@@ -34,14 +34,14 @@
 
 {#if area === 'content'}
   {#snippet audioFile()}
-    <label class="ghost filepick" title={ta('tip.blocks.audioFile')}>
+    <label class="ghost filepick" data-tip={ta('tip.blocks.audioFile')}>
       {ta('ui.chooseAudio')}
       <input type="file" accept="audio/*" onchange={setAudioFile} />
     </label>
     {#if selectedBlock.props.src}
       <button class="ghost action danger" onclick={() => setBlockProp('src', '')}>{@html ICONS.bin} {ta('ui.removeAudio')}</button>
     {/if}
-    <label title={ta('tip.audio.title')}>{ta('lbl.audioTitle')}
+    <label data-tip={ta('tip.audio.title')}>{ta('lbl.audioTitle')}
       <input value={selectedBlock.props.title ?? ''}
         onchange={(e) => setBlockProp('title', e.target.value)} /></label>
     <Setting key="loop" pin="loop">

@@ -17,6 +17,7 @@
   import IconButton from '../lib/rows/IconButton.svelte';
   import { keepScroll } from '../lib/scroll-place.js';
   import { chromeZoomState } from '../lib/zoom-state.svelte.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   /** Where the menu stands, on screen; a press outside it or Escape closes it (state/shell.svelte.js). */
@@ -87,13 +88,13 @@
     head.addEventListener('pointerup', end);
     head.addEventListener('pointercancel', end);
   }
-  const BACK_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a4 4 0 005.7 0l3-3a4 4 0 00-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 00-5.7 0l-3 3a4 4 0 005.7 5.7l1-1"/></svg>';
-  const MENU_WIDE_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4L2 9l4 5M12 4l4 5-4 5"/></svg>';
-  const MENU_NARROW_ICON = '<svg viewBox="0 0 18 18" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4l4 5-4 5M16 4l-4 5 4 5"/></svg>';
+  const BACK_ICON = adminIcon('link');
+  const MENU_WIDE_ICON = adminIcon('widen');
+  const MENU_NARROW_ICON = adminIcon('narrow');
 </script>
 
 <div class="block-menu" transition:menuMotion|global bind:this={rootEl} class:wide={!only && layout === 'wide'} class:small={Boolean(only)} class:dragging style="--menu-left: {pos.left / zoom.value}px; --menu-top: {pos.top / zoom.value}px; --menu-min: {menu.min / zoom.value}px{only && pos.h ? `; --menu-h: ${pos.h}px` : ''}{only && pos.w ? `; --menu-fit-w: ${pos.w}px` : ''}">
-  <header class="block-menu-head" title={ta('tip.menu.dragHead')} data-tip-whole onpointerdown={dragHead}>
+  <header class="block-menu-head" data-tip={ta('tip.menu.dragHead')} data-tip-whole onpointerdown={dragHead}>
     {#if onlyIcon}<span class="block-menu-icon" aria-hidden="true">{@html onlyIcon}</span>{/if}
     <span class="block-menu-title">{only ? onlyTitle : pos.section ? ta('lbl.section') : ta('blocks.suffix', { label: ed.blockLabel(selectedBlock.type) })}</span>
     <!-- The small window's way back for its group, and its way to the full menu at the same group -->

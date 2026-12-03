@@ -33,7 +33,7 @@
 <SwitchRow label={ta('lbl.announceShow')} title={ta('tip.nav.announce')} checked={siteDraft.nav.announcement?.show === true}
   onchange={(on) => setNavAnnouncement('show', on ? true : undefined)} />
 {#if siteDraft.nav.announcement?.show}
-  <label class="field-stack" title={ta('tip.nav.announce')}>
+  <label class="field-stack" data-tip={ta('tip.nav.announce')}>
     <span class="mini-label">{ta('lbl.text')}</span>
     <input type="text" class="field-filled" value={siteDraft.nav.announcement?.text ?? ''}
       onchange={(e) => setNavAnnouncement('text', e.target.value.trim() || undefined)} />
@@ -73,7 +73,7 @@
   </Setting>
   <!-- The dismissal is remembered per browser, in the preview as on the published page, so the strip needs a way back while editing. -->
   {#if siteDraft.nav.announcement?.dismiss !== false}
-    <button class="ghost" title={ta('tip.nav.announceShowAgain')}
+    <button class="ghost" data-tip={ta('tip.nav.announceShowAgain')}
       onclick={() => bridge?.sendAnnounceReset()}>{ta('lbl.announceShowAgain')}</button>
   {/if}
   <Setting key="color">

@@ -107,7 +107,7 @@
 {#if part === 'all'}<SubHeading text={ta('lbl.navPhoneBar')} />{/if}
 <div class="ctl-pair">
   {#if !sideVariant}
-    <div class="ctl-field" title={ta('tip.nav.thickness')}>
+    <div class="ctl-field" data-tip={ta('tip.nav.thickness')}>
       <span class="mini-label">{ta('lbl.navThickness')}</span>
       <input type="number" class="tb-num" min={PAD_Y.min} max={PAD_Y.max}
         placeholder={ta('lbl.navSameAsDesktop')}
@@ -115,7 +115,7 @@
         onchange={(e) => onNavMobileField(e, 'padY', PAD_Y)} />
     </div>
   {/if}
-  <div class="ctl-field" title={ta('tip.nav.menuTextSize')}>
+  <div class="ctl-field" data-tip={ta('tip.nav.menuTextSize')}>
     <span class="mini-label">{ta('lbl.navTextSize')}</span>
     <input type="number" class="tb-num" min={TEXT_SIZE.min} max={TEXT_SIZE.max}
       placeholder={ta('lbl.navSameAsDesktop')}
@@ -207,7 +207,7 @@
 </Setting>
 <!-- The burger's drawing and the word beside it; the bare tile only once the word is on -->
 <Setting key="icon">
-  <div class="ctl-field" title={ta('tip.nav.burgerIcon')}>
+  <div class="ctl-field" data-tip={ta('tip.nav.burgerIcon')}>
     <span class="mini-label">{ta('lbl.burgerIcon')}</span>
     <div class="tile-grid" class:cols-5={burgerLook.showLabel} class:cols-4={!burgerLook.showLabel} role="group" aria-label={ta('lbl.burgerIcon')}>
       {#each burgerOptions as [v, text] (v)}
@@ -222,7 +222,7 @@
     onchange={(on) => setNavBurger('showLabel', on ? true : undefined)} />
 </Setting>
 {#if burgerLook.showLabel}
-  <input placeholder={ta('ph.nav.burgerLabel')} title={ta('tip.nav.burgerText')}
+  <input placeholder={ta('ph.nav.burgerLabel')} data-tip={ta('tip.nav.burgerText')} aria-label={ta('tip.nav.burgerText')}
     value={siteDraft.nav.style?.burger?.label ?? ''}
     oninput={(e) => setNavBurger('label', e.target.value.trim() ? e.target.value : undefined)} />
 {/if}

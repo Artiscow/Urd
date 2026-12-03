@@ -49,15 +49,15 @@
 
 {#if area === 'content'}
   {#snippet checkoutOrder()}
-    <label title={ta('tip.checkout.recipient')}>{ta('lbl.recipientEmail')}
+    <label data-tip={ta('tip.checkout.recipient')}>{ta('lbl.recipientEmail')}
       <input type="email" value={selectedBlock.props.recipient ?? ''}
         onchange={(e) => setBlockProp('recipient', e.target.value.trim())} /></label>
-    <label title={ta('tip.checkout.endpoint')}>{ta('lbl.endpointUrl')}
+    <label data-tip={ta('tip.checkout.endpoint')}>{ta('lbl.endpointUrl')}
       <input type="url" value={selectedBlock.props.endpoint ?? ''}
         onchange={(e) => setBlockProp('endpoint', e.target.value.trim())} /></label>
     <!-- With a provider on the prices are charged in the site's currency, so the word follows it and cannot be changed -->
     <Setting key="currency">
-      <label title={ta(providerOn ? 'tip.checkout.currencyVipps' : 'tip.product.currency')}>{ta('lbl.currency')}
+      <label data-tip={ta(providerOn ? 'tip.checkout.currencyVipps' : 'tip.product.currency')}>{ta('lbl.currency')}
         <input value={providerOn ? siteCurrency : (selectedBlock.props.currency ?? 'kr')} disabled={providerOn}
           onchange={(e) => setBlockProp('currency', e.target.value)} /></label>
     </Setting>
@@ -85,14 +85,14 @@
       <SwitchRow label={ta('lbl.payPaypal')} title={ta('tip.checkout.payPaypal')} checked={pays.paypal} onchange={(on) => setPay({ paypal: on })} />
     </Setting>
     {#if providerOn}
-      <button type="button" class="ghost action" title={ta('tip.testPayment')} onclick={ed.testPayment}>{ta('ui.testPayment')}</button>
+      <button type="button" class="ghost action" data-tip={ta('tip.testPayment')} onclick={ed.testPayment}>{ta('ui.testPayment')}</button>
     {/if}
     <!-- The ways to pay without a provider: a label and a text each, shown above the order summary -->
     <SubHeading text={ta('lbl.payInstructions')} />
     <ListEditor items={pays.manual} label={ta('lbl.payInstructions')} key={(method) => method.id}
       onmove={moveInstruction} onremove={removeInstruction} onadd={addInstruction} addLabel={ta('ui.addInstruction')}>
       {#snippet row(method, i)}
-        <div class="pay-instruction" title={ta('tip.checkout.instructions')}>
+        <div class="pay-instruction" data-tip={ta('tip.checkout.instructions')}>
           <input value={method.label} placeholder={ta('ph.instructionLabel')} aria-label={ta('lbl.name')}
             onchange={(e) => setInstruction(i, { label: e.target.value.trim() })} />
           <input value={method.text} placeholder={ta('ph.instructionText')} aria-label={ta('lbl.instructionText')}

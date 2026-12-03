@@ -34,17 +34,17 @@ test('a picture is an image or a drawing, a part of one, or a part named for one
   }
 });
 
-test('the editor sets the listener once; a title is blanked, not taken away, and every title comes back for the keys and the focus', () => {
+test('the admin installs the drawn tooltip once with the row rules as its filter, and the menu\'s search reads the drawn tooltips', () => {
   const main = readFileSync(new URL('../editor/src/main.js', import.meta.url), 'utf8');
-  assert.match(main, /installTipScope\(\);/);
+  assert.match(main, /installTips\(document, \{ shows: rowTipShows \}\);/);
   const scope = readFileSync(new URL('../editor/src/lib/tip-scope.js', import.meta.url), 'utf8');
-  assert.match(scope, /if \(event\.pointerType !== 'mouse'\) return;/, 'only the mouse\'s hover changes anything');
-  assert.match(scope, /el\.setAttribute\('title', ''\);/, 'blanked, so no outer tooltip shows through');
-  assert.match(scope, /if \(held\.getAttribute\('title'\) === ''\) held\.setAttribute\('title', held\.dataset\.urdTip \?\? ''\);/, 'a title the row drew meanwhile stays');
-  assert.match(scope, /for \(const type of \['pointerdown', 'keydown', 'focusin'\]\) doc\.addEventListener\(type, give, true\);/);
-  // The menu's search reads a title set aside where it is kept, and the menu's head is dragged by its room.
-  assert.match(readFileSync(new URL('../editor/src/lib/menu-search.js', import.meta.url), 'utf8'), /const tipOf = \(node\) => node\.dataset\?\.urdTip \|\| node\.getAttribute\('title'\);/);
-  assert.match(readFileSync(new URL('../editor/src/menu/FloatingMenu.svelte', import.meta.url), 'utf8'), /class="block-menu-head" title=\{ta\('tip\.menu\.dragHead'\)\} data-tip-whole/);
+  assert.match(scope, /export function rowTipShows\(holder, target, x, y\)/);
+  assert.doesNotMatch(scope, /setAttribute\('title'/, 'no title is set aside any more: the browser draws none');
+  // The menu's search reads the drawn tooltips, and the menu's head is dragged by its room.
+  const search = readFileSync(new URL('../editor/src/lib/menu-search.js', import.meta.url), 'utf8');
+  assert.match(search, /const tipOf = \(node\) => node\.getAttribute\('data-tip'\);/);
+  assert.match(search, /el\.querySelectorAll\('\[data-tip\]'\)/);
+  assert.match(readFileSync(new URL('../editor/src/menu/FloatingMenu.svelte', import.meta.url), 'utf8'), /class="block-menu-head" data-tip=\{ta\('tip\.menu\.dragHead'\)\} data-tip-whole/);
 });
 
 test('a tooltip that only says the words its item shows is held back, and one that says more shows', () => {

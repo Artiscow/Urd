@@ -50,7 +50,7 @@
     <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.ribbonItems')} key={(item, i) => i}
       onmove={moveRibbonItem} onremove={removeRibbonItem} onadd={addRibbonItem} addLabel={ta('ui.addRibbonItem')}>
       {#snippet row(item, i)}
-        <input value={item} title={ta('tip.ribbon.item')} aria-label={ta('tip.ribbon.item')}
+        <input value={item} data-tip={ta('tip.ribbon.item')} aria-label={ta('tip.ribbon.item')}
           onchange={(e) => setRibbonItem(i, e.target.value)} />
       {/snippet}
     </ListEditor>
@@ -145,7 +145,7 @@
         <div class="tile-grid cols-6" role="group" aria-label={ta('lbl.ribbonSep')}>
           {#each ribbonSepOptions() as [v, text] (v)}
             <button type="button" class="tile" class:on={(selectedBlock.props.sep ?? 'dot') === v}
-              aria-pressed={(selectedBlock.props.sep ?? 'dot') === v} title={text}
+              aria-pressed={(selectedBlock.props.sep ?? 'dot') === v} data-tip={text} aria-label={text}
               onclick={() => setBlockProp('sep', v)}>{@html RIBBON_SEP_ICONS[v]}</button>
           {/each}
         </div>
@@ -153,7 +153,7 @@
     </Setting>
     {#if selectedBlock.props.sep === 'custom'}
       <Setting key="sepText">
-        <label class="field-stack" title={ta('tip.ribbon.sepText')}>
+        <label class="field-stack" data-tip={ta('tip.ribbon.sepText')}>
           <span class="mini-label">{ta('lbl.ribbonSepText')}</span>
           <input class="field-filled" value={selectedBlock.props.sepText ?? ''}
             onchange={(e) => setBlockProp('sepText', e.target.value)} />

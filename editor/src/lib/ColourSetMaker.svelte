@@ -6,27 +6,27 @@
   import ColorPicker from './ColorPicker.svelte';
   import { shades, matches, blend, readable, mainColours, codesIn, shuffle, nameFromPicture, READY_SETS, SHADE_KINDS, SHADE_COUNTS, MATCH_KINDS, READ_LEVELS, PICTURE_COUNTS } from './colour-ways.js';
   import { colourCode } from './colour-sets.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   /** `inUse` is the picker's colour, the start of the ways from a colour; `onmake` takes the set's name and colours; `onclose` goes back to the palette. */
   let { inUse = '#000000', onmake, onclose } = $props();
   const ed = getContext('urd-editor');
 
-  const svg = (inner) => `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${inner}</svg>`;
   /** The ways, from a colour first, then from pictures, from elsewhere, and the shuffle. */
   const WAYS = ['shades', 'match', 'blend', 'read', 'picture', 'sitePictures', 'codes', 'ready', 'siteColours', 'shuffle'];
-  const LOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/>');
-  const UNLOCK = svg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 017.5-2"/>');
-  const BACK = svg('<path d="M15 6l-6 6 6 6"/>');
+  const LOCK = adminIcon('lock');
+  const UNLOCK = adminIcon('unlock');
+  const BACK = adminIcon('chevronLeft');
   /** Each way's drawing on its tile. */
   const WAY_ICONS = {
-    shades: svg('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M9 5v14" /><path d="M9 5h6v14H9z" fill="currentColor" fill-opacity="0.4" stroke="none"/><path d="M15 5h4a2 2 0 012 2v10a2 2 0 01-2 2h-4z" fill="currentColor" stroke="none"/>'),
-    match: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="4" r="2.4" fill="currentColor" stroke="none"/><circle cx="12" cy="20" r="2.4" fill="currentColor" stroke="none"/>'),
-    blend: svg('<circle cx="8.5" cy="12" r="5.5"/><circle cx="15.5" cy="12" r="5.5"/>'),
+    shades: adminIcon('shades'),
+    match: adminIcon('match'),
+    blend: adminIcon('blend'),
     read: CAP_ICONS.type,
     picture: ICONS.image,
-    sitePictures: svg('<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18"/><circle cx="8.5" cy="12.5" r="1.4"/><path d="M5 19l4.5-4 3 2.5 3-2 3.5 3"/>'),
-    codes: svg('<path d="M9 4L7 20M17 4l-2 16M4 9h16M3 15h16"/>'),
-    ready: svg('<path d="M12 3l2.6 5.4 6 .9-4.3 4.2 1 6L12 16.7 6.7 19.5l1-6L3.4 9.3l6-.9z"/>'),
+    sitePictures: adminIcon('sitePictures'),
+    codes: adminIcon('number'),
+    ready: adminIcon('star'),
     siteColours: CAP_ICONS.palette,
     shuffle: ICONS.shuffle,
   };
@@ -140,13 +140,13 @@
 <div class="sm">
   <!-- Back to the palette, and the way chosen by its full name -->
   <div class="sm-row">
-    <button type="button" class="sm-back" title={ta('cp.maker.back')} aria-label={ta('cp.maker.back')} onclick={onclose}>{@html BACK}</button>
+    <button type="button" class="sm-back" data-tip={ta('cp.maker.back')} aria-label={ta('cp.maker.back')} onclick={onclose}>{@html BACK}</button>
     <span class="sm-name">{ta(`cp.way.${way}`)}</span>
   </div>
   <!-- The ten ways: a drawing over a short word each, its full name and what it does in its tooltip -->
   <div class="sm-ways" role="group" aria-label={ta('cp.maker.ways')}>
     {#each WAYS as id (id)}
-      <button type="button" class="sm-way" aria-pressed={way === id} title={`${ta(`cp.way.${id}`)}: ${id === 'siteColours' ? ta('cp.maker.siteHint') : ta(`cp.wayAbout.${id}`)}`} onclick={() => choose(id)}>{@html WAY_ICONS[id]}<span>{ta(`cp.wayShort.${id}`)}</span></button>
+      <button type="button" class="sm-way" aria-pressed={way === id} data-tip={`${ta(`cp.way.${id}`)}: ${id === 'siteColours' ? ta('cp.maker.siteHint') : ta(`cp.wayAbout.${id}`)}`} onclick={() => choose(id)}>{@html WAY_ICONS[id]}<span>{ta(`cp.wayShort.${id}`)}</span></button>
     {/each}
   </div>
 
@@ -155,14 +155,14 @@
       <div class="sm-row">
         <ColorPicker value={base} tokens={ed?.themeSwatches?.() ?? []} label={way === 'blend' ? ta('cp.maker.from') : ta('cp.maker.colour')} newSets={false} onchange={(picked) => (base = codeOf(picked))} />
         <input class="sm-field" value={base} aria-label={way === 'blend' ? ta('cp.maker.from') : ta('cp.maker.colour')} spellcheck="false" onchange={(e) => typed(e, base, (c) => (base = c))} />
-        <button type="button" class="sm-btn sm-btn-small" title={ta('tip.cp.maker.inUse')} onclick={() => (base = plain(inUse))}>{ta('cp.maker.inUse')}</button>
+        <button type="button" class="sm-btn sm-btn-small" data-tip={ta('tip.cp.maker.inUse')} onclick={() => (base = plain(inUse))}>{ta('cp.maker.inUse')}</button>
       </div>
     {/if}
     {#if way === 'blend'}
       <div class="sm-row">
         <ColorPicker value={second} tokens={ed?.themeSwatches?.() ?? []} label={ta('cp.maker.to')} newSets={false} onchange={(picked) => (second = codeOf(picked))} />
         <input class="sm-field" value={second} aria-label={ta('cp.maker.to')} spellcheck="false" onchange={(e) => typed(e, second, (c) => (second = c))} />
-        <button type="button" class="sm-btn sm-btn-small" title={ta('tip.cp.maker.inUse')} onclick={() => (second = plain(inUse))}>{ta('cp.maker.inUse')}</button>
+        <button type="button" class="sm-btn sm-btn-small" data-tip={ta('tip.cp.maker.inUse')} onclick={() => (second = plain(inUse))}>{ta('cp.maker.inUse')}</button>
       </div>
     {/if}
 
@@ -182,11 +182,11 @@
         {#each SHADE_COUNTS as n (n)}<button type="button" aria-pressed={blendCount === n} onclick={() => (blendCount = n)}>{n}</button>{/each}
       </div>
     {:else if way === 'read'}
-      <div class="sm-seg" role="group" aria-label={ta(`cp.way.${way}`)} title={ta('cp.maker.readHint')}>
+      <div class="sm-seg" role="group" aria-label={ta(`cp.way.${way}`)} data-tip={ta('cp.maker.readHint')}>
         {#each READ_LEVELS as [id, value] (id)}<button type="button" aria-pressed={level === value} onclick={() => (level = value)}>{ta(`cp.read.${id}`)}</button>{/each}
       </div>
     {:else if way === 'picture'}
-      <label class="sm-file" title={ta('cp.maker.pictureHint')}>{ta('cp.maker.choosePicture')}<input type="file" accept="image/*" onchange={onFile} /></label>
+      <label class="sm-file" data-tip={ta('cp.maker.pictureHint')}>{ta('cp.maker.choosePicture')}<input type="file" accept="image/*" onchange={onFile} /></label>
       <div class="sm-seg" role="group" aria-label={ta('cp.maker.count')}>
         {#each PICTURE_COUNTS as n (n)}<button type="button" aria-pressed={pictureCount === n} onclick={() => (pictureCount = n)}>{n}</button>{/each}
       </div>
@@ -204,7 +204,7 @@
         <span class="sm-hint">{ta('cp.maker.noPictures')}</span>
       {/if}
     {:else if way === 'codes'}
-      <textarea class="sm-text" rows="3" spellcheck="false" aria-label={ta('cp.way.codes')} title={ta('cp.maker.codesHint')} placeholder="#264653 #2a9d8f #e9c46a" bind:value={codesText}></textarea>
+      <textarea class="sm-text" rows="3" spellcheck="false" aria-label={ta('cp.way.codes')} data-tip={ta('cp.maker.codesHint')} placeholder="#264653 #2a9d8f #e9c46a" bind:value={codesText}></textarea>
     {:else if way === 'ready'}
       <div class="sm-chips" role="group" aria-label={ta('cp.way.ready')}>
         {#each READY_SETS as [id], i (id)}<button type="button" class="sm-chip" aria-pressed={readyAt === i} onclick={() => (readyAt = i)}>{ta(`cp.ready.${id}`)}</button>{/each}
@@ -213,9 +213,9 @@
       <div class="sm-slots">
         {#each slots as slot, i (i)}
           <div class="sm-slot">
-            <span class="sm-slot-colour" style="background: {slot.code}" title={slot.code}></span>
+            <span class="sm-slot-colour" style="background: {slot.code}" data-tip={slot.code}></span>
             <button type="button" class="sm-lock" aria-pressed={slot.locked}
-              title={slot.locked ? ta('cp.maker.letChange', { n: i + 1 }) : ta('cp.maker.keep', { n: i + 1 })}
+              data-tip={slot.locked ? ta('cp.maker.letChange', { n: i + 1 }) : ta('cp.maker.keep', { n: i + 1 })}
               aria-label={slot.locked ? ta('cp.maker.letChange', { n: i + 1 }) : ta('cp.maker.keep', { n: i + 1 })}
               onclick={() => { slots[i].locked = !slots[i].locked; }}>{@html slot.locked ? LOCK : UNLOCK}</button>
           </div>
@@ -229,9 +229,9 @@
       <div class="sm-preview" role="img" aria-label={made.name}>
         {#each made.colors as c, i (i)}
           {#if made.on}
-            <span class="sm-cell sm-cell-text" style="background: {made.on}; color: {c.code}" title={c.code}>Aa</span>
+            <span class="sm-cell sm-cell-text" style="background: {made.on}; color: {c.code}" data-tip={c.code}>Aa</span>
           {:else}
-            <span class="sm-cell" style="background: {c.code}" title={c.name ? `${c.name}: ${c.code}` : c.code}></span>
+            <span class="sm-cell" style="background: {c.code}" data-tip={c.name ? `${c.name}: ${c.code}` : c.code}></span>
           {/if}
         {/each}
       </div>
@@ -266,10 +266,6 @@
     border-color: var(--urd-color-quiet);
   }
 
-  .sm-back :global(svg) {
-    width: 13px;
-    height: 13px;
-  }
 
   .sm-name {
     flex: 1;
@@ -316,8 +312,6 @@
   }
 
   .sm-way :global(svg) {
-    width: 15px;
-    height: 15px;
     color: var(--urd-color-accent);
   }
 
@@ -379,8 +373,8 @@
   }
 
   .sm-seg button {
-    flex: 1 0 auto;
-    min-width: 0;
+    flex: 1 1 0;
+    min-width: max-content;
     height: 22px;
     padding: 0 6px;
     border: 0;
@@ -448,10 +442,6 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .sm-btn :global(svg) {
-    width: 12px;
-    height: 12px;
-  }
 
   .sm-btn-small {
     flex: none;
@@ -564,10 +554,6 @@
     cursor: pointer;
   }
 
-  .sm-lock :global(svg) {
-    width: 11px;
-    height: 11px;
-  }
 
   .sm-preview {
     display: grid;

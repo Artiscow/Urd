@@ -9,7 +9,7 @@
   });
 </script>
 
-<div class="row-slider" class:inline {title}>
+<div class="row-slider" class:inline data-tip={title}>
   {#if !compact}<span class="row-label">{label}</span>{/if}
   <span class="row-slider-line">
     <input type="range" {min} {max} {step} {value} aria-label={label} aria-valuetext={shown} class:two-way={inline && min < 0} style:--fill={inline ? fill : undefined}

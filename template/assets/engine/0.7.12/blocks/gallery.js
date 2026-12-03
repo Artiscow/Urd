@@ -67,7 +67,7 @@ function makeTile(props, index, ctx, blockEl) {
     // Chrome on: the image editor. Clean view: the lightbox, as for visitors.
     // The decision is made on click, so the Clean view switch needs no re-render.
     tile.classList.add('urd-gallery-edit');
-    tile.title = ta('canvas.editImage');
+    tile.dataset.tip = ta('canvas.editImage');
     tile.addEventListener('click', (event) => {
       event.preventDefault();
       if (chromeOff()) {

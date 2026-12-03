@@ -28,7 +28,7 @@
 
 {#if area === 'content'}
   {#snippet btnLink()}
-    <label title={ta('tip.button.text')}>{ta('blocks.text')}
+    <label data-tip={ta('tip.button.text')}>{ta('blocks.text')}
       <input value={selectedBlock.props.label}
         onchange={(e) => setBlockProp('label', e.target.value)} /></label>
     <Setting pin="goesTo">

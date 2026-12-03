@@ -7,7 +7,7 @@
   row?.coloured();
 </script>
 
-<div class="ctl-row row-colour" {title}>
+<div class="ctl-row row-colour" data-tip={title}>
   <span class="row-label">{label}</span>
   <ColorPicker {value} {tokens} {label} {allowClear} {newSets} {opaque} {onchange} onremove={row?.own() ? row.back : undefined} />
 </div>

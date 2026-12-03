@@ -494,10 +494,10 @@
   {#if floating}
     <!-- The bar it is dragged by: its size, back into the column, and closed -->
     <div class="lp-bar lp-grip" onpointerdown={moveDown} role="toolbar" tabindex="-1" aria-label={ta('lbl.view.livePhone')}>
-      <span class="lp-handle" title={ta('tip.livePhoneMove')} aria-hidden="true">{@html ICONS.grip}</span>
+      <span class="lp-handle" data-tip={ta('tip.livePhoneMove')} aria-hidden="true">{@html ICONS.grip}</span>
       <span class="lp-seg" role="group" aria-label={ta('lbl.livePhoneSize')}>
         {#each Object.keys(FLOAT_W) as id (id)}
-          <button type="button" class:on={look.size === id} aria-pressed={look.size === id} aria-label={ta(`tip.livePhoneSize.${id}`)} title={ta(`tip.livePhoneSize.${id}`)}
+          <button type="button" class:on={look.size === id} aria-pressed={look.size === id} aria-label={ta(`tip.livePhoneSize.${id}`)} data-tip={ta(`tip.livePhoneSize.${id}`)}
             onclick={() => setLook({ size: id })}>{ta(`opt.livePhoneSize.${id}`)}</button>
         {/each}
       </span>
@@ -508,7 +508,7 @@
     </div>
   {:else}
     <!-- The column's edge, dragged or moved by the arrow keys to make it wider -->
-    <button type="button" class="lp-edge" aria-label={ta('tip.livePhoneWidth')} title={ta('tip.livePhoneWidth')} onpointerdown={widthDown} onkeydown={widthKey}></button>
+    <button type="button" class="lp-edge" aria-label={ta('tip.livePhoneWidth')} data-tip={ta('tip.livePhoneWidth')} onpointerdown={widthDown} onkeydown={widthKey}></button>
     <!-- The bar: the phone's size, the phone view, floating over the canvas, and closed -->
     <div class="lp-bar">
       <Dropdown compact fit value={ed.phonePref.size} options={sizes} title={ta('tip.livePhoneSize')} onchange={pickSize} />
@@ -635,7 +635,9 @@
   }
 
   .lp-seg {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     overflow: hidden;
     border: 1px solid var(--urd-wash-3);
     border-radius: 6px;

@@ -15,7 +15,7 @@
 <nav class="panel-nav" aria-label={ta('rail.panels')}>
   <!-- The column folds to a handle at the edge, which opens it again; the fold button ends the first row -->
   {#snippet fold()}
-    <button type="button" class="fold-all panel-fold" title={ta('ui.foldPanel')} aria-label={ta('ui.foldPanel')} onclick={() => (ed.panelFolded = true)}>{@html ICONS.foldLeft}</button>
+    <button type="button" class="fold-all panel-fold" data-tip={ta('ui.foldPanel')} aria-label={ta('ui.foldPanel')} onclick={() => (ed.panelFolded = true)}>{@html ICONS.foldLeft}</button>
   {/snippet}
   {#if ed.adminLayout === 'panel-tabs'}
     <div class="panel-nav-row">

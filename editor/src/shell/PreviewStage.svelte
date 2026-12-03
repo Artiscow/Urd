@@ -88,7 +88,7 @@
     ></iframe>
     <CanvasCover covered={ed.canvasCovered} step={ed.canvasStep} look={ed.canvasCover} />
     {#if ed.chromeVisible && !ed.looking}
-      <button type="button" class="stage-handle" class:out={handleOut} title={ta('tip.dragWidth')} aria-label={ta('tip.dragWidth')}
+      <button type="button" class="stage-handle" class:out={handleOut} data-tip={ta('tip.dragWidth')} aria-label={ta('tip.dragWidth')}
         onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey}></button>
       {#if dragging}
         <span class="stage-readout" aria-hidden="true">{ed.device.width} px</span>

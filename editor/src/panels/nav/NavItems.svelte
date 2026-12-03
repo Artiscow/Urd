@@ -17,6 +17,7 @@
   import { ICONS } from '../../lib/icons.js';
   import { linkOf, setLinkOn, linkText } from '../../lib/link-edit.js';
   import { zoomOf } from '../../lib/chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
   const { addPage, siteMutate, themeSwatches } = ed;
@@ -184,11 +185,11 @@
   };
 
   /** The marks on a closed row: the button look, a description and a submenu. */
-  const PILL_ICON = '<svg width="14" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="8" width="18" height="8" rx="4"/></svg>';
-  const DESC_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h9"/></svg>';
-  const CHEV_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
-  const GRIP_ICON = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg>';
-  const SUB_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const PILL_ICON = adminIcon('pill');
+  const DESC_ICON = adminIcon('lines');
+  const CHEV_ICON = adminIcon('chevronDown');
+  const GRIP_ICON = adminIcon('grip');
+  const SUB_ICON = adminIcon('chevronDown');
 </script>
 
 <!-- The slot where a dragged row lands, set in to the level it would stand at -->
@@ -202,28 +203,28 @@
     class:drop-target={drag.drop?.id === key && drag.drop.pos === 'into'}>
     <!-- The head is the handle: the fields sit in the body, so a drag never fights a text selection -->
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="nav-head" title={ta('tip.nav.dragItem')} {@attach drag.handle(key)}
+    <div class="nav-head" data-tip={ta('tip.nav.dragItem')} {@attach drag.handle(key)}
       onclick={(e) => { e.stopPropagation(); navSel = open ? '' : key; }}
       onkeydown={(e) => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveNavAt(key, e.key === 'ArrowUp' ? -1 : 1); } }}>
       <span class="nav-grip">{@html GRIP_ICON}</span>
       <span class="nav-head-name">{node.label || ta('seed.link')}</span>
       <span class="nav-head-link">{linkText(linkOf(node), { pages: siteDraft.pages }) || (node.children?.length ? ta('opt.noLink') : '')}</span>
-      {#if node.look === 'button'}<span class="nav-head-mark" title={ta('opt.navLook.button')}>{@html PILL_ICON}</span>{/if}
-      {#if node.description}<span class="nav-head-mark" title={node.description}>{@html DESC_ICON}</span>{/if}
-      {#if node.children?.length}<span class="nav-item-sub" title={ta('tip.nav.hasSubmenu')}>{@html SUB_ICON}</span>{/if}
+      {#if node.look === 'button'}<span class="nav-head-mark" data-tip={ta('opt.navLook.button')}>{@html PILL_ICON}</span>{/if}
+      {#if node.description}<span class="nav-head-mark" data-tip={node.description}>{@html DESC_ICON}</span>{/if}
+      {#if node.children?.length}<span class="nav-item-sub" data-tip={ta('tip.nav.hasSubmenu')}>{@html SUB_ICON}</span>{/if}
       <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
       <span class="nav-head-tools" onclick={(e) => e.stopPropagation()}>
-        <button class="ghost nav-act" title={ta('tip.moveUp')} aria-keyshortcuts="Alt+ArrowUp" disabled={index === 0} onclick={() => moveNavAt(key, -1)}>{@html ICONS.up}</button>
-        <button class="ghost nav-act" title={ta('tip.moveDown')} aria-keyshortcuts="Alt+ArrowDown" disabled={index === count - 1} onclick={() => moveNavAt(key, 1)}>{@html ICONS.down}</button>
+        <button class="ghost nav-act" data-tip={ta('tip.moveUp')} aria-label={ta('tip.moveUp')} aria-keyshortcuts="Alt+ArrowUp" disabled={index === 0} onclick={() => moveNavAt(key, -1)}>{@html ICONS.up}</button>
+        <button class="ghost nav-act" data-tip={ta('tip.moveDown')} aria-label={ta('tip.moveDown')} aria-keyshortcuts="Alt+ArrowDown" disabled={index === count - 1} onclick={() => moveNavAt(key, 1)}>{@html ICONS.down}</button>
       </span>
-      <button class="ghost nav-act nav-chev" aria-expanded={open} title={ta('tip.nav.openItem')} aria-label={ta('tip.nav.openItem')}>{@html CHEV_ICON}</button>
+      <button class="ghost nav-act nav-chev" aria-expanded={open} data-tip={ta('tip.nav.openItem')} aria-label={ta('tip.nav.openItem')}>{@html CHEV_ICON}</button>
     </div>
     {#if open}
       <!-- The fold grows from nothing as the card opens and shrinks back as it closes (cardFold) -->
       <div class="nav-fold" transition:cardFold>
       <div class="nav-body">
         <span class="nav-body-label">{ta('lbl.name')}</span>
-        <input class="field-filled" value={node.label} title={level === 0 ? ta('tip.nav.itemLabel') : ta('tip.nav.childLabel')}
+        <input class="field-filled" value={node.label} data-tip={level === 0 ? ta('tip.nav.itemLabel') : ta('tip.nav.childLabel')} aria-label={level === 0 ? ta('tip.nav.itemLabel') : ta('tip.nav.childLabel')}
           oninput={(e) => setNavLabel(key, e.target.value)} onblur={() => fillNavLabel(key)} />
         <span class="nav-body-label">{ta('lbl.link')}</span>
         <!-- An item with items under it may have no link and is then their opener -->
@@ -231,7 +232,7 @@
           placeholder={node.children?.length ? ta('opt.noLink') : ''}
           onchange={(link) => setNavLink(key, link)} />
         <span class="nav-body-label">{ta('ph.nav.itemDescription')}</span>
-        <input class="field-filled" value={node.description ?? ''} placeholder={ta('ph.nav.itemDescription')} title={ta('tip.nav.itemDescription')}
+        <input class="field-filled" value={node.description ?? ''} placeholder={ta('ph.nav.itemDescription')} data-tip={ta('tip.nav.itemDescription')} aria-label={ta('tip.nav.itemDescription')}
           oninput={(e) => setNavDescription(key, e.target.value)} />
         {#if level === 0}
           <div class="nav-body-wide">
@@ -270,9 +271,9 @@
 </div>
 <button class="ghost action" onclick={addNavItem}>{ta('ui.addMenuItem')}</button>
 <!-- A new blank page that goes straight into the menu -->
-<span class="toolbar-row" title={ta('tip.nav.newPageAsItem')}>
+<span class="toolbar-row" data-tip={ta('tip.nav.newPageAsItem')}>
   <input class="tb-grow" placeholder={ta('ph.nav.newPageTitle')} bind:value={() => navNewPageTitle, (v) => { navNewPageTitle = v; navNewPageError = null; }}
-    title={navNewPageError ?? undefined} aria-invalid={navNewPageError ? 'true' : undefined}
+    data-tip={navNewPageError ?? undefined} aria-label={navNewPageError ?? undefined} aria-invalid={navNewPageError ? 'true' : undefined}
     onkeydown={(e) => { if (e.key === 'Enter') addPageAsNavItem(); }} />
   <button class="ghost action" disabled={!navNewPageTitle.trim()} onclick={addPageAsNavItem}>{ta('ui.newPageAsItem')}</button>
 </span>

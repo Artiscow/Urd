@@ -164,7 +164,7 @@
     {#if worded}<button type="button" class="hw-switch" onclick={() => (asWritten = !asWritten)}>{ta(asWritten ? 'hdr.inWords' : byHand ? 'hdr.wholeFile' : 'hdr.asWritten')}</button>{/if}
     <span class="hw-gap"></span>
     <button type="button" class="ghost" onclick={() => close()}>{ta('ui.close')}</button>
-    {#if primary}<button type="button" class="primary" disabled={primary.disabled} title={primary.title} onclick={() => close(primary.run)}>{primary.label}</button>{/if}
+    {#if primary}<button type="button" class="primary" disabled={primary.disabled} data-tip={primary.title} onclick={() => close(primary.run)}>{primary.label}</button>{/if}
   {/snippet}
 </ReadingWindow>
 

@@ -3,7 +3,7 @@
   let { text, title = undefined } = $props();
 </script>
 
-<h4 class="row-sub" {title}>{text}</h4>
+<h4 class="row-sub" data-tip={title}>{text}</h4>
 
 <style>
   .row-sub {

@@ -22,14 +22,14 @@
 </script>
 
 <div class="sb">
-  <button type="button" class="sb-icon" title={ta('tip.collections.clearTicks')} aria-label={ta('tip.collections.clearTicks')} onclick={() => onticks([])}>{@html ICONS.cross}</button>
+  <button type="button" class="sb-icon" data-tip={ta('tip.collections.clearTicks')} aria-label={ta('tip.collections.clearTicks')} onclick={() => onticks([])}>{@html ICONS.cross}</button>
   <span class="sb-count" aria-live="polite">
     <span>{ta('collections.ticked', { n: String(ticks.length) })}</span>
     {#if hidden}<span class="sb-hidden">{ta('collections.tickedHidden', { n: String(hidden) })}</span>{/if}
   </span>
-  <button type="button" class="sb-icon" title={ta('tip.collections.duplicateTicked')} aria-label={ta('tip.collections.duplicateTicked')} onclick={duplicate}>{@html ICONS.copy}</button>
+  <button type="button" class="sb-icon" data-tip={ta('tip.collections.duplicateTicked')} aria-label={ta('tip.collections.duplicateTicked')} onclick={duplicate}>{@html ICONS.copy}</button>
   <span class="sb-divider" aria-hidden="true"></span>
-  <button type="button" class="sb-icon sb-danger" title={ta('tip.collections.deleteTicked')} aria-label={ta('tip.collections.deleteTicked')} onclick={remove}>{@html ICONS.bin}</button>
+  <button type="button" class="sb-icon sb-danger" data-tip={ta('tip.collections.deleteTicked')} aria-label={ta('tip.collections.deleteTicked')} onclick={remove}>{@html ICONS.bin}</button>
 </div>
 
 <style>

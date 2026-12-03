@@ -200,7 +200,7 @@ test('the element menu\'s «Folds» and «Settings in a group» say what each ch
     }
   }
   const choice = readFileSync(new URL('../editor/src/lib/Choice.svelte', import.meta.url), 'utf8');
-  assert.match(choice, /aria-pressed=\{key\(v\) === key\(value\)\} title=\{tip \?\? ''\}/, 'an empty title stops the row\'s tooltip from showing over the option');
+  assert.match(choice, /aria-pressed=\{key\(v\) === key\(value\)\} data-tip=\{tip \?\? ''\}/, 'an empty data-tip stops the row\'s tooltip from showing over the option');
 });
 
 

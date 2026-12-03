@@ -1,10 +1,11 @@
 /**
- * The help chip (ADR-0008): a «?» in the preview that opens a help card, up until a click outside or Escape.
+ * The help chip (ADR-0008): the set's «?» in the preview, which opens a help card until a click outside or Escape.
  * Plugins import it from /assets/urd/hint.js.
  */
 
 // ta() is called as a chip is attached, after its caller awaited adminLocaleReady, never at module level (ADR-0012).
 import { ta } from './i18n.js';
+import { adminIcon } from './admin-icons.js';
 
 let openCard = null;
 let teardown = null;
@@ -23,9 +24,10 @@ const HINT_CSS = `
   border: 6px solid transparent;
   background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 80%, black);
   background-clip: padding-box;
-  color: #fff; font: 700 12px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  color: #fff; cursor: pointer;
   opacity: 0; pointer-events: none; transition: opacity 0.15s;
 }
+.urd-hint-chip .urd-i { width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); }
 .urd-block:hover .urd-hint-chip,
 .urd-hint-chip:focus-visible {
   opacity: 0.92; pointer-events: auto;
@@ -152,8 +154,9 @@ export function attachHint(host, { title, lines = [] }) {
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.className = 'urd-hint-chip';
-  chip.textContent = '?';
-  chip.title = ta('hint.how', { title });
+  chip.innerHTML = adminIcon('help');
+  chip.dataset.tip = ta('hint.how', { title });
+  chip.setAttribute('aria-label', chip.dataset.tip);
 
   chip.addEventListener('click', (event) => {
     event.stopPropagation();

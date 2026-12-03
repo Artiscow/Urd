@@ -19,7 +19,7 @@
 <div class="panel-body st-panel" {@attach keepPlace('panel', query, (el) => el.closest('.panel'))}>
   <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} bind:this={searchEl} />
   <SettingsBody place="panel" {query} />
-  <button type="button" class="ghost st-keys" title={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
+  <button type="button" class="ghost st-keys" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
   <p class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</p>
 </div>
 

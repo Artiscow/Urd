@@ -11,11 +11,11 @@
   const key = (v) => `${v ?? ''}`;
 </script>
 
-<div class="choice" class:stacked class:vertical class:fill {title}>
+<div class="choice" class:stacked class:vertical class:fill data-tip={title}>
   {#if !fill}<span class="choice-label">{label}</span>{/if}
   <div class="choice-seg" role="group" aria-label={label}>
     {#each options as [v, text, tip] (key(v))}
-      <button type="button" class:on={key(v) === key(value)} aria-pressed={key(v) === key(value)} title={tip ?? ''} onclick={() => onchange(v)}>{text}{#if mark}{@render mark(v)}{/if}</button>
+      <button type="button" class:on={key(v) === key(value)} aria-pressed={key(v) === key(value)} data-tip={tip ?? ''} onclick={() => onchange(v)}>{text}{#if mark}{@render mark(v)}{/if}</button>
     {/each}
   </div>
 </div>
@@ -43,8 +43,11 @@
     word-spacing: var(--urd-small-word);
   }
 
+  /* The parts share the row evenly, none narrower than its word: an even grid in a row of its own, even parts where it fills, wrapping where it stacks */
   .choice-seg {
-    display: inline-flex;
+    display: inline-grid;
+    grid-auto-columns: 1fr;
+    grid-auto-flow: column;
     flex: 0 0 auto;
     isolation: isolate;
     border: 1px solid var(--urd-color-edge);
@@ -58,8 +61,10 @@
     flex: 1;
   }
 
-  .choice.fill .choice-seg button {
-    flex: 1;
+  .choice.fill .choice-seg button,
+  .choice.stacked .choice-seg button {
+    flex: 1 1 0;
+    min-width: max-content;
   }
 
   .choice.stacked .choice-seg {
@@ -83,11 +88,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .choice.stacked .choice-seg button {
-    flex: 1 1 auto;
-  }
-
   .choice.vertical .choice-seg {
+    display: flex;
     flex-direction: column;
     flex-wrap: nowrap;
   }

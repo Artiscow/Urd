@@ -115,7 +115,7 @@ function toward(panel, text, need, from) {
   return mix(panel, text, t);
 }
 
-/** The same step taken on until it reaches `need` against the Background too, for a scrollbar that stands on either. */
+/** The same step taken on until it reaches `need` against a second colour too: the Background for the scrollbar, the fill for a field's hairline. */
 function towardBoth(panel, bg, text, need, from) {
   let t = from;
   while ((contrast(mix(panel, text, t), panel) < need || contrast(mix(panel, text, t), bg) < need) && t < 1) t = Math.round((t + 0.01) * 100) / 100;
@@ -134,6 +134,7 @@ export function deriveTokens(five, { more = false } = {}) {
   const text = more ? (contrast(panel, '#ffffff') >= contrast(panel, '#000000') ? '#ffffff' : '#000000') : text0;
   const bg = more ? mix(bg0, '#000000', light ? 0.08 : 0.5) : bg0;
   const fixed = FIXED[light ? 'light' : 'dark'];
+  const fill = mix(panel, text, 0.06);
   return {
     scheme: light ? 'light' : 'dark',
     bg,
@@ -142,7 +143,8 @@ export function deriveTokens(five, { more = false } = {}) {
     quiet: toward(panel, text, (light ? floors.quietLight : floors.quietDark) + 0.05, 0.55),
     edge: toward(panel, text, floors.edge + 0.05, 0.3),
     thumb: towardBoth(panel, bg, text, floors.edge + 0.05, 0.3),
-    fill: mix(panel, text, 0.06),
+    line: towardBoth(panel, fill, text, floors.edge + 0.05, 0.3),
+    fill,
     well: mix(panel, '#000000', light ? 0.05 : 0.18),
     stage: light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3),
     stageAccent: lifted(accent, light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3)),
@@ -154,7 +156,7 @@ export function deriveTokens(five, { more = false } = {}) {
   };
 }
 
-/** The pairs a theme is held to, each with its floor: text, quiet text and edges on the panels, the accent, and the words on the accent and on the red. */
+/** The pairs a theme is held to, each with its floor: text, quiet text and edges on the panels, the accent, the words on the accent and the red, the hairline. */
 export function tokenPairs(t, { more = false } = {}) {
   const floors = more ? FLOORS.more : FLOORS.normal;
   return [
@@ -174,6 +176,7 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
     { name: 'the scrollbar on the panels', fg: t.thumb, bg: t.panel, min: floors.edge },
     { name: 'the scrollbar on the Background', fg: t.thumb, bg: t.bg, min: floors.edge },
+    { name: 'a field\'s hairline on its fill', fg: t.line, bg: t.fill, min: floors.edge },
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
 }
 
@@ -204,6 +207,7 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-quiet': t.quiet,
     '--urd-color-edge': t.edge,
     '--urd-color-thumb': t.thumb,
+    '--urd-color-line': t.line,
     '--urd-color-fill': t.fill,
     '--urd-color-fill-hover': t.fillHover,
     '--urd-color-chosen': t.chosen,

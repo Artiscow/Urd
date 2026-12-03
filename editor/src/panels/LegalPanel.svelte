@@ -12,6 +12,7 @@
   import { retentionOf, RETENTION_MAX, orderKeepChoices } from '$engine/privacy-model.js';
   import { toggleHintCard } from '$engine/hint.js';
   import { ICONS } from '../lib/icons.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
   const legal = $derived(ed.legal);
@@ -121,7 +122,7 @@
   {#if legal}
     {@const c = groupChip(group, legal)}
     <span class="legal-chip" class:warn={c.tone === 'warn'}
-      title={group === 'who' && c.tone === 'warn' ? ta('legal.missing', { list: legal.who.missing.map((k) => ta(MISSING_LABEL[k])).join(', ') })
+      data-tip={group === 'who' && c.tone === 'warn' ? ta('legal.missing', { list: legal.who.missing.map((k) => ta(MISSING_LABEL[k])).join(', ') })
         : group === 'privacy' && legal.privacy.page && legal.privacy.undecided.length ? ta('legal.undecidedList', { list: legal.privacy.undecided.map((k) => ta(`legal.keep.${k}`)).join(', ') }) : undefined}
       >{#if c.tone === 'ok'}{@html ICONS.check}{/if}{ta(c.key, { n: c.n })}</span>
   {/if}
@@ -146,11 +147,11 @@
   <Fold id="privacy" surface="legal" title={ta('legal.group.privacy')} tip={ta('tip.legal.privacy')} value={privacyChip}>
     {@render pageChoice(ta('lbl.footerPrivacy'), ta('tip.footer.privacy'), siteDraft.footer?.privacyPage ?? '', setPrivacyPage, legal?.privacy.page)}
     {#if legal && !legal.privacy.page}
-      <button type="button" class="ghost action" title={ta('tip.legal.makePage')} onclick={() => makePage('privacy')}>{@html ICONS.plus} {ta('ui.makePrivacyPage')}</button>
+      <button type="button" class="ghost action" data-tip={ta('tip.legal.makePage')} onclick={() => makePage('privacy')}>{@html ICONS.plus} {ta('ui.makePrivacyPage')}</button>
     {/if}
     {#if legal?.privacy.cloudflare}
       <!-- Cloudflare counts the visits by itself: the privacy page tells it, and the «?» says how it is turned off -->
-      <div class="legal-cf" title={ta('tip.legal.cloudflare')}><span>{ta('legal.cloudflare')}</span><button type="button" class="help-chip legal-help" title={ta('hint.how', { title: ta('hint.cloudflare.title') })} aria-label={ta('hint.how', { title: ta('hint.cloudflare.title') })} onclick={(e) => cloudflareHelp(e.currentTarget)}>?</button></div>
+      <div class="legal-cf" data-tip={ta('tip.legal.cloudflare')}><span>{ta('legal.cloudflare')}</span><button type="button" class="help-chip legal-help" data-tip={ta('hint.how', { title: ta('hint.cloudflare.title') })} aria-label={ta('hint.how', { title: ta('hint.cloudflare.title') })} onclick={(e) => cloudflareHelp(e.currentTarget)}>{@html adminIcon('help')}</button></div>
     {/if}
     <!-- How long the association keeps each kind the site has; one not decided is marked, as the privacy page says it is not decided -->
     {#if legal?.privacy.kinds.length}
@@ -159,11 +160,11 @@
         {@const kept = retentionOf(siteDraft, kind)}
         {@const shown = keepShown(kind)}
         <!-- The name labels the dropdown by id, so the «?» beside it (orders) stays a button of its own, outside what a press on the name reaches -->
-        <div class="legal-keep" title={ta(`tip.legal.keep.${kind}`)}><span><span id={`legal-keep-${kind}`}>{ta(`legal.keep.${kind}`)}</span>{#if !kept}<span class="legal-need-dot" title={ta('tip.legal.undecided')} aria-hidden="true"></span>{/if}{#if kind === 'orders'}<button type="button" class="help-chip legal-help" title={ta('hint.how', { title: ta('hint.orders.title') })} aria-label={ta('hint.how', { title: ta('hint.orders.title') })} onclick={(e) => ordersHelp(e.currentTarget)}>?</button>{/if}</span>
+        <div class="legal-keep" data-tip={ta(`tip.legal.keep.${kind}`)}><span><span id={`legal-keep-${kind}`}>{ta(`legal.keep.${kind}`)}</span>{#if !kept}<span class="legal-need-dot" data-tip={ta('tip.legal.undecided')} aria-hidden="true"></span>{/if}{#if kind === 'orders'}<button type="button" class="help-chip legal-help" data-tip={ta('hint.how', { title: ta('hint.orders.title') })} aria-label={ta('hint.how', { title: ta('hint.orders.title') })} onclick={(e) => ordersHelp(e.currentTarget)}>{@html adminIcon('help')}</button>{/if}</span>
           <Dropdown value={shown?.until ?? ''} labelledby={`legal-keep-${kind}`} options={keepOptions(kind).map(([v, key]) => [v, ta(key)])} onchange={(v) => setKeepChoice(kind, v)} /></div>
         {#if shown?.until === 'period'}
           <div class="field-pair">
-            <input type="number" min="1" max={RETENTION_MAX} step="1" value={shown.count ?? ''} aria-label={ta('lbl.keepCount')} title={ta('tip.legal.keepCount')}
+            <input type="number" min="1" max={RETENTION_MAX} step="1" value={shown.count ?? ''} aria-label={ta('lbl.keepCount')} data-tip={ta('tip.legal.keepCount')}
               onchange={(e) => { e.currentTarget.value = String(setKeepPeriod(kind, { count: e.currentTarget.value }) ?? ''); }} />
             <Dropdown value={shown.unit} title={ta('tip.legal.keepUnit')} options={[['months', ta('opt.keep.months')], ['years', ta('opt.keep.years')]]}
               onchange={(v) => setKeepPeriod(kind, { unit: v })} />
@@ -176,7 +177,7 @@
     <Fold id="terms" surface="legal" title={ta('legal.group.terms')} tip={ta('tip.legal.terms')} value={termsChip}>
       {@render pageChoice(ta('settings.termsPage'), ta('tip.settings.termsPage'), siteDraft.site.commerce?.termsPage ?? '', setTermsPage, legal.terms.page)}
       {#if !legal.terms.page}
-        <button type="button" class="ghost action" title={ta('tip.legal.makePage')} onclick={() => makePage('terms')}>{@html ICONS.plus} {ta('ui.makeTermsPage')}</button>
+        <button type="button" class="ghost action" data-tip={ta('tip.legal.makePage')} onclick={() => makePage('terms')}>{@html ICONS.plus} {ta('ui.makeTermsPage')}</button>
       {/if}
     </Fold>
   {/if}

@@ -120,7 +120,7 @@
 {#if shows('order')}
 <!-- The rule's words stand on its fold's heading where the part is drawn alone -->
 <Setting own={ed.sectionPhoneOrder !== 'top'} reset={() => ed.setSectionPhoneOrder('top')}>
-  <div class="field-stack" title={ta('tip.phoneOrder')}>{#if part === 'all'}{ta('lbl.phoneOrder')}{/if}
+  <div class="field-stack" data-tip={ta('tip.phoneOrder')}>{#if part === 'all'}{ta('lbl.phoneOrder')}{/if}
     <div class="po-grid" role="radiogroup" aria-label={ta('lbl.phoneOrder')}>
       {#each phoneRules as [rule, marks] (rule)}
         <button type="button" class="po-card" class:on={ed.sectionPhoneOrder === rule} role="radio" aria-checked={ed.sectionPhoneOrder === rule}
@@ -136,7 +136,7 @@
 {/if}
 {#if shows('layout')}
 <!-- The presets: a press fills the cells, a starting point changed freely afterwards; one that does not fit stands greyed -->
-<div class="field-stack" title={ta('tip.phoneLayout')}>{#if part === 'all'}{ta('lbl.phoneLayout')}{/if}
+<div class="field-stack" data-tip={ta('tip.phoneLayout')}>{#if part === 'all'}{ta('lbl.phoneLayout')}{/if}
   <div class="po-grid" role="group" aria-label={ta('lbl.phoneLayout')}>
     {#each presets as preset (preset.id)}
       {#if preset.own}
@@ -164,7 +164,7 @@
       {/if}
     {/each}
     <!-- A layout of the owner's own, composed under the cards -->
-    <button type="button" class="po-card po-new" aria-expanded={Boolean(composing)} title={ta('tip.phone.ownLayout.new')} disabled={!ownFits && !composing} onclick={compose}>
+    <button type="button" class="po-card po-new" aria-expanded={Boolean(composing)} data-tip={ta('tip.phone.ownLayout.new')} disabled={!ownFits && !composing} onclick={compose}>
       <span class="pl-sketch po-new-mark" aria-hidden="true">{@html ICONS.plus}</span>
       <span class="po-name">{ta('phone.ownLayout.new')}</span>
     </button>
@@ -184,7 +184,7 @@
           <span class="po-row-n" aria-hidden="true">{i + 1}</span>
           <div class="po-row-shapes" role="radiogroup" aria-label={ta('phone.ownLayout.row', { n: i + 1 })}>
             {#each PHONE_ROWS as shape (shape)}
-              <button type="button" role="radio" aria-checked={row === shape} class:on={row === shape} title={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} aria-label={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} onclick={() => setRow(i, shape)}>{@html rowPicture(shape)}</button>
+              <button type="button" role="radio" aria-checked={row === shape} class:on={row === shape} data-tip={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} aria-label={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} onclick={() => setRow(i, shape)}>{@html rowPicture(shape)}</button>
             {/each}
           </div>
           <IconButton size="sm" danger icon={ICONS.bin} label={ta('phone.ownLayout.removeRow')} disabled={composing.rows.length < 2} onclick={() => { composing.rows = composing.rows.filter((_, k) => k !== i); }} />
@@ -201,7 +201,7 @@
 {/if}
 <!-- The blocks side by side made alike, once, at a press; the heights are measured as the phone shows them, so «Same height» is greyed in the desktop view -->
 <div class="po-match">
-  <button type="button" disabled={ed.viewMode !== 'mobile'} title={ta(ed.viewMode === 'mobile' ? 'tip.canvas.phoneSameHeight' : 'tip.phoneSameHeightView')} onclick={sameHeight}>{@html ICONS.sameHeight}<span>{ta('canvas.phoneSameHeight')}</span></button>
-  <button type="button" title={ta('tip.canvas.phoneSameWidth')} onclick={sameWidth}>{@html ICONS.sameWidth}<span>{ta('canvas.phoneSameWidth')}</span></button>
+  <button type="button" disabled={ed.viewMode !== 'mobile'} data-tip={ta(ed.viewMode === 'mobile' ? 'tip.canvas.phoneSameHeight' : 'tip.phoneSameHeightView')} onclick={sameHeight}>{@html ICONS.sameHeight}<span>{ta('canvas.phoneSameHeight')}</span></button>
+  <button type="button" data-tip={ta('tip.canvas.phoneSameWidth')} onclick={sameWidth}>{@html ICONS.sameWidth}<span>{ta('canvas.phoneSameWidth')}</span></button>
 </div>
 {/if}

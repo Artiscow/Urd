@@ -136,18 +136,18 @@
 </script>
 
 <div class="panel-body" class:locked={viewMode === 'mobile'}
-  title={viewMode === 'mobile' ? ta('tip.blocks.mobileLocked') : undefined}>
+  data-tip={viewMode === 'mobile' ? ta('tip.blocks.mobileLocked') : undefined}>
   <SearchField get={() => blockSearch} set={(v) => (blockSearch = v)} menu={false} label={ta('canvas.searchBlocks')} />
   {#if blockSearch.trim()}
     <!-- An active search shows a flat, ranked hit list instead of the groups. -->
     {#each blockHits as item (item.label)}
       {#if item.act === 'image'}
-        <label class="ghost filepick" title={ta('tip.webpAuto')}>
+        <label class="ghost filepick" data-tip={ta('tip.webpAuto')}>
           {item.label}
           <input type="file" accept="image/*" onchange={addImage} />
         </label>
       {:else if item.act === 'galleryImages'}
-        <label class="ghost filepick" title={ta('tip.blocks.galleryImages')}>
+        <label class="ghost filepick" data-tip={ta('tip.blocks.galleryImages')}>
           {item.label}
           <input type="file" accept="image/*" multiple onchange={addGalleryBlock} />
         </label>
@@ -165,12 +165,12 @@
       {#each group.kinds as kind (kind)}
         {@const def = PALETTE_KINDS[kind]}
         {#if def.files}
-          <label class="tile filepick" title={ta(def.tipKey)}>{@html def.picture}<span>{ta(def.labelKey)}</span>
+          <label class="tile filepick" data-tip={ta(def.tipKey)}>{@html def.picture}<span>{ta(def.labelKey)}</span>
             <input type="file" accept="image/*" multiple={def.files === 'many'} onchange={def.files === 'many' ? addGalleryBlock : addImage} /></label>
         {:else if def.action === 'designs'}
-          <button type="button" class="tile" title={ta(def.tipKey)} onclick={() => (ed.designPicker = { mode: 'add' })}>{@html def.picture}<span>{ta(def.labelKey)}</span></button>
+          <button type="button" class="tile" data-tip={ta(def.tipKey)} onclick={() => (ed.designPicker = { mode: 'add' })}>{@html def.picture}<span>{ta(def.labelKey)}</span></button>
         {:else}
-          <button type="button" class="tile" title={def.tipKey ? ta(def.tipKey) : undefined} onclick={() => addBlock(kind)}>{@html def.picture}<span>{ta(def.labelKey)}</span></button>
+          <button type="button" class="tile" data-tip={def.tipKey ? ta(def.tipKey) : undefined} onclick={() => addBlock(kind)}>{@html def.picture}<span>{ta(def.labelKey)}</span></button>
         {/if}
       {/each}
     </div>
@@ -179,7 +179,7 @@
     {@const blockGroupTemplates = templateIds.filter((id) => templateStores[id]?.data?.mal?.kind === 'blocks')}
     <Fold id="templates" surface="blocks" title={ta('canvas.tabMyTemplates')} value={String(blockGroupTemplates.length)}>
       {#each blockGroupTemplates as id (id)}
-        <button class="ghost" title={ta('canvas.insertGroup')}
+        <button class="ghost" data-tip={ta('canvas.insertGroup')}
           onclick={() => bridge?.sendInsertTemplate(id)}>{templateStores[id].data.mal.name}</button>
       {/each}
     </Fold>
@@ -190,12 +190,12 @@
         {#if entry.variants?.length}
           <Fold id={`plugin:${entry.type}`} surface="blocks" title={entry.label} value={String(entry.variants.length)}>
             {#each entry.variants as variant (variant.label)}
-              <button class="ghost" title={ta('tip.blocks.fromPlugin', { plugin: entry.plugin })}
+              <button class="ghost" data-tip={ta('tip.blocks.fromPlugin', { plugin: entry.plugin })}
                 onclick={() => addPluginBlock(entry, variant.props)}>{variant.label}</button>
             {/each}
           </Fold>
         {:else}
-          <button class="ghost" title={ta('tip.blocks.fromPlugin', { plugin: entry.plugin })}
+          <button class="ghost" data-tip={ta('tip.blocks.fromPlugin', { plugin: entry.plugin })}
             onclick={() => addPluginBlock(entry)}>{entry.label}</button>
         {/if}
       {/each}

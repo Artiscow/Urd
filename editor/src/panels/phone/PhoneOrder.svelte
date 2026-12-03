@@ -16,6 +16,7 @@
   import IconButton from '../../lib/rows/IconButton.svelte';
   import EmptyState from '../../lib/rows/EmptyState.svelte';
   import { zoomOf } from '../../lib/chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   /** The section the list is of; the section at work where none is named. */
   let { sectionId = null } = $props();
@@ -23,8 +24,8 @@
   let root = $state(null);
 
   /** The canvas's marks (preview-edit.js): a place of the block's own, a pin, and words of its own on the phone, lines of text. */
-  const PLACED_MARK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
-  const WORDS_MARK = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M5 7h14M5 12h14M5 17h9"/></svg>';
+  const PLACED_MARK = adminIcon('pinBlock');
+  const WORDS_MARK = adminIcon('lines');
 
   /** The levels the list holds: a stack's blocks, never a stack inside a stack. */
   const DEPTH = 1;
@@ -236,7 +237,7 @@
     if (e.pointerType === 'mouse') ed.bridge?.sendLight(row.ids);
   }
 
-  const GRIP = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg>';
+  const GRIP = adminIcon('grip');
 
   // The canvas's lit blocks go out with the list.
   onDestroy(() => ed.bridge?.sendLight([]));
@@ -247,7 +248,7 @@
 
 <!-- A way the row differs from the section and the desktop: a round mark that turns into the way back under the pointer or the focus, and takes it back at a press -->
 {#snippet way(kind, tip, icon, onclick)}
-  <button type="button" class="pp-way pp-way-{kind}" title={ta(tip)} aria-label={ta(tip)} {onclick}>
+  <button type="button" class="pp-way pp-way-{kind}" data-tip={ta(tip)} aria-label={ta(tip)} {onclick}>
     <span class="pp-way-is" aria-hidden="true">{@html icon}</span>
     <span class="pp-way-back" aria-hidden="true">{@html ICONS.reset}</span>
   </button>
@@ -266,9 +267,9 @@
     {@attach drag.handle(r.key)} onkeydown={(e) => moveKeys(e, r)} onclick={(e) => pick(e, r)} onpointerenter={(e) => light(e, r)} oncontextmenu={(e) => openRowMenu(e, r)}>
     <span class="pp-grip" aria-hidden="true">{@html GRIP}</span>
     {#if r.node}
-      <span class="pp-mark pp-stack-icon" title={r.node.kind === 'column' ? ta('tip.phone.column') : undefined}>{@html ICONS.stack}</span>
+      <span class="pp-mark pp-stack-icon" data-tip={r.node.kind === 'column' ? ta('tip.phone.column') : undefined}>{@html ICONS.stack}</span>
       <span class="pp-name">{stackName(r.ids)}<span class="sr-only">, {ta('phone.blocks', { n: r.ids.length })}</span></span>
-      {#if cellsMark(byId.get(r.ids[0]))}<span class="pp-cells" title={ta('lbl.phoneWidth')}>{cellsMark(byId.get(r.ids[0]))}</span>{/if}
+      {#if cellsMark(byId.get(r.ids[0]))}<span class="pp-cells" data-tip={ta('lbl.phoneWidth')}>{cellsMark(byId.get(r.ids[0]))}</span>{/if}
       <span class="pp-ways">
         {#if !setup.list && hasPhonePlace(byId.get(r.ids[0]), section.blocks, setup)}
           {@render way('own', 'tip.phone.placed', PLACED_MARK, () => backToRule(r.ids[0]))}
@@ -281,8 +282,8 @@
       {@render mark(block)}
       <span class="pp-num">{numbers.get(r.id)}</span>
       <span class="pp-name">{nameOf(block)}</span>
-      {#if r.level === 0 && cellsMark(block)}<span class="pp-cells" title={ta('lbl.phoneWidth')}>{cellsMark(block)}</span>{/if}
-      {#if block.hideDesktop}<span class="pp-flag" role="img" title={ta('cap.phoneOnly')} aria-label={ta('cap.phoneOnly')}>{@html CAP_ICONS.phoneOnly}</span>{/if}
+      {#if r.level === 0 && cellsMark(block)}<span class="pp-cells" data-tip={ta('lbl.phoneWidth')}>{cellsMark(block)}</span>{/if}
+      {#if block.hideDesktop}<span class="pp-flag" role="img" data-tip={ta('cap.phoneOnly')} aria-label={ta('cap.phoneOnly')}>{@html CAP_ICONS.phoneOnly}</span>{/if}
       <span class="pp-ways">
         <!-- A block alone, or a block of a column the rule reads whole, can hold a place of its own; a block of the owner's stack reads where its stack does -->
         {#if (r.level === 0 || r.kind === 'column') && !setup.list && hasPhonePlace(block, section.blocks, setup)}

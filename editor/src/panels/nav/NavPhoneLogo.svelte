@@ -42,7 +42,7 @@
   <div class="ctl-pair">
     {#if picture}<NavLogoPhone label={ta('lbl.navPhoneLogoHeight')} />{/if}
     {#if words}
-      <div class="ctl-field" title={ta('tip.nav.phoneLogoText')}>
+      <div class="ctl-field" data-tip={ta('tip.nav.phoneLogoText')}>
         <span class="mini-label">{ta('lbl.navPhoneLogoText')}</span>
         <input type="number" class="tb-num" min={LOGO_TEXT_SIZE.min} max={LOGO_TEXT_SIZE.max} placeholder={ta('lbl.navSameAsDesktop')}
           value={logo.mobileTextSize ?? ''}

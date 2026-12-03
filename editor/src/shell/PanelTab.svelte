@@ -399,7 +399,7 @@
     onpointerleave={(e) => { if (e.pointerType === 'mouse') { hovering = false; soon(false, 280); } }}
     onkeydown={keys}
     onfocusout={(e) => { if (!wrap?.contains(e.relatedTarget) && !(ed.tabMenuStay === 'stay' && hovering)) now(false); }}>
-    <button type="button" class={buttonClass} class:active={ed.activePanel === name} class:menu-open={open} bind:this={tab} aria-label={ariaLabel} title={titleText}
+    <button type="button" class={buttonClass} class:active={ed.activePanel === name} class:menu-open={open} bind:this={tab} aria-label={ariaLabel} data-tip={titleText}
       aria-pressed={ed.activePanel === name} aria-keyshortcuts={beside ? 'ArrowRight' : 'ArrowDown'} aria-expanded={open} aria-controls={open ? menuId : undefined}
       onclick={() => { now(false); ed.togglePanel(name); }}>{@render face()}</button>
     {#if open}
@@ -471,6 +471,6 @@
     onpointerenter={variant === 'row' ? undefined : (e) => ed.restOnDraftsTab(true, e, e.currentTarget, beside)} onpointerleave={variant === 'row' ? undefined : (e) => ed.restOnDraftsTab(false, e)}
     onclick={(e) => ed.toggleDrafts(e.currentTarget, beside)}>{@render face()}</button>
 {:else}
-  <button type="button" class={buttonClass} class:active={ed.activePanel === name} aria-pressed={ed.activePanel === name} aria-label={ariaLabel} title={titleText}
+  <button type="button" class={buttonClass} class:active={ed.activePanel === name} aria-pressed={ed.activePanel === name} aria-label={ariaLabel} data-tip={titleText}
     onclick={() => ed.togglePanel(name)}>{@render face()}</button>
 {/if}

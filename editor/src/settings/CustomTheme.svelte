@@ -75,10 +75,6 @@
     color: var(--urd-color-error);
   }
 
-  .ct-mark :global(svg) {
-    width: 12px;
-    height: 12px;
-  }
 
   .ct-figure {
     font-variant-numeric: tabular-nums;

@@ -5,7 +5,7 @@
   const id = $props.id();
 </script>
 
-<div class={inline ? 'ctl-row row-select-inline' : 'row-select'} {title}>
+<div class={inline ? 'ctl-row row-select-inline' : 'row-select'} data-tip={title}>
   <span class="row-label" id="{id}-label">{label}</span>
   <Dropdown {value} {options} {onchange} {disabled} {stay} fit={inline} labelledby="{id}-label" />
 </div>

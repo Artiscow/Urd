@@ -12,6 +12,7 @@
   import { setsOf, newSetId, colourCode, SET_LIMITS } from './colour-sets.js';
   import ColourSetMaker from './ColourSetMaker.svelte';
   import { zoomOf, boxIn } from './chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
   let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true, opaque = false } = $props();
@@ -522,11 +523,11 @@
 
 <span class="cp" bind:this={rootEl}>
   <button type="button" class="cp-swatch" class:linked={linkedToken()} class:cp-empty={allowClear && !value}
-    style="background: {value ? displayHex() : 'transparent'}{native ? `; anchor-name: ${anchor}` : ''}" title={linkedToken() ? ta('cp.linkedTitle', { label, token: linkedToken() }) : label}
+    style="background: {value ? displayHex() : 'transparent'}{native ? `; anchor-name: ${anchor}` : ''}" data-tip={linkedToken() ? ta('cp.linkedTitle', { label, token: linkedToken() }) : label}
     popovertarget={native ? popId : undefined}
     aria-label={label} onclick={native ? undefined : () => (open ? close() : openPicker())}></button>
   {#if remove}
-    <button type="button" class="cp-remove danger" title={ta('cp.clearTitle')}
+    <button type="button" class="cp-remove danger" data-tip={ta('cp.clearTitle')}
       aria-label={ta('cp.clear')} onclick={() => remove()}>{@html ICONS.bin}</button>
   {/if}
   <!-- keepClick cancels a click on the card outside its controls, which a surrounding <label> would pass on to the swatch. -->
@@ -559,7 +560,7 @@
           <div class="cp-theme">
             {#each tokens as [name, hex] (name)}
               <button type="button" class="cp-tile" class:active={value === name} aria-pressed={value === name}
-                title={ta('cp.tokenTitle', { name: tokenName(name) })} onclick={() => pickToken(name, hex)}>
+                data-tip={ta('cp.tokenTitle', { name: tokenName(name) })} onclick={() => pickToken(name, hex)}>
                 <span class="cp-tile-colour" style="background: {hex}"></span>
                 <span class="cp-tile-name">{tokenName(name)}</span>
               </button>
@@ -575,15 +576,15 @@
             oninput={(e) => { h = Number(e.target.value); commit(); }} />
           {#if !opaque}
           <input class="cp-alpha" type="range" min="0" max="100" step="1" value={Math.round(a * 100)}
-            title={ta('cp.opacity')} aria-label={ta('cp.opacity')}
+            data-tip={ta('cp.opacity')} aria-label={ta('cp.opacity')}
             style="background: linear-gradient(to right, transparent, {currentHex()}), repeating-conic-gradient(rgb(255 255 255 / 35%) 0 25%, rgb(0 0 0 / 35%) 0 50%) 0 0 / 10px 10px"
             oninput={(e) => { a = Number(e.target.value) / 100; commit(); }} />
           {/if}
           <!-- The eyedropper beside the format, then the code or the three numbers in the format chosen, and the opacity -->
           <span class="cp-row">
             {#if hasEyeDropper}
-              <button type="button" class="cp-eye" title={ta('cp.eyedropper')} aria-label={ta('cp.eyedropper')} onclick={pickFromScreen}>
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 2l4 4-3 3-4-4 3-3z"/><path d="M15 5L4 16l-1 5 5-1L19 9"/></svg>
+              <button type="button" class="cp-eye" data-tip={ta('cp.eyedropper')} aria-label={ta('cp.eyedropper')} onclick={pickFromScreen}>
+                {@html adminIcon('eyedropper')}
               </button>
             {/if}
             <span class="cp-formats" role="group" aria-label={ta('cp.format')}>
@@ -599,12 +600,12 @@
               {@const letters = ta(`cp.channels.${format}`).split(' ')}
               {@const names = ta(`cp.channelNames.${format}`).split(', ')}
               {#each channels() as n, i (i)}
-                <label class="cp-num" title={names[i]}><span aria-hidden="true">{letters[i]}</span>
+                <label class="cp-num" data-tip={names[i]}><span aria-hidden="true">{letters[i]}</span>
                   <input type="number" min="0" max={CHANNEL_MAX[format][i]} value={n} aria-label={names[i]} onchange={(e) => onChannel(i, e.currentTarget)} /></label>
               {/each}
             {/if}
             {#if !opaque}
-            <label class="cp-num cp-opacity" title={ta('cp.opacity')}>
+            <label class="cp-num cp-opacity" data-tip={ta('cp.opacity')}>
               <input type="number" min="0" max="100" value={Math.round(a * 100)} aria-label={ta('cp.opacity')} onchange={(e) => onOpacity(e.currentTarget)} /><span aria-hidden="true">%</span></label>
             {/if}
           </span>
@@ -626,7 +627,7 @@
                 {@const name = ta('cp.cell', { hue: ta(`cp.hues.${cell.hue}`), step: cell.step, code: cell.code })}
                 {@const at = step * row.length + col}
                 <button type="button" class="cp-cell" class:active={hexText.toLowerCase() === cell.code} style="background: {cell.code}"
-                  title={name} aria-label={name} aria-pressed={hexText.toLowerCase() === cell.code} tabindex={at === gridAt ? 0 : -1}
+                  data-tip={name} aria-label={name} aria-pressed={hexText.toLowerCase() === cell.code} tabindex={at === gridAt ? 0 : -1}
                   onfocus={() => (gridAt = at)} onclick={() => { setStrength(strength); pick(cell.code); }}></button>
               {/each}
             {/each}
@@ -634,7 +635,7 @@
           {#if ed?.siteDraft}
             <!-- The site's sets: «On this site» first, the site's own after it, and a new set at the end; the one pressed slides open under the row -->
             <div class="cp-sets" role="group" aria-label={ta('cp.sets')}>
-              <button type="button" class="cp-chip" aria-pressed={showing === LIVE} title={ta('tip.cp.onSite')} bind:this={liveChip} onclick={() => toggleSet(LIVE)}>{ta('cp.onSite')}</button>
+              <button type="button" class="cp-chip" aria-pressed={showing === LIVE} data-tip={ta('tip.cp.onSite')} bind:this={liveChip} onclick={() => toggleSet(LIVE)}>{ta('cp.onSite')}</button>
               {#each sets as set (set.id)}
                 <button type="button" class="cp-chip" aria-pressed={showing === set.id} onclick={() => toggleSet(set.id)}>{set.name}</button>
               {/each}
@@ -648,7 +649,7 @@
                   <div class="cp-set-row">
                     {#each onSite as c (c.code)}
                       <button type="button" class="cp-cell" class:active={hexText.toLowerCase() === c.code} style="background: {c.code}"
-                        title={c.code} aria-label={c.code} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}></button>
+                        data-tip={c.code} aria-label={c.code} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}></button>
                     {/each}
                   </div>
                 {:else}
@@ -665,18 +666,18 @@
                   {:else}
                     <span class="cp-set-title">{opened.name}</span>
                   {/if}
-                  <button type="button" class="cp-tool" bind:this={pencil} aria-pressed={changing} title={ta('cp.changeSet')} aria-label={ta('cp.changeSet')} onclick={() => startChanging(!changing)}>{@html ICONS.pencil}</button>
-                  <button type="button" class="cp-tool" disabled={!canAdd} title={ta('cp.addToSet')} aria-label={ta('cp.addToSet')} onclick={() => ed.addSetColour(opened.id, currentColor())}>{@html ICONS.plus}</button>
-                  <button type="button" class="cp-tool danger" title={ta('cp.deleteSet', { name: opened.name })} aria-label={ta('cp.deleteSet', { name: opened.name })} onclick={() => deleteSet(opened)}>{@html ICONS.bin}</button>
+                  <button type="button" class="cp-tool" bind:this={pencil} aria-pressed={changing} data-tip={ta('cp.changeSet')} aria-label={ta('cp.changeSet')} onclick={() => startChanging(!changing)}>{@html ICONS.pencil}</button>
+                  <button type="button" class="cp-tool" disabled={!canAdd} data-tip={ta('cp.addToSet')} aria-label={ta('cp.addToSet')} onclick={() => ed.addSetColour(opened.id, currentColor())}>{@html ICONS.plus}</button>
+                  <button type="button" class="cp-tool danger" data-tip={ta('cp.deleteSet', { name: opened.name })} aria-label={ta('cp.deleteSet', { name: opened.name })} onclick={() => deleteSet(opened)}>{@html ICONS.bin}</button>
                 </div>
                 <div class="cp-set-row">
                   {#each opened.colors as c, i (i)}
                     {@const name = c.name ? `${c.name}: ${c.code}` : c.code}
                     <span class="cp-set-cell">
                       <button type="button" class="cp-cell" class:active={hexText.toLowerCase() === c.code} style="background: {c.code}"
-                        title={name} aria-label={name} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}></button>
+                        data-tip={name} aria-label={name} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}></button>
                       {#if changing}
-                        <button type="button" class="cp-cell-del danger" title={ta('cp.takeOut', { name: c.name || c.code })} aria-label={ta('cp.takeOut', { name: c.name || c.code })}
+                        <button type="button" class="cp-cell-del danger" data-tip={ta('cp.takeOut', { name: c.name || c.code })} aria-label={ta('cp.takeOut', { name: c.name || c.code })}
                           onclick={() => takeOut(opened, i)}>{@html ICONS.bin}</button>
                       {/if}
                     </span>
@@ -690,15 +691,15 @@
       </div>
       <div class="cp-sep"></div>
       <span class="cp-label cp-label-row">{ta('cp.saved')}
-        <button type="button" class="cp-add" title={ta('cp.saveTitle')} aria-label={ta('cp.saveTitle')} onclick={addSaved}>{@html ICONS.plus}</button>
+        <button type="button" class="cp-add" data-tip={ta('cp.saveTitle')} aria-label={ta('cp.saveTitle')} onclick={addSaved}>{@html ICONS.plus}</button>
       </span>
       {#if saved.length}
         <span class="cp-tokens">
           {#each saved as hex (hex)}
             <span class="cp-saved">
               <button type="button" class="cp-token" style="background: {hex}"
-                title={hex} aria-label={hex} onclick={() => pick(hex)}></button>
-              <button type="button" class="cp-del danger" title={ta('cp.removeSaved')} aria-label={ta('cp.removeSaved')}
+                data-tip={hex} aria-label={hex} onclick={() => pick(hex)}></button>
+              <button type="button" class="cp-del danger" data-tip={ta('cp.removeSaved')} aria-label={ta('cp.removeSaved')}
                 onclick={() => removeSaved(hex)}>{@html ICONS.bin}</button>
             </span>
           {/each}
@@ -709,7 +710,7 @@
         <span class="cp-tokens">
           {#each recent as hex (hex)}
             <button type="button" class="cp-token" style="background: {hex}"
-              title={hex} aria-label={hex} onclick={() => pick(hex)}></button>
+              data-tip={hex} aria-label={hex} onclick={() => pick(hex)}></button>
           {/each}
         </span>
       {/if}
@@ -765,10 +766,6 @@
     border-color: var(--urd-color-danger-edge-hover);
   }
 
-  .cp-remove :global(svg) {
-    width: 10px;
-    height: 10px;
-  }
 
   .cp-pop {
     position: fixed;
@@ -1045,13 +1042,10 @@
     align-items: center;
     gap: 3px;
     padding: 0 5px;
-    background: var(--urd-shade-2);
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: 6px;
-  }
-
-  .cp-num:focus-within {
-    border-color: var(--urd-color-accent);
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   /* A number field is drawn by its frame, so the frame carries the input's focus ring */
@@ -1222,10 +1216,6 @@
     gap: 8px;
   }
 
-  .cp-chip :global(svg) {
-    width: 10px;
-    height: 10px;
-  }
 
   .cp-set-head {
     display: flex;
@@ -1288,10 +1278,6 @@
     background: var(--urd-color-danger-hover);
   }
 
-  .cp-tool :global(svg) {
-    width: 12px;
-    height: 12px;
-  }
 
   .cp-set-row {
     display: grid;
@@ -1306,6 +1292,7 @@
 
   /* A colour of a set being changed: the bin on the removal's red of every removal, on its corner */
   .cp-cell-del {
+    --urd-icon: 7px;
     position: absolute;
     top: -5px;
     right: -5px;
@@ -1326,10 +1313,6 @@
     background: var(--urd-color-danger-hover);
   }
 
-  .cp-cell-del :global(svg) {
-    width: 7px;
-    height: 7px;
-  }
 
   .cp-set-none {
     font-size: var(--urd-text-small);
@@ -1410,6 +1393,7 @@
 
   /* A saved colour's deletion: the bin on the removal's red every deletion draws (app.css .icon-btn.danger), small on the swatch's corner */
   .cp-del {
+    --urd-icon: 9px;
     position: absolute;
     top: -6px;
     right: -6px;
@@ -1436,10 +1420,6 @@
     border-color: var(--urd-color-danger-edge-hover);
   }
 
-  .cp-del :global(svg) {
-    width: 9px;
-    height: 9px;
-  }
 
   .cp-saved:hover .cp-del {
     display: flex;

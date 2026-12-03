@@ -51,17 +51,17 @@
 
 {#snippet editorButton()}
   <!-- The image editor first in Content: framing, turn, look, adjustments and overlay in one place -->
-  <button type="button" class="ghost action pe-open" title={ta('tip.image.openEditor')} onclick={openImageEditor}>{@html ICONS.pencil}{ta('ui.openImageEditor')}</button>
+  <button type="button" class="ghost action pe-open" data-tip={ta('tip.image.openEditor')} onclick={openImageEditor}>{@html ICONS.pencil}{ta('ui.openImageEditor')}</button>
 {/snippet}
 
 {#if area === 'content'}
   {@render editorButton()}
   {#snippet imgImage()}
-    <label title={ta('tip.image.change')} class="ghost filepick">
+    <label data-tip={ta('tip.image.change')} class="ghost filepick">
       {ta('ui.changeImage')}
       <input type="file" accept="image/*" onchange={replaceImage} />
     </label>
-    <label title={ta('tip.image.alt')}>{ta('lbl.description')}
+    <label data-tip={ta('tip.image.alt')}>{ta('lbl.description')}
       <input value={selectedBlock.props.alt ?? ''} placeholder={ta('ph.altText')}
         onchange={(e) => setBlockProp('alt', e.target.value)} /></label>
   {/snippet}

@@ -58,13 +58,13 @@
 </script>
 
 <span class="step-field">
-  <input type="text" inputmode="decimal" value={typing ?? shown} aria-label={label} title={label}
+  <input type="text" inputmode="decimal" value={typing ?? shown} aria-label={label} data-tip={label}
     oninput={(e) => (typing = e.target.value)} onkeydown={onKey} onblur={commitTyped} />
   {#if unit}<span class="step-unit" aria-hidden="true">{unit}</span>{/if}
   <span class="step-arrows">
-    <button type="button" tabindex="-1" title={ta('ui.increase')} aria-label={ta('ui.increase')}
+    <button type="button" tabindex="-1" data-tip={ta('ui.increase')} aria-label={ta('ui.increase')}
       onpointerdown={(e) => { e.preventDefault(); hold(1); }} onpointerup={release} onpointerleave={release}>{@html ICONS.chevronUp}</button>
-    <button type="button" tabindex="-1" title={ta('ui.decrease')} aria-label={ta('ui.decrease')}
+    <button type="button" tabindex="-1" data-tip={ta('ui.decrease')} aria-label={ta('ui.decrease')}
       onpointerdown={(e) => { e.preventDefault(); hold(-1); }} onpointerup={release} onpointerleave={release}>{@html ICONS.chevronDown}</button>
   </span>
 </span>
@@ -76,13 +76,11 @@
     align-items: center;
     box-sizing: border-box;
     height: 1.9rem;
-    border: 1px solid var(--urd-color-edge);
+    border: 1px solid transparent;
+    background: var(--urd-color-fill);
     border-radius: 6px;
     overflow: hidden;
-  }
-
-  .step-field:focus-within {
-    border-color: var(--urd-color-accent);
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   /* The field is drawn by its frame, so the frame carries the input's focus ring */

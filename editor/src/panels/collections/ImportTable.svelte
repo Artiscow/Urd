@@ -46,12 +46,12 @@
     <div class="it-bar">
       <span class="it-words">
         <h2>{ta('csv.title', { file: session.fileName })}</h2>
-        <span class="it-sub" title={session.read.ignored.length ? ta('csv.ignored', { list: session.read.ignored.join(', ') }) : ''}>{ta(session.read.rows.length === 1 ? 'csv.into.one' : 'csv.into', { n: session.read.rows.length, name })}</span>
+        <span class="it-sub" data-tip={session.read.ignored.length ? ta('csv.ignored', { list: session.read.ignored.join(', ') }) : ''}>{ta(session.read.rows.length === 1 ? 'csv.into.one' : 'csv.into', { n: session.read.rows.length, name })}</span>
       </span>
       <span class="it-chips" role="group" aria-label={ta('csv.filter')}>
         {#each chips as c (c.status)}
           <button type="button" class="it-chip" class:on={shown === c.status} aria-pressed={shown === c.status}
-            title={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
+            data-tip={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
             {#if c.status !== 'all'}<span class="it-dot it-d-{c.status}" aria-hidden="true"></span>{/if}
             {ta(`csv.status.${c.status}`)} <b>{c.n}</b>
           </button>
@@ -59,7 +59,7 @@
       </span>
       <span class="it-grow"></span>
       {#if fromSummary}
-        <button type="button" class="it-btn" title={ta('tip.csv.summary')} onclick={() => ed.setCsvImport({ view: fromSummary })}>{ta('csv.summary')}</button>
+        <button type="button" class="it-btn" data-tip={ta('tip.csv.summary')} onclick={() => ed.setCsvImport({ view: fromSummary })}>{ta('csv.summary')}</button>
       {/if}
       <ImportChoices inline />
     </div>
@@ -80,8 +80,8 @@
               {#each columns as column (column)}
                 {@const c = cellOf(item, column, cell)}
                 <td class:it-num={column === 'price' || column === 'memberPrice'} class:it-changed={c.was !== null}>
-                  {#if c.was !== null}<s title={words(column, c.was)}>{words(column, c.was) || ta('csv.none')}</s>{/if}
-                  <span class="it-val" class:it-bad={c.bad} title={words(column, c.text)}>{words(column, c.text)}</span>
+                  {#if c.was !== null}<s data-tip={words(column, c.was)}>{words(column, c.was) || ta('csv.none')}</s>{/if}
+                  <span class="it-val" class:it-bad={c.bad} data-tip={words(column, c.text)}>{words(column, c.text)}</span>
                 </td>
               {/each}
             </tr>

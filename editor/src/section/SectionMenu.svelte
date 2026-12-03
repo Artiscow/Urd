@@ -190,7 +190,7 @@
       {#each [['', 'common.standard'], ...Object.entries(SECTION_THEME_LABELS)] as [id, key] (id)}
         {@const c = sectionThemeSample(id)}
         <button class="rs-card" class:on={sectionTheme === id}
-          title={ta('tip.props.sectionTheme')} onclick={() => setSectionTheme(id)}>
+          data-tip={ta('tip.props.sectionTheme')} onclick={() => setSectionTheme(id)}>
           <span class="rs-sample" style="background: {c.bg}">
             <i class="rs-line" style="background: {c.text}"></i>
             <i class="rs-chip" style="background: {c.surface}"></i>
@@ -240,7 +240,7 @@
     </Setting>
     <!-- The section's own settings for the phone, as the Phone panel draws them -->
     <PhoneSectionRows />
-    <label title={ta('hint.props.minHeight')}>{ta('lbl.minHeight')}
+    <label data-tip={ta('hint.props.minHeight')}>{ta('lbl.minHeight')}
       <input class="token-input" value={sectionMinHeight} placeholder={ta('ph.minHeight')}
         onchange={(e) => setSectionHeight(e.target.value)} /></label>
     <SwitchRow label={ta('lbl.sectionGrid')} title={ta('tip.sectionGrid')} checked={sectionGrid !== null} onchange={(on) => toggleSectionGrid(on)} />

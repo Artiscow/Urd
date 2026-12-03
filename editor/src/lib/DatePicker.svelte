@@ -8,6 +8,7 @@
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
   import { parseDateValue, formatDateValue, weekStartFor, weekdayNames, monthName, monthGrid, shiftMonth, shiftDays, todayParts, formatDateLabel } from './date-grid.js';
   import { zoomOf } from './chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   let { value = '', time = false, onchange, title = null, placeholder = null } = $props();
 
@@ -143,12 +144,12 @@
 
 {#snippet calendar()}
   <div class="dp-head">
-    <button type="button" class="dp-nav" aria-label={ta('dp.prevMonth')} title={ta('dp.prevMonth')} onclick={() => (view = shiftMonth(view.y, view.m, -1))}>
-      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5L5.5 8 10 12.5"/></svg>
+    <button type="button" class="dp-nav" aria-label={ta('dp.prevMonth')} data-tip={ta('dp.prevMonth')} onclick={() => (view = shiftMonth(view.y, view.m, -1))}>
+      {@html adminIcon('chevronLeft')}
     </button>
     <span class="dp-month" aria-live="polite">{monthName(view.y, view.m, lang)}</span>
-    <button type="button" class="dp-nav" aria-label={ta('dp.nextMonth')} title={ta('dp.nextMonth')} onclick={() => (view = shiftMonth(view.y, view.m, 1))}>
-      <svg viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5"/></svg>
+    <button type="button" class="dp-nav" aria-label={ta('dp.nextMonth')} data-tip={ta('dp.nextMonth')} onclick={() => (view = shiftMonth(view.y, view.m, 1))}>
+      {@html adminIcon('chevronRight')}
     </button>
   </div>
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
@@ -165,10 +166,10 @@
   </div>
   {#if time}
     <div class="dp-time">
-      <label title={ta('dp.hour')}><span class="dp-time-label">{ta('dp.hour')}</span>
+      <label data-tip={ta('dp.hour')}><span class="dp-time-label">{ta('dp.hour')}</span>
         <input type="number" min="0" max="23" value={parsed?.hh ?? ''} placeholder="12" onchange={(e) => setTime('hh', e.target.value)} /></label>
       <span class="dp-colon" aria-hidden="true">:</span>
-      <label title={ta('dp.minute')}><span class="dp-time-label">{ta('dp.minute')}</span>
+      <label data-tip={ta('dp.minute')}><span class="dp-time-label">{ta('dp.minute')}</span>
         <input type="number" min="0" max="59" step="5" value={parsed?.mm ?? ''} placeholder="00" onchange={(e) => setTime('mm', e.target.value)} /></label>
     </div>
   {/if}
@@ -180,17 +181,17 @@
 
 <span class="dp" bind:this={rootEl}>
   {#if native}
-    <button type="button" class="dp-btn" class:dp-empty={!label} {title} popovertarget={popId} style="anchor-name: {anchor}" onclick={startFromValue}>
+    <button type="button" class="dp-btn" class:dp-empty={!label} data-tip={title} popovertarget={popId} style="anchor-name: {anchor}" onclick={startFromValue}>
       <span class="dp-value">{label || placeholder || ta('dp.pick')}</span>
-      <svg class="dp-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span class="dp-icon" aria-hidden="true">{@html adminIcon('calendar')}</span>
     </button>
     <div class="dp-pop dp-anchored" id={popId} popover="auto" bind:this={popEl} style="position-anchor: {anchor}" ontoggle={(e) => { open = e.newState === 'open'; }}>
       {#if drawn.shown}{@render calendar()}{/if}
     </div>
   {:else}
-    <button type="button" class="dp-btn" class:dp-empty={!label} {title} onclick={toggle}>
+    <button type="button" class="dp-btn" class:dp-empty={!label} data-tip={title} onclick={toggle}>
       <span class="dp-value">{label || placeholder || ta('dp.pick')}</span>
-      <svg class="dp-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      <span class="dp-icon" aria-hidden="true">{@html adminIcon('calendar')}</span>
     </button>
     {#if open}
       <div class="dp-pop" style="top: {pos.top}px; left: {pos.left}px" transition:menuMotion>{@render calendar()}</div>
@@ -233,6 +234,7 @@
   }
 
   .dp-icon {
+    display: flex;
     flex: 0 0 auto;
     opacity: 0.65;
   }
@@ -373,9 +375,10 @@
     padding: 0.35em 0.5em;
     font: inherit;
     color: inherit;
-    background: var(--urd-wash-1);
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: 6px;
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   .dp-colon {

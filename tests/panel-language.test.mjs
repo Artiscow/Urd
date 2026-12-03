@@ -143,7 +143,7 @@ test('each widget allowed its own inner controls still has them', () => {
 });
 
 /** Words that name a removal on a button that removes nothing itself: the fold foot's chip that opens the list of added settings, the hint a greyed submenu row gives, «Discard drafts», which goes back to the published version, and the text bar's «Remove highlighting», a mark taken off the words as bold is. */
-const NOT_A_DELETION = new Set(['menu.removeSetting', 'tip.collections.deleteSelectedNone', 'tip.discard', 'tt.hlNone']);
+const NOT_A_DELETION = new Set(['menu.removeSetting', 'tip.collections.deleteSelectedNone', 'tt.hlNone']);
 /** The admin's English words, so a button is read by what it says, a text that begins with Remove or Delete, as well as by its key's name. */
 const EN_WORDS = (await engineImport('locales/admin/en-GB.js')).default.strings;
 
@@ -190,7 +190,7 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   const edit = readFileSync(new URL(`../template/assets/engine/${ENGINE}/preview-edit.js`, import.meta.url), 'utf8');
   assert.match(edit, /deleteBtn\.innerHTML = BIN_SVG;/, 'the block\'s bar');
   assert.match(edit, /armedButton\(BIN_SVG, ta\('canvas\.deleteSection'\)/, 'the section\'s bar');
-  assert.match(edit, /btn\(svg\(BIN_PATHS\), ta\('canvas\.deleteSelected'\)/, 'the selection\'s bar');
+  assert.match(edit, /btn\(adminIcon\('bin'\), ta\('canvas\.deleteSelected'\)/, 'the selection\'s bar');
   assert.match(edit, /del\.className = 'urd-template-delete';\s*del\.innerHTML = BIN_SVG;/, 'a section template');
   assert.match(edit, /if \(opts\.danger\) b\.insertAdjacentHTML\('beforeend', BIN_SVG\);/, 'the right-click menu\'s deletions');
   assert.match(readFileSync(new URL(`../template/assets/engine/${ENGINE}/color-picker.js`, import.meta.url), 'utf8'), /del\.innerHTML = BIN_SVG;/, 'a saved colour on the canvas');
@@ -239,7 +239,7 @@ test('a fold the owner opens, a «+ Add a setting» list and a card just added a
   assert.match(follow, /const by = Math\.min\(box\.bottom - \(view\.bottom - EDGE\), box\.top - \(view\.top \+ top\)\);/, 'as far as its foot needs, no further than its top allows');
   assert.match(follow, /const OWNER = \['wheel', 'touchstart', 'pointerdown', 'keydown'\];/, 'the owner\'s own scroll or press stops it');
   const fold = readFileSync(join(ROOT, 'lib/rows/Fold.svelte'), 'utf8');
-  assert.match(fold, /<summary title=\{tip\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\}>/, 'a fold opened by its heading, not by a choice or a tool');
+  assert.match(fold, /<summary data-tip=\{tip\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\}>/, 'a fold opened by its heading, not by a choice or a tool');
   assert.equal((fold.match(/followOpen\(extraPop\?\.closest\('\.menu-group-foot'\)\)/g) ?? []).length, 2, 'the list opened by a press and by a resting mouse');
   const card = readFileSync(join(ROOT, 'lib/rows/Capability.svelte'), 'utf8');
   assert.match(card, /followOpen\(cardEl\);/, 'a card just added');

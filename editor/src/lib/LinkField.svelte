@@ -5,6 +5,7 @@
   import { pageSpots, takenAnchors } from '$engine/anchor-model.js';
   import { readLink, linkSummary, linkProblem } from './link-edit.js';
   import { ICONS } from './icons.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   /** label: the field's name ('' for none); shape, pagesOnly and removable as the link editor takes them; onchange(value) gets the link, or null on removal. */
   let { value = null, label = '', title = '', placeholder = '', shape = 'link', scope = 'page', pagesOnly = false, removable = true, onchange } = $props();
@@ -53,7 +54,7 @@
 
 {#if label}
   <div class="field-stack link-field-wrap">
-    <span class="mini-label" id="link-label-{uid}" {title}>{label}</span>
+    <span class="mini-label" id="link-label-{uid}" data-tip={title}>{label}</span>
     {@render field()}
   </div>
 {:else}
@@ -61,12 +62,12 @@
 {/if}
 
 {#snippet field()}
-  <button type="button" class="link-field" class:empty={!summary} class:missing={problem} title={problem ? ta('tip.link.missing') : title || ta('tip.link.field')} onclick={open}
+  <button type="button" class="link-field" class:empty={!summary} class:missing={problem} data-tip={problem ? ta('tip.link.missing') : title || ta('tip.link.field')} onclick={open}
     aria-labelledby={label ? `link-label-${uid} link-text-${uid}` : undefined}>
     {#if problem}
       <span class="link-field-icon" aria-hidden="true">{@html ICONS.warn}</span>
     {:else}
-      <svg class="link-field-icon" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>
+      <span class="link-field-icon" aria-hidden="true">{@html adminIcon('link')}</span>
     {/if}
     <span class="link-field-text" id="link-text-{uid}">{problemText || summary || placeholder || ta('link.none')}</span>
   </button>

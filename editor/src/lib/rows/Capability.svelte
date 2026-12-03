@@ -119,14 +119,14 @@
         <span class="cap-title">{title}</span>
       {/if}
       {#if cap.single}
-        <button type="button" class="cap-chip" role="switch" aria-checked={switchedOn} aria-label={title} title={ta(`cap.about.${id}`)}
+        <button type="button" class="cap-chip" role="switch" aria-checked={switchedOn} aria-label={title} data-tip={ta(`cap.about.${id}`)}
           onclick={() => cap.single.set(ed, !switchedOn)}>{switchedOn ? ta('common.on') : ta('common.off')}</button>
         {#if cap.pins.length && pinned.pins()}<Pin id={cap.pins[0]} />{/if}
       {/if}
       {#if takeable}
         <!-- Greyed, not disabled, so its words still tell why it cannot take the name away -->
         <button type="button" class="icon-btn sm ghost danger cap-remove" aria-disabled={removable ? undefined : 'true'}
-          title={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')} aria-label={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')}
+          data-tip={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')} aria-label={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')}
           onclick={takeAway}>{@html ICONS.bin}</button>
       {/if}
     </header>

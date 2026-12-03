@@ -12,6 +12,7 @@
   import { kindChoices, entriesFit, settableFields, fieldSummary, valuesInUse } from '../../lib/collection-bulk.js';
   import { collectionActions } from './actions.js';
   import { zoomOf } from '../../lib/chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   /** ticks: the selected entries; shownIds: the entries the search shows, which «Select all» takes; onticks: sets the selection. */
@@ -184,10 +185,10 @@
   /** What the selection's submenus need: entries selected; the kind needs none. */
   const enabled = (which) => which === 'kind' || some;
 
-  const BACK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>';
-  const CHECK = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg>';
-  const NEXT = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  const PLUS = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+  const BACK = adminIcon('chevronLeft');
+  const CHECK = adminIcon('check');
+  const NEXT = adminIcon('chevronRight');
+  const PLUS = adminIcon('plus');
 
   function close() {
     cancelClose();
@@ -350,7 +351,7 @@
 {#snippet subItem(which, label, extra)}
   <!-- An item with a submenu: the mouse resting on it opens it beside the card; greyed, it says how to select instead -->
   <button type="button" class="cm-has-sub" class:cm-sub-on={sub === which} disabled={!enabled(which)} aria-expanded={sub === which}
-    title={enabled(which) ? undefined : ta('tip.collections.deleteSelectedNone')} bind:this={items[which]} style="anchor-name: {anchors[which]}"
+    data-tip={enabled(which) ? undefined : ta('tip.collections.deleteSelectedNone')} bind:this={items[which]} style="anchor-name: {anchors[which]}"
     onpointerenter={(e) => hoverItem(e, which)} onpointerleave={leaveSoon} onclick={() => openSub(which)} onkeydown={(e) => itemKey(e, which)}>
     <span>{label}</span><span class="cm-val">{extra ?? ''}{@html NEXT}</span></button>
 {/snippet}
@@ -362,26 +363,26 @@
   {#if open}
     <div class="cm-card" class:cm-card-left={fromLeft} role="group" aria-label={view?.name ?? id} bind:this={card} use:dismiss={{ close, opener }} transition:menuMotion>
       {#if page === 'main'}
-        <button type="button" title={ta('tip.collections.rename')} onpointerenter={leaveSoon} onclick={() => go('rename')}>{ta('ui.rename')}</button>
+        <button type="button" data-tip={ta('tip.collections.rename')} onpointerenter={leaveSoon} onclick={() => go('rename')}>{ta('ui.rename')}</button>
         {#if kinds.length}{@render subItem('kind', ta('common.type'), kindLabel(view?.kind))}{/if}
-        <button type="button" title={ta('tip.collections.tickShown')} onpointerenter={leaveSoon} onclick={selectAll}><span>{ta('ui.selectAllEntries')}</span><kbd>Ctrl A</kbd></button>
+        <button type="button" data-tip={ta('tip.collections.tickShown')} onpointerenter={leaveSoon} onclick={selectAll}><span>{ta('ui.selectAllEntries')}</span><kbd>Ctrl A</kbd></button>
         <hr />
         <!-- What acts on the selected entries, greyed while none is selected -->
         {@render subItem('field', ta('ui.setField'))}
         {@render subItem('move', ta('ui.moveToCollection'))}
         {@render subItem('copy', ta('ui.copyToCollection'))}
-        <button type="button" disabled={!some} title={needs('tip.collections.exportTicked')} onpointerenter={leaveSoon} onclick={() => { act.exportCollectionCsv(id, ticks); close(); }}>{ta('ui.exportTicked')}</button>
+        <button type="button" disabled={!some} data-tip={needs('tip.collections.exportTicked')} onpointerenter={leaveSoon} onclick={() => { act.exportCollectionCsv(id, ticks); close(); }}>{ta('ui.exportTicked')}</button>
         <hr />
-        <button type="button" title={ta('tip.collections.exportCsv')} onpointerenter={leaveSoon} onclick={() => { act.exportCollectionCsv(id); close(); }}>{ta('ui.exportCsv')}</button>
+        <button type="button" data-tip={ta('tip.collections.exportCsv')} onpointerenter={leaveSoon} onclick={() => { act.exportCollectionCsv(id); close(); }}>{ta('ui.exportCsv')}</button>
         <!-- The file picker stands hidden; the menu's own item opens it -->
-        <button type="button" title={ta('tip.collections.importCsvPreview')} onpointerenter={leaveSoon} onclick={() => fileEl?.click()}>{ta('ui.importCsv')}</button>
+        <button type="button" data-tip={ta('tip.collections.importCsvPreview')} onpointerenter={leaveSoon} onclick={() => fileEl?.click()}>{ta('ui.importCsv')}</button>
         <input class="cm-file-input" type="file" accept=".csv,text/csv" tabindex="-1" aria-hidden="true" bind:this={fileEl}
           onchange={(e) => { act.importCollectionCsv(id, e); close(); }} />
         <hr />
-        <button type="button" class="cm-danger" disabled={!some} title={needs('tip.collections.deleteTicked')} onpointerenter={leaveSoon}
+        <button type="button" class="cm-danger" disabled={!some} data-tip={needs('tip.collections.deleteTicked')} onpointerenter={leaveSoon}
           onclick={() => { ed.removeEntries(id, ticks); onticks?.([]); close(); }}>
           <span class="cm-bin">{@html ICONS.bin}{ta('ui.deleteSelected')}</span>{#if some}<span class="cm-val">{ticks.length}</span>{/if}</button>
-        <button type="button" class="cm-danger" title={ta('tip.collections.deleteCollection')} onpointerenter={leaveSoon} onclick={() => { close(); ed.removeCollection(id); }}><span class="cm-bin">{@html ICONS.bin}{ta('ui.deleteCollection')}</span></button>
+        <button type="button" class="cm-danger" data-tip={ta('tip.collections.deleteCollection')} onpointerenter={leaveSoon} onclick={() => { close(); ed.removeCollection(id); }}><span class="cm-bin">{@html ICONS.bin}{ta('ui.deleteCollection')}</span></button>
 
         {#if sub}
           <!-- The open submenu beside the card, in the top layer -->
@@ -417,7 +418,7 @@
                   {:else}
                     <span class="cm-value">
                       <input class="cm-input" type={chosenField.input === 'number' ? 'number' : 'text'} min="0" step="0.01" bind:value
-                        aria-label={ta(chosenField.labelKey)} title={ta('tip.collections.setField')}
+                        aria-label={ta(chosenField.labelKey)} data-tip={ta('tip.collections.setField')}
                         onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setField(false); } }} />
                       {#if chosenField.input === 'number' && unit}<span class="cm-unit" aria-hidden="true">{unit}</span>{/if}
                     </span>
@@ -425,14 +426,14 @@
                   {#if inUse.length}
                     <span class="cm-chips" role="group" aria-label={ta('collections.inUse')}>
                       {#each inUse as v (v)}
-                        <button type="button" class="cm-chip" class:on={value === v} aria-pressed={value === v} title={ta('tip.collections.inUse')} onclick={() => (value = v)}>{v}</button>
+                        <button type="button" class="cm-chip" class:on={value === v} aria-pressed={value === v} data-tip={ta('tip.collections.inUse')} onclick={() => (value = v)}>{v}</button>
                       {/each}
                     </span>
                   {/if}
                   <span class="cm-pair">
-                    <button type="button" class="cm-plain cm-clear" disabled={fieldSummary(selected, chosenField.field).state === 'none'} title={ta('tip.collections.clearField')}
+                    <button type="button" class="cm-plain cm-clear" disabled={fieldSummary(selected, chosenField.field).state === 'none'} data-tip={ta('tip.collections.clearField')}
                       onclick={() => setField(true)}>{ta('ui.clearField', { field: lower(chosenField) })}</button>
-                    <button type="button" class="cm-primary" disabled={String(value).trim() === ''} title={ta('tip.collections.setField')}
+                    <button type="button" class="cm-primary" disabled={String(value).trim() === ''} data-tip={ta('tip.collections.setField')}
                       onclick={() => setField(false)}>{ta('ui.setTheField', { field: lower(chosenField) })}</button>
                   </span>
                 </div>
@@ -443,7 +444,7 @@
               {#each others as o (o.id)}
                 <!-- A collection the entries do not fit stands greyed, its reason under its name -->
                 <button type="button" aria-disabled={!o.fits || undefined} class:cm-off={!o.fits}
-                  title={o.fits ? ta(copy ? 'tip.collections.copyTicked' : 'tip.collections.moveTicked') : ta(`collections.reason.${o.reason}`)}
+                  data-tip={o.fits ? ta(copy ? 'tip.collections.copyTicked' : 'tip.collections.moveTicked') : ta(`collections.reason.${o.reason}`)}
                   onclick={() => { if (o.fits) carry(o.id, copy); }}>
                   <span class="cm-two"><span>{o.name}</span><span class="cm-why">{o.fits ? ta(`collectionKind.${o.kind}`) : `${ta(`collectionKind.${o.kind}`)}: ${ta(`collections.reason.${o.reason}`)}`}</span></span>
                 </button>
@@ -454,7 +455,7 @@
               <!-- A new collection of the same kind, named here, takes the entries -->
               <span class="cm-new">
                 <span class="cm-new-mark" aria-hidden="true">{@html PLUS}</span>
-                <input class="cm-input" type="text" bind:value={newName} placeholder={ta('ph.collections.newFor')} aria-label={ta('lbl.newCollectionName')} title={ta('tip.collections.newFor')}
+                <input class="cm-input" type="text" bind:value={newName} placeholder={ta('ph.collections.newFor')} aria-label={ta('lbl.newCollectionName')} data-tip={ta('tip.collections.newFor')}
                   onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); carryNew(copy); } }} />
               </span>
               <button type="button" class="cm-primary" disabled={!newName.trim()} onclick={() => carryNew(copy)}>{ta('ui.createCollection')}</button>
@@ -462,9 +463,9 @@
           </div>
         {/if}
       {:else if page === 'rename'}
-        <button type="button" class="cm-back" title={ta('ui.back')} onclick={() => go('main')}>{@html BACK}<span>{ta('ui.rename')}</span></button>
+        <button type="button" class="cm-back" data-tip={ta('ui.back')} onclick={() => go('main')}>{@html BACK}<span>{ta('ui.rename')}</span></button>
         <!-- The name changes alone: the collection's id, its file, its feed and the blocks that show it stay -->
-        <input type="text" class="cm-input" bind:value={name} aria-label={ta('lbl.collectionName')} title={ta('tip.collections.rename')}
+        <input type="text" class="cm-input" bind:value={name} aria-label={ta('lbl.collectionName')} data-tip={ta('tip.collections.rename')}
           onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); rename(); } }} />
         <button type="button" class="cm-primary" disabled={!name.trim()} onclick={rename}>{ta('ui.save')}</button>
       {/if}

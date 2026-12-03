@@ -5,12 +5,13 @@
   import ImportSummary from './ImportSummary.svelte';
   import IconButton from '../../lib/rows/IconButton.svelte';
   import ImportChoices from './ImportChoices.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   let backEl = $state(null);
 
   /** The chevron stands a unit toward its point, as the Collections panel's do, so it reads as centred in its square. */
-  const BACK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
+  const BACK_ICON = adminIcon('chevronLeft');
 
   const session = $derived(ed.csvImport);
   const name = $derived(session ? ed.collectionsView[session.id]?.name ?? session.id : '');
@@ -32,9 +33,9 @@
     <span class="is-crumb">
       <IconButton icon={BACK_ICON} label={ta('tip.csv.cancel')} bind:el={backEl} onclick={() => ed.cancelCsvImport()} />
       <span class="is-words"><span class="is-up">{name}</span><span class="is-name">{ta('csv.step')}</span></span>
-      <button type="button" class="is-cells" title={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'panel' })}>{ta('csv.cellsShort')}</button>
+      <button type="button" class="is-cells" data-tip={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'panel' })}>{ta('csv.cellsShort')}</button>
     </span>
-    <span class="is-file" title={session.read.ignored.length ? ta('csv.ignored', { list: session.read.ignored.join(', ') }) : ''}>
+    <span class="is-file" data-tip={session.read.ignored.length ? ta('csv.ignored', { list: session.read.ignored.join(', ') }) : ''}>
       <span class="is-filename">{session.fileName}</span> · {ta(session.read.rows.length === 1 ? 'csv.rows.one' : 'csv.rows', { n: session.read.rows.length })} · {ta(`csv.sep.${session.read.sep === ';' ? 'semicolon' : session.read.sep === '\t' ? 'tab' : 'comma'}`)}
     </span>
     <ImportSummary compact />

@@ -1,6 +1,7 @@
 /**
  * The editor's raw markup ({@html} in editor/src): Svelte writes such markup into the admin unescaped, so a value the owner or a feed wrote there would run as markup.
- * Every {@html} draws a constant (a name of CONSTANTS such as ICONS.x, a lookup in one, a choice between them or a fallback to one), or stands in the list below with what it draws.
+ * Every {@html} draws a constant (a name of CONSTANTS such as ICONS.x, a lookup in one, an icon of the one set by a literal name or a constant's, a choice between them or a fallback to one),
+ * or stands in the list below with what it draws.
  * A new {@html} of anything else fails here until it has been checked and listed.
  */
 import { test } from 'node:test';
@@ -46,7 +47,7 @@ const DRAWN = [
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
   'BACK', 'BURGER_TILE_ICONS', 'CAP_ICONS', 'CARET', 'CHECK', 'CHEV', 'CHEV_ICON', 'CLEAR', 'DESC_ICON', 'GLOBE', 'GLYPH', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS',
-  'HL_A', 'ICONS', 'INDENT', 'KINDS', 'LAUNCHER_DOTS', 'LAUNCHER_VIEW_ICONS', 'LINK', 'LOCK', 'MINUS', 'NAV_BORDER_ICONS', 'NAV_VARIANT_ICONS', 'NEXT',
+  'HL_A', 'ICONS', 'INDENT', 'KEY_ICONS', 'KINDS', 'LAUNCHER_DOTS', 'LAUNCHER_VIEW_ICONS', 'LINK', 'LOCK', 'MINUS', 'NAV_BORDER_ICONS', 'NAV_VARIANT_ICONS', 'NEXT',
   'NEXT_ICON', 'OL', 'OUTDENT', 'PALETTE', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'QUOTE', 'RIBBON_SEP_ICONS', 'SPACING', 'SUB', 'SUB_ICON', 'SUB_STYLE_ICONS',
   'SUP', 'UL', 'UNLOCK', 'WAY_ICONS',
 ]);
@@ -88,6 +89,9 @@ function isConstant(expr, known) {
     const sides = splitTop(choice[1], ':');
     return Boolean(sides) && isConstant(sides[0], known) && isConstant(sides[1], known);
   }
+  // An icon of the one set (the engine's admin-icons.js), named by a literal or by a constant.
+  const icon = e.match(/^adminIcon\((.*)\)$/);
+  if (icon) return /^'[A-Za-z]+'$/.test(icon[1].trim()) || isConstant(icon[1], known);
   const head = e.match(/^[A-Z][A-Z0-9_]*(?![\w$])/);
   if (!head || !known(head[0])) return false;
   let rest = e.slice(head[0].length);
@@ -140,8 +144,8 @@ function rawMarkup() {
 
 test('the rule tells a constant from a value', () => {
   const known = (name) => CONSTANTS.has(name);
-  for (const e of ['ICONS.bin', 'ICONS[name]', 'ICONS[GROUP_ICONS[group.id]] ?? \'\'', 'KINDS[part.kind].icon', 'PART_KINDS[row.kind]?.icon ?? \'\'', 'open ? ICONS.up : ICONS.down', 'ICONS[step.icon] ?? ICONS.pencil']) assert.ok(isConstant(e, known), e);
-  for (const e of ['icon', 'def.picture', 'iconSvg(id)', 'text', 'ICONS.bin + label', 'open ? ICONS.up : label', 'ICONS[a] ?? name', 'Icons.bin', 'BLOCK_LABELS[type]', 'ICONSX', 'ICON']) assert.ok(!isConstant(e, known), e);
+  for (const e of ['ICONS.bin', 'ICONS[name]', 'ICONS[GROUP_ICONS[group.id]] ?? \'\'', 'KINDS[part.kind].icon', 'PART_KINDS[row.kind]?.icon ?? \'\'', 'open ? ICONS.up : ICONS.down', 'ICONS[step.icon] ?? ICONS.pencil', "adminIcon('bin')", 'adminIcon(KINDS[token])']) assert.ok(isConstant(e, known), e);
+  for (const e of ['icon', 'def.picture', 'iconSvg(id)', 'text', 'ICONS.bin + label', 'open ? ICONS.up : label', 'ICONS[a] ?? name', 'Icons.bin', 'BLOCK_LABELS[type]', 'ICONSX', 'ICON', 'adminIcon(name)', "adminIcon('a' + b)"]) assert.ok(!isConstant(e, known), e);
   assert.ok(boundAtRuntime('const KINDS = $derived([1]);', 'KINDS'));
   assert.ok(boundAtRuntime('{@const ICON = block.props.svg}', 'ICON'));
   assert.ok(boundAtRuntime('let { GRIP, other } = $props();', 'GRIP'));

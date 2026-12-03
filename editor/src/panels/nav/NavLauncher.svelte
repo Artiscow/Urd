@@ -143,7 +143,7 @@
   </Setting>
   <div class="ctl-triple">
     {#each [['width', 'lbl.launcherWidth', 'tip.nav.launcherWidth'], ['iconSize', 'lbl.launcherIconSize', 'tip.nav.launcherIconSize'], ['textSize', 'lbl.launcherTextSize', 'tip.nav.launcherTextSize']] as [key, label, tip] (key)}
-      <div class="ctl-field" title={ta(tip)}>
+      <div class="ctl-field" data-tip={ta(tip)}>
         <span class="mini-label">{ta(label)}</span>
         <input type="number" class="tb-num" min={LAUNCHER_BOUNDS[key].min} max={LAUNCHER_BOUNDS[key].max} placeholder={ta('common.auto')}
           value={siteDraft.nav.launcher?.[key] ?? ''}
@@ -164,7 +164,7 @@
       onchange={(on) => setLauncher('showTitle', on ? undefined : false)} />
   </Setting>
   {#if siteDraft.nav.launcher?.showTitle !== false}
-    <label class="field-stack" title={ta('tip.nav.launcherTitleText')}>
+    <label class="field-stack" data-tip={ta('tip.nav.launcherTitleText')}>
       <span class="mini-label">{ta('lbl.launcherTitle')}</span>
       <input type="text" class="field-filled" placeholder={ta('ph.launcherTitle')}
         value={siteDraft.nav.launcher?.title ?? ''}
@@ -208,7 +208,7 @@
           <span class="lrow-tile-name">{link.label || ta('seed.link')}</span>
         </MarkPicker>
         <div class="lrow-fields">
-          <input class="field-filled" value={link.label} title={ta('tip.nav.launcherLabel')}
+          <input class="field-filled" value={link.label} data-tip={ta('tip.nav.launcherLabel')} aria-label={ta('tip.nav.launcherLabel')}
             placeholder={ta('lbl.text')}
             onchange={(e) => setLauncherLink(i, 'label', e.target.value)} />
           <LinkField scope="site" value={linkOf(link)} title={ta('tip.link.field')} removable={false}

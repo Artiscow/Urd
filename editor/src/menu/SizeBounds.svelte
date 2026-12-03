@@ -9,9 +9,9 @@
 
 {#if blockSize(block) !== 1 || block.phoneSize !== undefined}
   <div class="frame-grid">
-    <label title={ta('tip.scaleMin')}>{ta('lbl.scaleMin')}<input type="number" min={SIZE_TEXT.min} max={SIZE_TEXT.max} value={sizeBounds(block).min ?? ''}
+    <label data-tip={ta('tip.scaleMin')}>{ta('lbl.scaleMin')}<input type="number" min={SIZE_TEXT.min} max={SIZE_TEXT.max} value={sizeBounds(block).min ?? ''}
       placeholder={String(Math.round(baseTextPx(block) * blockSize(block)))} onchange={(e) => ed.setBlockSizeBound('sizeMin', e.target.value)} /></label>
-    <label title={ta('tip.scaleMax')}>{ta('lbl.scaleMax')}<input type="number" min={SIZE_TEXT.min} max={SIZE_TEXT.max} value={sizeBounds(block).max ?? ''}
+    <label data-tip={ta('tip.scaleMax')}>{ta('lbl.scaleMax')}<input type="number" min={SIZE_TEXT.min} max={SIZE_TEXT.max} value={sizeBounds(block).max ?? ''}
       placeholder={String(Math.round(baseTextPx(block) * blockSize(block)))} onchange={(e) => ed.setBlockSizeBound('sizeMax', e.target.value)} /></label>
   </div>
 {/if}

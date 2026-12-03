@@ -73,17 +73,17 @@
 
 {#snippet nameAndAddress()}
   <div class="ps-pair">
-    <label class="field-stack" title={nameError ?? ta('tip.pages.title')}>{ta('lbl.pageName')}
+    <label class="field-stack" data-tip={nameError ?? ta('tip.pages.title')}>{ta('lbl.pageName')}
       <input value={ed.pageFieldValue(entry, 'title')} aria-invalid={nameError ? 'true' : undefined}
         oninput={(e) => ed.typePageField(id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(entry, 'title', e.target.value)} />
     </label>
     {#if front}
-      <div class="ps-field" title={ta('tip.pages.homeLocked')}>
+      <div class="ps-field" data-tip={ta('tip.pages.homeLocked')}>
         <span class="ps-name">{ta('lbl.pageAddress')}</span>
         <span class="ps-address ps-locked"><span class="ps-slash">/</span></span>
       </div>
     {:else}
-      <label class="field-stack" title={addressError ?? ta('tip.pages.slug')}>{ta('lbl.pageAddress')}
+      <label class="field-stack" data-tip={addressError ?? ta('tip.pages.slug')}>{ta('lbl.pageAddress')}
         <span class="ps-address"><span class="ps-slash" aria-hidden="true">/</span><input value={ed.pageFieldValue(entry, 'slug')} aria-invalid={addressError ? 'true' : undefined}
           oninput={(e) => ed.typePageField(id, 'slug', e.target.value)} onchange={(e) => ed.commitPageField(entry, 'slug', e.target.value)} /></span>
       </label>
@@ -118,15 +118,15 @@
 
 {#snippet search()}
   <div class="ps-pair">
-    <label class="field-stack" title={ta('tip.seo.searchTitle')}>{ta('lbl.searchTitle')}
+    <label class="field-stack" data-tip={ta('tip.seo.searchTitle')}>{ta('lbl.searchTitle')}
       <input value={meta.searchTitle} placeholder={entry?.title ?? ''} onchange={(e) => ed.setPageMeta(id, 'searchTitle', e.target.value)} />
     </label>
-    <div class="ps-field" title={ta('tip.site.titleFormat')}>
+    <div class="ps-field" data-tip={ta('tip.site.titleFormat')}>
       <span class="ps-name">{ta('lbl.titleResult')}</span>
       <output class="ps-result">{ed.pageTitleOf(id)}</output>
     </div>
   </div>
-  <label class="field-stack" title={ta('tip.seo.description')}>{ta('lbl.seoDescription')}
+  <label class="field-stack" data-tip={ta('tip.seo.description')}>{ta('lbl.seoDescription')}
     <!-- An empty field says in grey what the description is and where it shows -->
     <textarea rows="2" value={meta.description} placeholder={ta('ph.seo.description')} onchange={(e) => ed.setPageMeta(id, 'description', e.target.value)}></textarea>
   </label>
@@ -135,14 +135,14 @@
 
 {#snippet sharing()}
   <div class="ps-pair">
-    <label class="field-stack" title={ta('tip.seo.ogTitle')}>{ta('lbl.ogTitle')}
+    <label class="field-stack" data-tip={ta('tip.seo.ogTitle')}>{ta('lbl.ogTitle')}
       <input value={meta.ogTitle} placeholder={meta.searchTitle || entry?.title || ''} onchange={(e) => ed.setPageMeta(id, 'ogTitle', e.target.value)} />
     </label>
-    <div class="ps-field" title={ta('tip.seo.ogImage')}>
+    <div class="ps-field" data-tip={ta('tip.seo.ogImage')}>
       <span class="ps-name">{ta('lbl.ogImage')}</span>
       <span class="ps-image">
         {#if meta.ogImage}<img class="ps-thumb" src={meta.ogImage} alt={ta('lbl.ogImage')} />{/if}
-        <label class="ghost filepick ps-pick" title={ta('tip.seo.ogImage')}>
+        <label class="ghost filepick ps-pick" data-tip={ta('tip.seo.ogImage')}>
           {meta.ogImage ? ta('ui.changeImage') : ta('ui.chooseImage')}
           <input type="file" accept="image/*" onchange={(e) => ed.uploadPageOgImage(id, e)} />
         </label>
@@ -153,7 +153,7 @@
       </span>
     </div>
   </div>
-  <label class="field-stack" title={ta('tip.seo.ogDescription')}>{ta('lbl.ogDescription')}
+  <label class="field-stack" data-tip={ta('tip.seo.ogDescription')}>{ta('lbl.ogDescription')}
     <!-- An empty field shows in grey the description it falls back to, or with none to fall back to, what the field is for -->
     <textarea rows="2" value={meta.ogDescription} placeholder={meta.description || ta('ph.seo.ogDescription')} onchange={(e) => ed.setPageMeta(id, 'ogDescription', e.target.value)}></textarea>
   </label>
@@ -162,12 +162,12 @@
 {#snippet thePage()}
   <div class="ps-actions">
     {#if !front}
-      <button class="ghost action" title={ta('tip.pages.makeFront')} onclick={makeFront}>{@html ICONS.home} {ta('ui.makeFrontPage')}</button>
+      <button class="ghost action" data-tip={ta('tip.pages.makeFront')} onclick={makeFront}>{@html ICONS.home} {ta('ui.makeFrontPage')}</button>
     {/if}
-    <button class="ghost action" title={ta('tip.pages.duplicate')} onclick={() => ed.duplicatePage(entry)}>{@html ICONS.copy} {ta('ui.duplicatePage')}</button>
-    <button class="ghost action" title={ta('tip.pages.saveTemplate')} onclick={saveTemplate}>{@html ICONS.bookmark} {ta('ui.savePageTemplate')}</button>
+    <button class="ghost action" data-tip={ta('tip.pages.duplicate')} onclick={() => ed.duplicatePage(entry)}>{@html ICONS.copy} {ta('ui.duplicatePage')}</button>
+    <button class="ghost action" data-tip={ta('tip.pages.saveTemplate')} onclick={saveTemplate}>{@html ICONS.bookmark} {ta('ui.savePageTemplate')}</button>
     {#if !front}
-      <button class="ghost action danger" title={ta('tip.pages.delete')} onclick={deletePage}>{@html ICONS.bin} {ta('ui.deletePage')}</button>
+      <button class="ghost action danger" data-tip={ta('tip.pages.delete')} onclick={deletePage}>{@html ICONS.bin} {ta('ui.deletePage')}</button>
     {/if}
   </div>
 {/snippet}

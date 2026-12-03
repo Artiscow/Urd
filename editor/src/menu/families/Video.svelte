@@ -63,20 +63,20 @@
   </Setting>
   {#snippet videoWhat()}
     {#if vsource === 'embed'}
-      <label title={ta('hint.video')}>{ta('lbl.videoUrl')}
+      <label data-tip={ta('hint.video')}>{ta('lbl.videoUrl')}
         <input value={selectedBlock.props.url ?? ''} placeholder={ta('ph.videoUrl')}
           onchange={(e) => setBlockProp('url', e.target.value)} /></label>
     {:else}
-      <label class="ghost action filepick" title={ta('tip.video.file')}>
+      <label class="ghost action filepick" data-tip={ta('tip.video.file')}>
         {selectedBlock.props.src ? ta('ui.changeVideo') : ta('ui.chooseVideo')}
         <input type="file" accept="video/mp4,video/webm" onchange={setBlockVideoFile} />
       </label>
-      <label class="ghost action filepick" title={ta('tip.bg.poster')}>
+      <label class="ghost action filepick" data-tip={ta('tip.bg.poster')}>
         {selectedBlock.props.poster ? ta('ui.changeImage') : ta('ui.choosePoster')}
         <input type="file" accept="image/*" onchange={setBlockVideoPoster} />
       </label>
     {/if}
-    <label title={ta('tip.video.title')}>{ta('lbl.videoTitle')}
+    <label data-tip={ta('tip.video.title')}>{ta('lbl.videoTitle')}
       <input value={selectedBlock.props.title ?? ''}
         onchange={(e) => setBlockProp('title', e.target.value)} /></label>
   {/snippet}
@@ -88,10 +88,10 @@
         {#if askFirst}
           <!-- The cover's own picture; once chosen it is framed, adjusted, swapped or removed in the image editor -->
           {#if selectedBlock.props.poster}
-            <button type="button" class="ghost action" title={ta('tip.video.coverEdit')} onclick={openImageEditor}>{ta('ui.editCover')}</button>
-            <button type="button" class="ghost action danger" title={ta('tip.video.coverRemove')} onclick={() => ed.mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.poster = ''; delete b.props.coverStyle; })}>{@html ICONS.bin} {ta('ui.removeCover')}</button>
+            <button type="button" class="ghost action" data-tip={ta('tip.video.coverEdit')} onclick={openImageEditor}>{ta('ui.editCover')}</button>
+            <button type="button" class="ghost action danger" data-tip={ta('tip.video.coverRemove')} onclick={() => ed.mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.poster = ''; delete b.props.coverStyle; })}>{@html ICONS.bin} {ta('ui.removeCover')}</button>
           {:else}
-            <label class="ghost action filepick" title={ta('tip.video.cover')}>
+            <label class="ghost action filepick" data-tip={ta('tip.video.cover')}>
               {ta('ui.chooseCover')}
               <input type="file" accept="image/*" onchange={setBlockVideoPoster} />
             </label>

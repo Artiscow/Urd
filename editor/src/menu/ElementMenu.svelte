@@ -326,7 +326,7 @@
                   designs={shortcuts === 'tiles' ? null : (item.designs ?? null)} onpick={item.pick ?? null} onopen={item.run} />
               {:else if item.kind === 'number' && item.zero}
                 <!-- A number whose zero means «all» or «automatic» shows that word in an empty field; the field shows the stored value the set returns -->
-                <label title={item.tip}>{item.label}
+                <label data-tip={item.tip}>{item.label}
                   <input type="number" min={item.min} max={item.max} step={item.step ?? 1} value={item.value || ''} placeholder={item.zero}
                     onchange={(e) => { const stored = item.set(e.target.value); if (stored !== undefined) e.target.value = stored || ''; }} /></label>
               {:else if item.kind === 'slider'}

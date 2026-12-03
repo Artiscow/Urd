@@ -1,5 +1,5 @@
 /**
- * A row's tooltip shows only on its words, a picture or a control, never on its empty room, and not where it repeats words the item shows uncut.
+ * A row's drawn tooltip shows only on its words, a picture or a control, never on its empty room, and not where it repeats words the item shows uncut.
  */
 
 /** What is one thing to point at, whose tooltip covers all of it. */
@@ -42,50 +42,17 @@ function onOwnWords(el, x, y) {
   return false;
 }
 
-/** Sets the listener on the admin's document, once. */
-export function installTipScope(doc = document) {
-  let held = null;
-  /** The title blanked comes back, unless the row has drawn another or taken it away meanwhile. */
-  const give = () => {
-    if (!held) return;
-    if (held.getAttribute('title') === '') held.setAttribute('title', held.dataset.urdTip ?? '');
-    delete held.dataset.urdTip;
-    held = null;
-  };
-  const take = (el) => {
-    if (held === el) return;
-    give();
-    el.dataset.urdTip = el.getAttribute('title');
-    el.setAttribute('title', '');
-    held = el;
-  };
-  let frame = 0;
-  let last = null;
-  const decide = () => {
-    frame = 0;
-    const { target, x, y } = last;
-    const holder = target?.closest('[title]');
-    const tip = holder && (holder.dataset.urdTip || holder.getAttribute('title'));
-    if (!holder || !tip) {
-      give();
-      return;
-    }
-    if (held && held !== holder) give();
-    const shows = tipShows({
-      control: holder.matches(CONTROL) || Boolean(target.closest(CONTROL)),
-      picture: isPicture(target),
-      words: hasWords(target),
-      onWords: onOwnWords(target, x, y),
-    }) && !(holder.textContent.length < tip.length * 2 + 40 && echoes(tip, holder.innerText) && !cutOff(holder));
-    if (shows) {
-      if (held === holder) give();
-    } else take(holder);
-  };
-  doc.addEventListener('pointermove', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    last = { target: event.target instanceof Element ? event.target : null, x: event.clientX, y: event.clientY };
-    if (!frame) frame = requestAnimationFrame(decide);
-  }, { passive: true });
-  for (const type of ['pointerdown', 'keydown', 'focusin']) doc.addEventListener(type, give, true);
-  doc.documentElement.addEventListener('pointerleave', give);
+/**
+ * Whether a row's drawn tooltip (`data-tip`, the engine's tip.js) shows for the pointer at x and y over target.
+ * @param {Element} holder The element that carries the tooltip
+ * @param {Element} target The element under the pointer
+ */
+export function rowTipShows(holder, target, x, y) {
+  const tip = holder.getAttribute('data-tip') ?? '';
+  return tipShows({
+    control: holder.matches(CONTROL) || Boolean(target.closest(CONTROL)),
+    picture: isPicture(target),
+    words: hasWords(target),
+    onWords: onOwnWords(target, x, y),
+  }) && !(holder.textContent.length < tip.length * 2 + 40 && echoes(tip, holder.innerText) && !cutOff(holder));
 }

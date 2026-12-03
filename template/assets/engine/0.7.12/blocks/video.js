@@ -126,7 +126,7 @@ export const videoBlock = {
       if (editing) {
         const shield = document.createElement('div');
         shield.className = 'urd-video-shield';
-        shield.title = ta('canvas.videoOnPublished');
+        shield.dataset.tip = ta('canvas.videoOnPublished');
         el.appendChild(shield);
       }
       return;
@@ -158,7 +158,7 @@ export const videoBlock = {
     if (editing) {
       const shield = document.createElement('div');
       shield.className = 'urd-video-shield';
-      shield.title = ta('canvas.videoOnPublished');
+      shield.dataset.tip = ta('canvas.videoOnPublished');
       el.appendChild(shield);
     }
   },

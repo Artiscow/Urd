@@ -10,13 +10,14 @@
   import { ICONS } from '../../lib/icons.js';
   import EmptyState from '../../lib/rows/EmptyState.svelte';
   import { collectionActions } from './actions.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   let { id, view, query = '', selected = null, onselect, chevron = true, ticks = [], onticks = null } = $props();
   const act = collectionActions(ed);
 
-  const GRIP_ICON = '<svg width="10" height="16" viewBox="0 0 10 16" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.3"/><circle cx="7" cy="3" r="1.3"/><circle cx="3" cy="8" r="1.3"/><circle cx="7" cy="8" r="1.3"/><circle cx="3" cy="13" r="1.3"/><circle cx="7" cy="13" r="1.3"/></svg>';
-  const NEXT_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const GRIP_ICON = adminIcon('grip');
+  const NEXT_ICON = adminIcon('chevronRight');
 
   /** The entries in the order the page shows them: products as stored; other kinds with the dated ones newest first and the undated after them in their stored order. */
   const shown = $derived(view.kind === 'products' ? view.entries : sortEntries(view.entries, true));
@@ -102,11 +103,11 @@
         <span class="nav-grip" class:nav-grip-off={!canMove}>{@html GRIP_ICON}</span>
         {#if onticks}
           <input type="checkbox" class="cl-tick tick-box" checked={ticked} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })}
-            title={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })} onclick={(e) => tickRow(entry.id, e)} />
+            data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })} onclick={(e) => tickRow(entry.id, e)} />
         {/if}
       </span>
       <div class="nav-head cl-head" role="button" tabindex="0" aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
-        title={ticking && onticks ? ta('tip.collections.tickRow') : canMove ? ta('tip.collections.dragEntry') : searching ? ta('tip.collections.openEntry') : ta('tip.collections.datedOrder')} aria-current={selected === entry.id ? 'true' : undefined}
+        data-tip={ticking && onticks ? ta('tip.collections.tickRow') : canMove ? ta('tip.collections.dragEntry') : searching ? ta('tip.collections.openEntry') : ta('tip.collections.datedOrder')} aria-current={selected === entry.id ? 'true' : undefined}
         onclick={(e) => (ticking && onticks ? tickRow(entry.id, e) : onselect?.(entry.id))}
         onkeydown={(e) => {
           if (e.target !== e.currentTarget) return;

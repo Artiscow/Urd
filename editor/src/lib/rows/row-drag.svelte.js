@@ -4,11 +4,12 @@ import { ta } from '$engine/i18n.js';
 import { flatDropAt, reorderRows } from '../row-drag.js';
 import { zoomOf } from '../chrome-zoom.js';
 import { MOTION } from '../motion.svelte.js';
+import { adminIcon } from '$engine/admin-icons.js';
 
 const TYPE = 'application/x-urd-row';
 /** What a press in a row leaves to the control under it: typing, selecting text and sliding. */
 const FIELDS = 'input, textarea, select, [contenteditable="true"], [contenteditable=""], [role="slider"], [data-no-drag]';
-const GRIP = '<svg width="10" height="16" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
+const GRIP = adminIcon('grip');
 /** The card's widest, so a table row's card stays a card. */
 const CARD_MAX = 416;
 

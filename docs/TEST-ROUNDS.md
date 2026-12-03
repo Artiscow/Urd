@@ -2,6 +2,24 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.9): filled fields, even segments, the drawn tooltip and one set of icons
+
+- [ ] The panels' text fields, the search fields, the dropdowns, the stepped number fields, the colour picker's numbers and the date picker's time stand filled with a thin line under them, in a dark and a light theme; a frame shows only while a field is focused
+- [ ] A segmented choice in a panel (Alignment: Left, Centred, Right) gives each part the same width, none cut, at «Text size» 200 % too
+- [ ] Rest the pointer half a second on a top-bar tool: a tooltip in the admin's own look names it and its shortcut; moving on to the next tool shows the next tooltip at once
+- [ ] Move the pointer from a tool down onto its tooltip: it stays open; move away and it closes
+- [ ] Tab through the top bar: each tool shows its tooltip as it is focused; click into a text field: no tooltip shows; type in a field reached by Tab: its tooltip closes
+- [ ] With a menu or a dialog open and a tooltip showing, Escape closes the tooltip alone; a second Escape closes the menu
+- [ ] Drag a block, a slider or a row: no tooltip appears while the button is held
+- [ ] Nowhere in the admin or on the canvas's bars does the browser's own pale title box show, the image and video blocks and the side menu's grip on the canvas included
+- [ ] At «Text size» 150 % the tooltips are larger with the rest of the admin, and over the canvas they keep the admin's size; at «Corners» Full a two-line tooltip keeps square-ish corners
+- [ ] The bin's tooltip changes to «Press again to delete» on the first press while the pointer rests on it
+- [ ] With a screen reader, the canvas bars' icon buttons (move, phone, bin, front, back, duplicate, the section's layout and save) and the colour picker's close, eyedropper and swatches read their names
+- [ ] The icons in the top bar, the panels, the menus and on the canvas's bars look like one set: the same thin stroke and size; the rail's icons, the Blocks panel's tiles and the large canvas bar («Toolbar size» large) show them a size larger
+- [ ] The text strip's bold, italic, underline and strike are drawn marks at the size of the others, in Norwegian too; the menu's logo and the calendar's field style show the same marks
+- [ ] The help chip «?» on a block's bar and in the Legal panel, and the colour picker's «+» on the canvas, are drawn marks
+- [ ] A saved colour's bin on its swatch stays small, and the canvas's pin and phone-words badges on a block keep their size
+
 ### Test batch (0.7.43.5.8): the focus ring, motion, scrollbars, sizes and shadows, and «The phone view»
 
 - [ ] Tab through the top bar, a panel and Urd settings in a dark and a light theme: every focused control shows the ring, a dark band inside a white one, and rows in lists show it inside their edge

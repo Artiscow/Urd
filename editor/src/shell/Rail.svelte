@@ -56,7 +56,7 @@
       {/each}
     {/each}
     <span class="rail-settings rail-settings-stack">
-      <span class="rail-brand" title="Urd">
+      <span class="rail-brand" data-tip="Urd">
         <svg class="brand-mark" viewBox="10.3 8.3 19.4 25.4" aria-hidden="true"><path d="M12 32V10l16 6.5V32" fill="none" stroke="var(--urd-brand)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
       </span>
       <SettingsGear />
@@ -78,7 +78,7 @@
           <!-- svelte-ignore a11y_no_static_element_interactions -->
           <div class="side-item" onpointerenter={(e) => ed.sidebarFolds === 'hover' && restOn(name, e)} onpointerleave={(e) => ed.sidebarFolds === 'hover' && restOff(name, e)}
             onfocusin={() => ed.sidebarFolds === 'hover' && restOn(name)} onfocusout={(e) => ed.sidebarFolds === 'hover' && !e.currentTarget.contains(e.relatedTarget) && restOff(name)}>
-          <button class:active={ed.activePanel === name} aria-pressed={ed.activePanel === name} aria-expanded={rows.length ? shown : undefined} title={name === 'update' && ed.updateNotice === 'dot' ? (ed.updateAvailable ? ta('tip.updateOut', { version: ed.updateTarget }) : ta('tip.headersOut')) : undefined} onclick={() => ed.togglePanel(name)}><span class="side-name">{ed.PANEL_LABELS[name]}</span>{#if name === 'update' && ed.updateNotice === 'dot'}<span class="update-dot update-dot-inline" aria-hidden="true"></span>{/if}{#if name === 'legal' && ed.legal?.dot}<span class="update-dot update-dot-inline legal-dot" role="img" aria-label={ta('legal.dotLabel')}></span>{/if}{#if rows.length}<span class="side-more" class:open={shown} aria-hidden="true">{@html ICONS.chevronRight}</span>{/if}</button>
+          <button class:active={ed.activePanel === name} aria-pressed={ed.activePanel === name} aria-expanded={rows.length ? shown : undefined} data-tip={name === 'update' && ed.updateNotice === 'dot' ? (ed.updateAvailable ? ta('tip.updateOut', { version: ed.updateTarget }) : ta('tip.headersOut')) : undefined} onclick={() => ed.togglePanel(name)}><span class="side-name">{ed.PANEL_LABELS[name]}</span>{#if name === 'update' && ed.updateNotice === 'dot'}<span class="update-dot update-dot-inline" aria-hidden="true"></span>{/if}{#if name === 'legal' && ed.legal?.dot}<span class="update-dot update-dot-inline legal-dot" role="img" aria-label={ta('legal.dotLabel')}></span>{/if}{#if rows.length}<span class="side-more" class:open={shown} aria-hidden="true">{@html ICONS.chevronRight}</span>{/if}</button>
           {#if shown}
             <div class="side-folds" role="group" aria-label={name === 'collections' ? ed.PANEL_LABELS[name] : ta('tip.panelTab.menu', { panel: ed.PANEL_LABELS[name] })} transition:rowMotion>
               {#each rows as row (row.id)}
@@ -92,7 +92,7 @@
     {/each}
     <span class="rail-settings">
       <!-- The mark, at the foot of the rail by the gear. -->
-      <span class="rail-brand" title="Urd">
+      <span class="rail-brand" data-tip="Urd">
         <!-- The viewBox is cropped to the glyph with its stroke, so the svg's foot is the rune's foot. -->
         <svg class="brand-mark" viewBox="10.3 8.3 19.4 25.4" aria-hidden="true"><path d="M12 32V10l16 6.5V32" fill="none" stroke="var(--urd-brand)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
         <span class="brand-word">Urd</span>

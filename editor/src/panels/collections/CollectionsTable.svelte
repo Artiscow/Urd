@@ -140,9 +140,9 @@
   <section class="ct" class:ct-ticking={ticks.length > 0} aria-label={view.name ?? id} onkeydown={onKey}>
     <div class="ct-head">
       <h2 class="ct-title">{view.name ?? id}</h2>
-      <input type="text" class="ct-search" bind:value={query} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} title={ta('ph.collections.find')} />
+      <input type="text" class="ct-search" bind:value={query} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} data-tip={ta('ph.collections.find')} />
       <span class="ct-grow"></span>
-      <button class="ghost action ct-new" title={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
+      <button class="ghost action ct-new" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
       <CollectionMenu {id} {ticks} shownIds={rowIds} onticks={setTicks} />
       <IconButton icon={ICONS.cross} label={ta('tip.collections.closeTable')} onclick={close} />
     </div>
@@ -155,7 +155,7 @@
         <table class="ct-table">
           <thead>
             <tr>
-              <th class="ct-tick"><input type="checkbox" class="tick-box" bind:this={headTick} checked={allShown} aria-label={ta('tip.collections.tickShown')} title={ta('tip.collections.tickShown')}
+              <th class="ct-tick"><input type="checkbox" class="tick-box" bind:this={headTick} checked={allShown} aria-label={ta('tip.collections.tickShown')} data-tip={ta('tip.collections.tickShown')}
                 onclick={() => setTicks(allShown ? withTicks(ticks, rowIds, false) : withTicks(ticks, rowIds, true))} /></th>
               <th class="ct-pic"><span class="sr-only">{ta('collections.picture')}</span></th>
               <th>{ta('lbl.title')}</th>
@@ -169,12 +169,12 @@
               <!-- The row chooses its entry and drags a movable one; the title is its button for the keys, Alt and the arrows moving it -->
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <tr class:selected={entry?.id === en.id} class:ticked={ticks.includes(en.id)} data-entry-id={en.id} data-drag-id={canMove ? en.id : undefined}
-                title={canMove ? ta('tip.collections.dragEntry') : undefined} {@attach drag.handle(en.id, canMove)} onclick={() => (ed.panelEntry = en.id)}>
+                data-tip={canMove ? ta('tip.collections.dragEntry') : undefined} {@attach drag.handle(en.id, canMove)} onclick={() => (ed.panelEntry = en.id)}>
                 <td class="ct-tick"><input type="checkbox" class="tick-box" checked={ticks.includes(en.id)} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })}
-                  title={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })} onclick={(e) => { e.stopPropagation(); tickRow(en.id, e); }} /></td>
+                  data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })} onclick={(e) => { e.stopPropagation(); tickRow(en.id, e); }} /></td>
                 <td class="ct-pic"><span class="ct-thumb" class:empty={!en.image}>{#if en.image}<img src={en.image} alt="" />{:else}{@html ICONS.image}{/if}</span></td>
                 <td class="ct-name"><button type="button" class="ct-open" data-entry-id={en.id} aria-current={entry?.id === en.id ? 'true' : undefined}
-                  title={ta('tip.collections.openEntry')} onkeydown={(e) => onRowKey(e, en.id)}
+                  data-tip={ta('tip.collections.openEntry')} onkeydown={(e) => onRowKey(e, en.id)}
                   onclick={(e) => { e.stopPropagation(); ed.panelEntry = en.id; }}>{ed.plainTitle(en.title)}</button></td>
                 {#each columns as col (col.key)}<td class:num={col.numeric} class:ct-text={col.key === 'text'}>{cellText(col.key, en, ed.plainTitle) || '-'}</td>{/each}
               </tr>

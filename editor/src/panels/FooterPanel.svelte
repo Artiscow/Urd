@@ -246,10 +246,10 @@
   </Fold>
 
   <Fold id="brand" surface={F} title={ta('group.brand')} value={siteDraft.footer?.brand?.title || ''} group={brandGroup()}>
-    <label class="field-stack" title={ta('tip.footer.brandTitle')}>{ta('lbl.title')}
+    <label class="field-stack" data-tip={ta('tip.footer.brandTitle')}>{ta('lbl.title')}
       <input value={siteDraft.footer?.brand?.title ?? ''} placeholder={ta('ph.footer.brandTitle')}
         oninput={(e) => setFooterBrand('title', e.target.value)} /></label>
-    <label class="field-stack" title={ta('tip.footer.tagline')}>{ta('lbl.tagline')}
+    <label class="field-stack" data-tip={ta('tip.footer.tagline')}>{ta('lbl.tagline')}
       <input value={siteDraft.footer?.brand?.tagline ?? ''}
         oninput={(e) => setFooterBrand('tagline', e.target.value)} /></label>
     <Setting key="mode">
@@ -263,7 +263,7 @@
       <div class="logo-pick">
         <span class="logo-thumb" {@attach squareBeside}>{#if logo}<img src={logo} alt="" />{/if}</span>
         <span class="logo-pick-col">
-          <label class="ghost filepick" title={ta('tip.webpAutoPublish')}>
+          <label class="ghost filepick" data-tip={ta('tip.webpAutoPublish')}>
             {logo ? ta('ui.changeLogo') : ta('ui.uploadLogo')}
             <input type="file" accept="image/*" onchange={uploadFooterLogo} />
           </label>
@@ -294,7 +294,7 @@
       isOpen={(ci) => columnAt(ci) !== undefined && openColumn === columnAt(ci)} ontoggle={(ci) => (openColumn = openColumn === columnAt(ci) ? null : columnAt(ci))}
       onmove={moveFooterColumn} onremove={removeFooterColumn} removeLabel={ta('tip.footer.removeColumn')}>
       {#snippet body(col, ci)}
-        <label class="field-stack" title={ta('tip.footer.columnTitle')}>{ta('lbl.heading')}
+        <label class="field-stack" data-tip={ta('tip.footer.columnTitle')}>{ta('lbl.heading')}
           <input value={col.title} oninput={(e) => setFooterColumnTitle(ci, e.target.value)} /></label>
         <ListEditor items={col.links ?? []} label={col.title || ta('group.columns')} key={(link, li) => li}
           card={(link) => ({ name: link.label ?? '' })}
@@ -349,25 +349,25 @@
         options={[['button', ta('opt.cta.button')], ['newsletter', ta('opt.cta.newsletter')]]}
         onchange={(v) => setFooterCtaField('kind', v)} />
       <SwitchRow label={ta('lbl.bigCentered')} title={ta('tip.footer.ctaBig')} checked={cta.big === true} onchange={(on) => setFooterCtaField('big', on)} />
-      <label class="field-stack" title={ta('tip.footer.ctaHeading')}>{ta('lbl.heading')}
+      <label class="field-stack" data-tip={ta('tip.footer.ctaHeading')}>{ta('lbl.heading')}
         <input value={cta.heading ?? ''} placeholder={ta('ph.footer.ctaHeading')}
           oninput={(e) => setFooterCtaField('heading', e.target.value)} /></label>
-      <label class="field-stack" title={ta('tip.footer.ctaSub')}>{ta('lbl.subText')}
+      <label class="field-stack" data-tip={ta('tip.footer.ctaSub')}>{ta('lbl.subText')}
         <input value={cta.sub ?? ''}
           oninput={(e) => setFooterCtaField('sub', e.target.value)} /></label>
-      <label class="field-stack" title={ta('tip.footer.ctaLabel')}>{ta('lbl.buttonText')}
+      <label class="field-stack" data-tip={ta('tip.footer.ctaLabel')}>{ta('lbl.buttonText')}
         <input value={cta.label ?? ''} placeholder={ta('ph.footer.ctaLabel')}
           oninput={(e) => setFooterCtaField('label', e.target.value)} /></label>
       {#if (cta.kind ?? 'button') === 'button'}
         <LinkField scope="site" removable={false} label={ta('lbl.buttonTarget')} title={ta('tip.footer.ctaTarget')} value={linkOf(cta)} onchange={setFooterCtaLink} />
       {:else}
-        <label class="field-stack" title={ta('tip.footer.ctaEndpoint')}>{ta('lbl.newsletterEndpoint')}
+        <label class="field-stack" data-tip={ta('tip.footer.ctaEndpoint')}>{ta('lbl.newsletterEndpoint')}
           <input value={cta.endpoint ?? ''} placeholder={ta('ph.endpoint')}
             onchange={(e) => setFooterCtaField('endpoint', e.target.value)} /></label>
-        <label class="field-stack" title={ta('tip.footer.ctaRecipient')}>{ta('lbl.recipientFallback')}
+        <label class="field-stack" data-tip={ta('tip.footer.ctaRecipient')}>{ta('lbl.recipientFallback')}
           <input value={cta.recipient ?? ''} placeholder={ta('ph.email')}
             onchange={(e) => setFooterCtaField('recipient', e.target.value)} /></label>
-        <label class="field-stack" title={ta('tip.footer.ctaSuccess')}>{ta('lbl.confirmation')}
+        <label class="field-stack" data-tip={ta('tip.footer.ctaSuccess')}>{ta('lbl.confirmation')}
           <input value={cta.success ?? ''} placeholder={ta('ph.footer.ctaSuccess')}
             oninput={(e) => setFooterCtaField('success', e.target.value)} /></label>
       {/if}
@@ -379,7 +379,7 @@
     <SubHeading text={ta('group.linkRow')} />
     {@render footerLinkList('linkRow', siteDraft.footer?.linkRow ?? [], ta('ui.addRowLink'))}
     <SubHeading text={ta('group.baseline')} />
-    <label class="field-stack" title={ta('tip.footer.copyright')}>{ta('lbl.copyright')}
+    <label class="field-stack" data-tip={ta('tip.footer.copyright')}>{ta('lbl.copyright')}
       <input value={siteDraft.footer?.copyright ?? ''} placeholder={ta('ph.footer.copyright')}
         oninput={(e) => setFooterCopyright(e.target.value)} /></label>
     {@render footerLinkList('baseline', siteDraft.footer?.baseline ?? [], ta('ui.addBaselineLink'))}
@@ -388,7 +388,7 @@
 
 {#snippet linkFields(link, setLabel, setLink)}
   <div class="footer-link">
-    <input value={link.label} title={ta('tip.linkLabel')} aria-label={ta('tip.linkLabel')} oninput={(e) => setLabel(e.target.value)} />
+    <input value={link.label} data-tip={ta('tip.linkLabel')} aria-label={ta('tip.linkLabel')} oninput={(e) => setLabel(e.target.value)} />
     <LinkField scope="site" removable={false} value={linkOf(link)} title={ta('tip.linkTarget')} onchange={setLink} />
   </div>
 {/snippet}

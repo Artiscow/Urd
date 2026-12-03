@@ -27,17 +27,17 @@
     {#if selectedBlock.props.collection && collectionsView[selectedBlock.props.collection]?.kind === 'products'}
       <!-- The two actions stacked, each on one line across the column -->
       <span class="menu-stack">
-        <button class="ghost action" title={ta('tip.product.addProduct')}
+        <button class="ghost action" data-tip={ta('tip.product.addProduct')}
           onclick={() => addCollectionEntry(selectedBlock.props.collection)}>{ta('ui.addProduct')}</button>
-        <button class="ghost action" title={ta('tip.product.editCatalog')}
+        <button class="ghost action" data-tip={ta('tip.product.editCatalog')}
           onclick={() => ed.openCollection(selectedBlock.props.collection)}>{ta('ui.editCatalog')}</button>
       </span>
     {:else if !ed.collectionsUnavailable && !collectionIds.some((id) => collectionsView[id]?.kind === 'products')}
-      <button class="ghost action" title={ta('tip.product.createCatalog')}
+      <button class="ghost action" data-tip={ta('tip.product.createCatalog')}
         onclick={createCatalogForBlock}>{ta('ui.createCatalog')}</button>
     {/if}
     <Setting key="limit">
-      <label title={ta('tip.collection.limit')}>{ta('lbl.maxCount')}
+      <label data-tip={ta('tip.collection.limit')}>{ta('lbl.maxCount')}
         <input type="number" min="0" max="100" value={selectedBlock.props.limit || ''} placeholder={ta('common.all')}
           onchange={(e) => { const n = Math.max(0, Math.min(100, Math.round(Number(e.target.value)) || 0)); setBlockProp('limit', n); e.target.value = n || ''; }} /></label>
     </Setting>
@@ -45,7 +45,7 @@
   {#snippet productShop()}
     <ShopLinks from="product" />
     <Setting key="currency">
-      <label title={ta('tip.product.currency')}>{ta('lbl.currency')}
+      <label data-tip={ta('tip.product.currency')}>{ta('lbl.currency')}
         <input value={selectedBlock.props.currency ?? 'kr'}
           onchange={(e) => setBlockProp('currency', e.target.value)} /></label>
     </Setting>
@@ -56,7 +56,7 @@
 {:else if area === 'style'}
   {#snippet productGrid()}
     <Setting key="columns" pin="columns">
-      <label title={ta('tip.product.columns')}>{ta('lbl.columns')}
+      <label data-tip={ta('tip.product.columns')}>{ta('lbl.columns')}
         <input type="number" min="0" max="6" value={selectedBlock.props.columns || ''} placeholder={ta('common.auto')}
           onchange={(e) => { const n = Math.max(0, Math.min(6, Math.round(Number(e.target.value)) || 0)); setBlockProp('columns', n); e.target.value = n || ''; }} /></label>
     </Setting>
@@ -66,12 +66,12 @@
   <!-- How many lines each card's title and text show -->
   {#snippet productLines()}
     <Setting key="titleLines">
-      <label title={ta('tip.cards.titleLines')}>{ta('lbl.titleLines')}
+      <label data-tip={ta('tip.cards.titleLines')}>{ta('lbl.titleLines')}
         <input type="number" min="0" max="10" value={selectedBlock.props.titleLines || ''} placeholder={ta('common.all')}
           onchange={(e) => { const n = Math.max(0, Math.min(10, Math.round(Number(e.target.value)) || 0)); setBlockProp('titleLines', n || null); e.target.value = n || ''; }} /></label>
     </Setting>
     <Setting key="textLines">
-      <label title={ta('tip.cards.textLines')}>{ta('lbl.textLines')}
+      <label data-tip={ta('tip.cards.textLines')}>{ta('lbl.textLines')}
         <input type="number" min="0" max="10" value={selectedBlock.props.textLines || ''} placeholder={ta('common.all')}
           onchange={(e) => { const n = Math.max(0, Math.min(10, Math.round(Number(e.target.value)) || 0)); setBlockProp('textLines', n || null); e.target.value = n || ''; }} /></label>
     </Setting>

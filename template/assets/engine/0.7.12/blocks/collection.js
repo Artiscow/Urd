@@ -36,7 +36,7 @@ function wireImageEdit(target, entry) {
   if (!editCtx) return;
   const collection = editCtx.collection;
   target.classList.add('urd-collection-image-edit');
-  target.title = ta('canvas.editImage');
+  target.dataset.tip = ta('canvas.editImage');
   target.addEventListener('click', () => {
     post({ type: 'urd-picture-edit', kind: 'entry', collection, entryId: entry.id, frameRatio: target.offsetHeight ? target.offsetWidth / target.offsetHeight : 0, frameWidth: target.offsetWidth, frameHeight: target.offsetHeight });
   });

@@ -116,7 +116,7 @@
       <UnpublishedRows parts={ed.savedRows} steps={ed.steps.undo} publishedAt={ed.publishedAtOf} onpick={(part) => ed.goToUnpublished(part)}
         bands={ed.savedAvailable} onuse={(part) => ed.useSaved(part.part)} whenSaved={ed.whenSaved}
         later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} />
-      <button type="button" class="ghost action discard-drafts" title={ta('tip.discard')} onclick={() => ed.askDiscard()}>{@html ICONS.restore}{ta('ui.discard')}</button>
+      <button type="button" class="ghost action discard-drafts" onclick={() => ed.askDiscard()}>{@html ICONS.restore}{ta('ui.discard')}</button>
     </Fold>
     <SubHeading text={ta('history.published')} />
   {/if}
@@ -129,12 +129,12 @@
     {#if historyList.length > 0}
       <button class="ghost revert-last" onclick={revertLast}
         disabled={historyBusy || !auth?.allowed}
-        title={auth?.allowed ? ta('tip.history.revert') : ta('tip.history.needsAccess')}>
+        data-tip={auth?.allowed ? ta('tip.history.revert') : ta('tip.history.needsAccess')}>
         {@html ICONS.undo}{ta('ui.revertLast')}
       </button>
       {#each historyList as c, i (c.sha)}
         <div class="history-row" class:head={i === 0}>
-          <span class="history-msg" title={c.sha}>{c.message}</span>
+          <span class="history-msg" data-tip={c.sha}>{c.message}</span>
           <span class="history-meta">
             {c.author}{c.date ? ` · ${historyDate.format(new Date(c.date))}` : ''}
           </span>

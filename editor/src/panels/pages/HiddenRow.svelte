@@ -23,7 +23,7 @@
 </script>
 
 {#if entry?.hidden}
-  <div class="hidden-row" title={ta('tip.pages.hiddenTarget')}>
+  <div class="hidden-row" data-tip={ta('tip.pages.hiddenTarget')}>
     <span class="hidden-ico" aria-hidden="true">{@html ICONS.redirect}</span>
     <span class="hidden-words">{ta('lbl.whileHidden', { path: entry.path })}</span>
     <Dropdown value={target ?? NONE} {options} title={ta('tip.pages.hiddenTarget')}

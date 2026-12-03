@@ -38,19 +38,19 @@
     <!-- The pictures in their order, each with its editor, its description and its link -->
     <ListEditor items={selectedBlock.props.images ?? []} label={ta('group.images')} key={(img, i) => i} card={(img) => ({ name: img.alt ?? '', src: img.src })} onmove={moveGalleryImage} onremove={removeGalleryImage}>
       {#snippet row(img, i)}
-        <div class="gallery-row" title={ta('hint.gallery')}>
+        <div class="gallery-row" data-tip={ta('hint.gallery')}>
           <span class="toolbar-row">
             <img class="site-icon-preview" src={img.src} alt="" />
             <IconButton icon={ICONS.pencil} label={ta('tip.gallery.editPicture')} onclick={() => editGalleryPicture(i)} />
           </span>
-          <label title={ta('tip.gallery.alt')}>{ta('lbl.description')}
+          <label data-tip={ta('tip.gallery.alt')}>{ta('lbl.description')}
             <input value={img.alt ?? ''} placeholder={ta('ph.altShort')}
               onchange={(e) => setGalleryImageField(i, 'alt', e.target.value)} /></label>
           <LinkField label={ta('lbl.link')} value={linkOf(img)} placeholder={ta('ph.galleryHref')} onchange={(link) => setGalleryImageLink(i, link)} />
         </div>
       {/snippet}
     </ListEditor>
-    <label class="ghost action filepick" title={ta('tip.gallery.addImages')}>
+    <label class="ghost action filepick" data-tip={ta('tip.gallery.addImages')}>
       {ta('ui.addImages')}
       <input type="file" accept="image/*" multiple onchange={addGalleryImages} />
     </label>
@@ -118,7 +118,7 @@
         <SliderRow label={ta('lbl.galleryRowHeight')} title={ta('tip.gallery.rowHeight')} value={selectedBlock.props.rowHeight ?? MOSAIC_ROW.dflt} min={MOSAIC_ROW.min} max={MOSAIC_ROW.max} step={10}
           shown={`${selectedBlock.props.rowHeight ?? MOSAIC_ROW.dflt} px`} oninput={(v) => setBlockProp('rowHeight', v)} />
       </Setting>
-      <button type="button" class="ghost action" title={ta('tip.gallery.shuffleMosaic')}
+      <button type="button" class="ghost action" data-tip={ta('tip.gallery.shuffleMosaic')}
         onclick={() => setBlockProp('seed', newSeed())}>
         {@html ICONS.shuffle} {ta('ui.shufflePhotos')}
       </button>
@@ -130,7 +130,7 @@
       </Setting>
       <!-- A new lean only where the cards lean at all -->
       {#if (selectedBlock.props.tilt ?? POLAROID_TILT.dflt) > 0}
-        <button type="button" class="ghost action" title={ta('tip.gallery.shuffleTilt')}
+        <button type="button" class="ghost action" data-tip={ta('tip.gallery.shuffleTilt')}
           onclick={() => setBlockProp('seed', newSeed())}>
           {@html ICONS.shuffle} {ta('ui.shufflePhotos')}
         </button>

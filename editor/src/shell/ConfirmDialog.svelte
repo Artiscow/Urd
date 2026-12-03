@@ -50,17 +50,17 @@
         <div class="dest" role="radiogroup" aria-labelledby="dest-lead">
           <span class="confirm-line dest-lead" id="dest-lead">{d.lead}</span>
           <button type="button" class="dest-choice" class:on={d.choice === 'front'} role="radio" aria-checked={d.choice === 'front'}
-            title={ta('tip.dest.front')} onclick={() => (d.choice = 'front')}><span class="dest-dot" aria-hidden="true"></span>{ta('dest.front')}</button>
+            data-tip={ta('tip.dest.front')} onclick={() => (d.choice = 'front')}><span class="dest-dot" aria-hidden="true"></span>{ta('dest.front')}</button>
           {#if d.options.length}
             <div class="dest-choice" class:on={d.choice === 'page'}>
-              <button type="button" class="dest-pick" role="radio" aria-checked={d.choice === 'page'} title={ta('tip.dest.page')}
+              <button type="button" class="dest-pick" role="radio" aria-checked={d.choice === 'page'} data-tip={ta('tip.dest.page')}
                 onclick={() => (d.choice = 'page')}><span class="dest-dot" aria-hidden="true"></span>{ta('dest.page')}</button>
               <Dropdown value={d.page} options={d.options} title={ta('tip.dest.page')}
                 onchange={(v) => { d.page = v; d.choice = 'page'; }} />
             </div>
           {/if}
           <button type="button" class="dest-choice" class:on={d.choice === 'none'} role="radio" aria-checked={d.choice === 'none'}
-            title={ta('tip.dest.none')} onclick={() => (d.choice = 'none')}><span class="dest-dot" aria-hidden="true"></span>{ta('dest.none')}</button>
+            data-tip={ta('tip.dest.none')} onclick={() => (d.choice = 'none')}><span class="dest-dot" aria-hidden="true"></span>{ta('dest.none')}</button>
         </div>
       {/if}
       {#if box.prompt}
@@ -169,8 +169,8 @@
     min-height: 0;
     padding: 0 0.55rem;
     font-size: var(--urd-text-body);
-    background: var(--urd-wash-2);
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
   }
 

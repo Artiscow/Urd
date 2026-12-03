@@ -61,7 +61,7 @@ export const quoteBlock = {
       drawPicture(frame, img, props.imageStyle);
       host.appendChild(frame);
       if (editable) {
-        frame.title = ta('canvas.editImage');
+        frame.dataset.tip = ta('canvas.editImage');
         frame.addEventListener('dblclick', (event) => {
           event.preventDefault();
           post({ type: 'urd-picture-edit', kind: 'portrait', sectionId: ctx.section.id, blockId: el.dataset.blockId, frameRatio: 1, frameWidth: frame.offsetWidth, frameHeight: frame.offsetHeight });

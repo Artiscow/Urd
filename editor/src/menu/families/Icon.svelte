@@ -22,7 +22,7 @@
 
 {#if area === 'content'}
   {#snippet iconIcon()}
-    <label title={ta('tip.icon.pick')}>{ta('blocks.icon')}
+    <label data-tip={ta('tip.icon.pick')}>{ta('blocks.icon')}
       <span class="toolbar-row">
         <GlyphPicker value={selectedBlock.props.glyph ?? '★'}
           icon={selectedBlock.props.icon ?? null}
@@ -39,15 +39,15 @@
           onimage={(dataUrl) => setBlockProp('image', dataUrl)} />
         {#if !selectedBlock.props.icon}
           <input class="token-input" value={selectedBlock.props.glyph ?? ''} maxlength="4"
-            title={ta('tip.icon.typeGlyph')}
+            data-tip={ta('tip.icon.typeGlyph')}
             onchange={(e) => setBlockProp('glyph', e.target.value || '★')} />
         {:else}
-          <button class="ghost action danger" title={ta('tip.icon.backToGlyph')}
+          <button class="ghost action danger" data-tip={ta('tip.icon.backToGlyph')}
             onclick={() => setBlockProp('icon', null)}>{@html ICONS.bin} {ta('ui.removeDrawnIcon')}</button>
         {/if}
       </span></label>
     {#if selectedBlock.props.image}
-      <span class="toolbar-row" title={ta('hint.icon.ownImage')}>
+      <span class="toolbar-row" data-tip={ta('hint.icon.ownImage')}>
         <img class="site-icon-preview" src={selectedBlock.props.image} alt={ta('gp.ownIcon')} />
         <button class="ghost action danger" onclick={() => setBlockProp('image', null)}>{@html ICONS.bin} {ta('ui.removeOwnIcon')}</button>
       </span>

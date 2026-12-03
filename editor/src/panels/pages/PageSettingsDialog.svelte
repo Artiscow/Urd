@@ -45,11 +45,11 @@
       <nav class="ps-list" aria-label={ta('panel.pages')}>
         <h2 id="ps-title">{ta('ui.pageSettings')}</h2>
         {#each pages as p (p.id)}
-          <button type="button" class="ps-page" aria-current={p.id === id ? 'true' : undefined} title={p.path} onclick={() => pick(p.id)}>
+          <button type="button" class="ps-page" aria-current={p.id === id ? 'true' : undefined} data-tip={p.path} onclick={() => pick(p.id)}>
             <span class="ps-page-name">{p.title || p.id}</span>
-            {#if p.path === '/'}<span class="ps-mark" title={ta('tip.pages.isFront')}>{@html ICONS.home}</span>{/if}
-            {#if p.hidden}<span class="ps-mark ps-hidden" title={ta('tip.pages.hiddenMark')}>{@html ICONS.eyeOff}</span>{/if}
-            {#if p.noindex}<span class="ps-mark" title={ta('lbl.hideFromSearch')}>{@html ICONS.searchOff}</span>{/if}
+            {#if p.path === '/'}<span class="ps-mark" data-tip={ta('tip.pages.isFront')}>{@html ICONS.home}</span>{/if}
+            {#if p.hidden}<span class="ps-mark ps-hidden" data-tip={ta('tip.pages.hiddenMark')}>{@html ICONS.eyeOff}</span>{/if}
+            {#if p.noindex}<span class="ps-mark" data-tip={ta('lbl.hideFromSearch')}>{@html ICONS.searchOff}</span>{/if}
           </button>
         {/each}
       </nav>
@@ -60,7 +60,7 @@
             <span class="ps-path">{entry?.path ?? ''}</span>
           </span>
           {#if entry}<HideButton {id} />{/if}
-          <button type="button" class="ps-x" bind:this={closeEl} title={ta('tip.pages.closeSettings')} aria-label={ta('tip.pages.closeSettings')} onclick={() => dialogEl.close()}>{@html ICONS.cross}</button>
+          <button type="button" class="ps-x" bind:this={closeEl} data-tip={ta('tip.pages.closeSettings')} aria-label={ta('tip.pages.closeSettings')} onclick={() => dialogEl.close()}>{@html ICONS.cross}</button>
         </div>
         {#if entry}<HiddenRow {id} />{/if}
         <!-- A page's settings open where they were left for that page (lib/scroll-place.js) -->
@@ -165,10 +165,6 @@
     opacity: 0.6;
   }
 
-  .ps-mark :global(svg) {
-    width: 13px;
-    height: 13px;
-  }
 
   /* The head, a hidden page's row under it, and the fields filling the rest in their own scroll */
   .ps-main {

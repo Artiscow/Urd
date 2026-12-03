@@ -15,16 +15,16 @@
 
 {#if area === 'content'}
   {#snippet statNumber()}
-    <label title={ta('tip.stat.value')}>{ta('lbl.statValue')}
+    <label data-tip={ta('tip.stat.value')}>{ta('lbl.statValue')}
       <input value={selectedBlock.props.value ?? ''}
         onchange={(e) => setBlockProp('value', e.target.value)} /></label>
-    <label title={ta('tip.stat.prefix')}>{ta('lbl.statPrefix')}
+    <label data-tip={ta('tip.stat.prefix')}>{ta('lbl.statPrefix')}
       <input value={selectedBlock.props.prefix ?? ''}
         onchange={(e) => setBlockProp('prefix', e.target.value)} /></label>
-    <label title={ta('tip.stat.suffix')}>{ta('lbl.statSuffix')}
+    <label data-tip={ta('tip.stat.suffix')}>{ta('lbl.statSuffix')}
       <input value={selectedBlock.props.suffix ?? ''}
         onchange={(e) => setBlockProp('suffix', e.target.value)} /></label>
-    <label title={ta('tip.stat.label')}>{ta('lbl.statLabel')}
+    <label data-tip={ta('tip.stat.label')}>{ta('lbl.statLabel')}
       <input value={selectedBlock.props.label ?? ''}
         onchange={(e) => setBlockProp('label', e.target.value)} /></label>
   {/snippet}

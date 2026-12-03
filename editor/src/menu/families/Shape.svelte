@@ -33,11 +33,11 @@
   <!-- The words and the mark a line carries; the shape itself is the design, first in Style -->
   {#if selectedBlock.props.kind === 'line'}
     {@const marked = Boolean(iconSvg(selectedBlock.props.icon) || String(selectedBlock.props.glyph ?? '').trim())}
-    <label title={ta('tip.shape.label')}>{ta('lbl.shapeLabel')}
+    <label data-tip={ta('tip.shape.label')}>{ta('lbl.shapeLabel')}
       <input value={selectedBlock.props.label ?? ''}
         onchange={(e) => setBlockProp('label', e.target.value.trim() || undefined)} /></label>
     <div class="ctl-row">
-      <span class="row-label" title={ta('tip.shape.mark')}>{ta('lbl.shapeMark')}</span>
+      <span class="row-label" data-tip={ta('tip.shape.mark')}>{ta('lbl.shapeMark')}</span>
       <GlyphPicker value={selectedBlock.props.glyph ?? ''} icon={selectedBlock.props.icon ?? null} blank={ICONS.plus} label={ta('lbl.shapeMark')}
         onpick={(glyph) => setMark({ glyph })}
         onicon={(id) => setMark({ icon: id })}
@@ -72,17 +72,17 @@
   {#snippet shapeSize()}
     {#if (selectedBlock.props.kind === 'line' || selectedBlock.props.kind === 'arrow') && designWidth()}
       <!-- A line's length is its frame width, shown in px at the design width. -->
-      <label title={ta('tip.shapeSize')}>{ta('lbl.length')}
+      <label data-tip={ta('tip.shapeSize')}>{ta('lbl.length')}
         <input type="number" min="4" max={shapePx(100 - selectedBlock.frame.x)} step="1" value={shapePx(selectedBlock.frame.w)}
           onchange={(e) => setShapeSizePx(Number(e.target.value), false)} /></label>
     {:else if selectedBlock.props.kind === 'line' || selectedBlock.props.kind === 'arrow'}
       <!-- Without a design width the length stays in percent of the content surface -->
-      <label title={ta('tip.shape.length')}>{ta('lbl.length')}
+      <label data-tip={ta('tip.shape.length')}>{ta('lbl.length')}
         <input type="number" min="1" max={Math.max(1, Math.round(100 - selectedBlock.frame.x))} step="0.5" value={selectedBlock.frame.w}
           onchange={(e) => setBlockFrame('w', Math.max(1, Math.min(Number(e.target.value), 100 - selectedBlock.frame.x)))} /></label>
     {:else}
       <!-- A shape's size is its frame, shown in px at the design width; the height follows the shape's own ratio -->
-      <label title={ta('tip.shapeSize')}>{ta('lbl.sizePx')}
+      <label data-tip={ta('tip.shapeSize')}>{ta('lbl.sizePx')}
         <input type="number" min="4" max={shapePx(100 - selectedBlock.frame.x)} step="1" value={shapePx(selectedBlock.frame.w)}
           onchange={(e) => setShapeSizePx(Number(e.target.value), true)} /></label>
     {/if}

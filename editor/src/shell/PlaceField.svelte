@@ -53,9 +53,9 @@
 </script>
 
 <span class="pf" bind:this={wrapEl}>
-  <input class="rd-field pf-input" class:warn bind:this={inputEl} {value} {placeholder} {title} aria-label={label} aria-invalid={invalid ? 'true' : undefined}
+  <input class="rd-field pf-input" class:warn bind:this={inputEl} {value} {placeholder} data-tip={title} aria-label={label} aria-invalid={invalid ? 'true' : undefined}
     oninput={(e) => oninput?.(e.target.value)} onchange={(e) => onchange?.(e.target.value)} {onkeydown} />
-  <button type="button" class="pf-caret" class:open popovertarget={uid} title={ta('tip.redirects.places')} aria-label={ta('tip.redirects.places')} aria-expanded={open} tabindex="-1">{@html ICONS.caret}</button>
+  <button type="button" class="pf-caret" class:open popovertarget={uid} data-tip={ta('tip.redirects.places')} aria-label={ta('tip.redirects.places')} aria-expanded={open} tabindex="-1">{@html ICONS.caret}</button>
 </span>
 <div class="pf-pop" id={uid} popover="auto" bind:this={popEl} ontoggle={onToggle}>
   {#if drawn.shown}
@@ -63,7 +63,7 @@
       {#if i === 0 || shown[i - 1].group !== place.group}
         <span class="pf-group">{place.group}</span>
       {/if}
-      <button type="button" class="pf-place" title={place.path} onclick={() => pick(place)}>
+      <button type="button" class="pf-place" data-tip={place.path} onclick={() => pick(place)}>
         <span class="pf-label">{place.label}</span>
         <span class="pf-path">{place.path}</span>
       </button>

@@ -14,6 +14,7 @@
   import EntryFields from './collections/EntryFields.svelte';
   import ImportStep from './collections/ImportStep.svelte';
   import { collectionActions } from './collections/actions.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   const act = collectionActions(ed);
@@ -21,10 +22,10 @@
   const query = $derived(ed.panelQuery);
 
   /** The chevrons stand a unit toward their point, so they read as centred in their square. */
-  const BACK_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
+  const BACK_ICON = adminIcon('chevronLeft');
   /** The steps to the entry before and after, as chevrons: the up and down arrows move an entry. */
-  const PREV_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"/></svg>';
-  const NEXT_ICON = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"/></svg>';
+  const PREV_ICON = adminIcon('chevronLeft');
+  const NEXT_ICON = adminIcon('chevronRight');
 
   /** The open collection and the chosen entry, each only while it still exists (a deletion or an undo may take it away). */
   const view = $derived(ed.panelCollection && ed.collectionIds.includes(ed.panelCollection) ? ed.collectionsView[ed.panelCollection] : null);
@@ -145,8 +146,8 @@
 
 {#snippet search()}
   <span class="toolbar-row coll-search">
-    <input type="text" bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} title={ta('ph.collections.find')} />
-    <button class="ghost action" title={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
+    <input type="text" bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} data-tip={ta('ph.collections.find')} />
+    <button class="ghost action" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
   </span>
   {#if ticks.length}
     <SelectionBar id={ed.panelCollection} {ticks} {shownIds} onticks={setTicks} />
@@ -180,7 +181,7 @@
       <div class="coll-list">
         <div class="coll-list-head">
           <span class="toolbar-row coll-search">
-            <input type="text" bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} title={ta('ph.collections.find')} />
+            <input type="text" bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} data-tip={ta('ph.collections.find')} />
           </span>
           {#if ticks.length}<SelectionBar id={ed.panelCollection} {ticks} {shownIds} onticks={setTicks} />{/if}
         </div>
@@ -188,7 +189,7 @@
           <EntryList id={ed.panelCollection} {view} {query} selected={ed.panelEntry} chevron={false} onselect={chooseEntry} {ticks} onticks={setTicks} />
         </div>
         <div class="coll-list-foot">
-          <button class="ghost action coll-new" title={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
+          <button class="ghost action coll-new" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
         </div>
       </div>
       <div class="coll-detail">

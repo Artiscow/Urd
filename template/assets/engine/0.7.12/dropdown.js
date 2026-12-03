@@ -3,9 +3,10 @@
  * Its menu is a popover where anchored.js allows, else placed by measuring.
  */
 import { nativeAnchoring, anchorName } from './anchored.js';
+import { adminIcon } from './admin-icons.js';
 
-// The caret, sized in em to follow the button's text size.
-const CARET_SVG = '<svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
+// The caret, from the admin's one set.
+const CARET_SVG = adminIcon('chevronDown');
 
 let openMenu = null;
 let teardown = null;
@@ -20,7 +21,8 @@ const DD_CSS = `
   border-radius: 5px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
 }
 .urd-dd-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
-.urd-dd-caret { display: inline-flex; font-size: 9px; opacity: 0.65; }
+.urd-dd-caret { display: inline-flex; opacity: 0.65; }
+.urd-dd-caret .urd-i { width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); }
 /* The menu is chrome: zoom keeps it at the admin's size at any preview zoom (--urd-chrome-scale).
    Since zoom scales its box, the anchoring and the flip below measure the size it is drawn at. */
 .urd-dd-menu {
@@ -83,7 +85,7 @@ export function createDropdown({ value = null, options = [], onchange, title = '
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'urd-dd-btn';
-  if (title) btn.title = title;
+  if (title) btn.dataset.tip = title;
   const labelEl = document.createElement('span');
   const caret = document.createElement('span');
   caret.className = 'urd-dd-caret';

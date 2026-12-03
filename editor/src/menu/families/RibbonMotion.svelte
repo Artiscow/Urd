@@ -17,7 +17,7 @@
 
 {#if motion !== 'none'}
   <!-- The band stands still while editing, so the words can be read and typed -->
-  <button class="ghost action" title={ta('tip.ribbon.play')}
+  <button class="ghost action" data-tip={ta('tip.ribbon.play')}
     onclick={() => ed.bridge?.sendDemoMotion()}>{ta('ui.ribbonPlay')}</button>
   <Setting key="direction">
     <Choice stack label={ta('lbl.ribbonDirection')} value={selectedBlock.props.direction ?? 'left'}

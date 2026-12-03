@@ -80,7 +80,7 @@
 {/snippet}
 
 <div class="entry-body coll-entry" data-entry-id={entry.id} bind:this={root}>
-  <label class="field-stack" title={ta('lbl.title')}>{ta('lbl.title')}
+  <label class="field-stack" data-tip={ta('lbl.title')}>{ta('lbl.title')}
     <input value={entry.title} data-field="title"
       onchange={(e) => act.setEntryField(id, entry.id, 'title', e.target.value || ta('ui.untitled'))} /></label>
   {#if kind !== 'products'}
@@ -89,7 +89,7 @@
       <DatePicker value={entry.date ?? ''} title={ta('tip.entry.date')} onchange={(v) => act.setEntryField(id, entry.id, 'date', v)} />
     </div>
   {/if}
-  <textarea rows="4" placeholder={ta('ph.collections.text')} title={ta('lbl.text')} data-field="text"
+  <textarea rows="4" placeholder={ta('ph.collections.text')} data-tip={ta('lbl.text')} aria-label={ta('lbl.text')} data-field="text"
     value={entry.text ?? ''}
     onchange={(e) => act.setEntryField(id, entry.id, 'text', e.target.value)}></textarea>
   {#if kind !== 'products'}
@@ -99,35 +99,35 @@
   <!-- The picture large enough to tell what it shows, drawn as the page draws it; it opens the image editor, and so does the button beside it -->
   <div class="entry-image" class:empty={!entry.image}>
     {#if entry.image}
-      <button type="button" class="entry-image-edit" title={ta('tip.entry.editPicture')} aria-label={ta('tip.entry.editPicture')} onclick={editPicture}>
+      <button type="button" class="entry-image-edit" data-tip={ta('tip.entry.editPicture')} aria-label={ta('tip.entry.editPicture')} onclick={editPicture}>
         <img class="entry-image-thumb" src={entry.image} alt="" use:drawThumb={entry.imageStyle} /></button>
       <span class="entry-image-actions">
-        <button type="button" class="ghost" title={ta('tip.entry.editPicture')} onclick={editPicture}>{ta('ui.editPicture')}</button>
+        <button type="button" class="ghost" data-tip={ta('tip.entry.editPicture')} onclick={editPicture}>{ta('ui.editPicture')}</button>
       </span>
     {:else}
       <span class="entry-image-actions">
-        <label class="ghost filepick" title={ta('tip.entry.image')}>{ta('ui.addImage')}
+        <label class="ghost filepick" data-tip={ta('tip.entry.image')}>{ta('ui.addImage')}
           <input type="file" accept="image/*" onchange={addPicture} /></label>
       </span>
     {/if}
   </div>
   {#if entry.image}
     <!-- The picture's alt text, the same the image editor on the canvas shows -->
-    <label title={ta('tip.image.alt')} class="field-stack">{ta('lbl.altText')}
+    <label data-tip={ta('tip.image.alt')} class="field-stack">{ta('lbl.altText')}
       <input value={entry.imageAlt ?? ''} placeholder={ta('ph.altText')}
         onchange={(e) => act.setEntryField(id, entry.id, 'imageAlt', e.target.value.trim())} /></label>
   {/if}
   {#if kind === 'products'}
     <!-- The product fields (the shop) on one grid, the names in a column of their own: price, member price and badge, then the sizes and the colours -->
     <div class="entry-fields">
-      <span class="nav-body-label" title={ta('tip.entry.price')}>{ta('lbl.price')}</span>
-      <input type="number" min="0" step="0.01" value={entry.price ?? ''} data-field="price" title={ta('tip.entry.price')}
+      <span class="nav-body-label" data-tip={ta('tip.entry.price')}>{ta('lbl.price')}</span>
+      <input type="number" min="0" step="0.01" value={entry.price ?? ''} data-field="price" data-tip={ta('tip.entry.price')} aria-label={ta('tip.entry.price')}
         onchange={(e) => act.setEntryField(id, entry.id, 'price', e.target.value === '' ? '' : Number(e.target.value))} />
-      <span class="nav-body-label" title={ta('tip.entry.memberPrice')}>{ta('lbl.memberPrice')}</span>
-      <input type="number" min="0" step="0.01" value={entry.memberPrice ?? ''} title={ta('tip.entry.memberPrice')}
+      <span class="nav-body-label" data-tip={ta('tip.entry.memberPrice')}>{ta('lbl.memberPrice')}</span>
+      <input type="number" min="0" step="0.01" value={entry.memberPrice ?? ''} data-tip={ta('tip.entry.memberPrice')} aria-label={ta('tip.entry.memberPrice')}
         onchange={(e) => act.setEntryField(id, entry.id, 'memberPrice', e.target.value === '' ? '' : Number(e.target.value))} />
-      <span class="nav-body-label" title={ta('tip.entry.badge')}>{ta('lbl.productBadge')}</span>
-      <input value={entry.badge ?? ''} data-field="badge" title={ta('tip.entry.badge')}
+      <span class="nav-body-label" data-tip={ta('tip.entry.badge')}>{ta('lbl.productBadge')}</span>
+      <input value={entry.badge ?? ''} data-field="badge" data-tip={ta('tip.entry.badge')} aria-label={ta('tip.entry.badge')}
         onchange={(e) => act.setEntryField(id, entry.id, 'badge', e.target.value)} />
     </div>
     <!-- The sizes as chips, each read whole and taken away on its own, and a field that adds one or several divided by commas -->
@@ -142,15 +142,15 @@
     {/if}
     <div class="entry-chips">
       {#each entry.sizes ?? [] as size, si (si)}
-        <span class="entry-chip">{size}<button type="button" class="entry-chip-x danger" title={ta('tip.entry.removeSize')} aria-label={ta('tip.entry.removeSize')}
+        <span class="entry-chip">{size}<button type="button" class="entry-chip-x danger" data-tip={ta('tip.entry.removeSize')} aria-label={ta('tip.entry.removeSize')}
           onclick={() => act.removeEntrySize(id, entry.id, si)}>{@html ICONS.bin}</button></span>
       {/each}
-      <input class="entry-chip-add" placeholder={ta('ph.addSize')} title={ta('tip.entry.sizes')} data-field="sizes"
+      <input class="entry-chip-add" placeholder={ta('ph.addSize')} data-tip={ta('tip.entry.sizes')} aria-label={ta('tip.entry.sizes')} data-field="sizes"
         onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); act.addEntrySizes(id, entry.id, e.currentTarget.value); e.currentTarget.value = ''; } }}
         onchange={(e) => { act.addEntrySizes(id, entry.id, e.currentTarget.value); e.currentTarget.value = ''; }} />
     </div>
     <!-- The colours: the switch and «+ Colour» first, then the colours, a new one at the top; each with its name, its picture and its removal -->
-    <span class="nav-body-label entry-part" title={ta('tip.entry.colors')}>{ta('lbl.colors')}</span>
+    <span class="nav-body-label entry-part" data-tip={ta('tip.entry.colors')}>{ta('lbl.colors')}</span>
     {#if entry.colors?.some((c) => c?.name)}
       <!-- This product's buyer must choose a colour before «Add to basket» -->
       <div class="entry-require">
@@ -160,16 +160,16 @@
       <!-- The one grey-out switch stands under the first requirement that is on: here when the size asks for nothing -->
       {#if entry.requireColor === true && !(entry.sizes?.length && entry.requireSize === true)}{@render holdSwitch()}{/if}
     {/if}
-    <button class="ghost action entry-add-color" title={ta('tip.entry.colors')} data-field="colors" onclick={addColor}>{ta('ui.addColor')}</button>
+    <button class="ghost action entry-add-color" data-tip={ta('tip.entry.colors')} data-field="colors" onclick={addColor}>{ta('ui.addColor')}</button>
     {#each entry.colors ?? [] as color, ci (ci)}
       {@const twice = sameColorName(entry.colors, ci)}
       <!-- A name another colour has too is marked: the page keeps the two apart, but a buyer reads the same words and the order names the colour by them -->
       <span class="entry-color" class:twice>
-        <input value={color.name} placeholder={ta('ph.colorName')} title={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')}
+        <input value={color.name} placeholder={ta('ph.colorName')} data-tip={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')} aria-label={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')}
           aria-invalid={twice || undefined}
           onchange={(e) => act.setEntryColor(id, entry.id, ci, 'name', e.target.value)} />
-        {#if twice}<span class="entry-color-warn" title={ta('tip.entry.colorTwice')} role="img" aria-label={ta('tip.entry.colorTwice')}>{@html ICONS.warn}</span>{/if}
-        <label title={color.image ? ta('ui.changeImage') : ta('tip.entry.colorImage')} class="icon-btn ghost filepick entry-color-pick" aria-label={color.image ? ta('ui.changeImage') : ta('ui.addImage')}>
+        {#if twice}<span class="entry-color-warn" data-tip={ta('tip.entry.colorTwice')} role="img" aria-label={ta('tip.entry.colorTwice')}>{@html ICONS.warn}</span>{/if}
+        <label data-tip={color.image ? ta('ui.changeImage') : ta('tip.entry.colorImage')} class="icon-btn ghost filepick entry-color-pick" aria-label={color.image ? ta('ui.changeImage') : ta('ui.addImage')}>
           {#if color.image}<img class="entry-color-thumb" src={color.image} alt="" />{:else}{@html ICONS.image}{/if}
           <input type="file" accept="image/*" onchange={(e) => act.setEntryColorImage(id, entry.id, ci, e)} />
         </label>
@@ -177,18 +177,18 @@
       </span>
     {/each}
     <!-- The quantity the buyer types: off unless turned on; its least and most stand only while it is on, and each may stay empty -->
-    <span class="nav-body-label entry-part" title={ta('tip.entry.quantity')}>{ta('lbl.quantity')}</span>
+    <span class="nav-body-label entry-part" data-tip={ta('tip.entry.quantity')}>{ta('lbl.quantity')}</span>
     <div class="entry-require">
       <SwitchRow label={ta('lbl.buyerQuantity')} title={ta('tip.entry.quantity')} field="quantity" checked={Boolean(entry.quantity)}
         onchange={(on) => act.setEntryField(id, entry.id, 'quantity', on ? {} : '')} />
     </div>
     {#if entry.quantity}
       <div class="entry-fields entry-qty">
-        <span class="nav-body-label" title={ta('tip.entry.qtyMin')}>{ta('lbl.qtyMin')}</span>
-        <input type="number" min="1" max="99" step="1" value={entry.quantity.min ?? ''} placeholder={ta('ph.qtyNoMin')} title={ta('tip.entry.qtyMin')}
+        <span class="nav-body-label" data-tip={ta('tip.entry.qtyMin')}>{ta('lbl.qtyMin')}</span>
+        <input type="number" min="1" max="99" step="1" value={entry.quantity.min ?? ''} placeholder={ta('ph.qtyNoMin')} data-tip={ta('tip.entry.qtyMin')} aria-label={ta('tip.entry.qtyMin')}
           onchange={(e) => setLimit('min', e.target.value)} />
-        <span class="nav-body-label" title={ta('tip.entry.qtyMax')}>{ta('lbl.qtyMax')}</span>
-        <input type="number" min="1" max="99" step="1" value={entry.quantity.max ?? ''} placeholder={ta('ph.qtyNoMax')} title={ta('tip.entry.qtyMax')}
+        <span class="nav-body-label" data-tip={ta('tip.entry.qtyMax')}>{ta('lbl.qtyMax')}</span>
+        <input type="number" min="1" max="99" step="1" value={entry.quantity.max ?? ''} placeholder={ta('ph.qtyNoMax')} data-tip={ta('tip.entry.qtyMax')} aria-label={ta('tip.entry.qtyMax')}
           onchange={(e) => setLimit('max', e.target.value)} />
       </div>
     {/if}

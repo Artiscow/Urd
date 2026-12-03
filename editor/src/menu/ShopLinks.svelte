@@ -11,11 +11,11 @@
 <span class="shop-links">
   {#if from === 'checkout'}
     {#if productsId}
-      <button type="button" class="linkish" title={ta('tip.shop.products')} onclick={() => ed.openCollection(productsId)}>{ta('ui.editCatalog')}</button>
+      <button type="button" class="linkish" data-tip={ta('tip.shop.products')} onclick={() => ed.openCollection(productsId)}>{ta('ui.editCatalog')}</button>
     {/if}
-    <button type="button" class="linkish" title={ta('tip.shop.shopPage')} onclick={() => ed.openPageWith('product')}>{ta('ui.goToShopPage')}</button>
+    <button type="button" class="linkish" data-tip={ta('tip.shop.shopPage')} onclick={() => ed.openPageWith('product')}>{ta('ui.goToShopPage')}</button>
   {:else}
-    <button type="button" class="linkish" title={ta('tip.shop.checkoutPage')} onclick={() => ed.openPageWith('checkout')}>{ta('ui.goToCheckoutPage')}</button>
+    <button type="button" class="linkish" data-tip={ta('tip.shop.checkoutPage')} onclick={() => ed.openPageWith('checkout')}>{ta('ui.goToCheckoutPage')}</button>
   {/if}
-  <button type="button" class="linkish" title={ta('tip.shop.currency')} onclick={() => ed.openPanel('site', { shop: true })}>{ta('settings.currency')}</button>
+  <button type="button" class="linkish" data-tip={ta('tip.shop.currency')} onclick={() => ed.openPanel('site', { shop: true })}>{ta('settings.currency')}</button>
 </span>

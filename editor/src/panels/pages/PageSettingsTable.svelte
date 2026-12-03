@@ -73,21 +73,21 @@
           <tbody>
             {#each pages as p (p.id)}
               <tr class:selected={p.id === id}>
-                <td class="pt-name"><button type="button" class="pt-open" aria-current={p.id === id ? 'true' : undefined} title={ta('tip.pages.openRow')} onclick={() => ed.openPageSettings(p.id)}>{p.title || p.id}</button></td>
+                <td class="pt-name"><button type="button" class="pt-open" aria-current={p.id === id ? 'true' : undefined} data-tip={ta('tip.pages.openRow')} onclick={() => ed.openPageSettings(p.id)}>{p.title || p.id}</button></td>
                 <td class="pt-path">{p.path}</td>
-                <td class="pt-c"><input type="radio" name="pt-front" checked={p.path === '/'} aria-label={ta('tip.pages.frontRadio')} title={ta('tip.pages.frontRadio')} onchange={() => makeFront(p)} /></td>
-                <td class="pt-c"><input type="checkbox" checked={!(siteDraft.nav?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.navOnPage')} title={ta('tip.pages.navOnPage')} onchange={(e) => ed.toggleNavOnPage(p.id, e.target.checked)} /></td>
+                <td class="pt-c"><input type="radio" name="pt-front" checked={p.path === '/'} aria-label={ta('tip.pages.frontRadio')} data-tip={ta('tip.pages.frontRadio')} onchange={() => makeFront(p)} /></td>
+                <td class="pt-c"><input type="checkbox" checked={!(siteDraft.nav?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.navOnPage')} data-tip={ta('tip.pages.navOnPage')} onchange={(e) => ed.toggleNavOnPage(p.id, e.target.checked)} /></td>
                 {#if stripShown}
-                  <td class="pt-c"><input type="checkbox" checked={!(siteDraft.nav?.announcement?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.announcementOnPage')} title={ta('tip.pages.announcementOnPage')} onchange={(e) => ed.toggleAnnouncementOnPage(p.id, e.target.checked)} /></td>
+                  <td class="pt-c"><input type="checkbox" checked={!(siteDraft.nav?.announcement?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.announcementOnPage')} data-tip={ta('tip.pages.announcementOnPage')} onchange={(e) => ed.toggleAnnouncementOnPage(p.id, e.target.checked)} /></td>
                 {/if}
                 {#if footerShown}
-                  <td class="pt-c"><input type="checkbox" checked={!(siteDraft.footer?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.footerOnPage')} title={ta('tip.pages.footerOnPage')} onchange={(e) => ed.toggleFooterOnPage(p.id, e.target.checked)} /></td>
+                  <td class="pt-c"><input type="checkbox" checked={!(siteDraft.footer?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.footerOnPage')} data-tip={ta('tip.pages.footerOnPage')} onchange={(e) => ed.toggleFooterOnPage(p.id, e.target.checked)} /></td>
                 {/if}
-                <td><input class="pt-cell" value={metaOf(p.id).searchTitle} placeholder={p.title} aria-label={ta('lbl.searchTitle')} title={ta('tip.seo.searchTitle')} onchange={(e) => ed.setPageMeta(p.id, 'searchTitle', e.target.value)} /></td>
-                <td><input class="pt-cell pt-wide" value={metaOf(p.id).description} placeholder={ta('pages.noDescription')} aria-label={ta('lbl.seoDescription')} title={ta('tip.seo.description')} onchange={(e) => ed.setPageMeta(p.id, 'description', e.target.value)} /></td>
-                <td class="pt-c"><input type="checkbox" checked={p.noindex === true} aria-label={ta('lbl.hideFromSearch')} title={ta('tip.seo.hideFromSearch')} onchange={(e) => ed.setPageNoindex(e.target.checked, p.id)} /></td>
+                <td><input class="pt-cell" value={metaOf(p.id).searchTitle} placeholder={p.title} aria-label={ta('lbl.searchTitle')} data-tip={ta('tip.seo.searchTitle')} onchange={(e) => ed.setPageMeta(p.id, 'searchTitle', e.target.value)} /></td>
+                <td><input class="pt-cell pt-wide" value={metaOf(p.id).description} placeholder={ta('pages.noDescription')} aria-label={ta('lbl.seoDescription')} data-tip={ta('tip.seo.description')} onchange={(e) => ed.setPageMeta(p.id, 'description', e.target.value)} /></td>
+                <td class="pt-c"><input type="checkbox" checked={p.noindex === true} aria-label={ta('lbl.hideFromSearch')} data-tip={ta('tip.seo.hideFromSearch')} onchange={(e) => ed.setPageNoindex(e.target.checked, p.id)} /></td>
                 <!-- Hidden from visitors: hiding a published page asks where its visitors go, so the box shows what stands once that is answered -->
-                <td class="pt-c"><input type="checkbox" checked={p.hidden === true} disabled={p.path === '/'} aria-label={ta('ui.hidden')} title={p.path === '/' ? ta('tip.pages.frontNoHide') : ta('tip.pages.hide')}
+                <td class="pt-c"><input type="checkbox" checked={p.hidden === true} disabled={p.path === '/'} aria-label={ta('ui.hidden')} data-tip={p.path === '/' ? ta('tip.pages.frontNoHide') : ta('tip.pages.hide')}
                   onchange={async (e) => { await ed.setPageHidden(p, e.target.checked); e.target.checked = p.hidden === true; }} /></td>
               </tr>
             {/each}

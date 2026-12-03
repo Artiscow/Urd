@@ -24,7 +24,7 @@
 </script>
 
 <span class="menu-search-wrap" class:filled={Boolean(get())}>
-  <input type="search" class="menu-search" placeholder={label ?? ta('menu.search')} aria-label={label ?? ta('menu.search')} title={title ?? (menu ? ta('tip.menu.search') : undefined)}
+  <input type="search" class="menu-search" placeholder={label ?? ta('menu.search')} aria-label={label ?? ta('menu.search')} data-tip={title ?? (menu ? ta('tip.menu.search') : undefined)}
     bind:value={get, set}
     onkeydown={keys} />
   {#if menu}<span class="menu-search-key" aria-hidden="true">/</span>{/if}

@@ -7,6 +7,7 @@
   import { liveTicks } from '../../lib/collection-bulk.js';
   import Dropdown from '../../lib/Dropdown.svelte';
   import CollectionMenu from './CollectionMenu.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   const view = $derived(ed.collectionsView[ed.panelCollection]);
@@ -32,8 +33,8 @@
 <!-- The heading itself stands for the screen reader; the controls around the name are a group of their own, since a heading holds no menu -->
 <h2 class="coll-heading-sr">{ta('panel.collections')}: {view?.name ?? ed.panelCollection}</h2>
 <div class="coll-heading" role="group" aria-label={ta('panel.collections')}>
-  <button type="button" class="coll-heading-up" title={ta('tip.collections.back')} onclick={back}>{ta('panel.collections')}</button>
-  <span class="coll-heading-sep" aria-hidden="true"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></span>
+  <button type="button" class="coll-heading-up" data-tip={ta('tip.collections.back')} onclick={back}>{ta('panel.collections')}</button>
+  <span class="coll-heading-sep" aria-hidden="true">{@html adminIcon('chevronRight')}</span>
   <span class="coll-heading-pick"><Dropdown compact value={ed.panelCollection} {options} title={ta('tip.collections.chooseCollection')} onchange={choose} /></span>
   <CollectionMenu id={ed.panelCollection} {ticks} {shownIds} onticks={(next) => (ed.panelTicks = next)} />
 </div>

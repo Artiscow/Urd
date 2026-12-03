@@ -141,7 +141,7 @@
     <div class="theme-presets">
       {#each THEME_PRESETS as pr (pr.id)}
         <button type="button" class="theme-preset" class:sel={activeThemePreset === pr.id}
-          title={`${pr.name} - ${pr.note}`} onclick={() => applyThemePreset(pr)}>
+          data-tip={`${pr.name} - ${pr.note}`} onclick={() => applyThemePreset(pr)}>
           <span class="tp-band">
             <i style="background:{pr.light.bg}"></i><i style="background:{pr.light.surface}"></i><i style="background:{pr.light.accent}"></i><i style="background:{pr.light.text}"></i>
           </span>

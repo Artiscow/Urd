@@ -14,9 +14,10 @@
   import IconButton from '../lib/rows/IconButton.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
 
-  const GRIP = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.4"/><circle cx="15" cy="6" r="1.4"/><circle cx="9" cy="12" r="1.4"/><circle cx="15" cy="12" r="1.4"/><circle cx="9" cy="18" r="1.4"/><circle cx="15" cy="18" r="1.4"/></svg>';
+  const GRIP = adminIcon('grip');
   /** The three tabs, each with the colour of where its changes stand. */
   const TABS = [
     { id: 'browser', word: 'drafts.tab.browser', tone: 'browser' },
@@ -238,7 +239,7 @@
     {#snippet head()}
       <span class="dw-grip" aria-hidden="true">{@html GRIP}</span>
       <h2 class="dw-title">{ta('panel.drafts')}</h2>
-      <span class="wip-tag" title={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>
+      <span class="wip-tag" data-tip={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>
       <span class="dw-space"></span>
       {#if ed.draftsPlace}
         <IconButton icon={ICONS.reset} size="sm" quiet label={ta('drafts.backToTab')} onclick={() => ed.resetDraftsPlace()} />
@@ -290,8 +291,8 @@
               {@const doc = hereDocs[part.part]}
               <div class="dw-item" class:later={!on} role="listitem">
                 <div class="dw-row">
-                  <input type="checkbox" class="tick-box dw-tick" checked={on} aria-label={nameOf(part)} title={ta('tip.drafts.tick')} onchange={() => ed.toggleLater(part.part)} />
-                  <button type="button" class="dw-go" title={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => ed.goToUnpublished(part)}>
+                  <input type="checkbox" class="tick-box dw-tick" checked={on} aria-label={nameOf(part)} data-tip={ta('tip.drafts.tick')} onchange={() => ed.toggleLater(part.part)} />
+                  <button type="button" class="dw-go" data-tip={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => ed.goToUnpublished(part)}>
                     <span class="saved-pic dw-pic" class:drawn={Boolean(doc)} style={doc ? thumbStyle : undefined} aria-hidden="true">{@html doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')}</span>
                     <span class="dw-words"><b>{nameOf(part)}</b><small>{lineOf(part)}</small></span>
                   </button>
@@ -299,7 +300,7 @@
                 {#if part.elsewhere}
                   <div class="dw-elsewhere">
                     <span>{ta('saved.elsewhere', { when: ed.whenSaved(part.elsewhere.savedAt), who: part.elsewhere.saver ?? '' })}</span>
-                    <button type="button" class="ghost" title={ta('tip.saved.use')} onclick={() => ed.useSaved(part.part)}>{ta('saved.use')}</button>
+                    <button type="button" class="ghost" data-tip={ta('tip.saved.use')} onclick={() => ed.useSaved(part.part)}>{ta('saved.use')}</button>
                   </div>
                 {/if}
               </div>
@@ -336,7 +337,7 @@
       <div class="dw-foot">
         {#if noteOpen}
           <form class="dw-note" transition:rowMotion onsubmit={(e) => { e.preventDefault(); void saveWithNote(); }}>
-            <input bind:this={noteEl} bind:value={note} maxlength="200" placeholder={ta('drafts.notePlaceholder')} title={ta('tip.drafts.note')} aria-label={ta('drafts.notePlaceholder')}
+            <input bind:this={noteEl} bind:value={note} maxlength="200" placeholder={ta('drafts.notePlaceholder')} data-tip={ta('tip.drafts.note')} aria-label={ta('drafts.notePlaceholder')}
               onkeydown={noteKeys} />
             <div class="dw-acts">
               <button type="button" class="ghost" onclick={() => void closeNote()}>{ta('confirm.cancel')}</button>
@@ -345,8 +346,8 @@
           </form>
         {:else}
           <div class="dw-acts">
-            <button type="button" class="ghost dw-save" title={ta('tip.save')} disabled={!ed.draftsTicked.length || ed.savedBusy || !ed.savedAvailable} onclick={openNote}>{@html ICONS.save}<span>{ta('drafts.saveTicked')}</span></button>
-            <button type="button" class="ghost dw-publish" disabled={!ed.publishGoing.size || !ed.auth?.allowed} title={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={() => ed.publishTicked()}>{@html ICONS.upload}<span>{ta('drafts.publishTicked')}</span></button>
+            <button type="button" class="ghost dw-save" data-tip={ta('tip.save')} disabled={!ed.draftsTicked.length || ed.savedBusy || !ed.savedAvailable} onclick={openNote}>{@html ICONS.save}<span>{ta('drafts.saveTicked')}</span></button>
+            <button type="button" class="ghost dw-publish" disabled={!ed.publishGoing.size || !ed.auth?.allowed} data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={() => ed.publishTicked()}>{@html ICONS.upload}<span>{ta('drafts.publishTicked')}</span></button>
           </div>
         {/if}
       </div>
@@ -358,7 +359,7 @@
   </FloatWindow>
 {:else if ed.draftsPill}
   <!-- Folded: the counts and the dot in the canvas's corner; a press opens the window where it stood -->
-  <button type="button" class="drafts-pill" title={ta('drafts.pillOpen')} aria-label={[ta('drafts.pillOpen'), ed.draftsWaiting ? ta(ed.draftsWaiting === 1 ? 'save.waiting.one' : 'save.waiting', { n: ed.draftsWaiting }) : '', ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'saved.news.one' : 'saved.news', { n: ed.draftsFresh }) : ''].filter(Boolean).join(', ')}
+  <button type="button" class="drafts-pill" data-tip={ta('drafts.pillOpen')} aria-label={[ta('drafts.pillOpen'), ed.draftsWaiting ? ta(ed.draftsWaiting === 1 ? 'save.waiting.one' : 'save.waiting', { n: ed.draftsWaiting }) : '', ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'saved.news.one' : 'saved.news', { n: ed.draftsFresh }) : ''].filter(Boolean).join(', ')}
     onclick={() => ed.openDrafts()} transition:menuMotion>
     <span class="dp-count tone-browser" aria-hidden="true"><i></i>{ed.draftsWaiting}</span>
     <span class="dp-count tone-saved" aria-hidden="true"><i></i>{ed.draftsSaved}</span>

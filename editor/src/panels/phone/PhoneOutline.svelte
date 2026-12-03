@@ -94,9 +94,9 @@
   <h2>{ta('lbl.phoneBlocks')}</h2>
   <span class="pc-tools">
     {#if sections.length > 1}
-      <button type="button" class="fold-all fold-toggle" class:collapse={allOpen} title={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} aria-label={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} onclick={toggleAll}>{@html ICONS.foldToggle}</button>
+      <button type="button" class="fold-all fold-toggle" class:collapse={allOpen} data-tip={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} aria-label={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} onclick={toggleAll}>{@html ICONS.foldToggle}</button>
     {/if}
-    <button type="button" class="pc-away" title={ta('phone.dockFold')} aria-label={ta('phone.dockFold')} onclick={onfold}>{@html ICONS.foldRight}</button>
+    <button type="button" class="pc-away" data-tip={ta('phone.dockFold')} aria-label={ta('phone.dockFold')} onclick={onfold}>{@html ICONS.foldRight}</button>
   </span>
 </div>
 <div class="pc-scroll" class:pc-table={ed.phoneColumnPref === 'table'} class:pc-flat={ed.phoneColumnPref === 'flat'} bind:this={scroller}>
@@ -106,12 +106,12 @@
     <div class="pc-group">
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="pc-sec" class:pc-at={s.id === atWork} data-section-head={s.id} onpointerenter={(e) => light(e, s.id)} onpointerleave={unlight}>
-      <button type="button" class="pc-name" title={s.words || undefined} aria-expanded={open} aria-current={s.id === atWork ? 'true' : undefined} onclick={() => toggle(s.id)}>
+      <button type="button" class="pc-name" data-tip={s.words || undefined} aria-expanded={open} aria-current={s.id === atWork ? 'true' : undefined} onclick={() => toggle(s.id)}>
         <span class="pc-chev" aria-hidden="true">{@html open ? ICONS.chevronDown : ICONS.chevronRight}</span>
         {#if s.words}<span class="pc-n">{s.n}</span><span class="pc-words">{s.words}</span>{:else}<span class="pc-words">{ta('diff.section', { n: s.n })}</span>{/if}
       </button>
       {#if !open}<span class="pc-count" aria-hidden="true">{s.count}</span><span class="sr-only">{ta('phone.blocks', { n: s.count })}</span>{/if}
-      {#if s.review}<span class="pc-review" role="img" title={ta('phone.needsReview')} aria-label={ta('phone.needsReview')}>{@html ICONS.phone}</span>{/if}
+      {#if s.review}<span class="pc-review" role="img" data-tip={ta('phone.needsReview')} aria-label={ta('phone.needsReview')}>{@html ICONS.phone}</span>{/if}
       <!-- The gear opens the section's menu and closes it at a second press, as the gear on the section's bar does -->
       <span class="pc-gear" data-opens-menu><IconButton size="sm" quiet icon={ICONS.gear} label={ta('phone.sectionSettings')} onclick={() => ed.bridge?.sendSectionSettings(s.id)} /></span>
     </div>

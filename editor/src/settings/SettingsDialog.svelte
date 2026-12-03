@@ -145,7 +145,7 @@
 </script>
 
 {#snippet keys()}
-  <button type="button" class="st-keys" title={ta('tip.shortcuts.open')} onclick={openKeys}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
+  <button type="button" class="st-keys" data-tip={ta('tip.shortcuts.open')} onclick={openKeys}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
 {/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -158,7 +158,7 @@
         <h2 id="st-title">{ta('settings.title')}</h2>
         <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} />
         <span class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</span>
-        <button type="button" class="st-close" aria-label={ta('ui.close')} title={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
+        <button type="button" class="st-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
       </div>
       <div class="st-sheet-cols">
         <div class="st-col st-col-look" {@attach keepPlace('sheet-look', query)}>
@@ -178,7 +178,7 @@
         <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} />
         <div class="st-nav-list">
           {#each navBands as band (band.id)}
-            <span class="st-nav-band" title={ta(band.tipKey)}>{ta(band.labelKey)}</span>
+            <span class="st-nav-band" data-tip={ta(band.tipKey)}>{ta(band.labelKey)}</span>
             {#each band.groups as group (group.id)}
               {@const lists = listsSettings(group)}
               {@const open = lists && opened.includes(group.id)}
@@ -186,7 +186,7 @@
                 <button type="button" class="st-nav-item" aria-current={marked === group.id ? 'true' : undefined}
                   aria-expanded={lists ? open : undefined} aria-controls={lists ? `st-nav-sub-${group.id}` : undefined} onclick={() => jump(group.id, lists)}>
                   {@html ICONS[GROUP_ICONS[group.id]] ?? ''}<span class="st-nav-name">{ta(group.labelKey)}</span>
-                  {#if group.shared}<span class="st-nav-shared" title={ta('tip.settings.shared')}>{ta('settings.shared')}</span>{/if}
+                  {#if group.shared}<span class="st-nav-shared" data-tip={ta('tip.settings.shared')}>{ta('settings.shared')}</span>{/if}
                 </button>
                 {#if lists}
                   <!-- The section's settings, each a way to its row; folded, they are out of reach of the keys and the screen reader -->
@@ -211,7 +211,7 @@
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="st-content" bind:this={contentEl} onscroll={track} onwheel={scrollingByHand} ontouchstart={scrollingByHand} onkeydown={scrollingByHand} onpointerdown={scrollingByHand}
         {@attach keepPlace('dialog', query)}>
-        <button type="button" class="st-close" aria-label={ta('ui.close')} title={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
+        <button type="button" class="st-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
         <SettingsBody place="dialog" {query} />
       </div>
     </div>
@@ -423,8 +423,6 @@
 
   .st-nav-item :global(svg) {
     flex: none;
-    width: 16px;
-    height: 16px;
   }
 
   .st-nav-name {

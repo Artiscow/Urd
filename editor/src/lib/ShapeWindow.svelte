@@ -567,9 +567,8 @@
     min-height: 26px;
   }
 
-  /* A choice of many keeps to its column: its buttons share the width and give up their side room first */
+  /* A choice of many keeps to its column: its buttons give up their side room first */
   .sw-row :global(.choice-seg button) {
-    min-width: 0;
     padding-inline: 2px;
   }
 

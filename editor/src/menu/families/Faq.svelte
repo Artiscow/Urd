@@ -43,7 +43,7 @@
     <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.questions')} key={(item, i) => i}
       onmove={moveFaqItem} onremove={removeFaqItem} onadd={addFaqItem} addLabel={ta('ui.addQuestion')}>
       {#snippet row(item, i)}
-        <input value={item.q} title={ta('tip.faq.question')} aria-label={ta('tip.faq.question')}
+        <input value={item.q} data-tip={ta('tip.faq.question')} aria-label={ta('tip.faq.question')}
           onchange={(e) => setFaqItem(i, { q: e.target.value })} />
       {/snippet}
     </ListEditor>

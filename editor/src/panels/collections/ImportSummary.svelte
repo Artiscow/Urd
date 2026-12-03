@@ -23,7 +23,7 @@
   <div class="ip-chips" role="group" aria-label={ta('csv.filter')}>
     {#each chips as c (c.status)}
       <button type="button" class="ip-chip" class:on={filter === c.status} aria-pressed={filter === c.status}
-        title={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
+        data-tip={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
         {#if c.status !== 'all'}<span class="ip-dot ip-d-{c.status}" aria-hidden="true"></span>{/if}
         {ta(`csv.status.${c.status}`)} <span class="ip-n">{c.n}</span>
       </button>
@@ -45,7 +45,7 @@
             {#if item.entry.image && item.status !== 'refused'}
               <img class="ip-thumb" src={item.entry.image} alt="" />
             {:else}
-              <span class="ip-num" title={item.row ? ta('csv.rowNumber', { n: item.row }) : ''}>{item.row ?? ''}</span>
+              <span class="ip-num" data-tip={item.row ? ta('csv.rowNumber', { n: item.row }) : ''}>{item.row ?? ''}</span>
             {/if}
             <span class="ip-t">
               <b>{ed.plainTitle(item.entry.title) || ta('csv.noTitle')}</b>

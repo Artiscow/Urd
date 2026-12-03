@@ -52,7 +52,7 @@
         <h2 id={titleId}>{title}</h2>
         {#if lead}<div class="rw-lead">{@render lead()}</div>{/if}
       </div>
-      <button type="button" class="rw-close" aria-label={ta('ui.close')} title={ta('ui.close')} onclick={() => close()}>{@html ICONS.cross}</button>
+      <button type="button" class="rw-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={() => close()}>{@html ICONS.cross}</button>
     </header>
     <div class="rw-body" bind:this={bodyEl} tabindex="-1">{@render children()}</div>
     {#if foot}<footer class="rw-foot">{@render foot(close)}</footer>{/if}

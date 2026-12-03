@@ -35,7 +35,7 @@
       onchange={(v) => ed.setTextStyle({ fontFamily: v || null })} />
   </Setting>
   <Setting source="theme" own={Boolean(wholeStyle.size)} reset={() => ed.setTextStyle({ fontSize: null })}>
-    <label title={ta('tip.wholeSize')}>{ta('lbl.wholeSize')}
+    <label data-tip={ta('tip.wholeSize')}>{ta('lbl.wholeSize')}
       <input type="number" min={SIZE_MIN} max={SIZE_MAX} step="1" value={wholeStyle.size} placeholder={ta('tt.inheritFont')}
         onchange={(e) => typeWholeSize(e.target)} /></label>
   </Setting>

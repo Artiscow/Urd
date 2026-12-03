@@ -39,18 +39,18 @@
 </script>
 
 {#if shown}
-  <div class="look-choice" role="group" aria-label={label} title={heading ? undefined : title}>
+  <div class="look-choice" role="group" aria-label={label} data-tip={heading ? undefined : title}>
     {#if heading}<SubHeading text={label} {title} />{/if}
     <div class="look-grid" {@attach intoView(current)}>
       {#each shown.all as d (d.id)}
-        <button type="button" class="look-tile" class:on={d.id === current} class:beyond={shown.more && !shown.inRun.has(d.id)} aria-pressed={d.id === current} title={d.about || d.name}
+        <button type="button" class="look-tile" class:on={d.id === current} class:beyond={shown.more && !shown.inRun.has(d.id)} aria-pressed={d.id === current} data-tip={d.about || d.name}
           onclick={() => { if (d.id !== current) onpick(d.id); }}>
           <span class="look-pic">{#if d.picture}<img src={d.picture} alt="" loading="lazy" onerror={(e) => (e.currentTarget.hidden = true)} />{/if}</span>
           <span class="look-name">{d.name}</span>
         </button>
       {/each}
       {#if onopen}
-        <button type="button" class="look-tile look-all" title={ta('tip.lookChoice.all')} onclick={onopen}>
+        <button type="button" class="look-tile look-all" onclick={onopen}>
           <span class="look-pic">{@html ICONS.designs}</span>
           <span class="look-name">{ta(shown.more && !ownPanel ? 'lookChoice.all' : 'lookChoice.full')}</span>
         </button>
@@ -162,9 +162,8 @@
     display: none;
   }
 
-  .look-all .look-pic :global(svg) {
-    width: 1.4rem;
-    height: 1.4rem;
+  .look-all .look-pic {
+    --urd-icon: 20px;
     opacity: 0.75;
   }
 

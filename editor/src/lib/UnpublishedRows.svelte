@@ -66,14 +66,14 @@
     <div class="unpub-item" class:later={kept} role="listitem">
       <div class="unpub-row">
         {#if ontick}
-          <input type="checkbox" class="tick-box unpub-tick" checked={goes(part.part)} disabled={fixed} aria-label={nameOf(part)} title={fixed ? undefined : ta('tip.drafts.tick')} onchange={(e) => pressTick(e, part.part)} />
+          <input type="checkbox" class="tick-box unpub-tick" checked={goes(part.part)} disabled={fixed} aria-label={nameOf(part)} data-tip={fixed ? undefined : ta('tip.drafts.tick')} onchange={(e) => pressTick(e, part.part)} />
         {/if}
-        <button type="button" class="unpub-go" title={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => onpick(part)}>
+        <button type="button" class="unpub-go" data-tip={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => onpick(part)}>
           <span class="unpub-sign">{@html KINDS[part.kind].icon}</span>
           <span class="unpub-name">{nameOf(part)}</span>
           {#if state}<span class="unpub-kind">{state}</span>{/if}
         </button>
-        <button type="button" class="unpub-chev" class:open={isOpen} aria-expanded={isOpen} aria-controls={`unpub-steps-${uid}-${keyOf(part)}`} aria-label={ta('tip.unpublished.steps', { name: nameOf(part) })} title={ta('tip.unpublished.steps', { name: nameOf(part) })} onclick={() => toggle(part)}>{@html ICONS.chevronDown}</button>
+        <button type="button" class="unpub-chev" class:open={isOpen} aria-expanded={isOpen} aria-controls={`unpub-steps-${uid}-${keyOf(part)}`} aria-label={ta('tip.unpublished.steps', { name: nameOf(part) })} data-tip={ta('tip.unpublished.steps', { name: nameOf(part) })} onclick={() => toggle(part)}>{@html ICONS.chevronDown}</button>
       </div>
       {#if isOpen}
         {@const list = stepsForPart(part, steps, typeof publishedAt === 'function' ? publishedAt(partName(part)) : publishedAt)}
@@ -88,7 +88,7 @@
       {#if part.elsewhere && onuse}
         <div class="unpub-elsewhere">
           <span>{ta('saved.elsewhere', { when: whenSaved(part.elsewhere.savedAt), who: part.elsewhere.saver ?? '' })}</span>
-          <button type="button" class="ghost" title={ta('tip.saved.use')} onclick={() => onuse(part)}>{ta('saved.use')}</button>
+          <button type="button" class="ghost" data-tip={ta('tip.saved.use')} onclick={() => onuse(part)}>{ta('saved.use')}</button>
         </div>
       {/if}
     </div>
@@ -199,10 +199,6 @@
     opacity: 0.8;
   }
 
-  .unpub-sign :global(svg) {
-    width: 0.85rem;
-    height: 0.85rem;
-  }
 
   .unpub-name {
     flex: 1 1 auto;
@@ -253,8 +249,6 @@
   }
 
   .unpub-chev :global(svg) {
-    width: 0.75rem;
-    height: 0.75rem;
     transition: transform var(--urd-motion-state) ease;
   }
 
@@ -289,10 +283,6 @@
     opacity: 0.7;
   }
 
-  .unpub-step-ico :global(svg) {
-    width: 0.75rem;
-    height: 0.75rem;
-  }
 
   .unpub-step-words {
     flex: 1 1 auto;

@@ -3,7 +3,7 @@
   let { label, value, picture = '', title = undefined, onclick } = $props();
 </script>
 
-<button type="button" class="menu-row row-picture" {title} {onclick}>
+<button type="button" class="menu-row row-picture" data-tip={title} {onclick}>
   {#if picture}{#key picture}<img class="row-picture-img" src={picture} alt="" loading="lazy" onerror={(e) => (e.currentTarget.hidden = true)} />{/key}{/if}
   <span class="row-picture-words"><span class="menu-group-title">{label}</span>{#if value}<span class="menu-group-value">{value}</span>{/if}</span>
 </button>

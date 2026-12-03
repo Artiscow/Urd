@@ -123,7 +123,7 @@ test('the update check names and links the release on offer and the one installe
   assert.match(action, /TITLE="\$\{NAME:-Urd \$TAG\}"/);
   assert.match(action, /gh release edit "\$TAG" --repo "\$REPO" --title "\$TITLE" --notes "\$BODY"/);
   const panel = readFileSync(new URL('../editor/src/panels/UpdatePanel.svelte', import.meta.url), 'utf8');
-  assert.match(panel, /<a class="update-release" href=\{updateInfo\.release\.url\} target="_blank" rel="noopener noreferrer" title=\{ta\('update\.releaseOnGitHub'\)\}>/);
+  assert.match(panel, /<a class="update-release" href=\{updateInfo\.release\.url\} target="_blank" rel="noopener noreferrer" data-tip=\{ta\('update\.releaseOnGitHub'\)\}>/);
   assert.match(panel, /releaseLabel\(updateInfo\.release\.name, updateInfo\.target\)/);
 });
 

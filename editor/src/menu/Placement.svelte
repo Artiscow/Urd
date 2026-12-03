@@ -21,11 +21,12 @@
   import { blockWords } from '$engine/anchor-model.js';
   import { stackOrder, phoneSetupOf } from '$engine/phone-order.js';
   import { phonePlaceKeeping, hasPhonePlace, phoneStackOf, flowing, phoneSideCells, phoneHasMiddle } from '$engine/phone-moves.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const sections = $derived(ed.sections);
   const { setBlockAnchor, mutateBlock, setBlockFrame, setBlockFit, setBlockSize, setBlockPhoneSize, setBlockHeightMode, setBlockHeightAlign, canStretch, designWidth, setStickyPhone, setBlockPhonePlace, setBlockPhoneCells, setBlockPhoneHeight, resetPhoneWords, handlePhoneUnpin } = ed;
-  const RESET_ICON = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 103-6.7"/><path d="M3 4v5h5"/></svg>';
+  const RESET_ICON = adminIcon('reset');
 
   /** Sets the pinning's own settings; a setting given as undefined goes back to the standard and is removed. */
   function setSticky(patch) {
@@ -137,7 +138,7 @@
         })} />
       {#if selectedBlock.sticky}
         <Setting own={(selectedBlock.sticky.mode ?? 'scroll') !== 'scroll'} reset={() => setSticky({ mode: undefined })}>
-          <label title={ta('tip.stickyMode')}>{ta('lbl.stickyMode')}
+          <label data-tip={ta('tip.stickyMode')}>{ta('lbl.stickyMode')}
             <Dropdown value={selectedBlock.sticky.mode ?? 'scroll'}
               options={[['scroll', ta('opt.sticky.modeScroll')], ['screen', ta('opt.sticky.modeScreen')]]}
               onchange={(v) => setSticky({ mode: v })} /></label>
@@ -149,7 +150,7 @@
         <!-- The offset applies only to the edges the block is docked to, so with both axes centred it has no effect and is hidden. -->
         {#if selectedBlock.sticky.mode !== 'screen' || (selectedBlock.sticky.dock ?? 'bottom-right') !== 'middle-center'}
           <Setting own={(selectedBlock.sticky.offset ?? 16) !== 16} reset={() => setSticky({ offset: 16 })}>
-            <label title={selectedBlock.sticky.mode === 'screen' ? ta('tip.stickyEdge') : ta('tip.stickyOffset')}>
+            <label data-tip={selectedBlock.sticky.mode === 'screen' ? ta('tip.stickyEdge') : ta('tip.stickyOffset')}>
               {selectedBlock.sticky.mode === 'screen' ? ta('lbl.stickyEdge') : ta('lbl.stickyOffset')}
               <input type="number" min="0" max="400" value={selectedBlock.sticky.offset ?? 16}
                 onchange={(e) => setSticky({ offset: Math.max(0, Number(e.target.value) || 0) })} /></label>
@@ -157,14 +158,14 @@
         {/if}
         {#if selectedBlock.sticky.mode === 'screen'}
           <Setting own={(selectedBlock.sticky.dock ?? 'bottom-right') !== 'bottom-right'} reset={() => setSticky({ dock: undefined })}>
-            <label title={ta('tip.stickyDock')}>{ta('lbl.stickyDock')}
+            <label data-tip={ta('tip.stickyDock')}>{ta('lbl.stickyDock')}
               <Dropdown value={selectedBlock.sticky.dock ?? 'bottom-right'}
                 options={DOCK_OPTIONS.map(([v, key]) => [v, ta(key)])}
                 onchange={(v) => setSticky({ dock: v })} /></label>
           </Setting>
         {:else}
           <Setting own={selectedBlock.sticky.until != null} reset={() => setSticky({ until: null })}>
-            <label title={ta('tip.stickyUntil')}>{ta('lbl.stickyUntil')}
+            <label data-tip={ta('tip.stickyUntil')}>{ta('lbl.stickyUntil')}
               <Dropdown value={selectedBlock.sticky.until ?? ''}
                 options={stickyUntilOptions()}
                 onchange={(v) => setSticky({ until: v || null })} /></label>
@@ -177,18 +178,18 @@
 {#snippet menuFrame()}
   <span class="mini-label">{ta('lbl.desktopPlacement')}</span>
   <div class="frame-grid">
-    <label title={ta('tip.frame.x')}>{ta('frame.x')}<input type="number" step="0.5" value={selectedBlock.frame.x}
+    <label data-tip={ta('tip.frame.x')}>{ta('frame.x')}<input type="number" step="0.5" value={selectedBlock.frame.x}
       onchange={(e) => setBlockFrame('x', Number(e.target.value))} /></label>
-    <label title={ta('tip.frame.y')}>{ta('frame.y')}<input type="number" step="1" value={selectedBlock.frame.y}
+    <label data-tip={ta('tip.frame.y')}>{ta('frame.y')}<input type="number" step="1" value={selectedBlock.frame.y}
       onchange={(e) => setBlockFrame('y', Number(e.target.value))} /></label>
-    <label title={ta('tip.frame.w')}>{ta('frame.w')}<input type="number" step="0.5" min="1" value={selectedBlock.frame.w}
+    <label data-tip={ta('tip.frame.w')}>{ta('frame.w')}<input type="number" step="0.5" min="1" value={selectedBlock.frame.w}
       onchange={(e) => setBlockFrame('w', Number(e.target.value))} /></label>
-    <label title={ta('tip.frame.h')}>{ta('frame.h')}<input type="number" step="1" min="1" value={selectedBlock.frame.h}
+    <label data-tip={ta('tip.frame.h')}>{ta('frame.h')}<input type="number" step="1" min="1" value={selectedBlock.frame.h}
       onchange={(e) => setBlockFrame('h', Number(e.target.value))} /></label>
-    <label title={ta('tip.frameZ')}>
+    <label data-tip={ta('tip.frameZ')}>
       {ta('frame.z')}<input type="number" step="1" value={selectedBlock.frame.z ?? 1}
       onchange={(e) => setBlockFrame('z', Number(e.target.value))} /></label>
-    <label title={ta('tip.frame.rot')}>{ta('frame.rot')}<input type="number" step="1" value={selectedBlock.frame.rot ?? 0}
+    <label data-tip={ta('tip.frame.rot')}>{ta('frame.rot')}<input type="number" step="1" value={selectedBlock.frame.rot ?? 0}
       onchange={(e) => setBlockFrame('rot', Number(e.target.value))} /></label>
   </div>
   <!-- The phone: a block flows in the reading order as on desktop, or is pinned to its own place in the row grid (ADR-0019), which the crossed pin unpins -->
@@ -205,7 +206,7 @@
   </div>
   <!-- Its words on the phone: the desktop's, or its own, written in the phone view (ADR-0033), with the way back to the desktop's -->
   {#if selectedBlock.phoneWordsAble}
-    <div class="setting" title={ta('tip.phoneWords')}>
+    <div class="setting" data-tip={ta('tip.phoneWords')}>
       <div class="setting-body">
         <span class="mini-label">{ta('lbl.phoneWords')}</span>
         <span class="setting-source">{ta(selectedBlock.phoneWords ? 'opt.phoneWords.own' : 'opt.phoneWords.desktop')}</span>
@@ -257,13 +258,13 @@
 {#if FOLLOWS_CONTENT.has(selectedBlock.type)}
   <!-- The height (ADR-0025 decision 3): the box is the content's, or the block's own with the content placed in it, which stands in the height's row -->
   <Setting own={selectedBlock.height?.mode === 'own'} reset={() => setBlockHeightMode('content')}>
-    <label title={ta('tip.height')}>{ta('lbl.height')}
+    <label data-tip={ta('tip.height')}>{ta('lbl.height')}
       <Dropdown value={selectedBlock.height?.mode === 'own' ? 'own' : 'content'}
         options={[['content', ta('opt.height.content')], ['own', ta('opt.height.own')]]}
         onchange={(v) => setBlockHeightMode(v)} /></label>
     {#if selectedBlock.height?.mode === 'own'}
       {@const align = ['middle', 'bottom', 'stretch'].includes(selectedBlock.height.align) ? selectedBlock.height.align : 'top'}
-      <label title={ta('tip.heightAlign')}>{ta('lbl.heightAlign')}
+      <label data-tip={ta('tip.heightAlign')}>{ta('lbl.heightAlign')}
         <Dropdown value={align}
           options={[['top', ta('opt.heightAlign.top')], ['middle', ta('opt.heightAlign.middle')], ['bottom', ta('opt.heightAlign.bottom')],
             ...(canStretch() || align === 'stretch' ? [['stretch', ta('opt.heightAlign.stretch')]] : [])]}
@@ -284,7 +285,7 @@
       words={blockWords(selectedBlock)} path={ed.pageEntry()?.path ?? '/'} onchange={(name) => setBlockAnchor(name)} />
   {/key}
   {#if selectedBlock.anchor && selectedBlock.hideMobile}
-    <span class="field-note" title={ta('menu.anchorHiddenMobile')}><i class="note-dot"></i>{ta('lbl.hideMobile')}</span>
+    <span class="field-note" data-tip={ta('menu.anchorHiddenMobile')}><i class="note-dot"></i>{ta('lbl.hideMobile')}</span>
   {/if}
 {/snippet}
 <!-- The frame's numbers on the desktop and the line of the phone's placement, a group of their own -->

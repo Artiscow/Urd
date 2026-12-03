@@ -159,7 +159,7 @@
 {#snippet list()}
   <!-- An empty title, so the head's tooltip does not reach into the list -->
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="cap-pop" class:cap-tiles={tiles} popover="manual" title="" role="group" aria-label={addWords} bind:this={pop} use:dismiss={{ close: () => { open = false; openedByHover = false; }, opener }} onkeydown={keys} onpointerenter={hoverIn} onpointerleave={hoverOut} {@attach placePop} transition:menuMotion>
+  <div class="cap-pop" class:cap-tiles={tiles} popover="manual" data-tip="" role="group" aria-label={addWords} bind:this={pop} use:dismiss={{ close: () => { open = false; openedByHover = false; }, opener }} onkeydown={keys} onpointerenter={hoverIn} onpointerleave={hoverOut} {@attach placePop} transition:menuMotion>
     <p class="cap-pop-title">{addWords}</p>
     {#each offered as [one, caps] (one)}
       {#if !area}<p class="mini-label">{ta(AREA_WORDS[one])}</p>{/if}
@@ -188,7 +188,7 @@
 {#if offered.length && form === 'head'}
   <span class="cap-add-wrap">
     <button type="button" class="icon-btn cap-add-head" bind:this={opener} aria-expanded={open}
-      title="" aria-label={ta('cap.add')} onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut}>{@html ICONS.plus}</button>
+      data-tip="" aria-label={ta('cap.add')} onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut}>{@html ICONS.plus}</button>
     {#if open}{@render list()}{/if}
   </span>
 {:else if offered.length && form === 'button'}
@@ -205,7 +205,7 @@
       {#if card}
         <div class="cap-placed" transition:rowMotion><Capability id={cap.id} group={card.group} children={card.children} atFoot /></div>
       {:else}
-        <button type="button" class="cap-add-name" data-cap-add={cap.id} title={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
+        <button type="button" class="cap-add-name" data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
       {/if}
     {/each}
   </div>
@@ -214,7 +214,7 @@
   <span class="cap-icons" role="group" aria-label={addWords}>
     {#each all as [cap, lit] (cap.id)}
       <button type="button" class="cap-icon-btn" class:lit data-cap-add={lit ? undefined : cap.id}
-        title={lit ? ta(`cap.${cap.id}`) : `${ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })}: ${ta(`cap.about.${cap.id}`)}`}
+        data-tip={lit ? ta(`cap.${cap.id}`) : `${ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })}: ${ta(`cap.about.${cap.id}`)}`}
         aria-label={lit ? ta('cap.goTo', { name: ta(`cap.${cap.id}`) }) : ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })}
         onclick={(e) => (lit ? toCard(cap, e) : pick(cap))}>{@html CAP_ICONS[cap.icon] ?? ''}</button>
     {/each}
@@ -225,7 +225,7 @@
     <p class="mini-label">{ta('cap.add')}</p>
     <div class="cap-chips" role="group" aria-label={addWords}>
       {#each offered[0][1] as cap (cap.id)}
-        <button type="button" class="cap-add-chip" data-cap-add={cap.id} title={ta(`cap.about.${cap.id}`)} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
+        <button type="button" class="cap-add-chip" data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
       {/each}
     </div>
   </div>

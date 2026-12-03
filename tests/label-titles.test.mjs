@@ -1,5 +1,5 @@
 /**
- * Every label in the editor carries a «?» tooltip (`title`), the panel rule in AGENTS.md: a setting is explained in its tooltip, never in prose beside it (0.7.10.7).
+ * Every label in the editor carries the admin's drawn tooltip (`data-tip`, the engine's tip.js), as AGENTS.md's tooltip rule asks, never the browser's title text.
  * The files are read through Svelte's own parser, so the markup is walked as a tree, never scanned as text.
  */
 import { test } from 'node:test';
@@ -21,7 +21,7 @@ function svelteFiles(dir) {
   return out;
 }
 
-/** The lines of the labels in `source` without a title; a spread may carry one, so it counts as titled. */
+/** The lines of the labels in `source` without a drawn tooltip; a spread may carry one, so it counts as having it. */
 function untitledLabels(source) {
   const root = parse(source, { modern: true });
   const lines = [];
@@ -29,7 +29,7 @@ function untitledLabels(source) {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) { for (const n of node) visit(n); return; }
     if (node.type === 'RegularElement' && node.name === 'label') {
-      const titled = node.attributes.some((a) => a.type === 'SpreadAttribute' || (a.type === 'Attribute' && a.name === 'title'));
+      const titled = node.attributes.some((a) => a.type === 'SpreadAttribute' || (a.type === 'Attribute' && a.name === 'data-tip'));
       if (!titled) lines.push(source.slice(0, node.start).split('\n').length);
     }
     for (const [key, value] of Object.entries(node)) {
@@ -41,20 +41,21 @@ function untitledLabels(source) {
   return lines;
 }
 
-test('untitledLabels: a label without a title is found, a titled one and one inside a branch are told apart', () => {
+test('untitledLabels: a label without a drawn tooltip is found, one with it and one inside a branch are told apart', () => {
   const src = [
     '<label>{ta("lbl.size")} <input /></label>',
+    '<label data-tip={ta("tip.size")}>{ta("lbl.size")} <input /></label>',
     '<label title={ta("tip.size")}>{ta("lbl.size")} <input /></label>',
     '{#if open}<label>{ta("lbl.color")}</label>{/if}',
     '<label {...rest}>{ta("lbl.name")}</label>',
   ].join('\n');
-  assert.deepEqual(untitledLabels(src), [1, 3]);
+  assert.deepEqual(untitledLabels(src), [1, 3, 4], 'the browser\'s title is no tooltip');
 });
 
-test('every label in the editor carries a tooltip', () => {
+test('every label in the editor carries the drawn tooltip', () => {
   const missing = [];
   for (const file of ROOTS.flatMap(svelteFiles)) {
     for (const line of untitledLabels(readFileSync(file, 'utf8'))) missing.push(`${file.slice(SRC.length)}:${line}`);
   }
-  assert.deepEqual(missing, [], `labels without a title:\n${missing.join('\n')}`);
+  assert.deepEqual(missing, [], `labels without a drawn tooltip:\n${missing.join('\n')}`);
 });

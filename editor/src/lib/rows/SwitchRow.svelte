@@ -5,7 +5,7 @@
   getContext('setting-row')?.switched();
 </script>
 
-<label class="gridmenu-snap row-switch" class:muted={disabled} {title}>
+<label class="gridmenu-snap row-switch" class:muted={disabled} data-tip={title}>
   <input type="checkbox" role="switch" {checked} {disabled} data-field={field} onchange={(e) => onchange(e.currentTarget.checked)} />
   {#if lead}{@render lead()}{/if}{label}
 </label>

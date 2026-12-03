@@ -29,10 +29,10 @@
     {#if changed.length}<span class="ad-diff">{ta('adminDesign.differs', { parts: joined(changed) })}</span>{/if}
   </span>
   {#if changed.length}
-    <button type="button" class="ad-act" title={ta('tip.adminDesign.back', { name })} onclick={() => applyDesign(standing, c)}>{@html ICONS.reset}<span>{ta('adminDesign.back', { name })}</span></button>
+    <button type="button" class="ad-act" data-tip={ta('tip.adminDesign.back', { name })} onclick={() => applyDesign(standing, c)}>{@html ICONS.reset}<span>{ta('adminDesign.back', { name })}</span></button>
   {/if}
   {#if undoable}
-    <button type="button" class="ad-act" title={ta('tip.adminDesign.undo')} onclick={() => undoDesign(c)}>{@html ICONS.undo}<span>{ta('ui.undo')}</span></button>
+    <button type="button" class="ad-act" data-tip={ta('tip.adminDesign.undo')} onclick={() => undoDesign(c)}>{@html ICONS.undo}<span>{ta('ui.undo')}</span></button>
   {/if}
 </div>
 
@@ -81,8 +81,4 @@
     border-color: var(--urd-color-accent);
   }
 
-  .ad-act :global(svg) {
-    width: 13px;
-    height: 13px;
-  }
 </style>

@@ -4,6 +4,7 @@
 // ta() is called as the picker opens, never at module level (ADR-0012).
 import { ta } from './i18n.js';
 import { nativeAnchoring, anchorName } from './anchored.js';
+import { adminIcon } from './admin-icons.js';
 
 let panel = null;
 let teardown = null;
@@ -13,9 +14,9 @@ const SAVED_KEY = 'urd-saved-colors';
 /** The theme's colours and their names, the names read as the picker opens (ADR-0012: never at module level). */
 const THEME_TOKENS = [['text', 'lbl.textColor'], ['accent', 'setup.accentPick'], ['bg', 'lbl.background'], ['surface', 'color.surface']];
 /** The close button carries a drawn cross, never a character. */
-const CROSS_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
+const CROSS_SVG = adminIcon('close');
 /** The bin every deletion draws, as the block's bar draws it (BIN_SVG in preview-edit.js). */
-const BIN_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8.5 6V3h7v3"/><path d="M5.5 6l1 15h11l1-15"/><path d="M10 10.5v6M14 10.5v6"/></svg>';
+const BIN_SVG = adminIcon('bin');
 
 export function closeColorPicker() {
   teardown?.();
@@ -98,7 +99,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   const close = el2('button', 'urd-cp-close');
   close.innerHTML = CROSS_SVG;
   close.type = 'button';
-  close.title = ta('ui.close');
+  close.dataset.tip = ta('ui.close');
+  close.setAttribute('aria-label', close.dataset.tip);
   head.appendChild(close);
   panel.appendChild(head);
 
@@ -119,7 +121,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   alpha.max = '100';
   alpha.step = '1';
   alpha.className = 'urd-cp-alpha';
-  alpha.title = ta('cp.alpha');
+  alpha.dataset.tip = ta('cp.alpha');
+  alpha.setAttribute('aria-label', alpha.dataset.tip);
 
   const fields = el2('div', 'urd-cp-fields');
   const hexInput = document.createElement('input');
@@ -130,7 +133,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
     input.type = 'number';
     input.min = '0';
     input.max = '255';
-    input.title = label;
+    input.dataset.tip = label;
+    input.setAttribute('aria-label', input.dataset.tip);
     return input;
   });
 
@@ -205,8 +209,9 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   if (window.EyeDropper) {
     const eye = el2('button', 'urd-cp-eye');
     eye.type = 'button';
-    eye.title = ta('cp.eyedropper');
-    eye.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 2l4 4-3 3-4-4 3-3z"/><path d="M15 5L4 16l-1 5 5-1L19 9"/></svg>';
+    eye.dataset.tip = ta('cp.eyedropper');
+    eye.setAttribute('aria-label', eye.dataset.tip);
+    eye.innerHTML = adminIcon('eyedropper');
     eye.addEventListener('click', async () => {
       try {
         const result = await new window.EyeDropper().open();
@@ -221,7 +226,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   const swatch = (hex, onclickExtra) => {
     const dot = el2('button', 'urd-cp-token');
     dot.type = 'button';
-    dot.title = hex;
+    dot.dataset.tip = hex;
+    dot.setAttribute('aria-label', dot.dataset.tip);
     dot.style.background = hex;
     dot.addEventListener('click', () => {
       if (setFromHex(hex)) commit();
@@ -241,7 +247,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
     const hex = computedHex(color) ?? color;
     if (!hex) continue;
     const dot = swatch(hex);
-    dot.title = ta('cp.tokenTitleShort', { name });
+    dot.dataset.tip = ta('cp.tokenTitleShort', { name });
+    dot.setAttribute('aria-label', dot.dataset.tip);
     tokens.appendChild(dot);
   }
   probe.remove();
@@ -251,13 +258,15 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   }
 
   // Saved: the owner's fixed palette, a store shared with the admin color picker.
-  // The plus button saves the current color; the × on a dot removes it.
+  // The plus button saves the current colour; the bin on a dot removes it.
   let saved = readStore(SAVED_KEY);
   const savedLabel = el2('div', 'urd-cp-label urd-cp-label-row');
   savedLabel.appendChild(el2('span', null, ta('cp.saved')));
-  const addSaved = el2('button', 'urd-cp-add', '+');
+  const addSaved = el2('button', 'urd-cp-add');
   addSaved.type = 'button';
-  addSaved.title = ta('cp.saveTitle');
+  addSaved.innerHTML = adminIcon('plus');
+  addSaved.dataset.tip = ta('cp.saveTitle');
+  addSaved.setAttribute('aria-label', addSaved.dataset.tip);
   savedLabel.appendChild(addSaved);
   const savedRow = el2('div', 'urd-cp-tokens');
   const renderSaved = () => {
@@ -268,7 +277,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
       const del = el2('button', 'urd-cp-del');
       del.innerHTML = BIN_SVG;
       del.type = 'button';
-      del.title = ta('cp.removeSaved');
+      del.dataset.tip = ta('cp.removeSaved');
+      del.setAttribute('aria-label', del.dataset.tip);
       del.addEventListener('click', () => {
         saved = saved.filter((c) => c !== hex);
         localStorage.setItem(SAVED_KEY, JSON.stringify(saved));

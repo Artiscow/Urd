@@ -60,17 +60,17 @@
   {:else}
   {#each siteDraft.pages as p (p.id)}
     <div class="page-row" class:current={p.id === pageId} class:page-hidden={p.hidden}>
-      <input class="page-title" value={ed.pageFieldValue(p, 'title')} title={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-invalid={ed.pageFieldError(p.id, 'title') ? 'true' : undefined}
+      <input class="page-title" value={ed.pageFieldValue(p, 'title')} data-tip={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-label={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-invalid={ed.pageFieldError(p.id, 'title') ? 'true' : undefined}
         oninput={(e) => ed.typePageField(p.id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(p, 'title', e.target.value)} />
       {#if p.path === '/'}
-        <span class="page-path" title={ta('tip.pages.homeLocked')}>/</span>
+        <span class="page-path" data-tip={ta('tip.pages.homeLocked')}>/</span>
       {:else}
-        <input class="page-slug" value={ed.pageFieldValue(p, 'slug')} title={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} aria-invalid={ed.pageFieldError(p.id, 'slug') ? 'true' : undefined}
+        <input class="page-slug" value={ed.pageFieldValue(p, 'slug')} data-tip={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} aria-label={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} aria-invalid={ed.pageFieldError(p.id, 'slug') ? 'true' : undefined}
           oninput={(e) => ed.typePageField(p.id, 'slug', e.target.value)} onchange={(e) => ed.commitPageField(p, 'slug', e.target.value)} />
       {/if}
       <span class="row-tools">
         <!-- The parts of a template still to fill in on the page, marked on the page itself -->
-        {#if openOn(p)}<span class="page-fills" title={ta('tip.pages.fills', { count: openOn(p) })}>{openOn(p)}</span>{/if}
+        {#if openOn(p)}<span class="page-fills" data-tip={ta('tip.pages.fills', { count: openOn(p) })}>{openOn(p)}</span>{/if}
         <!-- Shown or hidden from visitors: hiding a published page asks where its visitors go -->
         <IconButton icon={p.hidden ? ICONS.eyeOff : ICONS.eye} class={p.hidden ? 'row-hidden' : ''} disabled={p.path === '/'} pressed={p.hidden === true}
           label={p.path === '/' ? ta('tip.pages.frontNoHide') : p.hidden ? ta('tip.pages.hiddenShow') : ta('tip.pages.hide')}
@@ -81,21 +81,21 @@
     </div>
   {/each}
   <!-- Old addresses sent on: the Redirects dialog -->
-  <button type="button" class="ghost action redirects-open" title={ta('tip.redirects.open')} onclick={() => ed.openRedirects()}>
+  <button type="button" class="ghost action redirects-open" data-tip={ta('tip.redirects.open')} onclick={() => ed.openRedirects()}>
     {@html ICONS.redirect}<span>{ta('ui.redirects')}</span>
     {#if ed.redirectRules.length}<span class="redirects-count">{ed.redirectRules.length}</span>{/if}
   </button>
   {/if}
   <hr class="gridmenu-divider" />
   <input data-new-page placeholder={ta('ph.newPageName')} bind:value={() => ed.newPageTitle, (v) => { ed.newPageTitle = v; newPageError = null; }}
-    title={newPageError ?? ''} aria-invalid={newPageError ? 'true' : undefined}
+    data-tip={newPageError ?? ''} aria-label={newPageError ?? ''} aria-invalid={newPageError ? 'true' : undefined}
     onkeydown={(e) => e.key === 'Enter' && createPage()} />
-  <button class="ghost action" title={ta('hint.pages.autoMenu')}
+  <button class="ghost action" data-tip={ta('hint.pages.autoMenu')}
     onclick={createPage} disabled={!ed.newPageTitle.trim()}>{ta('ui.createPage')}</button>
   <span class="mini-label">{ta('canvas.tabPresets')}</span>
   <div class="page-template-grid" style={thumbThemeStyle}>
     <div class="page-template-card" class:picked={ed.newPageTemplate === null}>
-      <button class="page-template-pick" title={ta('tip.pages.blankPick')}
+      <button class="page-template-pick" data-tip={ta('tip.pages.blankPick')}
         onclick={() => (ed.newPageTemplate = null)}>
         <span class="page-template-thumb">{@html pageThumb({ sections: [] })}</span>
         <span class="page-template-name">{ta('ui.blankPage')}</span>
@@ -103,7 +103,7 @@
     </div>
     {#each PAGE_PRESETS as p (p.id)}
       <div class="page-template-card" class:picked={ed.newPageTemplate === `preset:${p.id}`}>
-        <button class="page-template-pick" title={ta('tip.pages.templatePick', { name: ta(p.labelKey) })}
+        <button class="page-template-pick" data-tip={ta('tip.pages.templatePick', { name: ta(p.labelKey) })}
           onclick={() => (ed.newPageTemplate = ed.newPageTemplate === `preset:${p.id}` ? null : `preset:${p.id}`)}>
           <span class="page-template-thumb">{@html builtinPageThumbs[p.id]}</span>
           <span class="page-template-name">{ta(p.labelKey)}</span>
@@ -116,12 +116,12 @@
     <div class="page-template-grid" style={thumbThemeStyle}>
       {#each templateIds.filter((id) => templateStores[id]?.data?.mal?.kind === 'page') as id (id)}
         <div class="page-template-card" class:picked={ed.newPageTemplate === id}>
-          <button class="page-template-pick" title={ta('tip.pages.templatePick', { name: templateStores[id].data.mal.name })}
+          <button class="page-template-pick" data-tip={ta('tip.pages.templatePick', { name: templateStores[id].data.mal.name })}
             onclick={() => (ed.newPageTemplate = ed.newPageTemplate === id ? null : id)}>
             <span class="page-template-thumb">{@html pageThumb(templateStores[id].data.page)}</span>
             <span class="page-template-name">{templateStores[id].data.mal.name}</span>
           </button>
-          <button class="page-template-del danger" title={ta('canvas.deleteTemplate')}
+          <button class="page-template-del danger" data-tip={ta('canvas.deleteTemplate')} aria-label={ta('canvas.deleteTemplate')}
             onclick={() => handleDeleteTemplate({ id })}>{@html ICONS.bin}</button>
         </div>
       {/each}

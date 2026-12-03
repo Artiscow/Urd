@@ -298,12 +298,12 @@
 {#snippet tools(kind, list)}
   {#each list as tool, i (i)}
     {#if tool.tag}
-      <span class="cb-tag" title={tool.tip || undefined}>{tool.text}</span>
+      <span class="cb-tag" data-tip={tool.tip || undefined}>{tool.text}</span>
     {:else if tool.more}
       <button type="button" class="cb-tool" aria-label={tool.label} aria-haspopup="menu" aria-expanded={cb.menu?.editor === kind} bind:this={moreEls[kind]}
         onpointerenter={(e) => moreEnter(e, kind, i)} onpointerleave={moreLeave} onclick={() => morePress(kind, i)}>{@html tool.html}</button>
     {:else}
-      <button type="button" class="cb-tool" class:on={tool.pressed} class:danger={tool.danger} class:word={!tool.html} title={tool.tip || undefined} aria-label={tool.label}
+      <button type="button" class="cb-tool" class:on={tool.pressed} class:danger={tool.danger} class:word={!tool.html} data-tip={tool.tip || undefined} aria-label={tool.label}
         aria-pressed={tool.pressed === null ? undefined : tool.pressed} disabled={tool.disabled} data-opens-menu={tool.opensMenu ? '' : undefined} data-page-pop={tool.pagePop ? '' : undefined} onclick={() => cb.press(kind, i)}>{#if tool.html}{@html tool.html}{:else}{tool.text}{/if}</button>
     {/if}
   {/each}
@@ -314,7 +314,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="canvas-bar" class:cb-off={!sectionPlace} role="toolbar" tabindex="-1" aria-label={ta('canvas.sectionTools')} aria-hidden={sectionPlace ? undefined : 'true'} inert={!sectionPlace} data-canvas-tool bind:offsetWidth={sw} bind:offsetHeight={sh}
     style="left: {sectionAt.left / zoom.value}px; top: {sectionAt.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
-    <span class="cb-name" title={sectionName}>{sectionName}</span>
+    <span class="cb-name" data-tip={sectionName}>{sectionName}</span>
     {@render tools('section', cb.section.tools)}
   </div>
 {/if}
@@ -325,10 +325,10 @@
     style="left: {navPlace.left / zoom.value}px; top: {navPlace.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <span class="cb-nav-head">
       <span class="cb-name">{ta('canvas.navBarName')}</span>
-      <button type="button" class="cb-tool" title={ta('canvas.navSettings')} aria-label={ta('canvas.navSettings')} onclick={navSettings}>{@html ICONS.gear}</button>
+      <button type="button" class="cb-tool" data-tip={ta('canvas.navSettings')} aria-label={ta('canvas.navSettings')} onclick={navSettings}>{@html ICONS.gear}</button>
     </span>
     {#each navSteps as step (step.what)}
-      <span class="cb-step" role="group" aria-label={step.name} title={step.name}>
+      <span class="cb-step" role="group" aria-label={step.name} data-tip={step.name}>
         <span class="cb-step-mark" aria-hidden="true">{@html step.icon}</span>
         <button type="button" class="cb-tool" aria-label={ta('canvas.navSmaller', { name: step.name })} disabled={!phoneStep(ed.siteDraft.nav, step.what, -1)} onclick={() => navStep(step.what, -1)}>{@html ICONS.minus}</button>
         <span class="cb-step-value">{step.value}</span>
@@ -343,7 +343,7 @@
   <div class="canvas-bar" class:cb-off={!blockPlace} role="toolbar" tabindex="-1" aria-label={ta(cb.block.set ? 'canvas.setTools' : 'canvas.blockTools')} aria-hidden={blockPlace ? undefined : 'true'} inert={!blockPlace} data-canvas-tool bind:offsetWidth={bw} bind:offsetHeight={bh}
     style="left: {blockAt.left / zoom.value}px; top: {blockAt.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <!-- A set's bar is named by its count, the first of its tools -->
-    {#if blockName && !cb.block.set}<span class="cb-name" title={blockName}>{blockName}</span>{/if}
+    {#if blockName && !cb.block.set}<span class="cb-name" data-tip={blockName}>{blockName}</span>{/if}
     {@render tools('block', cb.block.tools)}
   </div>
 {/if}

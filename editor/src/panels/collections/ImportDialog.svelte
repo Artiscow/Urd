@@ -39,11 +39,11 @@
           <h2 id="ip-title">{ta('csv.title', { file: session.fileName })}</h2>
           <p>{ta(session.read.rows.length === 1 ? 'csv.into.one' : 'csv.into', { n: session.read.rows.length, name })} · {ta(`csv.sep.${session.read.sep === ';' ? 'semicolon' : session.read.sep === '\t' ? 'tab' : 'comma'}`)}</p>
           {#if session.read.ignored.length}
-            <p class="ip-ignored" title={ta('tip.csv.ignored')}>{ta('csv.ignored', { list: session.read.ignored.join(', ') })}</p>
+            <p class="ip-ignored" data-tip={ta('tip.csv.ignored')}>{ta('csv.ignored', { list: session.read.ignored.join(', ') })}</p>
           {/if}
         </div>
-        <button type="button" class="ip-cells" title={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'dialog' })}>{ta('csv.cells')}</button>
-        <button type="button" class="ip-x" bind:this={closeEl} title={ta('tip.csv.cancel')} aria-label={ta('tip.csv.cancel')} onclick={() => dialogEl.close()}>{@html ICONS.cross}</button>
+        <button type="button" class="ip-cells" data-tip={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'dialog' })}>{ta('csv.cells')}</button>
+        <button type="button" class="ip-x" bind:this={closeEl} data-tip={ta('tip.csv.cancel')} aria-label={ta('tip.csv.cancel')} onclick={() => dialogEl.close()}>{@html ICONS.cross}</button>
       </div>
       <div class="ip-body"><ImportSummary /></div>
       <div class="ip-foot"><ImportChoices /></div>

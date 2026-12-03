@@ -42,23 +42,23 @@
 
 {#if area === 'content'}
   {#snippet quoteWords()}
-    <label title={ta('tip.quote.text')}>{ta('lbl.quoteText')}
+    <label data-tip={ta('tip.quote.text')}>{ta('lbl.quoteText')}
       <input value={selectedBlock.props.text ?? ''}
         onchange={(e) => setBlockProp('text', e.target.value)} /></label>
-    <label title={ta('tip.quote.name')}>{ta('lbl.quoteName')}
+    <label data-tip={ta('tip.quote.name')}>{ta('lbl.quoteName')}
       <input value={selectedBlock.props.attribution ?? ''}
         onchange={(e) => setBlockProp('attribution', e.target.value)} /></label>
-    <label title={ta('tip.quote.role')}>{ta('lbl.quoteRole')}
+    <label data-tip={ta('tip.quote.role')}>{ta('lbl.quoteRole')}
       <input value={selectedBlock.props.role ?? ''}
         onchange={(e) => setBlockProp('role', e.target.value)} /></label>
     <!-- The short quote's portrait, framed in its circle in the image editor -->
     {#if selectedBlock.props.variant === 'short'}
-      <label title={ta('tip.quote.portrait')} class="ghost filepick">
+      <label data-tip={ta('tip.quote.portrait')} class="ghost filepick">
         {ta('ui.quotePortrait')}
         <input type="file" accept="image/*" onchange={setQuotePortrait} />
       </label>
       {#if selectedBlock.props.image}
-        <button class="ghost" title={ta('tip.quote.editPortrait')} onclick={openImageEditor}>{ta('ui.quotePortraitEdit')}</button>
+        <button class="ghost" data-tip={ta('tip.quote.editPortrait')} onclick={openImageEditor}>{ta('ui.quotePortraitEdit')}</button>
         <button class="ghost action danger" onclick={() => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.image = ''; delete b.props.imageStyle; })}>{@html ICONS.bin} {ta('ui.quotePortraitRemove')}</button>
       {/if}
     {/if}

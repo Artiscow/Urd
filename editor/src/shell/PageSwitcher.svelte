@@ -117,7 +117,7 @@
     onclick={toggle}><span class="page-btn-name">{current?.title ?? ''}</span>{@html ICONS.caret}</button>
   {#if open}
     <div class="tool-pop page-pop" transition:menuMotion role="dialog" aria-label={ta('tip.switchPage')}>
-      <label class="page-find" title={ta('ph.findPage')}>
+      <label class="page-find" data-tip={ta('ph.findPage')}>
         {@html ICONS.search}
         <input type="text" bind:this={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; }} placeholder={ta('ph.findPage')} aria-label={ta('ph.findPage')} onkeydown={onSearchKey} />
       </label>
@@ -125,23 +125,23 @@
         {#each shown as p, i (p.id)}
           <!-- The row carries the one highlight, marked by the pointer moving over it and by the arrow keys alike -->
           <div class="page-row-sw" class:current={p.id === ed.pageId} class:marked={i === marked} data-index={i} onpointermove={() => { if (marked !== i) marked = i; }}>
-            <button type="button" class="ghost page-open" title={ta('tip.openPage', { page: p.title || p.id })} onclick={() => openPage(p)}>
+            <button type="button" class="ghost page-open" data-tip={ta('tip.openPage', { page: p.title || p.id })} onclick={() => openPage(p)}>
               <span class="page-name">{p.title || p.id}</span>
-              {#if p.path === '/'}<span class="page-mark" title={ta('tip.pages.isFront')}>{@html ICONS.home}</span>{/if}
-              {#if p.hidden}<span class="page-mark page-hidden" title={ta('tip.pages.hiddenMark')}>{@html ICONS.eyeOff}</span>{/if}
-              {#if p.noindex}<span class="page-mark" title={ta('lbl.hideFromSearch')}>{@html ICONS.searchOff}</span>{/if}
-              {#if drafted.has(p.id)}<span class="page-dot" title={ta('tip.pageDraft')}></span>{/if}
+              {#if p.path === '/'}<span class="page-mark" data-tip={ta('tip.pages.isFront')}>{@html ICONS.home}</span>{/if}
+              {#if p.hidden}<span class="page-mark page-hidden" data-tip={ta('tip.pages.hiddenMark')}>{@html ICONS.eyeOff}</span>{/if}
+              {#if p.noindex}<span class="page-mark" data-tip={ta('lbl.hideFromSearch')}>{@html ICONS.searchOff}</span>{/if}
+              {#if drafted.has(p.id)}<span class="page-dot" data-tip={ta('tip.pageDraft')}></span>{/if}
               <span class="page-path">{p.path}</span>
             </button>
-            <button type="button" class="ghost page-gear" title={ta('tip.pageSettingsOf', { page: p.title || p.id })} aria-label={ta('tip.pageSettingsOf', { page: p.title || p.id })} onclick={() => settings(p.id)}>{@html ICONS.gear}</button>
+            <button type="button" class="ghost page-gear" data-tip={ta('tip.pageSettingsOf', { page: p.title || p.id })} aria-label={ta('tip.pageSettingsOf', { page: p.title || p.id })} onclick={() => settings(p.id)}>{@html ICONS.gear}</button>
           </div>
         {:else}
           <span class="page-none">{ta('page.noneFound')}</span>
         {/each}
       </div>
       <span class="page-sep" aria-hidden="true"></span>
-      <button type="button" class="ghost page-act" title={ta('tip.pageSettingsOf', { page: current?.title ?? '' })} onclick={() => settings(ed.pageId)}>{@html ICONS.gear}<span>{ta('ui.pageSettingsFor', { page: current?.title ?? '' })}</span></button>
-      <button type="button" class="ghost page-act" title={ta('tip.newPage')} onclick={newPage}>{@html ICONS.plus}<span>{ta('ui.newPage')}</span></button>
+      <button type="button" class="ghost page-act" data-tip={ta('tip.pageSettingsOf', { page: current?.title ?? '' })} onclick={() => settings(ed.pageId)}>{@html ICONS.gear}<span>{ta('ui.pageSettingsFor', { page: current?.title ?? '' })}</span></button>
+      <button type="button" class="ghost page-act" data-tip={ta('tip.newPage')} onclick={newPage}>{@html ICONS.plus}<span>{ta('ui.newPage')}</span></button>
     </div>
   {/if}
 </span>
@@ -288,10 +288,6 @@
     opacity: 1;
   }
 
-  .page-mark :global(svg) {
-    width: 12px;
-    height: 12px;
-  }
 
   .page-dot {
     width: 6px;

@@ -71,8 +71,8 @@
 </script>
 
 <span class="toolmenu undo-group" role="group" aria-label={ta('history.title')}>
-  <button type="button" class="ghost undo-btn" disabled={!steps.undo.length || Boolean(ed.looking)} title={undoTip} aria-label={undoTip} onclick={() => ed.undo()}>{@html ICONS.undo}</button>
-  <button type="button" class="ghost undo-btn" disabled={!steps.redo.length || Boolean(ed.looking)} title={redoTip} aria-label={redoTip} onclick={() => ed.redo()}>{@html ICONS.redo}</button>
+  <button type="button" class="ghost undo-btn" disabled={!steps.undo.length || Boolean(ed.looking)} data-tip={undoTip} aria-label={undoTip} onclick={() => ed.undo()}>{@html ICONS.undo}</button>
+  <button type="button" class="ghost undo-btn" disabled={!steps.redo.length || Boolean(ed.looking)} data-tip={redoTip} aria-label={redoTip} onclick={() => ed.redo()}>{@html ICONS.redo}</button>
   <button type="button" class="ghost undo-caret" class:open disabled={(!steps.undo.length && !steps.redo.length) || Boolean(ed.looking)} aria-label={ta('tip.steps')} aria-expanded={open}
     onclick={press} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)}>{@html ICONS.caret}</button>
   {#if open}
@@ -82,13 +82,13 @@
         {#each ahead as step, i (`r${i}`)}
           {@const l = label(step)}
           <!-- An undone step: forward to it, as many redos as it stands from «now» -->
-          <button type="button" class="ghost step-row step-ahead" title={ta('tip.stepForward')} onclick={() => ed.goSteps('forward', ahead.length - i)}>
+          <button type="button" class="ghost step-row step-ahead" data-tip={ta('tip.stepForward')} onclick={() => ed.goSteps('forward', ahead.length - i)}>
             <span class="step-ico">{@html l.icon}</span><span class="step-words">{l.text}{#if l.page}<span class="step-page">{` · ${l.page}`}</span>{/if}</span><small>{ta('history.undone')}</small>
           </button>
         {/each}
         {#each steps.undo as step, i (`u${i}`)}
           {@const l = label(step)}
-          <button type="button" class="ghost step-row" class:step-now={i === 0} title={i === 0 ? ta('tip.stepNow') : ta('tip.stepBack')} aria-current={i === 0 ? 'step' : undefined}
+          <button type="button" class="ghost step-row" class:step-now={i === 0} data-tip={i === 0 ? ta('tip.stepNow') : ta('tip.stepBack')} aria-current={i === 0 ? 'step' : undefined}
             onclick={() => { if (i) ed.goSteps('back', i); }}>
             <span class="step-ico">{@html l.icon}</span><span class="step-words">{l.text}{#if l.page}<span class="step-page">{` · ${l.page}`}</span>{/if}</span><small>{ago(step.at)}</small>
           </button>
@@ -97,11 +97,11 @@
       <span class="steps-sep" aria-hidden="true"></span>
       <!-- The two ends: every draft discarded, and every undone step (or the discard) brought back -->
       <span class="steps-foot">
-        <button type="button" class="ghost step-row step-start" disabled={!ed.dirty} title={ta('tip.discard')} onclick={() => ed.askDiscard()}>
+        <button type="button" class="ghost step-row step-start" disabled={!ed.dirty} onclick={() => ed.askDiscard()}>
           <span class="step-ico" aria-hidden="true">{@html ICONS.restore}</span><span class="step-words">{ta('ui.discard')}</span>
         </button>
         {#if redoCount || discardOnTop}
-          <button type="button" class="ghost step-row step-redo-all" title={ta('tip.redoAll')} onclick={redoAll}>
+          <button type="button" class="ghost step-row step-redo-all" data-tip={ta('tip.redoAll')} onclick={redoAll}>
             <span class="step-ico">{@html ICONS.redo}</span><span class="step-words">{ta('ui.redoAll')}</span>
           </button>
         {/if}
@@ -222,10 +222,6 @@
     opacity: 0.75;
   }
 
-  .step-ico :global(svg) {
-    width: 14px;
-    height: 14px;
-  }
 
   .step-words {
     min-width: 0;

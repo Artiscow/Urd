@@ -201,7 +201,7 @@
       if (folded) folds.set(surface, id, e.currentTarget.open);
     }}>
     <!-- A fold the owner opens by its heading is followed into view as it opens (lib/follow-open.js); one opened by «All open» or a tool of the bar is not -->
-    <summary title={tip} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }}><span class="menu-group-title">{title}</span>{#if typeof value === 'function'}<span class="menu-group-value mark">{@render value()}</span>{:else}<span class="menu-group-value">{value}</span>{/if}</summary>
+    <summary data-tip={tip} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }}><span class="menu-group-title">{title}</span>{#if typeof value === 'function'}<span class="menu-group-value mark">{@render value()}</span>{:else}<span class="menu-group-value">{value}</span>{/if}</summary>
     <div class="group-items" {@attach extraRows}>
       {@render children()}
       {#each placedNames as name (name)}

@@ -23,7 +23,7 @@
   {#snippet cartCheckout()}
     <LinkField label={ta('lbl.checkoutPage')} title={ta('tip.cart.checkout')} pagesOnly value={linkOf(selectedBlock.props)} onchange={setBlockLink} />
     <Setting key="currency">
-      <label title={ta('tip.product.currency')}>{ta('lbl.currency')}
+      <label data-tip={ta('tip.product.currency')}>{ta('lbl.currency')}
         <input value={selectedBlock.props.currency ?? 'kr'}
           onchange={(e) => setBlockProp('currency', e.target.value)} /></label>
     </Setting>

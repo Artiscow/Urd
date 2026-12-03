@@ -80,7 +80,7 @@
               <span class="saved-acts">
                 {#if lookable(row)}<button type="button" class="ghost saved-act" onclick={() => onlook(row, { both: true })}>{ta('drafts.lookBoth')}</button>{/if}
                 {#if onkeep && row.kind === 'page'}<button type="button" class="ghost saved-act" onclick={() => onkeep(row)}>{ta('drafts.keepBoth')}</button>{/if}
-                <button type="button" class="ghost saved-act" title={ta('tip.saved.openMine')} onclick={() => onopen(row)}>{row.device ? ta('drafts.useFrom', { from: row.device }) : ta('saved.use')}</button>
+                <button type="button" class="ghost saved-act" data-tip={ta('tip.saved.openMine')} onclick={() => onopen(row)}>{row.device ? ta('drafts.useFrom', { from: row.device }) : ta('saved.use')}</button>
               </span>
             </div>
           {/if}
@@ -93,7 +93,7 @@
             {#if row.here === 'same'}
               <span class="saved-here">{@html ICONS.check}{ta('saved.heldHere')}</span>
             {:else if row.here === 'none' || row.here === 'behind'}
-              <button type="button" class="ghost saved-open" title={ta('tip.saved.open')} onclick={() => onopen(row)}>{ta('saved.open')}</button>
+              <button type="button" class="ghost saved-open" data-tip={ta('tip.saved.open')} onclick={() => onopen(row)}>{ta('saved.open')}</button>
             {/if}
             <IconButton icon={ICONS.bin} size="sm" danger class={armed === row.part ? 'armed' : ''} label={armed === row.part ? ta('saved.removeArmed') : ta('saved.remove', { name: nameOf(row) })} onclick={() => pressBin(row)} />
           </div>

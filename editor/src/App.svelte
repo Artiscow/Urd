@@ -122,7 +122,7 @@
 <div class="editor" data-layout={ed.adminLayout} data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
-    <button class="chrome-restore" onclick={ed.toggleChrome} title={ta('tip.backToEdit')}>{@html ICONS.pencil} {ta('ui.edit')}</button>
+    <button class="chrome-restore" onclick={ed.toggleChrome} data-tip={ta('tip.backToEdit')}>{@html ICONS.pencil} {ta('ui.edit')}</button>
   {/if}
 
   <TopBar />
@@ -135,7 +135,7 @@
 
       <!-- The tab layouts keep the panel's column standing with its tabs while no panel is open, or folded to a handle at the edge -->
       {#if (ed.adminLayout === 'panel-tabs' || ed.adminLayout === 'page-tabs') && (ed.panelFolded || (ed.adminLayout === 'page-tabs' && !ed.activePanel))}
-        <button type="button" class="panel-handle" class:hidden={!ed.chromeVisible} title={ta('ui.openPanel')} aria-label={ta('ui.openPanel')} onclick={() => ed.unfoldPanel()}>{@html ICONS.foldRight}</button>
+        <button type="button" class="panel-handle" class:hidden={!ed.chromeVisible} data-tip={ta('ui.openPanel')} aria-label={ta('ui.openPanel')} onclick={() => ed.unfoldPanel()}>{@html ICONS.foldRight}</button>
       {:else if ed.activePanel || ed.adminLayout === 'panel-tabs' || ed.adminLayout === 'page-tabs'}
         <!-- The two-column collections editor widens the panel while a collection is open in it -->
         <!-- The panel opens where it was left: each panel, each block's and section's docked menu, and each collection in the Collections panel (lib/scroll-place.js) -->
@@ -149,7 +149,7 @@
               <!-- The two columns name the open collection in the heading's place, with its menu beside the name -->
               <CollectionHeading />
             {:else}
-              <h2 title={ed.PANEL_INTROS[ed.activePanel]?.map((k) => ta(k)).join('\n')}>{ed.PANEL_LABELS[ed.activePanel]}</h2>
+              <h2 data-tip={ed.PANEL_INTROS[ed.activePanel]?.map((k) => ta(k)).join('\n')}>{ed.PANEL_LABELS[ed.activePanel]}</h2>
             {/if}
             <span class="panel-head-tools">
               <!-- The docked menu's actions for the selected block and its way to add a capability to it (ADR-0031), as in the floating menu's head -->
@@ -157,13 +157,13 @@
               {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.propsQuery.trim()}<CapabilityAdd />{/if}
               {#if ed.panelHasGroups}
                 <button type="button" class="fold-all fold-toggle" class:collapse={ed.panelAllOpen}
-                  title={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')}
+                  data-tip={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')}
                   aria-label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')}
                   onclick={ed.togglePanelGroups}>{@html ICONS.foldToggle}</button>
               {/if}
               <!-- The panel's own button to fold it away; the tab layouts have theirs beside the tabs (PanelNav) -->
               {#if ed.adminLayout !== 'panel-tabs' && ed.adminLayout !== 'page-tabs'}
-                <button type="button" class="fold-all panel-fold" title={ta('ui.foldPanel')} aria-label={ta('ui.foldPanel')} onclick={() => (ed.activePanel = null)}>{@html ICONS.foldLeft}</button>
+                <button type="button" class="fold-all panel-fold" data-tip={ta('ui.foldPanel')} aria-label={ta('ui.foldPanel')} onclick={() => (ed.activePanel = null)}>{@html ICONS.foldLeft}</button>
               {/if}
             </span>
           </div>
@@ -313,7 +313,7 @@
         <!-- The one action the status offers, such as «Undo» after a delete of several entries -->
         <button type="button" class="toast-act" onclick={() => { const run = ed.statusAction.run; ed.setStatus(''); run(); }}>{ed.statusAction.label}</button>
       {/if}
-      <button class="toast-x" onclick={() => ed.setStatus('')} title={ta('ui.close')}>{@html ICONS.cross}</button>
+      <button class="toast-x" onclick={() => ed.setStatus('')} data-tip={ta('ui.close')} aria-label={ta('ui.close')}>{@html ICONS.cross}</button>
     </div>
   {/if}
 </div>

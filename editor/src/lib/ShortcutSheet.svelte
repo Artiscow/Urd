@@ -7,6 +7,7 @@
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
   import { SHORTCUT_GROUPS, KEY_LABELS, POINTER_TOKENS, ARROW_TOKENS } from './shortcuts.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   let { onclose } = $props();
   let dialogEl = $state(null);
@@ -29,11 +30,7 @@
   });
 
   /** The arrows drawn on a key: one up, one down, or the four of the arrow keys. */
-  const ARROW_PATHS = {
-    up: ['M12 19V5M6 11l6-6 6 6'],
-    down: ['M12 5v14M6 13l6 6 6-6'],
-    arrows: ['M12 3v7M9 6l3-3 3 3', 'M12 21v-7M9 18l3 3 3-3', 'M3 12h7M6 9l-3 3 3 3', 'M21 12h-7M18 9l3 3-3 3'],
-  };
+  const KEY_ICONS = { up: 'keyUp', down: 'keyDown', arrows: 'keyArrows' };
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -43,17 +40,17 @@
   <div class="sk-card">
     <div class="sk-head">
       <h2 id="sk-title">{ta('shortcuts.title')}</h2>
-      <button type="button" class="sk-close" aria-label={ta('ui.close')} title={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
+      <button type="button" class="sk-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
     </div>
     <div class="sk-body">
       <div class="sk-cols">
       {#each SHORTCUT_GROUPS as group (group.id)}
         <section class="sk-group">
-          <h3 title={group.tipKey ? ta(group.tipKey) : undefined}>{ta(group.labelKey)}</h3>
+          <h3 data-tip={group.tipKey ? ta(group.tipKey) : undefined}>{ta(group.labelKey)}</h3>
           <dl>
             {#each group.rows as row (row.labelKey)}
               <div class="sk-row">
-              <dt title={row.tipKey ? ta(row.tipKey) : undefined}>{ta(row.labelKey)}</dt>
+              <dt data-tip={row.tipKey ? ta(row.tipKey) : undefined}>{ta(row.labelKey)}</dt>
               <dd>
                 {#each row.ways as way, wi (wi)}
                   {#if wi}<span class="sk-or">{ta('shortcuts.or')}</span>{/if}
@@ -62,9 +59,7 @@
                       {#if ti}<span class="sk-plus" aria-hidden="true">+</span>{/if}
                       {#if ARROW_TOKENS.includes(token)}
                         <kbd class="sk-arrow" role="img" aria-label={ta(KEY_LABELS[token])}>
-                          <svg viewBox="0 0 24 24" width={token === 'arrows' ? 16 : 12} height={token === 'arrows' ? 16 : 12} fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                            {#each ARROW_PATHS[token] as d (d)}<path {d} />{/each}
-                          </svg>
+                          {@html adminIcon(KEY_ICONS[token])}
                         </kbd>
                       {:else if KEY_LABELS[token]}
                         <kbd class:sk-pointer={POINTER_TOKENS.includes(token)}>{ta(KEY_LABELS[token])}</kbd>

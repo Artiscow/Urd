@@ -9,6 +9,7 @@
   import { searchItemsAny } from '$engine/search-langs.js';
   import { searchLangs } from './search-langs.svelte.js';
   import { arrangeCommands, canPin, flatItems, readRecent, rememberCommand, RECENT_KEY } from './command-palette.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   /** `pinned` holds the site's shared shortcut ids (site.shortcuts), shown first for everyone; `onpin` toggles one, and without it the rows carry no pin. */
   let { commands = [], pinned = [], onpin = null, onclose } = $props();
@@ -76,7 +77,7 @@
   onclick={(e) => downOnBackdrop && e.target === e.currentTarget && close()}>
   <div class="kp-card" onkeydown={onKey}>
     <div class="kp-field">
-      <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+      {@html adminIcon('search')}
       <!-- svelte-ignore a11y_autofocus -->
       <input type="text" class="kp-input" placeholder={ta('palette.search')} aria-label={ta('palette.title')} bind:value={query} autofocus
         aria-controls="kp-list" aria-describedby={items[marked] ? `kp-${marked}` : undefined} />
@@ -101,7 +102,7 @@
               </button>
               <!-- The pin writes the command into the site's shared shortcuts, published with the site, so it stands first for everyone who edits it -->
               {#if onpin && (isPinned || canPin(item.id))}
-                <button type="button" class="kp-pin" class:on={isPinned} aria-pressed={isPinned} title={ta(isPinned ? 'tip.palette.unpin' : 'tip.palette.pin')} aria-label={ta(isPinned ? 'tip.palette.unpin' : 'tip.palette.pin')}
+                <button type="button" class="kp-pin" class:on={isPinned} aria-pressed={isPinned} data-tip={ta(isPinned ? 'tip.palette.unpin' : 'tip.palette.pin')} aria-label={ta(isPinned ? 'tip.palette.unpin' : 'tip.palette.pin')}
                   onclick={() => onpin(item.id)}>{@html ICONS.pin}</button>
               {/if}
             </div>
@@ -173,8 +174,6 @@
 
   .kp-field :global(svg) {
     flex-shrink: 0;
-    width: 16px;
-    height: 16px;
     opacity: 0.6;
   }
 
@@ -242,7 +241,7 @@
     opacity: 0.3;
     cursor: pointer;
   }
-  .kp-pin :global(svg) { flex: none; width: 14px; height: 14px; }
+  .kp-pin :global(svg) { flex: none; }
   .kp-row:hover .kp-pin,
   .kp-row.marked .kp-pin,
   .kp-pin:focus-visible { opacity: 0.75; }

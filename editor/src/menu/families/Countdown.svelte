@@ -20,11 +20,11 @@
 {#if area === 'content'}
   {#snippet countdownTarget()}
     <!-- A span beside the picker: the calendar's surface is not part of the field's label -->
-    <div class="field-stack" title={ta('tip.countdown.target')}>
+    <div class="field-stack" data-tip={ta('tip.countdown.target')}>
       <span class="nav-body-label">{ta('lbl.countdownTarget')}</span>
       <DatePicker value={selectedBlock.props.target ?? ''} time onchange={(v) => setBlockProp('target', v)} title={ta('tip.countdown.target')} />
     </div>
-    <label title={ta('tip.countdown.done')}>{ta('lbl.countdownDone')}
+    <label data-tip={ta('tip.countdown.done')}>{ta('lbl.countdownDone')}
       <input value={selectedBlock.props.doneText ?? ''}
         onchange={(e) => setBlockProp('doneText', e.target.value)} /></label>
   {/snippet}

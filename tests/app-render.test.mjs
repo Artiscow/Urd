@@ -237,7 +237,7 @@ test('Drafts stands first in the System section of every layout, Save has left t
     shellState.toolMenu = layout === 'page-tabs' ? 'site' : null;
     const body = render(App).body;
     assert.equal([...body.matchAll(/data-drafts-tab/g)].length, 1, `${layout}: one Drafts tab`);
-    assert.doesNotMatch(body.match(/<button[^>]*data-drafts-tab[^>]*>/)[0], /\stitle=/, `${layout}: no tooltip on a tab that opens on a rest`);
+    assert.doesNotMatch(body.match(/<button[^>]*data-drafts-tab[^>]*>/)[0], /\sdata-tip=/, `${layout}: no tooltip on a tab that opens on a rest`);
     assert.doesNotMatch(body, /save-btn|save-pop/, `${layout}: no Save in the top bar`);
   }
   shellState.toolMenu = null;
@@ -246,9 +246,9 @@ test('Drafts stands first in the System section of every layout, Save has left t
   draftsState.openDrafts({ tab: 'browser' });
   let body = render(App).body;
   assert.match(body, /class="float-window drafts-window/, 'the window is drawn');
-  assert.match(body, /class="wip-tag[^"]*" title="drafts\.wipTip"[^>]*>drafts\.wip</, 'with W.I.P. on its head, and why in its tooltip');
+  assert.match(body, /class="wip-tag[^"]*" data-tip="drafts\.wipTip"[^>]*>drafts\.wip</, 'with W.I.P. on its head, and why in its tooltip');
   assert.equal([...body.matchAll(/role="tab"/g)].length, 3, 'three tabs');
-  assert.doesNotMatch(body.match(/<button[^>]*dw-more-btn[^>]*>/)[0], /\stitle=/, 'no tooltip on the «⋯», which opens on a rest');
+  assert.doesNotMatch(body.match(/<button[^>]*dw-more-btn[^>]*>/)[0], /\sdata-tip=/, 'no tooltip on the «⋯», which opens on a rest');
   assert.match(body, /aria-label="drafts\.pill"/, 'the fold to a pill stands in the head as an icon');
   assert.doesNotMatch(body, /aria-label="drafts\.backToTab"/, 'by its tab, no way back to stand there');
   draftsState.moveDrafts({ left: 200, top: 300 });

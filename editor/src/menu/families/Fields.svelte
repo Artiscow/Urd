@@ -91,7 +91,7 @@
     {#each pluginFields as f (f.key)}
       {#if f.type === 'place'}
         {@const k = `${selectedBlock.blockId}:${f.key}`}
-        <label title={f.hint || f.label}>{f.label}
+        <label data-tip={f.hint || f.label}>{f.label}
           <input type="text" placeholder={f.placeholder}
             value={placeDrafts[k] ?? selectedBlock.props[f.key] ?? ''}
             oninput={(e) => { placeDrafts[k] = e.target.value; }}
@@ -123,7 +123,7 @@
             onchange={(v) => setBlockProp(f.key, v)} />
         </Setting>
       {:else}
-        <label title={f.hint || f.label}>{f.label}
+        <label data-tip={f.hint || f.label}>{f.label}
           <input type="text" placeholder={f.placeholder} value={selectedBlock.props[f.key] ?? ''}
             onchange={(e) => setBlockProp(f.key, e.target.value)} /></label>
       {/if}
@@ -138,7 +138,7 @@
   {:else if pluginFields.length}
     {@render fieldList()}
   {:else if pluginBlocks.some((b) => b.type === selectedBlock.type)}
-    <button class="ghost" title={ta('hint.pluginBlock')}
+    <button class="ghost" data-tip={ta('hint.pluginBlock')}
       onclick={() => ed.bridge?.sendOpenConfig(selectedBlock.blockId)}>{ta('ui.settings')}</button>
   {/if}
 {/if}

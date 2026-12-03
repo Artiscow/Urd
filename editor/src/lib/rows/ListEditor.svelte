@@ -6,6 +6,7 @@
   import IconButton from './IconButton.svelte';
   import { reorderRows } from '../row-drag.js';
   import { RowDrag, slotOut } from './row-drag.svelte.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   let { items, row, label, key = (item, i) => item?.id ?? i, card = null, onmove, onremove = undefined, removeLabel = '', onadd = undefined, addLabel = '' } = $props();
 
   let listEl = $state();
@@ -33,7 +34,7 @@
   }
   const FOCUSABLE = 'input, select, textarea, button, [tabindex="0"]';
 
-  const GRIP = '<svg width="10" height="16" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
+  const GRIP = adminIcon('grip');
 </script>
 
 {#snippet slot()}<div class="row-drag-slot" {@attach drag.slot} out:slotOut></div>{/snippet}
@@ -43,7 +44,7 @@
     {#if drag.at(i, 'before')}{@render slot()}{/if}
     <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
     <div class="row-list-item" data-drag-id={i} role="listitem" aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" {@attach drag.handle(i)} onkeydown={(e) => moveKeys(e, i)}>
-      <span class="row-list-grip" title={ta('tip.list.move')} aria-hidden="true">{@html GRIP}</span>
+      <span class="row-list-grip" data-tip={ta('tip.list.move')} aria-hidden="true">{@html GRIP}</span>
       <div class="row-list-body">{@render row(item, i)}</div>
       {#if onremove}
         <IconButton icon={ICONS.bin} danger label={removeLabel || ta('ui.remove')} onclick={() => onremove(i)} />

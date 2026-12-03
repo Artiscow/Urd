@@ -162,7 +162,7 @@
             <span class="tab-mark-preview">{@html iconSvg(siteDraft.nav.tab.icon) || ''}</span>
           {/if}
         </span>
-        <input class="field-filled" value={siteDraft.nav.tab?.label ?? ''} placeholder={ta('ph.nav.burgerLabel')} title={ta('tip.nav.tabLabel')}
+        <input class="field-filled" value={siteDraft.nav.tab?.label ?? ''} placeholder={ta('ph.nav.burgerLabel')} data-tip={ta('tip.nav.tabLabel')} aria-label={ta('tip.nav.tabLabel')}
           onchange={(e) => setNavTab('label', e.target.value.trim())} />
         <ColourRow label={ta('lbl.colour')} title={ta('tip.nav.tabColor')} value={siteDraft.nav.tab?.color ?? 'surface'} tokens={themeSwatches()}
           onchange={(hex) => setNavTab('color', hex)} />

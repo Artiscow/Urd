@@ -178,22 +178,22 @@
         <IconButton icon={ICONS.cross} label={ta('tip.redirects.close')} bind:el={closeEl} onclick={() => dialogEl.close()} />
       </div>
       <div class="rd-tools">
-        <button type="button" class="ghost rd-tool" class:on={pasting} aria-expanded={pasting} title={ta('tip.redirects.paste')} onclick={() => (pasting = !pasting)}>{@html ICONS.paste}<span>{ta('redirects.paste')}</span></button>
-        <label class="ghost rd-tool filepick" title={ta('tip.redirects.importCsv')}>
+        <button type="button" class="ghost rd-tool" class:on={pasting} aria-expanded={pasting} data-tip={ta('tip.redirects.paste')} onclick={() => (pasting = !pasting)}>{@html ICONS.paste}<span>{ta('redirects.paste')}</span></button>
+        <label class="ghost rd-tool filepick" data-tip={ta('tip.redirects.importCsv')}>
           {@html ICONS.upload}<span>{ta('redirects.importCsv')}</span>
           <input type="file" accept=".csv,text/csv" onchange={importCsv} />
         </label>
-        <button type="button" class="ghost rd-tool" disabled={!rules.length} title={ta('tip.redirects.exportCsv')} onclick={exportCsv}>{@html ICONS.download}<span>{ta('redirects.exportCsv')}</span></button>
-        <span class="rd-count" class:over={counts.static > HOST_LIMITS.static || counts.dynamic > HOST_LIMITS.dynamic} title={ta('tip.redirects.count')}>
+        <button type="button" class="ghost rd-tool" disabled={!rules.length} data-tip={ta('tip.redirects.exportCsv')} onclick={exportCsv}>{@html ICONS.download}<span>{ta('redirects.exportCsv')}</span></button>
+        <span class="rd-count" class:over={counts.static > HOST_LIMITS.static || counts.dynamic > HOST_LIMITS.dynamic} data-tip={ta('tip.redirects.count')}>
           {ta('redirects.count', { static: counts.static, staticMax: HOST_LIMITS.static.toLocaleString(), dynamic: counts.dynamic, dynamicMax: HOST_LIMITS.dynamic })}
         </span>
       </div>
       {#if pasting}
         <div class="rd-paste" transition:rowMotion>
-          <textarea rows="4" bind:value={pasted} placeholder={ta('ph.redirects.paste')} aria-label={ta('redirects.paste')} title={ta('tip.redirects.paste')}></textarea>
+          <textarea rows="4" bind:value={pasted} placeholder={ta('ph.redirects.paste')} aria-label={ta('redirects.paste')} data-tip={ta('tip.redirects.paste')}></textarea>
           <span class="rd-paste-acts">
-            <button type="button" class="ghost" title={ta('tip.redirects.closePaste')} onclick={() => { pasted = ''; pasting = false; }}>{ta('confirm.cancel')}</button>
-            <button type="button" class="primary" disabled={!pasted.trim()} title={ta('tip.redirects.addPasted')} onclick={addPasted}>{ta('redirects.addPasted')}</button>
+            <button type="button" class="ghost" data-tip={ta('tip.redirects.closePaste')} onclick={() => { pasted = ''; pasting = false; }}>{ta('confirm.cancel')}</button>
+            <button type="button" class="primary" disabled={!pasted.trim()} data-tip={ta('tip.redirects.addPasted')} onclick={addPasted}>{ta('redirects.addPasted')}</button>
           </span>
         </div>
       {/if}

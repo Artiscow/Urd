@@ -15,7 +15,7 @@
     </div>
   </aside>
 {:else}
-  <button type="button" class="phone-dock-tab" title={ta('phone.dockOpen')} aria-label={ta('phone.dockOpen')} inert={Boolean(ed.looking)} onclick={() => ed.setPhoneDockOpen(true)}>{@html ICONS.foldLeft}</button>
+  <button type="button" class="phone-dock-tab" data-tip={ta('phone.dockOpen')} aria-label={ta('phone.dockOpen')} inert={Boolean(ed.looking)} onclick={() => ed.setPhoneDockOpen(true)}>{@html ICONS.foldLeft}</button>
 {/if}
 
 <style>

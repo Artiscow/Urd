@@ -277,15 +277,15 @@
 
 {#snippet otherKinds()}
   {#if link.kind === 'web'}
-    <label class="field-stack" title={ta('tip.link.web')}>{ta('link.url')}
+    <label class="field-stack" data-tip={ta('tip.link.web')}>{ta('link.url')}
       <input class="ld-address" bind:value={link.url} placeholder="https://" spellcheck="false" autocomplete="off" /></label>
   {:else if link.kind === 'email'}
-    <label title={ta('tip.link.email')} class="field-stack">{ta('link.email')}
+    <label data-tip={ta('tip.link.email')} class="field-stack">{ta('link.email')}
       <input class="ld-address" type="email" bind:value={link.email} spellcheck="false" autocomplete="off" /></label>
-    <label class="field-stack" title={ta('tip.link.subject')}>{ta('link.subject')}
+    <label class="field-stack" data-tip={ta('tip.link.subject')}>{ta('link.subject')}
       <input bind:value={link.subject} /></label>
   {:else if link.kind === 'phone'}
-    <label title={ta('tip.link.phone')} class="field-stack">{ta('link.phone')}
+    <label data-tip={ta('tip.link.phone')} class="field-stack">{ta('link.phone')}
       <input type="tel" bind:value={link.phone} spellcheck="false" autocomplete="off" /></label>
   {:else if link.kind === 'file'}
     <input class="ld-search" type="search" bind:value={fileQuery} placeholder={ta('link.searchFiles')} aria-label={ta('link.searchFiles')} />
@@ -307,7 +307,7 @@
       {/each}
     </div>
     {#if offerUpload}
-      <label class="ghost filepick" title={ta('tip.link.upload')}>
+      <label class="ghost filepick" data-tip={ta('tip.link.upload')}>
         {ta('link.upload')}
         <input type="file" accept="application/pdf,.pdf" onchange={takePdf} />
       </label>
@@ -380,7 +380,7 @@
         <div class="ld-rail" role="radiogroup" aria-label={ta('lbl.goesTo')}>
           <span class="ld-rail-head">{ta('lbl.goesTo')}</span>
           {#each LINK_KINDS as kind (kind)}
-            <label title={ta(`tip.link.kind.${kind}`)} class="ld-kind" class:on={link.kind === kind}>
+            <label data-tip={ta(`tip.link.kind.${kind}`)} class="ld-kind" class:on={link.kind === kind}>
               <input type="radio" name="ld-kind-{uid}" value={kind} checked={link.kind === kind} onchange={() => (link.kind = kind)} />
               {ta(KIND_KEYS[kind])}
             </label>
@@ -417,7 +417,7 @@
             </div>
             <div class="ld-col">
               {#if chosenPage}
-                <p class="ld-label" title={ta('tip.link.spot')}>{ta('link.spotOn', { page: chosenPage.title })}</p>
+                <p class="ld-label" data-tip={ta('tip.link.spot')}>{ta('link.spotOn', { page: chosenPage.title })}</p>
                 <div class="ld-list ld-tall" role="group" aria-label={ta('link.spot')}>
                   <button type="button" class="ld-row" class:on={!link.target} aria-pressed={!link.target} onclick={() => (link.target = '')}>
                     <span class="ld-text">{ta('link.spotTop')}</span>
@@ -434,7 +434,7 @@
                   {/if}
                 </div>
               {:else}
-                <p class="ld-label" title={ta('tip.link.spot')}>{ta('link.spot')}</p>
+                <p class="ld-label" data-tip={ta('tip.link.spot')}>{ta('link.spot')}</p>
                 <p class="ld-none">{ta('link.choosePage')}</p>
               {/if}
             </div>

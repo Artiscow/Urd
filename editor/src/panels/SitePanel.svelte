@@ -211,7 +211,7 @@
 <div class="panel-body">
   <!-- The site itself: its name, how a tab's title is formed, the description search engines and shares show, and its icon -->
   <Fold id="identity" surface={S} title={ta('group.siteIdentity')} value={siteDraft.site.title || ta('common.none')} group={identityGroup()}>
-    <label class="field-stack" title={ta('tip.site.name')}>{ta('lbl.name')}
+    <label class="field-stack" data-tip={ta('tip.site.name')}>{ta('lbl.name')}
       <input value={siteDraft.site.title ?? ''} placeholder={ta('ph.site.name')}
         oninput={(e) => setSiteName(e.target.value)} />
     </label>
@@ -219,19 +219,19 @@
       <Choice label={ta('lbl.titleFormat')} title={ta('tip.site.titleFormat')} value={siteDraft.site.titleFormat ?? 'page-site'}
         options={ed.TITLE_FORMAT_OPTIONS} onchange={ed.setTitleFormat} />
     </Setting>
-    <label class="field-stack" title={ta('tip.site.description')}>{ta('lbl.description')}
+    <label class="field-stack" data-tip={ta('tip.site.description')}>{ta('lbl.description')}
       <!-- One paragraph that wraps and grows downwards as it is typed -->
       <textarea class="field-grow" rows="1" value={siteDraft.site.description ?? ''} placeholder={ta('ph.site.description')}
         onkeydown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
         oninput={(e) => setSiteDescription(e.target.value)}></textarea>
     </label>
-    <div class="site-icon-row" title={ta('tip.site.icon')}>
+    <div class="site-icon-row" data-tip={ta('tip.site.icon')}>
       <span>{ta('lbl.siteIcon')}</span>
       <span class="toolbar-row">
         {#if siteDraft.site.icon}
           <img class="site-icon-preview" src={siteDraft.site.icon} alt={ta('lbl.siteIcon')} />
         {/if}
-        <label class="ghost filepick tb-grow" title={ta('tip.site.icon')}>
+        <label class="ghost filepick tb-grow" data-tip={ta('tip.site.icon')}>
           {siteDraft.site.icon ? ta('ui.changeIcon') : ta('ui.chooseIcon')}
           <input type="file" accept="image/*" onchange={uploadSiteIcon} />
         </label>
@@ -258,7 +258,7 @@
     <SelectRow label={ta('site.langLabel')} title={ta('site.langTitle')} value={siteLangValue()} options={siteLangOptions()}
       onchange={(v) => setSiteLang(v)} />
     <Setting key="timeZone">
-      <label class="field-stack" title={ta('tip.settings.timeZone')}>{ta('settings.timeZone')}
+      <label class="field-stack" data-tip={ta('tip.settings.timeZone')}>{ta('settings.timeZone')}
         <input value={siteDraft.site.timeZone ?? ''} placeholder="Europe/Oslo" spellcheck="false" class:place-error={ed.siteZoneBad}
           onchange={(e) => setSiteTimeZone(e.target.value)} /></label>
     </Setting>
@@ -326,13 +326,13 @@
         onmove={moveSiteCalendar} onremove={removeSiteCalendar} removeLabel={ta('tip.site.removeCalendar')}>
         {#snippet body(cal, ci)}
           <SubHeading text={ta('group.siteCalBasics')} />
-          <label title={ta('tip.calendar.sourceName')} class="field-stack">{ta('lbl.name')}
+          <label data-tip={ta('tip.calendar.sourceName')} class="field-stack">{ta('lbl.name')}
             <input value={cal.name ?? ''} placeholder={ta('calendar.sourceName')} data-cal-name={cal.id}
               onchange={(e) => setSiteCalendar(ci, 'name', e.target.value)} /></label>
-          <label title={ta('tip.siteCal.url')} class="field-stack">{ta('calendar.sourceUrl')}
+          <label data-tip={ta('tip.siteCal.url')} class="field-stack">{ta('calendar.sourceUrl')}
             <input value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
               onchange={(e) => setSiteCalendar(ci, 'url', e.target.value, true)} /></label>
-          <label class="field-stack" title={ta('tip.siteCal.description')}>{ta('siteCal.description')}
+          <label class="field-stack" data-tip={ta('tip.siteCal.description')}>{ta('siteCal.description')}
             <input value={cal.description ?? ''}
               onchange={(e) => setSiteCalendar(ci, 'description', e.target.value)} /></label>
           <SubHeading text={ta('group.siteCalColors')} />
@@ -344,10 +344,10 @@
               onchange={(hex) => setSiteCalendar(ci, key, hex ?? '')} />
           {/each}
           <SubHeading text={ta('group.siteCalVisitors')} />
-          <label class="field-stack" title={ta('tip.siteCal.link')}>{ta('siteCal.link')}
+          <label class="field-stack" data-tip={ta('tip.siteCal.link')}>{ta('siteCal.link')}
             <input value={cal.link ?? ''} placeholder="https://" spellcheck="false"
               onchange={(e) => setSiteCalendar(ci, 'link', e.target.value)} /></label>
-          <label class="field-stack" title={ta('tip.siteCal.organizer')}>{ta('siteCal.organizer')}
+          <label class="field-stack" data-tip={ta('tip.siteCal.organizer')}>{ta('siteCal.organizer')}
             <input value={cal.organizer ?? ''}
               onchange={(e) => setSiteCalendar(ci, 'organizer', e.target.value)} /></label>
           <SwitchRow label={ta('siteCal.subscribable')} title={ta('tip.siteCal.subscribable')} checked={cal.subscribable !== false}
@@ -358,7 +358,7 @@
       </CardList>
     {/if}
     <!-- The site's own video meeting servers: a link to one of them in a calendar event is a meeting link -->
-    <label class="field-stack" title={ta('tip.settings.meetingHosts')}>{ta('settings.meetingHosts')}
+    <label class="field-stack" data-tip={ta('tip.settings.meetingHosts')}>{ta('settings.meetingHosts')}
       <input value={(siteDraft.site.meetingHosts ?? []).join(', ')} placeholder="meet.example.org" spellcheck="false"
         onchange={(e) => setSiteMeetingHosts(e.target.value)} /></label>
   </Fold>
@@ -380,7 +380,7 @@
     </Setting>
     <!-- The shop's currency: the ISO code the payment layer charges in, and the word the checkout shows with a provider on -->
     <Setting key="currency">
-      <label class="field-stack" title={ta('tip.settings.currency')}>{ta('settings.currency')}
+      <label class="field-stack" data-tip={ta('tip.settings.currency')}>{ta('settings.currency')}
         <input value={siteDraft.site.commerce?.currency ?? ''} placeholder="NOK" maxlength="3" spellcheck="false" class:place-error={ed.siteCurrencyBad} data-field="shop-currency"
           onchange={(e) => setSiteCurrency(e.target.value)} /></label>
     </Setting>

@@ -157,7 +157,7 @@
   {#if worded}
     <!-- The words of the worded designs, the site language's own while empty -->
     <Setting key="text">
-      <label class="field-stack" title={ta('tip.toTopWords')}>{ta('lbl.toTopWords')}
+      <label class="field-stack" data-tip={ta('tip.toTopWords')}>{ta('lbl.toTopWords')}
         <input type="text" maxlength={TOTOP_TEXT_MAX} value={ed.siteDraft.layout?.toTop?.text ?? ''} placeholder={ta('ph.toTopWords')}
           oninput={(e) => write('text', e.currentTarget.value, '', 'edit:site-totop-text')} />
       </label>
@@ -199,7 +199,7 @@
   <!-- The mark in place of the arrow and its size in one row: a character, a drawn icon or a picture, the bin taking it back to the arrow -->
   <Setting key={sizeShown ? 'iconSize' : null}>
     <div class="ctl-row totop-mark">
-      <span class="row-label" title={ta('tip.toTopIcon')}>{ta('lbl.toTopIcon')}</span>
+      <span class="row-label" data-tip={ta('tip.toTopIcon')}>{ta('lbl.toTopIcon')}</span>
       <span class="totop-mark-line">
         <GlyphPicker value={set.glyph} blank={ICONS.up} icon={set.icon} image={set.image}
           onpick={(glyph) => writeMark({ glyph })}
@@ -207,7 +207,7 @@
           onimage={(dataUrl) => writeMark({ image: dataUrl })}
           onremove={ownMark ? () => writeMark({}) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
         {#if sizeShown}
-          <span class="totop-mark-size" title={sizeLabel}>
+          <span class="totop-mark-size" data-tip={sizeLabel}>
             <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
               shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
           </span>
@@ -239,7 +239,7 @@
               onpick={(glyph) => write('over', { glyph }, null)}
               onicon={(id) => write('over', { icon: id }, null)}
               onremove={markOwn ? () => write('over', {}, null) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
-            <span class="totop-mark-size" title={sizeLabel}>
+            <span class="totop-mark-size" data-tip={sizeLabel}>
               <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
                 shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
             </span>

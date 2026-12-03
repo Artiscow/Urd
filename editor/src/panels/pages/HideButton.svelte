@@ -14,7 +14,7 @@
 </script>
 
 {#if entry}
-  <button type="button" class="hide-btn" class:on={hidden} disabled={front} aria-pressed={hidden} title={tip} aria-label={tip}
+  <button type="button" class="hide-btn" class:on={hidden} disabled={front} aria-pressed={hidden} data-tip={tip} aria-label={tip}
     onclick={() => ed.setPageHidden(entry, !hidden)}>{@html hidden ? ICONS.eyeOff : ICONS.eye}<span>{hidden ? ta('ui.hidden') : ta('ui.hide')}</span></button>
 {/if}
 

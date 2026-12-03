@@ -5,7 +5,8 @@ import { mount } from 'svelte';
 import { initAdminLocale } from '$engine/i18n.js';
 import App from './App.svelte';
 import { installSegSlide } from './lib/seg-slide.js';
-import { installTipScope } from './lib/tip-scope.js';
+import { installTips } from '$engine/tip.js';
+import { rowTipShows } from './lib/tip-scope.js';
 // The admin's global stylesheet, after the components so its rules win a tie with theirs.
 import './app.css';
 
@@ -15,7 +16,7 @@ initAdminLocale().then((lang) => {
   document.documentElement.lang = lang;
   // A segment control's choice slides from the old button to the new one, in every panel and menu.
   installSegSlide();
-  // A row's tooltip shows on its name, its fields and its buttons, not on its empty room.
-  installTipScope();
+  // The admin's drawn tooltip, which shows on a row's name, its fields and its buttons, not on its empty room.
+  installTips(document, { shows: rowTipShows });
   mount(App, { target: document.getElementById('urd-admin') });
 });

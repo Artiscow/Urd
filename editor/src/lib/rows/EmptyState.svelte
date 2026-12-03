@@ -3,7 +3,7 @@
   let { text, title = undefined, action = undefined, onaction = undefined, children = undefined } = $props();
 </script>
 
-<div class="row-empty" {title}>
+<div class="row-empty" data-tip={title}>
   <span>{text}</span>
   {#if action && onaction}
     <button type="button" class="ghost action" onclick={onaction}>{action}</button>

@@ -601,7 +601,7 @@ test('every control in a block\'s menu stands in a setting row, but for a list a
     }
     if (here) return;
     const named = rowHere ?? n;
-    const keys = [wordsOf(named).split(' ')[0], (named.attrs.title ?? find(named, (x) => x.attrs.title !== undefined)[0]?.attrs.title ?? '').split(/\s/)[0]];
+    const keys = [wordsOf(named).split(' ')[0], (named.attrs['data-tip'] ?? find(named, (x) => x.attrs['data-tip'] !== undefined)[0]?.attrs['data-tip'] ?? '').split(/\s/)[0]];
     if (!keys.some((key) => PLAIN_ROWS[`* ${key}`] || PLAIN_ROWS[`${type} ${key}`])) loose.add(`${type}: ${kind} «${wordsOf(named).slice(0, 60)}»`);
   };
   for (const type of KIT_TYPES) {
@@ -712,18 +712,18 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
     assert.equal(named(draw(), 'cap-add-head').length, 0, 'no «+» in the head while the chips are chosen');
     const style = draw({ form: 'chips', area: 'style' });
     assert.deepEqual(offeredIn(style), ['motion'], 'the text\'s Style takes motion; its box stands in Pinned, which holds it');
-    assert.ok(named(style, 'cap-add-chip').every((chip) => chip.attrs.title), 'each chip says what it does');
+    assert.ok(named(style, 'cap-add-chip').every((chip) => chip.attrs['data-tip']), 'each chip says what it does');
     assert.ok(!offeredIn(draw({ form: 'chips', area: 'placement' })).includes('motion'), 'an area offers only its own');
     // The add button: one dashed line per area that names the area, and opens its list; no title, since it opens on hover.
     setCapAddPref('button');
     const button = named(draw({ form: 'button', area: 'placement' }), 'cap-add-btn');
     assert.equal(button.length, 1);
-    assert.equal(button[0].attrs.title, undefined, 'a button that opens on hover has no tooltip');
+    assert.equal(button[0].attrs['data-tip'], undefined, 'a button that opens on hover has no tooltip');
     assert.equal(named(draw({ form: 'chips', area: 'placement' }), 'cap-add-chip').length, 0);
     // Folded cards: the area's capabilities as a quiet column of names at its foot.
     setCapAddPref('folded');
     assert.deepEqual(offeredIn(draw({ form: 'folded', area: 'style' })), ['motion']);
-    assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-add-name').every((n) => n.attrs.title), 'each name says what it does');
+    assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-add-name').every((n) => n.attrs['data-tip']), 'each name says what it does');
     // A column in the catalogue's order, where a capability added from it stands as its card in its name's place.
     const names = offeredIn(draw({ form: 'folded', area: 'placement' }));
     assert.ok(names.length >= 3, 'the text\'s Placement offers several');
@@ -775,7 +775,7 @@ test('the menu\'s head offers what the block can take, and nothing when the bloc
   const plus = find(offers('text', {}), (n) => hasClass(n, 'cap-add-head'));
   assert.equal(plus.length, 1, 'a new text block can take capabilities');
   // The «+» opens its list under a resting mouse, so it has its name and no tooltip, its empty title keeping the floating menu head's from reaching it; a touch is no hover.
-  assert.equal(plus[0].attrs.title, '', 'a menu that opens on hover shows no tooltip, nor its head\'s');
+  assert.equal(plus[0].attrs['data-tip'], '', 'a menu that opens on hover shows no tooltip, nor its head\'s');
   assert.ok(plus[0].attrs['aria-label'], 'the «+» is named for a screen reader');
   const add = readFileSync(new URL('../editor/src/menu/CapabilityAdd.svelte', import.meta.url), 'utf8');
   for (const fn of ['hoverIn', 'hoverOut']) assert.match(add, new RegExp(`function ${fn}\\(event\\) \\{\\s*if \\(event\\.pointerType !== 'mouse'\\) return;`), fn);

@@ -5,11 +5,12 @@
   import Dropdown from '../../lib/Dropdown.svelte';
   import SubHeading from '../../lib/rows/SubHeading.svelte';
   import ErrorLine from '../../lib/rows/ErrorLine.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   let { selected = null, onselect } = $props();
 
-  const NEXT_ICON = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  const NEXT_ICON = adminIcon('chevronRight');
 
   const KINDS = $derived([
     ['news', ta('collectionKind.news')],
@@ -32,7 +33,7 @@
 <div class="cl-collections">
   {#each ed.collectionIds as id (id)}
     {@const view = ed.collectionsView[id]}
-    <button type="button" class="cl-collection" class:selected={selected === id} data-collection-id={id} title={ta('tip.collections.pick')}
+    <button type="button" class="cl-collection" class:selected={selected === id} data-collection-id={id} data-tip={ta('tip.collections.pick')}
       aria-current={selected === id ? 'true' : undefined} onclick={() => onselect?.(id)}>
       <span class="cl-collection-words">
         <span class="cl-collection-name">{view?.name ?? id}</span>
@@ -45,10 +46,10 @@
 {#if !ed.collectionsUnavailable}
   {#if ed.collectionIds.length}<hr class="gridmenu-divider" />{/if}
   <SubHeading text={ta('ui.newCollection')} />
-  <label title={ta('tip.collections.newName')}>{ta('lbl.newCollectionName')}
+  <label data-tip={ta('tip.collections.newName')}>{ta('lbl.newCollectionName')}
     <input data-new-collection bind:value={() => ed.newCollectionName, (v) => (ed.newCollectionName = v)} placeholder={ta('ph.collections.name')}
       onkeydown={(e) => e.key === 'Enter' && create()} /></label>
-  <label title={ta('tip.collections.kind')}>{ta('common.type')}
+  <label data-tip={ta('tip.collections.kind')}>{ta('common.type')}
     <Dropdown value={ed.newCollectionKind} options={KINDS} onchange={(v) => (ed.newCollectionKind = v)} /></label>
   <button class="ghost action" onclick={create} disabled={!ed.newCollectionName.trim()}>{ta('ui.createCollection')}</button>
 {/if}

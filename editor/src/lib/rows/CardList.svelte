@@ -8,6 +8,7 @@
   import IconButton from './IconButton.svelte';
   import { reorderRows } from '../row-drag.js';
   import { RowDrag, slotOut } from './row-drag.svelte.js';
+  import { adminIcon } from '$engine/admin-icons.js';
   let { items, card, body, label, key = (item, i) => item?.id ?? i, isOpen, ontoggle, onmove, onremove = undefined, removeLabel = '' } = $props();
 
   let listEl = $state();
@@ -36,8 +37,8 @@
     }
   }
 
-  const GRIP = '<svg width="10" height="16" viewBox="0 0 12 18" fill="currentColor" aria-hidden="true"><circle cx="3" cy="3" r="1.6"/><circle cx="9" cy="3" r="1.6"/><circle cx="3" cy="9" r="1.6"/><circle cx="9" cy="9" r="1.6"/><circle cx="3" cy="15" r="1.6"/><circle cx="9" cy="15" r="1.6"/></svg>';
-  const CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const GRIP = adminIcon('grip');
+  const CHEV = adminIcon('chevronDown');
 </script>
 
 {#snippet slot()}<div class="row-drag-slot" {@attach drag.slot} out:slotOut></div>{/snippet}
@@ -49,7 +50,7 @@
     {@const k = key(item, i)}
     {#if drag.at(i, 'before')}{@render slot()}{/if}
     <div class="nav-item card-list-item" class:open data-drag-id={i} data-part={typeof k === 'string' ? k : undefined} role="listitem">
-      <div class="nav-head" role="button" tabindex="0" aria-expanded={open} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" title={ta('tip.list.card')}
+      <div class="nav-head" role="button" tabindex="0" aria-expanded={open} aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown" data-tip={ta('tip.list.card')}
         {@attach drag.handle(i)} onclick={() => ontoggle(i)} onkeydown={(e) => headKeys(e, i)}>
         <span class="nav-grip">{@html GRIP}</span>
         {#if c.src}
@@ -61,7 +62,7 @@
         {/if}
         <span class="nav-head-name">{c.name}</span>
         {#if c.detail}<span class="nav-head-link">{c.detail}</span>{/if}
-        {#if c.warn}<span class="card-list-warn" title={c.warn}>{@html ICONS.warn}</span>{/if}
+        {#if c.warn}<span class="card-list-warn" data-tip={c.warn}>{@html ICONS.warn}</span>{/if}
         <span class="nav-chev" aria-hidden="true">{@html CHEV}</span>
       </div>
       {#if open}
@@ -103,10 +104,6 @@
     border: 1px solid var(--urd-wash-3);
   }
 
-  .card-list-icon > :global(svg) {
-    max-width: 62%;
-    max-height: 62%;
-  }
 
   .card-list-warn {
     display: inline-flex;

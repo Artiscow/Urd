@@ -45,11 +45,11 @@
     onmove={moveTlItem} onremove={removeTlItem} onadd={addTlItem} addLabel={ta('ui.addTlItem')}>
     {#snippet row(item, i)}
       <div class="tl-row">
-        <input value={item.year} placeholder={ta('ph.tlYear')} title={ta('tip.timeline.year')} aria-label={ta('tip.timeline.year')}
+        <input value={item.year} placeholder={ta('ph.tlYear')} data-tip={ta('tip.timeline.year')} aria-label={ta('tip.timeline.year')}
           onchange={(e) => setTlItem(i, { year: e.target.value })} />
-        <input value={item.title} title={ta('tip.timeline.title')} aria-label={ta('tip.timeline.title')}
+        <input value={item.title} data-tip={ta('tip.timeline.title')} aria-label={ta('tip.timeline.title')}
           onchange={(e) => setTlItem(i, { title: e.target.value })} />
-        <input value={item.text} placeholder={ta('ph.tlText')} title={ta('tip.timeline.text')} aria-label={ta('tip.timeline.text')}
+        <input value={item.text} placeholder={ta('ph.tlText')} data-tip={ta('tip.timeline.text')} aria-label={ta('tip.timeline.text')}
           onchange={(e) => setTlItem(i, { text: e.target.value })} />
       </div>
     {/snippet}

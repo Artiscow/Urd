@@ -1,4 +1,5 @@
 <script module>
+  import { adminIcon } from '$engine/admin-icons.js';
   /* The event field picked for styling, kept across blocks and copies of the menu. */
   let calField = $state('title');
 </script>
@@ -199,21 +200,21 @@
       {:else}
         <div class="cal-source">
           <input value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
-            title={ta('calendar.sourceUrl')} aria-label={ta('calendar.sourceUrl')} onchange={(e) => setCalendarSource(i, { url: e.target.value.trim() })} />
+            data-tip={ta('calendar.sourceUrl')} aria-label={ta('calendar.sourceUrl')} onchange={(e) => setCalendarSource(i, { url: e.target.value.trim() })} />
           <span class="toolbar-row">
-            <input class="tb-grow" value={cal.name} placeholder={ta('calendar.sourceName')} title={ta('tip.calendar.sourceName')} aria-label={ta('tip.calendar.sourceName')}
+            <input class="tb-grow" value={cal.name} placeholder={ta('calendar.sourceName')} data-tip={ta('tip.calendar.sourceName')} aria-label={ta('tip.calendar.sourceName')}
               onchange={(e) => setCalendarSource(i, { name: e.target.value.trim() })} />
             <ColorPicker value={cal.color || 'accent'} tokens={themeSwatches()} allowClear
               label={ta('tip.calendar.sourceColor')} onchange={(hex) => setCalendarSource(i, { color: hex ?? '' })} />
           </span>
-          <button type="button" class="ghost action" title={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()}
+          <button type="button" class="ghost action" data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()}
             onclick={() => saveCalendarToSite(i)}>{ta('calendar.saveToSite')}</button>
         </div>
       {/if}
     {/snippet}
   </ListEditor>
   <!-- The site's calendars: the ticked ones are shown by this block -->
-  <span class="mini-label" title={ta('tip.calendar.siteSources')}>{ta('calendar.siteSources')}</span>
+  <span class="mini-label" data-tip={ta('tip.calendar.siteSources')}>{ta('calendar.siteSources')}</span>
   {#each siteCalendars() as reg (reg.id)}
     <SwitchRow label={reg.name || reg.url} title={`${ta('tip.calendar.useSource')}${reg.url ? `\n${reg.url}` : ''}`} checked={calRefs().has(reg.id)} onchange={(on) => toggleCalendarRef(reg.id, on)} />
   {/each}
@@ -226,7 +227,7 @@
   <!-- A design with a view of its own (Style) fixes the view -->
   {#if !calDesign(selectedBlock.props.design).view}
     <!-- The view is the calendar's kind, which a new calendar starts with from its place in Blocks, so it stands as a plain row -->
-    <label title={ta('tip.calendar.view')}>{ta('lbl.view')}
+    <label data-tip={ta('tip.calendar.view')}>{ta('lbl.view')}
       <Dropdown value={selectedBlock.props.view ?? 'list'}
         options={[['list', ta('calendar.viewList')], ['cards', ta('calendar.viewCards')], ['month', ta('calendar.viewMonth')], ['agenda', ta('calendar.viewAgenda')], ['next', ta('calendar.viewNext')]]}
         onchange={(v) => setBlockProp('view', v)} /></label>
@@ -285,7 +286,7 @@
     <SwitchRow label={ta('calendar.showRecurring')} title={ta('tip.calendar.showRecurring')} checked={selectedBlock.props.showRecurring === true} onchange={(on) => setBlockProp('showRecurring', on ? true : undefined)} />
   </Setting>
   {#if calDesign(selectedBlock.props.design).program}
-    <label title={ta('tip.calendar.programHref')}>{ta('calendar.programHref')}
+    <label data-tip={ta('tip.calendar.programHref')}>{ta('calendar.programHref')}
       <input value={selectedBlock.props.programHref ?? ''} placeholder="/program" spellcheck="false"
         onchange={(e) => setBlockProp('programHref', e.target.value.trim() || undefined)} /></label>
   {/if}
@@ -298,14 +299,14 @@
       <!-- The designs behind the switcher's Week and Month buttons, directly under the switch they belong to -->
       {@const sw = calSwitcherViews(selectedBlock.props)}
       <Setting own={selectedBlock.props.switcherViews?.week != null} reset={() => setSwitcherView('week', undefined)}>
-        <div class="ctl-row" title={ta('tip.calendar.switchWeek')}>
+        <div class="ctl-row" data-tip={ta('tip.calendar.switchWeek')}>
           <span class="mini-label ctl-name">{ta('calendar.switchWeek')}</span>
           <Dropdown value={sw.week} options={CAL_SWITCH_WEEKS.map((id) => [id, ta(`calendar.design.${id}`)])}
             onchange={(v) => setSwitcherView('week', v)} />
         </div>
       </Setting>
       <Setting own={selectedBlock.props.switcherViews?.month != null} reset={() => setSwitcherView('month', undefined)}>
-        <div class="ctl-row" title={ta('tip.calendar.switchMonth')}>
+        <div class="ctl-row" data-tip={ta('tip.calendar.switchMonth')}>
           <span class="mini-label ctl-name">{ta('calendar.switchMonth')}</span>
           <Dropdown value={sw.month} options={CAL_SWITCH_MONTHS.map((id) => [id, id === 'month' ? ta('calendar.viewMonth') : ta(`calendar.design.${id}`)])}
             onchange={(v) => setSwitcherView('month', v)} />
@@ -348,7 +349,7 @@
   {/snippet}
   {#snippet calEmpty()}
   <!-- The empty state: the owner's own words and icon; empty and unset give the defaults -->
-  <label title={ta('tip.calendar.emptyText')}>{ta('calendar.emptyText')}
+  <label data-tip={ta('tip.calendar.emptyText')}>{ta('calendar.emptyText')}
     <input value={selectedBlock.props.emptyText ?? ''} placeholder={ta('calendar.emptyPh')}
       onchange={(e) => setBlockProp('emptyText', e.target.value.trim() || undefined)} /></label>
   <!-- The icon: its words and its button on one line, the button alone opening the picker -->
@@ -377,11 +378,11 @@
         </Setting>
       {/if}
       <!-- The announcement's own words, also written by clicking them in the preview; the band shows the heading alone -->
-      <label title={ta('tip.calendar.noticeHeading')}>{ta('calendar.noticeHeading')}
+      <label data-tip={ta('tip.calendar.noticeHeading')}>{ta('calendar.noticeHeading')}
         <input value={calNoticeWords('noticeTitle')} placeholder={ta('calendar.noticeTitleHint')}
           onchange={(e) => setCalNoticeWords('noticeTitle', e.target.value)} /></label>
       {#if selectedBlock.props.notice?.as !== 'band' || !calDesign(selectedBlock.props.design).noticeBand}
-        <label class="field-stack" title={ta('tip.calendar.noticeBody')}>{ta('calendar.noticeBody')}
+        <label class="field-stack" data-tip={ta('tip.calendar.noticeBody')}>{ta('calendar.noticeBody')}
           <textarea rows="3" value={calNoticeWords('noticeText')}
             onchange={(e) => setCalNoticeWords('noticeText', e.target.value)}></textarea></label>
       {/if}
@@ -406,7 +407,7 @@
   <Capability id="cal-notice">{@render calNotice()}</Capability>
   <!-- The design's words are rewritten by clicking them in the preview; this puts the defaults back and the removed lines too, keeping the announcement's own words -->
   {#if calHasTextOverrides(calDesign(selectedBlock.props.design), selectedBlock.props.texts)}
-    <AreaFoot><button type="button" class="ghost action" title={ta('tip.calendar.resetTexts')} onclick={() => setBlockProp('texts', calResetTexts(selectedBlock.props.texts))}>{ta('calendar.resetTexts')}</button></AreaFoot>
+    <AreaFoot><button type="button" class="ghost action" data-tip={ta('tip.calendar.resetTexts')} onclick={() => setBlockProp('texts', calResetTexts(selectedBlock.props.texts))}>{ta('calendar.resetTexts')}</button></AreaFoot>
   {/if}
 {:else if area === 'style'}
   {@const calDef = calDesign(selectedBlock.props.design)}
@@ -438,7 +439,7 @@
       {#if def.kind === 'switch'}
         <SwitchRow label={ta(def.labelKey)} title={def.tipKey ? ta(def.tipKey) : undefined} checked={calOpt[def.key]} onchange={(on) => setCalOption(def, on)} />
       {:else if def.kind === 'hour'}
-        <label title={ta('tip.calendar.opt.hours')}>{ta(def.labelKey)}
+        <label data-tip={ta('tip.calendar.opt.hours')}>{ta(def.labelKey)}
           <input type="number" min="0" max="24" value={calOpt[def.key] ?? ''} placeholder={ta('calendar.opt.columns.auto')}
             onchange={(e) => setCalOption(def, e.target.value === '' ? null : Math.max(0, Math.min(24, Math.round(Number(e.target.value)) || 0)))} /></label>
       {:else if def.values.length > 4}
@@ -462,7 +463,7 @@
     <!-- The swatches in rows, each with its name under it -->
     <div class="cal-slots">
       {#each group.slots as slot (slot.key)}
-        <div class="cal-slot" title={ta('tip.calendar.slot')}>
+        <div class="cal-slot" data-tip={ta('tip.calendar.slot')}>
           <ColorPicker value={selectedBlock.props.colors?.[slot.key] ?? ''} tokens={themeSwatches()} allowClear
             label={ta(slot.labelKey)} onchange={(v) => setCalColor(slot.key, v || '')} />
           <span class="mini-label">{ta(slot.labelKey)}</span>
@@ -485,16 +486,16 @@
   {/snippet}
   {#snippet calFields()}
   <!-- A style per event field: pick the field, then its font, size, weight, italic, underline and colour; the field picker is no setting of its own -->
-  <label title={ta('tip.calendar.fieldStyle')}>{ta('calendar.whichField')}
+  <label data-tip={ta('tip.calendar.fieldStyle')}>{ta('calendar.whichField')}
     <Dropdown value={calField} options={CAL_FIELDS.map((f) => [f, ta(`calendar.field.${f}`)])} onchange={(v) => (calField = v)} /></label>
   <Setting own={calFieldStyleOf().font != null} reset={() => setCalField({ font: undefined })}>
-    <label title={ta('tip.calendar.fieldFont')}>{ta('calendar.fieldFont')}
+    <label data-tip={ta('tip.calendar.fieldFont')}>{ta('calendar.fieldFont')}
       <Dropdown value={calFieldStyleOf().font ?? ''}
         options={fontChoices(ta, [['', ta('common.inherit')]])}
         onchange={(v) => setCalField({ font: v || undefined })} /></label>
   </Setting>
   <Setting own={calFieldStyleOf().size != null} reset={() => setCalField({ size: undefined })}>
-    <label title={ta('tip.calendar.fieldSize')}>{ta('calendar.fieldSize')}
+    <label data-tip={ta('tip.calendar.fieldSize')}>{ta('calendar.fieldSize')}
       <input type="number" min={CAL_SIZE.min} max={CAL_SIZE.max} value={calFieldStyleOf().size ?? ''} placeholder={ta('common.inherit')}
         onchange={(e) => setCalField({ size: e.target.value === '' ? undefined : Math.max(CAL_SIZE.min, Math.min(CAL_SIZE.max, Number(e.target.value) || CAL_SIZE.min)) })} /></label>
   </Setting>
@@ -506,10 +507,10 @@
   <!-- The field's italic, underline and colour in one row, whose way back takes all three back to the design's -->
   <Setting own={calFieldStyleOf().italic === true || calFieldStyleOf().underline === true || calFieldStyleOf().color != null} reset={() => setCalField({ italic: undefined, underline: undefined, color: undefined })}>
     <span class="toolbar-row">
-      <button type="button" class="tbtn" title={ta('format.italic')} class:active={calFieldStyleOf().italic === true} aria-pressed={calFieldStyleOf().italic === true}
-        onclick={() => setCalField({ italic: calFieldStyleOf().italic ? undefined : true })}><i>{ta('format.italicLetter')}</i></button>
-      <button type="button" class="tbtn" title={ta('calendar.fieldUnderline')} class:active={calFieldStyleOf().underline === true} aria-pressed={calFieldStyleOf().underline === true}
-        onclick={() => setCalField({ underline: calFieldStyleOf().underline ? undefined : true })}><u>{ta('format.underlineLetter')}</u></button>
+      <button type="button" class="tbtn" data-tip={ta('format.italic')} aria-label={ta('format.italic')} class:active={calFieldStyleOf().italic === true} aria-pressed={calFieldStyleOf().italic === true}
+        onclick={() => setCalField({ italic: calFieldStyleOf().italic ? undefined : true })}>{@html adminIcon('italic')}</button>
+      <button type="button" class="tbtn" data-tip={ta('calendar.fieldUnderline')} aria-label={ta('calendar.fieldUnderline')} class:active={calFieldStyleOf().underline === true} aria-pressed={calFieldStyleOf().underline === true}
+        onclick={() => setCalField({ underline: calFieldStyleOf().underline ? undefined : true })}>{@html adminIcon('underline')}</button>
       <ColorPicker value={calFieldStyleOf().color ?? ''} tokens={themeSwatches()} allowClear
         label={ta('calendar.fieldColor')} onchange={(v) => setCalField({ color: v || undefined })} />
     </span>

@@ -56,10 +56,6 @@
     opacity: 1;
   }
 
-  .drafts-state :global(svg) {
-    width: 0.8rem;
-    height: 0.8rem;
-  }
 
   /* On the rail's icon: the count as a badge at its corner, the state as a small mark there */
   .corner {

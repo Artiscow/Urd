@@ -39,8 +39,13 @@ import { pathTo, nodeAt } from './caret-path.js';
 // ta() is called as the editing chrome is drawn, never at module level (ADR-0012).
 import { ta, adminLang } from './i18n.js';
 import { barTools, SECTION_TOOLS, BAR_CHOICES, TOOL_FORMS, AREA_LOOKS, BAR_ICONS } from './bar-tools.js';
+import { adminIcon } from './admin-icons.js';
 import { textDesign } from './doc-designs.js';
 import { addedFloor, narrowestWidth, fittedFrame, pluginFits, DRAWS_LATE } from './add-fit.js';
+import { installTips } from './tip.js';
+
+// The chrome's tools name themselves in the admin's drawn tooltip, never the browser's title text.
+installTips(document);
 
 /**
  * The event's target as an Element, an SVG icon of the editing chrome included.
@@ -135,7 +140,7 @@ function openBlockDesign(el, section, block, phone = false) {
   post({ type: 'urd-block-design', sectionId: section.id, blockId: block.id, ...(phone ? { phone: true } : {}) });
 }
 
-const GEAR_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.5-2-3.4-2.3 1a7 7 0 0 0-2-1.2L14.2 3h-4l-.4 2.7a7 7 0 0 0-2 1.2l-2.3-1-2 3.4 2 1.5a7 7 0 0 0 0 2.4l-2 1.5 2 3.4 2.3-1a7 7 0 0 0 2 1.2l.4 2.7h4l.4-2.7a7 7 0 0 0 2-1.2l2.3 1 2-3.4-2-1.5c.06-.4.1-.8.1-1.2z"/></svg>';
+const GEAR_SVG = adminIcon('gear');
 
 /** The toolbar's design button, opening the block's designs as Urd settings «Design button on the bar» ask; in the phone view its design on a phone. */
 function designButton(el, section, block, phone) {
@@ -143,8 +148,8 @@ function designButton(el, section, block, phone) {
   btn.className = 'urd-edit-design';
   btn.dataset.cap = ta('canvas.cap.design');
   btn.innerHTML = BAR_ICONS.design;
-  btn.title = ta(phone ? 'canvas.blockPhoneDesign' : 'canvas.blockDesign');
-  btn.setAttribute('aria-label', btn.title);
+  btn.dataset.tip = ta(phone ? 'canvas.blockPhoneDesign' : 'canvas.blockDesign');
+  btn.setAttribute('aria-label', btn.dataset.tip);
   // Without the stop, pointerdown would bubble to the document's selection listener, which can draw the section again before the click (the same guard as the gear).
   btn.addEventListener('pointerdown', (event) => event.stopPropagation());
   btn.addEventListener('click', () => openBlockDesign(el, section, block, phone));
@@ -197,9 +202,9 @@ function toolPlacer(barBody, look) {
 }
 
 /** The calendar's example events: a calendar with three events in it. */
-const EXAMPLES_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><circle cx="8" cy="15" r="0.9" fill="currentColor"/><circle cx="12" cy="15" r="0.9" fill="currentColor"/><circle cx="16" cy="15" r="0.9" fill="currentColor"/></svg>';
+const EXAMPLES_SVG = adminIcon('calendarExamples');
 
-const MORE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
+const MORE_SVG = adminIcon('more');
 
 /** A bar button: its drawing or words, its tooltip and name, and what a press does; its pointerdown stops before the document's selection listener. */
 function barButton(content, title, run, className = '', cap = '') {
@@ -209,7 +214,7 @@ function barButton(content, title, run, className = '', cap = '') {
   if (cap) btn.dataset.cap = cap;
   if (content.startsWith('<svg')) btn.innerHTML = content;
   else btn.textContent = content;
-  btn.title = title;
+  btn.dataset.tip = title;
   btn.setAttribute('aria-label', title);
   btn.addEventListener('pointerdown', (event) => event.stopPropagation());
   btn.addEventListener('click', run);
@@ -238,7 +243,7 @@ function moreButton(open) {
     const r = btn.getBoundingClientRect();
     open(r.left, r.bottom + 4, { button: btn, rest: false });
   }, 'urd-edit-more', ta('canvas.cap.more'));
-  btn.removeAttribute('title');
+  btn.removeAttribute('data-tip');
   btn.setAttribute('aria-haspopup', 'menu');
   // The ⋮ of a bar the editor draws in the phone view opens the menu from there, by a press or a rest, under that bar's ⋮ (pressPhoneBar).
   btn._urdMenu = (rest, bar = 'block') => open(0, 0, { button: btn, rest, editor: bar });
@@ -290,7 +295,8 @@ function menuButton(el, section, block) {
   const btn = document.createElement('button');
   btn.dataset.cap = ta('canvas.cap.settings');
   btn.innerHTML = GEAR_SVG;
-  btn.title = ta('canvas.blockMenu');
+  btn.dataset.tip = ta('canvas.blockMenu');
+  btn.setAttribute('aria-label', btn.dataset.tip);
   // The press stops here, before the document's selection listener.
   btn.addEventListener('pointerdown', (event) => event.stopPropagation());
   btn.addEventListener('click', () => openBlockSettings(el, section, block));
@@ -412,8 +418,8 @@ const phoneBarTools = (el, kind = 'block') => (kind === 'section'
 const toolOf = (btn) => ({
   html: btn.innerHTML.trim().startsWith('<svg') ? btn.innerHTML : '',
   text: btn.innerHTML.trim().startsWith('<svg') ? '' : btn.textContent.trim(),
-  label: btn.getAttribute('aria-label') || btn.title || '',
-  tip: btn.title || '',
+  label: btn.getAttribute('aria-label') || btn.dataset.tip || '',
+  tip: btn.dataset.tip || '',
   pressed: btn.hasAttribute('aria-pressed') ? btn.getAttribute('aria-pressed') === 'true' : null,
   danger: btn.classList.contains('urd-edit-delete') || btn.classList.contains('urd-sec-delete'),
   more: Boolean(btn._urdMenu),
@@ -1201,7 +1207,7 @@ function phoneMatchCards(section, done) {
     const name = document.createElement('span');
     name.className = 'urd-layout-name';
     name.textContent = ta(key);
-    button.title = ta(`tip.${key}`);
+    button.dataset.tip = ta(`tip.${key}`);
     button.append(thumb, name);
     button.addEventListener('click', () => {
       act();
@@ -1292,7 +1298,8 @@ function toggleLayoutPicker(host, cardsFor, titleKey = 'canvas.layoutTitle') {
     close.type = 'button';
     close.className = 'urd-layout-close';
     close.innerHTML = CROSS_SVG;
-    close.title = ta('confirm.cancel');
+    close.dataset.tip = ta('confirm.cancel');
+    close.setAttribute('aria-label', close.dataset.tip);
     close.addEventListener('click', cleanup);
     head.append(title, close);
     const grid2 = document.createElement('div');
@@ -1967,7 +1974,7 @@ function addBlockAdder(host, section, grid) {
   const searchables = [];
   const searchWrap = document.createElement('div');
   searchWrap.className = 'urd-block-search';
-  searchWrap.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>';
+  searchWrap.innerHTML = adminIcon('search');
   const searchInput = document.createElement('input');
   searchInput.type = 'text';
   searchInput.placeholder = ta('canvas.searchBlocks');
@@ -2162,7 +2169,7 @@ function addBlockAdder(host, section, grid) {
     const name = document.createElement('span');
     name.textContent = label;
     b.appendChild(name);
-    if (def.tipKey) b.title = ta(def.tipKey);
+    if (def.tipKey) b.dataset.tip = ta(def.tipKey);
     b.addEventListener('click', () => {
       const at = menu._urdAt ?? undefined;
       // The recent list holds the kinds added in one press: a kind from pictures counts once pictures are chosen, and an entry that opens a picker never counts.
@@ -2252,7 +2259,7 @@ function addBlockAdder(host, section, grid) {
     const defLabel = def.labelKey ? ta(def.labelKey) : (def.label ?? type);
     if (Array.isArray(def.variants) && def.variants.length) {
       const toggle = foldToggle(defLabel);
-      toggle.title = title;
+      toggle.dataset.tip = title;
       const sub = document.createElement('div');
       sub.className = 'urd-add-block-shapes';
       for (const variant of def.variants) {
@@ -2274,7 +2281,7 @@ function addBlockAdder(host, section, grid) {
     }
     const b = document.createElement('button');
     b.textContent = defLabel;
-    b.title = title;
+    b.dataset.tip = title;
     b.addEventListener('click', () => buildAndPost());
     pluginItems.appendChild(b);
     searchables.push({ label: defLabel, run: () => b.click() });
@@ -2290,7 +2297,7 @@ function addBlockAdder(host, section, grid) {
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = tpl.name;
-      b.title = ta('canvas.insertGroup');
+      b.dataset.tip = ta('canvas.insertGroup');
       b.addEventListener('click', () => {
         // From a double click the group's top-left corner lands at the click point; otherwise its stored places are kept.
         insertBlocksTemplate(tpl, section.id, menu._urdAt, menu._urdPhone);
@@ -2347,7 +2354,7 @@ function seamGrip(index, above, below) {
     btn.type = 'button';
     btn.className = className;
     btn.dataset.seam = kind;
-    btn.title = ta(tip);
+    btn.dataset.tip = ta(tip);
     btn.setAttribute('aria-label', ta(tip));
     btn.innerHTML = icon;
     wireSeamDrag(btn, kind, above, below, grip, index);
@@ -2568,7 +2575,7 @@ function phoneSeam(index, aboveHost, aboveSection, belowHost, belowSection) {
     btn.className = cls;
     btn.dataset.seam = kind;
     btn.setAttribute('aria-label', ta(label));
-    btn.title = ta(label);
+    btn.dataset.tip = ta(label);
     btn.innerHTML = svg;
     wirePhoneRoom(btn, kind, above, below, grip, index);
     return btn;
@@ -2813,12 +2820,14 @@ function makeSectionAdder(index, above = null, below = null) {
     search.type = 'text';
     search.className = 'urd-preset-search';
     search.placeholder = ta('canvas.searchSections');
-    search.title = ta('canvas.searchSections');
+    search.dataset.tip = ta('canvas.searchSections');
+    search.setAttribute('aria-label', search.dataset.tip);
     const cancel = document.createElement('button');
     cancel.type = 'button';
     cancel.className = 'urd-preset-close';
     cancel.innerHTML = CROSS_SVG;
-    cancel.title = ta('confirm.cancel');
+    cancel.dataset.tip = ta('confirm.cancel');
+    cancel.setAttribute('aria-label', cancel.dataset.tip);
     cancel.addEventListener('click', collapse);
     top.append(search, cancel);
     const content = document.createElement('div');
@@ -2832,7 +2841,7 @@ function makeSectionAdder(index, above = null, below = null) {
       choice.type = 'button';
       choice.className = 'urd-preset-card';
       setCategory(choice, category);
-      if (def.hintKey || def.hint) choice.title = def.hintKey ? ta(def.hintKey) : def.hint;
+      if (def.hintKey || def.hint) choice.dataset.tip = def.hintKey ? ta(def.hintKey) : def.hint;
       try {
         const thumb = document.createElement('span');
         thumb.className = 'urd-preset-thumb';
@@ -2894,7 +2903,8 @@ function makeSectionAdder(index, above = null, below = null) {
         del.type = 'button';
         del.className = 'urd-template-delete';
         del.innerHTML = BIN_SVG;
-        del.title = ta('canvas.deleteTemplate');
+        del.dataset.tip = ta('canvas.deleteTemplate');
+        del.setAttribute('aria-label', del.dataset.tip);
         del.addEventListener('click', (event) => {
           // The editor owns the confirmation and deletion; the menu closes, so the list is fresh when it opens again.
           event.stopPropagation();
@@ -3709,7 +3719,8 @@ function addSectionToolbar(host, section, grid) {
   const mk = (label, title, onClick) => {
     const btn = document.createElement('button');
     if (label.startsWith('<svg')) btn.innerHTML = label; else btn.textContent = label;
-    btn.title = title;
+    btn.dataset.tip = title;
+    if (label.startsWith('<svg')) btn.setAttribute('aria-label', title);
     btn.addEventListener('click', onClick);
     bar.appendChild(btn);
   };
@@ -3719,7 +3730,7 @@ function addSectionToolbar(host, section, grid) {
     const tag = document.createElement('span');
     tag.className = 'urd-anchor-tag';
     tag.textContent = `#${section.anchor}`;
-    tag.title = ta('tip.anchorTag');
+    tag.dataset.tip = ta('tip.anchorTag');
     bar.appendChild(tag);
   }
 
@@ -3731,15 +3742,17 @@ function addSectionToolbar(host, section, grid) {
     if (section.blocks.some((b) => b.frames?.mobile)) {
       const reset = document.createElement('button');
       reset.innerHTML = RESET_SVG;
-      reset.title = ta('canvas.mobileReset');
+      reset.dataset.tip = ta('canvas.mobileReset');
+      reset.setAttribute('aria-label', reset.dataset.tip);
       reset.addEventListener('click', () => post({ type: 'urd-mobile-reset', sectionId: section.id }));
       bar.appendChild(reset);
     }
     // «Phone layout»: the presets that fill the phone's cells with the section's blocks, in the picker «Change layout» opens on the desktop.
     const phoneLayoutBtn = document.createElement('button');
     phoneLayoutBtn.className = 'urd-layout-btn';
-    phoneLayoutBtn.title = ta('canvas.phoneLayout');
-    phoneLayoutBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2"/><path d="M6 9h12M12 9v8M6 17h12"/></svg>';
+    phoneLayoutBtn.dataset.tip = ta('canvas.phoneLayout');
+    phoneLayoutBtn.setAttribute('aria-label', phoneLayoutBtn.dataset.tip);
+    phoneLayoutBtn.innerHTML = adminIcon('phoneLayout');
     phoneLayoutBtn.addEventListener('click', () => toggleLayoutPicker(host, (done) => buildPhoneLayoutCards(section, done), 'canvas.phoneLayoutTitle'));
     bar.appendChild(phoneLayoutBtn);
     // The chip lists the blocks hidden on phones, each with an eye button that shows it again.
@@ -3776,8 +3789,9 @@ function addSectionToolbar(host, section, grid) {
     if (applicableLayouts(section.blocks).length) {
       const layoutBtn = document.createElement('button');
       layoutBtn.className = 'urd-layout-btn';
-      layoutBtn.title = ta('canvas.changeLayout');
-      layoutBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="8" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>';
+      layoutBtn.dataset.tip = ta('canvas.changeLayout');
+      layoutBtn.setAttribute('aria-label', layoutBtn.dataset.tip);
+      layoutBtn.innerHTML = adminIcon('layout');
       layoutBtn.addEventListener('click', () => toggleLayoutPicker(host, (done) => buildLayoutCards(section, grid, done)));
       bar.appendChild(layoutBtn);
     }
@@ -3792,8 +3806,9 @@ function addSectionToolbar(host, section, grid) {
     // "Save as template": a nameless snapshot to the editor, which names and stores it; ids are made new only at insertion.
     const save = document.createElement('button');
     save.className = 'urd-save-template';
-    save.title = ta('canvas.saveTemplate');
-    save.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/></svg>';
+    save.dataset.tip = ta('canvas.saveTemplate');
+    save.setAttribute('aria-label', save.dataset.tip);
+    save.innerHTML = adminIcon('bookmark');
     save.addEventListener('click', () => {
       post({ type: 'urd-save-template', kind: 'section', section: JSON.parse(JSON.stringify(section)) });
     });
@@ -3802,8 +3817,8 @@ function addSectionToolbar(host, section, grid) {
   // The gear: the section's settings in the floating menu, beside the section; in both views, since the settings hold in both.
   const gear = document.createElement('button');
   gear.innerHTML = GEAR_SVG;
-  gear.title = ta('canvas.ctx.sectionSettings');
-  gear.setAttribute('aria-label', gear.title);
+  gear.dataset.tip = ta('canvas.ctx.sectionSettings');
+  gear.setAttribute('aria-label', gear.dataset.tip);
   // The same guard as the block's gear: a pointerdown reaching the document's selection listener would draw the section anew before the click.
   gear.addEventListener('pointerdown', (event) => event.stopPropagation());
   gear.addEventListener('click', () => openSectionSettings(host, section));
@@ -3826,16 +3841,16 @@ function addSectionToolbar(host, section, grid) {
   const addBlock = document.createElement('button');
   addBlock.className = 'urd-sec-add-block';
   addBlock.innerHTML = ADD_BLOCK_SVG;
-  addBlock.title = ta(isMobile() ? 'canvas.addBlockPhone' : 'canvas.addBlock');
-  addBlock.setAttribute('aria-label', addBlock.title);
+  addBlock.dataset.tip = ta(isMobile() ? 'canvas.addBlockPhone' : 'canvas.addBlock');
+  addBlock.setAttribute('aria-label', addBlock.dataset.tip);
   addBlock.addEventListener('click', () => toggleBlockMenuFrom(host, addBlock));
   adds.append(addBlock);
   if (!isMobile()) {
     const sec = document.createElement('button');
     sec.className = 'urd-sec-add-section';
     sec.innerHTML = ADD_SECTION_SVG;
-    sec.title = ta('canvas.addSection');
-    sec.setAttribute('aria-label', sec.title);
+    sec.dataset.tip = ta('canvas.addSection');
+    sec.setAttribute('aria-label', sec.dataset.tip);
     sec.addEventListener('click', () => openSectionGalleryBelow(host));
     adds.append(sec);
   }
@@ -3871,8 +3886,8 @@ function addHandoffBar(host, section) {
   bar.appendChild(edit);
   const gear = document.createElement('button');
   gear.innerHTML = GEAR_SVG;
-  gear.title = ta('canvas.ctx.sectionSettings');
-  gear.setAttribute('aria-label', gear.title);
+  gear.dataset.tip = ta('canvas.ctx.sectionSettings');
+  gear.setAttribute('aria-label', gear.dataset.tip);
   gear.addEventListener('pointerdown', (event) => event.stopPropagation());
   gear.addEventListener('click', () => openSectionSettings(host, section));
   bar.appendChild(opensMenu(gear));
@@ -3881,7 +3896,7 @@ function addHandoffBar(host, section) {
 }
 
 /** The phone the bar of a section showing its phone layout wears. */
-const HANDOFF_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.2h3"/></svg>';
+const HANDOFF_SVG = adminIcon('phone');
 
 /** «New block» on the section toolbar: the block menu opens under the button, its block centred in the section as it is chosen; a second press closes it. */
 function toggleBlockMenuFrom(host, btn) {
@@ -3926,21 +3941,21 @@ function openSectionGalleryBelow(host) {
 function armedButton(svg, title, run) {
   const btn = document.createElement('button');
   btn.innerHTML = svg;
-  btn.title = title;
+  btn.dataset.tip = title;
   btn.setAttribute('aria-label', title);
   let armed = false;
   const disarm = () => {
     armed = false;
     btn.classList.remove('urd-armed');
-    btn.title = title;
+    btn.dataset.tip = title;
     btn.setAttribute('aria-label', title);
   };
   btn.addEventListener('click', () => {
     if (!armed) {
       armed = true;
       btn.classList.add('urd-armed');
-      btn.title = ta('canvas.ctx.pressAgain');
-      btn.setAttribute('aria-label', btn.title);
+      btn.dataset.tip = ta('canvas.ctx.pressAgain');
+      btn.setAttribute('aria-label', btn.dataset.tip);
       return;
     }
     disarm();
@@ -4022,7 +4037,7 @@ function hiddenChip(host, bar, section, flag) {
   const chip = document.createElement('button');
   chip.className = 'urd-hidden-chip';
   chip.textContent = ta(flag === 'hideMobile' ? 'canvas.hiddenCount' : 'canvas.phoneOnlyCount', { n: hidden.length });
-  chip.title = ta(flag === 'hideMobile' ? 'canvas.hiddenList' : 'canvas.phoneOnlyList');
+  chip.dataset.tip = ta(flag === 'hideMobile' ? 'canvas.hiddenList' : 'canvas.phoneOnlyList');
   chip.addEventListener('click', () => {
     const open = host.querySelector(':scope > .urd-hidden-list');
     if (open) { open.remove(); return; }
@@ -4036,7 +4051,7 @@ function hiddenChip(host, bar, section, flag) {
  * a type label + an eye button that shows the block in this view again.
  */
 function buildHiddenList(section, hidden, flag = 'hideMobile') {
-  const EYE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+  const EYE_SVG = adminIcon('eye');
   const list = document.createElement('div');
   list.className = 'urd-hidden-list';
   for (const block of hidden) {
@@ -4047,7 +4062,8 @@ function buildHiddenList(section, hidden, flag = 'hideMobile') {
     row.appendChild(name);
     const show = document.createElement('button');
     show.innerHTML = EYE_SVG;
-    show.title = ta(flag === 'hideMobile' ? 'canvas.showBlock' : 'canvas.showOnDesktop');
+    show.dataset.tip = ta(flag === 'hideMobile' ? 'canvas.showBlock' : 'canvas.showOnDesktop');
+    show.setAttribute('aria-label', show.dataset.tip);
     show.addEventListener('click', () => {
       block[flag] = false;
       post({ type: 'urd-block-flag', sectionId: section.id, blockId: block.id, [flag]: false });
@@ -4059,31 +4075,30 @@ function buildHiddenList(section, hidden, flag = 'hideMobile') {
 }
 
 // The rest of the editing chrome is drawn too, never characters: a cross, the drag grip, the rotate handle, the fit-height button and the folds' caret.
-const CROSS_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>';
-/** The bin every deletion on the canvas draws, as the admin's do (ICONS.bin), never the closing cross; the selection's bar draws it at its own size. */
-const BIN_PATHS = '<path d="M3 6h18"/><path d="M8.5 6V3h7v3"/><path d="M5.5 6l1 15h11l1-15"/><path d="M10 10.5v6M14 10.5v6"/>';
-const BIN_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${BIN_PATHS}</svg>`;
+const CROSS_SVG = adminIcon('close');
+/** The bin every deletion on the canvas draws, as the admin's do (ICONS.bin), never the closing cross. */
+const BIN_SVG = adminIcon('bin');
 /** The layer order's arrows: to the front, to the back. */
-const Z_FRONT_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h14"/><path d="M12 20V9"/><path d="M7 13l5-5 5 5"/></svg>';
-const Z_BACK_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20h14"/><path d="M12 4v11"/><path d="M7 11l5 5 5-5"/></svg>';
-const GRIP_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.7"/><circle cx="15" cy="6" r="1.7"/><circle cx="9" cy="12" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="9" cy="18" r="1.7"/><circle cx="15" cy="18" r="1.7"/></svg>';
-const ROTATE_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 4v6h-6"/><path d="M20.5 13a8.5 8.5 0 1 1-2-5.5L21 10"/></svg>';
-const FIT_HEIGHT_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M6 10l6 6 6-6"/><path d="M4 21h16"/></svg>';
-const DUPLICATE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
-const CARET_SVG = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6l4.5 4.5L12.5 6"/></svg>';
+const Z_FRONT_SVG = adminIcon('toFront');
+const Z_BACK_SVG = adminIcon('toBack');
+const GRIP_SVG = adminIcon('grip');
+const ROTATE_SVG = adminIcon('rotateRight');
+const FIT_HEIGHT_SVG = adminIcon('fitHeight');
+const DUPLICATE_SVG = adminIcon('copy');
+const CARET_SVG = adminIcon('chevronDown');
 /** The slim block menu's arrow on a group's row, pointing to the side its panel opens on. */
-const CHEVRON_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const CHEVRON_SVG = adminIcon('chevronRight');
 
 // Drawn icons for the phone buttons, never glyphs: reset, arrow up and down (order) and a check mark.
-const RESET_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4v6h6"/><path d="M3.5 13a8.5 8.5 0 1 0 2-5.5L3 10"/></svg>';
-const ORDER_UP_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20V4"/><path d="M5 11l7-7 7 7"/></svg>';
-const ORDER_DOWN_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M5 13l7 7 7-7"/></svg>';
+const RESET_SVG = adminIcon('reset');
+const ORDER_UP_SVG = adminIcon('up');
+const ORDER_DOWN_SVG = adminIcon('down');
 /** The section toolbar's adds: a block in the section, and a section below it. */
-const ADD_BLOCK_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M12 8v8M8 12h8"/></svg>';
-const ADD_SECTION_SVG = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="8" rx="1.5"/><path d="M12 14v7M8.5 17.5h7"/></svg>';
+const ADD_BLOCK_SVG = adminIcon('addBlock');
+const ADD_SECTION_SVG = adminIcon('addSection');
 /** The seam grip's tabs: the one above the line shrinks the section above, the one below the section below (seamGrip). */
-const SEAM_UP_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>';
-const SEAM_DOWN_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+const SEAM_UP_SVG = adminIcon('chevronUp');
+const SEAM_DOWN_SVG = adminIcon('chevronDown');
 
 /**
  * The row (1-based) at a y offset from the row grid's content top, read on the drawn track heights and in MOBILE_ROW steps past the last track.
@@ -4867,33 +4882,33 @@ function buildMultiBar() {
   multiBar.appendChild(count);
   multiBar._urdCount = count;
 
-  const svg = (body) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">${body}</svg>`;
   const btn = (html, title, run) => {
     const b = document.createElement('button');
     b.innerHTML = html;
-    b.title = title;
+    b.dataset.tip = title;
+    b.setAttribute('aria-label', title);
     b.addEventListener('click', run);
     multiBar.appendChild(b);
     return b;
   };
-  btn(svg('<path d="M4 3v18"/><rect x="7" y="6" width="10" height="4"/><rect x="7" y="14" width="14" height="4"/>'), ta('canvas.alignLeft'), () => applyAlign('left'));
-  btn(svg('<path d="M12 3v18"/><rect x="7" y="6" width="10" height="4"/><rect x="4" y="14" width="16" height="4"/>'), ta('canvas.alignCenterH'), () => applyAlign('center'));
-  btn(svg('<path d="M20 3v18"/><rect x="7" y="6" width="10" height="4"/><rect x="3" y="14" width="14" height="4"/>'), ta('canvas.alignRight'), () => applyAlign('right'));
-  btn(svg('<path d="M3 4h18"/><rect x="6" y="7" width="4" height="10"/><rect x="14" y="7" width="4" height="14"/>'), ta('canvas.alignTop'), () => applyAlign('top'));
-  btn(svg('<path d="M3 12h18"/><rect x="6" y="7" width="4" height="10"/><rect x="14" y="4" width="4" height="16"/>'), ta('canvas.alignMiddleV'), () => applyAlign('middle'));
-  btn(svg('<path d="M3 20h18"/><rect x="6" y="7" width="4" height="10"/><rect x="14" y="3" width="4" height="14"/>'), ta('canvas.alignBottom'), () => applyAlign('bottom'));
-  const distH = btn(svg('<path d="M3 3v18M21 3v18"/><rect x="7" y="9" width="3" height="6"/><rect x="14" y="9" width="3" height="6"/>'), ta('canvas.distributeH'), () => applyDistribute('x'));
-  const distV = btn(svg('<path d="M3 3h18M3 21h18"/><rect x="9" y="7" width="6" height="3"/><rect x="9" y="14" width="6" height="3"/>'), ta('canvas.distributeV'), () => applyDistribute('y'));
+  btn(adminIcon('alignLeft'), ta('canvas.alignLeft'), () => applyAlign('left'));
+  btn(adminIcon('alignCentre'), ta('canvas.alignCenterH'), () => applyAlign('center'));
+  btn(adminIcon('alignRight'), ta('canvas.alignRight'), () => applyAlign('right'));
+  btn(adminIcon('alignTop'), ta('canvas.alignTop'), () => applyAlign('top'));
+  btn(adminIcon('alignMiddle'), ta('canvas.alignMiddleV'), () => applyAlign('middle'));
+  btn(adminIcon('alignBottom'), ta('canvas.alignBottom'), () => applyAlign('bottom'));
+  const distH = btn(adminIcon('distributeAcross'), ta('canvas.distributeH'), () => applyDistribute('x'));
+  const distV = btn(adminIcon('distributeDown'), ta('canvas.distributeV'), () => applyDistribute('y'));
   multiBar._urdDist = [distH, distV];
   // "Save group as template": the set is saved as a reusable block group, named and stored by the editor (urd-save-template), and shown in the block menus.
-  const saveGroup = btn(svg('<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M12 7v6M9 10h6"/>'), ta('canvas.saveGroup'), () => {
+  const saveGroup = btn(adminIcon('bookmark'), ta('canvas.saveGroup'), () => {
     const blocks = selectedEls().map((el) => el._urdCtx?.block).filter(Boolean);
     if (blocks.length < 2) return;
     post({ type: 'urd-save-template', kind: 'blocks', blocks: JSON.parse(JSON.stringify(blocks)) });
   });
   saveGroup.classList.add('urd-multi-save');
   // "Pin the group": the set gets one group id and is pinned as one unit, keeping the blocks' placement; a set already pinned as a group is unpinned.
-  btn(svg('<path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/>'), ta('canvas.stickyGroup'), () => {
+  btn(adminIcon('pinBlock'), ta('canvas.stickyGroup'), () => {
     const blocks = selectedEls().map((el) => el._urdCtx?.block).filter(Boolean);
     if (blocks.length < 2) return;
     const grouped = blocks.every((b) => b.sticky?.group);
@@ -4907,11 +4922,12 @@ function buildMultiBar() {
   // The drag handle beside the bin drags the whole set, one undo step on release.
   const grip = document.createElement('button');
   grip.className = 'urd-multi-drag';
-  grip.title = ta('canvas.dragSelected');
-  grip.innerHTML = '<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><g fill="currentColor"><circle cx="3" cy="3.5" r="1.4"/><circle cx="7" cy="3.5" r="1.4"/><circle cx="11" cy="3.5" r="1.4"/><circle cx="3" cy="10.5" r="1.4"/><circle cx="7" cy="10.5" r="1.4"/><circle cx="11" cy="10.5" r="1.4"/></g></svg>';
+  grip.dataset.tip = ta('canvas.dragSelected');
+  grip.setAttribute('aria-label', grip.dataset.tip);
+  grip.innerHTML = adminIcon('gripAcross');
   grip.addEventListener('pointerdown', startSelectionDrag);
   multiBar.appendChild(grip);
-  const del = btn(svg(BIN_PATHS), ta('canvas.deleteSelected'), deleteSelection);
+  const del = btn(adminIcon('bin'), ta('canvas.deleteSelected'), deleteSelection);
   del.classList.add('urd-multi-delete');
   document.body.appendChild(multiBar);
 }
@@ -4992,10 +5008,8 @@ function startSelectionDrag(event) {
  */
 let phoneSetBar = null;
 
-/** A row of the phone's cells, dashed, with a block at the left edge, in the middle or at the right edge, for the set bar's alignment. */
-const rowSideSvg = (x) => `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="1.5" stroke-dasharray="2.5 2.5"/><rect x="${x}" y="9" width="7" height="6" rx="1" fill="currentColor"/></svg>`;
-const GROUP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="2" stroke-dasharray="3 3"/><rect x="7" y="6.5" width="10" height="4.5" rx="1"/><rect x="7" y="13" width="10" height="4.5" rx="1"/></svg>';
-const UNGROUP_SVG = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="10" height="5" rx="1"/><rect x="11" y="15" width="10" height="5" rx="1"/><path d="M17 4h4v4M3 16v4h4"/></svg>';
+const GROUP_SVG = adminIcon('group');
+const UNGROUP_SVG = adminIcon('ungroup');
 
 function buildPhoneSetBar() {
   phoneSetBar = document.createElement('div');
@@ -5014,7 +5028,7 @@ function buildPhoneSetBar() {
     const b = document.createElement('button');
     b.type = 'button';
     b.innerHTML = html;
-    b.title = label;
+    b.dataset.tip = label;
     b.setAttribute('aria-label', label);
     b.addEventListener('click', () => {
       const section = selectedEls()[0]?._urdCtx?.section;
@@ -5028,9 +5042,9 @@ function buildPhoneSetBar() {
     count,
     group: btn(GROUP_SVG, ta('canvas.phoneSet.group'), groupOnPhone),
     ungroup: btn(UNGROUP_SVG, ta('canvas.phoneSet.ungroup'), ungroupOnPhone),
-    left: btn(rowSideSvg(4), ta('canvas.phoneSet.left'), (section, ids) => alignOnPhone(section, ids, 'left')),
-    middle: btn(rowSideSvg(8.5), ta('canvas.phoneSet.middle'), (section, ids) => alignOnPhone(section, ids, 'middle')),
-    right: btn(rowSideSvg(13), ta('canvas.phoneSet.right'), (section, ids) => alignOnPhone(section, ids, 'right')),
+    left: btn(adminIcon('rowLeft'), ta('canvas.phoneSet.left'), (section, ids) => alignOnPhone(section, ids, 'left')),
+    middle: btn(adminIcon('rowMiddle'), ta('canvas.phoneSet.middle'), (section, ids) => alignOnPhone(section, ids, 'middle')),
+    right: btn(adminIcon('rowRight'), ta('canvas.phoneSet.right'), (section, ids) => alignOnPhone(section, ids, 'right')),
     front: btn(Z_FRONT_SVG, ta('canvas.ctx.toFront'), (section, ids) => bumpPhoneZ(section, ids, 1)),
     back: btn(Z_BACK_SVG, ta('canvas.ctx.toBack'), (section, ids) => bumpPhoneZ(section, ids, -1)),
   };
@@ -5742,7 +5756,7 @@ function enhanceBlock(el, block, section, grid, host) {
       const state = calendarExamples(block.id);
       const on = Boolean(state?.examples);
       const title = [ta(on ? 'calendar.hideExample' : 'calendar.showExample'), state?.reason].filter(Boolean).join('\n');
-      btn.title = title;
+      btn.dataset.tip = title;
       btn.setAttribute('aria-label', title);
       btn.setAttribute('aria-pressed', String(on));
     };
@@ -5759,18 +5773,20 @@ function enhanceBlock(el, block, section, grid, host) {
   moveHandle.innerHTML = GRIP_SVG;
   // A block that flows on the phone is dragged into the phone's order and cells (flowDrag), and says so.
   const flowsOnPhone = mobile && !Number.isFinite(block.frames.mobile?.row);
-  moveHandle.title = ta(flowsOnPhone ? 'canvas.dragPhone' : 'canvas.dragMove');
+  moveHandle.dataset.tip = ta(flowsOnPhone ? 'canvas.dragPhone' : 'canvas.dragMove');
+  moveHandle.setAttribute('aria-label', moveHandle.dataset.tip);
   moveHandle.dataset.cap = ta('canvas.cap.move');
   barBody.appendChild(moveHandle);
-  const MOBILE_PIN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
-  const MOBILE_UNPIN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/><path d="M3 3l18 18"/></svg>';
+  const MOBILE_PIN_SVG = adminIcon('pinBlock');
+  const MOBILE_UNPIN_SVG = adminIcon('unpinBlock');
 
   // In the phone view the pin stands first after ⠿: it pins a flowing block where it stands, and crossed, it unpins a pinned one (urd-phone-unpin).
   if (mobile) {
     const pinned = !flowsOnPhone;
     const pinBtn = document.createElement('button');
     pinBtn.innerHTML = pinned ? MOBILE_UNPIN_SVG : MOBILE_PIN_SVG;
-    pinBtn.title = ta(pinned ? 'canvas.unpinOnPhone' : 'canvas.pinOnPhone');
+    pinBtn.dataset.tip = ta(pinned ? 'canvas.unpinOnPhone' : 'canvas.pinOnPhone');
+    pinBtn.setAttribute('aria-label', pinBtn.dataset.tip);
     pinBtn.dataset.cap = ta(pinned ? 'canvas.cap.unpin' : 'canvas.cap.pin');
     pinBtn.addEventListener('click', () => {
       if (pinned) post({ type: 'urd-phone-unpin', sectionId: section.id, blockId: block.id });
@@ -5784,7 +5800,8 @@ function enhanceBlock(el, block, section, grid, host) {
     for (const [svg, dir, key] of [[ORDER_UP_SVG, -1, 'canvas.orderUp'], [ORDER_DOWN_SVG, 1, 'canvas.orderDown']]) {
       const btn = document.createElement('button');
       btn.innerHTML = svg;
-      btn.title = ta(key);
+      btn.dataset.tip = ta(key);
+      btn.setAttribute('aria-label', btn.dataset.tip);
       btn.dataset.cap = ta(dir < 0 ? 'canvas.cap.earlier' : 'canvas.cap.later');
       btn.addEventListener('click', () => stepPhone(section, block, dir, false));
       barBody.appendChild(btn);
@@ -5798,13 +5815,14 @@ function enhanceBlock(el, block, section, grid, host) {
     const pin = document.createElement('div');
     pin.className = 'urd-mobile-pin';
     pin.innerHTML = MOBILE_PIN_SVG;
-    pin.title = ta('canvas.mobilePinned');
+    pin.dataset.tip = ta('canvas.mobilePinned');
     el.appendChild(pin);
   }
   if (flowsOnPhone && block.frames.mobile) {
     const resetBtn = document.createElement('button');
     resetBtn.innerHTML = RESET_SVG;
-    resetBtn.title = ta('canvas.mobileResetBlock');
+    resetBtn.dataset.tip = ta('canvas.mobileResetBlock');
+    resetBtn.setAttribute('aria-label', resetBtn.dataset.tip);
     resetBtn.dataset.cap = ta('canvas.cap.reset');
     resetBtn.addEventListener('click', () => {
       post({ type: 'urd-mobile-reset', sectionId: section.id, blockId: block.id });
@@ -5819,8 +5837,8 @@ function enhanceBlock(el, block, section, grid, host) {
       const words = document.createElement('div');
       words.className = 'urd-phone-words';
       words.classList.toggle('urd-phone-words-beside', !flowsOnPhone);
-      words.innerHTML = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h9"/></svg>';
-      words.title = ta('canvas.phoneWords');
+      words.innerHTML = adminIcon('lines');
+      words.dataset.tip = ta('canvas.phoneWords');
       el.appendChild(words);
     };
     if (Object.keys(phoneWordsOf(block.type, block.phoneProps)).length) markWords();
@@ -5833,7 +5851,8 @@ function enhanceBlock(el, block, section, grid, host) {
     deleteBtn.className = 'urd-edit-delete';
     deleteBtn.dataset.cap = ta('canvas.cap.delete');
     deleteBtn.innerHTML = BIN_SVG;
-    deleteBtn.title = ta('canvas.deleteBlock');
+    deleteBtn.dataset.tip = ta('canvas.deleteBlock');
+    deleteBtn.setAttribute('aria-label', deleteBtn.dataset.tip);
     deleteBtn.addEventListener('click', () => {
       post({ type: 'urd-delete', sectionId: section.id, blockId: block.id });
       // Without deselecting, a phantom selection of the deleted block would survive in the module state.
@@ -5856,17 +5875,18 @@ function enhanceBlock(el, block, section, grid, host) {
 
   const form = barForm();
   // The phone button shows or hides the block on the phone (hideMobile), its icon the state; the shorter bars draw it where «Phone button on the bar» asks.
-  const PHONE_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.2h3"/></svg>';
-  const PHONE_OFF_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M10.5 18.2h3"/><path d="M3.5 3.5l17 17"/></svg>';
+  const PHONE_SVG = adminIcon('phone');
+  const PHONE_OFF_SVG = adminIcon('phoneOff');
   const phoneButton = () => {
     const hideBtn = document.createElement('button');
     hideBtn.className = 'urd-edit-decor';
     hideBtn.dataset.cap = ta('canvas.cap.phone');
     const syncHide = () => {
       hideBtn.innerHTML = block.hideMobile ? PHONE_OFF_SVG : PHONE_SVG;
-      hideBtn.title = block.hideMobile
+      hideBtn.dataset.tip = block.hideMobile
         ? ta('canvas.hideMobileOn')
         : ta('canvas.hideMobileOff');
+      hideBtn.setAttribute('aria-label', hideBtn.dataset.tip);
       hideBtn.classList.toggle('on', Boolean(block.hideMobile));
     };
     syncHide();
@@ -5882,8 +5902,9 @@ function enhanceBlock(el, block, section, grid, host) {
     const imgBtn = document.createElement('button');
     imgBtn.className = 'urd-edit-image';
     imgBtn.dataset.cap = ta('canvas.cap.image');
-    imgBtn.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3l4 4L8 20l-5 1 1-5L17 3z"/></svg>';
-    imgBtn.title = ta(coverEditable ? 'canvas.editCover' : 'canvas.editImage');
+    imgBtn.innerHTML = adminIcon('pencil');
+    imgBtn.dataset.tip = ta(coverEditable ? 'canvas.editCover' : 'canvas.editImage');
+    imgBtn.setAttribute('aria-label', imgBtn.dataset.tip);
     imgBtn.addEventListener('click', () => askPictureEditor(coverEditable ? 'cover' : 'image'));
     return imgBtn;
   };
@@ -5892,27 +5913,30 @@ function enhanceBlock(el, block, section, grid, host) {
   if (!mobile && form === 'full') {
     const frontBtn = document.createElement('button');
     frontBtn.innerHTML = Z_FRONT_SVG;
-    frontBtn.title = ta('canvas.zFront');
+    frontBtn.dataset.tip = ta('canvas.zFront');
+    frontBtn.setAttribute('aria-label', frontBtn.dataset.tip);
     frontBtn.dataset.cap = ta('canvas.cap.front');
     frontBtn.addEventListener('click', () => bumpZ(1));
     barBody.appendChild(frontBtn);
 
     const backBtn = document.createElement('button');
     backBtn.innerHTML = Z_BACK_SVG;
-    backBtn.title = ta('canvas.zBack');
+    backBtn.dataset.tip = ta('canvas.zBack');
+    backBtn.setAttribute('aria-label', backBtn.dataset.tip);
     backBtn.dataset.cap = ta('canvas.cap.back');
     backBtn.addEventListener('click', () => bumpZ(-1));
     barBody.appendChild(backBtn);
 
     barBody.appendChild(phoneButton());
 
-    const DUP_SVG = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg>';
+    const DUP_SVG = adminIcon('copy');
     if (block.type === 'image' || coverEditable) barBody.appendChild(imageButton());
     if (block.type === 'calendar') barBody.appendChild(exampleButton());
 
     const dupBtn = document.createElement('button');
     dupBtn.innerHTML = DUP_SVG;
-    dupBtn.title = ta('canvas.duplicate');
+    dupBtn.dataset.tip = ta('canvas.duplicate');
+    dupBtn.setAttribute('aria-label', dupBtn.dataset.tip);
     dupBtn.dataset.cap = ta('canvas.cap.copy');
     dupBtn.addEventListener('click', () => duplicateBlock(section, block));
     barBody.appendChild(dupBtn);
@@ -5971,7 +5995,7 @@ function enhanceBlock(el, block, section, grid, host) {
   resizeHandle.className = 'urd-edit-resize';
   resizeHandle.dataset.edge = 'se';
   // The handle's tooltip: width only on a block that follows its content (ADR-0025), Shift keeping the ratio on one sized by its frame.
-  resizeHandle.title = flowsOnPhone ? ta('canvas.dragPhoneSize')
+  resizeHandle.dataset.tip = flowsOnPhone ? ta('canvas.dragPhoneSize')
     : mobile ? ta(FIT_BY_WIDTH.has(block.type) ? 'canvas.dragResizeRatio' : 'canvas.dragResize')
     : followsContent(block) ? ta('canvas.dragResizeWidth')
     : FIT_BY_WIDTH.has(block.type) ? ta('canvas.dragResizeRatio') : ta('canvas.dragResize');
@@ -5985,9 +6009,9 @@ function enhanceBlock(el, block, section, grid, host) {
       h.className = 'urd-edit-resize';
       h.dataset.edge = edge;
       // An edge handle moves one axis, so it says nothing of the ratio Shift keeps on a corner; on the phone each says what it sets there.
-      h.title = flowsOnPhone ? ta(edge.length === 2 ? 'canvas.dragPhoneSize' : edge === 'e' || edge === 'w' ? 'canvas.dragPhoneWidth' : 'canvas.dragPhoneHeight')
-        : mobile ? (edge.length === 2 ? resizeHandle.title : ta('canvas.dragResize'))
-        : followsContent(block) || edge.length === 2 ? resizeHandle.title : ta('canvas.dragResize');
+      h.dataset.tip = flowsOnPhone ? ta(edge.length === 2 ? 'canvas.dragPhoneSize' : edge === 'e' || edge === 'w' ? 'canvas.dragPhoneWidth' : 'canvas.dragPhoneHeight')
+        : mobile ? (edge.length === 2 ? resizeHandle.dataset.tip : ta('canvas.dragResize'))
+        : followsContent(block) || edge.length === 2 ? resizeHandle.dataset.tip : ta('canvas.dragResize');
       el.appendChild(h);
       edgeHandles.push(h);
     }
@@ -5995,11 +6019,11 @@ function enhanceBlock(el, block, section, grid, host) {
 
   // A pin in the corner marks a block set to «Pin while scrolling»; on the phone only «To the screen» pins.
   if (block.sticky && (!mobile || block.sticky.mode === 'screen')) {
-    const PIN_SVG = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 17v5"/><path d="M9 3h6l-1 6 3 3v2H7v-2l3-3z"/></svg>';
+    const PIN_SVG = adminIcon('pinBlock');
     const pin = document.createElement('div');
     pin.className = 'urd-sticky-badge';
     pin.innerHTML = PIN_SVG;
-    pin.title = ta('lbl.sticky');
+    pin.dataset.tip = ta('lbl.sticky');
     el.appendChild(pin);
   }
 
@@ -6016,7 +6040,7 @@ function enhanceBlock(el, block, section, grid, host) {
     const rotHandle = document.createElement('div');
     rotHandle.className = 'urd-edit-rotate';
     rotHandle.innerHTML = ROTATE_SVG;
-    rotHandle.title = ta('canvas.dragRotate');
+    rotHandle.dataset.tip = ta('canvas.dragRotate');
     el.appendChild(rotHandle);
 
     rotHandle.addEventListener('pointerdown', (event) => {

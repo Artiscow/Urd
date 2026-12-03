@@ -13,34 +13,31 @@
   import { canvasBarState } from '../state/canvas-bar.svelte.js';
   import { menuMotion, rowMotion } from './motion.svelte.js';
   import { chromeZoomState } from './zoom-state.svelte.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
 
-  const MINUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2.5 6h7"/></svg>';
-  const PLUS = '<svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 2.5v7M2.5 6h7"/></svg>';
-  const PALETTE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><circle cx="8.5" cy="9" r="1" fill="currentColor"/><circle cx="15.5" cy="9" r="1" fill="currentColor"/><circle cx="8.5" cy="15" r="1" fill="currentColor"/><path d="M21 12a9 9 0 0 1-9 9c2.5-2 1-4.5 3-5.5s6 .5 6-3.5z"/></svg>';
-  const SPACING = '<svg width="16" height="14" viewBox="0 0 16 14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M3 2.5v9M1.2 4.2 3 2.4l1.8 1.8M1.2 9.8 3 11.6l1.8-1.8M7.5 3.5h7.5M7.5 7h7.5M7.5 10.5h7.5"/></svg>';
-  const OUTDENT = '<svg width="15" height="13" viewBox="0 0 15 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2h12M6.5 6.5h7M1.5 11h12M4.3 4.5 2 6.5l2.3 2"/></svg>';
-  const INDENT = '<svg width="15" height="13" viewBox="0 0 15 13" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 2h12M6.5 6.5h7M1.5 11h12M2 4.5l2.3 2L2 8.5"/></svg>';
-  const QUOTE = '<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5C3.8 5 2 6.8 2 9s1.8 4 4 4c.3 0 .5 0 .8-.1C6.2 14.8 5 16.4 3.4 17.4l1.2 1.8C8 17 10 13.7 10 10.2 10 7.2 8.3 5 6 5z"/><path d="M17 5c-2.2 0-4 1.8-4 4s1.8 4 4 4c.3 0 .5 0 .8-.1-.6 1.9-1.8 3.5-3.4 4.5l1.2 1.8C19 17 21 13.7 21 10.2 21 7.2 19.3 5 17 5z"/></svg>';
-  const GLYPH = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><line x1="9" y1="9.5" x2="9" y2="9.5"/><line x1="15" y1="9.5" x2="15" y2="9.5"/><path d="M8.5 14.5c.8 1.2 2 2 3.5 2s2.7-.8 3.5-2"/></svg>';
-  const LINK = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M10 13a5 5 0 0 0 7.07 0l3-3a5 5 0 0 0-7.07-7.07l-1.5 1.5"/><path d="M14 11a5 5 0 0 0-7.07 0l-3 3a5 5 0 0 0 7.07 7.07l1.5-1.5"/></svg>';
-  const CLEAR = '<svg width="16" height="14" viewBox="0 0 26 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 5h12"/><path d="M11 5L8 19"/><path d="M18 15l6 6"/><path d="M24 15l-6 6"/></svg>';
-  /** The alignments' drawings: three lines, the middle one shorter and placed as the words are. */
-  const align = (middle) => `<svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M1 2h12M${middle}M1 10h12"/></svg>`;
+  const MINUS = adminIcon('minus');
+  const PLUS = adminIcon('plus');
+  const PALETTE = adminIcon('textColour');
+  const SPACING = adminIcon('lineHeight');
+  const OUTDENT = adminIcon('outdent');
+  const INDENT = adminIcon('indent');
+  const QUOTE = adminIcon('blockquote');
+  const GLYPH = adminIcon('glyph');
+  const LINK = adminIcon('link');
+  const CLEAR = adminIcon('clearFormat');
   const ALIGNS = [
-    ['justifyLeft', 'tt.alignLeft', align('1 6h7')],
-    ['justifyCenter', 'tt.alignCenter', align('3.5 6h7')],
-    ['justifyRight', 'tt.alignRight', align('6 6h7')],
-    ['justifyFull', 'tt.alignJustify', align('1 6h12')],
+    ['justifyLeft', 'tt.alignLeft', adminIcon('textLeft')],
+    ['justifyCenter', 'tt.alignCenter', adminIcon('textCentre')],
+    ['justifyRight', 'tt.alignRight', adminIcon('textRight')],
+    ['justifyFull', 'tt.alignJustify', adminIcon('textJustify')],
   ];
-  const UL = '<svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="1.6" cy="2" r="1" fill="currentColor" stroke="none"/><circle cx="1.6" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="1.6" cy="10" r="1" fill="currentColor" stroke="none"/><path d="M5 2h8M5 6h8M5 10h8"/></svg>';
-  /** A capital A drawn as lines, the letter the superscript, subscript and highlight tools mark. */
-  const A_PATH = 'M1.5 13.5 5.5 2.5l4 11M3 9.5h5';
-  const SUP = `<svg width="16" height="15" viewBox="0 0 16 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${A_PATH}"/><path d="M11 2.6c.3-.6.9-1 1.6-1 .9 0 1.5.6 1.5 1.3 0 .5-.2.9-.7 1.3L11 6.3h3.2"/></svg>`;
-  const SUB = `<svg width="16" height="15" viewBox="0 0 16 15" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="${A_PATH}"/><path d="M11 9.6c.3-.6.9-1 1.6-1 .9 0 1.5.6 1.5 1.3 0 .5-.2.9-.7 1.3L11 13.3h3.2"/></svg>`;
-  const HL_A = `<svg width="11" height="15" viewBox="0 0 11 15" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${A_PATH}"/></svg>`;
-  const OL = '<svg width="14" height="12" viewBox="0 0 14 12" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><g fill="currentColor" stroke="none" font-size="4.6" font-family="system-ui, sans-serif" font-weight="700"><text x="0" y="3.6">1</text><text x="0" y="7.6">2</text><text x="0" y="11.6">3</text></g><path d="M5 2h8M5 6h8M5 10h8"/></svg>';
+  const UL = adminIcon('bullets');
+  const SUP = adminIcon('superscript');
+  const SUB = adminIcon('subscript');
+  const HL_A = adminIcon('textA');
+  const OL = adminIcon('numbers');
 
   const levels = [['p', ta('tt.paragraph')], ...[1, 2, 3, 4, 5, 6].map((n) => [`h${n}`, ta('tt.headingN', { n })])];
   const fonts = fontChoices(ta, [['', ta('tt.inheritFont')]]);
@@ -214,71 +211,71 @@
         <span class="tb-pick"><Dropdown value={sel.font} options={fonts} title={ta('tt.fontTitle')} onchange={(v) => bar.run('font', v, true)} /></span>
       </span>
       <span class="tb-group">
-        <button type="button" title={ta('tt.sizeMinus')} onclick={() => bar.run('sizeStep', -1, true)}>{@html MINUS}</button>
-        <input class="tb-num tb-size" type="number" min={SIZE_MIN} max={SIZE_MAX} step="1" title={ta('tt.sizeTitle')}
+        <button type="button" data-tip={ta('tt.sizeMinus')} aria-label={ta('tt.sizeMinus')} onclick={() => bar.run('sizeStep', -1, true)}>{@html MINUS}</button>
+        <input class="tb-num tb-size" type="number" min={SIZE_MIN} max={SIZE_MAX} step="1" data-tip={ta('tt.sizeTitle')} aria-label={ta('tt.sizeTitle')}
           value={sizeFocus ? sizeHeld : (sel.size ?? '')}
           onfocus={() => { sizeHeld = sel.size ?? ''; sizeFocus = true; }} onblur={() => (sizeFocus = false)}
           onchange={(e) => bar.run('size', e.currentTarget.value.trim())} onkeydown={sizeKey} />
-        <button type="button" title={ta('tt.sizePlus')} onclick={() => bar.run('sizeStep', 1, true)}>{@html PLUS}</button>
+        <button type="button" data-tip={ta('tt.sizePlus')} aria-label={ta('tt.sizePlus')} onclick={() => bar.run('sizeStep', 1, true)}>{@html PLUS}</button>
       </span>
     </div>
     <div class="tb-row">
       <span class="tb-group">
-        <button type="button" class:on={pressed('bold')} title={ta('tt.bold')} onclick={() => bar.run('mark', 'bold', true)}><b>{ta('format.boldLetter')}</b></button>
-        <button type="button" class:on={pressed('italic')} title={ta('tt.italic')} onclick={() => bar.run('mark', 'italic', true)}><i>{ta('format.italicLetter')}</i></button>
-        <button type="button" class:on={pressed('underline')} title={ta('tt.underline')} onclick={() => bar.run('mark', 'underline', true)}><u>{ta('format.underlineLetter')}</u></button>
-        <button type="button" class:on={pressed('strikeThrough')} title={ta('tt.strike')} onclick={() => bar.run('mark', 'strikeThrough', true)}><s>{ta('format.strikeLetter')}</s></button>
-        <button type="button" class:on={pressed('superscript')} title={ta('tt.superscript')} onclick={() => bar.run('mark', 'superscript', true)}>{@html SUP}</button>
-        <button type="button" class:on={pressed('subscript')} title={ta('tt.subscript')} onclick={() => bar.run('mark', 'subscript', true)}>{@html SUB}</button>
+        <button type="button" class:on={pressed('bold')} data-tip={ta('tt.bold')} aria-label={ta('tt.bold')} onclick={() => bar.run('mark', 'bold', true)}>{@html adminIcon('bold')}</button>
+        <button type="button" class:on={pressed('italic')} data-tip={ta('tt.italic')} aria-label={ta('tt.italic')} onclick={() => bar.run('mark', 'italic', true)}>{@html adminIcon('italic')}</button>
+        <button type="button" class:on={pressed('underline')} data-tip={ta('tt.underline')} aria-label={ta('tt.underline')} onclick={() => bar.run('mark', 'underline', true)}>{@html adminIcon('underline')}</button>
+        <button type="button" class:on={pressed('strikeThrough')} data-tip={ta('tt.strike')} aria-label={ta('tt.strike')} onclick={() => bar.run('mark', 'strikeThrough', true)}>{@html adminIcon('strike')}</button>
+        <button type="button" class:on={pressed('superscript')} data-tip={ta('tt.superscript')} aria-label={ta('tt.superscript')} onclick={() => bar.run('mark', 'superscript', true)}>{@html SUP}</button>
+        <button type="button" class:on={pressed('subscript')} data-tip={ta('tt.subscript')} aria-label={ta('tt.subscript')} onclick={() => bar.run('mark', 'subscript', true)}>{@html SUB}</button>
       </span>
       <span class="tb-group">
-        <button type="button" class:on={sub === 'colour'} title={ta('tt.colors')} aria-expanded={sub === 'colour'} onclick={() => toggle('colour')}>{@html PALETTE}</button>
+        <button type="button" class:on={sub === 'colour'} data-tip={ta('tt.colors')} aria-label={ta('tt.colors')} aria-expanded={sub === 'colour'} onclick={() => toggle('colour')}>{@html PALETTE}</button>
       </span>
       <span class="tb-group">
         {#each ALIGNS as [cmd, key, icon] (cmd)}
-          <button type="button" class:on={pressed(cmd)} title={ta(key)} onclick={() => bar.run('mark', cmd, true)}>{@html icon}</button>
+          <button type="button" class:on={pressed(cmd)} data-tip={ta(key)} aria-label={ta(key)} onclick={() => bar.run('mark', cmd, true)}>{@html icon}</button>
         {/each}
-        <button type="button" class:on={sub === 'spacing'} title={ta('tt.spacing')} aria-expanded={sub === 'spacing'} onclick={() => toggle('spacing')}>{@html SPACING}</button>
+        <button type="button" class:on={sub === 'spacing'} data-tip={ta('tt.spacing')} aria-label={ta('tt.spacing')} aria-expanded={sub === 'spacing'} onclick={() => toggle('spacing')}>{@html SPACING}</button>
       </span>
     </div>
     <div class="tb-row">
       <span class="tb-group">
-        <button type="button" class:on={pressed('insertUnorderedList')} title={ta('tt.ul')} onclick={() => bar.run('mark', 'insertUnorderedList', true)}>{@html UL}</button>
-        <button type="button" class:on={pressed('insertOrderedList')} title={ta('tt.ol')} onclick={() => bar.run('mark', 'insertOrderedList', true)}>{@html OL}</button>
-        <button type="button" title={ta('tt.outdent')} onclick={() => bar.run('indent', -1, true)}>{@html OUTDENT}</button>
-        <button type="button" title={ta('tt.indent')} onclick={() => bar.run('indent', 1, true)}>{@html INDENT}</button>
+        <button type="button" class:on={pressed('insertUnorderedList')} data-tip={ta('tt.ul')} aria-label={ta('tt.ul')} onclick={() => bar.run('mark', 'insertUnorderedList', true)}>{@html UL}</button>
+        <button type="button" class:on={pressed('insertOrderedList')} data-tip={ta('tt.ol')} aria-label={ta('tt.ol')} onclick={() => bar.run('mark', 'insertOrderedList', true)}>{@html OL}</button>
+        <button type="button" data-tip={ta('tt.outdent')} aria-label={ta('tt.outdent')} onclick={() => bar.run('indent', -1, true)}>{@html OUTDENT}</button>
+        <button type="button" data-tip={ta('tt.indent')} aria-label={ta('tt.indent')} onclick={() => bar.run('indent', 1, true)}>{@html INDENT}</button>
       </span>
       <span class="tb-group">
-        <button type="button" class:on={sel.quote} title={ta('tt.quote')} onclick={() => bar.run('quote', null, true)}>{@html QUOTE}</button>
-        <button type="button" class:on={sub === 'glyph'} title={ta('tt.glyphs')} aria-expanded={sub === 'glyph'} onclick={() => toggle('glyph')}>{@html GLYPH}</button>
+        <button type="button" class:on={sel.quote} data-tip={ta('tt.quote')} aria-label={ta('tt.quote')} onclick={() => bar.run('quote', null, true)}>{@html QUOTE}</button>
+        <button type="button" class:on={sub === 'glyph'} data-tip={ta('tt.glyphs')} aria-label={ta('tt.glyphs')} aria-expanded={sub === 'glyph'} onclick={() => toggle('glyph')}>{@html GLYPH}</button>
       </span>
       <span class="tb-group">
-        <button type="button" title={ta('tt.link')} disabled={!sel.linkable} onclick={() => bar.run('link')}>{@html LINK}</button>
-        <button type="button" title={ta('tt.clearFormat')} onclick={() => bar.run('clear', null, true)}>{@html CLEAR}</button>
+        <button type="button" data-tip={ta('tt.link')} aria-label={ta('tt.link')} disabled={!sel.linkable} onclick={() => bar.run('link')}>{@html LINK}</button>
+        <button type="button" data-tip={ta('tt.clearFormat')} aria-label={ta('tt.clearFormat')} onclick={() => bar.run('clear', null, true)}>{@html CLEAR}</button>
       </span>
     </div>
     </div>
     {#if sub === 'colour'}
       <!-- The theme's text and accent colours keep following the theme in the words; a colour of its own is a fixed one -->
       <div class="tb-sub tb-colours" transition:rowMotion>
-        <button type="button" class="tb-swatch" style="background: {swatch('text')}" title={ta('tt.textColorTheme')} onclick={() => bar.run('colour', 'text', true)}></button>
-        <button type="button" class="tb-swatch" style="background: {swatch('accent')}" title={ta('tt.accentColorTheme')} onclick={() => bar.run('colour', 'accent', true)}></button>
+        <button type="button" class="tb-swatch" style="background: {swatch('text')}" data-tip={ta('tt.textColorTheme')} aria-label={ta('tt.textColorTheme')} onclick={() => bar.run('colour', 'text', true)}></button>
+        <button type="button" class="tb-swatch" style="background: {swatch('accent')}" data-tip={ta('tt.accentColorTheme')} aria-label={ta('tt.accentColorTheme')} onclick={() => bar.run('colour', 'accent', true)}></button>
         <ColorPicker value={sel.colour || ownColour} tokens={ed.themeSwatches()} label={ta('tt.customTextColor')} onchange={(v) => { ownColour = v; bar.run('colour', v); }} />
         <span class="tb-sep" aria-hidden="true"></span>
-        <button type="button" title={ta('tt.hlAccent')} onclick={() => bar.run('highlight', 'accent', true)}><span class="tb-hl" style="background: {swatch('accent')}; color: {accentInk()}">{@html HL_A}</span></button>
+        <button type="button" data-tip={ta('tt.hlAccent')} aria-label={ta('tt.hlAccent')} onclick={() => bar.run('highlight', 'accent', true)}><span class="tb-hl" style="background: {swatch('accent')}; color: {accentInk()}">{@html HL_A}</span></button>
         <ColorPicker value={sel.highlight || ownHighlight} tokens={ed.themeSwatches()} label={ta('tt.hlCustom')} onchange={(v) => { ownHighlight = v; bar.run('highlight', v); }} />
-        <button type="button" title={ta('tt.hlNone')} onclick={() => bar.run('highlight', '', true)}><span class="tb-hl tb-hl-none">{@html HL_A}</span></button>
+        <button type="button" data-tip={ta('tt.hlNone')} aria-label={ta('tt.hlNone')} onclick={() => bar.run('highlight', '', true)}><span class="tb-hl tb-hl-none">{@html HL_A}</span></button>
       </div>
     {:else if sub === 'spacing'}
       <div class="tb-sub tb-spacing" transition:rowMotion>
         <span class="tb-label">{ta('tt.lineHeight')}</span>
         {#each LINE_HEIGHTS as [value] (value)}
           {@const label = value ? lhFormat.format(Number(value)) : ta('common.inherit')}
-          <button type="button" class="tb-lh" title={value ? ta('tt.lineHeightN', { label }) : ta('tt.inheritLh')} onclick={() => bar.run('lineHeight', value, true)}>{label}</button>
+          <button type="button" class="tb-lh" data-tip={value ? ta('tt.lineHeightN', { label }) : ta('tt.inheritLh')} onclick={() => bar.run('lineHeight', value, true)}>{label}</button>
         {/each}
         <span class="tb-sep" aria-hidden="true"></span>
         <span class="tb-label">{ta('tt.letterSpacing')}</span>
-        <input class="tb-num" type="number" min="-2" max="10" step="0.1" placeholder={ta('common.inherit')} title={ta('tt.letterSpacingTitle')}
+        <input class="tb-num" type="number" min="-2" max="10" step="0.1" placeholder={ta('common.inherit')} data-tip={ta('tt.letterSpacingTitle')} aria-label={ta('tt.letterSpacingTitle')}
           onchange={(e) => bar.run('letterSpacing', e.currentTarget.value.trim())} onkeydown={letterKey} />
       </div>
     {:else if sub === 'glyph'}
@@ -286,13 +283,13 @@
         {#if recent.length}
           <div class="tb-glyphhead">{ta('common.recent')}</div>
           <div class="tb-glyphgrid">
-            {#each recent as g, i (`${g}-${i}`)}<button type="button" title={ta('tt.insert')} onclick={() => glyph(g)}>{g}</button>{/each}
+            {#each recent as g, i (`${g}-${i}`)}<button type="button" data-tip={ta('tt.insert')} onclick={() => glyph(g)}>{g}</button>{/each}
           </div>
         {/if}
         {#each GLYPH_CATEGORIES as [name, glyphs] (name)}
           <div class="tb-glyphhead">{ta(name)}</div>
           <div class="tb-glyphgrid">
-            {#each glyphs.split(' ') as g, i (`${g}-${i}`)}<button type="button" title={ta('tt.insert')} onclick={() => glyph(g)}>{g}</button>{/each}
+            {#each glyphs.split(' ') as g, i (`${g}-${i}`)}<button type="button" data-tip={ta('tt.insert')} onclick={() => glyph(g)}>{g}</button>{/each}
           </div>
         {/each}
       </div>

@@ -1,6 +1,6 @@
 /**
- * Every button in the editor's Svelte files has a name: its own text, a
- * `title` or an `aria-label` (0.7.10.4). An icon-only button without one
+ * Every button in the editor's Svelte files has a name: its own text or an
+ * `aria-label` (0.7.10.4); its drawn tooltip (`data-tip`) names nothing. An icon-only button without one
  * says nothing before a click, and a screen reader reads it as «button».
  * The files are read through Svelte's own parser, so the markup is walked
  * as a tree, never scanned as text.
@@ -24,7 +24,7 @@ function svelteFiles(dir) {
 }
 
 /** The attributes that name a button; a spread may carry one, so it counts as named. */
-const NAMING = new Set(['title', 'aria-label', 'aria-labelledby']);
+const NAMING = new Set(['aria-label', 'aria-labelledby']);
 
 /** Whether the nodes render any text: a text node, or an expression (an `{@html}` icon and an svg render none). */
 function rendersText(nodes) {
@@ -38,7 +38,7 @@ function rendersText(nodes) {
   });
 }
 
-/** The lines of the buttons in `source` that have no text, title or aria-label. */
+/** The lines of the buttons in `source` that have no text or aria-label. */
 function unnamedButtons(source) {
   const root = parse(source, { modern: true });
   const lines = [];
@@ -58,18 +58,18 @@ function unnamedButtons(source) {
   return lines;
 }
 
-test('unnamedButtons: an icon-only button is found, a titled one and one with words are not', () => {
+test('unnamedButtons: an icon-only button is found, one with a tooltip alone too, and a labelled one and one with words are not', () => {
   const src = [
     '<button onclick={go}>{@html ICONS.up}</button>',
-    '<button title={ta("tip.moveUp")}>{@html ICONS.up}</button>',
+    '<button data-tip={ta("tip.moveUp")}>{@html ICONS.up}</button>',
     '<button>{ta("ui.save")}</button>',
     '<button aria-label="Close"><svg></svg></button>',
     '{#if open}<button><svg></svg></button>{/if}',
   ].join('\n');
-  assert.deepEqual(unnamedButtons(src), [1, 5]);
+  assert.deepEqual(unnamedButtons(src), [1, 2, 5]);
 });
 
-test('every button in the editor has text, a title or an aria-label', () => {
+test('every button in the editor has text or an aria-label', () => {
   const missing = [];
   for (const file of svelteFiles(ROOT)) {
     for (const line of unnamedButtons(readFileSync(file, 'utf8'))) missing.push(`${file.slice(ROOT.length)}:${line}`);

@@ -4,4 +4,4 @@
 </script>
 
 <button type="button" bind:this={el} class="icon-btn {own}" class:ghost={!quiet} class:sm={size === 'sm'} class:quiet class:danger
-  title={tip ? label : undefined} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} {disabled} {onclick}>{@html icon}</button>
+  data-tip={tip ? label : undefined} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} {disabled} {onclick}>{@html icon}</button>

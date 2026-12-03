@@ -9,6 +9,7 @@
   import SubHeading from '../lib/rows/SubHeading.svelte';
   import SettingControl from './SettingControl.svelte';
   import AdminDesignRow from './AdminDesignRow.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   let { place = 'dialog', only = null, query = '', idPrefix = 'st-sec', empty = true } = $props();
@@ -24,31 +25,31 @@
     return setting.options?.(c).find(([id]) => id === v)?.[1] ?? '';
   }
 
-  const GLOBE = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>';</script>
+  const GLOBE = adminIcon('globe');</script>
 
 {#each bands as band (band.id)}
   {#if only !== 'plain' && band.labelKey !== band.groups[0].labelKey}<SubHeading text={ta(band.labelKey)} title={ta(band.tipKey)} />{/if}
   {#each band.groups as group (group.id)}
     <section class="st-section" class:compact id="{idPrefix}-{group.id}">
-      <h3 class="st-head" id="{idPrefix}-h-{group.id}" title={group.tipKey ? ta(group.tipKey) : undefined}>
+      <h3 class="st-head" id="{idPrefix}-h-{group.id}" data-tip={group.tipKey ? ta(group.tipKey) : undefined}>
         {ta(group.labelKey)}
         {#if group.shared}<span class="st-shared">{@html GLOBE}{ta('settings.shared')}</span>{/if}
       </h3>
       {#each group.settings as s, i (s.id)}
         {@const note = s.part ? partNote(s.id, c) : null}
         {#if s.design}
-          <div class="st-row st-row-stack" data-st-row={s.id} title={ta(s.tipKey)}>
+          <div class="st-row st-row-stack" data-st-row={s.id} data-tip={ta(s.tipKey)}>
             <AdminDesignRow {c} />
             <SettingControl setting={s} {c} pictures={ed.settingsPictures} {compact} nameId="{idPrefix}-h-{group.id}" />
           </div>
         {:else}
           <div class="st-row" class:st-row-stack={pictured(s, ed.settingsPictures) || s.kind === 'text' || s.kind === 'custom'} class:st-row-seg={s.kind === 'seg'}
-            class:st-has-sub={group.settings[i + 1]?.parent === s.id} class:st-sub={!!s.parent} data-st-row={s.id} title={ta(s.tipKey)}>
+            class:st-has-sub={group.settings[i + 1]?.parent === s.id} class:st-sub={!!s.parent} data-st-row={s.id} data-tip={ta(s.tipKey)}>
             <span class="st-name">
               <span id="{idPrefix}-n-{s.id}">{ta(s.labelKey)}</span>
               {#if compact && pictured(s, ed.settingsPictures)}<span class="st-chosen">{chosen(s)}</span>{/if}
               {#if note}
-                <button type="button" class="st-note" title={ta('tip.adminDesign.partBack', { name: note.name, value: note.value })}
+                <button type="button" class="st-note" data-tip={ta('tip.adminDesign.partBack', { name: note.name, value: note.value })}
                   onclick={() => partBack(note.part, note.design, c)}>{ta('adminDesign.partValue', { name: note.name, value: note.value })}{@html ICONS.reset}</button>
               {/if}
             </span>
@@ -176,10 +177,6 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .st-note :global(svg) {
-    width: 12px;
-    height: 12px;
-  }
 
   .st-note:hover,
   .st-note:focus-visible {

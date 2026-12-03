@@ -889,7 +889,7 @@ export function renderNav(site, host, pageId) {
   if (isSide && document.body.classList.contains('urd-preview')) {
     const grip = document.createElement('div');
     grip.className = 'urd-nav-side-resize';
-    grip.title = ta('tip.nav.colResize');
+    grip.dataset.tip = ta('tip.nav.colResize');
     const rightSide = hc.host.includes('urd-nav-side-host-right');
     grip.addEventListener('pointerdown', (event) => {
       event.preventDefault();

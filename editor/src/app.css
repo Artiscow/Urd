@@ -2,13 +2,15 @@
  * The admin's global stylesheet: themes, top bar, panels, element menu and stage.
  * A control's rule keeps out of the lib components by a :not(:where()) guard.
  */
-  /* The help card (hint.js) takes the admin's colours from the --urd-admin-* variables, here the theme's own tokens. */
+  /* The help card (hint.js) and the drawn tooltip (tip.js) take the admin's look from the --urd-admin-* variables, here its own tokens. */
   :root {
     --urd-admin-bg: var(--urd-color-bg);
     --urd-admin-surface: var(--urd-color-surface);
     --urd-admin-accent: var(--urd-color-accent);
     --urd-admin-accent-text: var(--urd-color-accent-text);
     --urd-admin-text: var(--urd-color-text);
+    --urd-admin-radius-control: var(--urd-radius-control);
+    --urd-admin-shadow-menu: var(--urd-shadow-menu);
   }
 
   /* The washes: the theme's text laid over a surface at set strengths, the hovers, lines and wells the admin draws (lib/admin-themes.js sets the rest). */
@@ -58,6 +60,8 @@
   h1, h2, h3, h4, h5, h6 { font-family: inherit; line-height: var(--urd-leading-title); }
   kbd { font-family: var(--urd-font-mono); }
   small { font-size: var(--urd-text-small); line-height: var(--urd-leading-small); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+  /* An icon of the one set (the engine's admin-icons.js): 16 px, or 20 px where its part sets --urd-icon */
+  .urd-i { flex: none; width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); }
 
   /* Motion (ADR-0038 decision 5): 150 ms for a change of state and 240 ms for what opens and closes (MOTION in lib/motion.svelte.js) */
   :root {
@@ -341,6 +345,7 @@
 
   /* The icon rail (the default layout): the panels as icons with their names as tooltips, the groups parted by a line, the mark and the gear stacked at the foot. */
   .rail-icons {
+    --urd-icon: 20px;
     width: 3.5rem;
     align-items: center;
     padding: 0.6rem 0;
@@ -602,7 +607,7 @@
     padding: 0;
     line-height: 0;
   }
-  .fold-toggle svg { display: block; width: 15px; height: 15px; }
+  .fold-toggle svg { display: block; }
   /* The tab layouts' column folded to a handle at the workspace's edge. */
   .panel-handle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     flex: none;
@@ -722,10 +727,6 @@
     color: var(--urd-color-accent);
   }
 
-  .block-menu-icon svg {
-    width: 14px;
-    height: 14px;
-  }
 
   /* Wide: room for two columns of settings (MENU_WIDE_W in menu/state.svelte.js) */
   .block-menu.wide {
@@ -817,12 +818,13 @@
     height: 2.2rem;
     padding: 0 1.5em 0 0.6em;
     font: inherit;
-    font-size: 0.82rem;
+    font-size: var(--urd-text-body);
     font-weight: 400;
     color: inherit;
-    background: var(--urd-wash-1);
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   .panel-body > .menu-search-wrap {
@@ -1055,8 +1057,6 @@
 
   .menu-extra svg {
     flex: none;
-    width: 11px;
-    height: 11px;
   }
 
   .menu-extra-list {
@@ -1113,8 +1113,6 @@
 
   .menu-extra-opt svg {
     flex: none;
-    width: 12px;
-    height: 12px;
     opacity: 0.7;
   }
 
@@ -1391,8 +1389,6 @@
 
   .emenu-area :is(.cap-add-chip, .cap-add-btn) svg {
     flex: none;
-    width: 12px;
-    height: 12px;
     color: var(--urd-color-accent);
   }
 
@@ -1426,8 +1422,6 @@
 
   .emenu-area .cap-add-name svg {
     flex: none;
-    width: 10px;
-    height: 10px;
   }
 
   /* A folded card's name: the line folds and opens the card, its value at the right while folded, the caret turning with it */
@@ -1511,10 +1505,6 @@
     border-color: var(--urd-color-accent);
   }
 
-  .emenu-head .cap-icon-btn svg {
-    width: 13px;
-    height: 13px;
-  }
 
   .cap-tile {
     display: grid;
@@ -1672,6 +1662,9 @@
   }
 
   .help-chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     width: 22px;
     height: 22px;
     padding: 0;
@@ -1679,12 +1672,8 @@
     border-radius: 50%;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
-    font: 700 var(--urd-text-small)/1 var(--urd-font-ui);
     cursor: pointer;
     opacity: 0.85;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
   }
 
   .help-chip:hover,
@@ -1865,11 +1854,7 @@
     right: 1.3rem;
   }
 
-  .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset svg {
-    width: 12px;
-    height: 12px;
-  }
-
+  
   /* A payment instruction's row in the checkout menu: the name beside the text, in a row of the list editor */
   .pay-instruction {
     display: grid;
@@ -2226,12 +2211,13 @@
     font: inherit;
     font-size: var(--urd-text-body);
     color: inherit;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
     height: 2.2rem;
     padding: 0 0.5em;
     min-width: 0;
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   /* A field whose value was turned down (a page's name or address): it keeps what was typed on the error's wash, the reason in its tooltip */
@@ -2405,10 +2391,6 @@
     border-color: var(--urd-color-danger-edge-hover);
   }
 
-  .entry-chip-x svg {
-    width: 10px;
-    height: 10px;
-  }
 
   /* The add field is part of the chips' box, with no frame of its own: the box carries the one frame and takes the accent while the field has the focus */
   .panel-body .entry-chips .entry-chip-add:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
@@ -2786,10 +2768,6 @@
     border: 1px solid var(--urd-wash-3);
   }
 
-  .row-drag-icon > svg {
-    max-width: 62%;
-    max-height: 62%;
-  }
 
   /* The name keeps its words up to most of the card; the detail takes what is left */
   .row-drag-name {
@@ -2933,10 +2911,7 @@
     background: color-mix(in srgb, var(--urd-admin-accent) 18%, transparent);
   }
 
-  .lrow-tile-mark svg {
-    width: 1.35rem;
-    height: 1.35rem;
-  }
+  .lrow-tile-mark { --urd-icon: 20px; }
 
   .lrow-tile-mark img {
     width: 100%;
@@ -3042,7 +3017,6 @@
     border-color: var(--urd-admin-accent) !important;
   }
 
-  .lbtn-mark svg { width: 1.05rem; height: 1.05rem; }
   .lbtn-mark img { width: 100%; height: 100%; object-fit: cover; }
 
   .lbtn-name {
@@ -3668,8 +3642,6 @@
 
   .po-add-row svg {
     flex: none;
-    width: 0.9rem;
-    height: 0.9rem;
   }
 
   .po-compose-name {
@@ -3991,10 +3963,6 @@
     place-items: center;
   }
 
-  .pp-way svg {
-    width: 11px;
-    height: 11px;
-  }
 
   .pp-way-back {
     visibility: hidden;
@@ -4138,7 +4106,7 @@
   }
   a.update-release { color: inherit; text-decoration: none; }
   a.update-release:is(:hover, :focus-visible) { color: var(--urd-color-accent); text-decoration: underline; text-underline-offset: 2px; }
-  .update-release svg { flex: none; width: 0.75em; height: 0.75em; opacity: 0.7; align-self: center; }
+  .update-release svg { flex: none; opacity: 0.7; align-self: center; }
 
   .update-row {
     display: flex;
@@ -4329,6 +4297,7 @@
   .tile-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .tile-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .tile {
+    --urd-icon: 20px;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
     padding: 8px 2px 6px; min-width: 0;
     background: color-mix(in srgb, currentColor 5%, transparent);
@@ -4375,14 +4344,10 @@
   }
 
   .panel-body .field-filled {
-    background: color-mix(in srgb, currentColor 7%, transparent);
-    border: 0;
-    border-bottom: 2px solid transparent;
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px) 2px 2px;
-  }
-
-  .panel-body .field-filled:focus {
-    border-bottom-color: var(--urd-color-accent);
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   /* A text field that grows downwards with its text (the site's description); without field-sizing it stands three lines tall, scrolls and keeps its grip. */
@@ -4433,12 +4398,13 @@
     font-size: var(--urd-text-body);
     line-height: 1.4;
     color: inherit;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: min(var(--urd-radius-control), 12px);
     padding: 0.4em 0.5em;
     min-width: 0;
     resize: vertical;
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   /* The position/size fields in Properties: two columns of narrow fields */
@@ -4661,7 +4627,7 @@
   .theme-preset small { display: block; text-align: center; font-size: var(--urd-text-small); padding: 2px 0 3px; opacity: 0.8; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
 
   /* Colors: the segments and the palette rows (Light and Dark) */
-  .seg { display: inline-flex; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
+  .seg { display: inline-grid; grid-auto-columns: 1fr; grid-auto-flow: column; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
   .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
   /* The chosen button's pill is a layer under every button's words, so lib/seg-slide.js can slide it from the old choice to the new. */
   .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ position: relative; transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease; }
@@ -5561,7 +5527,6 @@
     color: var(--urd-color-mark);
     background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
   }
-  .legal-chip svg { width: 0.85em; height: 0.85em; }
   /* A fold a link or a tab's menu opened: its heading lit for a moment (showFold in state/shell.svelte.js) */
   .group > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     transition: box-shadow 0.6s ease, border-color var(--urd-motion-state) ease;

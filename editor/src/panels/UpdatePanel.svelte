@@ -221,7 +221,7 @@
     </div>
     <!-- The release on offer, or the one installed: its name and version, a link to its page on GitHub where the check found one -->
     {#if updateInfo.release?.url}
-      <a class="update-release" href={updateInfo.release.url} target="_blank" rel="noopener noreferrer" title={ta('update.releaseOnGitHub')}>
+      <a class="update-release" href={updateInfo.release.url} target="_blank" rel="noopener noreferrer" data-tip={ta('update.releaseOnGitHub')}>
         <span>{releaseLabel(updateInfo.release.name, updateInfo.target)}</span>{@html ICONS.external}
       </a>
     {:else if updateInfo.release?.name}
@@ -252,7 +252,7 @@
             <span class="update-flags">
               <input type="checkbox" checked={ed.updateSkip.has('_headers')}
                 onchange={() => toggleUpdateSkip('_headers')}
-                title={ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
+                data-tip={ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
             </span>
           {/if}
         </div>
@@ -261,7 +261,7 @@
         {#if !withKeep}
           <button class="primary update-run" onclick={runHeaders}
             disabled={ed.updateBusy || !mayUpdate}
-            title={mayUpdate ? undefined : ta('tip.history.needsAccess')}>{ta('update.headersRun')}</button>
+            data-tip={mayUpdate ? undefined : ta('tip.history.needsAccess')}>{ta('update.headersRun')}</button>
         {/if}
       </div>
     {/snippet}
@@ -287,7 +287,7 @@
         <div class="update-headers-card update-headers-hand">
           <div class="update-row">
             <span class="update-name">{ta('update.headersTitle')}</span>
-            <span class="update-warn" role="img" aria-label={ta(headers?.site === null ? 'update.headersMissingShort' : 'update.headersByHandShort')} title={ta(headers?.site === null ? 'update.headersMissingShort' : 'update.headersByHandShort')}>{@html ICONS.warn}</span>
+            <span class="update-warn" role="img" aria-label={ta(headers?.site === null ? 'update.headersMissingShort' : 'update.headersByHandShort')} data-tip={ta(headers?.site === null ? 'update.headersMissingShort' : 'update.headersByHandShort')}>{@html ICONS.warn}</span>
           </div>
           {@render headersLines()}
           <button type="button" class="ghost update-read" onclick={() => (reading = 'headers')}>{@html ICONS.expand}{ta('update.seeByHand')}</button>
@@ -299,7 +299,7 @@
           <span class="update-path">{@render pathText(c.path)}</span>
           <span class="update-flags">
             {#if c.action === 'delete'}<span class="chip">{ta('update.actionDelete')}</span>{/if}
-            <span class="update-warn" title={ta(`update.conflict.${c.conflict}`)}>{@html ICONS.warn}</span>
+            <span class="update-warn" data-tip={ta(`update.conflict.${c.conflict}`)}>{@html ICONS.warn}</span>
           </span>
         </div>
       {/each}
@@ -314,7 +314,7 @@
       <!-- The update itself under the engine files, above the optional files, which may run long -->
       <button class="primary update-run" onclick={runUpdate}
         disabled={ed.updateBusy || !mayUpdate}
-        title={mayUpdate ? ta('update.run.title') : ta('tip.history.needsAccess')}>
+        data-tip={mayUpdate ? ta('update.run.title') : ta('tip.history.needsAccess')}>
         {ta('update.run', { target: updateInfo.target })}
       </button>
       {#if headersWritten || updateInfo.changes.some((c) => !c.atom)}
@@ -330,10 +330,10 @@
             <span class="update-path" class:skipped={ed.updateSkip.has(c.path)}>{@render pathText(c.path)}</span>
             <span class="update-flags">
               {#if c.action === 'delete'}<span class="chip">{ta('update.actionDelete')}</span>{/if}
-              {#if c.conflict}<span class="update-warn" title={ta(`update.conflict.${c.conflict}`)}>{@html ICONS.warn}</span>{/if}
+              {#if c.conflict}<span class="update-warn" data-tip={ta(`update.conflict.${c.conflict}`)}>{@html ICONS.warn}</span>{/if}
               <input type="checkbox" checked={ed.updateSkip.has(c.path)}
                 onchange={() => toggleUpdateSkip(c.path)}
-                title={also.length ? ta(ed.updateSkip.has(c.path) ? 'update.keepMine.tiedIn' : 'update.keepMine.tied', { files: also.join(', ') }) : ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
+                data-tip={also.length ? ta(ed.updateSkip.has(c.path) ? 'update.keepMine.tiedIn' : 'update.keepMine.tied', { files: also.join(', ') }) : ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
             </span>
           </div>
         {/each}
@@ -350,7 +350,7 @@
       {#snippet foot(close)}
         <button type="button" class="ghost" onclick={() => close()}>{ta('ui.close')}</button>
         {#if !updateInfo.upToDate}
-          <button type="button" class="primary" disabled={ed.updateBusy || !mayUpdate} title={mayUpdate ? undefined : ta('tip.history.needsAccess')} onclick={() => close(runUpdate)}>{ta('update.run', { target: updateInfo.target })}</button>
+          <button type="button" class="primary" disabled={ed.updateBusy || !mayUpdate} data-tip={mayUpdate ? undefined : ta('tip.history.needsAccess')} onclick={() => close(runUpdate)}>{ta('update.run', { target: updateInfo.target })}</button>
         {/if}
       {/snippet}
     </ReadingWindow>
@@ -364,12 +364,12 @@
   <!-- The media files at the root of media/, and the tidy that moves them into the folders of their kind, while there is something to tidy -->
   {#if ed.mediaRootCount}
   <Fold id="media" surface="update" title={ta('group.siteMedia')} tip={ta('tip.site.media')} value={ta('site.mediaRootShort', { n: ed.mediaRootCount })}>
-    <div class="ctl-row" title={ta('tip.site.mediaRoot')}>
+    <div class="ctl-row" data-tip={ta('tip.site.mediaRoot')}>
       <span>{ta('lbl.mediaRoot')}</span>
       <span class="gridmenu-value">{ed.mediaRootCount}</span>
     </div>
     <button class="ghost action tidy-media" class:armed={tidyArmed} disabled={ed.mediaBusy || ed.updateBusy || !ed.auth?.allowed}
-      title={ed.dirty ? ta('tip.media.tidyDirty') : ta('tip.media.tidy')} onclick={pressTidy}
+      data-tip={ed.dirty ? ta('tip.media.tidyDirty') : ta('tip.media.tidy')} onclick={pressTidy}
       onpointerleave={(e) => { if (e.pointerType === 'mouse') disarmTidy(); }} onblur={disarmTidy}
       >{tidyArmed ? ta(ed.unpublished.length === 1 ? 'ui.tidyMediaWith.one' : 'ui.tidyMediaWith', { n: ed.unpublished.length }) : ta('ui.tidyMedia')}</button>
   </Fold>

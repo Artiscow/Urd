@@ -6,7 +6,7 @@
   getContext('setting-row')?.coloured();
 </script>
 
-<div class="ctl-row row-colours" {title}>
+<div class="ctl-row row-colours" data-tip={title}>
   <span class="row-label">{label}</span>
   <span class="row-colours-set">
     {#each items as item (item.key)}

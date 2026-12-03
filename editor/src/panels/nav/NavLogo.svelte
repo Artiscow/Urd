@@ -11,6 +11,7 @@
   import { ICONS } from '../../lib/icons.js';
   import { squareBeside } from '../../lib/square-beside.js';
   import NavLogoPhone from './NavLogoPhone.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
   const { compressOrTrim, imageErrorText, setStatus, siteMutate } = ed;
@@ -95,13 +96,13 @@
         options={fontChoices(ta, [['', ta('common.inherit')]])}
         onchange={(v) => setLogo({ font: v || undefined })} />
       <input type="number" class="tb-num" min="8" max="96" placeholder="px"
-        title={ta('tip.nav.textSize')}
+        data-tip={ta('tip.nav.textSize')} aria-label={ta('tip.nav.textSize')}
         value={siteDraft.nav.logo?.textSize ?? ''}
         onchange={(e) => setLogo({ textSize: e.target.value ? Number(e.target.value) : undefined })} />
-      <button class="tbtn" title={ta('format.bold')} class:active={siteDraft.nav.logo?.bold !== false}
-        onclick={() => setLogo({ bold: siteDraft.nav.logo?.bold === false })}><b>{ta('format.boldLetter')}</b></button>
-      <button class="tbtn" title={ta('format.italic')} class:active={Boolean(siteDraft.nav.logo?.italic)}
-        onclick={() => setLogo({ italic: !siteDraft.nav.logo?.italic })}><i>{ta('format.italicLetter')}</i></button>
+      <button class="tbtn" data-tip={ta('format.bold')} aria-label={ta('format.bold')} class:active={siteDraft.nav.logo?.bold !== false}
+        onclick={() => setLogo({ bold: siteDraft.nav.logo?.bold === false })}>{@html adminIcon('bold')}</button>
+      <button class="tbtn" data-tip={ta('format.italic')} aria-label={ta('format.italic')} class:active={Boolean(siteDraft.nav.logo?.italic)}
+        onclick={() => setLogo({ italic: !siteDraft.nav.logo?.italic })}>{@html adminIcon('italic')}</button>
     </span>
   {/if}
   {#if (siteDraft.nav.logo?.type ?? 'text') !== 'text'}
@@ -112,7 +113,7 @@
         {#if logoSrc}<img src={logoSrc} alt="" />{/if}
       </span>
       <span class="logo-pick-col">
-        <label class="ghost filepick" title={ta('tip.webpAuto')}>
+        <label class="ghost filepick" data-tip={ta('tip.webpAuto')}>
           {logoSrc ? ta('ui.changeImage') : ta('ui.chooseImage')}
           <input type="file" accept="image/*" onchange={uploadLogoImage} />
         </label>
@@ -125,14 +126,14 @@
       </span>
     </div>
     <div class="ctl-triple">
-      <div class="ctl-field" title={ta('tip.nav.logoHeight')}>
+      <div class="ctl-field" data-tip={ta('tip.nav.logoHeight')}>
         <span class="mini-label">{ta('lbl.height')}</span>
         <input type="number" class="tb-num" min="12" max="128"
           value={siteDraft.nav.logo?.size ?? 32}
           onchange={(e) => setLogo({ size: Number(e.target.value) })} />
       </div>
       <NavLogoPhone />
-      <div class="ctl-field" title={ta('tip.nav.logoRadius')}>
+      <div class="ctl-field" data-tip={ta('tip.nav.logoRadius')}>
         <span class="mini-label">{ta('lbl.rounding')}</span>
         <input type="number" class="tb-num" min="0" max="64"
           value={siteDraft.nav.logo?.radius ?? 0}

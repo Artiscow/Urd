@@ -67,7 +67,7 @@
 </script>
 
 <div class="anchor-row">
-  <label class="field-stack" title={ta('tip.anchorName')}>{ta('lbl.anchorName')}
+  <label class="field-stack" data-tip={ta('tip.anchorName')}>{ta('lbl.anchorName')}
     <input value={typed ?? value} spellcheck="false" autocomplete="off" placeholder={suggestion}
       class:anchor-error={error} aria-invalid={Boolean(error)} aria-describedby={error ? `anchor-note-${uid}` : undefined}
       oninput={(e) => (typed = e.target.value)} onchange={commit}
@@ -80,7 +80,7 @@
   <IconButton icon={ICONS.copy} label={ta('tip.copyLink')} onclick={copyLink} />
 </div>
 {#if suggestion}
-  <button type="button" class="linkish anchor-suggest" title={ta('tip.anchorSuggest')} onclick={useSuggestion}>{ta('ui.useName', { name: suggestion })}</button>
+  <button type="button" class="linkish anchor-suggest" data-tip={ta('tip.anchorSuggest')} onclick={useSuggestion}>{ta('ui.useName', { name: suggestion })}</button>
 {/if}
 {#if error}
   <ErrorLine id="anchor-note-{uid}" polite text={ta(ERROR_KEYS[error])} />
@@ -89,7 +89,7 @@
   <div class="anchor-uses">
     <span class="mini-label">{ta('link.usedBy')}</span>
     {#each uses as use, i (i)}
-      <button type="button" class="linkish anchor-use" title={ta('tip.link.use')} onclick={() => goToUse(use)}>{useText(use)}</button>
+      <button type="button" class="linkish anchor-use" data-tip={ta('tip.link.use')} onclick={() => goToUse(use)}>{useText(use)}</button>
     {/each}
   </div>
 {/if}

@@ -22,7 +22,7 @@
       options={[['', ta('common.choose')], ...collectionIds.map((id) => [id, collectionsView[id]?.name ?? id])]}
       onchange={(v) => setBlockProp('collection', v || null)} />
     <Setting key="limit" pin="limit">
-      <label title={ta('tip.collection.limit')}>{ta('lbl.maxCount')}
+      <label data-tip={ta('tip.collection.limit')}>{ta('lbl.maxCount')}
         <input type="number" min="0" max="100" value={(selectedBlock.props.limit ?? 6) || ''} placeholder={ta('common.all')}
           onchange={(e) => { const n = Math.max(0, Math.min(100, Math.round(Number(e.target.value)) || 0)); setBlockProp('limit', n); e.target.value = n || ''; }} /></label>
     </Setting>
@@ -35,12 +35,12 @@
   <!-- How many lines each entry's title and text show -->
   {#snippet collectionLines()}
     <Setting key="titleLines">
-      <label title={ta('tip.cards.titleLines')}>{ta('lbl.titleLines')}
+      <label data-tip={ta('tip.cards.titleLines')}>{ta('lbl.titleLines')}
         <input type="number" min="0" max="10" value={selectedBlock.props.titleLines || ''} placeholder={ta('common.all')}
           onchange={(e) => { const n = Math.max(0, Math.min(10, Math.round(Number(e.target.value)) || 0)); setBlockProp('titleLines', n || null); e.target.value = n || ''; }} /></label>
     </Setting>
     <Setting key="textLines">
-      <label title={ta('tip.cards.textLines')}>{ta('lbl.textLines')}
+      <label data-tip={ta('tip.cards.textLines')}>{ta('lbl.textLines')}
         <input type="number" min="0" max="10" value={selectedBlock.props.textLines || ''} placeholder={ta('common.all')}
           onchange={(e) => { const n = Math.max(0, Math.min(10, Math.round(Number(e.target.value)) || 0)); setBlockProp('textLines', n || null); e.target.value = n || ''; }} /></label>
     </Setting>

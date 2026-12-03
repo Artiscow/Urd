@@ -142,7 +142,7 @@
 </script>
 
 <span class="gp" bind:this={rootEl}>
-  <button type="button" class="gp-swatch" title={label} aria-label={label}
+  <button type="button" class="gp-swatch" data-tip={label} aria-label={label}
     popovertarget={native ? popId : undefined} style={native ? `anchor-name: ${anchor}` : undefined}
     onclick={native ? undefined : () => (open ? (open = false) : openPicker())}>
     {#if image}<img class="gp-own" src={image} alt={ta('gp.ownIcon')} />
@@ -155,7 +155,7 @@
     <input type="file" accept="image/*" hidden bind:this={fileEl} onchange={uploadOwn} />
   {/if}
   {#if onremove}
-    <button type="button" class="gp-remove danger" title={removeLabel} aria-label={removeLabel} onclick={() => onremove()}>{@html ICONS.bin}</button>
+    <button type="button" class="gp-remove danger" data-tip={removeLabel} aria-label={removeLabel} onclick={() => onremove()}>{@html ICONS.bin}</button>
   {/if}
   {#if native}
     <div class="gp-pop gp-anchored" id={popId} popover="auto" bind:this={popEl}
@@ -182,7 +182,7 @@
         {/if}
         <div class="gp-grid">
           {#each hits.icons as id (id)}
-            <button type="button" class="gp-cell gp-cell-icon" title={ta(ICON_LIBRARY[id].labelKey)}
+            <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
               class:active={id === icon}
               onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
           {/each}
@@ -195,7 +195,7 @@
         <div class="gp-group">{ta('common.recent')}</div>
         <div class="gp-grid">
           {#each recentIcons as id (id)}
-            <button type="button" class="gp-cell gp-cell-icon" title={ta(ICON_LIBRARY[id].labelKey)}
+            <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
               class:active={id === icon}
               onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
           {/each}
@@ -211,7 +211,7 @@
           <div class="gp-group">{ta(name)}</div>
           <div class="gp-grid">
             {#each ids as id (id)}
-              <button type="button" class="gp-cell gp-cell-icon" title={ta(ICON_LIBRARY[id].labelKey)}
+              <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
                 class:active={id === icon}
                 onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
             {/each}
@@ -279,10 +279,6 @@
     border-color: var(--urd-color-danger-edge-hover);
   }
 
-  .gp-remove :global(svg) {
-    width: 10px;
-    height: 10px;
-  }
 
   .gp-pop {
     position: fixed;

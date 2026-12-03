@@ -27,8 +27,8 @@
         onchange={(v) => ed.setCsvImport({ missing: v })} />
     {/if}
     <span class="ic-actions">
-      <button type="button" class="ic-btn" title={ta('tip.csv.cancel')} onclick={() => ed.cancelCsvImport()}>{ta('confirm.cancel')}</button>
-      <button type="button" class="ic-btn ic-primary" disabled={!storable} title={ta('tip.csv.apply')} onclick={() => ed.applyCsvImport()}>{ta('csv.apply')}</button>
+      <button type="button" class="ic-btn" data-tip={ta('tip.csv.cancel')} onclick={() => ed.cancelCsvImport()}>{ta('confirm.cancel')}</button>
+      <button type="button" class="ic-btn ic-primary" disabled={!storable} data-tip={ta('tip.csv.apply')} onclick={() => ed.applyCsvImport()}>{ta('csv.apply')}</button>
     </span>
   </div>
 {/if}

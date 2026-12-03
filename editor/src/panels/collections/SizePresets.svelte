@@ -8,6 +8,7 @@
   import { COMMON_SETS, shopSizeSets, wordedSet, numberedSet, withSizes } from '../../lib/size-presets.js';
   import { collectionActions } from './actions.js';
   import { zoomOf } from '../../lib/chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');
   let { id, entry, label, tip } = $props();
@@ -31,7 +32,7 @@
   const shopSets = $derived(shopSizeSets(ed.collectionsView, entry.id, ed.plainTitle));
   const commonSets = $derived([...COMMON_SETS, wordedSet(ta('seed.sizeSetWords'))]);
   const numbered = $derived(numberedSet(numbers, wording));
-  const CARET = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const CARET = adminIcon('chevronDown');
 
   function close() {
     if (native && card?.matches(':popover-open')) card.hidePopover();
@@ -93,22 +94,22 @@
   {#if shopSets.length}
     <span class="sp-head">{ta('collections.presetsInShop')}</span>
     {#each shopSets as set (set.sizes.join('|'))}
-      <button type="button" class="sp-item" title={ta('tip.entry.sizePresets')} onclick={() => apply(set.sizes)}>
+      <button type="button" class="sp-item" data-tip={ta('tip.entry.sizePresets')} onclick={() => apply(set.sizes)}>
         <span class="sp-sizes">{set.sizes.join(', ')}</span><span class="sp-from">{set.from}</span></button>
     {/each}
     <hr />
   {/if}
   <span class="sp-head">{ta('collections.presetsCommon')}</span>
   {#each commonSets as set (set.join('|'))}
-    <button type="button" class="sp-item" title={ta('tip.entry.sizePresets')} onclick={() => apply(set)}><span class="sp-sizes">{set.join(', ')}</span></button>
+    <button type="button" class="sp-item" data-tip={ta('tip.entry.sizePresets')} onclick={() => apply(set)}><span class="sp-sizes">{set.join(', ')}</span></button>
   {/each}
   <hr />
   <!-- The numbered set: the numbers and the owner's own wording, «#» standing for each number -->
   <span class="sp-head">{ta('collections.presetsNumbered')}</span>
   <span class="sp-fields">
-    <label title={ta('tip.entry.presetNumbers')}>{ta('lbl.presetNumbers')}
+    <label data-tip={ta('tip.entry.presetNumbers')}>{ta('lbl.presetNumbers')}
       <input type="text" bind:value={numbers} inputmode="decimal" /></label>
-    <label title={ta('tip.entry.presetWording')}>{ta('lbl.presetWording')}
+    <label data-tip={ta('tip.entry.presetWording')}>{ta('lbl.presetWording')}
       <input type="text" bind:value={wording} /></label>
   </span>
   {#if numbered.length}
@@ -118,11 +119,11 @@
 {/snippet}
 
 <span class="sp-row">
-  <span class="nav-body-label" title={tip}>{label}</span>
+  <span class="nav-body-label" data-tip={tip}>{label}</span>
   {#if native}
-    <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} title={ta('tip.entry.sizePresets')} popovertarget={popId} style="anchor-name: {anchor}">{ta('ui.presets')}{@html CARET}</button>
+    <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} data-tip={ta('tip.entry.sizePresets')} popovertarget={popId} style="anchor-name: {anchor}">{ta('ui.presets')}{@html CARET}</button>
   {:else}
-    <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} title={ta('tip.entry.sizePresets')} onclick={toggle}>{ta('ui.presets')}{@html CARET}</button>
+    <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} data-tip={ta('tip.entry.sizePresets')} onclick={toggle}>{ta('ui.presets')}{@html CARET}</button>
   {/if}
 </span>
 {#if native}

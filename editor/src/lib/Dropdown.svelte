@@ -7,6 +7,7 @@
   import { lingering, menuMotion } from './motion.svelte.js';
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
   import { zoomOf } from './chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   let { value = null, options = [], onchange, title = null, disabled = false, filled = false, compact = false, labelledby = null, fit = false, stay = false } = $props();
 
@@ -100,18 +101,17 @@
 <!-- The caret is drawn, never a character, and turns over while the menu is open; sized in em to follow the button's text. -->
 {#snippet caret()}
   <span class="dd-caret" class:dd-caret-open={open} aria-hidden="true">
-    <svg viewBox="0 0 16 16" width="1em" height="1em" fill="none" stroke="currentColor"
-      stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 6l4.5 4.5L12.5 6" /></svg>
+    {@html adminIcon('chevronDown')}
   </span>
 {/snippet}
 
 <span class="dd" class:dd-fit-root={fit} bind:this={rootEl}>
   {#if native}
-    <button type="button" class="dd-btn" class:dd-filled={filled} class:dd-compact={compact} {title} {disabled} id={labelledby ? btnId : undefined} aria-labelledby={labelledby ? `${labelledby} ${btnId}` : undefined} popovertarget={popId} style="anchor-name: {anchor}">
+    <button type="button" class="dd-btn" class:dd-filled={filled} class:dd-compact={compact} data-tip={title} {disabled} id={labelledby ? btnId : undefined} aria-labelledby={labelledby ? `${labelledby} ${btnId}` : undefined} popovertarget={popId} style="anchor-name: {anchor}">
       <span class="dd-value">{@render named(current()?.[1] ?? '', current()?.[3])}</span>
       {@render caret()}
     </button>
-    <div class="dd-pop dd-anchored" id={popId} popover="auto" title="" bind:this={popEl}
+    <div class="dd-pop dd-anchored" id={popId} popover="auto" data-tip="" bind:this={popEl}
       style="position-anchor: {anchor}" ontoggle={(e) => { open = e.newState === 'open'; }}>
       {#if drawn.shown}
         {#each options as [v, label, note, face] (`${v ?? ''}`)}
@@ -121,12 +121,12 @@
       {/if}
     </div>
   {:else}
-    <button type="button" class="dd-btn" class:dd-filled={filled} class:dd-compact={compact} {title} {disabled} id={labelledby ? btnId : undefined} aria-labelledby={labelledby ? `${labelledby} ${btnId}` : undefined} onclick={toggle}>
+    <button type="button" class="dd-btn" class:dd-filled={filled} class:dd-compact={compact} data-tip={title} {disabled} id={labelledby ? btnId : undefined} aria-labelledby={labelledby ? `${labelledby} ${btnId}` : undefined} onclick={toggle}>
       <span class="dd-value">{@render named(current()?.[1] ?? '', current()?.[3])}</span>
       {@render caret()}
     </button>
     {#if open}
-      <div class="dd-pop" title="" style="top: {pos.top}px; left: {pos.left}px; min-width: {pos.width}px" transition:menuMotion>
+      <div class="dd-pop" data-tip="" style="top: {pos.top}px; left: {pos.left}px; min-width: {pos.width}px" transition:menuMotion>
         {#each options as [v, label, note, face] (`${v ?? ''}`)}
           <button type="button" class="dd-opt" class:selected={`${v ?? ''}` === `${value ?? ''}`} data-value={`${v ?? ''}`} {@attach centred}
             onclick={() => pick(v)}>{@render named(label, face)}{#if note}<span class="dd-note">{note}</span>{/if}</button>
@@ -154,16 +154,17 @@
     font: inherit;
     color: inherit;
     text-align: left;
-    background: var(--urd-wash-1);
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-fill);
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
     padding: 0.45em 0.6em;
     cursor: pointer;
+    box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
   /* The filled look (under a stacked label): a tinted field without a frame. */
   .dd-btn.dd-filled {
-    background: color-mix(in srgb, currentColor 7%, transparent);
+    background: var(--urd-color-fill);
     border-color: transparent;
     min-height: 2.2rem;
   }
@@ -172,6 +173,7 @@
   .dd-btn.dd-compact {
     background: transparent;
     border-color: transparent;
+    box-shadow: none;
     padding: 0.1em 0.2em;
     font-size: var(--urd-text-small);
     opacity: 0.75;
@@ -208,8 +210,6 @@
   }
 
   .dd-caret svg {
-    width: 0.75em;
-    height: 0.75em;
     transition: transform var(--urd-motion-state) ease;
   }
 

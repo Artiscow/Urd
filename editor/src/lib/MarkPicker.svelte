@@ -12,6 +12,7 @@
   import { matchAny } from '$engine/search-langs.js';
   import { searchLangs } from './search-langs.svelte.js';
   import { zoomOf } from './chrome-zoom.js';
+  import { adminIcon } from '$engine/admin-icons.js';
 
   // `iconsOnly` is the picker for a mark that can only be a drawn icon: the Images tab is left out.
   let { icon = '', image = '', images = [], label = ta('mp.pickMark'), noneLabel = ta('common.none'), klass = '', iconsOnly = false, onpick, onfile, children } = $props();
@@ -142,7 +143,7 @@
 </script>
 
 <span class="mp" bind:this={rootEl}>
-  <button type="button" class="mp-trigger {klass}" title={label} aria-label={label}
+  <button type="button" class="mp-trigger {klass}" data-tip={label} aria-label={label}
     popovertarget={native ? popId : undefined} style={native ? `anchor-name: ${anchor}` : undefined}
     onclick={native ? undefined : () => (open ? (open = false) : openPicker())}>
     {#if children}{@render children()}
@@ -176,13 +177,13 @@
     <input class="mp-search" type="search" placeholder={ta('mp.search')} aria-label={ta('mp.search')} bind:value={query} bind:this={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
     <div class="mp-scroll">
       <div class="mp-grid">
-        <button type="button" class="mp-cell mp-none" class:active={!icon && !image} title={noneLabel}
+        <button type="button" class="mp-cell mp-none" class:active={!icon && !image} data-tip={noneLabel}
           aria-label={noneLabel} onclick={clearMark}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M6 18L18 6"/></svg>
+          {@html adminIcon('none')}
         </button>
         {#each hits as { id } (id)}
           <button type="button" class="mp-cell" class:active={id === icon && !image}
-            title={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
+            data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
             onclick={() => pickIcon(id)}><span class="mp-svg">{@html iconSvg(id)}</span></button>
         {/each}
       </div>
@@ -192,11 +193,11 @@
     <div class="mp-scroll">
       <div class="mp-grid mp-grid-img">
         <button type="button" class="mp-cell mp-upload" onclick={openChooser}>
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+          {@html adminIcon('plus')}
           <span>{ta('mp.upload')}</span>
         </button>
         {#each ownImages as src (src)}
-          <button type="button" class="mp-cell mp-img" class:active={src === image} title={src.split('/').pop()}
+          <button type="button" class="mp-cell mp-img" class:active={src === image} data-tip={src.split('/').pop()} aria-label={src.split('/').pop()}
             onclick={() => pickImage(src)}><img src={src} alt="" /></button>
         {/each}
       </div>
@@ -375,7 +376,7 @@
     height: 1.05rem;
   }
 
-  .mp-cell svg {
+  .mp-cell svg:not(.urd-i) {
     width: 1.05rem;
     height: 1.05rem;
   }
@@ -404,10 +405,6 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .mp-upload svg {
-    width: 0.9rem;
-    height: 0.9rem;
-  }
 
   .mp-none:hover,
   .mp-upload:hover {

@@ -124,11 +124,11 @@
     <span>{ta('lbl.ownSize')}</span>
     <span class="device-own-fields">
       <input type="number" class="tb-num" min={SCREEN_WIDTH_MIN} max={SCREEN_WIDTH_MAX} step="10" value={ed.screenPref.width} aria-label={ta('lbl.screen.w')}
-        title={ta('tip.screen.width', { min: SCREEN_WIDTH_MIN, max: SCREEN_WIDTH_MAX })}
+        data-tip={ta('tip.screen.width', { min: SCREEN_WIDTH_MIN, max: SCREEN_WIDTH_MAX })}
         onchange={(e) => { ed.setScreenPref({ size: 'own', width: Number(e.target.value) }); ed.deviceId = 'desktop'; e.target.value = ed.screenPref.width; }} />
       <span aria-hidden="true">×</span>
       <input type="number" class="tb-num" min="0" max={SCREEN_HEIGHT_MAX} step="10" placeholder="0" value={ed.screenPref.height || ''} aria-label={ta('lbl.screen.h')}
-        title={ta('tip.screen.height', { min: SCREEN_HEIGHT_MIN, max: SCREEN_HEIGHT_MAX })}
+        data-tip={ta('tip.screen.height', { min: SCREEN_HEIGHT_MIN, max: SCREEN_HEIGHT_MAX })}
         onchange={(e) => { ed.setScreenPref({ size: 'own', height: Number(e.target.value) }); ed.deviceId = 'desktop'; e.target.value = ed.screenPref.height || ''; }} />
     </span>
     <span class="device-ratio">{ratioOf(ed.screenPref.width, ed.screenPref.height)}</span>
@@ -139,12 +139,12 @@
   <!-- The common ratios at the width the device stands at now, its height taken from the ratio -->
   {@const w = widthOf(id)}
   <div class="device-ratios" role="group" aria-label={ta('lbl.aspectRatios')}>
-    <span title={ta('tip.aspectRatios')}>{ta('lbl.aspectRatios')}</span>
+    <span data-tip={ta('tip.aspectRatios')}>{ta('lbl.aspectRatios')}</span>
     <span class="device-ratio-chips">
       {#each list as r (r)}
         {@const on = ed.deviceId === id && !ed.freeWidth && pref.size === 'ratio' && pref.ratio === r}
         <button type="button" class="ghost device-ratio-chip" class:active={on} aria-pressed={on}
-          title={ta('tip.aspectRatio', { r: ratioName(r), w, h: ratioHeight(w, r, upright) })}
+          data-tip={ta('tip.aspectRatio', { r: ratioName(r), w, h: ratioHeight(w, r, upright) })}
           onclick={() => pick(r, w)}>{ratioName(r)}</button>
       {/each}
     </span>
@@ -164,11 +164,11 @@
     <span>{ta('lbl.ownSize')}</span>
     <span class="device-own-fields">
       <input type="number" class="tb-num" min={PHONE_WIDTH_MIN} max={PHONE_WIDTH_MAX} step="1" value={ed.phonePref.width} aria-label={ta('lbl.screen.w')}
-        title={ta('tip.phone.width', { min: PHONE_WIDTH_MIN, max: PHONE_WIDTH_MAX })}
+        data-tip={ta('tip.phone.width', { min: PHONE_WIDTH_MIN, max: PHONE_WIDTH_MAX })}
         onchange={(e) => { ed.setPhonePref({ size: 'own', width: Number(e.target.value) }); ed.deviceId = 'mobile'; e.target.value = ed.phonePref.width; }} />
       <span aria-hidden="true">×</span>
       <input type="number" class="tb-num" min={PHONE_HEIGHT_MIN} max={PHONE_HEIGHT_MAX} step="1" value={ed.phonePref.height} aria-label={ta('lbl.screen.h')}
-        title={ta('tip.phone.height', { min: PHONE_HEIGHT_MIN, max: PHONE_HEIGHT_MAX })}
+        data-tip={ta('tip.phone.height', { min: PHONE_HEIGHT_MIN, max: PHONE_HEIGHT_MAX })}
         onchange={(e) => { ed.setPhonePref({ size: 'own', height: Number(e.target.value) }); ed.deviceId = 'mobile'; e.target.value = ed.phonePref.height; }} />
     </span>
     <span class="device-ratio">{ratioOf(ed.phonePref.width, ed.phonePref.height)}</span>
@@ -217,7 +217,7 @@
                 {#each ed.devices as d (d.id)}
                   <button class="ghost" class:active={ed.deviceId === d.id && !ed.freeWidth}
                     onclick={() => { ed.deviceId = d.id; ed.toolMenu = null; }}
-                    title={ed.deviceTip(d)}
+                    data-tip={ed.deviceTip(d)}
                     >{@html ICONS[deviceIcon(d.id)]} {ta(`lbl.device.${d.id}`)}</button>
                 {/each}
                 <!-- The devices' sizes stand under them while the cluster is a menu -->
@@ -251,54 +251,52 @@
             {/each}
           </span>
           {#if ed.freeWidth}
-            <span class="free-chip" title={ed.deviceTip(ed.device)}>{ta('lbl.ownWidth', { w: ed.freeWidth })}</span>
+            <span class="free-chip" data-tip={ed.deviceTip(ed.device)}>{ta('lbl.ownWidth', { w: ed.freeWidth })}</span>
           {/if}
         {/if}
 
         {#if ed.folded.zoom}
           <span class="toolmenu">
             <button class="ghost" class:active={ed.toolMenu === 'zoom'}
-              title={ta('lbl.group.zoom')}
+              data-tip={ta('lbl.group.zoom')}
               onclick={() => (ed.toolMenu = ed.toolMenu === 'zoom' ? null : 'zoom')}
               ><span class="zoom-cap">{Math.round(ed.scale * 100)}%</span>{@html ICONS.caret}</button>
             {#if ed.toolMenu === 'zoom'}
               <!-- The menu stays open while the zoom is stepped. -->
               <div class="tool-pop" transition:menuMotion>
                 <div class="tool-pop-row">
-                  <button class="ghost" onclick={() => ed.stepZoom(-1)} title={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
-                  <span class="zoom-readout" title={ta('tip.zoomCurrent')}>{Math.round(ed.scale * 100)}%</span>
-                  <button class="ghost" onclick={() => ed.stepZoom(1)} title={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
+                  <button class="ghost" onclick={() => ed.stepZoom(-1)} data-tip={ta('tip.zoomOut')} aria-label={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
+                  <span class="zoom-readout" data-tip={ta('tip.zoomCurrent')}>{Math.round(ed.scale * 100)}%</span>
+                  <button class="ghost" onclick={() => ed.stepZoom(1)} data-tip={ta('tip.zoomIn')} aria-label={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
                 </div>
                 <button class="ghost" class:active={ed.zoomMode === 'fit'}
-                  onclick={() => (ed.zoomMode = 'fit')} title={ta('tip.zoomFit')}
+                  onclick={() => (ed.zoomMode = 'fit')} data-tip={ta('tip.zoomFit')}
                   >{@html ICONS.fit} {ta('lbl.zoom.fit')}</button>
               </div>
             {/if}
           </span>
         {:else}
           <span class="zoomswitch toolgrp">
-            <button class="ghost" onclick={() => ed.stepZoom(-1)} title={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
-            <span class="zoom-readout" title={ta('tip.zoomCurrent')}>{Math.round(ed.scale * 100)}%</span>
-            <button class="ghost" onclick={() => ed.stepZoom(1)} title={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
+            <button class="ghost" onclick={() => ed.stepZoom(-1)} data-tip={ta('tip.zoomOut')} aria-label={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
+            <span class="zoom-readout" data-tip={ta('tip.zoomCurrent')}>{Math.round(ed.scale * 100)}%</span>
+            <button class="ghost" onclick={() => ed.stepZoom(1)} data-tip={ta('tip.zoomIn')} aria-label={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
             <button class="ghost" class:active={ed.zoomMode === 'fit'}
-              onclick={() => (ed.zoomMode = 'fit')} title={ta('tip.zoomFit')}>{@html ICONS.fit}</button>
+              onclick={() => (ed.zoomMode = 'fit')} data-tip={ta('tip.zoomFit')} aria-label={ta('tip.zoomFit')}>{@html ICONS.fit}</button>
           </span>
         {/if}
 
         {#if ed.folded.view}
           <span class="toolmenu">
             <button class="ghost" class:active={ed.toolMenu === 'view' || ed.gridOn || ed.guidesOn || ed.livePhoneOn}
-              title={ta('lbl.group.view')}
+              data-tip={ta('lbl.group.view')} aria-label={ta('lbl.group.view')}
               onclick={() => (ed.toolMenu = ed.toolMenu === 'view' ? null : 'view')}
               >{@html ICONS.gridToggle}{@html ICONS.caret}</button>
             {#if ed.toolMenu === 'view'}
               <div class="tool-pop" transition:menuMotion>
                 <button class="ghost" class:active={ed.gridOn} onclick={ed.toggleGrid}
-                  title={ta('tip.gridToggle')}>{@html ICONS.gridToggle} {ta('lbl.view.grid')}</button>
-                <button class="ghost" class:active={ed.guidesOn} onclick={ed.toggleGuides}
-                  title={ta('tip.guides')}>{@html ICONS.guides} {ta('lbl.view.guides')}</button>
-                <button class="ghost" class:active={ed.livePhoneOn} aria-pressed={ed.livePhoneOn} disabled={ed.viewMode !== 'desktop' || Boolean(ed.looking)} onclick={ed.toggleLivePhone}
-                  title={ta('tip.livePhone')}>{@html ICONS.livePhone} {ta('lbl.view.livePhone')}</button>
+                  data-tip={ta('tip.gridToggle')}>{@html ICONS.gridToggle} {ta('lbl.view.grid')}</button>
+                <button class="ghost" class:active={ed.guidesOn} onclick={ed.toggleGuides}>{@html ICONS.guides} {ta('lbl.view.guides')}</button>
+                <button class="ghost" class:active={ed.livePhoneOn} aria-pressed={ed.livePhoneOn} disabled={ed.viewMode !== 'desktop' || Boolean(ed.looking)} onclick={ed.toggleLivePhone}>{@html ICONS.livePhone} {ta('lbl.view.livePhone')}</button>
               </div>
             {/if}
           </span>
@@ -306,11 +304,11 @@
           <!-- The grid and the guides carry no caption: their icons say it, and the folded form keeps the word as its tooltip -->
           <span class="toolgrp">
             <button class="ghost" class:active={ed.gridOn} onclick={ed.toggleGrid}
-              title={ta('tip.gridToggle')}>{@html ICONS.gridToggle}</button>
+              data-tip={ta('tip.gridToggle')} aria-label={ta('tip.gridToggle')}>{@html ICONS.gridToggle}</button>
             <button class="ghost" class:active={ed.guidesOn} onclick={ed.toggleGuides}
-              title={ta('tip.guides')}>{@html ICONS.guides}</button>
+              data-tip={ta('tip.guides')} aria-label={ta('tip.guides')}>{@html ICONS.guides}</button>
             <button class="ghost" class:active={ed.livePhoneOn} aria-pressed={ed.livePhoneOn} aria-label={ta('lbl.view.livePhone')} disabled={ed.viewMode !== 'desktop' || Boolean(ed.looking)} onclick={ed.toggleLivePhone}
-              title={ta('tip.livePhone')}>{@html ICONS.livePhone}</button>
+              data-tip={ta('tip.livePhone')}>{@html ICONS.livePhone}</button>
           </span>
         {/if}
       </span>
@@ -318,7 +316,7 @@
 
     {#if ed.attentionCount > 0}
       <button class="badge attention" onclick={ed.jumpToAttention}
-        title={ta('tip.attention')}>
+        data-tip={ta('tip.attention')}>
         {@html ICONS.phone}
         <span class="btn-label">{ta(ed.attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: ed.attentionCount })}</span>
         <span class="badge-mini">{ed.attentionCount}</span>
@@ -331,18 +329,19 @@
   {#if ed.site}
     <!-- A new Urd as a pill naming the version, where the site asks for it and the bar is wide; it opens the Updates panel -->
     {#if ed.updateNotice === 'pill'}
-      <button type="button" class="ghost update-pill" title={ta('tip.updateOut', { version: ed.updateTarget })} onclick={() => ed.openPanel('update')}>{@html ICONS.panel_update}<span class="btn-label">{ta('ui.updateOut', { version: ed.updateTarget })}</span></button>
+      <button type="button" class="ghost update-pill" data-tip={ta('tip.updateOut', { version: ed.updateTarget })} aria-label={ta('ui.updateOut', { version: ed.updateTarget })} onclick={() => ed.openPanel('update')}>{@html ICONS.panel_update}<span class="btn-label">{ta('ui.updateOut', { version: ed.updateTarget })}</span></button>
     {/if}
     {#if gearHere}<SettingsGear />{/if}
     <button
       class="ghost topbar-tall"
       disabled={Boolean(ed.looking)}
       onclick={ed.toggleChrome}
-      title={ed.chromeVisible ? ta('tip.chromeHide') : ta('tip.chromeShow')}
+      data-tip={ed.chromeVisible ? ta('ui.cleanView') : ta('ui.edit')}
+      aria-label={ed.chromeVisible ? ta('ui.cleanView') : ta('ui.edit')}
     >{#if ed.chromeVisible}{@html ICONS.eye} <span class="btn-label">{ta('ui.cleanView')}</span>{:else}{@html ICONS.pencil} <span class="btn-label">{ta('ui.edit')}</span>{/if}</button>
     {#if ed.auth?.loggedIn}
       <span class="who">{ed.auth.login}</span>
-      <button type="button" class="ghost topbar-tall sign-out" title={ta('ui.signOut')} aria-label={ta('ui.signOut')} onclick={ed.signOut}>{@html ICONS.signOut}</button>
+      <button type="button" class="ghost topbar-tall sign-out" data-tip={ta('ui.signOut')} aria-label={ta('ui.signOut')} onclick={ed.signOut}>{@html ICONS.signOut}</button>
     {:else if ed.auth}
       <!-- Login keeps its text at all widths. -->
       <a class="ghost" href="/api/github/login">{ta('ui.loginGitHub')}</a>
@@ -355,7 +354,7 @@
       {#if ed.toolMenu === 'publish'}
         <div class="tool-pop publish-pop" transition:menuMotion role="group" aria-label={ta('publish.menu')}>
           <button type="button" class="ghost publish-act publish-main" disabled={!ed.publishGoing.size || !ed.auth?.allowed}
-            title={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={publishNow}>{@html ICONS.upload}<span>{ta('publish.now')}</span>{#if ed.publishKept.length}<small class="publish-kept">{keptWords}</small>{/if}</button>
+            data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={publishNow}>{@html ICONS.upload}<span>{ta('publish.now')}</span>{#if ed.publishKept.length}<small class="publish-kept">{keptWords}</small>{/if}</button>
           <a class="ghost publish-act" href={ed.pageEntry()?.path ?? '/'} target="_blank" rel="noopener" onclick={() => (ed.toolMenu = null)}>{@html ICONS.external}<span>{ta('publish.viewLive')}</span></a>
           <button type="button" class="ghost publish-act publish-red" disabled={!ed.dirty || Boolean(ed.looking)} onclick={discardFromMenu}>{@html ICONS.restore}<span>{ta('ui.discard')}</span></button>
           {#if ed.savedRows.length}

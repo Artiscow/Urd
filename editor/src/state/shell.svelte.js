@@ -1214,8 +1214,8 @@ function decorateSubFolds(root) {
     const sync = () => {
       const collapse = allOpen(subs());
       button.classList.toggle('collapse', collapse);
-      button.title = ta(collapse ? 'ui.collapseSub' : 'ui.expandSub');
-      button.setAttribute('aria-label', button.title);
+      button.dataset.tip = ta(collapse ? 'ui.collapseSub' : 'ui.expandSub');
+      button.setAttribute('aria-label', button.dataset.tip);
     };
     button.addEventListener('click', (event) => {
       event.preventDefault();

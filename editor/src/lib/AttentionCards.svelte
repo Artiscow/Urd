@@ -126,10 +126,10 @@
 
 {#each cards as card (card.id)}
   <div class="review-card" role="status" style="left: {card.left}px; top: {card.top}px" use:measure={card.id} transition:menuMotion>
-    <span class="rc-name" title={card.name}>{card.name}</span>
+    <span class="rc-name" data-tip={card.name}>{card.name}</span>
     <span class="rc-text">{card.text}</span>
     {#if card.when}<span class="rc-when">{card.when}</span>{/if}
-    <button type="button" class="rc-done" title={ta('canvas.mobileReviewed')} onclick={() => ed.reviewSection(card.id)}>
+    <button type="button" class="rc-done" data-tip={ta('canvas.mobileReviewed')} onclick={() => ed.reviewSection(card.id)}>
       {@html ICONS.check}<span>{ta('canvas.mobileReviewedShort')}</span>
     </button>
   </div>

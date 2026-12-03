@@ -8,6 +8,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.9 - Filled fields, one drawn tooltip and one set of icons: the visual language finished - 4 December 2026
+
+- The panels' text fields, the search fields, the dropdown, the stepped number field, the colour picker's numbers and the date picker's time stand filled, with a hairline under them at 3:1 against the fill (`--urd-color-line`) and a frame only while focused (`tests/admin-controls.test.mjs`).
+- A segmented choice in a row of its own shares the row evenly, no part narrower than its word.
+- The browser's title text, small and outside the admin's look, gives way to one drawn tooltip (`tip.js`): the control's name and shortcut at the admin's «Text size», after 500 ms of rest, 100 ms from another and at once on a keyboard focus, closed by Escape, a press or a scroll, never on a timer (`tests/admin-tooltip.test.mjs`, ARCHITECTURE.md).
+- 693 titles in the admin and 77 set by script on the canvas's chrome and the site's blocks while edited moved to `data-tip`; the 60 admin controls named only by their title and about 30 on the canvas got an `aria-label`.
+- 28 shared tooltips longer than a name are names in nb, en-GB, tr and the Swedish pack, and three tooltips on worded buttons are gone; the 726 still longer stand on `tests/admin-tips-left.json`, a list that only shrinks.
+- The admin's icons, drawn on a 24 px grid at sizes from 7 to 24 px in strokes from 1.4 to 3, are one set of 207 on the 16 px grid in a 1.5 stroke (`admin-icons.js`), drawn by the admin, the canvas's bars and menus, the add menu, the colour picker, the dropdown and the help chip, each duplicate one drawing (`tests/admin-icons.test.mjs`, ARCHITECTURE.md).
+- An icon shows at 16 px through `--urd-icon`, and at 20 px on the rail, the Blocks panel's tiles, a large tile's mark, a look's «All» and the large canvas bar; about 60 rules sizing icons by hand are gone, and so is the bars' scaling of each drawing to a share of its button.
+- The text strip's, the menu logo's and the calendar's bold, italic, underline and strike were letters typed at their own size; they are the set's drawn marks, and the four `format.*Letter` keys are gone from the dictionaries.
+- The help chip's «?» and the canvas colour picker's «+» were typed characters; they are the set's drawn marks.
+- The badges whose mark stays smaller (a saved colour's bin, and a block's pin, phone words and pinning on the canvas) are named in the icon test, and 0.7.43.2 and 0.7.43.3 size them with their parts.
+- AGENTS.md: «One drawn tooltip, and only where the words do not explain the control» replaces the tooltip rule, and the «?» of «No explanatory prose in the admin panels» opens its explanation on a press.
+- BACKLOG: stage 0.7.43.5 is delivered with «The controls' look», «Tooltips redrawn» and «One set of icons»; the shell's done-when holds Urd settings' groups to six rows each; a segmented choice uneven in the Urd settings window stands among the bugs; the maps mark E56's fields, segments and icons delivered and E57 Partial, its drawn tooltip delivered.
+
+The independent review before the commit found these:
+
+1. The canvas's icon-only buttons and the colour picker's fields lost their only name with the title; each takes its tooltip's words as its `aria-label`, and a test finds one without.
+2. The sub-groups' fold toggle took its name from the title it no longer had; it takes the tooltip's words.
+3. The update pill and «Clean view» lost their name when the top bar folds its words; both carry an `aria-label`.
+4. The pointer could not reach the tooltip across the gap under its control; the gap is crossed, tested on the boxes and in the browser.
+5. A click into a field showed its tooltip at once and kept it over the typing; it shows on a focus by the keys alone, and a key typed closes it.
+6. A held drag showed the handle's tooltip; nothing shows while a button is held.
+7. The fields' hairline stood at 2.6 to 2.7:1 against their own fill; it has a token of its own, worked out to 3:1 on the fill, and a test computes the pair in every theme.
+8. The new rule that every icon that is not universal has its word beside it does not hold yet for the top bar's tools, the canvas's bars and the row kit's icon buttons; the rule stands as approved, and the done-whens of 0.7.43.1 and 0.7.43.2 give the top bar, the rail and the bars their words.
+9. The side menu's grip and five of the site's blocks still set a title while edited; they set `data-tip`, and a test finds the admin's words in a title anywhere in the engine.
+10. Eight tooltips on the canvas's bars and the colour picker were still explanations; they are names, and the test reads the editing layer's tooltips too.
+11. At «Corners» Full a tooltip of two lines turned into a stadium; its corner stops at 8 px.
+12. A tooltip of two lines ran them together; it keeps them.
+13. The button-names test still counted a title as a name, and the removal test listed a key that is gone; both are current.
+14. Escape closed the menu or dialog under a tooltip along with it; it closes the tooltip alone.
+15. A comment on the segments said the filling ones wrap; it says what they do.
+16. A tooltip kept its old words when its control changed them, as the bin's second press does; it follows them, and the date field's icon stands centred.
+
 ### 0.7.43.5.8 - The visual language built: the focus ring, motion, scrollbars, sizes and shadows on the tokens, and «The phone view» - 3 December 2026
 
 - One shared rule draws the focus ring on everything focused by the keyboard, a near-black 2 px band inside a white 2 px outline; rows in lists draw it inward, a field drawn by its frame carries its input's ring, and about 40 component rules that drew a focus of their own no longer do (`tests/admin-focus.test.mjs`).

@@ -93,14 +93,14 @@
 </Setting>
 <SubHeading text={ta('lbl.background')} />
 {#if siteDraft.nav.style?.atTop === 'clear' && !sideVariant}
-  <span class="field-note" title={ta('tip.nav.bgAtTop')}><i class="note-dot"></i>{ta('lbl.navBgOnScroll')}</span>
+  <span class="field-note" data-tip={ta('tip.nav.bgAtTop')}><i class="note-dot"></i>{ta('lbl.navBgOnScroll')}</span>
 {/if}
 <BackgroundEditor bg={navBgCtx} layers={siteDraft.nav?.style?.background?.layers ?? []} />
 {#if !sideVariant}
   <SubHeading text={ta('group.navFrame')} />
   <!-- Border on the bar: the side as drawn tiles, then its width and colour once a side is chosen -->
   <Setting key="border">
-    <div class="ctl-field" title={ta('tip.nav.border')}>
+    <div class="ctl-field" data-tip={ta('tip.nav.border')}>
       <span class="mini-label">{ta('lbl.navBorder')}</span>
       <div class="tile-grid cols-5" role="group" aria-label={ta('lbl.navBorder')}>
         {#each [['', ta('common.none')], ['bottom', ta('opt.navBorder.bottom')], ['top', ta('opt.navBorder.top')], ['both', ta('opt.navBorder.both')], ['all', ta('opt.navBorder.all')]] as [v, text] (v)}

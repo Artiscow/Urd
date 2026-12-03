@@ -61,11 +61,11 @@ export function partText(el) {
     }
   };
   walk(el);
-  // A title set aside while a mouse stands on its row's room (lib/tip-scope.js) is read where it is kept.
-  const tipOf = (node) => node.dataset?.urdTip || node.getAttribute('title');
+  // A control's drawn tooltip (the engine's tip.js) is read from its data-tip.
+  const tipOf = (node) => node.getAttribute('data-tip');
   const own = tipOf(el);
   if (own) words.push(own);
-  for (const tip of el.querySelectorAll('[title]')) {
+  for (const tip of el.querySelectorAll('[data-tip]')) {
     if (!tip.matches(TOOL_TITLE)) words.push(tipOf(tip));
   }
   return words.join(' ').replace(/\s+/g, ' ').trim();

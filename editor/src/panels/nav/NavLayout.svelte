@@ -94,7 +94,7 @@
 
 <!-- The six menu forms as drawn tiles -->
 <Setting key="variant">
-  <div class="ctl-field" title={ta('tip.nav.variant')}>
+  <div class="ctl-field" data-tip={ta('tip.nav.variant')}>
     <span class="mini-label">{ta('lbl.navVariant')}</span>
     <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.navVariant')}>
       {#each [['bar', ta('opt.navVariant.bar')], ['floating', ta('opt.navVariant.floating')], ['floating-square', ta('opt.navVariant.floatingSquare')], ['floating-tab', ta('opt.navVariant.floatingTab')], ['side-left', ta('opt.navVariant.sideLeft')], ['side-right', ta('opt.navVariant.sideRight')]] as [v, text] (v)}
@@ -112,7 +112,7 @@
       onchange={(v) => setNavStyle('pillWidth', v === 'content' ? 'content' : undefined)} />
   </Setting>
   {#if siteDraft.nav.style?.pillWidth !== 'content'}
-    <span class="toolbar-row" title={ta('tip.nav.pillWidthPx')}>
+    <span class="toolbar-row" data-tip={ta('tip.nav.pillWidthPx')}>
       <span class="mini-label tb-grow">{ta('lbl.navPillWidthPx')}</span>
       <input type="number" class="tb-num" min={PILL_WIDTH.min} max={PILL_WIDTH.max} step={PILL_WIDTH.step} placeholder="1100"
         value={typeof siteDraft.nav.style?.pillWidth === 'number' ? siteDraft.nav.style.pillWidth : ''}
@@ -121,7 +121,7 @@
   {/if}
   <!-- The corner rounding as a value; empty = the variant's preset -->
   <Setting key="radius">
-    <span class="toolbar-row" title={ta('tip.nav.radius')}>
+    <span class="toolbar-row" data-tip={ta('tip.nav.radius')}>
       <span class="mini-label tb-grow">{ta('lbl.navRadius')}</span>
       <input type="number" class="tb-num" min={RADIUS.min} max={RADIUS.max} step={RADIUS.step}
         placeholder={siteDraft.nav.variant === 'floating-square' ? '0' : ''}
@@ -194,13 +194,13 @@
 </Setting>
 {#if !sideVariant}
   <div class="ctl-pair">
-    <div class="ctl-field" title={ta('tip.nav.padX')}>
+    <div class="ctl-field" data-tip={ta('tip.nav.padX')}>
       <span class="mini-label">{ta('lbl.navPadX')}</span>
       <input type="number" class="tb-num" min={PAD_X.min} max={PAD_X.max} placeholder={ta('common.auto')}
         value={siteDraft.nav.style?.padX ?? ''}
         onchange={(e) => onNavSizeInput(e, 'padX', PAD_X)} />
     </div>
-    <div class="ctl-field" title={ta('tip.nav.gap')}>
+    <div class="ctl-field" data-tip={ta('tip.nav.gap')}>
       <span class="mini-label">{ta('lbl.navGap')}</span>
       <input type="number" class="tb-num" min={GAP.min} max={GAP.max} placeholder={ta('common.auto')}
         value={siteDraft.nav.style?.gap ?? ''}
@@ -214,7 +214,7 @@
   <div class="slider-exact">
     <SliderRow {label} title={tip} {value} min={range.min} max={range.max} step={range.step} shown={`${value} px`}
       oninput={(v) => setNavStyle(key, v)} />
-    <input type="number" class="tb-num" min={range.min} max={range.max} {value} title={tip} aria-label={label}
+    <input type="number" class="tb-num" min={range.min} max={range.max} {value} data-tip={tip} aria-label={label}
       onchange={(e) => onNavSizeField(e, key, range)} />
   </div>
 {/snippet}

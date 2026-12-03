@@ -4,7 +4,7 @@
   let { label, title = undefined, value, min, max, step = 1, unit = '', scale = 1, decimals = 0, onchange } = $props();
 </script>
 
-<div class="ctl-row row-number" {title}>
+<div class="ctl-row row-number" data-tip={title}>
   <span class="row-label">{label}</span>
   <StepField {value} {min} {max} {step} {unit} {scale} {decimals} {label} {onchange} />
 </div>

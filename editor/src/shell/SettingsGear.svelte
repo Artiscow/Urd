@@ -13,4 +13,4 @@
   }
 </script>
 
-<button class="rail-gear" class:active={open} title={ta('settings.title')} aria-label={ta('settings.title')} aria-expanded={open} onclick={toggle}>{@html ICONS.gear}</button>
+<button class="rail-gear" class:active={open} data-tip={ta('settings.title')} aria-label={ta('settings.title')} aria-expanded={open} onclick={toggle}>{@html ICONS.gear}</button>

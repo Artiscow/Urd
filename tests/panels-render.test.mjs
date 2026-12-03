@@ -341,7 +341,7 @@ test('the dropdown\'s list opens with the chosen option in its middle, takes no 
   const source = readFileSync(new URL('../editor/src/lib/Dropdown.svelte', import.meta.url), 'utf8');
   assert.match(source, /function centred\(node\) \{\s*if \(node\.dataset\.value !== untrack\(\(\) => `\$\{value \?\? ''\}`\)\) return;\s*const list = node\.parentElement;\s*list\.scrollTop = node\.offsetTop - \(list\.clientHeight - node\.offsetHeight\) \/ 2;/, 'read as the option is drawn, so a choice in an open list moves nothing');
   assert.equal((source.match(/data-value=\{`\$\{v \?\? ''\}`\} \{@attach centred\}/g) ?? []).length, 2, 'every option in both branches');
-  assert.equal((source.match(/<div class="dd-pop[^"]*"[^>]* title=""/g) ?? []).length, 2, 'an empty title on the list in both branches: the row\'s tooltip names the setting, not each choice');
+  assert.equal((source.match(/<div class="dd-pop[^"]*"[^>]* data-tip=""/g) ?? []).length, 2, 'an empty title on the list in both branches: the row\'s tooltip names the setting, not each choice');
   assert.match(source, /function pick\(v\) \{\s*if \(!stay\) \{\s*if \(native\) popEl\?\.hidePopover\(\);\s*open = false;\s*\}\s*onchange\?\.\(v\);/);
   const image = readFileSync(new URL('../editor/src/menu/families/Image.svelte', import.meta.url), 'utf8');
   assert.match(image, /<SelectRow stay label=\{ta\('lbl\.blend'\)\}/, 'the blends are tried one after another against the canvas');
@@ -351,7 +351,7 @@ test('the section Properties draws its link name, with a suggestion from its fir
   const sections = [{ id: 'sec-1', blocks: [{ id: 'blk-1', type: 'text', props: { html: '<h2>Våre priser</h2>' }, frames: { desktop: { y: 0 } } }] }];
   let body = draw(panels.Properties, 'properties', structuredClone(site), { sections, sectionAnchor: '' });
   assert.match(body, /placeholder="vare-priser"/, 'the suggestion stands in the empty field');
-  assert.match(body, /title="tip.anchorSuggest"/, 'and a button gives it');
+  assert.match(body, /data-tip="tip.anchorSuggest"/, 'and a button gives it');
   body = draw(panels.Properties, 'properties', structuredClone(site), { sections, sectionAnchor: 'priser' });
   assert.match(body, /value="priser"/);
   assert.doesNotMatch(body, /tip.anchorSuggest/, 'a named section offers no suggestion');
