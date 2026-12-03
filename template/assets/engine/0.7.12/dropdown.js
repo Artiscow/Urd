@@ -14,7 +14,8 @@ const DD_CSS = `
 .urd-dd { position: relative; display: inline-flex; }
 .urd-dd-btn {
   display: inline-flex; align-items: center; gap: 6px;
-  font: 12px/1.2 system-ui, sans-serif; color: inherit;
+  font: 12px/1.2 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; color: inherit;
+  letter-spacing: 0.033em; word-spacing: 0.117em;
   background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   border-radius: 5px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
 }
@@ -29,7 +30,8 @@ const DD_CSS = `
   background: var(--urd-admin-surface, #151a23); color: var(--urd-admin-text, #e8eaf0);
   border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 18%, transparent); border-radius: 8px;
   box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
-  font: 12px/1.3 system-ui, sans-serif;
+  font: 12px/1.3 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  letter-spacing: 0.033em; word-spacing: 0.117em;
 }
 .urd-dd-menu button {
   font: inherit; color: inherit; text-align: left; background: transparent;

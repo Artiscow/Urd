@@ -157,12 +157,14 @@
     height: 1.6rem;
     padding: 0 0.5rem;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     color: inherit;
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sp-btn[aria-expanded='true'] {
@@ -238,16 +240,19 @@
 
   .sp-from {
     flex: none;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sp-head {
     padding: 0.35rem 0.6rem 0.1rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
 
   .sp-card hr {
@@ -268,8 +273,10 @@
   .sp-fields label {
     display: grid;
     gap: 0.2rem;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sp-fields input {
@@ -300,9 +307,11 @@
 
   .sp-chip {
     padding: 1px 8px;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     border-radius: 999px;
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sp-add {

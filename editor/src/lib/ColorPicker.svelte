@@ -930,15 +930,19 @@
     color: inherit;
     opacity: 0.72;
     font-family: inherit;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-formats button {
     height: 24px;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-tabs button:hover,
@@ -982,12 +986,14 @@
     text-align: left;
     color: inherit;
     font-family: inherit;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
     line-height: 1.25;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-tile:hover {
@@ -1029,7 +1035,7 @@
     min-width: 0;
     height: 30px;
     box-sizing: border-box;
-    font: 500 13px/1.2 ui-monospace, monospace;
+    font: 500 13px/1.2 var(--urd-font-mono);
     color: inherit;
     background: var(--urd-shade-2);
     border: 1px solid var(--urd-color-edge);
@@ -1059,10 +1065,12 @@
   .cp-num span {
     flex: none;
     font-family: inherit;
-    font-size: 10px;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     line-height: 1;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-num input {
@@ -1070,13 +1078,15 @@
     width: 100%;
     min-width: 0;
     padding: 0;
-    font: 12px/1.2 ui-monospace, monospace;
+    font: var(--urd-text-small)/1.2 var(--urd-font-mono);
     color: inherit;
     background: transparent;
     border: 0;
     outline: none;
     appearance: textfield;
     -moz-appearance: textfield;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-num input::-webkit-inner-spin-button,
@@ -1115,10 +1125,12 @@
     color: inherit;
     opacity: 0.72;
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-strengths button:hover {
@@ -1178,10 +1190,12 @@
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     line-height: 1.2;
     text-align: left;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-chip:hover {
@@ -1228,12 +1242,12 @@
   .cp-set-title {
     flex: 1;
     min-width: 0;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.7;
     overflow-wrap: anywhere;
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-set-name {
@@ -1243,11 +1257,13 @@
     box-sizing: border-box;
     padding: 0 6px;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
     color: inherit;
     background: var(--urd-shade-2);
     border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-tool {
@@ -1322,8 +1338,10 @@
   }
 
   .cp-set-none {
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-sep {
@@ -1356,8 +1374,10 @@
   }
 
   .cp-label {
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-label-row {
@@ -1378,9 +1398,11 @@
     background: var(--urd-wash-2);
     border: 1px solid var(--urd-color-edge);
     border-radius: 5px;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
     line-height: 1;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-add:hover {
@@ -1408,9 +1430,11 @@
     border-radius: 50%;
     background: var(--urd-color-danger);
     color: var(--urd-color-on-danger);
-    font-size: 10px;
+    font-size: var(--urd-text-small);
     line-height: 1;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cp-del:is(:hover, :focus-visible) {

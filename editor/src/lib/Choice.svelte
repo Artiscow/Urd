@@ -36,11 +36,11 @@
   }
 
   .choice.stacked .choice-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    word-spacing: var(--urd-small-word);
   }
 
   .choice-seg {
@@ -73,11 +73,13 @@
     border: 0;
     background: transparent;
     color: inherit;
-    font: 600 11px system-ui, sans-serif;
+    font: 600 var(--urd-text-small) var(--urd-font-ui);
     padding: 5px 11px;
     cursor: pointer;
     white-space: nowrap;
     transition: color 0.18s ease, background 0.12s ease, transform 0.05s ease;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .choice.stacked .choice-seg button {

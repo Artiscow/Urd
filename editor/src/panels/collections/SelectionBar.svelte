@@ -53,8 +53,10 @@
   }
 
   .sb-hidden {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.75;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sb-icon {

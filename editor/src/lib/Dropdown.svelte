@@ -173,9 +173,11 @@
     background: transparent;
     border-color: transparent;
     padding: 0.1em 0.2em;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.75;
     gap: 4px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .dd-btn.dd-compact:hover,
@@ -202,11 +204,12 @@
   .dd-caret {
     flex: 0 0 auto;
     display: inline-flex;
-    font-size: 0.75em;
     opacity: 0.65;
   }
 
   .dd-caret svg {
+    width: 0.75em;
+    height: 0.75em;
     transition: transform 0.15s ease;
   }
 
@@ -275,7 +278,7 @@
     display: block;
     max-width: 21rem;
     margin-top: 2px;
-    font-size: 0.8em;
+    font-size: max(0.8em, var(--urd-text-small));
     line-height: 1.35;
     white-space: normal;
     opacity: 0.7;

@@ -8,10 +8,10 @@
 <style>
   .row-sub {
     margin: 0.35rem 0 0;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.65;
+    word-spacing: var(--urd-small-word);
   }
 </style>

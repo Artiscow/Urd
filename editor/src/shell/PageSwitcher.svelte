@@ -292,10 +292,12 @@
   .page-path {
     margin-left: auto;
     padding-left: 0.6rem;
-    font-family: ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-family: var(--urd-font-mono);
+    font-size: var(--urd-text-small);
     white-space: nowrap;
     opacity: 0.55;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .page-gear {

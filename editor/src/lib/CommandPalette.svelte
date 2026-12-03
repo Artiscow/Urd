@@ -180,10 +180,12 @@
 
   .kp-esc {
     padding: 2px 6px;
-    font: 600 10px/1.4 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1.4 var(--urd-font-ui);
     opacity: 0.55;
     border: 1px solid currentColor;
     border-radius: min(var(--urd-radius-control), 4px);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .kp-list {
@@ -197,11 +199,11 @@
 
   .kp-group-title {
     margin: 0.35rem 0.6rem 0.2rem;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.55;
+    word-spacing: var(--urd-small-word);
   }
 
   .kp-row {
@@ -260,8 +262,10 @@
 
   .kp-item-hint {
     flex-shrink: 0;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.55;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .kp-none {

@@ -150,7 +150,7 @@
     border: 1px solid color-mix(in srgb, var(--urd-color-mark) 55%, transparent);
     background: color-mix(in srgb, var(--urd-color-surface) 92%, var(--urd-color-mark));
     color: var(--urd-color-text);
-    font: 500 12.5px/1.35 system-ui, sans-serif;
+    font: 500 12.5px/1.35 var(--urd-font-ui);
     box-shadow: var(--urd-shadow-menu);
   }
 
@@ -159,17 +159,19 @@
     max-width: 100%;
     overflow: hidden;
     color: var(--urd-color-mark);
-    font-size: 10.5px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     white-space: nowrap;
     text-overflow: ellipsis;
+    word-spacing: var(--urd-small-word);
   }
 
   .rc-when {
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .rc-done {
@@ -182,8 +184,10 @@
     padding: 4px 12px;
     background: var(--urd-color-mark);
     color: var(--urd-color-on-mark);
-    font: 600 12px system-ui, sans-serif;
+    font: 600 var(--urd-text-small) var(--urd-font-ui);
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .rc-done:hover {

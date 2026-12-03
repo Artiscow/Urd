@@ -58,7 +58,7 @@
     min-width: 0;
     padding: 0.3rem;
     font: inherit;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     line-height: 1.2;
     color: inherit;
     text-align: left;
@@ -66,6 +66,8 @@
     background: color-mix(in srgb, currentColor 5%, transparent);
     border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
     border-radius: var(--urd-radius-float);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-tile:hover {

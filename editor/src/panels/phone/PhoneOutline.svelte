@@ -270,10 +270,12 @@
   .pc-n,
   .pc-count {
     flex: none;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .pc-count {

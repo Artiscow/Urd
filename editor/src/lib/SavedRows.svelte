@@ -183,17 +183,18 @@
   }
 
   .saved-words small {
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The owner's note on the save, in their own words */
   .saved-note {
     font-size: 0.78rem;
-    font-style: italic;
     overflow-wrap: anywhere;
   }
 
@@ -204,8 +205,10 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
     color: var(--urd-color-mark);
-    font-size: 0.68rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .saved-chev {

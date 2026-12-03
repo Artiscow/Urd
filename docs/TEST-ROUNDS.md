@@ -2,6 +2,18 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.7): the admin's type
+
+- [ ] The admin's text stands in the computer's own font (Segoe UI on Windows, San Francisco on a Mac, the desktop's font on Linux), in the panels, the windows and the canvas's bars alike
+- [ ] Nothing in the top bar, the panels, the element menu, the windows or the canvas's bars and menus reads tiny; small labels read at 12 px with a little air between letters and words
+- [ ] Group labels read in sentence case: the tab groups (This page, The site, System), the element menu's groups, the command palette's (Ctrl+K), Urd settings' side, and the add-block menu and the section presets on the canvas
+- [ ] A help «?» (Legal, Terms of sale, the keeping of orders): the card reads at 16 px, about 55 characters a line, and a long card scrolls inside the window
+- [ ] The phone view's order numbers read clearly in their circles
+- [ ] Urd settings, the toolbar look «Small captions»: each tool's word shows whole; with «Toolbar size» Small the words still read at full size
+- [ ] Theme, Colours: each colour's code stands under its swatch without running into the next, in light and dark
+- [ ] The date picker's weekday names start with a capital in nb and en-GB
+- [ ] Updates, the release notes: emphasised words stand in bold, never in italics
+
 ### Test batch (0.7.43.5.6): «Density» and «Corners»
 
 - [ ] Urd settings, «Look and language», «Density»: Compact brings the rows of Urd settings closer, in the window and in the docked panel; Comfortable gives them back their room

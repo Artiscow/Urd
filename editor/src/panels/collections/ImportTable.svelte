@@ -102,7 +102,7 @@
     grid-template-rows: auto minmax(0, 1fr);
     background: var(--urd-color-surface);
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     font-size: 0.85rem;
     outline: none;
     --it-refused: var(--urd-color-error);
@@ -130,8 +130,10 @@
   }
 
   .it-sub {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .it-chips {
@@ -202,13 +204,15 @@
     top: 0;
     z-index: 1;
     padding: 0.55rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-3);
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .it-table td {
@@ -227,8 +231,10 @@
   }
 
   .it-table td s {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .it-num {
@@ -236,8 +242,10 @@
   }
 
   .it-rownum {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .it-changed {
@@ -275,11 +283,13 @@
   .it-pill {
     display: inline-block;
     padding: 1px 8px;
-    font-size: 0.68rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     white-space: normal;
     border-radius: 999px;
     border: 1px solid var(--urd-wash-4);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .it-p-refused { color: var(--it-refused); border-color: transparent; background: color-mix(in srgb, var(--it-refused) 14%, transparent); border-radius: 6px; }

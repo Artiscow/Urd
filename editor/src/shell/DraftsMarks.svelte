@@ -35,7 +35,7 @@
   }
 
   .drafts-count > span {
-    font-size: 0.8em;
+    font-size: max(0.8em, var(--urd-text-small));
     text-box: trim-both cap alphabetic;
   }
 
@@ -44,9 +44,11 @@
     align-items: center;
     gap: 0.2rem;
     margin-left: 0.35rem;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.75;
     white-space: nowrap;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .drafts-state.done {
@@ -73,8 +75,10 @@
     padding: 0 0.2rem;
     background: var(--urd-color-mark);
     color: var(--urd-color-on-mark);
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     vertical-align: baseline;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .drafts-spin {

@@ -314,7 +314,9 @@
     border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     box-shadow: var(--urd-shadow-menu);
-    font: 600 12px/1 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1 var(--urd-font-ui);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The tools' groups in one flow, wrapping only where the bar's room ends; a row of the markup is no box of its own */
@@ -393,18 +395,22 @@
   .tb-pick :global(.dd-btn) {
     width: max-content;
     padding: 0.3em 0.5em;
-    font: 600 12px/1.2 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1.2 var(--urd-font-ui);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The number fields (size, letter spacing): an empty field takes the theme's */
   .tb-num {
     width: 4em;
     padding: 3px 4px;
-    font: 400 12px/1.3 system-ui, sans-serif;
+    font: 400 var(--urd-text-small)/1.3 var(--urd-font-ui);
     color: inherit;
     background: color-mix(in srgb, currentColor 6%, transparent);
     border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
     border-radius: 5px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .tb-size {
@@ -458,10 +464,10 @@
 
   .tb-label,
   .tb-glyphhead {
-    font: 600 10px/1.2 system-ui, sans-serif;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
+    font: 600 var(--urd-text-small)/1.2 var(--urd-font-ui);
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    word-spacing: var(--urd-small-word);
   }
 
   .text-bar .tb-lh {

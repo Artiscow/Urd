@@ -63,7 +63,7 @@
     margin: 0;
     padding: 1rem;
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     background: transparent;
     border: 0;
   }

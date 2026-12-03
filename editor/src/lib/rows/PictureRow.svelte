@@ -36,6 +36,8 @@
 
   .row-picture .menu-group-value {
     max-width: none;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

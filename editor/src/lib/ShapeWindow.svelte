@@ -334,7 +334,7 @@
     margin: 0;
     padding: 1rem;
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     background: transparent;
     border: 0;
   }
@@ -485,8 +485,10 @@
     display: grid;
     justify-items: center;
     gap: 4px;
-    font: 400 0.68rem / 1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font: 400 var(--urd-text-small) / 1 var(--urd-font-mono);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sw-tools {
@@ -511,12 +513,17 @@
     min-height: 0;
     padding: 7px 2px 5px;
     color: inherit;
-    font: 600 0.66rem / 1.15 inherit;
+    font: inherit;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    line-height: 1.15;
     text-align: center;
     background: var(--urd-wash-1);
     border: 1px solid transparent;
     border-radius: 8px;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sw-tile.on {

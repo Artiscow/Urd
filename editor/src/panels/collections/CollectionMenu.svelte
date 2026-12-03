@@ -587,8 +587,10 @@
 
   .cm-card kbd {
     font: inherit;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cm-card hr {
@@ -632,10 +634,11 @@
 
   .cm-head {
     padding: 0.3rem 0.6rem 0.1rem;
-    font-size: 0.68rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
 
   .cm-two {
@@ -645,8 +648,10 @@
   }
 
   .cm-why {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cm-none {
@@ -666,8 +671,10 @@
   .cm-now {
     margin: 0;
     padding: 0.1rem 0.6rem 0.2rem;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.7;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The value field with the currency word inside its right edge */
@@ -701,12 +708,14 @@
   .cm-chip {
     padding: 3px 9px;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     color: inherit;
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cm-chip.on,

@@ -172,11 +172,11 @@
 
   .sk-group h3 {
     margin: 0 0 0.45rem;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    word-spacing: var(--urd-small-word);
   }
 
   .sk-group dl {
@@ -221,13 +221,15 @@
     box-sizing: border-box;
     min-width: 1.7em;
     padding: 0.1rem 0.4rem;
-    font: 600 11px/1.4 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1.4 var(--urd-font-ui);
     color: inherit;
     background: var(--urd-wash-1);
     border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: 5px;
     white-space: nowrap;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A pointer's action is not a key: a dashed outline without the key's depth */
@@ -244,7 +246,9 @@
 
   .sk-plus,
   .sk-or {
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.55;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

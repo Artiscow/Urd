@@ -165,13 +165,15 @@
     gap: 0.3rem;
     padding: 0.1rem 0.5rem;
     font: inherit;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     color: inherit;
     cursor: pointer;
     background: transparent;
     border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
     border-radius: 999px;
     opacity: 0.8;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-note :global(svg) {
@@ -195,13 +197,14 @@
     align-items: center;
     gap: 0.3rem;
     padding: 0.1rem 0.5rem;
-    font-size: 0.68rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.04em;
+    letter-spacing: var(--urd-small-track);
     color: var(--urd-color-accent);
     text-transform: none;
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
     border-radius: 999px;
+    word-spacing: var(--urd-small-word);
   }
 
   /* The panel's column: every name over its control, no lines between the rows, and the section's heading kept at the top while its section scrolls */
@@ -232,8 +235,10 @@
   }
 
   .st-chosen {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-empty {

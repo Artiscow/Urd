@@ -61,8 +61,10 @@
   }
 
   .ps-up {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .ps-name {
@@ -73,8 +75,10 @@
   }
 
   .ps-path {
-    font-family: ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-family: var(--urd-font-mono);
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

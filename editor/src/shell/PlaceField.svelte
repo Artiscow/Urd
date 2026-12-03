@@ -86,7 +86,7 @@
     width: 100%;
     min-width: 0;
     padding-right: 1.9rem;
-    font-family: ui-monospace, monospace;
+    font-family: var(--urd-font-mono);
     font-size: 0.8rem;
   }
 
@@ -141,7 +141,7 @@
     padding: 0.3rem;
     overflow-y: auto;
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
     border-radius: 9px;
@@ -152,11 +152,11 @@
   .pf-group {
     display: block;
     padding: 0.45rem 0.55rem 0.2rem;
-    font-size: 0.68rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.55;
+    word-spacing: var(--urd-small-word);
   }
 
   .pf-place {
@@ -190,7 +190,7 @@
 
   .pf-path {
     margin-left: auto;
-    font-family: ui-monospace, monospace;
+    font-family: var(--urd-font-mono);
     font-size: 0.76rem;
     white-space: nowrap;
     opacity: 0.6;

@@ -218,7 +218,7 @@
     grid-template-rows: auto minmax(0, 1fr);
     background: var(--urd-color-surface);
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     font-size: 0.88rem;
   }
 
@@ -299,12 +299,12 @@
 
   .ct-table th {
     padding: 0.5rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--urd-small-track);
     text-align: left;
-    text-transform: uppercase;
     opacity: 0.65;
+    word-spacing: var(--urd-small-word);
   }
 
   .ct-table td {

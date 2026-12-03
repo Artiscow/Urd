@@ -84,7 +84,7 @@
     margin: 0;
     padding: 1rem;
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     background: transparent;
     border: 0;
   }
@@ -215,9 +215,11 @@
   }
 
   .ps-path {
-    font-family: ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-family: var(--urd-font-mono);
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .ps-x {

@@ -216,10 +216,12 @@
 
   .cl-meta {
     overflow: hidden;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cl-next {

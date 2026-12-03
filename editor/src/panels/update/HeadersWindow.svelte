@@ -181,11 +181,11 @@
 
   h3 {
     margin: 0;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.7;
+    word-spacing: var(--urd-small-word);
   }
 
   .hw-warn {
@@ -257,10 +257,12 @@
   .hw-badge {
     margin-left: 0.3rem;
     padding: 0.05em 0.5em;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     border: 1px solid var(--urd-color-accent);
     border-radius: 999px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* What the pages may load: a kind of content beside its sources, which wrap */

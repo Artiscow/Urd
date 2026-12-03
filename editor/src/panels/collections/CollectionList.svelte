@@ -99,8 +99,10 @@
   }
 
   .cl-collection-meta {
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cl-next {

@@ -8,6 +8,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.7 - The admin's type: the platform's own font, 12 px as the floor, and labels in sentence case - 3 December 2026
+
+- The admin and the chrome the engine draws on the canvas name the platform's own font before `system-ui` (`--urd-font-ui` in app.css, `--urd-chrome-font` in preview.css, the help card and the canvas dropdown), and fixed-width text a font token of its own; the admin's windows that took the site's body font, and the rail's monospace, take the admin's font.
+- Sizes stand on three tokens, 16, 14 and 12 px in rem; every text under 12 px is raised to the floor (about 200 rules in the admin and 37 in the canvas chrome, the placeholders drawn inside a block at the page's scale apart), and a `<small>` stands at 12 px.
+- 12 px text carries 0.033em of letter spacing and 0.117em of word spacing.
+- The 32 labels drawn in capitals stand in sentence case at 12 px semibold: the tab groups, the element menu's groups, the command palette's, Urd settings', and the canvas's add-block, preset and caption words; two notes lose their italics, and the release notes draw emphasis by weight.
+- The help card shows 16 px text on lines of 1.5 at most 30em wide, is placed by its drawn width, and scrolls inside the window when long.
+- The phone order's number grows to 18 px for its 12 px digits, the bars' captions show their whole word, and at «Toolbar size» Small the bars' words are set larger so they draw at 12 px; the palette's colour codes are written without their hash so they fit their columns.
+- The shape window's tiles had a font the browser dropped (`inherit` as its family); it is written so it applies.
+- `tests/admin-type.test.mjs` holds the font, the floor, the spacing, sentence case, the italics and the help text.
+- The «Built» line of 0.7.43.5 in BACKLOG says 48 or 44 px on touch, as ADR-0038 does.
+
+The independent review before the commit found these:
+
+1. Three comments still spoke of capitals and of the rail's monospace; they describe the code as it is.
+2. A banner's `<small>` took the browser's smaller size, about 10.9 px; every `<small>` in the admin stands at 12 px.
+3. A rule set letter spacing to 0 on the same element as a 12 px label, taking its spacing away; the rule is gone, and the test finds spacing of its own beside 12 px text.
+4. The date picker's weekday names came out in lower case in nb and nn once the capitals were gone; they are capitalised.
+5. The rail still stood in monospace; it takes the admin's font, and its tab menu keeps the menu's own spacing.
+6. The map block's note to the owner stood at 11 px in fonts of its own; it is chrome at 12 px.
+7. The palette's colour codes at 12 px ran over their neighbours; they are written without the hash.
+8. The bars' captions were cut at 64 px, and «Toolbar size» Small drew the bars' words at about 10 px; the captions show whole and the small bar's words draw at 12 px.
+9. The dropdown's caret took the text floor; it is sized as an icon on its drawing.
+10. The test missed a weight word before a size, min() and clamp(), a size from a style directive and emphasis in italics; it holds each.
+
 ### 0.7.43.5.6 - «Density» and «Corners»: the rows of Urd settings closer, and the admin's corners from None to Full - 3 December 2026
 
 - Urd settings gains «Density» under «Look and language», Comfortable (rows of 40 px, the default) or Compact (32 px), and 48 or 44 px on touch; it sets the rows of Urd settings in the window and in the panel, and the row kit takes it when its sizes move onto the tokens.

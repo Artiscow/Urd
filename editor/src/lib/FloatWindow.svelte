@@ -61,7 +61,7 @@
     background: var(--urd-color-surface);
     box-shadow: var(--urd-shadow-window);
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, -apple-system, "Segoe UI", sans-serif);
+    font-family: var(--urd-font-ui);
   }
 
   .float-head {

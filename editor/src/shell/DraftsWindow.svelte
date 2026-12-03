@@ -392,11 +392,12 @@
     border-radius: 999px;
     background: repeating-linear-gradient(-45deg, var(--urd-color-mark) 0 6px, color-mix(in srgb, var(--urd-color-mark) 82%, var(--urd-color-text)) 6px 12px);
     color: var(--urd-color-on-mark);
-    font-size: 0.64rem;
+    font-size: var(--urd-text-small);
     font-weight: 700;
-    letter-spacing: 0.06em;
+    letter-spacing: var(--urd-small-track);
     line-height: 1.3;
     cursor: help;
+    word-spacing: var(--urd-small-word);
   }
 
   .dw-space {
@@ -529,10 +530,11 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    font-size: 0.7rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     opacity: 0.75;
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
 
   .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -623,8 +625,10 @@
 
   .dw-words small,
   .dw-live small {
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A part saved on another device since: the line under its row, with the way to take the saved one */

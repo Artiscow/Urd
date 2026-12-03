@@ -45,15 +45,19 @@
 
   .st-keys kbd {
     padding: 0 0.4rem;
-    font: 600 11px/1.5 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1.5 var(--urd-font-ui);
     border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: 5px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-version {
     margin: 0;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

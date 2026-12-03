@@ -65,10 +65,12 @@
 
   .is-up {
     overflow: hidden;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .is-name {
@@ -81,24 +83,28 @@
     height: 1.8rem;
     padding: 0 0.6rem;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     color: inherit;
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .is-file {
     overflow: hidden;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
     opacity: 0.7;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .is-filename {
-    font-family: ui-monospace, monospace;
+    font-family: var(--urd-font-mono);
   }
 
   /* The choices stay at the panel's foot while the list scrolls past */

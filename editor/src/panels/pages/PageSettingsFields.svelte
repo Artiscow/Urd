@@ -278,7 +278,7 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    font-family: ui-monospace, monospace;
+    font-family: var(--urd-font-mono);
   }
 
   .ps-slash {

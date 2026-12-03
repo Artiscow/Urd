@@ -805,11 +805,11 @@
     align-items: baseline;
     justify-content: space-between;
     gap: 0.6rem;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.8;
+    word-spacing: var(--urd-small-word);
   }
 
   .pe-sec-t .linkish {
@@ -835,11 +835,13 @@
     display: grid;
     gap: 0.25rem;
     padding: 0;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     text-align: center;
     background: none;
     border: 0;
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .pe-look.on {

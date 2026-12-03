@@ -255,7 +255,7 @@
     </Setting>
   {/if}
 
-  <!-- The size's and the placement's segments carry their names above them in capitals, as the fold's subheadings stand, with the reset at the end of that line -->
+  <!-- The size's and the placement's segments carry their names above them, as the fold's subheadings stand, with the reset at the end of that line -->
   <Setting key="size">
     <Choice stack label={ta('group.toTopSize')} value={set.size} options={sizeOptions()}
       onchange={(v) => write('size', v, 'm')} />

@@ -14,6 +14,8 @@
   const activeThemePreset = $derived(ed.activeThemePreset);
   const siteDraft = $derived(ed.siteDraft);
   const { THEME_PRESETS, applyThemePreset, readableOn, siteMutate, suggestAltColors, themeHex, themeSwatches } = ed;
+  /** A colour's code under its swatch, written without its hash so it fits the column at 12 px. */
+  const bare = (code) => String(code ?? '').replace(/^#/, '');
 
   /** The Theme panel's derived state (the Colors area). */
   const PALETTE_KEYS = [['bg', ta('palette.bg'), ta('palette.bgShort')], ['surface', ta('palette.surface'), ta('palette.surfaceShort')], ['text', ta('palette.text'), ta('palette.textShort')], ['accent', ta('palette.accent'), ta('palette.accentShort')], ['accent-text', ta('palette.accentText'), ta('palette.accentTextShort')]];
@@ -165,7 +167,7 @@
           <ColorPicker value={siteDraft.theme.tokens.color[key] ?? paletteFallback(key, lightPal)}
             tokens={themeSwatches()} label={full} onchange={(hex) => setColorToken(key, hex)} />
           <span class="palcap">{short}</span>
-          <b class="palhex">{themeHex(siteDraft.theme.tokens.color[key] ?? paletteFallback(key, lightPal), lightPal)}</b>
+          <b class="palhex">{bare(themeHex(siteDraft.theme.tokens.color[key] ?? paletteFallback(key, lightPal), lightPal))}</b>
         </div>
       {/each}
     </div>
@@ -177,7 +179,7 @@
             <ColorPicker value={siteDraft.theme.alt.tokens.color[key] ?? darkPal[key] ?? paletteFallback(key, darkPal)}
               tokens={themeSwatches()} label={ta('theme.darkColorLabel', { name: full })} onchange={(hex) => setAltColorToken(key, hex)} />
             <span class="palcap">{short}</span>
-            <b class="palhex">{themeHex(siteDraft.theme.alt.tokens.color[key] ?? darkPal[key] ?? paletteFallback(key, darkPal), darkPal)}</b>
+            <b class="palhex">{bare(themeHex(siteDraft.theme.alt.tokens.color[key] ?? darkPal[key] ?? paletteFallback(key, darkPal), darkPal))}</b>
           </div>
         {/each}
       </div>

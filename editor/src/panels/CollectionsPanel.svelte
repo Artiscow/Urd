@@ -241,8 +241,10 @@
   }
 
   .coll-crumb-up {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .coll-crumb-name {
@@ -265,8 +267,10 @@
   }
 
   .coll-place {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .coll-grow {

@@ -115,7 +115,7 @@
     padding: 0.05em 0.3em;
     border-radius: 4px;
     background: var(--urd-wash-2);
-    font: 0.92em ui-monospace, monospace;
+    font: max(0.92em, var(--urd-text-small)) var(--urd-font-mono);
   }
 
   .release-notes :global(pre) {
@@ -153,4 +153,10 @@
     border-top: 1px solid var(--urd-wash-4);
   }
 
+
+  /* Emphasis by weight, the admin drawing no italics */
+  em {
+    font-style: normal;
+    font-weight: 600;
+  }
 </style>

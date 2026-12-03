@@ -449,11 +449,11 @@
 
   .dp-family h3 {
     margin: 0 0 0.5rem;
-    font-size: 0.78rem;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.75;
+    word-spacing: var(--urd-small-word);
   }
 
   .dp-grid {
@@ -514,8 +514,10 @@
   }
 
   .dp-name {
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .dp-mark {
@@ -523,11 +525,13 @@
     top: 0.5rem;
     right: 0.5rem;
     padding: 0.1rem 0.45rem;
-    font-size: 0.66rem;
+    font-size: var(--urd-text-small);
     font-weight: 700;
     color: var(--urd-color-accent-text);
     background: var(--urd-color-accent);
     border-radius: 999px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .dp-none {
@@ -564,11 +568,11 @@
 
   .dp-info h3 {
     margin: 0;
-    font-size: 0.68rem;
-    font-weight: 700;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.7;
+    word-spacing: var(--urd-small-word);
   }
 
   .dp-info p {

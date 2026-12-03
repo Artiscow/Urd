@@ -167,8 +167,10 @@
   }
 
   .steps-head small {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* One column the rows can never widen past the menu: the words give way, never the time */
@@ -204,10 +206,12 @@
     flex: none;
     margin-left: auto;
     padding-left: 0.6rem;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .step-ico {

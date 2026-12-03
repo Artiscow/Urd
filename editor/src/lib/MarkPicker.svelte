@@ -307,8 +307,10 @@
   }
 
   .mp-count {
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     opacity: 0.75;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .mp-search {
@@ -397,7 +399,9 @@
     grid-auto-flow: column;
     gap: 5px;
     padding: 8px 4px;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .mp-upload svg {
@@ -412,7 +416,9 @@
 
   .mp-hint {
     margin: 8px 0 0;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

@@ -100,7 +100,7 @@
 
   .step-unit {
     padding-right: 0.3rem;
-    font-size: 0.85em;
+    font-size: max(0.85em, var(--urd-text-small));
     opacity: 0.7;
   }
 

@@ -274,10 +274,12 @@
   .sm-name {
     flex: 1;
     min-width: 0;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     line-height: 1.25;
     overflow-wrap: break-word;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-ways {
@@ -299,12 +301,14 @@
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: 9.5px;
+    font-size: var(--urd-text-small);
     font-weight: 500;
     line-height: 1.15;
     text-align: center;
     overflow-wrap: break-word;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-way:hover {
@@ -341,11 +345,13 @@
     min-width: 0;
     box-sizing: border-box;
     padding: 0 7px;
-    font: 12px/1.3 ui-monospace, monospace;
+    font: var(--urd-text-small)/1.3 var(--urd-font-mono);
     color: inherit;
     background: var(--urd-shade-2);
     border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-field {
@@ -382,8 +388,10 @@
     color: inherit;
     opacity: 0.72;
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-seg-three button {
@@ -409,8 +417,10 @@
     background: transparent;
     color: inherit;
     font-family: inherit;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-chip[aria-pressed='true'] {
@@ -430,9 +440,11 @@
     background: var(--urd-shade-2);
     color: inherit;
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: var(--urd-text-small);
     font-weight: 500;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-btn :global(svg) {
@@ -463,8 +475,10 @@
     height: 28px;
     border: 1px dashed var(--urd-color-edge);
     border-radius: 6px;
-    font-size: 11.5px;
+    font-size: var(--urd-text-small);
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-file input {
@@ -480,9 +494,11 @@
   }
 
   .sm-hint {
-    font-size: 10.5px;
+    font-size: var(--urd-text-small);
     line-height: 1.35;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .sm-pics {
@@ -565,8 +581,10 @@
   .sm-cell-text {
     display: grid;
     place-items: center;
-    font-size: 9px;
+    font-size: var(--urd-text-small);
     font-weight: 700;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   :is(.sm-back, .sm-seg button, .sm-chip, .sm-btn, .sm-pic, .sm-lock):focus-visible {

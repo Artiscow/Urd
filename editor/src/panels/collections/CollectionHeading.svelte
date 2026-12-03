@@ -64,7 +64,7 @@
     min-height: 0;
     padding: 0.15em 0.3em;
     font: inherit;
-    font-size: 0.85em;
+    font-size: max(0.85em, var(--urd-text-small));
     font-weight: 500;
     opacity: 0.6;
     background: transparent;

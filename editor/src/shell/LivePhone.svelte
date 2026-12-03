@@ -645,11 +645,13 @@
   .lp-seg button {
     min-width: 1.6rem;
     padding: 0.1rem 0.4rem;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     color: inherit;
     background: transparent;
     border: 0;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .lp-seg button.on {

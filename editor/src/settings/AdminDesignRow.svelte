@@ -57,8 +57,10 @@
   }
 
   .ad-diff {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.7;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .ad-act {

@@ -40,6 +40,19 @@
     --urd-radius-control: 7px;
     --urd-radius-float: 12px;
   }
+
+  /* Type: the platform's own font named before system-ui, three sizes with 12 px as the floor, and 12 px text a little wider (ADR-0038 decision 5) */
+  :root {
+    --urd-font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+    --urd-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --urd-text-title: 1rem;
+    --urd-text-body: 0.875rem;
+    --urd-text-small: 0.75rem;
+    --urd-small-track: 0.033em;
+    --urd-small-word: 0.117em;
+  }
+  body { font-family: var(--urd-font-ui); }
+  small { font-size: var(--urd-text-small); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   :root[data-admin-density="compact"] { --urd-row: 32px; --urd-row-pad: 2px; }
   :root[data-admin-corners="none"] { --urd-radius-control: 0px; --urd-radius-float: 0px; }
   :root[data-admin-corners="small"] { --urd-radius-control: 4px; --urd-radius-float: 8px; }
@@ -253,7 +266,7 @@
     min-height: 0;
   }
 
-  /* A tight rail: narrow, no gaps between the items, in monospace. */
+  /* A tight rail: narrow, no gaps between the items. */
   .rail {
     display: flex;
     flex-direction: column;
@@ -262,11 +275,12 @@
     flex: none;
     gap: 0;
     padding: 0.55rem 0;
-    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     background: var(--urd-color-surface);
     border-right: 1px solid var(--urd-wash-2);
     overflow-y: auto;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .rail button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .tab-menu-list *)){
@@ -289,13 +303,14 @@
 
   /* The settings gear at the bottom of the rail + the popover above it.
      position: fixed is not clipped by the rail's overflow. */
-  /* An uppercase label over each group, so the three levels read as groups. */
+  /* A label over each group, so the three levels read as groups. */
   .rail-group {
-    font-size: 0.54rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     opacity: 0.45;
     padding: 0.8rem 0.9rem 0.15rem;
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
 
   .rail-group:first-child { padding-top: 0.2rem; }
@@ -408,11 +423,12 @@
   }
   .panel-strip.hidden { display: none; }
   .strip-group {
-    font-size: 0.54rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     opacity: 0.45;
     padding: 0 0.5rem 0 0.1rem;
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
   .strip-divider {
     width: 1px;
@@ -432,7 +448,7 @@
   }
   /* The Site menu of «The page's tabs»: the same compact rows and small group labels as the tabs' menus, the open panel's name in the accent */
   .tool-pop.site-pop { min-width: 10rem; gap: 0; padding: 4px; border-radius: var(--urd-radius-float); font-size: 0.8rem; }
-  .tool-pop.site-pop .mini-label { padding: 6px 9px 3px; font-size: 0.56rem; font-weight: 600; letter-spacing: 0.13em; text-transform: uppercase; opacity: 0.5; }
+  .tool-pop.site-pop .mini-label { padding: 6px 9px 3px; font-size: var(--urd-text-small); font-weight: 600; letter-spacing: var(--urd-small-track); opacity: 0.5; word-spacing: var(--urd-small-word); }
   .tool-pop.site-pop .mini-label:not(:first-child) { margin-top: 7px; }
   .tool-pop.site-pop .ghost.site-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     height: 28px;
@@ -974,8 +990,10 @@
   }
 
   .emenu-card-kind {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A fold's foot (lib/rows/Fold.svelte): «Add a setting» at the left and the group's reset at the right, the settings to add opening in place under it. */
@@ -1129,16 +1147,16 @@
     height: 1.4rem;
     padding: 0 0.6rem;
     font: inherit;
-    font-size: 0.7rem;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     color: inherit;
     cursor: pointer;
     background: transparent;
     border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
     opacity: 0.7;
+    word-spacing: var(--urd-small-word);
   }
 
   .cap-chip[aria-checked='true']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -1546,7 +1564,9 @@
   }
 
   .menu-pinned-reset {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* An area's heading (MenuArea): the title with the Placement area's «?» chip, and narrow the count of its groups */
@@ -1573,12 +1593,14 @@
   }
 
   .emenu-head-meta {
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.55;
     white-space: nowrap;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
-  /* Narrow: the three areas stacked on the panel's surface, each heading a small accent capital line that sticks to the top as its area scrolls. */
+  /* Narrow: the three areas stacked on the panel's surface, each heading a small accent line that sticks to the top as its area scrolls. */
   .emenu-stack {
     gap: 0.4rem;
   }
@@ -1607,21 +1629,25 @@
   .emenu-head .help-chip {
     width: 16px;
     height: 16px;
-    font-size: 10px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .emenu-stack .emenu-head .emenu-head-name {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     color: var(--urd-color-accent);
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
 
   .emenu-root.narrow .emenu-pinned .emenu-head-name {
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     color: var(--urd-color-accent);
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
 
   .help-chip {
@@ -1632,9 +1658,11 @@
     border-radius: 50%;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
-    font: 700 12px/1 system-ui, sans-serif;
+    font: 700 var(--urd-text-small)/1 var(--urd-font-ui);
     cursor: pointer;
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .help-chip:hover,
@@ -1901,9 +1929,10 @@
   .setting-source {
     display: block;
     margin-top: 0.15rem;
-    font-size: 0.72rem;
-    font-style: italic;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The reset is the kit's small quiet icon button, level with the first line of its setting */
@@ -2020,12 +2049,14 @@
     flex: 0 1 auto;
     min-width: 0;
     max-width: 55%;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     font-weight: 400;
     opacity: 0.65;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A value drawn as a mark (the Legal panel's chips) keeps its full strength */
@@ -2449,8 +2480,10 @@
   }
 
   .plugin-meta {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A plugin's own button (its removal, or the adding of one found) at the head's right edge */
@@ -2513,11 +2546,13 @@
     flex: 1 1 0;
     text-align: right;
     min-width: 0;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .nav-head-mark {
@@ -2583,8 +2618,10 @@
   }
 
   .nav-body-label {
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.8;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .nav-body-wide,
@@ -2884,7 +2921,7 @@
   }
 
   .lrow-tile-name {
-    font-size: 0.68rem;
+    font-size: var(--urd-text-small);
     line-height: 1.2;
     text-align: center;
     overflow: hidden;
@@ -2892,6 +2929,8 @@
     white-space: nowrap;
     max-width: 100%;
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .lrow-fields {
@@ -2996,8 +3035,10 @@
   .folder-status {
     margin: 0.2rem 0 0;
     padding: 0 0.2rem;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     opacity: 0.75;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .folder-status.err {
@@ -3243,8 +3284,10 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A template's deletion on its card: the admin's bin on the removal's red */
@@ -3328,12 +3371,14 @@
   }
 
   .rs-name {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     text-align: center;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* A section's phone order (section/PhoneSectionRows.svelte): each rule a card of its blocks, a picture tall, a heading thick, text thin, a button a pill. */
@@ -3480,12 +3525,14 @@
 
   /* A card's name in full, over two lines where it needs them */
   .po-name {
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     line-height: 1.2;
     text-align: center;
     text-wrap: balance;
     overflow-wrap: break-word;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* An own layout's card with the bin that takes it away from the site in its corner */
@@ -3541,10 +3588,12 @@
   .po-row-n {
     flex: none;
     width: 1rem;
-    font-size: 0.72rem;
+    font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
     text-align: right;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .po-row-shapes {
@@ -3587,12 +3636,14 @@
     min-height: 2rem;
     margin-inline: 1.4rem 1.9rem;
     padding: 0 0.5rem;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     background: transparent;
     border: 1px dashed var(--urd-color-edge);
     border-radius: var(--urd-radius-control);
     opacity: 0.8;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .po-compose .po-add-row.ghost:is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3676,7 +3727,7 @@
     min-height: 2.4rem;
     padding: 0.35rem 0.5rem;
     font: inherit;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     line-height: 1.2;
     color: inherit;
@@ -3684,6 +3735,8 @@
     border: 1px solid var(--urd-wash-4);
     border-radius: var(--urd-radius-float);
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .po-match > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -3846,10 +3899,12 @@
   .pp-num {
     flex: none;
     min-width: 1.1rem;
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
     text-align: right;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .pp-name {
@@ -3866,9 +3921,11 @@
     padding: 0.05rem 0.35rem;
     border: 1px solid color-mix(in srgb, currentColor 25%, transparent);
     border-radius: var(--urd-radius-control);
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
     opacity: 0.8;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .pp-flag {
@@ -4268,13 +4325,15 @@
     background: color-mix(in srgb, currentColor 5%, transparent);
     border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
     border-radius: var(--urd-radius-float); cursor: pointer; color: inherit; opacity: 0.75;
-    font: 600 10px system-ui, sans-serif; text-align: center;
+    font: 600 var(--urd-text-small) var(--urd-font-ui); text-align: center;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
   .tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .tile.on { opacity: 1; border-color: var(--urd-color-accent); background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent); }
   .tile:focus-visible { outline: 2px solid var(--urd-color-accent); outline-offset: -2px; }
   /* The Blocks panel's palette: tiles that add a block rather than choose, at full strength, the name on up to two lines */
-  .palette-grid .tile { opacity: 1; font-size: 11px; padding: 9px 4px 7px; }
+  .palette-grid .tile { opacity: 1; font-size: var(--urd-text-small); padding: 9px 4px 7px; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .palette-grid .tile span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: center; }
   .palette-grid .tile:hover { border-color: var(--urd-color-accent); background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent); }
   /* The hover samples draw the menu word with the style itself. */
@@ -4292,7 +4351,7 @@
   }
   .logo-thumb img { max-width: 82%; max-height: 82%; }
   .logo-pick-col { display: flex; flex-direction: column; gap: 4px; min-width: 0; flex: 1; }
-  .logo-file { font-size: 11px; opacity: 0.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .logo-file { font-size: var(--urd-text-small); opacity: 0.6; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .ctl-triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
 
   /* A text field with its label in capitals above it: filled, without a frame, an accent underline while it has focus. */
@@ -4547,8 +4606,8 @@
 
   /* The panel language (ADR-0016): shared building blocks the panels compose; the context classes below add only margins and child styles. */
   .ctl-row { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
-  .mini-label { font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.6; }
-  .chip { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; padding: 2px 9px; font: 600 10px system-ui, sans-serif; background: transparent; color: inherit; opacity: 0.75; }
+  .mini-label { font-size: var(--urd-text-small); font-weight: 600; letter-spacing: var(--urd-small-track); opacity: 0.6; word-spacing: var(--urd-small-word); }
+  .chip { border: 1px solid color-mix(in srgb, currentColor 30%, transparent); border-radius: 999px; padding: 2px 9px; font: 600 var(--urd-text-small) var(--urd-font-ui); background: transparent; color: inherit; opacity: 0.75; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .sample { padding: 11px 12px; background: color-mix(in srgb, currentColor 5%, transparent); border: 1px solid color-mix(in srgb, currentColor 12%, transparent); border-radius: var(--urd-radius-float); }
 
   /* The content-width sample (ADR-0018): one strip per common screen width, the track the screen and the fill the content, a fluid strip dimmed. */
@@ -4572,9 +4631,9 @@
     transition: width 0.12s ease;
   }
   .cw-bar.fluid .cw-fill { background: color-mix(in srgb, var(--urd-color-accent) 35%, transparent); }
-  .cw-margin { text-align: right; font-size: 10px; opacity: 0.7; }
+  .cw-margin { text-align: right; font-size: var(--urd-text-small); opacity: 0.7; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .cw-legend { display: flex; justify-content: space-between; padding-top: 2px; opacity: 0.45; }
-  .cw-binds { padding-top: 7px; text-transform: none; letter-spacing: 0; opacity: 0.55; }
+  .cw-binds { padding-top: 7px; opacity: 0.55; }
 
   /* Theme suggestions: a row of palette thumbnails (all on one row) */
   .theme-presets { display: flex; gap: 6px; margin: 6px 0 12px; }
@@ -4587,11 +4646,11 @@
   .theme-preset.sel { outline: 2px solid var(--urd-color-accent); outline-offset: 1px; }
   .theme-preset .tp-band { display: flex; height: 22px; }
   .theme-preset .tp-band i { flex: 1; }
-  .theme-preset small { display: block; text-align: center; font-size: 9px; padding: 2px 0 3px; opacity: 0.8; }
+  .theme-preset small { display: block; text-align: center; font-size: var(--urd-text-small); padding: 2px 0 3px; opacity: 0.8; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
 
   /* Colors: the segments and the palette rows (Light and Dark) */
   .seg { display: inline-flex; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 11px system-ui, sans-serif; padding: 3px 11px; cursor: pointer; }
+  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   /* The chosen button's pill is a layer under every button's words, so lib/seg-slide.js can slide it from the old choice to the new. */
   .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ position: relative; transition: color 0.18s ease, background 0.12s ease; }
   .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ color: var(--urd-color-accent-text); }
@@ -4601,8 +4660,8 @@
   .palcells .palcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
   .palcells .cp:not(.cp-pop *) { display: block; width: 100%; }
   .palcells .cp-swatch:not(.cp-pop *) { width: 100%; height: 32px; }
-  .palcells .palcap { text-align: center; font-size: 9px; opacity: 0.6; }
-  .palcells .palhex { text-align: center; font: 400 9px ui-monospace, monospace; opacity: 0.7; letter-spacing: -0.02em; }
+  .palcells .palcap { text-align: center; font-size: var(--urd-text-small); opacity: 0.6; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
+  .palcells .palhex { text-align: center; font: 400 var(--urd-text-small) var(--urd-font-mono); opacity: 0.7; overflow-wrap: anywhere; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .palcells.autopal .palcol { opacity: 0.7; }
 
   /* Preview: how each color affects the page (light + dark with dual mode) */
@@ -4662,7 +4721,7 @@
     pointer-events: none;
   }
   label.sub:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    font-size: 0.85em;
+    font-size: max(0.85em, var(--urd-text-small));
     opacity: 0.8;
   }
   .sizestep {
@@ -4703,7 +4762,7 @@
     border-radius: var(--urd-radius-control);
     background: transparent;
     color: inherit;
-    font-size: 0.85em;
+    font-size: max(0.85em, var(--urd-text-small));
     cursor: pointer;
   }
   .sizefill button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: var(--urd-color-accent); }
@@ -4993,11 +5052,13 @@
     border-radius: var(--urd-radius-control);
     background: var(--urd-color-text);
     color: var(--urd-color-bg);
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
     z-index: 3;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
   .stage-bp {
     position: absolute;
@@ -5011,11 +5072,12 @@
     position: absolute;
     top: 6px;
     left: 6px;
-    font-size: 0.6rem;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
     color: var(--urd-color-accent);
     white-space: nowrap;
+    font-weight: 600;
+    word-spacing: var(--urd-small-word);
   }
   /* The Phone device's size menu and the dragged width's chip in the Device cluster. */
   /* A device's button: its icon and an arrow in one control, as the page switcher's name and arrow. */
@@ -5043,7 +5105,7 @@
   .tool-pop .device-size.active .device-size-px { color: var(--urd-color-accent); opacity: 1; }
   .device-size-px { margin-left: auto; padding-left: 1rem; opacity: 0.6; font-size: 0.8rem; font-variant-numeric: tabular-nums; }
   /* Every size's ratio in a column of its own at the right, so the ratios line up under each other. */
-  .device-ratio { flex: none; min-width: 3.4rem; padding-left: 0.6rem; text-align: right; opacity: 0.5; font-size: 0.75rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .device-ratio { flex: none; min-width: 3.4rem; padding-left: 0.6rem; text-align: right; opacity: 0.5; font-size: var(--urd-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .tool-pop .device-size.active .device-ratio { opacity: 0.85; }
   /* The common ratios: a row of chips under their name, the chosen one tinted. */
   .device-ratios {
@@ -5197,9 +5259,11 @@
     box-sizing: border-box;
     border-radius: 999px;
     box-shadow: inset 0 0 0 1.5px currentColor;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     line-height: 1;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The number's own box trimmed to the digits' cap height where the browser can, so the circle, one fixed height, centres the figure itself rather than its line */
@@ -5249,9 +5313,11 @@
     margin-left: auto;
     padding-left: 0.6rem;
     color: var(--urd-color-text);
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     font-weight: 400;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .publish-pop .publish-red:not(:disabled) {
@@ -5403,7 +5469,7 @@
     flex-shrink: 0;
     padding: 0.1em 0.55em;
     border-radius: 999px;
-    font-size: 0.78em;
+    font-size: max(0.78em, var(--urd-text-small));
     line-height: 1.5;
     white-space: nowrap;
     color: var(--urd-color-ok);
@@ -5454,8 +5520,10 @@
     width: 16px;
     height: 16px;
     margin-left: 0.4rem;
-    font-size: 10px;
+    font-size: var(--urd-text-small);
     vertical-align: middle;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
   .panel-body input.legal-need:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     border-color: color-mix(in srgb, var(--urd-color-mark) 70%, transparent);
@@ -5486,7 +5554,7 @@
   .tab-menu-is-row > button,
   .tab-menu-is-word > button { flex: 1 1 auto; }
   /* A menu beside the rail or a sidebar word reads in the admin's own type, as the strip's menus do, not in the rail's */
-  .rail .tab-menu-list { font-family: var(--urd-font-body, system-ui, -apple-system, "Segoe UI", sans-serif); }
+  .rail .tab-menu-list { letter-spacing: normal; word-spacing: normal; }
   .site-row .tab-menu-name,
   .side-word .tab-menu-name { margin-right: auto; }
   .site-row .tab-menu-more,
@@ -5507,7 +5575,7 @@
   /* Folds that open under a resting mouse keep the scrollbar's room, so a fold opening never brings a scrollbar over its word, which would close it again */
   .rail.rest-folds { scrollbar-width: thin; scrollbar-gutter: stable; }
   .rail .side-folds { display: flex; flex-direction: column; padding-bottom: 0.2rem; }
-  .rail .side-folds .side-fold:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { padding-left: 1.7rem; font-size: 0.7rem; opacity: 0.62; }
+  .rail .side-folds .side-fold:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { padding-left: 1.7rem; font-size: var(--urd-text-small); opacity: 0.62; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   @media (prefers-reduced-motion: reduce) {
     .rail .side-more { transition: none; }
   }
@@ -5554,11 +5622,11 @@
   .tab-menu-group + .tab-menu-group { margin-top: 7px; }
   .tab-menu-label {
     padding: 6px 9px 3px;
-    font-size: 0.56rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.13em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.5;
+    word-spacing: var(--urd-small-word);
   }
   /* Compact rows, lit on hover and focus, as in a usual dropdown; as wide as the longest name */
   .tab-menu-list button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {

@@ -519,11 +519,11 @@
 
   .ld-rail-head {
     padding: 0.1rem 0.7rem 0.4rem;
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.7;
+    word-spacing: var(--urd-small-word);
   }
 
   .ld-kind {

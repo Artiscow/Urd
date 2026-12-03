@@ -328,16 +328,18 @@
     background: var(--urd-wash-1);
     color: inherit;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .gp-group {
-    font-size: 10px;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
     padding: 8px 2px 4px;
+    word-spacing: var(--urd-small-word);
   }
 
   .gp-grid {
@@ -417,9 +419,11 @@
     background: var(--urd-wash-2);
     color: inherit;
     font: inherit;
-    font-size: 12px;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     cursor: pointer;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .gp-upload:is(:hover, :focus-visible) {
@@ -429,7 +433,9 @@
 
   .gp-hint {
     margin: 6px 2px 0;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

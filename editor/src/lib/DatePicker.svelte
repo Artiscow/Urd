@@ -306,12 +306,13 @@
 
   .dp-dow {
     padding: 2px 0 4px;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
+    text-transform: capitalize;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     text-align: center;
-    text-transform: uppercase;
     opacity: 0.55;
+    word-spacing: var(--urd-small-word);
   }
 
   .dp-day {
@@ -360,11 +361,11 @@
   }
 
   .dp-time-label {
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.55;
+    word-spacing: var(--urd-small-word);
   }
 
   .dp-time input {

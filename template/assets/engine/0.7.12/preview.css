@@ -2,6 +2,12 @@
  * The preview's own rules, which a visitor's page never draws: each needs `.urd-preview` or a class only the editing layer writes.
  */
 /* The editing layer's own parts (colour picker, set bar, selection frame, seams, drag cursor, scrollbar) first, so the rules below win at equal specificity. */
+/* The admin's fonts for the chrome drawn in the preview: the platform's own named before system-ui (ADR-0038 decision 5) */
+.urd-preview {
+  --urd-chrome-font: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --urd-chrome-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+}
+
 /* The shared color picker (color-picker.js): a floating card in preview mode */
 .urd-cp {
   position: fixed;
@@ -20,7 +26,9 @@
   border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 18%, transparent);
   border-radius: 10px;
   box-shadow: 0 12px 36px rgb(0 0 0 / 55%);
-  font: 12px/1.4 system-ui, sans-serif;
+  font: 12px/1.4 var(--urd-chrome-font);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The anchored branch (anchored.js, ADR-0011 addendum): above the toolbar button, flipped below by the browser when it does not fit. */
@@ -148,13 +156,15 @@
 }
 
 .urd-cp-fields input {
-  font: 11px/1.3 ui-monospace, monospace;
+  font: 12px/1.3 var(--urd-chrome-mono);
   color: inherit;
   background: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 6%, transparent);
   border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent);
   border-radius: 5px;
   padding: 4px 5px;
   min-width: 0;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-cp-hex {
@@ -177,11 +187,11 @@
 }
 
 .urd-cp-label {
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.033em;
   opacity: 0.55;
+  word-spacing: 0.117em;
 }
 
 .urd-cp-tokens {
@@ -219,6 +229,8 @@
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-cp-add:hover {
@@ -245,9 +257,11 @@
   border-radius: 50%;
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
-  font-size: 10px;
+  font-size: 12px;
   line-height: 1;
   cursor: pointer;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-cp-del:is(:hover, :focus-visible) {
@@ -331,10 +345,12 @@ body.urd-marqueeing {
 }
 
 .urd-multi-count {
-  font: 600 11px/1 system-ui, sans-serif;
+  font: 600 12px/1 var(--urd-chrome-font);
   color: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 70%, transparent);
   padding: 0 6px 0 2px;
   white-space: nowrap;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* A button in a set's bar with nothing to act on stands greyed (the phone's set bar, preview-edit.js updatePhoneSetBar). */
@@ -431,14 +447,18 @@ body.urd-preview.urd-chrome-off .urd-nav-side-resize {
 .urd-preview .urd-map-code {
   padding: 4px 8px;
   border-radius: 5px;
-  font: 12px/1.4 ui-monospace, monospace;
+  font: 12px/1.4 var(--urd-chrome-mono);
   background: color-mix(in srgb, var(--urd-color-text) 10%, transparent);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-map-note {
   margin: 0;
-  font-size: 11px;
+  font: 12px/1.4 var(--urd-chrome-font);
   opacity: 0.6;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* Empty cells keep a click target while editing. */
@@ -692,11 +712,11 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
 /* A heading in the menu: the open group's name in the slim form's panel, and the recent blocks' (in the side form the list's marked row names the group) */
 .urd-preview .urd-add-block-group {
   margin: 2px 2px 4px;
-  font: 700 9.5px/1.3 system-ui, sans-serif;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  font: 600 12px/1.3 var(--urd-chrome-font);
+  letter-spacing: 0.033em;
   color: var(--urd-color-text);
   opacity: 0.55;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-add-block-menu:not(.urd-abm-slim) .urd-abm-group > .urd-add-block-group,
@@ -705,7 +725,7 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
 }
 
 .urd-preview .urd-add-block-menu button {
-  font: 12px/1.2 system-ui, sans-serif;
+  font: 12px/1.2 var(--urd-chrome-font);
   color: var(--urd-color-text);
   background: transparent;
   border: 1px solid color-mix(in srgb, var(--urd-color-text) 18%, transparent);
@@ -716,6 +736,8 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   /* Long labels without spaces break instead of overflowing the menu. */
   min-width: 0;
   overflow-wrap: anywhere;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* Each kind and group with its picture before its name (block-palette.js) */
@@ -923,10 +945,12 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   inset: 0;
   display: grid;
   place-items: center;
-  font: 600 11px/1 system-ui, sans-serif;
+  font: 600 12px/1 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
   color: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 85%, currentColor);
   pointer-events: none;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview.urd-chrome-off .urd-spacer-size {
@@ -1000,13 +1024,15 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
 /* A gap's size on a filled tag: beside a measure down, above one across, in the middle of a box. */
 .urd-preview .urd-smart-tag {
   padding: calc(1px * var(--urd-chrome-scale, 1)) calc(4px * var(--urd-chrome-scale, 1));
-  font: 600 calc(11px * var(--urd-chrome-scale, 1)) / 1.2 system-ui, sans-serif;
+  font: 600 calc(12px * var(--urd-chrome-scale, 1)) / 1.2 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
   color: var(--urd-snap-ink, #fff);
   white-space: nowrap;
   background: var(--urd-snap, #ff2d87);
   border-radius: calc(3px * var(--urd-chrome-scale, 1));
   box-shadow: 0 0 0 calc(1px * var(--urd-chrome-scale, 1)) color-mix(in srgb, var(--urd-color-bg, #fff) 70%, transparent);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-smart-tag-beside {
@@ -1028,11 +1054,13 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   top: calc(100% + 10px * var(--urd-chrome-scale, 1));
   translate: -50% 0;
   padding: calc(2px * var(--urd-chrome-scale, 1)) calc(5px * var(--urd-chrome-scale, 1));
-  font: 600 calc(10px * var(--urd-chrome-scale, 1)) / 1 system-ui, sans-serif;
+  font: 600 calc(12px * var(--urd-chrome-scale, 1)) / 1 var(--urd-chrome-font);
   color: var(--urd-snap-ink, #fff);
   white-space: nowrap;
   background: var(--urd-snap, #ff2d87);
   border-radius: calc(3px * var(--urd-chrome-scale, 1));
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The section a dragged block will move to (preview-edit.js): a dashed frame in the admin accent inside its edge. */
@@ -1103,9 +1131,11 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   border-radius: calc(10px * var(--urd-chrome-scale, 1));
   background: #ff2d87;
   color: #fff;
-  font: 700 calc(12px * var(--urd-chrome-scale, 1)) / 1.2 system-ui, sans-serif;
+  font: 700 calc(12px * var(--urd-chrome-scale, 1)) / 1.2 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
   box-shadow: 0 0 0 calc(1px * var(--urd-chrome-scale, 1)) color-mix(in srgb, #000 60%, transparent);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The block a drag or a handle would squeeze under «Force readable text» (preview-edit.js showTooNarrow), greyed and faded by a filter. */
@@ -1156,8 +1186,10 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   border-radius: calc(4px * var(--urd-chrome-scale, 1));
   background: #ff2d87;
   color: #fff;
-  font: 600 calc(12px * var(--urd-chrome-scale, 1)) / 1.2 system-ui, sans-serif;
+  font: 600 calc(12px * var(--urd-chrome-scale, 1)) / 1.2 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-phone-land[data-kind="line"] {
@@ -1226,12 +1258,14 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-multi-toolbar.urd-phone-set {
   left: 50%;
   translate: -50% 0;
   padding: calc(1px * var(--urd-chrome-scale, 1)) calc(5px * var(--urd-chrome-scale, 1));
-  font: 600 calc(10px * var(--urd-chrome-scale, 1)) / 1.3 system-ui, sans-serif;
+  font: 600 calc(12px * var(--urd-chrome-scale, 1)) / 1.3 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   color: color-mix(in srgb, var(--urd-guide-ink) var(--urd-guide-label, 54%), transparent);
   background: color-mix(in srgb, var(--urd-color-bg, #fff) 85%, transparent);
   border-radius: 999px;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-section:not(.urd-guides-head) .urd-page-guide-share {
@@ -1239,9 +1273,11 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-multi-toolbar.urd-phone-set {
 }
 
 .urd-preview .urd-page-guide-strong .urd-page-guide-share {
-  font-size: calc(11px * var(--urd-chrome-scale, 1));
+  font-size: calc(12px * var(--urd-chrome-scale, 1));
   color: var(--urd-guide-ink);
   background: color-mix(in srgb, var(--urd-guide-ink) 16%, var(--urd-color-bg, #fff));
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* In a drag the guides dim and pass behind the lifted block (99999); the one it meets takes the snap colour, dashed down the page. */
@@ -1288,16 +1324,18 @@ body.urd-preview:not(.urd-chrome-off) .urd-gallery-frame-empty .urd-gallery-skin
   z-index: 100000;
   display: none;
   box-sizing: border-box;
-  min-width: calc(13px * var(--urd-chrome-scale, 1));
-  height: calc(13px * var(--urd-chrome-scale, 1));
-  padding: 0 calc(3px * var(--urd-chrome-scale, 1));
+  min-width: calc(18px * var(--urd-chrome-scale, 1));
+  height: calc(18px * var(--urd-chrome-scale, 1));
+  padding: 0 calc(4px * var(--urd-chrome-scale, 1));
   border-radius: 999px;
   background: var(--urd-admin-accent, #2cc7a8);
   color: var(--urd-admin-accent-text, #052620);
-  font: 700 calc(8px * var(--urd-chrome-scale, 1)) / calc(13px * var(--urd-chrome-scale, 1)) system-ui, sans-serif;
+  font: 700 calc(12px * var(--urd-chrome-scale, 1)) / calc(18px * var(--urd-chrome-scale, 1)) var(--urd-chrome-font);
   text-align: center;
   transform: translate(50%, -50%) rotate(calc(-1 * var(--urd-block-rot, 0deg)));
   pointer-events: none;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-section:hover .urd-phone-num,
@@ -1412,8 +1450,10 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 12%, transparent);
   background: var(--urd-admin-surface, #151a23);
   color: var(--urd-admin-text, #e6e8ea);
-  font: 500 12px system-ui, sans-serif;
+  font: 500 12px var(--urd-chrome-font);
   box-shadow: 0 8px 22px rgb(0 0 0 / 35%);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-hidden-list > div {
@@ -1539,7 +1579,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent);
   border-radius: 10px;
   box-shadow: 0 14px 34px rgb(0 0 0 / 55%);
-  font: 500 13px/1.3 system-ui, sans-serif;
+  font: 500 13px/1.3 var(--urd-chrome-font);
   transform: scale(var(--urd-chrome-scale, 1));
   transform-origin: top left;
 }
@@ -1566,8 +1606,10 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   margin-left: auto;
   padding-left: 16px;
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   opacity: 0.65;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-ctx-item:hover,
@@ -1652,12 +1694,20 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   padding: 0 9px;
   white-space: nowrap;
   cursor: pointer;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The bar's size («Toolbar size», preview-edit.js barSize), laid out with zoom so its words and drawings stay sharp; the regular size is the bar as drawn. */
 .urd-preview .urd-edit-toolbar.urd-bar-size-small .urd-bar-body,
 .urd-preview .urd-section-toolbar.urd-bar-size-small {
   zoom: 0.85;
+}
+
+/* At the small size the bar's words are set larger by the zoom, so they draw at 12 px */
+.urd-preview .urd-bar-size-small .urd-edit-lead,
+.urd-preview .urd-bar-size-small button[data-cap]::after {
+  font-size: calc(12px / 0.85);
 }
 
 .urd-preview .urd-edit-toolbar.urd-bar-size-medium .urd-bar-body,
@@ -1737,7 +1787,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   color: #fff;
 }
 
-/* Small captions: each tool's word in small capitals under its drawing */
+/* Captions: each tool's word under its drawing */
 .urd-preview .urd-bar-captions button {
   flex-direction: column;
   gap: 2px;
@@ -1747,13 +1797,10 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 
 .urd-preview .urd-bar-captions button[data-cap]::after {
   content: attr(data-cap);
-  max-width: 64px;
-  overflow: hidden;
-  font: 600 8.5px/1 system-ui, sans-serif;
-  letter-spacing: 0.04em;
-  text-overflow: ellipsis;
-  text-transform: uppercase;
+  font: 600 12px/1 var(--urd-chrome-font);
+  letter-spacing: 0.033em;
   white-space: nowrap;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-bar-captions .urd-edit-lead {
@@ -1994,8 +2041,10 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border-radius: 999px;
   background: #ff2d87;
   color: #fff;
-  font: 600 11px/1.5 system-ui, sans-serif;
+  font: 600 12px/1.5 var(--urd-chrome-font);
   white-space: nowrap;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The size readout while a block is resized (ADR-0025): the width in percent and the height in px under its bottom left corner, in the guides' magenta. */
@@ -2009,11 +2058,13 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border-radius: 999px;
   background: #ff2d87;
   color: #fff;
-  font: 600 11px/1.5 system-ui, sans-serif;
+  font: 600 12px/1.5 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
   z-index: 1001;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* Rotation handle: a small circle at the block's top right corner */
@@ -2229,6 +2280,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   cursor: pointer;
   opacity: 0.75;
   height: fit-content;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-add-section button:hover {
@@ -2324,10 +2377,12 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border-radius: 999px;
   background: #ff2d87;
   color: #fff;
-  font: 600 11px/1.5 system-ui, sans-serif;
+  font: 600 12px/1.5 var(--urd-chrome-font);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   pointer-events: none;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* Where a shrink meets the section's content, while the tab is dragged; in pink once Alt has passed it */
@@ -2436,6 +2491,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   font-size: 12px;
   font-weight: 600;
   color: var(--urd-color-text);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The category buttons, reset from the chip rule (.urd-add-section button) through .urd-preset-menu. */
@@ -2449,12 +2506,14 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border-radius: 7px;
   background: transparent;
   color: inherit;
-  font: 600 11.5px system-ui, sans-serif;
+  font: 600 12px var(--urd-chrome-font);
   padding: 5px 7px;
   text-align: left;
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-preset-menu .urd-preset-rail button:hover {
@@ -2496,9 +2555,11 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border-radius: 7px;
   background: transparent;
   color: inherit;
-  font: 12px system-ui, sans-serif;
+  font: 12px var(--urd-chrome-font);
   padding: 5px 8px;
   outline: none;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-preset-menu .urd-preset-search:focus {
@@ -2680,11 +2741,13 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 
 /* A layout's name in full, over two lines where it needs them */
 .urd-preview .urd-layout-name {
-  font-size: 10.5px;
+  font-size: 12px;
   font-weight: 600;
   line-height: 1.2;
   text-wrap: balance;
   overflow-wrap: break-word;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* Block search in the + New block menu: a field at the top; a search hides the menu's content for a ranked list (urd-searching). */
@@ -2707,7 +2770,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border: 0;
   background: transparent;
   color: inherit;
-  font: 13px system-ui, sans-serif;
+  font: 13px var(--urd-chrome-font);
   outline: none;
   width: 100%;
   min-width: 0;
@@ -2738,8 +2801,10 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 .urd-preview .urd-block-hits .urd-search-empty {
   grid-column: 1 / -1;
   padding: 6px 8px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: color-mix(in srgb, var(--urd-color-text) 55%, transparent);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The My templates category: a 2-column grid of cards with a large thumbnail, a name and a delete button shown under the pointer. */
@@ -2790,11 +2855,13 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 }
 
 .urd-preview .urd-template-name {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-preset-menu .urd-template-delete {
@@ -2823,8 +2890,10 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 
 .urd-preview .urd-template-empty {
   padding: 8px 10px 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: color-mix(in srgb, var(--urd-color-text) 55%, transparent);
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The save-as-template button in the section toolbar: the SVG icon is centered */
@@ -2843,11 +2912,11 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   gap: 6px;
   background: var(--urd-color-bg);
   padding: 8px 2px 3px;
-  font-size: 10px;
+  font-size: 12px;
   font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.033em;
   color: color-mix(in srgb, var(--urd-category-color, var(--urd-color-text)) 70%, var(--urd-color-text));
+  word-spacing: 0.117em;
 }
 
 /* The preset grid: cards with a thumbnail above the name, the hint in the title. */
@@ -2895,11 +2964,13 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 }
 
 .urd-preview .urd-preset-label {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The section toolbar (move up and down, fit height, delete), shown while the pointer is inside the section, above lifted blocks. */
@@ -2991,6 +3062,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   font-size: 12px;
   line-height: 1;
   padding: 5px 8px;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 /* The bar of a section showing its phone layout on the desktop (preview-edit.js addHandoffBar, ADR-0034), shown whether or not the pointer is in it. */
@@ -3009,8 +3082,10 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   border-radius: 4px;
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
-  font: 600 12px/1 system-ui, sans-serif;
+  font: 600 12px/1 var(--urd-chrome-font);
   white-space: nowrap;
+  letter-spacing: 0.033em;
+  word-spacing: 0.117em;
 }
 
 .urd-preview .urd-handoff-bar .urd-handoff-mark > svg {

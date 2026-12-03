@@ -232,7 +232,7 @@
     color: var(--urd-color-text);
     background: transparent;
     border: 0;
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
   }
 
   .st-overlay[open] {
@@ -387,11 +387,11 @@
   /* A group's name over its sections, as the row kit's sub-headings stand */
   .st-nav-band {
     padding: 0.7rem 0.6rem 0.25rem;
-    font-size: 10px;
-    font-weight: 700;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    word-spacing: var(--urd-small-word);
   }
 
   .st-nav-band:first-child {
@@ -434,9 +434,11 @@
   }
 
   .st-nav-shared {
-    font-size: 0.68rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     color: var(--urd-color-accent);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-nav-end {
@@ -468,16 +470,20 @@
 
   .st-keys kbd {
     padding: 0 0.4rem;
-    font: 600 11px/1.5 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1.5 var(--urd-font-ui);
     border: 1px solid var(--urd-color-edge);
     border-bottom-width: 2px;
     border-radius: var(--urd-radius-control);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-version {
     padding: 0.5rem 0.6rem 0;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .st-content {

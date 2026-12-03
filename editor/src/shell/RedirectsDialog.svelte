@@ -258,7 +258,7 @@
     margin: 0;
     padding: 1rem;
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     background: transparent;
     border: 0;
   }
@@ -325,10 +325,12 @@
   /* The host's limits, counted in the lines publishing writes; amber past them */
   .rd-count {
     margin-left: auto;
-    font-family: ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-family: var(--urd-font-mono);
+    font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .rd-count.over {
@@ -352,7 +354,7 @@
     width: 100%;
     min-height: 5.5rem;
     padding: 0.5rem 0.6rem;
-    font-family: ui-monospace, monospace;
+    font-family: var(--urd-font-mono);
     font-size: 0.82rem;
     line-height: 1.5;
     color: inherit;
@@ -397,11 +399,11 @@
   }
 
   .rd-th {
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    letter-spacing: var(--urd-small-track);
     opacity: 0.6;
+    word-spacing: var(--urd-small-word);
   }
 
   .rd-arrow {

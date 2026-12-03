@@ -55,9 +55,11 @@
     min-height: 24px;
     padding: 0 0.55rem;
     border-radius: 999px;
-    font-size: 0.75rem;
+    font-size: var(--urd-text-small);
     color: var(--urd-color-text);
     background: var(--urd-wash-2);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .ct-pair.fails {

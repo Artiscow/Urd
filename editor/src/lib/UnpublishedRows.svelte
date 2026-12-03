@@ -217,10 +217,12 @@
     flex: 0 1 auto;
     max-width: 60%;
     overflow: hidden;
-    font-size: 0.74rem;
+    font-size: var(--urd-text-small);
     text-overflow: ellipsis;
     white-space: nowrap;
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The tick before the row, as the Drafts window's rows have it; a part kept for later stands dimmed */
@@ -302,9 +304,11 @@
 
   .unpub-step small {
     flex: none;
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     opacity: 0.6;
     font-variant-numeric: tabular-nums;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .unpub-step-none {

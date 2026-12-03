@@ -383,7 +383,9 @@
     border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
     box-shadow: var(--urd-shadow-menu);
-    font: 600 12px/1 system-ui, sans-serif;
+    font: 600 var(--urd-text-small)/1 var(--urd-font-ui);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cb-tool {
@@ -440,10 +442,12 @@
     contain: inline-size;
     padding: 2px 6px 3px;
     overflow: hidden;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
     opacity: 0.75;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   /* The menu's bar: its name and its gear, then a size on each line, so it is narrow enough to stand beside the phone on a small window */
@@ -513,7 +517,7 @@
     border: 1px solid color-mix(in srgb, var(--urd-color-text) 20%, transparent);
     border-radius: 10px;
     box-shadow: var(--urd-shadow-menu);
-    font: 500 13px/1.3 system-ui, sans-serif;
+    font: 500 13px/1.3 var(--urd-font-ui);
   }
 
   .cm-row {
@@ -539,8 +543,10 @@
     margin-left: auto;
     padding-left: 16px;
     font: inherit;
-    font-size: 11px;
+    font-size: var(--urd-text-small);
     opacity: 0.65;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .cm-row:hover,

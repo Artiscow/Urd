@@ -148,10 +148,12 @@
     border-radius: 999px;
     background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
     color: var(--urd-color-mark);
-    font-family: ui-monospace, monospace;
-    font-size: 0.72rem;
+    font-family: var(--urd-font-mono);
+    font-size: var(--urd-text-small);
     line-height: 1.2rem;
     text-align: center;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .redirects-open {
@@ -163,8 +165,10 @@
 
   .redirects-count {
     margin-left: auto;
-    font-family: ui-monospace, monospace;
-    font-size: 0.75rem;
+    font-family: var(--urd-font-mono);
+    font-size: var(--urd-text-small);
     opacity: 0.6;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 </style>

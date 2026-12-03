@@ -116,7 +116,7 @@
     grid-template-rows: auto minmax(0, 1fr);
     background: var(--urd-color-surface);
     color: var(--urd-color-text);
-    font-family: var(--urd-font-body, system-ui, sans-serif);
+    font-family: var(--urd-font-ui);
     font-size: 0.88rem;
     outline: none;
   }
@@ -161,13 +161,15 @@
     top: 0;
     z-index: 1;
     padding: 0.55rem 0.5rem;
-    font-size: 0.7rem;
+    font-size: var(--urd-text-small);
     font-weight: 600;
     text-align: left;
     white-space: nowrap;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-3);
     opacity: 0.85;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
   }
 
   .pt-table td {
@@ -201,7 +203,7 @@
   }
 
   .pt-path {
-    font-family: ui-monospace, monospace;
+    font-family: var(--urd-font-mono);
     font-size: 0.78rem;
     opacity: 0.65;
   }
