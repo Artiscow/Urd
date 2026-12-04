@@ -19,7 +19,7 @@ test('the grid\'s cell size draws a slider from 4 to 96 px in steps of 2, its va
   assert.match(body, />24 px</);
 });
 
-test('the phone order column stands through the phone view, on the desktop while the Phone panel stands, and never under a table over the stage', () => {
+test('the phone order column stands through the phone view, on the desktop while Design\'s Phone tab is open, and never under a table over the stage', () => {
   const app = readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf8');
-  assert.match(app, /\{#if ed\.phonePanelPref === 'dock' && ed\.chromeVisible && !stageTable && \(ed\.viewMode === 'mobile' \|\| \(ed\.activePanel === 'phone' && !\(\(ed\.adminLayout === 'panel-tabs' \|\| ed\.adminLayout === 'page-tabs'\) && ed\.panelFolded\)\)\)\}\s*<PhoneDock \/>/);
+  assert.match(app, /\{#if ed\.chromeVisible && !stageTable && \(ed\.viewMode === 'mobile' \|\| ed\.activePanel === 'phone'\)\}\s*<PhoneDock \/>/);
 });

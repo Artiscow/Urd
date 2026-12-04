@@ -300,6 +300,8 @@ costs.
 
 In preview the EDITOR owns the plugin list (the draft in plugins.json): boot loads nothing,
 and the urd-plugins message loads the draft's active plugins so they work before publishing.
+It reports back what they bring (urd-plugin-blocks), their labels resolved here where the plugin dictionaries live:
+the blocks for the Blocks tab, and the section templates, each with a first copy, for Add › Sections.
 For a visitor the plugins load beside the page, and the menu and the page wait for them only when they use a type no core module defines (pageTypes below).
 
 ## `boot › const mq`

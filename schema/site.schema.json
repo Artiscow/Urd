@@ -185,7 +185,7 @@
       "additionalProperties": false,
       "description": "Settings of the admin shared by everyone who edits the site (additive from v0.7.10), as against the personal ones kept per browser.",
       "properties": {
-        "updateNotice": { "type": "string", "enum": ["dot", "pill"], "description": "How a new Urd is told: a dot on the Updates panel's icon, word or tab (the default), or a pill naming the version in the top bar, which falls back to the dot in a narrow window." }
+        "updateNotice": { "type": "string", "enum": ["dot", "pill", "none"], "description": "Whether a new Urd is marked in the admin: `dot` (the default) puts the yellow mark on «Urd settings», `none` draws no mark, and `pill`, stored before 0.7.43.1, reads as `dot`." }
       }
     },
     "layout": {

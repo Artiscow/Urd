@@ -46,7 +46,6 @@ test('what reaches into a panel loaded on demand waits until the panel is drawn'
   const site = src('state/site.svelte.js');
   for (const flag of ['!id || !shellState.panelDrawn', '!focusShopCurrency || !shellState.panelDrawn']) assert.ok(site.includes(`if (${flag}) return;`), flag);
   assert.equal((site.match(/!shellState\.panelDrawn\) return;/g) ?? []).length, 3, 'the Site panel\'s three fields to focus');
-  assert.match(src('shell/PanelTab.svelte'), /ed\.activePanel = 'collections';\s*await partsState\.load\(PANEL_PARTS\.collections\)\.catch\(\(\) => \{\}\);/, 'the new collection\'s name');
 });
 
 test('the admin starts with no await at its top, which would keep the build from gathering its code into editor.js', () => {

@@ -1,7 +1,6 @@
 /**
  * The Urd settings as data, drawn by each window they open in: the groups, their sections, and each setting's kind and the fields it reads and writes.
  */
-import { panelsPrefIn } from './panels-start.js';
 import { MENU_FORMS, FOLDS_MODES, EXTRA_MODES, SHORTCUTS_MODES, DESIGN_CHOICES, TOOLBAR_FORMS, TOOLBAR_LOOKS, AREA_LOOKS, TOOL_FORMS, TOOLBAR_SIZES, TOOLBAR_DESIGNS, TOOLBAR_PHONE_PLACES, CAP_LISTS, CAP_ADD_FORMS, CAP_ADD_LISTS } from '../menu/forms.js';
 
 /** The element menu's forms as the settings show them: the three beside the block, then the two docked. */
@@ -31,13 +30,6 @@ export const SETTINGS_BANDS = [
   { id: 'local', labelKey: 'settings.band.local', tipKey: 'tip.settings.band.local' },
   { id: 'site', labelKey: 'settings.group.site', tipKey: 'tip.settings.shared', shared: true },
 ];
-
-/** Whether the layout opens menus of folds, so their look and «After a pick» have something to set. */
-const menusShown = (c) => {
-  if (c.ed.adminLayout === 'panel-tabs') return c.ed.panelTabMenus === true;
-  if (c.ed.adminLayout === 'sidebar') return c.ed.sidebarFolds === 'flyout';
-  return true;
-};
 
 /** The sections, each in its group (`band`): `kind` is choice, seg, range, text or custom, `parent` draws one under its own, `part` marks an admin design's part. */
 export const SETTINGS_GROUPS = [
@@ -86,33 +78,6 @@ export const SETTINGS_GROUPS = [
     ],
   },
   {
-    id: 'panels',
-    band: 'design',
-    labelKey: 'settings.group.panels',
-    tipKey: 'tip.settings.group.panels',
-    settings: [
-      { id: 'layout', part: true, labelKey: 'settings.layout', tipKey: 'tip.settings.layout', kind: 'choice', look: 'layout',
-        options: (c) => c.ed.ADMIN_LAYOUT_OPTIONS, get: (c) => c.ed.adminLayout, set: (c, v) => c.ed.setAdminLayout(v) },
-      // The sidebar of words shows a panel's folds under the open panel's word, or beside each word.
-      { id: 'sidebarFolds', part: true, parent: 'layout', labelKey: 'settings.sidebarFolds', tipKey: 'tip.settings.sidebarFolds', kind: 'choice', look: 'sidebarFolds',
-        when: (c) => c.ed.adminLayout === 'sidebar',
-        options: (c) => c.ed.SIDEBAR_FOLDS_OPTIONS, get: (c) => c.ed.sidebarFolds, set: (c, v) => c.ed.setSidebarFolds(v) },
-      // The panel's own tabs open no menus unless they are switched on.
-      { id: 'panelTabMenus', part: true, parent: 'layout', labelKey: 'settings.panelTabMenus', tipKey: 'tip.settings.panelTabMenus', kind: 'seg',
-        when: (c) => c.ed.adminLayout === 'panel-tabs',
-        options: (c) => [['on', c.ta('common.on')], ['off', c.ta('common.off')]],
-        get: (c) => (c.ed.panelTabMenus ? 'on' : 'off'), set: (c, v) => c.ed.setPanelTabMenus(v) },
-      // The menus of folds, wherever the layout opens them (menusShown).
-      { id: 'tabMenus', part: true, labelKey: 'settings.tabMenus', tipKey: 'tip.settings.tabMenus', kind: 'choice', look: 'tabMenus',
-        when: menusShown,
-        options: (c) => c.ed.TAB_MENU_OPTIONS, get: (c) => c.ed.tabMenus, set: (c, v) => c.ed.setTabMenus(v) },
-      { id: 'tabMenuStay', part: true, parent: 'tabMenus', labelKey: 'settings.tabMenuStay', tipKey: 'tip.settings.tabMenuStay', kind: 'seg',
-        when: menusShown,
-        options: (c) => [['close', c.ta('opt.tabMenuStay.close')], ['stay', c.ta('opt.tabMenuStay.stay')]],
-        get: (c) => c.ed.tabMenuStay, set: (c, v) => c.ed.setTabMenuStay(v) },
-    ],
-  },
-  {
     id: 'open',
     band: 'design',
     labelKey: 'settings.group.open',
@@ -127,12 +92,8 @@ export const SETTINGS_GROUPS = [
         options: (c) => c.ed.COLLECTIONS_LAYOUT_OPTIONS, get: (c) => c.ed.collectionsLayout, set: (c, v) => c.ed.setCollectionsLayout(v) },
       { id: 'csvPreview', part: true, labelKey: 'settings.csvPreview', tipKey: 'tip.settings.csvPreview', kind: 'choice', look: 'csvPreview',
         options: (c) => c.ed.CSV_PREVIEW_OPTIONS, get: (c) => c.ed.csvPreviewPref, set: (c, v) => c.ed.setCsvPreview(v) },
-      // The Phone panel's blocks in their order: in a column of their own at the stage's right edge, by default, first in the panel, or in a fold under its settings.
-      { id: 'phonePanel', part: true, labelKey: 'settings.phonePanel', tipKey: 'tip.settings.phonePanel', kind: 'choice', look: 'phonePanel',
-        options: (c) => c.ed.PHONE_PANEL_OPTIONS, get: (c) => c.ed.phonePanelPref, set: (c, v) => c.ed.setPhonePanel(v) },
-      // How the column on the right is drawn, while the order stands there.
-      { id: 'phoneColumn', part: true, parent: 'phonePanel', labelKey: 'settings.phoneColumn', tipKey: 'tip.settings.phoneColumn', kind: 'choice', look: 'phoneColumn',
-        when: (c) => c.ed.phonePanelPref === 'dock',
+      // How the column of the phone's blocks at the stage's right edge is drawn.
+      { id: 'phoneColumn', part: true, labelKey: 'settings.phoneColumn', tipKey: 'tip.settings.phoneColumn', kind: 'choice', look: 'phoneColumn',
         options: (c) => c.ed.PHONE_COLUMN_OPTIONS, get: (c) => c.ed.phoneColumnPref, set: (c, v) => c.ed.setPhoneColumn(v) },
       { id: 'place', part: true, labelKey: 'settings.place', tipKey: 'tip.settings.place', kind: 'choice', look: 'place',
         options: (c) => c.ed.SETTINGS_PLACE_OPTIONS, get: (c) => c.ed.settingsPlace, set: (c, v) => c.ed.setSettingsPlace(v) },
@@ -237,8 +198,10 @@ export const SETTINGS_GROUPS = [
     band: 'local',
     labelKey: 'settings.group.window',
     settings: [
+      { id: 'panelHover', labelKey: 'settings.panelHover', tipKey: 'tip.settings.panelHover', kind: 'seg',
+        options: (c) => c.ed.PANEL_HOVER_OPTIONS, get: (c) => c.ed.panelHover, set: (c, v) => c.ed.setPanelHover(v) },
       { id: 'panels', labelKey: 'settings.panels', tipKey: 'tip.settings.panels', kind: 'choice',
-        options: (c) => c.ed.PANELS_PREF_OPTIONS, get: (c) => panelsPrefIn(c.ed.panelsPref, c.ed.adminLayout), set: (c, v) => c.ed.setPanelsPref(v) },
+        options: (c) => c.ed.PANELS_PREF_OPTIONS, get: (c) => c.ed.panelsPref, set: (c, v) => c.ed.setPanelsPref(v) },
       { id: 'panelsStart', parent: 'panels', labelKey: 'settings.panelsStart', tipKey: 'tip.settings.panelsStart', kind: 'choice',
         when: (c) => c.ed.panelsPref === 'fixed',
         options: (c) => c.ed.PANELS_START_OPTIONS, get: (c) => c.ed.panelsStart, set: (c, v) => c.ed.setPanelsStart(v) },
@@ -253,7 +216,7 @@ export const SETTINGS_GROUPS = [
     when: (c) => !!c.ed.siteDraft,
     settings: [
       { id: 'updateNotice', labelKey: 'settings.updateNotice', tipKey: 'tip.settings.updateNotice', kind: 'choice', look: 'updateNotice',
-        options: (c) => c.ed.UPDATE_NOTICE_OPTIONS, get: (c) => c.ed.siteDraft?.admin?.updateNotice ?? 'dot', set: (c, v) => c.ed.setUpdateNotice(v) },
+        options: (c) => c.ed.UPDATE_NOTICE_OPTIONS, get: (c) => (c.ed.siteDraft?.admin?.updateNotice === 'none' ? 'none' : 'dot'), set: (c, v) => c.ed.setUpdateNotice(v) },
       { id: 'analytics', labelKey: 'lbl.analyticsToken', tipKey: 'tip.analytics', kind: 'text', placeholderKey: 'ph.analyticsToken',
         get: (c) => c.ed.siteDraft?.analytics?.token ?? '', set: (c, v) => c.ed.setAnalyticsToken(v) },
     ],

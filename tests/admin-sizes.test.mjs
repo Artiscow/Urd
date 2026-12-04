@@ -53,12 +53,12 @@ test('text stands on three sizes: 16 px for titles, 14 px for labels, values and
 });
 
 test('the row kit and the shared windows set no text size of their own', () => {
-  const shared = FILES.filter((f) => f.startsWith('lib/rows/') || ['lib/Choice.svelte', 'lib/Dropdown.svelte', 'lib/CommandPalette.svelte', 'shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PanelTab.svelte', 'shell/PageSwitcher.svelte'].includes(f));
+  const shared = FILES.filter((f) => f.startsWith('lib/rows/') || ['lib/Choice.svelte', 'lib/Dropdown.svelte', 'lib/CommandPalette.svelte', 'shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/SaveState.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
   assert.deepEqual(shared.flatMap((f) => sizesIn(f).map((hit) => `${f} ${hit}`)), []);
 });
 
-test('the shell\'s frame in app.css stands on the tokens: the top bar, the tabs, the rail, the panel and its title, its fields and the tab menu', () => {
-  const frame = /^(?:\.topbar|\.panel-tab|\.panel-strip|\.rail|\.panel(?: h2)?$|\.panel-body (?:label|input|textarea)|\.zoom-readout|\.tab-menu-list$)/;
+test('the shell\'s frame in app.css stands on the tokens: the top bar, the rail, a destination\'s tabs, the panel and its title, and its fields', () => {
+  const frame = /^(?:\.topbar|\.rail|\.dest-tab|\.device-seg|\.panel(?: h2)?$|\.panel-body (?:label|input|textarea)|\.zoom-readout)/;
   const found = rulesOf('app.css').filter(([sel]) => sel.split(',').some((s) => frame.test(s.trim()))).flatMap(([sel, body]) => ownSizes(body).map((size) => `${sel}: ${size}`));
   assert.deepEqual(found, []);
 });

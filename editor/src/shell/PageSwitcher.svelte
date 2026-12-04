@@ -88,7 +88,6 @@
   async function newPage() {
     ed.toolMenu = null;
     ed.activePanel = 'pages';
-    ed.panelFolded = false;
     await tick();
     document.querySelector('input[data-new-page]')?.focus();
   }
@@ -152,18 +151,20 @@
     flex: 0 1 auto;
   }
 
-  /* The name and its arrow in one button; the name is the part that shrinks */
+  /* The page's name and its arrow in one button, bold in its frame on the bar's own ground; the name is the part that shrinks */
   .page-btn {
     display: inline-flex;
     align-items: center;
-    gap: 0.35em;
+    gap: 6px;
     min-width: 3rem;
     max-width: 14rem;
+    padding-inline: 10px;
+    background: transparent;
+    font-weight: 600;
   }
 
   .page-btn.open {
-    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
-    background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent);
+    background: var(--urd-wash-3);
   }
 
   .page-btn-name {

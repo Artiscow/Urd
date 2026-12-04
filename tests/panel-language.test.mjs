@@ -206,9 +206,7 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
 
 test('a menu\'s rows answer the pointer at once, a submenu\'s row included, and a picture\'s thumbnail stands as tall as its picker', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /:root :is\(\.tool-pop, \.tab-menu-list, \.cm-card, \.cm-sub, \.cap-pop\) :is\(button, a\):not\(:disabled\) \{\s*transition: none;/, 'no fade on a menu\'s rows');
-  // The row whose submenu still stands goes dark as soon as the pointer is on another row of its list.
-  assert.match(css, /\.tab-menu \.tab-menu-list:has\(button:hover\) button\.sub-open:not\(:hover\)[^{]*\{ background: transparent; \}/);
+  assert.match(css, /:root :is\(\.tool-pop, \.rail-menu, \.cm-card, \.cm-sub, \.cap-pop\) :is\(button, a\):not\(:disabled\) \{\s*transition: none;/, 'no fade on a menu\'s rows');
   const menu = readFileSync(new URL('../editor/src/panels/collections/CollectionMenu.svelte', import.meta.url), 'utf8');
   assert.match(menu, /\.cm-card:has\(> button:hover:not\(:disabled\)\) > \.cm-sub-on:not\(:hover\),\s*\.cm-sub:has\(> button:hover:not\(:disabled\)\) > \.cm-sub-on:not\(:hover\) \{\s*background: transparent;/);
   // The menu's logo and the footer's brand: the thumbnail square at its column's height.
@@ -247,7 +245,7 @@ test('a fold the owner opens, a «+ Add a setting» list and a card just added a
 
 test('the guard that keeps a control\'s rule out of the lib components stands inside :not(:where()) wherever it stands, so it adds no specificity', () => {
   /** Each place a lib component's descendants are named, and the two functions it stands in. */
-  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice|step-field|tab-menu-list) \*/g;
+  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice|step-field) \*/g;
   const wrong = [];
   let guards = 0;
   for (const path of [join(ROOT, 'app.css'), ...svelteFiles(ROOT)]) {

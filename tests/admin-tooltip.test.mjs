@@ -61,6 +61,7 @@ test('the tooltip shows after 500 ms of rest, after 100 ms from another and on k
   assert.doesNotMatch(TIP, /setTimeout\(\s*hide|setTimeout\(\(\) => hide/, 'nothing closes it on a timer');
   assert.match(TIP, /if \(crossing\(event\)\) return;/, 'the pointer crosses the gap to the tooltip');
   assert.match(TIP, /tip\.addEventListener\('pointerleave'[\s\S]*?if \(!shown \|\| \(to && shown\.contains\(to\)\) \|\| crossing\(event\)\) return;\s*hide\(\);/, 'the pointer can rest on it and go back');
+  assert.match(TIP, /if \(\(shown \|\| pending\) && event\.relatedTarget instanceof win\.HTMLIFrameElement\) hide\(\);/, 'a pointer gone onto the canvas leaves no tooltip behind');
   assert.match(TIP, /words\.observe\(holder, \{ attributes: true, attributeFilter: \['data-tip'\] \}\);/, 'the tooltip follows its control\'s words');
   assert.match(TIP, /tip\.setAttribute\('role', 'tooltip'\);/);
   assert.match(TIP, /if \(hasPopover\(\)\) tip\.popover = 'manual';/, 'in the top layer, over an open dialog, where the browser has the Popover API');

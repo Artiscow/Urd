@@ -111,23 +111,22 @@
 </span>
 
 <style>
-  /* The three read as one control, as the devices' buttons do */
+  /* Undo, redo and the steps' caret side by side, without a frame */
   .undo-group {
     display: inline-flex;
     align-items: center;
-    gap: 0;
-    padding: 2px;
-    border: 1px solid var(--urd-wash-3);
-    border-radius: 8px;
+    gap: 2px;
   }
 
-  /* The buttons as tall as the tool groups' (app.css), so the group stands as tall as theirs */
+  /* 32 px square, as tall as the bar's other buttons; the caret 20 px wide */
   .undo-btn,
   .undo-caret {
     display: grid;
     place-items: center;
-    height: 26px;
-    padding: 0 0.45rem;
+    box-sizing: border-box;
+    width: 32px;
+    height: 32px;
+    padding: 0;
     background: transparent;
     border-color: transparent;
   }
@@ -138,7 +137,7 @@
   }
 
   .undo-caret {
-    padding: 0 0.25rem;
+    width: 20px;
   }
 
   .undo-btn:disabled,

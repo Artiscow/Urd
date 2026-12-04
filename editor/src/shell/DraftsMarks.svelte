@@ -1,20 +1,19 @@
 <script>
-  /* The Drafts tab's marks: «saving», «saved» with a check, else the amber count of what stands in this browser alone; a dot while a saved draft is new. */
+  /* The Drafts row's marks: «saving», «saved» with a check, else the amber count of what stands in this browser alone; a dot while a saved draft is new. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   const ed = getContext('urd-editor');
-  let { corner = false } = $props();
 </script>
 
 {#if ed.savedBusy}
-  <span class="drafts-state" class:corner aria-hidden="true">{#if corner}<span class="drafts-spin"></span>{:else}{ta('drafts.saving')}{/if}</span>
+  <span class="drafts-state" aria-hidden="true">{ta('drafts.saving')}</span>
 {:else if ed.savedJust}
-  <span class="drafts-state done" class:corner aria-hidden="true">{@html ICONS.check}{#if !corner}{ta('drafts.justSaved')}{/if}</span>
+  <span class="drafts-state done" aria-hidden="true">{@html ICONS.check}{ta('drafts.justSaved')}</span>
 {:else if ed.draftsWaiting}
-  <span class="drafts-count" class:corner aria-hidden="true"><span>{ed.draftsWaiting}</span></span>
+  <span class="drafts-count" aria-hidden="true"><span>{ed.draftsWaiting}</span></span>
 {/if}
-{#if ed.draftsFresh}<span class="update-dot legal-dot" class:update-dot-inline={!corner} aria-hidden="true"></span>{/if}
+{#if ed.draftsFresh}<span class="update-dot legal-dot update-dot-inline" aria-hidden="true"></span>{/if}
 
 <style>
   /* The count in the amber of the This browser tab: a circle of one height in the word's font size, raised by 0.1cap to centre on the word's capitals. */
@@ -54,43 +53,5 @@
   .drafts-state.done {
     color: var(--urd-color-accent);
     opacity: 1;
-  }
-
-
-  /* On the rail's icon: the count as a badge at its corner, the state as a small mark there */
-  .corner {
-    position: absolute;
-    right: 3px;
-    bottom: 3px;
-    margin: 0;
-  }
-
-  .drafts-count.corner {
-    min-width: 0.85rem;
-    height: 0.85rem;
-    padding: 0 0.2rem;
-    background: var(--urd-color-mark);
-    color: var(--urd-color-on-mark);
-    font-size: var(--urd-text-small);
-    vertical-align: baseline;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .drafts-spin {
-    width: 0.55rem;
-    height: 0.55rem;
-    border: 1.5px solid currentColor;
-    border-right-color: transparent;
-    border-radius: 50%;
-    animation: drafts-spin 0.8s linear infinite;
-  }
-
-  @keyframes drafts-spin {
-    to { transform: rotate(1turn); }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .drafts-spin { animation: none; }
   }
 </style>

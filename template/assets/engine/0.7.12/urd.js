@@ -631,7 +631,19 @@ function enablePreview(state, opts, queue) {
             designs: pluginBlockDesigns(def, ta),
           });
         }
-        window.parent?.postMessage({ type: 'urd-plugin-blocks', blocks }, location.origin);
+        // The plugins' section templates with a first copy of each, for the admin's Add › Sections, as the canvas's section picker lists them.
+        const sections = [];
+        for (const id of Urd.sections.ids()) {
+          const def = Urd.sections.get(id);
+          if (!def?.fromPlugin || def.pageOnly || typeof def.create !== 'function') continue;
+          sections.push({ id, label: def.labelKey ? ta(def.labelKey) : (def.label ?? id), plugin: def.fromPlugin, shop: Boolean(def.shop), section: def.create() });
+        }
+        for (const id of Urd.templates?.ids?.() ?? []) {
+          const tpl = Urd.templates.get(id);
+          if (tpl?.kind !== 'section' || !tpl.section) continue;
+          sections.push({ id: `template:${id}`, label: tpl.name ?? id, plugin: tpl.fromPlugin ?? '', shop: false, section: tpl.section });
+        }
+        window.parent?.postMessage({ type: 'urd-plugin-blocks', blocks, sections }, location.origin);
         postCommands();
       });
     } else if (msg?.type === 'urd-run-command' && typeof msg.id === 'string') {

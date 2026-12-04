@@ -74,11 +74,7 @@ let browserName = $state((read(NAME_KEY) ?? '').slice(0, NAME_MAX));
 let autoSave = $state(read(AUTO_KEY) === '1');
 /** When the Saved tab began to be shown. */
 let savedShownAt = 0;
-/** Opened by a mouse resting on the tab, and not yet kept by a press, the pin or the focus; with what the mouse stands on now. */
-let byRest = false;
-const hover = { tab: false, window: false };
-let restTimer = 0;
-/** Counts the openings by a press or a key, after which the window takes the focus (DraftsWindow); a rest leaves the focus where it is. */
+/** Counts the openings, after which the window takes the focus (DraftsWindow). */
 let focusAsked = $state(0);
 let placeTimer = 0;
 
@@ -111,78 +107,34 @@ function unfold() {
 }
 
 /**
- * Opens the window at a tab, firstTab's by default, by the tab it opened from; a press or a key gives it the focus and ends the pill, a rest neither.
- * @param {{tab?: 'browser'|'saved'|'live', from?: Element|null, beside?: boolean, rest?: boolean}} [opts]
+ * Opens the window at a tab, firstTab's by default, by the control it opened from; it takes the focus and ends the pill.
+ * @param {{tab?: 'browser'|'saved'|'live', from?: Element|null, beside?: boolean}} [opts]
  */
-function openDrafts({ tab: at, from = null, beside = false, rest = false } = {}) {
+function openDrafts({ tab: at, from = null, beside = false } = {}) {
   if (from) {
     const box = from.getBoundingClientRect();
     anchor = { left: box.left, top: box.top, right: box.right, bottom: box.bottom, beside };
     keepPlace();
   }
-  byRest = rest;
-  hover.window = false;
-  if (!rest) {
-    unfold();
-    shellState.toolMenu = null;
-    focusAsked += 1;
-  }
+  unfold();
+  shellState.toolMenu = null;
+  focusAsked += 1;
   open = true;
   showTab(at ?? firstTab({ fresh, waiting, saved: savedCount }));
 }
 
-/** Closes the window; the focus, where it was in the window, goes back to the Drafts tab. */
+/** Closes the window; the focus, where it was in the window, goes back to the save state. */
 function closeDrafts() {
-  clearTimeout(restTimer);
-  byRest = false;
-  hover.tab = false;
-  hover.window = false;
   if (!open) return;
   if (tab === 'saved') leaveSaved();
   if (typeof document !== 'undefined' && document.activeElement?.closest?.('.drafts-window')) document.querySelector('[data-drafts-tab]')?.focus({ preventScroll: true });
   open = false;
 }
 
-/** A press on the Drafts tab: opens the window from where it was pressed, keeps one a rest opened, or closes it; a press while it stands folded opens it. */
+/** A press on the save state: opens the window by it, or closes it; a press while it stands folded opens it. */
 function toggleDrafts(from = null, beside = false) {
-  clearTimeout(restTimer);
-  if (open && byRest) {
-    keepDrafts();
-    focusAsked += 1;
-  } else if (open) closeDrafts();
+  if (open) closeDrafts();
   else openDrafts({ from, beside });
-}
-
-/** The mouse on the tab (`on` true) or off it, a mouse's pointer alone: a rest opens the window, and leaving the tab and the window closes one the rest opened. */
-function restOnTab(on, event, from = null, beside = false) {
-  if (event.pointerType !== 'mouse') return;
-  hover.tab = on;
-  clearTimeout(restTimer);
-  if (on && !open) restTimer = setTimeout(() => openDrafts({ from, beside, rest: true }), 180);
-  else if (!on) leaveSoon();
-}
-
-/** The mouse on the window or off it. */
-function restOnWindow(on, event) {
-  if (event.pointerType !== 'mouse') return;
-  hover.window = on;
-  clearTimeout(restTimer);
-  if (!on) leaveSoon();
-}
-
-/** A moment after the mouse has left the tab and the window, a window the rest opened closes, unless the focus has gone into it or it was pinned since. */
-function leaveSoon() {
-  if (!open || !byRest) return;
-  restTimer = setTimeout(() => {
-    if (!byRest || pinned || hover.tab || hover.window || document.activeElement?.closest?.('.drafts-window')) return;
-    closeDrafts();
-  }, 280);
-}
-
-/** A press in the window keeps it, as a press on its tab does, and its pill goes. */
-function keepDrafts() {
-  byRest = false;
-  unfold();
 }
 
 function setPinned(value) {
@@ -313,9 +265,6 @@ export const draftsState = {
   openDrafts,
   closeDrafts,
   toggleDrafts,
-  restOnDraftsTab: restOnTab,
-  restOnDraftsWindow: restOnWindow,
-  keepDrafts,
   showDraftsTab: showTab,
   setDraftsPinned: setPinned,
   foldDraftsToPill: foldToPill,

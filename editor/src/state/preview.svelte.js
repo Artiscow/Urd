@@ -1,7 +1,7 @@
 /**
  * The preview: the iframe and the bridge to it, the device and the zoom, the Screen setting, the chrome, and the light or dark preview mode.
  */
-import { ownWindowWidthOf, screenSetting, screenViewport, screenIcon as screenIconOf, SCREEN_SIZES } from '../lib/own-screen.js';
+import { ownWindowWidthOf, screenSetting, screenViewport, SCREEN_SIZES } from '../lib/own-screen.js';
 import { contentBand } from '../lib/content-width.js';
 import { ta } from '$engine/i18n.js';
 import { previewScale } from '../lib/preview-scale.js';
@@ -79,12 +79,6 @@ let devices = $derived([
   { id: 'desktop', width: screenTarget.width, height: screenTarget.height || null, viewport: 'desktop' },
   { id: 'mobile', width: phoneTarget.width, height: phoneTarget.height || null, viewport: phoneTarget.width <= (siteState.siteDraft?.breakpoints?.mobile ?? 640) ? 'mobile' : 'desktop' },
 ]);
-
-/** The icon the Screen button shows: a laptop while a laptop size is chosen. */
-const screenIcon = $derived(screenIconOf(screenPref));
-
-/** The icon the Phone button shows: a tablet while a tablet size is chosen. */
-const phoneIcon = $derived(phoneTarget.width > (siteState.siteDraft?.breakpoints?.mobile ?? 640) ? 'device_tablet' : 'device_mobile');
 
 /** A width dragged at the canvas's edge, in canvas px; null while a device stands. A reload of the tab keeps it (lib/reload-place.js). */
 let freeWidth = $state(null);
@@ -164,9 +158,14 @@ let targetW = $derived(device.width);
 let targetH = $derived(device.height ?? 0);
 
 // A pinned height fits both axes; otherwise the width drives the scale (see iframeH).
-let scale = $derived(zoomMode === 'manual'
-  ? manualZoom
-  : previewScale(frameW, targetW, 'fit', frameH, targetH));
+let fitScale = $derived(previewScale(frameW, targetW, 'fit', frameH, targetH));
+let scale = $derived(zoomMode === 'manual' ? manualZoom : fitScale);
+
+/** A zoom chosen in the zoom's menu, in per cent. */
+function setZoom(percent) {
+  manualZoom = Math.min(400, Math.max(10, percent)) / 100;
+  zoomMode = 'manual';
+}
 
 /** The zoom steppers: 10 percentage-point steps from the current view, clamped 10-400 %. */
 function stepZoom(dir) {
@@ -299,7 +298,10 @@ function onIframeLoad() {
     onStickyDock: bridgeState.handleStickyDock,
     onDeleteTemplate: templatesState.handleDeleteTemplate,
     onApplyLayout: pageState.handleApplyLayout,
-    onPluginBlocks: (msg) => { pluginsState.pluginBlocks = msg.blocks ?? []; },
+    onPluginBlocks: (msg) => {
+      pluginsState.pluginBlocks = msg.blocks ?? [];
+      pluginsState.pluginSections = Array.isArray(msg.sections) ? msg.sections : [];
+    },
     // The nav's width dragged in the preview: the bursts of one drag are one undo step (the edit: prefix).
     onNavWidth: (msg) => siteState.siteMutate('edit:nav-width', () => {
       siteState.siteDraft.nav.style ??= {};
@@ -640,7 +642,6 @@ export const previewState = {
   SCREEN_PREF_KEY,
   readScreenPref,
   get screenPref() { return screenPref; },
-  get screenIcon() { return screenIcon; },
   SCREEN_SIZES,
   set screenPref(v) { screenPref = v; },
   setScreenPref,
@@ -652,7 +653,6 @@ export const previewState = {
   get deviceId() { return deviceId; },
   set deviceId(v) { deviceId = v; freeWidth = null; },
   get phonePref() { return phonePref; },
-  get phoneIcon() { return phoneIcon; },
   setPhonePref,
   PHONE_SIZES,
   get freeWidth() { return freeWidth; },
@@ -667,6 +667,8 @@ export const previewState = {
   set frameW(v) { frameW = v; },
   get frameH() { return frameH; },
   set frameH(v) { frameH = v; },
+  get fitScale() { return fitScale; },
+  setZoom,
   get zoomMode() { return zoomMode; },
   set zoomMode(v) { zoomMode = v; },
   get manualZoom() { return manualZoom; },

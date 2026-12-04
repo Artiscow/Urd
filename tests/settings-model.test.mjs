@@ -31,10 +31,11 @@ function ctx() {
     adminCorners: 'medium',
     adminCustom: null,
     adminFive: THEME_SWATCHES.grey.dark,
-    ADMIN_LAYOUT_OPTIONS: ['rail', 'sidebar', 'panel-tabs', 'top-tabs', 'page-tabs'].map((id) => [id, id]),
     SETTINGS_PLACE_OPTIONS: SETTINGS_PLACES.map((id) => [id, id]),
     SETTINGS_PICTURES_OPTIONS: [['pictures', 'Pictures'], ['words', 'Words']],
-    UPDATE_NOTICE_OPTIONS: [['dot', 'Dot'], ['pill', 'Pill']],
+    UPDATE_NOTICE_OPTIONS: [['dot', 'The yellow mark'], ['none', 'No mark']],
+    PANEL_HOVER_OPTIONS: [['rest', 'After a short wait'], ['off', 'Off']],
+    panelHover: 'rest',
     PANELS_PREF_OPTIONS: [['remember', 'Remember'], ['reset', 'None'], ['fixed', 'Same']],
     PANELS_START_OPTIONS: [['pages', 'Pages'], ['site', 'Site']],
     panelsStart: 'pages',
@@ -42,8 +43,6 @@ function ctx() {
     collectionsLayout: 'drill',
     CSV_PREVIEW_OPTIONS: [['dialog', 'Dialog'], ['panel', 'In the panel'], ['table', 'Table']],
     csvPreviewPref: 'dialog',
-    PHONE_PANEL_OPTIONS: [['dock', 'Order on the right'], ['top', 'Order first'], ['fold', 'Order in a fold']],
-    phonePanelPref: 'dock',
     PHONE_COLUMN_OPTIONS: [['table', 'Table'], ['flat', 'Flat'], ['boxes', 'Boxes']],
     phoneColumnPref: 'table',
     PAGE_SETTINGS_OPTIONS: [['dialog', 'Dialog'], ['step', 'In the panel'], ['table', 'Table']],
@@ -68,14 +67,8 @@ function ctx() {
     snapColour: 'auto',
     snapState: { auto: 'magenta', near: new Map() },
     grid: { size: 16, snap: true },
-    TAB_MENU_OPTIONS: ['groups', 'lines', 'plain'].map((id) => [id, id]),
-    tabMenus: 'groups',
-    tabMenuStay: 'stay',
-    SIDEBAR_FOLDS_OPTIONS: [['tree', 'tree'], ['hover', 'hover'], ['flyout', 'flyout']],
-    sidebarFolds: 'tree',
-    panelTabMenus: false,
     adminLangOptions: () => [['nb', 'Norsk bokmål']],
-    adminTheme: 'grey', adminLayout: 'rail', settingsPlace: 'dialog', settingsPictures: 'pictures', adminLangChoice: 'auto',
+    adminTheme: 'grey', settingsPlace: 'dialog', settingsPictures: 'pictures', adminLangChoice: 'auto',
     addBlockMenuPref: 'side', toolbarPref: 'groups', toolbarLookPref: 'squares', toolbarGearPref: 'off', toolbarPhonePref: 'on', toolbarPhonePlacePref: 'canvas', toolbarDesignPref: 'small', toolbarSizePref: 'regular', layoutPickerPref: 'strip', linkEditorPref: 'dialog', spellcheckPref: 'on', panelsPref: 'remember',
     siteDraft: { admin: {}, analytics: {} },
   };
@@ -143,7 +136,7 @@ test('the search keeps the settings a word of the query names, and the sheet spl
   // The admin design is found by a design's name.
   assert.deepEqual(visibleGroups('small panels', null, c).map((g) => g.id), ['design']);
   const all = visibleGroups('', null, c);
-  assert.deepEqual(all.map((g) => g.id), ['design', 'menu', 'panels', 'open', 'canvas', 'look', 'editing', 'window', 'site', 'grid']);
+  assert.deepEqual(all.map((g) => g.id), ['design', 'menu', 'open', 'canvas', 'look', 'editing', 'window', 'site', 'grid']);
   // A setting under another (`parent`) stands with it, so «After a pick» goes with «Panel menus» into the look and brings it into the rest.
   const look = visibleGroups('', 'look', c).flatMap((g) => g.settings);
   assert.ok(look.every((s) => s.look || look.some((p) => p.id === s.parent)));
@@ -164,15 +157,11 @@ test('the search keeps the settings a word of the query names, and the sheet spl
 test('the panel to start with stands under its choice only while «Always the same panel» is chosen, and a search for either shows both', () => {
   const c = ctx();
   const ids = (q) => visibleGroups(q, null, c).find((g) => g.id === 'window')?.settings.map((s) => s.id);
-  assert.deepEqual(ids(''), ['panels']);
+  assert.deepEqual(ids(''), ['panelHover', 'panels']);
   c.ed.panelsPref = 'fixed';
-  assert.deepEqual(ids(''), ['panels', 'panelsStart']);
+  assert.deepEqual(ids(''), ['panelHover', 'panels', 'panelsStart']);
   assert.deepEqual(ids('settings.panelsStart'), ['panels', 'panelsStart']);
   assert.deepEqual(ids('settings.panels'), ['panels', 'panelsStart']);
-  c.ed.panelsPref = 'folded';
-  c.ed.adminLayout = 'rail';
-  const panels = SETTINGS_GROUPS.find((g) => g.id === 'window').settings.find((s) => s.id === 'panels');
-  assert.equal(panels.get(c), 'reset', 'the folded column reads as no panel in a layout without the column');
 });
 
 test('the sections stand in three groups: the admin design with every part, Local settings with none, and This site, shared', () => {
@@ -180,7 +169,7 @@ test('the sections stand in three groups: the admin design with every part, Loca
   assert.deepEqual(SETTINGS_BANDS.map((b) => b.id), ['design', 'local', 'site']);
   for (const group of SETTINGS_GROUPS) assert.ok(SETTINGS_BANDS.some((b) => b.id === group.band), `${group.id} stands in a group`);
   const bands = inBands(visibleGroups('', null, c));
-  assert.deepEqual(bands.map((b) => [b.id, b.groups.map((g) => g.id)]), [['design', ['design', 'menu', 'panels', 'open', 'canvas']], ['local', ['look', 'editing', 'window']], ['site', ['site', 'grid']]]);
+  assert.deepEqual(bands.map((b) => [b.id, b.groups.map((g) => g.id)]), [['design', ['design', 'menu', 'open', 'canvas']], ['local', ['look', 'editing', 'window']], ['site', ['site', 'grid']]]);
   const settings = (band) => SETTINGS_GROUPS.filter((g) => g.band === band).flatMap((g) => g.settings);
   assert.ok(settings('design')[0].design, 'the admin design stands first');
   assert.ok(settings('design').slice(1).every((s) => s.part), 'every row under the admin design is one of its parts');

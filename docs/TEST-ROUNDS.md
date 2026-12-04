@@ -2,6 +2,36 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.3): the rail of destinations and the top bar
+
+- [ ] The admin opens on a rail at the left: Pages, Add, Design, Content and Site, each an icon with its word, and «Help» and «Urd settings» at its foot
+- [ ] Rest the mouse on Design: after a short wait its panel lies over the page with «Keep open»; move onto the panel and it stays; move off both and it closes. A tap on a touch screen opens nothing by itself
+- [ ] With a panel over the page, Escape closes it, and so does a press on the page; «Keep open» pins it beside the page with «Close»
+- [ ] A press on a destination pins its panel; a second press on it closes it; resting on another destination while one is pinned changes nothing
+- [ ] Design shows the tabs Theme, Menu, Footer and Phone, the open one filled; the arrow keys, Home and End move between them, and Design reopens on the tab it was left on
+- [ ] Add › Sections lists the section templates in their groups with pictures, and your own saved section templates under them; a press adds the section under the one at work, or at the page's foot
+- [ ] Design › Phone holds the navigation bar, the logo, the burger menu, the space between blocks and «Back to top»'s «On phones» and «Size on phones»; the blocks' phone order stands beside the phone
+- [ ] Help opens Keyboard shortcuts, The guide and «What's new in Urd», the two links opening this version's pages on GitHub in a new tab
+- [ ] With a new Urd out, the yellow mark stands on «Urd settings», also on a site that had chosen the pill in the top bar
+- [ ] The command palette's «Open …» commands open each panel on its destination's tab, and «Open Drafts» the Drafts window
+- [ ] The top bar is 48 px: the page's name in bold, then Screen, Phone and Both as one framed control, then the zoom as a percentage; on the right undo, redo and the steps' list, the save state, Preview, your round mark and Publish
+- [ ] Both shows the live phone beside the screen; Screen takes it away; a second press on Screen or Phone opens its sizes
+- [ ] With sections that need a phone review, Phone shows their count; its sizes menu starts with a row that jumps to the first of them
+- [ ] The zoom's menu: minus and plus, «Fit» with its percentage, 100 %, 75 % and 50 %, then Grid and Guides with On or Off; a size closes the menu
+- [ ] The save state reads «Everything published» with nothing waiting, «Saved in this browser» after a change, «Saving…» and then «Saved to drafts» with the time after a save to drafts; below 1400 px it reads «Saved» or «Published»; a press opens Drafts beside it, and Escape gives the focus back to it
+- [ ] A saved draft new to this browser puts the yellow mark beside the save state and on Drafts in the Publish menu
+- [ ] Preview hides the bar and the rail; «Back to editing» brings them back
+- [ ] Signed in on the deployed site: your round mark shows your name's first letter; its menu shows the whole name, «Signed in with GitHub» and «Log out» on the red, which logs out
+- [ ] The Publish menu holds «Publish now», what waits, Drafts, the two latest publishes with when and by whom, «Every publish», which opens History with «Undo last publish», and «View the published site»
+- [ ] Rest the pointer on a field in a panel until its tooltip shows, then move it straight onto the page: the tooltip closes
+- [ ] Rest on Site so its panel lies over the page, press in a field, type, and move the pointer onto the page: the panel stays, now pinned with «Close»; from Design › Footer over the page, open the footer's designs and pick one: the Footer tab is still there when the picker closes
+- [ ] Rest on Design while its Phone tab was the last one open: the canvas stays in the view it was in; a press on Design switches it to the phone
+- [ ] With something the law asks for missing (for example no contact details for a shop), a yellow mark stands on Site and on its Legal tab
+- [ ] Urd settings holds «Updates», with the yellow mark while a new Urd is out, in the window, the sheet and the panel; it opens the Updates panel
+- [ ] «Update notice» under «This site» offers «The yellow mark» and «No mark»; with «No mark», a new Urd puts no mark on «Urd settings» for anyone who edits the site
+- [ ] At a «Text size» of 175 % on a low window, the destinations scroll while «Help» and «Urd settings» stay at the rail's foot, and Help's menu shows whole
+- [ ] With a plugin that brings section templates, Add › Sections lists them under Plugins
+
 ### Test batch (0.7.43.5.9): filled fields, even segments, the drawn tooltip and one set of icons
 
 - [ ] The panels' text fields, the search fields, the dropdowns, the stepped number fields, the colour picker's numbers and the date picker's time stand filled with a thin line under them, in a dark and a light theme; a frame shows only while a field is focused

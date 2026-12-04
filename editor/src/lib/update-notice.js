@@ -1,19 +1,18 @@
 /**
- * How a new Urd is told in the admin: a dot on the Updates panel or a pill naming the version (`site.admin.updateNotice`); a narrow window falls back to the dot.
+ * Whether a new Urd is marked in the admin: the yellow mark on «Urd settings» (`site.admin.updateNotice`), a stored «pill» read as the mark.
  */
 
-/** The notice forms the setting offers. */
-export const UPDATE_NOTICES = ['dot', 'pill'];
+/** The choices the setting offers: the mark, or none. */
+export const UPDATE_NOTICES = ['dot', 'none'];
 
 /**
- * The form to draw now; security headers that can be brought up to date, with no new Urd out, show the dot, as the pill names a version.
+ * The mark to draw now: a newer Urd, or security headers that can be brought up to date, unless the site turned the mark off.
  * @param {boolean} available A newer Urd is out
- * @param {string|undefined} pref `site.admin.updateNotice`; anything but `pill` is the dot
- * @param {boolean} narrow The top bar has folded its first cluster
+ * @param {string|undefined} pref `site.admin.updateNotice`; `none` draws no mark, any other the mark
  * @param {boolean} [headers] The site's `_headers` can be brought up to date
- * @returns {'dot'|'pill'|null} null while nothing is out
+ * @returns {'dot'|null} null while nothing is out or the mark is off
  */
-export function updateNoticeForm(available, pref, narrow, headers = false) {
-  if (!available) return headers ? 'dot' : null;
-  return pref === 'pill' && !narrow ? 'pill' : 'dot';
+export function updateNoticeForm(available, pref, headers = false) {
+  if (pref === 'none') return null;
+  return available || headers ? 'dot' : null;
 }

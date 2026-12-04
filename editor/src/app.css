@@ -26,9 +26,9 @@
 
   /* «Text size» scales the chrome whole, never the canvas; a help card on the body takes it as the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .panel-strip, .rail, .panel, .panel-handle, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .panel, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
-    :is(dialog.dx, .float-window):not(:is(.topbar, .panel-strip, .rail, .panel) *) {
+    :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel) *) {
       zoom: var(--urd-text-size, 1);
       --urd-zoom-here: var(--urd-text-size, 1);
       --urd-chrome-scale: 1;
@@ -149,37 +149,35 @@
     opacity: 1;
   }
 
+  /* The bar: 48 px, one row at every width; what does not fit folds away in the fold steps at the end of the file. */
   .topbar {
     display: flex;
-    /* One row at every width: what does not fit folds away in the fold steps at the end of the file. */
     flex-wrap: nowrap;
-    justify-content: space-between;
+    flex: none;
     align-items: center;
-    gap: 0.5rem 0.75rem;
-    /* A wider padding on the right keeps Publish clear of the window's edge. */
-    padding: 0.6rem 1.4rem 0.6rem 1rem;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 48px;
+    padding: 0 12px;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-2);
     font-size: var(--urd-text-body);
+    white-space: nowrap;
   }
 
-  /* .rail-brand owns the mark's shape; only the glyph's and word's own sizes live here. */
-  .brand-mark {
-    width: 1.4rem;
-    height: 1.4rem;
-    flex: none;
-  }
-  .brand-word {
-    letter-spacing: 0.01em;
-  }
-
-  /* Three groups on one row: the tools, the draft's status, and the view and publishing; none of them wraps. */
+  /* The page and the view on the left, the session and publishing on the right; neither wraps. */
   .topbar-group {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 0.5rem 0.75rem;
+    gap: 8px;
     /* Its min-width stays auto, so the group never shrinks below its controls. */
+  }
+
+  /* The room between the groups, where the search stands */
+  .topbar-mid {
+    flex: 1 1 0;
+    min-width: 0;
   }
 
   /* The controls keep their natural width; only the page name gives way, and the fold steps make room. */
@@ -195,8 +193,7 @@
 
   /* Buttons with an SVG icon: icon and text in line, vertically centered */
   .topbar .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .chrome-restore,
-  .badge.attention {
+  .chrome-restore {
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
@@ -279,91 +276,131 @@
     opacity: 1;
   }
 
-  .who {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3em;
-    opacity: 0.7;
-    font-size: 0.82rem;
-  }
-
-  /* The workspace: panel picker rail | panel (optional) | preview */
+  /* The workspace: the rail, the panel pinned beside the page or lying over it, and the stage */
   .workspace {
+    position: relative;
     flex: 1;
     display: flex;
     min-height: 0;
   }
 
-  /* A tight rail: narrow, no gaps between the items. */
+  /* The rail: 72 px, each destination an icon over its word, «Help» and «Urd settings» at its foot */
   .rail {
+    --urd-icon: 20px;
     display: flex;
     flex-direction: column;
-    /* Wide enough for the longest panel name in the rail, with its indent, dot and arrow. */
-    width: 9.75rem;
+    align-items: center;
+    gap: 4px;
+    width: 72px;
     flex: none;
-    gap: 0;
-    padding: 0.55rem 0;
-    font-size: var(--urd-text-small);
+    padding: 8px 0;
     background: var(--urd-color-surface);
     border-right: 1px solid var(--urd-wash-2);
-    overflow-y: auto;
+  }
+
+  .rail-dest:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    position: relative;
+    flex-direction: column;
+    gap: 5px;
+    width: 60px;
+    min-height: 54px;
+    padding: 6px 2px;
+    border: 0;
+    border-radius: var(--urd-radius-control);
+    background: transparent;
+    color: inherit;
+    font-size: var(--urd-text-small);
+    font-weight: 500;
+    line-height: var(--urd-leading-small);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+    text-align: center;
   }
 
-  .rail button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .tab-menu-list *)){
-    border: 0;
-    background: transparent;
-    font-family: inherit;
-    font-size: inherit;
-    padding: 0.24rem 0.9rem;
-    /* Left-aligned: justify-content does it, as the global button style is inline-flex. */
-    justify-content: flex-start;
-    text-align: left;
-    border-radius: 0;
-    opacity: 0.75;
-  }
-
-  .rail button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .tab-menu-list *)){
-    opacity: 1;
+  .rail-dest:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: var(--urd-wash-1);
   }
 
-  /* The settings gear at the bottom of the rail + the popover above it.
-     position: fixed is not clipped by the rail's overflow. */
-  /* A label over each group, so the three levels read as groups. */
-  .rail-group {
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    opacity: 0.45;
-    padding: 0.8rem 0.9rem 0.15rem;
-    font-weight: 600;
-    word-spacing: var(--urd-small-word);
+  /* The open destination: its fill and its word in bold, never a line at the edge */
+  .rail-dest.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-color-chosen);
+    font-weight: 700;
   }
 
-  .rail-group:first-child { padding-top: 0.2rem; }
+  .rail-word {
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
 
-  /* The icon rail (the default layout): the panels as icons with their names as tooltips, the groups parted by a line, the mark and the gear stacked at the foot. */
-  .rail-icons {
-    --urd-icon: 20px;
-    width: 3.5rem;
+  .rail-dests {
+    display: flex;
+    flex-direction: column;
     align-items: center;
-    padding: 0.6rem 0;
-    gap: 0.2rem;
+    gap: 4px;
+    flex: 1 1 auto;
+    min-height: 0;
+    align-self: stretch;
+    overflow-y: auto;
+    scrollbar-width: thin;
   }
-  .rail-icons .rail-icon:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    width: 2.5rem;
-    height: 2.25rem;
-    padding: 0;
-    justify-content: center;
+
+  /* Help's menu beside the rail */
+  .rail-help {
+    position: relative;
+  }
+
+  .rail-menu {
+    position: absolute;
+    left: calc(100% + 8px);
+    bottom: 0;
+    z-index: 60;
+    display: flex;
+    flex-direction: column;
+    min-width: 220px;
+    padding: 4px;
+    border: 1px solid var(--urd-wash-3);
+    border-radius: var(--urd-radius-float);
+    background: var(--urd-color-surface);
+    box-shadow: var(--urd-shadow-menu);
+    font-size: var(--urd-text-body);
+  }
+
+  .rail-menu :is(button, a):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 10px;
+    min-height: var(--urd-row);
+    padding: 0 10px;
+    border: 0;
     border-radius: var(--urd-radius-control);
+    background: transparent;
+    color: inherit;
+    text-decoration: none;
   }
-  .rail-icons .rail-icon.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: var(--urd-color-accent);
-    color: var(--urd-color-accent-text);
+
+  .rail-menu :is(button, a):is(:hover, :focus-visible):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-wash-2);
   }
-  /* The update notice: a dot at an icon's corner, or after a word, in the accent. */
-  .rail-icon { position: relative; }
+
+  /* The yellow mark of a new version, at the gear's corner */
+  .rail-mark-at {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .rail-mark {
+    position: absolute;
+    top: -2px;
+    right: -4px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--urd-color-mark);
+    box-shadow: 0 0 0 2px var(--urd-color-surface);
+  }
+
+  /* The update notice: a dot at a word's corner or after it, in the accent. */
   .update-dot {
     position: absolute;
     top: 5px;
@@ -374,7 +411,6 @@
     background: var(--urd-color-accent);
     box-shadow: 0 0 0 2px var(--urd-color-surface);
   }
-  .rail-icon.active .update-dot { background: var(--urd-color-surface); box-shadow: 0 0 0 2px var(--urd-color-accent); }
   .update-dot-inline {
     position: static;
     display: inline-block;
@@ -382,170 +418,9 @@
     vertical-align: middle;
     box-shadow: none;
   }
-  .topnav-btn { position: relative; }
-  .topnav-btn .update-dot { top: -3px; right: -3px; }
-  .topbar .update-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border-color: var(--urd-color-accent);
-    border-radius: 999px;
-    color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
-  }
-  .topbar .update-pill:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
-  }
-  .rail-divider {
-    width: 1.5rem;
-    height: 1px;
-    margin: 0.4rem 0;
-    background: var(--urd-wash-4);
-  }
-  .rail-settings-stack {
-    flex-direction: column;
-    gap: 0.4rem;
-    margin-inline: 0.5rem;
-    padding-top: 0.5rem;
-  }
-  .rail-settings-stack .rail-brand .brand-mark { height: 1.1rem; }
-
-  /* The panel's own tabs (the two tab layouts): the groups as a segment, the panels as underlined tabs. */
-  .panel-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 0.5rem;
-    margin: -0.3rem 0 0.8rem;
-    padding-bottom: 0.2rem;
-    border-bottom: 1px solid var(--urd-wash-3);
-  }
-  .panel-nav-row { display: flex; align-items: center; gap: 0.4rem; }
-  .panel-nav-row .update-dot { top: -3px; right: -3px; }
-  .panel-tabs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0 0.1rem;
-  }
-  .panel-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    padding: 0.5rem 0.6rem;
-    font-size: var(--urd-text-body);
-    opacity: 0.75;
-    box-shadow: inset 0 -2px 0 transparent;
-  }
-  .panel-tab:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { opacity: 1; }
-  .panel-tab.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    opacity: 1;
-    color: var(--urd-color-accent);
-    box-shadow: inset 0 -2px 0 var(--urd-color-accent);
-  }
-
-  /* The strip of every panel under the top bar («top-tabs»). */
-  .panel-strip {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0 0.1rem;
-    padding: 0 1rem;
-    background: var(--urd-color-surface);
-    border-bottom: 1px solid var(--urd-wash-2);
-    font-size: var(--urd-text-body);
-  }
-  .panel-strip.hidden { display: none; }
-  .strip-group {
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    opacity: 0.45;
-    padding: 0 0.5rem 0 0.1rem;
-    font-weight: 600;
-    word-spacing: var(--urd-small-word);
-  }
-  .strip-divider {
-    width: 1px;
-    height: 1.1rem;
-    margin: 0 0.6rem;
-    background: var(--urd-wash-4);
-  }
-  .strip-end { margin-left: auto; display: inline-flex; }
-  .panel-strip .rail-gear { padding: 0.25rem 0.4rem; }
-
-  /* The top bar's Site menu («page-tabs»). */
-  .topnav { display: inline-flex; align-items: center; gap: 0.25rem; }
-  .topnav-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent);
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
-  }
-  /* The Site menu of «The page's tabs»: the same compact rows and small group labels as the tabs' menus, the open panel's name in the accent */
-  .tool-pop.site-pop { min-width: 10rem; gap: 0; padding: 4px; border-radius: var(--urd-radius-float); font-size: 0.8rem; }
-  .tool-pop.site-pop .mini-label { padding: 6px 9px 3px; font-size: var(--urd-text-small); font-weight: 600; letter-spacing: var(--urd-small-track); opacity: 0.5; word-spacing: var(--urd-small-word); }
-  .tool-pop.site-pop .mini-label:not(:first-child) { margin-top: 7px; }
-  .tool-pop.site-pop .ghost.site-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    height: 28px;
-    padding: 0 9px;
-    gap: 10px;
-    border-color: transparent;
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    font-size: inherit;
-    white-space: nowrap;
-  }
-  .tool-pop.site-pop .ghost.site-row:is(:hover, :focus-visible, .menu-open):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
-  .tool-pop.site-pop .ghost.site-row.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { color: var(--urd-color-accent); border-color: transparent; }
-  /* The Site button: a framed button as the page switcher beside it, its arrow turning and its border and text in the accent while its menu stands open */
-  .topnav-caret { display: inline-flex; transition: transform var(--urd-motion-state) ease; }
-  .topnav-btn.active .topnav-caret { transform: rotate(180deg); }
-  @media (prefers-reduced-motion: reduce) {
-    .topnav-caret { transition: none; }
-  }
-
-  /* The mark and the gear at the rail's foot, the mark left and the gear right, a divider above. */
-  .rail-settings {
-    margin-top: auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.55rem 0 0.1rem;
-    border-top: 1px solid var(--urd-wash-3);
-    margin-inline: 0.9rem;
-  }
-
-  .rail-brand {
-    display: inline-flex;
-    /* The rune stands on the word's baseline: the svg aligns by its bottom edge, the glyph's foot in its cropped viewBox. */
-    align-items: baseline;
-    gap: 0.35rem;
-    min-width: 0;
-    font-weight: 700;
-    font-size: var(--urd-text-body);
-  }
-
-  /* Height in em: the rune stays just above cap height, as in the logo file. */
-  .rail-brand .brand-mark { width: auto; height: 0.8em; flex: none; }
-
-  .rail-gear {
-    /* The mark stands on the left and takes the width; the gear is square. */
-    flex: none;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.5em !important;
-  }
-
-  .rail-gear.active {
-    border-color: var(--urd-color-accent) !important;
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent) !important;
-  }
-
-  /* The open panel: its name in the accent on a faint surface, never a line at the edge; the weight stays, so the names never shift on a selection */
-  .rail button.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    opacity: 1;
-    background: var(--urd-wash-2);
-    color: var(--urd-color-accent);
-  }
-
+  /* The panel: 320 px, pinned beside the page, or lying over it beside the rail while the pointer rests on its destination */
   .panel {
-    width: 300px;
+    width: 320px;
     flex-shrink: 0;
     /* A thin scrollbar gutter is always reserved, so the content keeps its width, and the gutter gives the right edge its room. */
     padding: 0.9rem 0.6rem 0.9rem 0.9rem;
@@ -555,6 +430,17 @@
     scrollbar-gutter: stable;
     scrollbar-width: thin;
     font-size: var(--urd-text-body);
+  }
+
+  .panel.over {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 72px;
+    z-index: 30;
+    border: 1px solid var(--urd-color-edge);
+    border-width: 0 1px 0 0;
+    box-shadow: var(--urd-shadow-window);
   }
 
   /* The two-column collections editor: the panel widened while a collection is open, never past more than half the window */
@@ -587,18 +473,16 @@
     margin: 0 0 0.8rem;
   }
   .panel-head-tools { display: inline-flex; align-items: center; gap: 0.3rem; }
-  .panel-tabs .panel-fold { margin-left: auto; align-self: center; }
-  /* The fold button: a box of its own size with the chevrons centred in it. */
-  .panel-fold:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.55rem;
-    padding: 0;
-    line-height: 0;
+  /* «Keep open» on a panel over the page, «Close» on a pinned one */
+  .panel-keep:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    min-height: 32px;
+    padding: 0 10px;
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
+    background: transparent;
+    color: inherit;
   }
-  .panel-fold svg { display: block; }
-  /* The button that opens or folds every group: the fold button's box, so the two stand as one pair in a panel's head */
+  /* The button that opens or folds every group: a box of its own size with the chevrons centred in it */
   .fold-toggle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     display: grid;
     place-items: center;
@@ -608,22 +492,45 @@
     line-height: 0;
   }
   .fold-toggle svg { display: block; }
-  /* The tab layouts' column folded to a handle at the workspace's edge. */
-  .panel-handle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    flex: none;
-    width: 1.6rem;
-    border: 0;
-    border-right: 1px solid var(--urd-wash-2);
-    border-radius: 0;
-    background: var(--urd-color-surface);
-    color: inherit;
-    opacity: 0.7;
-    padding: 0;
-    align-items: flex-start;
-    padding-top: 0.9rem;
+
+  /* A destination's row of word tabs: one framed control, the open tab filled with its word in bold */
+  .dest-tabs {
+    display: flex;
+    gap: 2px;
+    margin: 0 0 12px;
+    padding: 2px;
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
   }
-  .panel-handle:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { opacity: 1; }
-  .panel-handle.hidden { display: none; }
+  .dest-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    flex: 1 1 0;
+    min-width: max-content;
+    min-height: 28px;
+    padding: 4px 8px;
+    border: 0;
+    border-radius: calc(var(--urd-radius-control) - 2px);
+    background: transparent;
+    color: inherit;
+    font-size: var(--urd-text-body);
+  }
+  .dest-tab:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-wash-1);
+  }
+  .dest-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-color-chosen);
+    font-weight: 700;
+  }
+
+  /* The yellow mark for what the law asks, on the Legal tab */
+  .dest-mark {
+    display: inline-block;
+    width: 7px;
+    height: 7px;
+    margin-left: 6px;
+    border-radius: 50%;
+    background: var(--urd-color-mark);
+    vertical-align: middle;
+  }
 
   .panel h2 {
     margin: 0;
@@ -5061,9 +4968,6 @@
   /* The Phone device's size menu and the dragged width's chip in the Device cluster. */
   /* A device's button: its icon and an arrow in one control, as the page switcher's name and arrow. */
   .device-one { display: inline-flex; }
-  .device-one .device-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { gap: 0.2em; padding-inline: 0.45em 0.3em; }
-  .device-one .device-btn svg:last-child { opacity: 0.7; }
-  .device-one .device-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-3); }
   /* The sizes: plain rows with the size in grey, the current one tinted. */
   .device-pop { min-width: 18rem; padding: 0.4rem; }
   .device-pop .mini-label { padding: 0.3rem 0.6rem 0.2rem; }
@@ -5246,42 +5150,122 @@
     pointer-events: none;
   }
 
-  .viewswitch,
-  .zoomswitch {
-    display: flex;
-    gap: 2px;
-    align-items: center;
-  }
-
-  /* The tool clusters: a light frame around each group with an uppercase label in front, its buttons frameless, so it reads as one unit. */
-  .toolgrp {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 2px;
-    border: 1px solid var(--urd-wash-3);
-    border-radius: var(--urd-radius-float);
-  }
-
-  .toolgrp .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: transparent; }
-
-  /* A tool group's icon buttons at one even size, each drawing on whole pixels in its middle, and every group 32 px tall. */
-  .toolgrp > .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    justify-content: center;
-    box-sizing: border-box;
-    width: 40px;
-    height: 26px;
-    padding: 0;
-  }
-
-  /* The top bar's own buttons (the page's name, Clean view and Publish with its count) as tall as the tool groups, whatever they hold */
-  .topbar .topbar-tall:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  /* The bar's own buttons, the page's name, the zoom, Preview and Publish with its count, 32 px tall whatever they hold */
+  .topbar :is(.topbar-tall, .bar-btn, .publish-btn):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     box-sizing: border-box;
     height: 32px;
     min-height: 0;
     padding-block: 0;
   }
-  .toolgrp .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: var(--urd-color-accent); }
+
+  .topbar .bar-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 10px;
+    background: transparent;
+    color: var(--urd-color-text);
+    text-decoration: none;
+  }
+
+  .topbar .bar-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-wash-3);
+  }
+
+  /* Screen, Phone and Both: one framed control, the one shown filled and its word bold */
+  .device-seg {
+    display: inline-flex;
+    align-items: stretch;
+    box-sizing: border-box;
+    height: 32px;
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
+  }
+
+  .device-seg > :not(:first-child) {
+    border-left: 1px solid var(--urd-color-edge);
+  }
+
+  .device-seg .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    gap: 6px;
+    height: 100%;
+    padding: 0 11px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: var(--urd-color-text);
+  }
+
+  .device-seg .device-one .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    padding-right: 8px;
+  }
+
+  .device-seg > :first-child,
+  .device-seg > :first-child .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    border-start-start-radius: calc(var(--urd-radius-control) - 1px);
+    border-end-start-radius: calc(var(--urd-radius-control) - 1px);
+  }
+
+  .device-seg > :last-child,
+  .device-seg > .seg-btn:last-child:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    border-start-end-radius: calc(var(--urd-radius-control) - 1px);
+    border-end-end-radius: calc(var(--urd-radius-control) - 1px);
+  }
+
+  .device-seg .seg-btn:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
+  .device-seg .seg-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-wash-2);
+  }
+
+  .device-seg .seg-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-color-chosen);
+    font-weight: 600;
+  }
+
+  /* The count of sections that need a phone review, on Phone in the mark's amber */
+  .seg-count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    box-sizing: border-box;
+    border-radius: 999px;
+    background: var(--urd-color-mark);
+    color: var(--urd-color-on-mark);
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    line-height: 1;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+  }
+
+  .seg-count > span {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .device-pop .device-review:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    gap: 8px;
+    color: var(--urd-color-mark);
+  }
+
+  /* The zoom's menu: each row its word with its value at the end */
+  .tool-pop .ghost.zoom-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .zoom-row small,
+  .publish-was small {
+    color: var(--urd-color-quiet);
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+  }
+
+  .zoom-pop .tool-pop-row {
+    justify-content: space-between;
+  }
 
   /* Publish with its menu: the count of what waits inside the button, and the menu under its right edge with the acts, the rows of what waits and the last publish */
   .publish-wrap {
@@ -5381,27 +5365,8 @@
     padding: 4px 8px 2px;
   }
 
-  /* ---- The fold steps: the top bar keeps one height and folds in fixed steps, its button texts first, then the clusters one at a time. */
-  .badge-mini { display: none; }
-
-  /* Step 1: the buttons on the right become icons and the GitHub user is hidden; Publish keeps its word (the steps are set by the shell, FOLD_LABELS and FOLD_MQ). */
-  .editor[data-fold~="labels"] .btn-label { display: none; }
-  .editor[data-fold~="labels"] .badge-mini { display: inline; }
-  .editor[data-fold~="labels"] .who { display: none; }
-
-  /* Step 2: the View cluster becomes a menu, the first of the three to yield, and the gaps tighten. */
-  .editor[data-fold~="view"] .topbar { gap: 0.5rem; }
-  .editor[data-fold~="view"] .topbar-group { gap: 0.5rem; }
-
-  /* The last step: the Zoom cluster becomes a menu, and the gaps and edge margins tighten fully. */
-  .editor[data-fold~="zoom"] .topbar {
-    gap: 0.4rem;
-    padding-inline: 0.7rem;
-  }
-  .editor[data-fold~="zoom"] .topbar-group { gap: 0.4rem; }
-
-  /* The clusters' shell is one node for the outside-click check and draws no box, so its children stand in the top bar's flex. */
-  .toolset { display: contents; }
+  /* ---- The fold steps: the bar keeps one height and folds in steps the shell sets (FOLD_MQ), the save state's short words first (shell/SaveState.svelte). */
+  .editor[data-fold~="save"] .topbar { gap: 6px; }
 
   /* The folded clusters: a button showing the current value over a popover, one open at a time. */
   .toolmenu {
@@ -5421,8 +5386,8 @@
     font-variant-numeric: tabular-nums;
   }
 
-  /* A pop-up menu's rows (the top bar's, the panel tabs', a collection's, the «+» list) answer the pointer at once, the root lifting it over the buttons' fade. */
-  :root :is(.tool-pop, .tab-menu-list, .cm-card, .cm-sub, .cap-pop) :is(button, a):not(:disabled) {
+  /* A pop-up menu's rows (the top bar's, Help's, a collection's, the «+» list) answer the pointer at once, the root lifting it over the buttons' fade. */
+  :root :is(.tool-pop, .rail-menu, .cm-card, .cm-sub, .cap-pop) :is(button, a):not(:disabled) {
     transition: none;
   }
 
@@ -5481,27 +5446,12 @@
     justify-content: center;
   }
 
-  .viewswitch .active,
-  .zoomswitch .active {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
-  }
-
   .zoom-readout {
     font-size: var(--urd-text-body);
     opacity: 0.7;
     padding: 0 0.3em;
     min-width: 3.2em;
     text-align: right;
-  }
-
-  .badge.attention {
-    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
-    color: var(--urd-color-mark);
-    border: 0;
-    font: inherit;
-    font-size: 0.78rem;
-    cursor: pointer;
   }
 
   .loading {
@@ -5583,150 +5533,7 @@
   .legal-page-row > .row-select { flex: 1; min-width: 0; }
 
   /* The amber dot: something the law asks for is missing (lib/legal-model.js) */
-  .legal-dot,
-  .rail-icon.active .legal-dot {
-    background: var(--urd-color-mark);
-  }
-  .rail-icon.active .legal-dot { box-shadow: 0 0 0 2px var(--urd-color-accent); }
-
-  /* A panel's tab with a menu of its folds (shell/PanelTab.svelte): the name, the Legal dot on its corner taking no room, and the arrow after it. */
-  .tab-menu {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-  }
-  /* A row of the Site menu and a word of the sidebar fill their line; an icon of the rail keeps its own size */
-  .tab-menu-is-row,
-  .tab-menu-is-word { display: flex; width: 100%; }
-  .tab-menu-is-row > button,
-  .tab-menu-is-word > button { flex: 1 1 auto; }
-  /* A menu beside the rail or a sidebar word reads in the admin's own type, as the strip's menus do, not in the rail's */
-  .rail .tab-menu-list { letter-spacing: normal; word-spacing: normal; }
-  .site-row .tab-menu-name,
-  .side-word .tab-menu-name { margin-right: auto; }
-  .site-row .tab-menu-more,
-  .side-word .tab-menu-more { margin-left: 14px; }
-  /* Beside a rail's icon, the panel's name heads the menu and opens the panel */
-  .tab-menu-list .tab-menu-head:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    height: 30px;
-    margin-bottom: 4px;
-    font-weight: 600;
-    border-bottom: 1px solid var(--urd-wash-3);
-    border-radius: min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px) 0 0;
-  }
-  /* The sidebar's tree: the open panel's folds under its word, indented, and the word's arrow turned down */
-  .rail .side-name { margin-right: auto; }
-  .rail .side-more { display: inline-flex; margin-left: 0.6rem; opacity: 0.55; transition: transform var(--urd-motion-state) ease; }
-  .rail .side-more.open { transform: rotate(90deg); }
-  .rail .side-item { display: flex; flex-direction: column; }
-  /* Folds that open under a resting mouse keep the scrollbar's room, so a fold opening never brings a scrollbar over its word, which would close it again */
-  .rail.rest-folds { scrollbar-width: thin; scrollbar-gutter: stable; }
-  .rail .side-folds { display: flex; flex-direction: column; padding-bottom: 0.2rem; }
-  .rail .side-folds .side-fold:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { padding-left: 1.7rem; font-size: var(--urd-text-small); opacity: 0.62; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-  @media (prefers-reduced-motion: reduce) {
-    .rail .side-more { transition: none; }
-  }
-  .tab-menu-word { position: relative; }
-  .tab-menu-dot {
-    position: absolute;
-    top: -2px;
-    right: -5px;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--urd-color-mark);
-  }
-  .tab-menu-caret {
-    display: inline-flex;
-    margin-left: 4px;
-    opacity: 0.6;
-    transition: transform var(--urd-motion-state) ease;
-  }
-  .tab-menu .panel-tab.menu-open .tab-menu-caret { opacity: 1; transform: rotate(180deg); }
-  @media (prefers-reduced-motion: reduce) {
-    .tab-menu-caret { transition: none; }
-  }
-  /* The menu: in the top layer where the browser has it, else fixed over the page, flush under the tab, so a mouse moving down keeps it open. */
-  .tab-menu-list {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    z-index: 100002;
-    display: flex;
-    flex-direction: column;
-    width: max-content;
-    padding: 4px;
-    border-radius: var(--urd-radius-float);
-    border: 1px solid var(--urd-wash-3);
-    color: inherit;
-    background: var(--urd-color-surface);
-    box-shadow: var(--urd-shadow-menu);
-    font-size: var(--urd-text-body);
-    overflow-y: auto;
-  }
-  .tab-menu-group { display: flex; flex-direction: column; }
-  /* «Panel menus» Grouped: a little space between the groups, and each group's small label */
-  .tab-menu-group + .tab-menu-group { margin-top: 7px; }
-  .tab-menu-label {
-    padding: 6px 9px 3px;
-    font-size: var(--urd-text-small);
-    font-weight: 600;
-    letter-spacing: var(--urd-small-track);
-    opacity: 0.5;
-    word-spacing: var(--urd-small-word);
-  }
-  /* Compact rows, lit on hover and focus, as in a usual dropdown; as wide as the longest name */
-  .tab-menu-list button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    position: relative;
-    justify-content: flex-start;
-    gap: 10px;
-    height: 28px;
-    padding: 0 9px;
-    border-color: transparent;
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    text-align: left;
-    white-space: nowrap;
-  }
-  /* «Panel menus» Lines between: a hairline between the rows, inset as the highlight is, quiet beside the row under the mouse or the keys */
-  .tab-menu-row { position: relative; }
-  .tab-menu-list.lines .tab-menu-row + .tab-menu-row::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 9px;
-    right: 9px;
-    height: 1px;
-    background: var(--urd-wash-2);
-  }
-  .tab-menu-list.lines .tab-menu-row:is(:hover, :focus-within)::before,
-  .tab-menu-list.lines .tab-menu-row:is(:hover, :focus-within) + .tab-menu-row::before { opacity: 0; }
-  .tab-menu-act { display: inline-flex; flex: none; opacity: 0.6; }
-  /* A collection's row with entries, its arrow, and the row whose submenu stands open lit as a hovered one */
-  .tab-menu-more { display: inline-flex; flex: none; margin-left: 14px; opacity: 0.6; }
-  .tab-menu .tab-menu-list button.sub-open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
-  /* The light follows the pointer at once: while another row of the same list is under it, the row whose submenu still stands until the next opens goes dark */
-  .tab-menu .tab-menu-list:has(button:hover) button.sub-open:not(:hover):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: transparent; }
-  /* The submenu of a collection's entries: as tall as the window allows, scrolling beyond, its long titles cut with an ellipsis */
-  .tab-menu-sub { max-width: 22rem; overflow-y: auto; }
-  .tab-menu-sub .tab-menu-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-  .tab-menu-scroll { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; }
-  .tab-menu-sub > .tab-menu-new { flex: none; }
-  /* New collection and New entry, under the rows with a little space */
-  .tab-menu-list .tab-menu-new:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { margin-top: 6px; gap: 8px; opacity: 0.85; }
-  /* An action's icon before its name, in the entries' actions */
-  .tab-menu-sub .tab-menu-row > svg { flex: none; opacity: 0.7; }
-  .tab-menu .tab-menu-list button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .tab-menu .tab-menu-list button:focus-visible:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    border-color: transparent;
-    background: var(--urd-wash-2);
-  }
-  .tab-menu-name { margin-right: auto; }
-  .tab-menu-mark {
-    flex: none;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
+  .legal-dot {
     background: var(--urd-color-mark);
   }
 

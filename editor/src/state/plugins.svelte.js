@@ -159,6 +159,9 @@ function removePlugin(id) {
 /** The plugin blocks in the Blocks panel, as the preview reports them (urd-plugin-blocks). */
 let pluginBlocks = $state([]);
 
+/** The plugins' section templates in Add › Sections, each with a first copy, as the preview reports them with the blocks. */
+let pluginSections = $state.raw([]);
+
 /** What the other parts read and write through, and the effects the shell runs once. */
 export const pluginsState = {
   get pluginsStore() { return pluginsStore; },
@@ -191,4 +194,6 @@ export const pluginsState = {
   removePlugin,
   get pluginBlocks() { return pluginBlocks; },
   set pluginBlocks(v) { pluginBlocks = v; },
+  get pluginSections() { return pluginSections; },
+  set pluginSections(v) { pluginSections = v; },
 };

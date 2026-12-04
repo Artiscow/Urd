@@ -203,10 +203,10 @@ function toggleShortcut(id) {
   });
 }
 
-/** How a new Urd is told in the admin (site.admin.updateNotice): a dot on Updates, or a pill in the top bar; shared by everyone who edits the site. */
+/** Whether a new Urd is marked in the admin (site.admin.updateNotice): the yellow mark, or none; shared by everyone who edits the site. */
 function setUpdateNotice(v) {
   siteMutate('site', () => {
-    siteDraft.admin = { ...(siteDraft.admin ?? {}), updateNotice: v === 'pill' ? 'pill' : 'dot' };
+    siteDraft.admin = { ...(siteDraft.admin ?? {}), updateNotice: v === 'none' ? 'none' : 'dot' };
   });
 }
 

@@ -4,12 +4,9 @@
 import { SETTINGS_PLACES } from './settings-model.js';
 import { COLLECTION_LAYOUTS, CSV_PREVIEWS } from './collection-layout.js';
 import { PAGE_SETTINGS_LAYOUTS } from './page-settings.js';
-import { TAB_MENU_STYLES } from './panel-folds.js';
-import { PHONE_PANEL_LAYOUTS, PHONE_COLUMN_LOOKS } from './phone-panel.js';
+import { PHONE_COLUMN_LOOKS } from './phone-panel.js';
 import { MENU_FORMS, FOLDS_MODES, EXTRA_MODES, SHORTCUTS_MODES, DESIGN_CHOICES, TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_SIZES, TOOLBAR_DESIGNS, CAP_LISTS, CAP_ADD_FORMS } from '../menu/forms.js';
 
-/** How the panels are reached (Urd settings «Panel navigation»), the first the default: the strip under the top bar. */
-export const ADMIN_LAYOUTS = ['top-tabs', 'rail', 'sidebar', 'panel-tabs', 'page-tabs'];
 
 /**
  * The parts: `key` where each is stored, `options` its values with the default first, and `setting` the Urd settings row that sets it.
@@ -32,11 +29,6 @@ export const PARTS = [
   { id: 'capList', key: 'urd-cap-list', options: CAP_LISTS, setting: 'capList', labelKey: 'adminPart.capList', optionKey: 'opt.capList' },
   { id: 'shortcuts', key: 'urd-menu-shortcuts', options: SHORTCUTS_MODES, setting: 'shortcuts', labelKey: 'adminPart.shortcuts', optionKey: 'opt.shortcuts' },
   // The panels' and windows' choices.
-  { id: 'layout', key: 'urd-admin-layout', options: ADMIN_LAYOUTS, setting: 'layout' },
-  { id: 'sidebarFolds', key: 'urd-sidebar-folds', options: ['tree', 'hover', 'flyout'], setting: 'sidebarFolds' },
-  { id: 'panelTabMenus', key: 'urd-panel-tab-menus', options: ['off', 'on'], setting: 'panelTabMenus' },
-  { id: 'tabMenus', key: 'urd-tab-menus', options: TAB_MENU_STYLES, setting: 'tabMenus' },
-  { id: 'tabMenuStay', key: 'urd-tab-menu-stay', options: ['stay', 'close'], setting: 'tabMenuStay' },
   { id: 'place', key: 'urd-settings-place', options: SETTINGS_PLACES, setting: 'place' },
   { id: 'addBlockMenu', key: 'urd-add-block-menu', options: ['side', 'slim'], setting: 'addBlockMenu' },
   { id: 'layoutPicker', key: 'urd-layout-picker', options: ['strip', 'menu'], setting: 'layoutPicker' },
@@ -44,7 +36,6 @@ export const PARTS = [
   { id: 'pageSettings', key: 'urd-page-settings', options: PAGE_SETTINGS_LAYOUTS, setting: 'pageSettings' },
   { id: 'collectionsLayout', key: 'urd-collections-layout', options: COLLECTION_LAYOUTS, setting: 'collectionsLayout' },
   { id: 'csvPreview', key: 'urd-csv-preview', options: CSV_PREVIEWS, setting: 'csvPreview' },
-  { id: 'phonePanel', key: 'urd-phone-panel', options: PHONE_PANEL_LAYOUTS, setting: 'phonePanel', labelKey: 'settings.phonePanel', optionKey: 'opt.phonePanel' },
   { id: 'phoneColumn', key: 'urd-phone-column', options: PHONE_COLUMN_LOOKS, setting: 'phoneColumn', labelKey: 'settings.phoneColumn', optionKey: 'opt.phoneColumn' },
 ];
 
@@ -62,8 +53,8 @@ export const ADMIN_DESIGNS = [
     labelKey: 'adminDesign.floating',
     parts: {
       menu: 'wide', folds: 'left', toolbar: 'groups', toolbarLook: 'glass-accent', toolbarGear: 'on', toolbarPhone: 'on', toolbarSize: 'regular', toolbarPhonePlace: 'canvas', toolbarDesign: 'small', designs: 'row', extra: 'menu', capAdd: 'folded', capList: null, shortcuts: 'search',
-      layout: 'top-tabs', sidebarFolds: null, panelTabMenus: null, tabMenus: 'groups', tabMenuStay: 'stay', place: 'dialog',
-      addBlockMenu: 'side', layoutPicker: 'strip', linkEditor: 'dialog', pageSettings: 'dialog', collectionsLayout: 'drill', csvPreview: 'dialog', phonePanel: 'dock', phoneColumn: 'table',
+      place: 'dialog',
+      addBlockMenu: 'side', layoutPicker: 'strip', linkEditor: 'dialog', pageSettings: 'dialog', collectionsLayout: 'drill', csvPreview: 'dialog', phoneColumn: 'table',
     },
   },
   {
@@ -71,8 +62,8 @@ export const ADMIN_DESIGNS = [
     labelKey: 'adminDesign.panels',
     parts: {
       menu: 'tabs', folds: 'one', toolbar: 'panels', toolbarLook: 'capsule', toolbarGear: 'off', toolbarPhone: 'on', toolbarSize: 'regular', toolbarPhonePlace: 'canvas', toolbarDesign: 'small', designs: 'inline', extra: 'shown', capAdd: 'head', capList: 'list', shortcuts: 'search',
-      layout: 'page-tabs', sidebarFolds: null, panelTabMenus: null, tabMenus: 'lines', tabMenuStay: 'close', place: 'dialog',
-      addBlockMenu: 'slim', layoutPicker: 'menu', linkEditor: 'popover', pageSettings: 'dialog', collectionsLayout: 'table', csvPreview: 'dialog', phonePanel: 'dock', phoneColumn: 'table',
+      place: 'dialog',
+      addBlockMenu: 'slim', layoutPicker: 'menu', linkEditor: 'popover', pageSettings: 'dialog', collectionsLayout: 'table', csvPreview: 'dialog', phoneColumn: 'table',
     },
   },
   {
@@ -80,8 +71,8 @@ export const ADMIN_DESIGNS = [
     labelKey: 'adminDesign.side',
     parts: {
       menu: 'docked-tabs', folds: 'left', toolbar: 'short', toolbarLook: 'strip', toolbarGear: null, toolbarPhone: 'on', toolbarSize: 'regular', toolbarPhonePlace: 'canvas', toolbarDesign: 'small', designs: 'inline', extra: 'menu', capAdd: 'head', capList: 'list', shortcuts: 'pinned',
-      layout: 'sidebar', sidebarFolds: 'tree', panelTabMenus: null, tabMenus: null, tabMenuStay: null, place: 'panel',
-      addBlockMenu: 'side', layoutPicker: 'strip', linkEditor: 'dialog', pageSettings: 'step', collectionsLayout: 'columns', csvPreview: 'panel', phonePanel: 'dock', phoneColumn: 'table',
+      place: 'panel',
+      addBlockMenu: 'side', layoutPicker: 'strip', linkEditor: 'dialog', pageSettings: 'step', collectionsLayout: 'columns', csvPreview: 'panel', phoneColumn: 'table',
     },
   },
   {
@@ -89,8 +80,8 @@ export const ADMIN_DESIGNS = [
     labelKey: 'adminDesign.column',
     parts: {
       menu: 'docked', folds: 'all', toolbar: 'full', toolbarLook: 'squares', toolbarGear: null, toolbarPhone: null, toolbarSize: 'regular', toolbarPhonePlace: 'canvas', toolbarDesign: 'full', designs: 'row', extra: 'shown', capAdd: 'head', capList: 'list', shortcuts: 'chips',
-      layout: 'rail', sidebarFolds: null, panelTabMenus: null, tabMenus: 'plain', tabMenuStay: 'stay', place: 'sheet',
-      addBlockMenu: 'slim', layoutPicker: 'menu', linkEditor: 'popover', pageSettings: 'table', collectionsLayout: 'table', csvPreview: 'table', phonePanel: 'dock', phoneColumn: 'table',
+      place: 'sheet',
+      addBlockMenu: 'slim', layoutPicker: 'menu', linkEditor: 'popover', pageSettings: 'table', collectionsLayout: 'table', csvPreview: 'table', phoneColumn: 'table',
     },
   },
 ];

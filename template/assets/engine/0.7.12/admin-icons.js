@@ -24,6 +24,12 @@ const DRAWINGS = {
   gripAcross: '<circle cx="4" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="6" r="1.1" fill="currentColor" stroke="none"/><circle cx="4" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="8" cy="10" r="1.1" fill="currentColor" stroke="none"/><circle cx="12" cy="10" r="1.1" fill="currentColor" stroke="none"/>',
   gear: '<path d="M6.92 3.22L6.78 1.72L9.22 1.72L9.08 3.22L10.61 3.86L11.58 2.69L13.31 4.42L12.14 5.39L12.78 6.92L14.28 6.78L14.28 9.22L12.78 9.08L12.14 10.61L13.31 11.58L11.58 13.31L10.61 12.14L9.08 12.78L9.22 14.28L6.78 14.28L6.92 12.78L5.39 12.14L4.42 13.31L2.69 11.58L3.86 10.61L3.22 9.08L1.72 9.22L1.72 6.78L3.22 6.92L3.86 5.39L2.69 4.42L4.42 2.69L5.39 3.86Z"/><circle cx="8" cy="8" r="2"/>',
   help: '<path d="M5.25 5.5A2.75 2.75 0 1 1 10.1 7.27C9.5 7.9 8 8.4 8 10"/><path d="M8 12.75v.01"/>',
+  destPages: '<rect x="3" y="2.5" width="7.5" height="9.5" rx="1.25"/><path d="M5.5 13.5L12 13.5A1.25 1.25 0 0 0 13.25 12.5L13.25 4.75"/>',
+  destAdd: '<path d="M8 3.25L8 12.75M3.25 8L12.75 8"/>',
+  destDesign: '<circle cx="8" cy="8" r="5.25"/><path d="M8 2.75L8 13.25"/><path d="M8 5.25L12.25 5.25M8 8L13 8M8 10.75L12.25 10.75"/>',
+  destContent: '<ellipse cx="8" cy="4.5" rx="4.75" ry="2"/><path d="M3.25 4.5L3.25 11.5C3.25 12.75 5.38 13.63 8 13.5S12.75 12.75 12.75 11.5L12.75 4.5"/><path d="M3.25 8C3.25 9.13 5.38 10 8 10S12.75 9.13 12.75 8"/>',
+  destSite: '<path d="M2.5 4.75L8.75 4.75M12 4.75L13.5 4.75M2.5 11.25L4 11.25M7.25 11.25L13.5 11.25"/><circle cx="10.5" cy="4.75" r="1.5"/><circle cx="5.5" cy="11.25" r="1.5"/>',
+  destHelp: '<circle cx="8" cy="8" r="5.5"/><path d="M6.5 6.5A1.63 1.63 0 1 1 8.75 7.75C8.25 8.13 8 8.38 8 8.75L8 9"/><path d="M8 11.25L8 11.25"/>',
   // The shell: the panels, the bar's tools and the canvas's views.
   pages: '<path d="M9.25 2L4.75 2A1.38 1.38 0 0 0 3.25 3.25L3.25 12.75A1.38 1.38 0 0 0 4.75 14L11.25 14A1.38 1.38 0 0 0 12.75 12.75L12.75 5.25Z"/><path d="M9.25 2L9.25 5.25L12.75 5.25M6 8.75L10 8.75M6 11.25L8.75 11.25"/>',
   blocks: '<rect x="2.5" y="2.5" width="5" height="5" rx="1"/><rect x="8.5" y="2.5" width="5" height="5" rx="1"/><rect x="2.5" y="8.5" width="5" height="5" rx="1"/><path d="M11 9L11 13M9 11L13 11"/>',

@@ -375,7 +375,7 @@ async function startCsvImport(id, file) {
   }
   // The panel's step needs the Collections panel in view; started where it is not, the import waits in the dialog.
   const pref = shellState.csvPreviewPref;
-  const panelShown = shellState.activePanel === 'collections' && !shellState.panelFolded;
+  const panelShown = shellState.activePanel === 'collections';
   csvImport = { id, fileName: file.name, read, matched: 'update', missing: 'keep', view: pref === 'panel' && !panelShown ? 'dialog' : pref };
 }
 

@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0032](../0032-saved-drafts-on-a-branch-of-their-own.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-04
+
+Decision 3 amended a second time 4 December 2026 (the Drafts window opened from the save state and from «Drafts» in the Publish menu, its mark on both).
+
+## ADR-0032: Saved drafts on a branch of their own
+
+Status: Accepted. Builds on publishing through GitHub ([ADR-0003](../0003-publishing-via-github-oauth-and-pages-functions.md)), whose functions write the repo for the signed-in owner, and on the drafts kept in the browser since v0.2. The two-button form was chosen on the «Not Published Yet» canvas on 8 November 2026 (BACKLOG 0.7.35), and the four open questions were answered on 11 November 2026. Decision 3 amended on 12 November 2026 (the saved drafts stand in the Drafts window opened from the System section, Save leaves the top bar, a save carries the owner's note and the browser's name, and autosave is a choice per browser; chosen on the «Drafts Panel» canvas as H2a), earlier text in [amended/](0032-saved-drafts-on-a-branch-of-their-own.md).
+
+3. **A saved draft comes into this browser only when it is opened, and nothing is merged inside a part.** The drafts stand in a window of their own, Drafts, opened from a tab first in the System section beside History and Updates; Save leaves the top bar, and Publish stays. Its three tabs say where each change stands: in this browser alone, saved, or live. Every saved draft stands in the Saved tab with a picture of a page, who saved it, from which browser and when, and the owner's note on the save; it is opened here by choice, as one undo step, after a question where this browser holds its own unsaved changes to the part, and is looked at in the canvas before that. A saved draft this browser has not seen is told by a dot on the Drafts tab and a line in the status bar, as the admin loads and as its tab comes back into view. A part this browser holds exactly as it is saved, whose saved copy has left the branch (published or discarded elsewhere), leaves this browser too. A save writes the parts ticked in this browser, the unticked kept for later, with an optional note in the owner's words and the name the owner gave this browser; it asks before it writes over a saved part newer than the one this browser last saw. Ctrl+S saves the ticked parts without a window, and autosave every few minutes is a choice kept per browser; neither writes over a part saved elsewhere since, which waits for the owner in Drafts.
+
 ## Until 2026-11-12
 
 Decision 3 amended on 12 November 2026 (the saved drafts stand in the Drafts window opened from the System section, Save leaves the top bar, a save carries the owner's note and the browser's name, and autosave is a choice per browser; chosen on the «Drafts Panel» canvas as H2a).

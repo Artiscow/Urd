@@ -25,6 +25,11 @@ export function menuMotion(node, params = {}) {
   return fly(node, { y: -6, duration: still() ? 0 : (duration ?? MOTION.open), ...rest });
 }
 
+/** A panel lying over the page (App.svelte): it slides out from the rail and back; a pinned panel stands at once, as the page beside it moves. */
+export function panelMotion(node, { over = true } = {}) {
+  return fly(node, { x: -8, duration: still() || !over ? 0 : MOTION.open });
+}
+
 /** A column at the stage's edge (panels/phone/PhoneDock.svelte): its width grows from nothing to its own and shrinks back, its content clipped to it. */
 export function dockMotion(node, params = {}) {
   return slide(node, { axis: 'x', duration: still() ? 0 : MOTION.open, ...params });

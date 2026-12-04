@@ -40,6 +40,8 @@ async function initTemplates() {
     if ((templateStores[id].data?.schemaVersion ?? 1) > TEMPLATE_SCHEMA_VERSION) templateStores[id].reset();
   }
   templatesReady = true;
+  // The ids are set again once the stores stand, so what lists them reads the stores.
+  templateIds = [...templateIds];
   pushTemplatesToPreview();
 }
 

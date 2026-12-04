@@ -1,103 +1,58 @@
 <script>
-  /* The panel rail of two «Panel navigation» layouts: the icon rail, or the sidebar with the panels as words and their folds under or beside them. */
+  /* The rail: the destinations, each an icon with its word, then «Help» and «Urd settings» at its foot. */
   import { getContext } from 'svelte';
-  import { ta } from '$engine/i18n.js';
-  import { ICONS } from '../lib/icons.js';
-  import SettingsGear from './SettingsGear.svelte';
-  import PanelTab from './PanelTab.svelte';
-  import { panelFolds, collectionMenuRows } from '../lib/panel-folds.js';
-  import { menu } from '../menu/state.svelte.js';
-  import { sortEntries } from '$engine/collections.js';
-  import { rowMotion } from '../lib/motion.svelte.js';
+  import { ta, adminLang } from '$engine/i18n.js';
+  import { adminIcon } from '$engine/admin-icons.js';
+  import { DESTINATIONS } from '../lib/destinations.js';
+  import { guideUrl, notesUrl } from '../lib/help-links.js';
+  import { menuMotion } from '../lib/motion.svelte.js';
   const ed = getContext('urd-editor');
 
-  /** A panel's rows in the sidebar's tree: its folds where it has two or more (lib/panel-folds.js), the site's collections under Collections. */
-  function treeRows(name) {
-    if (name === 'collections') {
-      if (ed.collectionsUnavailable) return [];
-      return collectionMenuRows(ed.collectionIds, ed.collectionsView, sortEntries).map((c) => ({ id: c.id, label: c.name, collection: true }));
-    }
-    const folds = panelFolds(name, { site: ed.siteDraft, legal: ed.legal, designs: menu.designsPref });
-    return folds.length > 1 ? folds.map((f) => ({ id: f.id, label: ta(f.key), press: f.press === true })) : [];
+  const settingsShown = $derived(ed.settingsOpen || ed.activePanel === 'settings');
+  const helpOpen = $derived(ed.toolMenu === 'help');
+
+  function toggleSettings() {
+    ed.toolMenu = null;
+    if (ed.settingsPlace === 'panel') ed.activePanel = ed.activePanel === 'settings' ? null : 'settings';
+    else ed.settingsOpen = !ed.settingsOpen;
   }
 
-  /** «Under the word, on hover»: the word whose folds stand under it while a mouse rests on it or the focus is in it. */
-  let rested = $state(null);
-  let restTimer = 0;
-  function restOn(name, event) {
-    if (event && event.pointerType !== 'mouse') return;
-    clearTimeout(restTimer);
-    restTimer = setTimeout(() => { rested = name; }, 180);
-  }
-  function restOff(name, event) {
-    if (event && event.pointerType !== 'mouse') return;
-    clearTimeout(restTimer);
-    restTimer = setTimeout(() => { if (rested === name) rested = null; }, 280);
-  }
-  $effect(() => () => clearTimeout(restTimer));
-
-  /** Whether a word's folds stand under it: the open panel's always, and in the hover form the word's the mouse rests on as well. */
-  const foldsShown = (name) => ed.activePanel === name || (ed.sidebarFolds === 'hover' && rested === name);
-
-  /** A row of the tree: a collection opens in the Collections panel, a fold opens alone in its panel, or its one button is pressed. */
-  function pickRow(name, row) {
-    if (row.collection) ed.openCollection(row.id);
-    else ed.openPanel(name, { fold: row.id, press: row.press });
+  /** The shortcut sheet from the Help menu. */
+  function openShortcuts() {
+    ed.toolMenu = null;
+    ed.openShortcuts();
   }
 </script>
 
-{#if ed.adminLayout === 'rail'}
-  <nav class="rail rail-icons" class:hidden={!ed.chromeVisible} aria-label={ta('rail.panels')}>
-    {#each ed.PANEL_GROUPS as group, gi (gi)}
-      {#if gi > 0}<span class="rail-divider" aria-hidden="true"></span>{/if}
-      {#each group as name (name)}
-        <!-- An icon with folds opens them in a flyout beside it, headed by its name in the tooltip's place -->
-        <PanelTab {name} variant="rail" />
-      {/each}
+<nav class="rail" class:hidden={!ed.chromeVisible} aria-label={ta('rail.panels')} onpointerleave={ed.restOff}>
+  <!-- The destinations scroll in a part of their own where the window is short, «Help» and «Urd settings» staying at the foot -->
+  <div class="rail-dests">
+    {#each DESTINATIONS as dest (dest.id)}
+      {@const on = ed.activeDestination === dest.id}
+      {@const legal = dest.id === 'site' && ed.legal?.dot === true}
+      <button type="button" class="rail-dest" class:active={on} aria-expanded={on}
+        onpointerenter={(e) => ed.restOnDestination(dest.id, e)} onclick={() => ed.pressDestination(dest.id)}>
+        <span class="rail-mark-at">{@html adminIcon(dest.icon, 20)}{#if legal}<span class="rail-mark" aria-hidden="true"></span>{/if}</span><span class="rail-word">{ta(`shell.${dest.id}`)}</span>
+        {#if legal}<span class="sr-only">{ta('legal.dotLabel')}</span>{/if}
+      </button>
     {/each}
-    <span class="rail-settings rail-settings-stack">
-      <span class="rail-brand" data-tip="Urd">
-        <svg class="brand-mark" viewBox="10.3 8.3 19.4 25.4" aria-hidden="true"><path d="M12 32V10l16 6.5V32" fill="none" stroke="var(--urd-brand)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-      </span>
-      <SettingsGear />
-    </span>
-  </nav>
-{:else if ed.adminLayout === 'sidebar'}
-  <nav class="rail" class:hidden={!ed.chromeVisible} class:rest-folds={ed.sidebarFolds === 'hover'} aria-label={ta('rail.panels')}>
-    {#each ed.PANEL_GROUPS as group, gi (gi)}
-      <!-- The group's heading. -->
-      <span class="rail-group">{ta(ed.PANEL_GROUP_KEYS[gi])}</span>
-      {#each group as name (name)}
-        {#if ed.sidebarFolds === 'flyout' || name === 'drafts'}
-          <!-- «Beside the word»: a word opens its folds in a flyout beside it; Drafts opens its window -->
-          <PanelTab {name} variant="word" />
-        {:else}
-          {@const rows = treeRows(name)}
-          {@const shown = rows.length > 0 && foldsShown(name)}
-          <!-- «Under the word»: the open panel's folds under its word; on hover, the word a mouse rests on or the focus is in opens its own too -->
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <div class="side-item" onpointerenter={(e) => ed.sidebarFolds === 'hover' && restOn(name, e)} onpointerleave={(e) => ed.sidebarFolds === 'hover' && restOff(name, e)}
-            onfocusin={() => ed.sidebarFolds === 'hover' && restOn(name)} onfocusout={(e) => ed.sidebarFolds === 'hover' && !e.currentTarget.contains(e.relatedTarget) && restOff(name)}>
-          <button class:active={ed.activePanel === name} aria-pressed={ed.activePanel === name} aria-expanded={rows.length ? shown : undefined} data-tip={name === 'update' && ed.updateNotice === 'dot' ? (ed.updateAvailable ? ta('tip.updateOut', { version: ed.updateTarget }) : ta('tip.headersOut')) : undefined} onclick={() => ed.togglePanel(name)}><span class="side-name">{ed.PANEL_LABELS[name]}</span>{#if name === 'update' && ed.updateNotice === 'dot'}<span class="update-dot update-dot-inline" aria-hidden="true"></span>{/if}{#if name === 'legal' && ed.legal?.dot}<span class="update-dot update-dot-inline legal-dot" role="img" aria-label={ta('legal.dotLabel')}></span>{/if}{#if rows.length}<span class="side-more" class:open={shown} aria-hidden="true">{@html ICONS.chevronRight}</span>{/if}</button>
-          {#if shown}
-            <div class="side-folds" role="group" aria-label={name === 'collections' ? ed.PANEL_LABELS[name] : ta('tip.panelTab.menu', { panel: ed.PANEL_LABELS[name] })} transition:rowMotion>
-              {#each rows as row (row.id)}
-                <button type="button" class="side-fold" onclick={() => pickRow(name, row)}>{row.label}</button>
-              {/each}
-            </div>
-          {/if}
-          </div>
-        {/if}
-      {/each}
-    {/each}
-    <span class="rail-settings">
-      <!-- The mark, at the foot of the rail by the gear. -->
-      <span class="rail-brand" data-tip="Urd">
-        <!-- The viewBox is cropped to the glyph with its stroke, so the svg's foot is the rune's foot. -->
-        <svg class="brand-mark" viewBox="10.3 8.3 19.4 25.4" aria-hidden="true"><path d="M12 32V10l16 6.5V32" fill="none" stroke="var(--urd-brand)" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" /></svg>
-        <span class="brand-word">Urd</span>
-      </span>
-      <SettingsGear />
-    </span>
-  </nav>
-{/if}
+  </div>
+  <div class="rail-help">
+    <button type="button" class="rail-dest" class:active={helpOpen} aria-expanded={helpOpen} aria-haspopup="true"
+      onclick={() => (ed.toolMenu = helpOpen ? null : 'help')}>
+      {@html adminIcon('destHelp', 20)}<span class="rail-word">{ta('shell.help')}</span>
+    </button>
+    {#if helpOpen}
+      <div class="rail-menu" role="group" aria-label={ta('shell.help')} transition:menuMotion>
+        <button type="button" onclick={openShortcuts}>{@html adminIcon('keyboard')}<span>{ta('shortcuts.title')}</span></button>
+        <a href={guideUrl(ed.pluginEngine, adminLang())} target="_blank" rel="noopener" onclick={() => (ed.toolMenu = null)}>{@html adminIcon('book')}<span>{ta('shell.guide')}</span></a>
+        <a href={notesUrl(ed.pluginEngine)} target="_blank" rel="noopener" onclick={() => (ed.toolMenu = null)}>{@html adminIcon('external')}<span>{ta('shell.whatsNew', { version: ed.pluginEngine })}</span></a>
+      </div>
+    {/if}
+  </div>
+  <button type="button" class="rail-dest" class:active={settingsShown} aria-expanded={settingsShown} onclick={toggleSettings}>
+    <span class="rail-mark-at">{@html adminIcon('gear', 20)}{#if ed.updateNotice}<span class="rail-mark" aria-hidden="true"></span>{/if}</span>
+    <span class="rail-word">{ta('settings.title')}</span>
+    {#if ed.updateNotice}<span class="sr-only">{ta(ed.updateAvailable ? 'shell.updateReady' : 'tip.headersOut')}</span>{/if}
+  </button>
+</nav>

@@ -45,6 +45,5 @@
   "shell/LookBanner.svelte",
   "shell/PageSwitcher.svelte",
   "shell/PlaceField.svelte",
-  "shell/RedirectsDialog.svelte",
-  "shell/UndoButtons.svelte"
+  "shell/RedirectsDialog.svelte"
 ]

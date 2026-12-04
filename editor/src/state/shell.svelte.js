@@ -7,7 +7,7 @@ import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js
 import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, FOCUS, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
-import { PHONE_PANEL_LAYOUTS, PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
+import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
 import { tick } from 'svelte';
 import { ICONS } from '../lib/icons.js';
 import { opensShortcuts, togglesGrid } from '../lib/shortcuts.js';
@@ -15,13 +15,12 @@ import { GRID_LOOKS, gridLookOf } from '$engine/snap-model.js';
 import { GAP_LOOKS, GUIDE_COLOURS, GUIDE_STRENGTHS, SNAP_COLOURS, SHADES, gapLookOf, guideColourOf, guideStrengthOf, snapColourOf, siteColoursOf, schemeOf, nearColour, autoSnap } from '$engine/guide-colours.js';
 import { UPDATE_NOTICES, updateNoticeForm } from '../lib/update-notice.js';
 import { SETTINGS_PLACES, settingsPlace as settingsPlaceOf, settingsPictures as settingsPicturesOf } from '../lib/settings-model.js';
-import { ADMIN_LAYOUTS } from '../lib/admin-designs.js';
-import { panelsPrefOf, panelsPrefsFor, startPanels, PANELS_START_DEFAULT, foldsEmpty, unfoldedPanel } from '../lib/panels-start.js';
+import { PANELS_PREFS, panelsPrefOf, startPanel, PANELS_START_DEFAULT } from '../lib/panels-start.js';
+import { DESTINATIONS, DESTINATION_PANELS, LOOSE_PANELS, destinationOf, tabOf } from '../lib/destinations.js';
 import { COLLECTION_LAYOUTS, collectionLayoutOf, CSV_PREVIEWS, csvPreviewOf } from '../lib/collection-layout.js';
 import { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf } from '../lib/page-settings.js';
 import { PRESS_FEELS, pressFeelOf, pressTarget, ripple } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
-import { TAB_MENU_STYLES, tabMenuStyleOf } from '../lib/panel-folds.js';
 import { folds } from '../lib/folds.svelte.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
@@ -470,8 +469,6 @@ const PANELS_PREF_KEY = 'urd-admin-panels';
 
 const PANEL_OPEN_KEY = 'urd-admin-panel-open';
 
-const PANEL_FOLDED_KEY = 'urd-admin-panel-folded';
-
 const PANELS_START_KEY = 'urd-admin-panels-start';
 
 let panelsPref = $state(panelsPrefOf(localStorage.getItem(PANELS_PREF_KEY)));
@@ -497,74 +494,103 @@ let activePanel = $state(null);
 /** Whether the open panel is drawn: a panel loaded on demand once its code is in, so what reaches into it waits for it. */
 const panelDrawn = $derived(!PANEL_PARTS[activePanel] || Boolean(partsState.loaded[PANEL_PARTS[activePanel]]));
 
-/** How the panels are reached («Panel navigation»): the rail by default, the sidebar, the panel's tabs, the strip or the page's tabs, stored per browser. */
-const ADMIN_LAYOUT_KEY = 'urd-admin-layout';
-
-let adminLayout = $state(ADMIN_LAYOUTS.includes(localStorage.getItem(ADMIN_LAYOUT_KEY)) ? localStorage.getItem(ADMIN_LAYOUT_KEY) : ADMIN_LAYOUTS[0]);
-
-function setAdminLayout(v) {
-  adminLayout = ADMIN_LAYOUTS.includes(v) ? v : ADMIN_LAYOUTS[0];
-  // The column folded because no panel was open in «The page's tabs and a Site menu» stands open in a layout that keeps it with its tabs.
-  if (!activePanel && adminLayout !== 'page-tabs') panelFolded = false;
-  if (adminLayout === ADMIN_LAYOUTS[0]) localStorage.removeItem(ADMIN_LAYOUT_KEY);
-  else localStorage.setItem(ADMIN_LAYOUT_KEY, adminLayout);
-  if (toolMenu === 'site') toolMenu = null;
-}
-
-const ADMIN_LAYOUT_OPTIONS = $derived(ADMIN_LAYOUTS.map((id) => [id, ta(`opt.adminLayout.${id}`)]));
-
-/** The update notice drawn now (lib/update-notice.js): `dot` on the Updates panel's icon, word or tab, `pill` in the top bar, null while nothing is offered. */
-const updateNotice = $derived(updateNoticeForm(updaterState.updateAvailable, siteState.siteDraft?.admin?.updateNotice, folded.view, updaterState.headersOffered));
+/** The update notice drawn now (lib/update-notice.js): the yellow mark on «Urd settings», null while nothing is offered. */
+const updateNotice = $derived(updateNoticeForm(updaterState.updateAvailable, siteState.siteDraft?.admin?.updateNotice, updaterState.headersOffered));
 
 const UPDATE_NOTICE_OPTIONS = $derived(UPDATE_NOTICES.map((id) => [id, ta(`opt.updateNotice.${id}`)]));
 
-/** Whether the tab layouts' column is folded to a handle at the edge; a panel opened from anywhere unfolds it (the activePanel setter). */
-let panelFolded = $state(false);
+/** Whether the open panel is pinned beside the page; a panel opened by a rest on its destination lies over the page until it is pinned. */
+let panelPinned = $state(false);
 
-/** The panel open last, which the handle opens again in «The page's tabs and a Site menu» (lib/panels-start.js unfoldedPanel). */
-let lastPanel = null;
+/** The tab each destination was left on, which it opens on again. */
+const destTabs = $state({});
 
-/** The handle at the column's edge: the column unfolds, in «The page's tabs and a Site menu» with the panel last open, since it never stands empty there. */
-function unfoldPanel() {
-  const panel = unfoldedPanel(adminLayout, activePanel, lastPanel);
-  panelFolded = false;
-  if (panel !== activePanel) {
-    activePanel = panel;
-    loadPanelData();
-  }
+/** The destination a mouse rests on, and its timers: the panel opens over the page after a rest, and closes once the pointer has left it and the rail. */
+let restTimer = 0;
+const REST_OPEN_MS = 200;
+const REST_CLOSE_MS = 300;
+
+/** «Panels open on hover»: after a short rest by default, or only by a press; kept per browser. */
+const PANEL_HOVER_KEY = 'urd-panel-hover';
+let panelHover = $state(localStorage.getItem(PANEL_HOVER_KEY) === 'off' ? 'off' : 'rest');
+
+function setPanelHover(v) {
+  panelHover = v === 'off' ? 'off' : 'rest';
+  if (panelHover === 'rest') localStorage.removeItem(PANEL_HOVER_KEY);
+  else localStorage.setItem(PANEL_HOVER_KEY, 'off');
 }
 
-/** The panels grouped by workflow, with dividers in the panel picker; PANEL_LABELS holds their names, and Drafts opens a window. */
-const PANEL_GROUPS = [
-  ['pages', 'blocks', 'properties', 'phone'],
-  ['site', 'legal', 'theme', 'nav', 'footer', 'collections', 'plugins'],
-  ['drafts', 'history', 'update'],
-];
+const PANEL_HOVER_OPTIONS = $derived([['rest', ta('opt.panelHover.rest')], ['off', ta('opt.panelHover.off')]]);
 
-/** The tabs that open a window of their own, never the panel column. */
-const WINDOW_TABS = ['drafts'];
+/** The destination of the open panel, which the rail marks. */
+const activeDestination = $derived(destinationOf(activePanel));
 
-/** The panels the column can hold. */
-const PANEL_IDS = PANEL_GROUPS.flat().filter((id) => !WINDOW_TABS.includes(id));
+/** Whether the open panel stands under a row of its destination's tabs. */
+const destTabbed = $derived((DESTINATIONS.find((d) => d.id === activeDestination)?.tabs.length ?? 0) > 1);
 
-/** Uppercase label above each group in the rail, in the same order. */
-const PANEL_GROUP_KEYS = ['rail.thisPage', 'rail.site', 'rail.system'];
+/** Opens a destination on the tab it was left on, pinned beside the page or over it. */
+function openDestination(dest, { pin = true } = {}) {
+  clearTimeout(restTimer);
+  activePanel = tabOf(dest, destTabs);
+  panelPinned = pin;
+  toolMenu = null;
+  loadPanelData();
+}
 
-/** The panels' names, and the settings panel's (panels/SettingsPanel.svelte), which stands in no group since the gear opens it. */
-const PANEL_LABELS = $derived({ ...Object.fromEntries(PANEL_GROUPS.flat().map((id) => [id, ta(`panel.${id}`)])), settings: ta('settings.title') });
+/** A press on a destination: it pins the panel standing over the page, closes its own pinned panel, and opens any other pinned. */
+function pressDestination(dest) {
+  if (activeDestination === dest && panelPinned) closePanel();
+  else openDestination(dest, { pin: true });
+}
+
+/** A mouse resting on a destination opens its panel over the page after a short wait, unless a panel is pinned or the rest is turned off. */
+function restOnDestination(dest, event) {
+  if (event?.pointerType !== 'mouse' || panelHover === 'off' || panelPinned) return;
+  clearTimeout(restTimer);
+  restTimer = setTimeout(() => openDestination(dest, { pin: false }), activePanel ? 0 : REST_OPEN_MS);
+}
+
+/** The pointer leaving the rail or the panel over the page closes it after a moment, unless it comes back. */
+function restOff(event) {
+  if (event?.pointerType !== 'mouse' || panelPinned) return;
+  clearTimeout(restTimer);
+  restTimer = setTimeout(() => { if (!panelPinned) closePanel(); }, REST_CLOSE_MS);
+}
+
+/** The pointer back on the panel over the page keeps it open. */
+function restKeep() {
+  clearTimeout(restTimer);
+}
+
+/** A press or the focus in a panel over the page pins it, so work in it is not closed by the pointer leaving; «Keep open» pins it by its own click. */
+function holdPanel(event) {
+  if (!activePanel || panelPinned || event?.target?.closest?.('.panel-keep')) return;
+  clearTimeout(restTimer);
+  panelPinned = true;
+}
+
+/** Closes the open panel, pinned or not. */
+function closePanel() {
+  clearTimeout(restTimer);
+  activePanel = null;
+  panelPinned = false;
+}
+
+/** The panels the column can hold: the destinations' tabs, then the loose panels, among them the docked menu's. */
+const PANEL_IDS = [...DESTINATION_PANELS, ...LOOSE_PANELS, 'properties'];
+
+/** The panels' names, and the settings panel's (panels/SettingsPanel.svelte), which the gear opens. */
+const PANEL_LABELS = $derived({ ...Object.fromEntries(PANEL_IDS.map((id) => [id, ta(`panel.${id}`)])), settings: ta('settings.title') });
 
 /** The panel the admin starts with, until it first stands: it opens with the admin, not at the owner's press (openedAtStart). */
-let startPanel = null;
+let startedWith = null;
 
-// The panel and the fold the admin starts with; a remembered id from an older version may name a panel that is gone.
+// The panel the admin starts with, pinned; a remembered id from an older version may name a panel that is gone.
 {
-  const panels = PANEL_IDS;
-  const start = startPanels({ pref: panelsPref, layout: adminLayout, panels, stored: localStorage.getItem(PANEL_OPEN_KEY), storedFolded: localStorage.getItem(PANEL_FOLDED_KEY) === '1', start: panelsStart });
-  activePanel = start.panel;
-  // A panel folded away at the start stands first when the owner unfolds it, which is an opening of their own.
-  startPanel = start.folded ? null : start.panel;
-  panelFolded = start.folded;
-  if (!panels.includes(panelsStart)) panelsStart = PANELS_START_DEFAULT;
+  activePanel = startPanel({ pref: panelsPref, panels: PANEL_IDS, stored: localStorage.getItem(PANEL_OPEN_KEY), start: panelsStart });
+  panelPinned = Boolean(activePanel);
+  startedWith = activePanel;
+  if (!PANEL_IDS.includes(panelsStart)) panelsStart = PANELS_START_DEFAULT;
 }
 
 /**
@@ -574,15 +600,15 @@ let startPanel = null;
  * @returns {boolean}
  */
 function openedAtStart(id) {
-  const at = startPanel === id;
-  startPanel = null;
+  const at = startedWith === id;
+  startedWith = null;
   return at;
 }
 
-/** «Open panel»: the folded column only in the layouts that keep the column. */
-const PANELS_PREF_LABELS = { remember: 'settings.panelsRemember', reset: 'settings.panelsReset', fixed: 'settings.panelsFixed', folded: 'settings.panelsFolded' };
+/** «Open panel»'s choices. */
+const PANELS_PREF_LABELS = { remember: 'settings.panelsRemember', reset: 'settings.panelsReset', fixed: 'settings.panelsFixed' };
 
-const PANELS_PREF_OPTIONS = $derived(panelsPrefsFor(adminLayout).map((id) => [id, ta(PANELS_PREF_LABELS[id])]));
+const PANELS_PREF_OPTIONS = $derived(PANELS_PREFS.map((id) => [id, ta(PANELS_PREF_LABELS[id])]));
 
 const PANELS_START_OPTIONS = $derived(PANEL_IDS.map((id) => [id, PANEL_LABELS[id]]));
 
@@ -640,17 +666,6 @@ function setAdminLang(v) {
   else localStorage.setItem('urd-admin-lang', v);
   // A language switch is a reload: the dictionaries are read at startup.
   location.reload();
-}
-
-function togglePanel(name) {
-  if (WINDOW_TABS.includes(name)) {
-    draftsState.toggleDrafts();
-    return;
-  }
-  activePanel = activePanel === name ? null : name;
-  toolMenu = null;
-  panelFolded = false;
-  loadPanelData();
 }
 
 /** The panels that show fetched data ask for it when they open, a remembered one at startup too. */
@@ -773,7 +788,12 @@ let guidesOn = $state(localStorage.getItem('urd-guides') === '1');
 let livePhoneOn = $state(localStorage.getItem('urd-live-phone') === '1');
 
 function toggleLivePhone() {
-  livePhoneOn = !livePhoneOn;
+  setLivePhone(!livePhoneOn);
+}
+
+/** Turns the live phone on or off, kept per browser. */
+function setLivePhone(on) {
+  livePhoneOn = Boolean(on);
   if (livePhoneOn) localStorage.setItem('urd-live-phone', '1');
   else localStorage.removeItem('urd-live-phone');
 }
@@ -798,7 +818,7 @@ function setSettingsPlace(v) {
   if (next === 'dialog') localStorage.removeItem(SETTINGS_PLACE_KEY);
   else localStorage.setItem(SETTINGS_PLACE_KEY, next);
   if (!wasOpen) return;
-  if (next === 'panel') { settingsOpen = false; activePanel = 'settings'; panelFolded = false; }
+  if (next === 'panel') { settingsOpen = false; activePanel = 'settings'; panelPinned = true; }
   else { if (activePanel === 'settings') activePanel = null; settingsOpen = true; }
 }
 
@@ -860,52 +880,6 @@ function setDragMark(v) {
 
 const DRAG_MARK_OPTIONS = $derived(DRAG_MARKS.map((id) => [id, ta(`opt.dragMark.${id}`)]));
 
-/** How the tabs' menus set their rows apart (Urd settings «Panel menus», lib/panel-folds.js): the groups by default, remembered per browser. */
-const TAB_MENUS_KEY = 'urd-tab-menus';
-let tabMenus = $state(tabMenuStyleOf(localStorage.getItem(TAB_MENUS_KEY)));
-
-function setTabMenus(v) {
-  tabMenus = tabMenuStyleOf(v);
-  if (tabMenus === 'groups') localStorage.removeItem(TAB_MENUS_KEY);
-  else localStorage.setItem(TAB_MENUS_KEY, tabMenus);
-}
-
-const TAB_MENU_OPTIONS = $derived(TAB_MENU_STYLES.map((id) => [id, ta(`opt.tabMenus.${id}`)]));
-
-/** Whether a tab's menu stays open after a pick until the mouse leaves it (the default), or closes («After a pick»); kept per browser. */
-const TAB_MENU_STAY_KEY = 'urd-tab-menu-stay';
-let tabMenuStay = $state(localStorage.getItem(TAB_MENU_STAY_KEY) === 'close' ? 'close' : 'stay');
-
-function setTabMenuStay(v) {
-  tabMenuStay = v === 'close' ? 'close' : 'stay';
-  if (tabMenuStay === 'stay') localStorage.removeItem(TAB_MENU_STAY_KEY);
-  else localStorage.setItem(TAB_MENU_STAY_KEY, tabMenuStay);
-}
-
-/** Where the sidebar of words shows a panel's folds («Folds in the sidebar»): a tree under the open panel by default, under the hovered word, or a flyout. */
-const SIDEBAR_FOLDS_KEY = 'urd-sidebar-folds';
-const SIDEBAR_FOLDS = ['tree', 'hover', 'flyout'];
-const sidebarFoldsOf = (v) => (SIDEBAR_FOLDS.includes(v) ? v : 'tree');
-let sidebarFolds = $state(sidebarFoldsOf(localStorage.getItem(SIDEBAR_FOLDS_KEY)));
-
-function setSidebarFolds(v) {
-  sidebarFolds = sidebarFoldsOf(v);
-  if (sidebarFolds === 'tree') localStorage.removeItem(SIDEBAR_FOLDS_KEY);
-  else localStorage.setItem(SIDEBAR_FOLDS_KEY, sidebarFolds);
-}
-
-const SIDEBAR_FOLDS_OPTIONS = $derived(SIDEBAR_FOLDS.map((id) => [id, ta(`opt.sidebarFolds.${id}`)]));
-
-/** Whether the panel's own tabs open a menu of a panel's folds («Menus under the tabs»): off by default; kept per browser. */
-const PANEL_TAB_MENUS_KEY = 'urd-panel-tab-menus';
-let panelTabMenus = $state(localStorage.getItem(PANEL_TAB_MENUS_KEY) === 'on');
-
-function setPanelTabMenus(v) {
-  panelTabMenus = v === 'on' || v === true;
-  if (panelTabMenus) localStorage.setItem(PANEL_TAB_MENUS_KEY, 'on');
-  else localStorage.removeItem(PANEL_TAB_MENUS_KEY);
-}
-
 /** Where a page's settings open («Page settings»): a dialog by default, a step in the Pages panel, or a table of every page; kept per browser. */
 const PAGE_SETTINGS_KEY = 'urd-page-settings';
 
@@ -932,10 +906,6 @@ function setCsvPreview(v) {
 
 const CSV_PREVIEW_OPTIONS = $derived(CSV_PREVIEWS.map((id) => [id, ta(`opt.csvPreview.${id}`)]));
 
-/** Where the Phone panel's blocks in their order stand (lib/phone-panel.js), and whether its column at the stage's edge stands open or folded. */
-let phonePanelPref = $state(storedOf('urd-phone-panel', PHONE_PANEL_LAYOUTS));
-const setPhonePanel = (v) => { phonePanelPref = keepOf('urd-phone-panel', PHONE_PANEL_LAYOUTS, v); };
-const PHONE_PANEL_OPTIONS = $derived(PHONE_PANEL_LAYOUTS.map((id) => [id, ta(`opt.phonePanel.${id}`)]));
 /** How the column at the stage's right edge is drawn (lib/phone-panel.js). */
 let phoneColumnPref = $state(storedOf('urd-phone-column', PHONE_COLUMN_LOOKS));
 const setPhoneColumn = (v) => { phoneColumnPref = keepOf('urd-phone-column', PHONE_COLUMN_LOOKS, v); };
@@ -1027,19 +997,14 @@ function openShortcuts() {
   shortcutsOpen = true;
 }
 
-/* The widths at which the top bar's clusters fold into menus, View first and Zoom last, equal to the media queries (tests/topbar-fold.test.mjs). */
-const FOLD_MQ = { view: 1079, device: 999, zoom: 919 };
-/** The first step, at which the buttons on the right lose their words. */
-const FOLD_LABELS = 1179;
-
-/** The room the Site menu takes in the top bar, per layout, by which the clusters fold earlier; the CSS has the same steps (tests/topbar-fold.test.mjs). */
-const FOLD_OFFSET = { 'page-tabs': 80 };
+/* The widths at which the top bar folds a step, read by the ladder in app.css (tests/topbar-fold.test.mjs): the save state's short words first. */
+const FOLD_MQ = { save: 1399 };
 
 let toolMenu = $state(null);
 
 let toolMenuEl = $state(null);
 
-let folded = $state({ labels: false, view: false, device: false, zoom: false });
+let folded = $state({ save: false });
 
 function toggleGuides() {
   guidesOn = !guidesOn;
@@ -1133,14 +1098,16 @@ const SNAP_COLOUR_OPTIONS = $derived(SNAP_COLOURS.map((id) => (id === 'auto'
 // The panel's fold-all buttons act on its drawn details elements, shown only for a panel with group folds.
 let panelEl = $state(null);
 
-/** A fold asked for by a link or a tab's menu, unfolded alone and lit once its panel stands, its one button pressed (`press`) or a card in it opened (`part`). */
+/** A fold asked for by a link, unfolded alone and lit once its panel stands, its one button pressed (`press`) or a card in it opened (`part`). */
 let foldFocus = $state(null);
 
 /** Opens a panel at one of its folds, by its `data-fold`; `press` presses the fold's one button instead, and `part` opens a card in the fold. */
 function showFold(panel, fold, { press = false, part = null } = {}) {
   foldFocus = { panel, fold, press, part };
   activePanel = panel;
-  panelFolded = false;
+  panelPinned = true;
+  const dest = destinationOf(panel);
+  if (dest) destTabs[dest] = panel;
 }
 
 let panelHasGroups = $state(false);
@@ -1234,12 +1201,6 @@ function decorateSubFolds(root) {
 /** The effects of this module, run once by the shell at its start. */
 export function effects() {
 
-  // In «The page's tabs and a Site menu» the column folds once no panel is open, and the panel open last is kept for the handle.
-  $effect(() => {
-    if (activePanel && activePanel !== 'settings') lastPanel = activePanel;
-    if (foldsEmpty(adminLayout, activePanel) && !panelFolded) panelFolded = true;
-  });
-
   // A fold asked for is unfolded alone, focused and lit once its panel has drawn it, and brought into view once the other folds have closed.
   $effect(() => {
     const want = foldFocus;
@@ -1326,39 +1287,43 @@ export function effects() {
   $effect(() => {
     if (panelsPref !== 'remember') {
       localStorage.removeItem(PANEL_OPEN_KEY);
-      localStorage.removeItem(PANEL_FOLDED_KEY);
       return;
     }
-    if (activePanel) localStorage.setItem(PANEL_OPEN_KEY, activePanel);
+    // Only a pinned panel is remembered: one standing over the page closes as the pointer leaves.
+    if (activePanel && panelPinned) localStorage.setItem(PANEL_OPEN_KEY, activePanel);
     else localStorage.removeItem(PANEL_OPEN_KEY);
-    if (panelFolded) localStorage.setItem(PANEL_FOLDED_KEY, '1');
-    else localStorage.removeItem(PANEL_FOLDED_KEY);
   });
 
 
   // The steps are measured in the chrome's own pixels, so a larger «Text size» folds the top bar sooner.
   $effect(() => {
-    const extra = FOLD_OFFSET[adminLayout] ?? 0;
     const zoom = adminTextSize / 100;
     const sync = () => {
       const room = window.innerWidth / zoom;
-      folded.labels = room <= FOLD_LABELS;
-      for (const [key, px] of Object.entries(FOLD_MQ)) folded[key] = room <= px + extra;
+      for (const [key, px] of Object.entries(FOLD_MQ)) folded[key] = room <= px;
     };
     sync();
     window.addEventListener('resize', sync);
     return () => window.removeEventListener('resize', sync);
   });
 
-  /* A cluster that has unfolded again has no menu, so its choice is cleared; the Site menu, the sizes, the page switcher and the steps belong to no cluster. */
+  /* A panel lying over the page closes on Escape and on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. */
   $effect(() => {
-    if (toolMenu && !['site', 'phone', 'screen', 'page', 'steps', 'publish'].includes(toolMenu) && !folded[toolMenu]) toolMenu = null;
+    if (!activePanel || panelPinned) return;
+    const onDown = (e) => { if (!e.target?.closest?.('.panel, .rail, .confirm-dialog')) closePanel(); };
+    const onKey = (e) => { if (e.key === 'Escape' && !confirmBox && !e.defaultPrevented) closePanel(); };
+    document.addEventListener('pointerdown', onDown, true);
+    document.addEventListener('keydown', onKey);
+    return () => {
+      document.removeEventListener('pointerdown', onDown, true);
+      document.removeEventListener('keydown', onKey);
+    };
   });
 
   /* One open tool menu at a time; a press in a question asked from the menu, or Escape answering it, leaves the menu open. */
   $effect(() => {
     if (!toolMenu) return;
-    const onDown = (e) => { if (!toolMenuEl?.contains(e.target) && !e.target?.closest?.('.confirm-dialog, .publish-wrap')) toolMenu = null; };
+    const onDown = (e) => { if (!toolMenuEl?.contains(e.target) && !e.target?.closest?.('.confirm-dialog, .rail-help')) toolMenu = null; };
     const onKey = (e) => { if (e.key === 'Escape' && !confirmBox) toolMenu = null; };
     // Focus moving into the preview is no press outside: a press in the preview closes the menu from there (preview.svelte.js).
     const onBlur = () => { if (document.activeElement?.tagName !== 'IFRAME') toolMenu = null; };
@@ -1483,16 +1448,28 @@ export const shellState = {
   get activePanel() { return activePanel; },
   get panelDrawn() { return panelDrawn; },
   set activePanel(v) {
-    if (WINDOW_TABS.includes(v)) {
-      draftsState.openDrafts();
-      return;
-    }
     activePanel = v;
-    if (v) panelFolded = false;
+    // A panel opened from anywhere but a rest on its destination stands pinned beside the page, and its destination opens on it next.
+    panelPinned = Boolean(v);
+    const dest = destinationOf(v);
+    if (dest) destTabs[dest] = v;
   },
-  PANEL_GROUPS,
   PANEL_IDS,
-  PANEL_GROUP_KEYS,
+  get activeDestination() { return activeDestination; },
+  get destTabbed() { return destTabbed; },
+  get panelPinned() { return panelPinned; },
+  set panelPinned(v) { panelPinned = v; },
+  get destTabs() { return destTabs; },
+  openDestination,
+  pressDestination,
+  restOnDestination,
+  restOff,
+  restKeep,
+  holdPanel,
+  closePanel,
+  get panelHover() { return panelHover; },
+  setPanelHover,
+  get PANEL_HOVER_OPTIONS() { return PANEL_HOVER_OPTIONS; },
   get PANEL_LABELS() { return PANEL_LABELS; },
   PANEL_INTROS,
   LANG_OPTIONS,
@@ -1502,7 +1479,6 @@ export const shellState = {
   sitePackLangs,
   adminLangChoice,
   setAdminLang,
-  togglePanel,
   loadPanelData,
   reducedMotion,
   checkAuth,
@@ -1512,22 +1488,15 @@ export const shellState = {
   set guidesOn(v) { guidesOn = v; },
   get livePhoneOn() { return livePhoneOn; },
   toggleLivePhone,
+  setLivePhone,
   get settingsOpen() { return settingsOpen; },
   get spellcheckPref() { return spellcheckPref; },
   setSpellcheck,
   get linkEditorPref() { return linkEditorPref; },
   setLinkEditor,
   set settingsOpen(v) { settingsOpen = v; },
-  ADMIN_LAYOUTS,
-  get ADMIN_LAYOUT_OPTIONS() { return ADMIN_LAYOUT_OPTIONS; },
   get updateNotice() { return updateNotice; },
   get UPDATE_NOTICE_OPTIONS() { return UPDATE_NOTICE_OPTIONS; },
-  get panelFolded() { return panelFolded; },
-  set panelFolded(v) { panelFolded = v; },
-  unfoldPanel,
-  get adminLayout() { return adminLayout; },
-  set adminLayout(v) { adminLayout = v; },
-  setAdminLayout,
   get layoutPickerPref() { return layoutPickerPref; },
   set layoutPickerPref(v) { layoutPickerPref = v; },
   setLayoutPicker,
@@ -1556,16 +1525,6 @@ export const shellState = {
   get csvPreviewPref() { return csvPreviewPref; },
   get pageSettingsPref() { return pageSettingsPref; },
   get pressFeel() { return pressFeel; },
-  get tabMenus() { return tabMenus; },
-  setTabMenus,
-  get tabMenuStay() { return tabMenuStay; },
-  setTabMenuStay,
-  get TAB_MENU_OPTIONS() { return TAB_MENU_OPTIONS; },
-  get sidebarFolds() { return sidebarFolds; },
-  setSidebarFolds,
-  get SIDEBAR_FOLDS_OPTIONS() { return SIDEBAR_FOLDS_OPTIONS; },
-  get panelTabMenus() { return panelTabMenus; },
-  setPanelTabMenus,
   setPressFeel,
   get PRESS_OPTIONS() { return PRESS_OPTIONS; },
   get canvasCover() { return canvasCover; },
@@ -1578,9 +1537,6 @@ export const shellState = {
   get PAGE_SETTINGS_OPTIONS() { return PAGE_SETTINGS_OPTIONS; },
   setCsvPreview,
   get CSV_PREVIEW_OPTIONS() { return CSV_PREVIEW_OPTIONS; },
-  get phonePanelPref() { return phonePanelPref; },
-  setPhonePanel,
-  get PHONE_PANEL_OPTIONS() { return PHONE_PANEL_OPTIONS; },
   get phoneColumnPref() { return phoneColumnPref; },
   setPhoneColumn,
   get PHONE_COLUMN_OPTIONS() { return PHONE_COLUMN_OPTIONS; },
@@ -1593,7 +1549,6 @@ export const shellState = {
   get SETTINGS_PLACE_OPTIONS() { return SETTINGS_PLACE_OPTIONS; },
   get SETTINGS_PICTURES_OPTIONS() { return SETTINGS_PICTURES_OPTIONS; },
   FOLD_MQ,
-  FOLD_LABELS,
   get toolMenu() { return toolMenu; },
   set toolMenu(v) { toolMenu = v; },
   get toolMenuEl() { return toolMenuEl; },

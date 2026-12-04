@@ -4,6 +4,7 @@
    * It opens where it was left (keep-place.js).
    */
   import { getContext } from 'svelte';
+  import UpdatesLink from './UpdatesLink.svelte';
   import { ta } from '$engine/i18n.js';
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
@@ -29,7 +30,7 @@
   const navBands = $derived(inBands(navGroups));
   /** The section marked in the list: the one in view, or the first one a search leaves when it hides that one. */
   const marked = $derived(navGroups.some((g) => g.id === current) ? current : navGroups[0]?.id);
-  const GROUP_ICONS = { design: 'designs', menu: 'panel_properties', panels: 'foldLeft', open: 'external', canvas: 'panel_grid', look: 'panel_theme', editing: 'pencil', window: 'device_desktop', grid: 'gridToggle', site: 'panel_site' };
+  const GROUP_ICONS = { design: 'designs', menu: 'panel_properties', open: 'external', canvas: 'panel_grid', look: 'panel_theme', editing: 'pencil', window: 'device_desktop', grid: 'gridToggle', site: 'panel_site' };
 
   const close = () => dialogEl?.close();
 
@@ -157,6 +158,7 @@
       <div class="st-head">
         <h2 id="st-title">{ta('settings.title')}</h2>
         <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} />
+        <UpdatesLink />
         <span class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</span>
         <button type="button" class="st-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
       </div>
@@ -205,6 +207,7 @@
         </div>
         <span class="st-nav-end"></span>
         {@render keys()}
+        <UpdatesLink />
         <span class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</span>
       </nav>
       <!-- The wheel, a finger, the keys and the scrollbar only tell that the content is scrolled by hand; the content is no control of its own -->

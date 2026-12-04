@@ -169,6 +169,10 @@ export function installTips(doc = document, { shows = () => true } = {}) {
     hide();
   });
   doc.documentElement.addEventListener('pointerleave', hide);
+  // A pointer gone into a frame moves in the frame's own document, so the tooltip closes as it goes in.
+  doc.addEventListener('pointerout', (event) => {
+    if ((shown || pending) && event.relatedTarget instanceof win.HTMLIFrameElement) hide();
+  });
   doc.addEventListener('focusin', (event) => {
     const target = event.target instanceof win.Element ? event.target : null;
     const holder = target?.closest('[data-tip]');

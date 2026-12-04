@@ -7,10 +7,10 @@
  *
  * 1. `flex-wrap: wrap` sneaks back into the topbar, and it becomes two rows
  *    again.
- * 2. The steps are set by the shell (FOLD_LABELS, FOLD_MQ) in the chrome's own
- *    pixels and read by the CSS ladder as data-fold keys, so a cluster and the
+ * 2. The steps are set by the shell (FOLD_MQ) in the chrome's own pixels and
+ *    read by the CSS ladder as data-fold keys, so a part of the bar and the
  *    rules around it fold together at any «Text size».
- * 3. The short forms (the number in the mobile badge) are hidden by default
+ * 3. The short forms (the save state's short words) are hidden by default
  *    and enabled in a fold step with a stronger
  *    specificity. Source order then decides: if the default rule comes after
  *    the query, it wins, and the short form stays invisible at exactly the
@@ -53,8 +53,8 @@ for (const selector of ['.topbar', '.topbar-group']) {
    query elsewhere in the file does not count as a step. */
 const FOLD = CSS.slice(CSS.indexOf('---- The fold steps'));
 
-/** The fold keys the ladder in app.css turns on: `.editor[data-fold~="<key>"]`. */
-const cssKeys = () => new Set([...FOLD.matchAll(/\.editor\[data-fold~="(\w+)"\]/g)].map((m) => m[1]));
+/** The fold keys the ladder in app.css and the save state turn on: `.editor[data-fold~="<key>"]`. */
+const cssKeys = () => new Set([...(FOLD + readFileSync(new URL('../editor/src/shell/SaveState.svelte', import.meta.url), 'utf-8')).matchAll(/\.editor\[data-fold~="(\w+)"\]/g)].map((m) => m[1]));
 
 /** The thresholds in FOLD_MQ, that is the steps that swap a cluster for a menu. */
 function jsSteps() {
@@ -65,50 +65,39 @@ function jsSteps() {
   );
 }
 
-test('the clusters fold one at a time, after the buttons lose their words', () => {
-  const steps = Object.values(jsSteps());
-  assert.equal(steps.length, 3, 'expected three clusters with one threshold each');
-  assert.equal(new Set(steps).size, 3, 'two clusters share a threshold, and the jump becomes twice as large');
-  const labels = Number(SRC.match(/const FOLD_LABELS = (\d+);/)?.[1]);
-  assert.ok(steps.every((px) => px < labels), 'the words go first');
+test('the bar folds in steps, the save state\'s short words first', () => {
+  assert.deepEqual(jsSteps(), { save: 1399 }, 'the save state reads «Saved» on a window narrower than 1400 px');
+  const save = readFileSync(new URL('../editor/src/shell/SaveState.svelte', import.meta.url), 'utf-8');
+  const css = save.match(/<style>([\s\S]*?)<\/style>/)[1];
+  const hidden = css.search(/\.save-short \{\s*display: none;/);
+  const shown = css.search(/:global\(\.editor\[data-fold~="save"\]\) \.save-short \{\s*display: inline;/);
+  assert.ok(hidden >= 0 && shown > hidden, 'the short words are hidden by default and shown in the step, after the default');
+  assert.match(css, /:global\(\.editor\[data-fold~="save"\]\) \.save-long \{\s*display: none;/);
 });
 
-test('the ladder in app.css is set by the shell, never by the window\'s own width, so «Text size» folds it sooner', () => {
-  assert.doesNotMatch(FOLD.slice(0, FOLD.indexOf('.toolset')), /@media/, 'no step asks the window');
-  const keys = cssKeys();
-  for (const key of keys) assert.ok(key === 'labels' || key in jsSteps(), `the ladder names a fold «${key}» the shell does not set`);
-  assert.ok(keys.has('labels') && keys.has('view') && keys.has('zoom'));
+test('the ladder is set by the shell, never by the window\'s own width, so «Text size» folds it sooner', () => {
+  assert.doesNotMatch(FOLD.slice(0, FOLD.indexOf('.toolmenu {')), /@media/, 'no step asks the window');
+  for (const key of cssKeys()) assert.ok(key in jsSteps(), `the ladder names a fold «${key}» the shell does not set`);
   assert.match(SRC, /const room = window\.innerWidth \/ zoom;/, 'the room is the chrome\'s own');
-  assert.match(SRC, /folded\[key\] = room <= px \+ extra;/, 'a layout that folds earlier folds by its offset');
+  assert.match(SRC, /folded\[key\] = room <= px;/, 'each step folds at its own width');
   assert.match(readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf-8'), /data-fold=\{Object\.keys\(ed\.folded\)\.filter\(\(key\) => ed\.folded\[key\]\)\.join\(' '\)\}/);
 });
 
-for (const short of ['.badge-mini']) {
-  test(`${short} is hidden before it is enabled`, () => {
-    const hidden = NO_COMMENTS.search(new RegExp(`\\${short}[^{]*\\{[^}]*display:\\s*none`));
-    const shown = NO_COMMENTS.search(new RegExp(`\\${short}\\s*\\{\\s*display:\\s*inline`));
-    assert.ok(hidden >= 0, `${short} lacks a default display: none`);
-    assert.ok(shown >= 0, `${short} is never enabled in any fold step`);
-    assert.ok(
-      hidden < shown,
-      `${short} is hidden AFTER it is enabled; with equal specificity the default then wins`,
-    );
-  });
-}
-
-test('the top bar\'s buttons and groups stand one height, and the tool groups\' icons on whole pixels', () => {
-  // The tool groups' icon buttons at one even size: a drawing of 12 or 14 px stands on whole pixels in the middle of a 40 px button, and a group of 26 px buttons is 32 px tall.
-  assert.match(NO_COMMENTS, /\.toolgrp > \.ghost:not\([^{]*\{\s*justify-content: center;\s*box-sizing: border-box;\s*width: 40px;\s*height: 26px;\s*padding: 0;/);
-  // The bar's own buttons as tall as the groups, whatever they hold (Publish with its count).
-  assert.match(NO_COMMENTS, /\.topbar \.topbar-tall:not\([^{]*\{\s*box-sizing: border-box;\s*height: 32px;/);
+test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the drawn order', () => {
+  assert.match(NO_COMMENTS, /\.topbar \{[^}]*height: 48px;/);
+  assert.match(NO_COMMENTS, /\.topbar :is\(\.topbar-tall, \.bar-btn, \.publish-btn\):not\([^{]*\{\s*box-sizing: border-box;\s*height: 32px;/);
+  assert.match(NO_COMMENTS, /\.device-seg \{[^}]*height: 32px;/);
   const topbar = readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8');
-  assert.match(topbar, /class="primary publish-btn topbar-tall"/, 'Publish');
-  assert.match(topbar, /class="ghost topbar-tall"\s*disabled=\{Boolean\(ed\.looking\)\}\s*onclick=\{ed\.toggleChrome\}/, 'Clean view, resting while a saved draft is looked at');
+  const markup = topbar.slice(topbar.indexOf('<header'));
+  const order = ['<PageSwitcher', 'class="device-seg"', 'lbl.view.both', 'class="zoom-cap"', 'class="topbar-mid"', '<UndoButtons', '<SaveState', "ta('ui.preview')", '<PersonMenu', 'publish-btn'];
+  const at = order.map((mark) => markup.indexOf(mark));
+  assert.ok(at.every((i) => i >= 0), `every control stands: ${order.filter((_, i) => at[i] < 0)}`);
+  assert.deepEqual([...at].sort((x, y) => x - y), at, 'in the drawn order');
+  assert.match(topbar, /class="bar-btn" disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
   assert.match(readFileSync(new URL('../editor/src/shell/PageSwitcher.svelte', import.meta.url), 'utf-8'), /class="ghost page-btn topbar-tall"/, 'the page\'s name');
-  // Undo and redo as tall as a tool group's buttons, in a frame like theirs.
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf-8');
-  assert.match(undo, /\.undo-btn,\s*\.undo-caret \{\s*display: grid;\s*place-items: center;\s*height: 26px;/);
-  assert.match(undo, /\.undo-group \{[^}]*padding: 2px;[^}]*border: 1px solid/);
+  assert.match(undo, /\.undo-btn,\s*\.undo-caret \{\s*display: grid;\s*place-items: center;\s*box-sizing: border-box;\s*width: 32px;\s*height: 32px;/);
+  assert.doesNotMatch(undo.match(/\.undo-group \{[^}]*\}/)[0], /border:/, 'without a frame');
 });
 
 test('the Publish count is centred on its digits, and the Publish menu ends inside the window with what waits scrolling in a box of its own', () => {

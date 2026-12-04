@@ -16,6 +16,7 @@ import { blocksState } from './blocks.svelte.js';
 import { bridgeState } from './bridge.svelte.js';
 import { historyState } from './history.svelte.js';
 import { publishState } from './publish.svelte.js';
+import { draftsState } from './drafts.svelte.js';
 
 /** Whether the palette stands open over the editor. */
 let paletteOpen = $state(false);
@@ -57,7 +58,7 @@ function buildCommands() {
   if (publishState.publishGoing.size) add('publish', 'actions', ta('ui.publish'), () => publishState.publishTicked());
   add('undo', 'actions', ta('shortcuts.undo'), () => historyState.undo());
   add('redo', 'actions', ta('shortcuts.redo'), () => historyState.redo());
-  add('clean', 'actions', ta('ui.cleanView'), () => previewState.toggleChrome());
+  add('clean', 'actions', ta('ui.preview'), () => previewState.toggleChrome());
   add('grid', 'actions', ta(shellState.gridOn ? 'palette.gridOff' : 'palette.gridOn'), () => shellState.toggleGrid());
   add('guides', 'actions', ta(shellState.guidesOn ? 'palette.guidesOff' : 'palette.guidesOn'), () => shellState.toggleGuides());
   for (const d of previewState.devices) {
@@ -80,10 +81,11 @@ function buildCommands() {
     add(`section-go:${section.id}`, 'pages', ta('palette.goSection', { n: i + 1 }), () => previewState.bridge?.sendScrollSection(section.id), section.anchor ? `#${section.anchor}` : '');
   });
 
-  // The panels.
-  for (const id of shellState.PANEL_GROUPS.flat()) {
+  // The panels, and Drafts in its window.
+  for (const id of shellState.PANEL_IDS) {
     add(`panel:${id}`, 'panels', ta('palette.openPanel', { panel: shellState.PANEL_LABELS[id] }), () => { shellState.activePanel = id; });
   }
+  add('panel:drafts', 'panels', ta('palette.openPanel', { panel: ta('panel.drafts') }), () => draftsState.openDrafts());
 
   // The blocks the Blocks panel adds in one press: a kind that asks for a file or opens a picker is left out, and the shop's while the shop is off.
   const shop = blocksState.shopBlocksOn();

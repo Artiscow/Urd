@@ -1,5 +1,5 @@
 <script>
-  /* The Site panel: the site's name, icon, language and place, the content width, the calendars, the links and the shop, each a fold (lib/panel-folds.js). */
+  /* The Site panel: the site's name, icon, language and place, the content width, the calendars, the links and the shop, each a fold. */
   import { getContext } from 'svelte';
   import { WIDTH_MIN, WIDTH_MAX, WIDTH_STEP, WIDTH_DEFAULT, GUTTER_MIN, GUTTER_MAX, GUTTER_STEP, GUTTER_DEFAULT, WIDTH_PRESETS, GUTTER_PRESETS, REF_SCREENS, clampWidth, clampGutter, contentBand, presetOf } from '../lib/content-width.js';
   import { MOBILE_GAP, mobileGapOf } from '$engine/migrate.js';

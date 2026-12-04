@@ -5,6 +5,7 @@
 
 /** Each part's code, by the name the admin asks for it by. */
 const LOADERS = {
+  SectionsPanel: () => import('../panels/SectionsPanel.svelte'),
   NavPanel: () => import('../panels/NavPanel.svelte'),
   SitePanel: () => import('../panels/SitePanel.svelte'),
   LegalPanel: () => import('../panels/LegalPanel.svelte'),
@@ -33,6 +34,7 @@ const LOADERS = {
 
 /** The side panels loaded on demand, by the panel's id: the shell holds what reaches into a panel until its code is in (shellState.panelDrawn). */
 export const PANEL_PARTS = Object.freeze({
+  sections: 'SectionsPanel',
   nav: 'NavPanel',
   site: 'SitePanel',
   legal: 'LegalPanel',

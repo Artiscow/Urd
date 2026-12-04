@@ -1,9 +1,9 @@
 /**
- * How long ago (editor/src/lib/time-ago.js): nothing under a minute, then minutes, hours and days in the language asked for, and the browser's own for a code Intl rejects.
+ * How long ago and when (editor/src/lib/time-ago.js): nothing under a minute, then minutes, hours and days, and a day with its clock, in the language asked for.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { timeAgo } from '../editor/src/lib/time-ago.js';
+import { timeAgo, dayAndTime } from '../editor/src/lib/time-ago.js';
 
 const now = Date.UTC(2026, 10, 8, 12, 0, 0);
 const min = 60_000;
@@ -19,4 +19,14 @@ test('under a minute is nothing, then minutes, hours and days', () => {
 test('the admin language shapes the words, and a code Intl rejects does not throw', () => {
   assert.match(timeAgo(now - 5 * min, 'nb', now), /min/);
   assert.ok(timeAgo(now - 5 * min, 'xx-not-a-code!', now).length > 0);
+});
+
+test('a day and its clock: today and yesterday by name, an earlier day by its date', () => {
+  const at = (days, hours) => new Date(2026, 10, 8 - days, hours, 40).getTime();
+  const local = new Date(2026, 10, 8, 18, 0).getTime();
+  assert.match(dayAndTime(at(0, 12), 'en-GB', local), /^Today 12:40$/);
+  assert.match(dayAndTime(at(1, 18), 'en-GB', local), /^Yesterday 18:40$/);
+  assert.match(dayAndTime(at(3, 9), 'en-GB', local), /5 Nov.*09:40/);
+  assert.match(dayAndTime(at(0, 12), 'nb', local), /^I dag 12[.:]40$/);
+  assert.ok(dayAndTime(at(0, 12), 'xx-not-a-code!', local).length > 0);
 });

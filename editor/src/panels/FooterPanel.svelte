@@ -1,5 +1,5 @@
 <script>
-  /* The Footer panel: each part of the footer a fold of the row kit, reached from its tab's menu (lib/panel-folds.js). */
+  /* Design's Footer tab: each part of the footer a fold of the row kit. */
   import { getContext } from 'svelte';
   import Fold from '../lib/rows/Fold.svelte';
   import Setting from '../lib/rows/Setting.svelte';

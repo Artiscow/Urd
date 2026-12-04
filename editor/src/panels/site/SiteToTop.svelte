@@ -1,5 +1,5 @@
 <script>
-  /* The site's «Back to top» button in the Site panel: its look, size, placement and showing, each choice one undo step in `site.layout.toTop`. */
+  /* The site's «Back to top» button, each choice one undo step in `site.layout.toTop`; `part` 'phone' draws its phone rows alone. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { toTopOf, toTopShapeOf, toTopOutline, TOTOP_SHAPED, TOTOP_WORDED, TOTOP_AFTER, TOTOP_TEXT_MAX, TOTOP_SIZES, TOTOP_HOVERS, TOTOP_PRESSES, TOTOP_LINES, TOTOP_LINE_WIDTH, TOTOP_ICON_SIZE, TOTOP_FILLS, toTopFillsWhole } from '$engine/totop.js';
@@ -20,6 +20,7 @@
   import ShapeWindow from '../../lib/ShapeWindow.svelte';
   import { ICONS } from '../../lib/icons.js';
 
+  const { part = 'all' } = $props();
   const ed = getContext('urd-editor');
   const set = $derived(toTopOf(ed.siteDraft, shapeModel));
   const shaped = $derived(TOTOP_SHAPED.includes(set.design));
@@ -142,123 +143,12 @@
   const sizeShown = $derived(!whole);
 </script>
 
-<Setting key="show">
-  <SwitchRow label={ta('lbl.toTopShow')} checked={set.show} onchange={(on) => write('show', on, true)} />
-</Setting>
-{#if set.show}
-  <SubHeading text={ta('group.toTopLook')} />
-  <!-- The design first, chosen as «Choosing a design» asks; what belongs to it stands directly under it -->
-  <Setting key="design">
-    <LookChoice label={ta('lbl.design')} value={ta(`toTopDesign.${set.design}`)} picture={`/admin/designs/totop-${set.design}.webp`} current={set.design}
-      designs={() => pictureList(toTopDesignSource({}))}
-      onpick={(id) => ed.setToTopDesign(id)}
-      onopen={() => (ed.designPicker = { kind: 'totop' })} />
-  </Setting>
-  {#if worded}
-    <!-- The words of the worded designs, the site language's own while empty -->
-    <Setting key="text">
-      <label class="field-stack" data-tip={ta('tip.toTopWords')}>{ta('lbl.toTopWords')}
-        <input type="text" maxlength={TOTOP_TEXT_MAX} value={ed.siteDraft.layout?.toTop?.text ?? ''} placeholder={ta('ph.toTopWords')}
-          oninput={(e) => write('text', e.currentTarget.value, '', 'edit:site-totop-text')} />
-      </label>
-    </Setting>
-  {/if}
-  {#if wordsAlone}
-    <!-- The words alone answer the mouse and a touch as the menu's links do, and stand over a line of the owner's choosing -->
-    <Setting key="hover">
-      <SelectRow inline label={ta('lbl.toTopHover')} value={set.hover}
-        options={TOTOP_HOVERS.map((id) => [id, ta(`opt.hover.${id}`)])}
-        onchange={(v) => write('hover', v, 'standard')} />
-    </Setting>
-    <!-- A touch on a phone, where phones show the button -->
-    {#if set.phone}
-      <Setting key="press">
-        <SelectRow inline label={ta('lbl.navPress')} title={ta('tip.toTopPress')} value={set.press ?? ''}
-          options={[['', ta('opt.navPress.none')], ...TOTOP_PRESSES.map((id) => [id, ta(`opt.navPress.${id}`)])]}
-          onchange={(v) => write('press', v, '')} />
-      </Setting>
-    {/if}
-    <Setting key="line">
-      <SelectRow inline label={ta('lbl.toTopLine')} value={set.line}
-        options={TOTOP_LINES.map((id) => [id, ta(`opt.toTopLine.${id}`)])}
-        onchange={(v) => write('line', v, 'solid')} />
-    </Setting>
-    {#if set.line !== 'none'}
-      <Setting key="lineWidth">
-        <SliderRow label={ta('lbl.toTopLineWidth')} value={set.lineWidth} min={TOTOP_LINE_WIDTH.min} max={TOTOP_LINE_WIDTH.max} step={TOTOP_LINE_WIDTH.step}
-          shown={`${set.lineWidth} px`} oninput={(v) => write('lineWidth', v, TOTOP_LINE_WIDTH.standard, 'edit:site-totop-line')} />
-      </Setting>
-    {/if}
-  {/if}
-  {#if shaped}
-    <!-- The shape: its picture and its name, opening the shape window -->
-    <Setting key="shape">
-      <PictureRow label={ta('lbl.shape')} value={shapeName} picture={shapePicture} onclick={() => (shapeOpen = true)} />
-    </Setting>
-  {/if}
-  <!-- The mark in place of the arrow and its size in one row: a character, a drawn icon or a picture, the bin taking it back to the arrow -->
-  <Setting key={sizeShown ? 'iconSize' : null}>
-    <div class="ctl-row totop-mark">
-      <span class="row-label" data-tip={ta('tip.toTopIcon')}>{ta('lbl.toTopIcon')}</span>
-      <span class="totop-mark-line">
-        <GlyphPicker value={set.glyph} blank={ICONS.up} icon={set.icon} image={set.image}
-          onpick={(glyph) => writeMark({ glyph })}
-          onicon={(id) => writeMark({ icon: id })}
-          onimage={(dataUrl) => writeMark({ image: dataUrl })}
-          onremove={ownMark ? () => writeMark({}) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
-        {#if sizeShown}
-          <span class="totop-mark-size" data-tip={sizeLabel}>
-            <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
-              shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
-          </span>
-        {/if}
-      </span>
-    </div>
-  </Setting>
-  {#if fillShown}
-    <!-- A picture of the owner's own on a shaped design: inside the button's edge, or over the whole button -->
-    <Setting key="fill">
-      <Choice label={ta('lbl.toTopFill')} value={set.fill}
-        options={TOTOP_FILLS.map((id) => [id, ta(`opt.toTopFill.${id}`), ta(`tip.toTopFill.${id}`)])}
-        onchange={(v) => write('fill', v, TOTOP_FILLS[0])} />
-    </Setting>
-  {/if}
-  {#if whole}
-    <!-- Over a picture that fills the whole button: nothing, or a mark, the arrow until a drawn icon or a character takes its place, with its size -->
-    <Setting key="over">
-      <Choice label={ta('lbl.toTopOver')} value={over ? 'mark' : 'none'}
-        options={[['none', ta('opt.toTopOver.none')], ['mark', ta('opt.toTopOver.mark')]]}
-        onchange={(v) => write('over', v === 'mark' ? {} : null, null)} />
-    </Setting>
-    {#if over}
-      <Setting key="iconSize">
-        <div class="ctl-row totop-mark">
-          <span class="row-label">{ta('lbl.toTopIcon')}</span>
-          <span class="totop-mark-line">
-            <GlyphPicker value={over.glyph} blank={ICONS.up} icon={over.icon}
-              onpick={(glyph) => write('over', { glyph }, null)}
-              onicon={(id) => write('over', { icon: id }, null)}
-              onremove={markOwn ? () => write('over', {}, null) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
-            <span class="totop-mark-size" data-tip={sizeLabel}>
-              <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
-                shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
-            </span>
-          </span>
-        </div>
-      </Setting>
-    {/if}
-  {/if}
-  <!-- The colours of the parts the design shows, side by side, each taken away by the bin on its own swatch; a picture filling a shaped button leaves none -->
-  {#if colourItems.length}
-    <Setting key="colors">
-      <ColoursRow label={ta('lbl.colors')} items={colourItems} tokens={ed.themeSwatches()} />
-    </Setting>
-  {/if}
-
-  <!-- The size's and the placement's segments carry their names above them, as the fold's subheadings stand, with the reset at the end of that line -->
-  <Setting key="size">
-    <Choice stack label={ta('group.toTopSize')} value={set.size} options={sizeOptions()}
-      onchange={(v) => write('size', v, 'm')} />
+{#if part === 'phone'}
+  <!-- Design's Phone tab: whether phones show the button, and its size there -->
+  <Setting key="phone">
+    <Choice label={ta('lbl.toTopPhone')} value={set.phone ? 'show' : 'hide'}
+      options={[['show', ta('opt.showHide.show')], ['hide', ta('opt.showHide.hide')]]}
+      onchange={(v) => write('phone', v === 'show', true)} />
   </Setting>
   {#if set.phone}
     <Setting key="phoneSize">
@@ -267,29 +157,156 @@
         onchange={(v) => write('phoneSize', v, '')} />
     </Setting>
   {/if}
+{:else}
+  <Setting key="show">
+    <SwitchRow label={ta('lbl.toTopShow')} checked={set.show} onchange={(on) => write('show', on, true)} />
+  </Setting>
+  {#if set.show}
+    <SubHeading text={ta('group.toTopLook')} />
+    <!-- The design first, chosen as «Choosing a design» asks; what belongs to it stands directly under it -->
+    <Setting key="design">
+      <LookChoice label={ta('lbl.design')} value={ta(`toTopDesign.${set.design}`)} picture={`/admin/designs/totop-${set.design}.webp`} current={set.design}
+        designs={() => pictureList(toTopDesignSource({}))}
+        onpick={(id) => ed.setToTopDesign(id)}
+        onopen={() => (ed.designPicker = { kind: 'totop' })} />
+    </Setting>
+    {#if worded}
+      <!-- The words of the worded designs, the site language's own while empty -->
+      <Setting key="text">
+        <label class="field-stack" data-tip={ta('tip.toTopWords')}>{ta('lbl.toTopWords')}
+          <input type="text" maxlength={TOTOP_TEXT_MAX} value={ed.siteDraft.layout?.toTop?.text ?? ''} placeholder={ta('ph.toTopWords')}
+            oninput={(e) => write('text', e.currentTarget.value, '', 'edit:site-totop-text')} />
+        </label>
+      </Setting>
+    {/if}
+    {#if wordsAlone}
+      <!-- The words alone answer the mouse and a touch as the menu's links do, and stand over a line of the owner's choosing -->
+      <Setting key="hover">
+        <SelectRow inline label={ta('lbl.toTopHover')} value={set.hover}
+          options={TOTOP_HOVERS.map((id) => [id, ta(`opt.hover.${id}`)])}
+          onchange={(v) => write('hover', v, 'standard')} />
+      </Setting>
+      <!-- A touch on a phone, where phones show the button -->
+      {#if set.phone}
+        <Setting key="press">
+          <SelectRow inline label={ta('lbl.navPress')} title={ta('tip.toTopPress')} value={set.press ?? ''}
+            options={[['', ta('opt.navPress.none')], ...TOTOP_PRESSES.map((id) => [id, ta(`opt.navPress.${id}`)])]}
+            onchange={(v) => write('press', v, '')} />
+        </Setting>
+      {/if}
+      <Setting key="line">
+        <SelectRow inline label={ta('lbl.toTopLine')} value={set.line}
+          options={TOTOP_LINES.map((id) => [id, ta(`opt.toTopLine.${id}`)])}
+          onchange={(v) => write('line', v, 'solid')} />
+      </Setting>
+      {#if set.line !== 'none'}
+        <Setting key="lineWidth">
+          <SliderRow label={ta('lbl.toTopLineWidth')} value={set.lineWidth} min={TOTOP_LINE_WIDTH.min} max={TOTOP_LINE_WIDTH.max} step={TOTOP_LINE_WIDTH.step}
+            shown={`${set.lineWidth} px`} oninput={(v) => write('lineWidth', v, TOTOP_LINE_WIDTH.standard, 'edit:site-totop-line')} />
+        </Setting>
+      {/if}
+    {/if}
+    {#if shaped}
+      <!-- The shape: its picture and its name, opening the shape window -->
+      <Setting key="shape">
+        <PictureRow label={ta('lbl.shape')} value={shapeName} picture={shapePicture} onclick={() => (shapeOpen = true)} />
+      </Setting>
+    {/if}
+    <!-- The mark in place of the arrow and its size in one row: a character, a drawn icon or a picture, the bin taking it back to the arrow -->
+    <Setting key={sizeShown ? 'iconSize' : null}>
+      <div class="ctl-row totop-mark">
+        <span class="row-label" data-tip={ta('tip.toTopIcon')}>{ta('lbl.toTopIcon')}</span>
+        <span class="totop-mark-line">
+          <GlyphPicker value={set.glyph} blank={ICONS.up} icon={set.icon} image={set.image}
+            onpick={(glyph) => writeMark({ glyph })}
+            onicon={(id) => writeMark({ icon: id })}
+            onimage={(dataUrl) => writeMark({ image: dataUrl })}
+            onremove={ownMark ? () => writeMark({}) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
+          {#if sizeShown}
+            <span class="totop-mark-size" data-tip={sizeLabel}>
+              <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
+                shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
+            </span>
+          {/if}
+        </span>
+      </div>
+    </Setting>
+    {#if fillShown}
+      <!-- A picture of the owner's own on a shaped design: inside the button's edge, or over the whole button -->
+      <Setting key="fill">
+        <Choice label={ta('lbl.toTopFill')} value={set.fill}
+          options={TOTOP_FILLS.map((id) => [id, ta(`opt.toTopFill.${id}`), ta(`tip.toTopFill.${id}`)])}
+          onchange={(v) => write('fill', v, TOTOP_FILLS[0])} />
+      </Setting>
+    {/if}
+    {#if whole}
+      <!-- Over a picture that fills the whole button: nothing, or a mark, the arrow until a drawn icon or a character takes its place, with its size -->
+      <Setting key="over">
+        <Choice label={ta('lbl.toTopOver')} value={over ? 'mark' : 'none'}
+          options={[['none', ta('opt.toTopOver.none')], ['mark', ta('opt.toTopOver.mark')]]}
+          onchange={(v) => write('over', v === 'mark' ? {} : null, null)} />
+      </Setting>
+      {#if over}
+        <Setting key="iconSize">
+          <div class="ctl-row totop-mark">
+            <span class="row-label">{ta('lbl.toTopIcon')}</span>
+            <span class="totop-mark-line">
+              <GlyphPicker value={over.glyph} blank={ICONS.up} icon={over.icon}
+                onpick={(glyph) => write('over', { glyph }, null)}
+                onicon={(id) => write('over', { icon: id }, null)}
+                onremove={markOwn ? () => write('over', {}, null) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
+              <span class="totop-mark-size" data-tip={sizeLabel}>
+                <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
+                  shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
+              </span>
+            </span>
+          </div>
+        </Setting>
+      {/if}
+    {/if}
+    <!-- The colours of the parts the design shows, side by side, each taken away by the bin on its own swatch; a picture filling a shaped button leaves none -->
+    {#if colourItems.length}
+      <Setting key="colors">
+        <ColoursRow label={ta('lbl.colors')} items={colourItems} tokens={ed.themeSwatches()} />
+      </Setting>
+    {/if}
 
-  <Setting key="place">
-    <Choice stack label={ta('lbl.toTopPlace')} title={ta('tip.toTopPlace')} value={set.place}
-      options={[['corner', ta('opt.toTopPlace.corner')], ['content', ta('opt.toTopPlace.content')]]}
-      onchange={(v) => write('place', v, 'corner')} />
-  </Setting>
-  <Setting key="side">
-    <Choice label={ta('lbl.toTopSide')} value={set.side}
-      options={[['left', ta('common.left')], ['right', ta('common.right')]]}
-      onchange={(v) => write('side', v, 'right')} />
-  </Setting>
+    <!-- The size's and the placement's segments carry their names above them, as the fold's subheadings stand, with the reset at the end of that line -->
+    <Setting key="size">
+      <Choice stack label={ta('group.toTopSize')} value={set.size} options={sizeOptions()}
+        onchange={(v) => write('size', v, 'm')} />
+    </Setting>
+    {#if set.phone}
+      <Setting key="phoneSize">
+        <SelectRow inline label={ta('lbl.toTopPhoneSize')} value={set.phoneSize ?? ''}
+          options={[['', ta('opt.toTopPhoneSize.same')], ...sizeOptions()]}
+          onchange={(v) => write('phoneSize', v, '')} />
+      </Setting>
+    {/if}
 
-  <SubHeading text={ta('group.toTopShowing')} />
-  <Setting key="after">
-    <SelectRow inline label={ta('lbl.toTopAfter')} value={set.after}
-      options={TOTOP_AFTER.map((id) => [id, ta(`opt.toTopAfter.${id}`)])}
-      onchange={(v) => write('after', v, 'little')} />
-  </Setting>
-  <Setting key="phone">
-    <Choice label={ta('lbl.toTopPhone')} value={set.phone ? 'show' : 'hide'}
-      options={[['show', ta('opt.showHide.show')], ['hide', ta('opt.showHide.hide')]]}
-      onchange={(v) => write('phone', v === 'show', true)} />
-  </Setting>
+    <Setting key="place">
+      <Choice stack label={ta('lbl.toTopPlace')} title={ta('tip.toTopPlace')} value={set.place}
+        options={[['corner', ta('opt.toTopPlace.corner')], ['content', ta('opt.toTopPlace.content')]]}
+        onchange={(v) => write('place', v, 'corner')} />
+    </Setting>
+    <Setting key="side">
+      <Choice label={ta('lbl.toTopSide')} value={set.side}
+        options={[['left', ta('common.left')], ['right', ta('common.right')]]}
+        onchange={(v) => write('side', v, 'right')} />
+    </Setting>
+
+    <SubHeading text={ta('group.toTopShowing')} />
+    <Setting key="after">
+      <SelectRow inline label={ta('lbl.toTopAfter')} value={set.after}
+        options={TOTOP_AFTER.map((id) => [id, ta(`opt.toTopAfter.${id}`)])}
+        onchange={(v) => write('after', v, 'little')} />
+    </Setting>
+    <Setting key="phone">
+      <Choice label={ta('lbl.toTopPhone')} value={set.phone ? 'show' : 'hide'}
+        options={[['show', ta('opt.showHide.show')], ['hide', ta('opt.showHide.hide')]]}
+        onchange={(v) => write('phone', v === 'show', true)} />
+    </Setting>
+  {/if}
 {/if}
 {#if shapeOpen}
   <ShapeWindow shape={shapeNow} sizes={Object.values(TOTOP_SIZES)} step="site-totop-shape" onchange={writeShape} onclose={() => (shapeOpen = false)} />

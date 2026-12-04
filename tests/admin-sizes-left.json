@@ -18,7 +18,6 @@
   "lib/TextToolbar.svelte",
   "lib/UnpublishedRows.svelte",
   "panels/CollectionsPanel.svelte",
-  "panels/PhonePanel.svelte",
   "panels/collections/CollectionHeading.svelte",
   "panels/collections/CollectionList.svelte",
   "panels/collections/CollectionMenu.svelte",

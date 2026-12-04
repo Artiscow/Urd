@@ -195,7 +195,6 @@
       const target = e.target instanceof Element ? e.target : null;
       if (moreOpen && !target?.closest('.dw-more, .dw-more-btn')) closeMore();
       if (target?.closest('.dw-more')) moreByRest = false;
-      if (target?.closest('.drafts-window')) ed.keepDrafts();
       if (ed.draftsPinned || !target || target.closest('.drafts-window, [data-drafts-tab], dialog, .confirm-dialog')) return;
       ed.closeDrafts();
     };
@@ -234,8 +233,7 @@
 </script>
 
 {#if ed.draftsOpen}
-  <FloatWindow label={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} class="drafts-window" bind:el={windowEl}
-    onenter={(e) => ed.restOnDraftsWindow(true, e)} onleave={(e) => ed.restOnDraftsWindow(false, e)}>
+  <FloatWindow label={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} class="drafts-window" bind:el={windowEl}>
     {#snippet head()}
       <span class="dw-grip" aria-hidden="true">{@html GRIP}</span>
       <h2 class="dw-title">{ta('panel.drafts')}</h2>

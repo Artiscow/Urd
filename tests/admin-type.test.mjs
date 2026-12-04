@@ -21,8 +21,6 @@ const PREVIEW = readFileSync(join(ENGINE, 'preview.css'), 'utf8');
 const SITE_DRAWING = /^\.(?:tpv-[\w-]+|hover-sample)\b|^\.form-prev\b/;
 /** The preview's placeholders inside a block, drawn in the site's type at the page's own scale. */
 const IN_PAGE = /urd-(?:gallery-empty|audio-empty|product-adder|collection-image-adder|collection-empty)\b/;
-/** Rules whose own spacing stands beside 12 px text by design: the brand's word, drawn larger, and the tab menu, whose 0.8rem stands in its own rule. */
-const SPACING_OWN = new Set(['app.css .brand-word', 'app.css .rail .tab-menu-list']);
 
 /** A sheet's rules as [selector, body], comments taken out; a component's style attributes come as rules without a selector. */
 function rulesOf(name, text) {
@@ -137,8 +135,7 @@ test('help text is 16 px on lines of 1.5, at most about 60 characters wide, and 
 test('no size comes from a style directive, and no rule takes the 12 px spacing away from 12 px text', () => {
   const directives = FILES.filter((f) => f.endsWith('.svelte') && /\bstyle:font-size=/.test(readFileSync(SRC + f, 'utf8')));
   assert.deepEqual(directives, [], 'sizes stand in the stylesheet, where the floor is held');
-  const cancelled = ADMIN.filter(([f, sel]) => !SPACING_OWN.has(`${f} ${sel}`))
-    .filter(([, , body]) => {
+  const cancelled = ADMIN.filter(([, , body]) => {
       const track = valueOf(body, 'letter-spacing');
       const word = valueOf(body, 'word-spacing');
       const own = (track && track !== 'var(--urd-small-track)') || (word && word !== 'var(--urd-small-word)');

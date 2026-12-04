@@ -3,7 +3,7 @@
   import { clampPlace, placeByTab } from './menu-place.js';
   import { menuMotion } from './motion.svelte.js';
   import { chromeZoomState } from './zoom-state.svelte.js';
-  let { label, place = null, anchor = null, width = 380, onmove, onenter = undefined, onleave = undefined, head, children, class: own = '', el = $bindable(null) } = $props();
+  let { label, place = null, anchor = null, width = 380, onmove, head, children, class: own = '', el = $bindable(null) } = $props();
 
   /** The window's own size, and the chrome's zoom it is drawn at (.float-window): its place is on screen and set in its own px. */
   let size = $state({ w: width, h: 320 });
@@ -42,7 +42,7 @@
 
 <svelte:window onresize={() => { view = { w: innerWidth, h: innerHeight }; }} />
 
-<div class="float-window {own}" class:dragging role="dialog" aria-label={label} bind:this={el} onpointerenter={onenter} onpointerleave={onleave}
+<div class="float-window {own}" class:dragging role="dialog" aria-label={label} bind:this={el}
   style="left: {pos.left / zoom.value}px; top: {pos.top / zoom.value}px; width: {Math.min(width, (view.w - 16) / zoom.value)}px" transition:menuMotion>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="float-head" onpointerdown={dragHead}>{@render head()}</div>

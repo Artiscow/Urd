@@ -1,6 +1,6 @@
 /**
- * The admin's folding lists that scroll: the Urd settings window's sections (settings/SettingsDialog.svelte), opened and folded by a press alone, and the sidebar of words with its folds on hover (shell/Rail.svelte).
- * The sidebar keeps its scrollbar's room while its folds open on rest, so a fold opening never brings a scrollbar over its word, which would take the mouse off it and close it again.
+ * What opens on a press and what on a rest: the Urd settings window's sections (settings/SettingsDialog.svelte) by a press alone,
+ * and a destination on the rail (shell/Rail.svelte) over the page after a mouse's short rest, kept while the pointer is on the rail or the panel.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -17,10 +17,14 @@ test('the settings window\'s sections open at a press and fold at the next press
   assert.match(dialog, /\.st-nav-list \{[^}]*overflow-y: auto;[^}]*scrollbar-gutter: stable;/, 'the entries keep their width as sections open and fold');
 });
 
-test('the sidebar of words keeps its scrollbar\'s room while its folds open on rest, and its full width otherwise', () => {
+test('a mouse resting on a destination lays its panel over the page, a press pins it, and the pointer leaving both closes what is not pinned', () => {
   const rail = editorFile('shell/Rail.svelte');
-  assert.match(rail, /<nav class="rail" class:hidden=\{!ed\.chromeVisible\} class:rest-folds=\{ed\.sidebarFolds === 'hover'\}/);
-  const css = editorFile('app.css');
-  assert.match(css, /\.rail\.rest-folds \{ scrollbar-width: thin; scrollbar-gutter: stable; \}/);
-  assert.doesNotMatch(css.match(/  \.rail \{[^}]*\}/)?.[0] ?? '', /scrollbar-gutter/, 'the rail of icons and the sidebar without folds on rest keep their width');
+  assert.match(rail, /<nav class="rail"[^>]*onpointerleave=\{ed\.restOff\}>/);
+  assert.match(rail, /onpointerenter=\{\(e\) => ed\.restOnDestination\(dest\.id, e\)\} onclick=\{\(\) => ed\.pressDestination\(dest\.id\)\}/);
+  const app = editorFile('App.svelte');
+  assert.match(app, /<aside class="panel[^"]*"[^>]*class:over=\{!ed\.panelPinned\}[^>]*onpointerenter=\{ed\.restKeep\} onpointerleave=\{ed\.restOff\}/);
+  const shell = editorFile('state/shell.svelte.js');
+  assert.match(shell, /function restOnDestination\(dest, event\) \{\s*if \(event\?\.pointerType !== 'mouse' \|\| panelHover === 'off' \|\| panelPinned\) return;/, 'a mouse alone, never a tap, and never over a pinned panel');
+  assert.match(shell, /function restOff\(event\) \{\s*if \(event\?\.pointerType !== 'mouse' \|\| panelPinned\) return;/);
+  assert.match(shell, /function pressDestination\(dest\) \{\s*if \(activeDestination === dest && panelPinned\) closePanel\(\);\s*else openDestination\(dest, \{ pin: true \}\);/);
 });

@@ -1,6 +1,7 @@
 <script>
   /* The Urd settings as a panel in the panel column: the search, every section open, and the shortcut sheet and the version at the foot. */
   import { getContext } from 'svelte';
+  import UpdatesLink from '../settings/UpdatesLink.svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import SettingsBody from '../settings/SettingsBody.svelte';
@@ -20,6 +21,7 @@
   <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} bind:this={searchEl} />
   <SettingsBody place="panel" {query} />
   <button type="button" class="ghost st-keys" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
+  <UpdatesLink />
   <p class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</p>
 </div>
 

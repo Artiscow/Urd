@@ -42,7 +42,7 @@ test('the shell renders before the site has loaded', async () => {
   assert.match(body, /class="topbar/, 'the top bar is drawn');
 });
 
-test('every panel layout draws its own way to the panels, and the gear stands once', async () => {
+test('the shell draws the rail of destinations, «Help» and «Urd settings» at its foot, and a panel pinned with «Close» or over the page with «Keep open»', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
   const { siteState } = await import('../editor/src/state/site.svelte.js');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
@@ -51,70 +51,42 @@ test('every panel layout draws its own way to the panels, and the gear stands on
   const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
   siteState.site = site;
   siteState.siteDraft = structuredClone(site);
-  const marks = {
-    rail: [/class="rail rail-icons/, /class="rail-icon/, /fold-all panel-fold/],
-    sidebar: [/class="rail"/, /class="rail-group/],
-    'panel-tabs': [/class="panel-nav/, /class="panel-nav-row"><div class="choice[^"]* fill"/, /class="panel-tab /],
-    'top-tabs': [/class="panel-strip/, /class="strip-group/],
-    'page-tabs': [/class="panel-nav/, /class="topnav/, /class="tool-pop site-pop/],
-  };
-  assert.deepEqual(Object.keys(marks).sort(), [...shellState.ADMIN_LAYOUTS].sort());
-  for (const layout of shellState.ADMIN_LAYOUTS) {
-    shellState.adminLayout = layout;
-    shellState.activePanel = 'properties';
-    shellState.toolMenu = layout === 'page-tabs' ? 'site' : null;
-    const { body } = render(App);
-    for (const re of marks[layout]) assert.match(body, re, `${layout}: ${re}`);
-    assert.equal([...body.matchAll(/class="rail-gear/g)].length, 1, `${layout}: one gear`);
-    assert.match(body, /class="panel-body/, `${layout}: the panel is drawn`);
-    if (layout !== 'rail' && layout !== 'sidebar') assert.doesNotMatch(body, /class="rail[" ]/, `${layout}: no rail`);
-  }
-  // The tab layouts keep the panel's column with its tabs while no panel is open, and fold it to a handle; the strip holds the gear; the rail closes the panel.
-  shellState.activePanel = null;
-  shellState.toolMenu = null;
-  shellState.adminLayout = 'panel-tabs';
-  assert.match(render(App).body, /class="panel-nav/);
-  shellState.panelFolded = true;
-  assert.match(render(App).body, /class="panel-handle/);
-  assert.doesNotMatch(render(App).body, /class="panel-nav/);
-  shellState.panelFolded = false;
-  shellState.adminLayout = 'top-tabs';
-  assert.match(render(App).body, /class="panel-strip[\s\S]*rail-gear/);
-  shellState.adminLayout = 'rail';
-  assert.doesNotMatch(render(App).body, /<aside class="panel/);
-  shellState.setAdminLayout('nonsense');
-  assert.equal(shellState.adminLayout, 'top-tabs', 'an unknown layout is the default, the strip');
+  shellState.closePanel();
+  let body = render(App).body;
+  assert.equal([...body.matchAll(/class="rail-dest[ "]/g)].length, 7, 'five destinations, Help and Urd settings');
+  for (const word of ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.help', 'settings.title']) assert.match(body, new RegExp(`class="rail-word">${word.replace('.', '\\.')}<`), word);
+  assert.doesNotMatch(body, /<aside class="panel/, 'no panel until one is opened');
+  shellState.openDestination('design');
+  body = render(App).body;
+  assert.match(body, /<aside class="panel(?![^"]*\bover\b)/, 'a press pins the panel beside the page');
+  assert.match(body, /class="rail-dest[^"]*\bactive\b[^"]*"[^>]*>[\s\S]*?shell\.design/, 'its destination is marked');
+  assert.match(body, /class="ghost panel-keep"[^>]*>ui\.close</);
+  assert.equal([...body.matchAll(/role="tab"/g)].length, 4, 'Design\'s four tabs');
+  assert.match(body, /aria-selected="true"[^>]*>panel\.theme</, 'on its first tab');
+  shellState.openDestination('pages', { pin: false });
+  body = render(App).body;
+  assert.match(body, /<aside class="panel[^"]*\bover\b/, 'a rest lays the panel over the page');
+  assert.match(body, /class="ghost panel-keep"[^>]*>shell\.keepOpen</);
+  assert.doesNotMatch(body, /role="tablist"/, 'Pages is one list, with no tabs');
+  shellState.activePanel = 'history';
+  body = render(App).body;
+  assert.match(body, /<h2[^>]*>panel\.history</, 'a loose panel stands under its own name');
+  assert.doesNotMatch(body, /class="rail-dest[^"]*\bactive\b/, 'with no destination marked');
+  shellState.closePanel();
 });
 
-test('a new Urd is told as a dot on Updates in every layout, or as a pill in the top bar where the site asks for it', async () => {
+test('a new Urd puts the yellow mark on «Urd settings» while it is ready, and nothing while up to date', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
-  const { siteState } = await import('../editor/src/state/site.svelte.js');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
   const { updaterState } = await import('../editor/src/state/updater.svelte.js');
   updaterState.updateInfo = { upToDate: false, target: 'v0.7.8', current: 'v0.7.7', changes: [] };
-  shellState.activePanel = 'pages';
-  for (const layout of shellState.ADMIN_LAYOUTS) {
-    shellState.adminLayout = layout;
-    shellState.toolMenu = layout === 'page-tabs' ? 'site' : null;
-    const { body } = render(App);
-    assert.match(body, /class="update-dot/, `${layout}: the dot is drawn`);
-    assert.doesNotMatch(body, /update-pill/, `${layout}: no pill by default`);
-  }
-  siteState.siteDraft.admin = { updateNotice: 'pill' };
-  shellState.adminLayout = 'rail';
   let body = render(App).body;
-  assert.match(body, /update-pill[\s\S]*Urd v0\.7\.8|update-pill/, 'the pill stands in the top bar');
-  assert.doesNotMatch(body, /class="update-dot/, 'no dot beside the pill');
-  // A narrow bar has folded its first cluster: the dot again.
-  shellState.folded = { view: true, device: false, zoom: false };
-  body = render(App).body;
-  assert.match(body, /class="update-dot/);
-  assert.doesNotMatch(body, /update-pill/);
-  shellState.folded = { view: false, device: false, zoom: false };
-  delete siteState.siteDraft.admin;
+  assert.match(body, /class="rail-mark"/, 'the mark is drawn');
+  assert.match(body, /class="sr-only">shell\.updateReady</, 'and told to a screen reader');
   updaterState.updateInfo = { upToDate: true, target: 'v0.7.7', current: 'v0.7.7', changes: [] };
-  assert.doesNotMatch(render(App).body, /class="update-dot|update-pill/, 'nothing while up to date');
+  assert.doesNotMatch(render(App).body, /class="rail-mark"/, 'nothing while up to date');
   updaterState.updateInfo = null;
+  shellState.closePanel();
 });
 
 test('the shell renders the workspace with every panel open in turn, from the modules\' own state', async () => {
@@ -214,7 +186,7 @@ test('the Collections panel steps in, widens to two columns, or opens a table ov
   collectionsState.collectionsView = {};
 });
 
-test('Drafts stands first in the System section of every layout, Save has left the top bar, and the tab opens the Drafts window or its pill', async () => {
+test('Drafts opens from the save state and from its row in the Publish menu, Save has left the top bar, and the window folds to its pill', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
   const { siteState } = await import('../editor/src/state/site.svelte.js');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
@@ -224,25 +196,14 @@ test('Drafts stands first in the System section of every layout, Save has left t
   const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
   siteState.site = site;
   siteState.siteDraft = structuredClone(site);
-  assert.deepEqual(shellState.PANEL_GROUPS[2], ['drafts', 'history', 'update']);
   assert.ok(!shellState.PANEL_IDS.includes('drafts'), 'Drafts is no panel the column holds');
-  shellState.activePanel = 'drafts';
-  assert.notEqual(shellState.activePanel, 'drafts', 'asking for it as a panel opens its window instead');
-  assert.equal(draftsState.draftsOpen, true);
-  draftsState.closeDrafts();
-  for (const layout of shellState.ADMIN_LAYOUTS) {
-    shellState.adminLayout = layout;
-    // The System group stands in sight: the panel's tabs show it with a System panel open, the page's tabs in the Site menu.
-    shellState.activePanel = layout === 'panel-tabs' ? 'history' : null;
-    shellState.toolMenu = layout === 'page-tabs' ? 'site' : null;
-    const body = render(App).body;
-    assert.equal([...body.matchAll(/data-drafts-tab/g)].length, 1, `${layout}: one Drafts tab`);
-    assert.doesNotMatch(body.match(/<button[^>]*data-drafts-tab[^>]*>/)[0], /\sdata-tip=/, `${layout}: no tooltip on a tab that opens on a rest`);
-    assert.doesNotMatch(body, /save-btn|save-pop/, `${layout}: no Save in the top bar`);
-  }
+  shellState.toolMenu = 'publish';
+  let menuBody = render(App).body;
+  assert.equal([...menuBody.matchAll(/data-drafts-tab/g)].length, 2, 'the save state and the Drafts row');
+  assert.match(menuBody, /class="save-state[^"]*" data-drafts-tab/, 'the save state first, which the window stands by');
+  assert.doesNotMatch(menuBody, /save-btn|save-pop/, 'no Save in the top bar');
   shellState.toolMenu = null;
   shellState.activePanel = null;
-  shellState.adminLayout = 'top-tabs';
   draftsState.openDrafts({ tab: 'browser' });
   let body = render(App).body;
   assert.match(body, /class="float-window drafts-window/, 'the window is drawn');
@@ -265,48 +226,19 @@ test('Drafts stands first in the System section of every layout, Save has left t
   draftsState.closeDrafts();
 });
 
-test('the Drafts window: a rest opens it and leaving closes it, a press keeps it, a rest leaves the pill folded, and a close forgets where the mouse was', async () => {
+test('the Drafts window: a press on the save state opens it and the next closes it, an open folds its pill away, and what is kept for later goes with a publish of everything', async () => {
   const { draftsState } = await import('../editor/src/state/drafts.svelte.js');
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const mouse = { pointerType: 'mouse' };
   draftsState.closeDrafts();
-  draftsState.restOnDraftsTab(true, mouse);
-  await wait(220);
-  assert.equal(draftsState.draftsOpen, true, 'a rest on the tab opens it');
-  draftsState.restOnDraftsTab(false, mouse);
-  await wait(320);
-  assert.equal(draftsState.draftsOpen, false, 'leaving the tab closes a window the rest opened');
-  draftsState.restOnDraftsTab(true, { pointerType: 'touch' });
-  await wait(220);
-  assert.equal(draftsState.draftsOpen, false, 'a touch opens nothing by resting');
-  // A press keeps a window the rest opened.
-  draftsState.restOnDraftsTab(true, mouse);
-  await wait(220);
   draftsState.toggleDrafts();
-  draftsState.restOnDraftsTab(false, mouse);
-  await wait(320);
-  assert.equal(draftsState.draftsOpen, true, 'pressed, it stays as the mouse leaves');
-  // Closed with the mouse on the window: the next rest's window still closes as the mouse leaves the tab.
-  draftsState.restOnDraftsWindow(true, mouse);
-  draftsState.closeDrafts();
-  draftsState.restOnDraftsTab(true, mouse);
-  await wait(220);
-  draftsState.restOnDraftsTab(false, mouse);
-  await wait(320);
-  assert.equal(draftsState.draftsOpen, false, 'the mouse on a window taken away is forgotten');
-  // Folded: a rest shows the window and leaves the pill; a press unfolds it.
+  assert.equal(draftsState.draftsOpen, true, 'a press opens it');
+  draftsState.toggleDrafts();
+  assert.equal(draftsState.draftsOpen, false, 'the next press closes it');
   draftsState.openDrafts();
   draftsState.foldDraftsToPill();
-  draftsState.restOnDraftsTab(true, mouse);
-  await wait(220);
-  assert.equal(draftsState.draftsPill, true, 'a passing rest leaves the pill');
-  draftsState.restOnDraftsTab(false, mouse);
-  await wait(320);
-  assert.equal(draftsState.draftsOpen, false);
+  assert.equal(draftsState.draftsPill, true);
   draftsState.toggleDrafts();
   assert.equal(draftsState.draftsPill, false, 'a press unfolds it');
   draftsState.closeDrafts();
-  // What is kept for later goes with a publish of everything.
   draftsState.toggleLater('page-kaker');
   assert.deepEqual(draftsState.draftsLater, ['page-kaker']);
   draftsState.clearLater();
@@ -338,4 +270,106 @@ test('the site is set together with its draft, after the saved drafts are met, s
   const store = init.indexOf('siteState.linkSiteDraft()');
   assert.ok(met > 0 && set > met && store > set, 'the meeting, then the site, then its draft linked');
   assert.doesNotMatch(init.slice(set, store), /await /, 'nothing waits between the site and its draft');
+});
+
+test('the command palette opens every panel the shell holds, on its destination\'s tab, and Drafts in its window', async () => {
+  const { paletteState } = await import('../editor/src/state/palette.svelte.js');
+  const { shellState } = await import('../editor/src/state/shell.svelte.js');
+  const { DESTINATION_PANELS } = await import('../editor/src/lib/destinations.js');
+  const panels = paletteState.buildCommands().filter((c) => c.group === 'panels').map((c) => c.id);
+  assert.deepEqual(panels, [...shellState.PANEL_IDS, 'drafts'].map((id) => `panel:${id}`));
+  for (const id of DESTINATION_PANELS) assert.ok(panels.includes(`panel:${id}`), id);
+  paletteState.buildCommands().find((c) => c.id === 'panel:footer').run();
+  assert.equal(shellState.activePanel, 'footer');
+  assert.ok(shellState.panelPinned, 'pinned beside the page');
+  assert.equal(shellState.destTabs.design, 'footer', 'Design opens on it next');
+  shellState.closePanel();
+});
+
+test('the bar: the person as a round mark with a menu of the name and «Log out», the save state in words, «Phone» with its review count, and the latest publishes', async () => {
+  const { default: App } = await import('../editor/src/App.svelte');
+  const { siteState } = await import('../editor/src/state/site.svelte.js');
+  const { shellState } = await import('../editor/src/state/shell.svelte.js');
+  const { updaterState } = await import('../editor/src/state/updater.svelte.js');
+  const { liftSiteFile } = await import('$engine/migrate.js');
+  const { readFileSync } = await import('node:fs');
+  const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
+  siteState.site = site;
+  siteState.siteDraft = structuredClone(site);
+  shellState.auth = null;
+  let body = render(App).body;
+  assert.doesNotMatch(body, /person-btn|api\/github\/login/, 'the local server shows no person and no login');
+  assert.match(body, /class="save-long[^"]*">save\.published</, 'nothing waits: everything published');
+  assert.match(body, />ui\.preview</);
+  shellState.auth = { loggedIn: false };
+  assert.match(render(App).body, /<a class="bar-btn" href="\/api\/github\/login">ui\.loginGitHub</, 'signed out: the way to log in');
+  shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
+  shellState.attentionCount = 2;
+  body = render(App).body;
+  assert.match(body, /class="person-mark[^"]*"[^>]*><span[^>]*>K</, 'the name\'s first letter');
+  assert.match(body, /aria-label="person\.signedInAs"/);
+  assert.match(body, /class="seg-count" aria-hidden="true"><span>2</, 'the review count on Phone');
+  assert.match(body, /class="sr-only">ui\.attentionMany</, 'its words for a screen reader, read once');
+  assert.doesNotMatch(body, /badge attention|update-pill/, 'no badge and no pill of their own in the bar');
+  shellState.toolMenu = 'person';
+  body = render(App).body;
+  assert.match(body, /person\.withGitHub/);
+  assert.match(body, /class="person-out[^"]*"[^>]*>[\s\S]*?ui\.signOut/, 'Log out on the removal\'s red');
+  updaterState.historyList = [{ sha: 'a', date: new Date().toISOString(), author: 'kari' }, { sha: 'b', date: new Date(Date.now() - 86_400_000).toISOString(), author: 'ola' }, { sha: 'c', date: new Date(Date.now() - 3 * 86_400_000).toISOString(), author: 'per' }];
+  shellState.toolMenu = 'publish';
+  body = render(App).body;
+  const menu = body.slice(body.indexOf('publish-pop'));
+  assert.equal([...menu.matchAll(/class="ghost publish-act publish-was"/g)].length, 2, 'the two latest publishes');
+  assert.match(menu, /publish\.by/);
+  const order = ['publish.now', 'panel.drafts', 'publish.publishedHead', 'publish.every', 'publish.viewLive'].map((k) => menu.indexOf(k));
+  assert.ok(order.every((i) => i > 0) && order.every((i, n) => !n || i > order[n - 1]), 'Publish now, Drafts, the publishes, Every publish, View the published site');
+  assert.doesNotMatch(menu, /ui\.discard/, 'Discard drafts stands in the steps\' list');
+  shellState.toolMenu = 'zoom';
+  body = render(App).body;
+  for (const word of ['lbl.zoom.fit', '100%', '75%', '50%', 'lbl.zoom.show', 'lbl.view.grid', 'lbl.view.guides']) assert.ok(body.includes(word), word);
+  shellState.toolMenu = null;
+  shellState.attentionCount = 0;
+  shellState.auth = null;
+  updaterState.historyList = null;
+});
+
+test('a press in a panel over the page pins it, the legal mark stands on Site and its Legal tab, «No mark» hides the update mark, and the save state keeps a name at every width', async () => {
+  const { default: App } = await import('../editor/src/App.svelte');
+  const { siteState } = await import('../editor/src/state/site.svelte.js');
+  const { shellState } = await import('../editor/src/state/shell.svelte.js');
+  const { updaterState } = await import('../editor/src/state/updater.svelte.js');
+  const { liftSiteFile } = await import('$engine/migrate.js');
+  const { readFileSync } = await import('node:fs');
+  const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
+  siteState.site = site;
+  siteState.siteDraft = structuredClone(site);
+  shellState.openDestination('site', { pin: false });
+  assert.equal(shellState.panelPinned, false);
+  shellState.holdPanel({ target: { closest: () => null } });
+  assert.equal(shellState.panelPinned, true, 'a press or the focus inside pins it');
+  shellState.openDestination('site', { pin: false });
+  shellState.holdPanel({ target: { closest: (sel) => (sel === '.panel-keep' ? {} : null) } });
+  assert.equal(shellState.panelPinned, false, '«Keep open» pins it by its own click');
+  let body = render(App).body;
+  assert.match(body, /class="save-short[^"]*">save\.publishedShort</, 'the short words are read where they show');
+  updaterState.updateInfo = { upToDate: false, target: 'v0.7.13', current: 'v0.7.12', changes: [] };
+  assert.match(render(App).body, /class="rail-mark"/);
+  siteState.siteDraft = { ...structuredClone(site), admin: { updateNotice: 'none' } };
+  assert.doesNotMatch(render(App).body, /class="rail-mark"/, '«No mark» draws none');
+  siteState.siteDraft = { ...structuredClone(site), admin: { updateNotice: 'pill' } };
+  assert.match(render(App).body, /class="rail-mark"/, 'a stored pill reads as the mark');
+  updaterState.updateInfo = null;
+  shellState.closePanel();
+});
+
+test('what the law asks marks Site on the rail and its Legal tab, each told to a screen reader, and Urd settings holds the way to Updates in every place it opens', async () => {
+  const { readFileSync } = await import('node:fs');
+  const src = (path) => readFileSync(new URL(`../editor/src/${path}`, import.meta.url), 'utf8');
+  const rail = src('shell/Rail.svelte');
+  assert.match(rail, /\{@const legal = dest\.id === 'site' && ed\.legal\?\.dot === true\}/);
+  assert.match(rail, /\{#if legal\}<span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
+  assert.match(src('shell/DestTabs.svelte'), /\{#if id === 'legal' && ed\.legal\?\.dot === true\}<span class="dest-mark" aria-hidden="true"><\/span><span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
+  assert.equal((src('settings/SettingsDialog.svelte').match(/<UpdatesLink \/>/g) ?? []).length, 2, 'the window and the sheet');
+  assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesLink \/>/, 'and the panel');
+  assert.match(src('settings/UpdatesLink.svelte'), /ed\.settingsOpen = false;\s*ed\.openPanel\('update'\);/);
 });

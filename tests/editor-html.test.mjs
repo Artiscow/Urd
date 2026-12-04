@@ -31,6 +31,9 @@ const DRAWN = [
   ['menu/families/Calendar.svelte', "iconSvg(selectedBlock.props.emptyIcon ?? 'calendar') || iconSvg('calendar')", 'an icon of the engine\'s set by the id the calendar keeps'],
   ['menu/families/Share.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],
   ['panels/BlocksPanel.svelte', 'def.picture', 'a block\'s drawing from the block palette (PALETTE_KINDS in block-palette.js)'],
+  ['panels/SectionsPanel.svelte', 'preset.picture', 'a section template\'s schematic picture, drawn from Urd\'s own templates (presetThumb in preset-thumb.js)'],
+  ['panels/SectionsPanel.svelte', 'presetThumb(entry.section)', 'a plugin\'s section template\'s schematic picture, its colours checked (preset-thumb.js safeColor)'],
+  ['panels/SectionsPanel.svelte', 'presetThumb($state.snapshot(tpl.section))', 'a saved section template\'s schematic picture, its colours checked (preset-thumb.js safeColor)'],
   ['panels/PagesPanel.svelte', 'pageThumb({ sections: [] })', 'the empty page\'s schematic picture'],
   ['panels/PagesPanel.svelte', 'builtinPageThumbs[p.id]', 'the schematic pictures of Urd\'s own page templates'],
   ['panels/PagesPanel.svelte', 'pageThumb(templateStores[id].data.page)', 'a saved page template\'s schematic picture, its colours checked'],
@@ -38,6 +41,7 @@ const DRAWN = [
   ['panels/nav/NavLauncher.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],
   ['panels/nav/NavScroll.svelte', "iconSvg(siteDraft.nav.tab.icon) || ''", 'an icon of the engine\'s set by the id the menu keeps'],
   ['panels/phone/PhoneOrder.svelte', 'icon', 'an ICONS drawing chosen for a row'],
+  ['shell/Rail.svelte', 'adminIcon(dest.icon, 20)', 'a destination\'s drawing from the set, named in DESTINATIONS (destinations.js)'],
   ['section/PhoneSectionRows.svelte', 'rowPicture(shape)', 'a phone layout\'s picture from the constant shapes (ROW_PICTURES)'],
   ['settings/SettingControl.svelte', 'settingPicture(setting.look, id, setting.pictureState?.(c))', 'a setting\'s picture from the editor\'s own drawings'],
   ['shell/DraftsWindow.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked, or a kind\'s ICONS drawing'],
@@ -89,8 +93,8 @@ function isConstant(expr, known) {
     const sides = splitTop(choice[1], ':');
     return Boolean(sides) && isConstant(sides[0], known) && isConstant(sides[1], known);
   }
-  // An icon of the one set (the engine's admin-icons.js), named by a literal or by a constant.
-  const icon = e.match(/^adminIcon\((.*)\)$/);
+  // An icon of the one set (the engine's admin-icons.js), named by a literal or by a constant, at one of the set's sizes.
+  const icon = e.match(/^adminIcon\((.*?)(?:,\s*(?:16|20))?\)$/);
   if (icon) return /^'[A-Za-z]+'$/.test(icon[1].trim()) || isConstant(icon[1], known);
   const head = e.match(/^[A-Z][A-Z0-9_]*(?![\w$])/);
   if (!head || !known(head[0])) return false;
@@ -144,8 +148,8 @@ function rawMarkup() {
 
 test('the rule tells a constant from a value', () => {
   const known = (name) => CONSTANTS.has(name);
-  for (const e of ['ICONS.bin', 'ICONS[name]', 'ICONS[GROUP_ICONS[group.id]] ?? \'\'', 'KINDS[part.kind].icon', 'PART_KINDS[row.kind]?.icon ?? \'\'', 'open ? ICONS.up : ICONS.down', 'ICONS[step.icon] ?? ICONS.pencil', "adminIcon('bin')", 'adminIcon(KINDS[token])']) assert.ok(isConstant(e, known), e);
-  for (const e of ['icon', 'def.picture', 'iconSvg(id)', 'text', 'ICONS.bin + label', 'open ? ICONS.up : label', 'ICONS[a] ?? name', 'Icons.bin', 'BLOCK_LABELS[type]', 'ICONSX', 'ICON', 'adminIcon(name)', "adminIcon('a' + b)"]) assert.ok(!isConstant(e, known), e);
+  for (const e of ['ICONS.bin', 'ICONS[name]', 'ICONS[GROUP_ICONS[group.id]] ?? \'\'', 'KINDS[part.kind].icon', 'PART_KINDS[row.kind]?.icon ?? \'\'', 'open ? ICONS.up : ICONS.down', 'ICONS[step.icon] ?? ICONS.pencil', "adminIcon('bin')", "adminIcon('gear', 20)", 'adminIcon(KINDS[token])']) assert.ok(isConstant(e, known), e);
+  for (const e of ['icon', 'def.picture', 'iconSvg(id)', 'text', 'ICONS.bin + label', 'open ? ICONS.up : label', 'ICONS[a] ?? name', 'Icons.bin', 'BLOCK_LABELS[type]', 'ICONSX', 'ICON', 'adminIcon(name)', 'adminIcon(name, 20)', "adminIcon('a', 24)", "adminIcon('a' + b)"]) assert.ok(!isConstant(e, known), e);
   assert.ok(boundAtRuntime('const KINDS = $derived([1]);', 'KINDS'));
   assert.ok(boundAtRuntime('{@const ICON = block.props.svg}', 'ICON'));
   assert.ok(boundAtRuntime('let { GRIP, other } = $props();', 'GRIP'));

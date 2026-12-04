@@ -45,7 +45,6 @@ async function openPageSettings(id) {
   pageSettingsFor = id;
   if (shellState.pageSettingsPref === 'step') {
     shellState.activePanel = 'pages';
-    shellState.panelFolded = false;
   }
   if (shellState.pageSettingsPref === 'table') {
     if (!previewState.chromeVisible) previewState.toggleChrome();

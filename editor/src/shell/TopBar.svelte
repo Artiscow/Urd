@@ -1,26 +1,24 @@
 <script>
-  /* The top bar: the page name, the device, zoom and view clusters with their fold steps, and on the right the tools and Publish with its menu. */
-  import PanelTab from './PanelTab.svelte';
+  /* The top bar: the page's name, Screen, Phone and Both, and the zoom; undo, the save state, Preview, the person and Publish on the right. */
   import { menuMotion } from '../lib/motion.svelte.js';
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import UnpublishedRows from '../lib/UnpublishedRows.svelte';
-  import { timeAgo } from '../lib/time-ago.js';
-  import SettingsGear from './SettingsGear.svelte';
+  import { dayAndTime } from '../lib/time-ago.js';
   import PageSwitcher from './PageSwitcher.svelte';
   import UndoButtons from './UndoButtons.svelte';
+  import DraftsMarks from './DraftsMarks.svelte';
+  import SaveState from './SaveState.svelte';
+  import PersonMenu from './PersonMenu.svelte';
   import { PHONE_FILL_WIDTH, PHONE_WIDTH_MIN, PHONE_WIDTH_MAX, PHONE_HEIGHT_MIN, PHONE_HEIGHT_MAX } from '../lib/preview-width.js';
   import { SCREEN_WIDTH_MIN, SCREEN_WIDTH_MAX, SCREEN_HEIGHT_MIN, SCREEN_HEIGHT_MAX } from '../lib/own-screen.js';
   import { SCREEN_RATIOS, PHONE_RATIOS, RATIOS, ratioHeight, aspectOf, aspectText } from '../lib/aspect.js';
   const ed = getContext('urd-editor');
 
-  /** The last publish, for the foot of the Publish menu: who and how long ago, read from the history the menu loads as it opens. */
-  const lastPublish = $derived.by(() => {
-    const last = ed.historyList?.[0];
-    if (!last?.date) return null;
-    return { who: last.author, when: timeAgo(new Date(last.date).getTime(), adminLang()) || ta('history.now') };
-  });
+  /** The latest publishes for the Publish menu, when and by whom, read from the history the menu loads as it opens. */
+  const publishes = $derived((ed.historyList ?? []).filter((p) => p?.date).slice(0, 2)
+    .map((p) => ({ sha: p.sha, when: dayAndTime(new Date(p.date).getTime(), adminLang()), who: p.author })));
   $effect(() => {
     if (ed.toolMenu === 'publish' && ed.historyList === null) ed.loadHistory();
   });
@@ -40,19 +38,11 @@
     ed.publishTicked();
   }
 
-  /** «Discard drafts» in the menu: the question is asked (publishState.askDiscard), and the menu closes with the answer. */
-  async function discardFromMenu() {
-    await ed.askDiscard();
-    ed.toolMenu = null;
-  }
-
   /** A row of the menu's list: the menu closes and the owner is taken to the change. */
   function goTo(part) {
     ed.toolMenu = null;
     ed.goToUnpublished(part);
   }
-  /** The Site menu stands in the top bar in the layout whose panel holds the page's tabs alone. */
-  const siteMenu = $derived(ed.adminLayout === 'page-tabs');
   /** A tool menu opens on a mouse's rest on its button and closes a moment after the mouse leaves; one holding the focus stays until a press outside or Escape. */
   const restTimers = {};
   /** The menu a rest opened, which the press that often follows the rest keeps open rather than closing. */
@@ -79,11 +69,38 @@
     ed.toolMenu = ed.toolMenu === id ? null : id;
   }
   $effect(() => () => Object.values(restTimers).forEach(clearTimeout));
-  /** The gear stands in the top bar when neither a rail nor the strip holds it. */
-  const gearHere = $derived(ed.adminLayout === 'panel-tabs' || ed.adminLayout === 'page-tabs');
   /** Each device's button: the fold-out it opens once shown, and the name of its sizes. */
   const SPLITS = { desktop: { menu: 'screen', sizesKey: 'lbl.screenSizes' }, mobile: { menu: 'phone', sizesKey: 'lbl.phoneSizes' } };
-  const deviceIcon = (id) => (id === 'mobile' ? ed.phoneIcon : ed.screenIcon);
+
+  /** What the canvas shows: the screen, the phone, or both, the screen with the live phone beside it. */
+  const showing = $derived(ed.freeWidth ? null : ed.deviceId === 'mobile' ? 'mobile' : ed.livePhoneOn ? 'both' : 'desktop');
+
+  /** A press on Screen or Phone: another view switches to it, and the one shown opens its sizes. */
+  function pressDevice(id) {
+    if (showing === id) {
+      pressMenu(SPLITS[id].menu);
+      return;
+    }
+    ed.deviceId = id;
+    if (id === 'desktop') ed.setLivePhone(false);
+  }
+
+  /** «Both»: the screen with the live phone beside it. */
+  function showBoth() {
+    ed.deviceId = 'desktop';
+    ed.setLivePhone(true);
+  }
+
+  /** The zoom's sizes in its menu, in per cent. */
+  const ZOOMS = [100, 75, 50];
+  const percent = (scale) => Math.round(scale * 100);
+
+  /** A row of the zoom's menu: a size chosen, or the fit, and the menu closes. */
+  function pickZoom(value) {
+    if (value === 'fit') ed.zoomMode = 'fit';
+    else ed.setZoom(value);
+    ed.toolMenu = null;
+  }
 
   /** A size picked in a fold-out sets its device and closes the fold-out. */
   function pickScreen(patch) {
@@ -175,204 +192,112 @@
   </div>
 {/snippet}
 
-<header class="topbar" class:hidden={!ed.chromeVisible}>
-  <span class="topbar-group">
-    {#if ed.site}
-      <!-- Current page: a click opens the Pages panel -->
-      <!-- The clusters fold one at a time (FOLD_MQ); the shell (`display: contents`) is the one node the outside-click test asks. -->
-      <span class="toolset" bind:this={ed.toolMenuEl}>
-        {#if siteMenu}
-          <nav class="topnav" aria-label={ta('rail.panels')}>
-            <!-- The Site menu opens on a press, and on a mouse's rest as the tabs' menus do; it closes a moment after the mouse leaves it and its submenus -->
-            <!-- svelte-ignore a11y_no_static_element_interactions -->
-            <span class="toolmenu" onpointerenter={(e) => menuRest('site', true, e)} onpointerleave={(e) => menuRest('site', false, e)}>
-              <button type="button" class="ghost topnav-btn" class:active={ed.toolMenu === 'site'} aria-expanded={ed.toolMenu === 'site'}
-                onclick={() => pressMenu('site')}>{ta('rail.siteMenu')}<span class="topnav-caret" aria-hidden="true">{@html ICONS.caret}</span>{#if ed.updateNotice === 'dot'}<span class="update-dot" aria-hidden="true"></span>{:else if ed.legal?.dot}<span class="update-dot legal-dot" role="img" aria-label={ta('legal.dotLabel')}></span>{:else if ed.draftsFresh}<span class="update-dot legal-dot" role="img" aria-label={ta(ed.draftsFresh === 1 ? 'saved.news.one' : 'saved.news', { n: ed.draftsFresh })}></span>{/if}</button>
-              {#if ed.toolMenu === 'site'}
-                <div class="tool-pop site-pop" transition:menuMotion>
-                  {#each ed.PANEL_GROUPS.slice(1) as group, gi (gi)}
-                    <span class="mini-label">{ta(ed.PANEL_GROUP_KEYS[gi + 1])}</span>
-                    {#each group as name (name)}
-                      <!-- A row with folds opens them beside it on a rest or the right arrow, as the strip's tabs do under them -->
-                      <PanelTab {name} variant="row" />
-                    {/each}
-                  {/each}
-                </div>
-              {/if}
-            </span>
-          </nav>
-        {/if}
-        <PageSwitcher />
-        <UndoButtons />
-
-        {#if ed.folded.device}
+<header class="topbar" class:hidden={!ed.chromeVisible} bind:this={ed.toolMenuEl}>
+  {#if ed.site}
+    <span class="topbar-group">
+      <PageSwitcher />
+      <!-- Screen, Phone and Both as one framed control; a press on another switches to it, and a press on the one shown, or a mouse's rest, opens its sizes -->
+      <span class="device-seg" role="group" aria-label={ta('lbl.group.device')}>
+        {#each ed.devices as d (d.id)}
+          {@const split = SPLITS[d.id]}
+          {@const on = showing === d.id}
+          {@const review = d.id === 'mobile' && ed.attentionCount > 0}
+          {@const reviewWords = ta(ed.attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: ed.attentionCount })}
           <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <span class="toolmenu" onpointerenter={(e) => menuRest('device', true, e)} onpointerleave={(e) => menuRest('device', false, e)}>
-            <button class="ghost" class:active={ed.toolMenu === 'device'}
-              aria-label={ta('lbl.group.device')}
-              onclick={() => pressMenu('device')}
-              >{@html ICONS[deviceIcon(ed.deviceId)]}{@html ICONS.caret}</button>
-            {#if ed.toolMenu === 'device'}
-              <div class="tool-pop" transition:menuMotion>
-                {#each ed.devices as d (d.id)}
-                  <button class="ghost" class:active={ed.deviceId === d.id && !ed.freeWidth}
-                    onclick={() => { ed.deviceId = d.id; ed.toolMenu = null; }}
-                    data-tip={ed.deviceTip(d)}
-                    >{@html ICONS[deviceIcon(d.id)]} {ta(`lbl.device.${d.id}`)}</button>
-                {/each}
-                <!-- The devices' sizes stand under them while the cluster is a menu -->
-                <span class="mini-label">{ta('lbl.screenSizes')}</span>
-                {@render screenSizes()}
-                <span class="mini-label">{ta('lbl.phoneSizes')}</span>
-                {@render phoneSizes()}
-              </div>
-            {/if}
-          </span>
-        {:else}
-          <!-- The device, zoom and view controls stand as three framed clusters; each folded form keeps its cluster's name for a screen reader -->
-          <span class="viewswitch toolgrp">
-            {#each ed.devices as d (d.id)}
-              {@const split = SPLITS[d.id]}
-              {@const on = ed.deviceId === d.id && !ed.freeWidth}
-              <!-- One button per device: a press on another device switches to it; a press on the one shown, or a mouse's rest, opens its sizes -->
-              <!-- svelte-ignore a11y_no_static_element_interactions -->
-              <span class="toolmenu device-one" class:active={on} onpointerenter={(e) => menuRest(split.menu, true, e)} onpointerleave={(e) => menuRest(split.menu, false, e)}>
-                <button class="ghost device-btn" class:active={on} class:open={ed.toolMenu === split.menu}
-                  onclick={() => { if (on) pressMenu(split.menu); else ed.deviceId = d.id; }}
-                  aria-label={on ? ta('tip.device.sizes', { device: ed.deviceTip(d) }) : ed.deviceTip(d)}
-                  aria-expanded={on ? ed.toolMenu === split.menu : undefined}>{@html ICONS[deviceIcon(d.id)]}{@html ICONS.caret}</button>
-                {#if ed.toolMenu === split.menu}
-                  <div class="tool-pop device-pop" transition:menuMotion>
-                    <span class="mini-label">{ta(split.sizesKey)}</span>
-                    {#if d.id === 'mobile'}{@render phoneSizes()}{:else}{@render screenSizes()}{/if}
-                  </div>
+          <span class="toolmenu device-one" onpointerenter={(e) => menuRest(split.menu, true, e)} onpointerleave={(e) => menuRest(split.menu, false, e)}>
+            <button type="button" class="seg-btn" class:active={on} class:open={ed.toolMenu === split.menu} aria-pressed={on}
+              aria-expanded={on ? ed.toolMenu === split.menu : undefined}
+              onclick={() => pressDevice(d.id)}>{ta(`lbl.device.${d.id}`)}{#if review}<span class="seg-count" aria-hidden="true"><span>{ed.attentionCount}</span></span><span class="sr-only">{reviewWords}</span>{/if}{@html ICONS.caret}</button>
+            {#if ed.toolMenu === split.menu}
+              <div class="tool-pop device-pop" transition:menuMotion>
+                {#if review}
+                  <button type="button" class="ghost device-review" onclick={() => { ed.toolMenu = null; ed.jumpToAttention(); }}>{@html ICONS.phone}<span>{reviewWords}</span></button>
+                  <hr class="gridmenu-divider" />
                 {/if}
-              </span>
+                <span class="mini-label">{ta(split.sizesKey)}</span>
+                {#if d.id === 'mobile'}{@render phoneSizes()}{:else}{@render screenSizes()}{/if}
+              </div>
+            {/if}
+          </span>
+        {/each}
+        <button type="button" class="seg-btn" class:active={showing === 'both'} aria-pressed={showing === 'both'} disabled={Boolean(ed.looking)}
+          data-tip={ta('tip.livePhone')} onclick={showBoth}>{ta('lbl.view.both')}</button>
+      </span>
+      {#if ed.freeWidth}
+        <span class="free-chip" data-tip={ed.deviceTip(ed.device)}>{ta('lbl.ownWidth', { w: ed.freeWidth })}</span>
+      {/if}
+      <!-- The zoom as a bare percentage; its menu holds minus and plus, the fit, the sizes, and Grid and Guides -->
+      <span class="toolmenu">
+        <button type="button" class="bar-btn" class:open={ed.toolMenu === 'zoom'} aria-haspopup="true" aria-expanded={ed.toolMenu === 'zoom'}
+          aria-label={`${ta('lbl.group.zoom')} ${percent(ed.scale)}%`}
+          onclick={() => pressMenu('zoom')}><span class="zoom-cap">{percent(ed.scale)}%</span>{@html ICONS.caret}</button>
+        {#if ed.toolMenu === 'zoom'}
+          <div class="tool-pop zoom-pop" transition:menuMotion role="group" aria-label={ta('lbl.group.zoom')}>
+            <div class="tool-pop-row">
+              <button type="button" class="ghost" onclick={() => ed.stepZoom(-1)} data-tip={ta('tip.zoomOut')} aria-label={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
+              <span class="zoom-readout">{percent(ed.scale)}%</span>
+              <button type="button" class="ghost" onclick={() => ed.stepZoom(1)} data-tip={ta('tip.zoomIn')} aria-label={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
+            </div>
+            <button type="button" class="ghost zoom-row" class:active={ed.zoomMode === 'fit'} aria-pressed={ed.zoomMode === 'fit'} onclick={() => pickZoom('fit')}>
+              <span>{ta('lbl.zoom.fit')}</span><small>{percent(ed.fitScale)}%</small></button>
+            {#each ZOOMS as z (z)}
+              {@const on = ed.zoomMode === 'manual' && percent(ed.scale) === z}
+              <button type="button" class="ghost zoom-row" class:active={on} aria-pressed={on} onclick={() => pickZoom(z)}><span>{z}%</span></button>
             {/each}
-          </span>
-          {#if ed.freeWidth}
-            <span class="free-chip" data-tip={ed.deviceTip(ed.device)}>{ta('lbl.ownWidth', { w: ed.freeWidth })}</span>
-          {/if}
-        {/if}
-
-        {#if ed.folded.zoom}
-          <span class="toolmenu">
-            <button class="ghost" class:active={ed.toolMenu === 'zoom'}
-              data-tip={ta('lbl.group.zoom')}
-              onclick={() => (ed.toolMenu = ed.toolMenu === 'zoom' ? null : 'zoom')}
-              ><span class="zoom-cap">{Math.round(ed.scale * 100)}%</span>{@html ICONS.caret}</button>
-            {#if ed.toolMenu === 'zoom'}
-              <!-- The menu stays open while the zoom is stepped. -->
-              <div class="tool-pop" transition:menuMotion>
-                <div class="tool-pop-row">
-                  <button class="ghost" onclick={() => ed.stepZoom(-1)} data-tip={ta('tip.zoomOut')} aria-label={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
-                  <span class="zoom-readout" data-tip={ta('tip.zoomCurrent')}>{Math.round(ed.scale * 100)}%</span>
-                  <button class="ghost" onclick={() => ed.stepZoom(1)} data-tip={ta('tip.zoomIn')} aria-label={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
-                </div>
-                <button class="ghost" class:active={ed.zoomMode === 'fit'}
-                  onclick={() => (ed.zoomMode = 'fit')} data-tip={ta('tip.zoomFit')}
-                  >{@html ICONS.fit} {ta('lbl.zoom.fit')}</button>
-              </div>
-            {/if}
-          </span>
-        {:else}
-          <span class="zoomswitch toolgrp">
-            <button class="ghost" onclick={() => ed.stepZoom(-1)} data-tip={ta('tip.zoomOut')} aria-label={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
-            <span class="zoom-readout" data-tip={ta('tip.zoomCurrent')}>{Math.round(ed.scale * 100)}%</span>
-            <button class="ghost" onclick={() => ed.stepZoom(1)} data-tip={ta('tip.zoomIn')} aria-label={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
-            <button class="ghost" class:active={ed.zoomMode === 'fit'}
-              onclick={() => (ed.zoomMode = 'fit')} data-tip={ta('tip.zoomFit')} aria-label={ta('tip.zoomFit')}>{@html ICONS.fit}</button>
-          </span>
-        {/if}
-
-        {#if ed.folded.view}
-          <span class="toolmenu">
-            <button class="ghost" class:active={ed.toolMenu === 'view' || ed.gridOn || ed.guidesOn || ed.livePhoneOn}
-              data-tip={ta('lbl.group.view')} aria-label={ta('lbl.group.view')}
-              onclick={() => (ed.toolMenu = ed.toolMenu === 'view' ? null : 'view')}
-              >{@html ICONS.gridToggle}{@html ICONS.caret}</button>
-            {#if ed.toolMenu === 'view'}
-              <div class="tool-pop" transition:menuMotion>
-                <button class="ghost" class:active={ed.gridOn} onclick={ed.toggleGrid}
-                  data-tip={ta('tip.gridToggle')}>{@html ICONS.gridToggle} {ta('lbl.view.grid')}</button>
-                <button class="ghost" class:active={ed.guidesOn} onclick={ed.toggleGuides}>{@html ICONS.guides} {ta('lbl.view.guides')}</button>
-                <button class="ghost" class:active={ed.livePhoneOn} aria-pressed={ed.livePhoneOn} disabled={ed.viewMode !== 'desktop' || Boolean(ed.looking)} onclick={ed.toggleLivePhone}>{@html ICONS.livePhone} {ta('lbl.view.livePhone')}</button>
-              </div>
-            {/if}
-          </span>
-        {:else}
-          <!-- The grid and the guides carry no caption: their icons say it, and the folded form keeps the word as its tooltip -->
-          <span class="toolgrp">
-            <button class="ghost" class:active={ed.gridOn} onclick={ed.toggleGrid}
-              data-tip={ta('tip.gridToggle')} aria-label={ta('tip.gridToggle')}>{@html ICONS.gridToggle}</button>
-            <button class="ghost" class:active={ed.guidesOn} onclick={ed.toggleGuides}
-              data-tip={ta('tip.guides')} aria-label={ta('tip.guides')}>{@html ICONS.guides}</button>
-            <button class="ghost" class:active={ed.livePhoneOn} aria-pressed={ed.livePhoneOn} aria-label={ta('lbl.view.livePhone')} disabled={ed.viewMode !== 'desktop' || Boolean(ed.looking)} onclick={ed.toggleLivePhone}
-              data-tip={ta('tip.livePhone')}>{@html ICONS.livePhone}</button>
-          </span>
+            <hr class="gridmenu-divider" />
+            <span class="mini-label">{ta('lbl.zoom.show')}</span>
+            <button type="button" class="ghost zoom-row" aria-pressed={ed.gridOn} onclick={ed.toggleGrid}>
+              <span>{ta('lbl.view.grid')}</span><small>{ta(ed.gridOn ? 'common.on' : 'common.off')}</small></button>
+            <button type="button" class="ghost zoom-row" aria-pressed={ed.guidesOn} onclick={ed.toggleGuides}>
+              <span>{ta('lbl.view.guides')}</span><small>{ta(ed.guidesOn ? 'common.on' : 'common.off')}</small></button>
+          </div>
         {/if}
       </span>
-    {/if}
+    </span>
 
-    {#if ed.attentionCount > 0}
-      <button class="badge attention" onclick={ed.jumpToAttention}
-        data-tip={ta('tip.attention')}>
-        {@html ICONS.phone}
-        <span class="btn-label">{ta(ed.attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: ed.attentionCount })}</span>
-        <span class="badge-mini">{ed.attentionCount}</span>
-      </button>
-    {/if}
+    <span class="topbar-mid"></span>
 
-  </span>
-
-  <span class="topbar-group topbar-right">
-  {#if ed.site}
-    <!-- A new Urd as a pill naming the version, where the site asks for it and the bar is wide; it opens the Updates panel -->
-    {#if ed.updateNotice === 'pill'}
-      <button type="button" class="ghost update-pill" data-tip={ta('tip.updateOut', { version: ed.updateTarget })} aria-label={ta('ui.updateOut', { version: ed.updateTarget })} onclick={() => ed.openPanel('update')}>{@html ICONS.panel_update}<span class="btn-label">{ta('ui.updateOut', { version: ed.updateTarget })}</span></button>
-    {/if}
-    {#if gearHere}<SettingsGear />{/if}
-    <button
-      class="ghost topbar-tall"
-      disabled={Boolean(ed.looking)}
-      onclick={ed.toggleChrome}
-      data-tip={ed.chromeVisible ? ta('ui.cleanView') : ta('ui.edit')}
-      aria-label={ed.chromeVisible ? ta('ui.cleanView') : ta('ui.edit')}
-    >{#if ed.chromeVisible}{@html ICONS.eye} <span class="btn-label">{ta('ui.cleanView')}</span>{:else}{@html ICONS.pencil} <span class="btn-label">{ta('ui.edit')}</span>{/if}</button>
-    {#if ed.auth?.loggedIn}
-      <span class="who">{ed.auth.login}</span>
-      <button type="button" class="ghost topbar-tall sign-out" data-tip={ta('ui.signOut')} aria-label={ta('ui.signOut')} onclick={ed.signOut}>{@html ICONS.signOut}</button>
-    {:else if ed.auth}
-      <!-- Login keeps its text at all widths. -->
-      <a class="ghost" href="/api/github/login">{ta('ui.loginGitHub')}</a>
-    {/if}
-    <!-- Publish with its count, opening on a press or a mouse's rest: its acts, the rows waiting, and the last publish, which opens History. -->
-    <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <span class="toolmenu publish-wrap" onpointerenter={(e) => menuRest('publish', true, e)} onpointerleave={(e) => menuRest('publish', false, e)}>
-      <button type="button" class="primary publish-btn topbar-tall" aria-expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
-        onclick={() => pressMenu('publish')}>{ta('ui.publish')}{#if ed.publishGoing.size}<span class="publish-count" aria-hidden="true"><span>{ed.publishGoing.size}</span></span>{/if}{#if ed.dirty}<span class="sr-only" id="publish-waiting">{goingWords}</span>{/if}{@html ICONS.caret}</button>
-      {#if ed.toolMenu === 'publish'}
-        <div class="tool-pop publish-pop" transition:menuMotion role="group" aria-label={ta('publish.menu')}>
-          <button type="button" class="ghost publish-act publish-main" disabled={!ed.publishGoing.size || !ed.auth?.allowed}
-            data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={publishNow}>{@html ICONS.upload}<span>{ta('publish.now')}</span>{#if ed.publishKept.length}<small class="publish-kept">{keptWords}</small>{/if}</button>
-          <a class="ghost publish-act" href={ed.pageEntry()?.path ?? '/'} target="_blank" rel="noopener" onclick={() => (ed.toolMenu = null)}>{@html ICONS.external}<span>{ta('publish.viewLive')}</span></a>
-          <button type="button" class="ghost publish-act publish-red" disabled={!ed.dirty || Boolean(ed.looking)} onclick={discardFromMenu}>{@html ICONS.restore}<span>{ta('ui.discard')}</span></button>
-          {#if ed.savedRows.length}
-            <hr class="gridmenu-divider" />
-            <!-- With the bands each band counts its own rows; without them the head counts what waits -->
-            <span class="mini-label publish-head">{ta('history.unpublished')}{#if !ed.savedAvailable} · {ed.savedRows.length}{/if}</span>
-            <!-- What waits scrolls in its own box, so the acts above it and the last publish under it stay in sight -->
-            <div class="publish-rows"><UnpublishedRows parts={ed.savedRows} steps={ed.steps.undo} publishedAt={ed.publishedAtOf} onpick={goTo}
-              bands={ed.savedAvailable} onuse={(part) => { ed.toolMenu = null; ed.useSaved(part.part); }} whenSaved={ed.whenSaved}
-              later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} /></div>
-          {/if}
-          <hr class="gridmenu-divider" />
-          <button type="button" class="ghost publish-act publish-foot" onclick={() => { ed.toolMenu = null; ed.openPanel('history'); }}>
-            {@html ICONS.panel_history}<span>{lastPublish ? ta('publish.lastBy', { when: lastPublish.when, who: lastPublish.who }) : ta('publish.openHistory')}</span>
-          </button>
-        </div>
+    <span class="topbar-group topbar-right">
+      <UndoButtons />
+      <SaveState />
+      <button type="button" class="bar-btn" disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</button>
+      {#if ed.auth?.loggedIn}
+        <PersonMenu />
+      {:else if ed.auth}
+        <a class="bar-btn" href="/api/github/login">{ta('ui.loginGitHub')}</a>
       {/if}
+      <!-- Publish with its count, opening on a press or a mouse's rest: what waits, Drafts, the latest publishes and «Every publish». -->
+      <!-- svelte-ignore a11y_no_static_element_interactions -->
+      <span class="toolmenu publish-wrap" onpointerenter={(e) => menuRest('publish', true, e)} onpointerleave={(e) => menuRest('publish', false, e)}>
+        <button type="button" class="primary publish-btn" aria-expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
+          onclick={() => pressMenu('publish')}>{ta('ui.publish')}{#if ed.publishGoing.size}<span class="publish-count" aria-hidden="true"><span>{ed.publishGoing.size}</span></span>{/if}{#if ed.dirty}<span class="sr-only" id="publish-waiting">{goingWords}</span>{/if}{@html ICONS.caret}</button>
+        {#if ed.toolMenu === 'publish'}
+          <div class="tool-pop publish-pop" transition:menuMotion role="group" aria-label={ta('publish.menu')}>
+            <button type="button" class="ghost publish-act publish-main" disabled={!ed.publishGoing.size || !ed.auth?.allowed}
+              data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={publishNow}>{@html ICONS.upload}<span>{ta('publish.now')}</span>{#if ed.publishKept.length}<small class="publish-kept">{keptWords}</small>{/if}</button>
+            {#if ed.savedRows.length}
+              <!-- With the bands each band counts its own rows; without them the head counts what waits -->
+              <span class="mini-label publish-head">{ta('publish.waitingHead')}{#if !ed.savedAvailable}{` · ${ed.savedRows.length}`}{/if}</span>
+              <!-- What waits scrolls in its own box, so the rows above and under it stay in sight -->
+              <div class="publish-rows"><UnpublishedRows parts={ed.savedRows} steps={ed.steps.undo} publishedAt={ed.publishedAtOf} onpick={goTo}
+                bands={ed.savedAvailable} onuse={(part) => { ed.toolMenu = null; ed.useSaved(part.part); }} whenSaved={ed.whenSaved}
+                later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} /></div>
+            {/if}
+            <button type="button" class="ghost publish-act" data-drafts-tab onclick={() => { ed.toolMenu = null; ed.openDrafts({ from: document.querySelector('.save-state') }); }}>{@html ICONS.panel_drafts}<span>{ta('panel.drafts')}</span><DraftsMarks /></button>
+            {#if publishes.length}
+              <hr class="gridmenu-divider" />
+              <span class="mini-label publish-head">{ta('publish.publishedHead')}</span>
+              {#each publishes as p (p.sha ?? p.when)}
+                <button type="button" class="ghost publish-act publish-was" onclick={() => { ed.toolMenu = null; ed.openPanel('history'); }}>
+                  <span>{p.when}</span>{#if p.who}<small>{ta('publish.by', { who: p.who })}</small>{/if}</button>
+              {/each}
+            {/if}
+            <hr class="gridmenu-divider" />
+            <button type="button" class="ghost publish-act" onclick={() => { ed.toolMenu = null; ed.openPanel('history'); }}>{@html ICONS.panel_history}<span>{ta('publish.every')}</span></button>
+            <a class="ghost publish-act" href={ed.pageEntry()?.path ?? '/'} target="_blank" rel="noopener" onclick={() => (ed.toolMenu = null)}>{@html ICONS.external}<span>{ta('publish.viewLive')}</span></a>
+          </div>
+        {/if}
+      </span>
     </span>
   {/if}
-  </span>
 </header>

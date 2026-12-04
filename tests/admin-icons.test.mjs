@@ -34,7 +34,6 @@ const PICTURES = {
   'panels/site/SiteToTop.svelte': 1, // the back-to-top button's shape
   'section/PhoneSectionRows.svelte': 1, // the phone's row layouts
   'shell/PreviewStage.svelte': 1, // the phone view's status bar
-  'shell/Rail.svelte': 2, // the brand mark
   'engine/preview-edit.js': 1, // the drag's measures on the page
 };
 
@@ -59,6 +58,7 @@ const PICTURE_RULES = [
   'lib/MarkPicker.svelte .mp-svg :global(svg)',
   'lib/MarkPicker.svelte .mp-cell svg:not(.urd-i)',
   'lib/SavedRows.svelte .saved-pic :global(svg)',
+  'panels/SectionsPanel.svelte .section-pic :global(svg)',
   'settings/SettingControl.svelte .st-pic :global(svg)',
   'shell/DraftsWindow.svelte .dw-pic :global(svg)',
   'engine/preview.css .urd-preview .urd-layout-thumb svg',
@@ -197,7 +197,7 @@ test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s
   const at20 = SHEETS.flatMap((where) => rulesOf(where).filter(([, body]) => /--urd-icon:\s*20px;/.test(body)).map(([sel]) => `${where} ${sel}`));
   assert.deepEqual(at20.sort(), [
     'app.css .lrow-tile-mark',
-    'app.css .rail-icons',
+    'app.css .rail',
     'app.css .tile',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
     'lib/rows/LookChoice.svelte .look-all .look-pic',

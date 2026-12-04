@@ -30,14 +30,6 @@ const stage = (x, y = 7) => `<rect x="${x}" y="${y}" width="${W - 1 - x}" height
 /** A block on the page, selected: its box with the accent's ring. */
 const block = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="1" fill="currentColor" opacity="0.3" stroke="${ACCENT}" stroke-width="0.8"/>`;
 
-const LAYOUTS = {
-  rail: topbar() + dim(1, 7, 8, H - 8) + acc(3, 10, 4, 4) + line(3, 17, 4, 4) + line(3, 24, 4, 4) + dim(9, 7, 18, H - 8, 0.08) + stage(27),
-  sidebar: topbar() + dim(1, 7, 20, H - 8) + acc(4, 11, 10, 2) + line(4, 16, 13, 2) + line(4, 21, 9, 2) + line(4, 26, 12, 2) + dim(21, 7, 14, H - 8, 0.08) + stage(35),
-  'panel-tabs': topbar() + dim(1, 7, 26, H - 8, 0.08) + acc(3, 10, 6, 3) + line(11, 10, 6, 3) + line(19, 10, 6, 3) + line(3, 18, 18, 2) + line(3, 23, 14, 2) + stage(27),
-  'top-tabs': topbar() + dim(1, 7, W - 2, 6, 0.1) + acc(4, 9, 7, 2) + line(13, 9, 7, 2) + line(22, 9, 7, 2) + line(31, 9, 7, 2) + line(40, 9, 7, 2) + dim(1, 13, 22, H - 14, 0.08) + stage(23, 13),
-  'page-tabs': topbar() + acc(44, 2.5, 12, 3) + dim(1, 7, 26, H - 8, 0.08) + acc(3, 10, 7, 3) + line(12, 10, 6, 3) + line(20, 10, 5, 3) + line(3, 18, 18, 2) + line(3, 23, 14, 2) + stage(27),
-};
-
 const PLACES = {
   dialog: topbar() + stage(1) + dim(12, 9, 40, 24, 0.22) + dim(12, 9, 13, 24, 0.14) + acc(14, 12, 9, 2) + line(14, 16, 8, 2) + line(14, 20, 9, 2) + line(28, 13, 20, 2) + line(28, 18, 20, 2) + line(28, 23, 20, 2),
   panel: topbar() + dim(1, 7, 22, H - 8, 0.22) + acc(3, 10, 12, 2) + line(3, 15, 16, 2) + line(3, 20, 14, 2) + line(3, 25, 16, 2) + stage(23),
@@ -45,8 +37,8 @@ const PLACES = {
 };
 
 const UPDATE_NOTICES = {
-  dot: topbar() + dim(1, 7, 8, H - 8) + line(3, 10, 4, 4) + line(3, 17, 4, 4) + line(3, 24, 4, 4) + `<circle cx="7" cy="25" r="1.8" fill="${ACCENT}"/>` + stage(9),
-  pill: topbar() + acc(42, 2, 14, 4, 2) + dim(1, 7, 8, H - 8) + line(3, 10, 4, 4) + line(3, 17, 4, 4) + stage(9),
+  dot: topbar() + dim(1, 7, 8, H - 8) + line(3, 10, 4, 4) + line(3, 17, 4, 4) + line(3, 31, 4, 4) + `<circle cx="7" cy="31" r="1.8" fill="${ACCENT}"/>` + stage(9),
+  none: topbar() + dim(1, 7, 8, H - 8) + line(3, 10, 4, 4) + line(3, 17, 4, 4) + line(3, 31, 4, 4) + stage(9),
 };
 
 const ADD_BLOCKS = {
@@ -93,17 +85,6 @@ const PAGE_SETTINGS = {
   table: topbar() + dim(1, 7, 8, H - 8) + dim(9, 7, 54, H - 8, 0.2) + line(11, 10, 50, 1, 1) + line(11, 14, 10, 2) + acc(26, 14, 2, 2) + line(32, 14, 12, 2) + line(48, 14, 12, 2) + line(11, 19, 10, 2) + line(26, 19, 2, 2) + line(32, 19, 12, 2) + line(48, 19, 12, 2) + line(11, 24, 10, 2) + line(26, 24, 2, 2) + line(32, 24, 12, 2) + line(48, 24, 12, 2) + line(11, 29, 10, 2) + line(26, 29, 2, 2) + line(32, 29, 12, 2),
 };
 
-/** The phone on the stage, in the middle of the room the stage leaves it. */
-const phoneOnStage = (x) => `<rect x="${x}" y="10" width="12" height="27" rx="2" fill="currentColor" opacity="0.24"/>`;
-
-/** Where the Phone panel's blocks in their order stand, in the accent: a column at the stage's right edge, first in the panel, or in a fold under its settings. */
-const PHONE_PANELS = {
-  dock: topbar() + dim(1, 7, 22, H - 8, 0.22) + line(3, 10, 12, 2) + line(3, 15, 16, 2) + line(3, 20, 14, 2) + line(3, 25, 16, 2) + stage(23) + phoneOnStage(31)
-    + dim(51, 7, 12, H - 8, 0.22) + acc(53, 10, 8, 2) + acc(53, 14, 8, 2) + acc(53, 18, 8, 2) + acc(53, 22, 8, 2) + acc(53, 26, 8, 2),
-  top: topbar() + dim(1, 7, 22, H - 8, 0.22) + acc(3, 10, 16, 2) + acc(3, 14, 16, 2) + acc(3, 18, 16, 2) + acc(3, 22, 16, 2) + line(3, 28, 12, 2) + line(3, 33, 14, 2) + stage(23) + phoneOnStage(37),
-  fold: topbar() + dim(1, 7, 22, H - 8, 0.22) + line(3, 10, 12, 2) + line(3, 15, 14, 2) + line(3, 20, 12, 2) + dim(2, 24, 20, 13, 0.14) + line(3, 25.5, 9, 2)
-    + acc(5, 29, 15, 1.5) + acc(5, 32, 15, 1.5) + acc(5, 35, 15, 1) + stage(23) + phoneOnStage(37),
-};
 
 /** A hairline across the column, and a tinted fill in the accent, for the pictures of the column's looks. */
 const hair = (y, x = 1, w = W - 2) => `<rect x="${x}" y="${y}" width="${w}" height="0.6" fill="currentColor" opacity="0.3"/>`;
@@ -179,23 +160,6 @@ const SNAP_COLOUR_PICS = { auto: autoMark('magenta'), ...Object.fromEntries(['ma
 
 /** What covers the canvas while its page loads: the canvas with each look's drawing finished at its middle (canvas-cover.js). */
 const CANVAS_COVERS = Object.fromEntries(COVER_LOOKS.map((id) => [id, coverPicture(id)]));
-
-/** How a tab's menu sets its rows apart: a tab over a menu of short rows, in groups under small labels, with a hairline between the rows, or as a plain list. */
-const tabMenu = (inner) => dim(18, 3, 16, 4, 0.4) + `<rect x="14" y="8" width="36" height="29" rx="2" fill="currentColor" opacity="0.12"/>` + inner;
-const row = (y, w) => line(18, y, w);
-const TAB_MENUS = {
-  groups: tabMenu(dim(18, 11, 7, 1.5, 0.35) + row(14, 20) + row(18, 16) + dim(18, 23, 9, 1.5, 0.35) + row(26, 22) + row(30, 14) + `<rect x="17" y="17" width="30" height="4" rx="1" fill="${ACCENT}" opacity="0.35"/>`),
-  lines: tabMenu(row(11, 20) + dim(18, 15, 28, 0.6, 0.3) + row(17, 16) + dim(18, 21, 28, 0.6, 0.3) + row(23, 22) + dim(18, 27, 28, 0.6, 0.3) + row(29, 14) + dim(18, 33, 28, 0.6, 0.3)),
-  plain: tabMenu(row(11, 20) + row(16, 16) + row(21, 22) + row(26, 14) + row(31, 18)),
-};
-
-/** Where the sidebar shows a panel's folds: under the open panel's word, indented, or in a flyout beside the word. */
-const sideWords = () => topbar() + dim(1, 7, 20, H - 8) + line(4, 10, 11, 2) + stage(21);
-const SIDEBAR_FOLDS = {
-  tree: sideWords() + acc(4, 14, 12, 2) + line(7, 18, 9, 1.5) + line(7, 21, 11, 1.5) + line(7, 24, 8, 1.5) + line(4, 28, 10, 2) + line(4, 32, 12, 2),
-  hover: sideWords() + line(4, 14, 12, 2) + acc(4, 18, 10, 2) + line(7, 22, 9, 1.5) + line(7, 25, 11, 1.5) + line(7, 28, 8, 1.5) + line(4, 32, 12, 2) + `<path d="M15 17l0 6 1.6-1.6 1.4 2.6 1-.5-1.4-2.6 2.2-.1z" fill="currentColor" opacity="0.7"/>`,
-  flyout: sideWords() + acc(4, 14, 12, 2) + line(4, 18, 10, 2) + line(4, 22, 12, 2) + line(4, 26, 9, 2) + `<rect x="22" y="12" width="20" height="18" rx="2" fill="currentColor" opacity="0.18"/>` + line(25, 15, 12, 1.5) + line(25, 19, 14, 1.5) + line(25, 23, 10, 1.5) + line(25, 27, 13, 1.5),
-};
 
 /** Where a dragged row will land: rows with the dragged one faint and its card under the pointer, and a dashed slot or a ringed line between two rows. */
 const listRows = (ys) => ys.map((y) => dim(14, y, 36, 4, 0.3)).join('') + dim(14, 6, 36, 4, 0.1);
@@ -374,7 +338,6 @@ const LOOKS = {
   shortcuts: SHORTCUTS,
   capAdd: CAP_ADD_PICS,
   designs: DESIGN_CHOICE_PICS,
-  layout: LAYOUTS,
   place: PLACES,
   updateNotice: UPDATE_NOTICES,
   addBlock: ADD_BLOCKS,
@@ -384,7 +347,6 @@ const LOOKS = {
   collectionsLayout: COLLECTIONS_LAYOUTS,
   csvPreview: CSV_PREVIEWS,
   pageSettings: PAGE_SETTINGS,
-  phonePanel: PHONE_PANELS,
   phoneColumn: PHONE_COLUMNS,
   press: PRESS,
   canvasCover: CANVAS_COVERS,
@@ -394,8 +356,6 @@ const LOOKS = {
   guideColour: GUIDE_COLOUR_PICS,
   guideStrength: GUIDE_STRENGTH_PICS,
   snapColour: SNAP_COLOUR_PICS,
-  tabMenus: TAB_MENUS,
-  sidebarFolds: SIDEBAR_FOLDS,
   dragMark: DRAG_MARKS,
 };
 

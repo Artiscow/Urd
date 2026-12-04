@@ -20,3 +20,31 @@ export function timeAgo(at, lang, now = Date.now()) {
   if (hours < 24) return format.format(-hours, 'hour');
   return format.format(-Math.round(hours / 24), 'day');
 }
+
+/**
+ * When something happened, as a day and a clock: «Today 12:40», «Yesterday 18:02», else the date with the clock, in the admin's language.
+ * @param {number} at The moment, in ms
+ * @param {string} lang The admin language; a code Intl rejects falls back to the browser's own
+ * @param {number} [now]
+ * @returns {string}
+ */
+export function dayAndTime(at, lang, now = Date.now()) {
+  const make = (Format, opts) => {
+    try {
+      return new Format(lang, opts);
+    } catch {
+      return new Format(undefined, opts);
+    }
+  };
+  const clock = make(Intl.DateTimeFormat, { hour: '2-digit', minute: '2-digit' }).format(at);
+  const dayOf = (ms) => {
+    const d = new Date(ms);
+    return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
+  };
+  const days = dayOf(now) - dayOf(at);
+  if (days === 0 || days === 1) {
+    const word = make(Intl.RelativeTimeFormat, { numeric: 'auto' }).format(-days, 'day');
+    return `${word.charAt(0).toUpperCase()}${word.slice(1)} ${clock}`;
+  }
+  return make(Intl.DateTimeFormat, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(at);
+}

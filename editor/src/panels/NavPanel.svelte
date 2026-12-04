@@ -1,5 +1,5 @@
 <script>
-  /* The Nav panel: a fold per part of the menu (lib/panel-folds.js), each with its controls in a part of its own under panels/nav/. */
+  /* Design's Menu tab: a fold per part of the menu, each with its controls in a part of its own under panels/nav/. */
   import { getContext } from 'svelte';
   import Fold from '../lib/rows/Fold.svelte';
   import NavItems from './nav/NavItems.svelte';

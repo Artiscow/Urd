@@ -56,11 +56,11 @@ test('stored choices read as the default design with those parts changed, with n
   const values = readParts(s.get);
   assert.equal(values.menu, 'narrow', 'today\'s stored width reads as the form one column beside the block');
   assert.deepEqual(designState(values), { design: DEFAULT_DESIGN, changed: ['menu', 'linkEditor'] });
-  assert.equal(readParts(storage({ 'urd-admin-layout': 'nonsense' }).get).layout, 'top-tabs', 'an unknown value is the default');
+  assert.equal(readParts(storage({ 'urd-link-editor': 'nonsense' }).get).linkEditor, 'dialog', 'an unknown value is the default');
 });
 
 test('choosing a design writes every part, reads back as that design, and the values before it take it back in one step', () => {
-  const s = storage({ 'urd-link-editor': 'popover', 'urd-tab-menus': 'lines' });
+  const s = storage({ 'urd-link-editor': 'popover', 'urd-csv-preview': 'panel' });
   const before = readParts(s.get);
   for (const design of ADMIN_DESIGNS) {
     s.write(designWrites(design.id));
@@ -71,7 +71,7 @@ test('choosing a design writes every part, reads back as that design, and the va
   s.write(designWrites('column'));
   s.write(restoreWrites(before));
   assert.deepEqual(readParts(s.get), before);
-  assert.deepEqual([...s.map.keys()].sort(), ['urd-link-editor', 'urd-tab-menus']);
+  assert.deepEqual([...s.map.keys()].sort(), ['urd-csv-preview', 'urd-link-editor']);
 });
 
 test('a design with one part changed by hand stands as that design, changed', () => {
@@ -98,7 +98,7 @@ test('a part whose row the Urd settings hide under a design is left without effe
   const rows = SETTINGS_GROUPS.flatMap((g) => g.settings);
   for (const design of ADMIN_DESIGNS) {
     const v = (id) => design.parts[id] ?? partDefault(PARTS.find((p) => p.id === id));
-    const c = { ed: { adminLayout: v('layout'), sidebarFolds: v('sidebarFolds'), panelTabMenus: v('panelTabMenus') === 'on', toolbarPref: v('toolbar'), phonePanelPref: v('phonePanel'), siteDraft: {} }, menu: { capAddPref: v('capAdd') }, ta: (k) => k };
+    const c = { ed: { toolbarPref: v('toolbar'), siteDraft: {} }, menu: { capAddPref: v('capAdd') }, ta: (k) => k };
     for (const part of PARTS.filter((p) => p.setting)) {
       const row = rows.find((r) => r.id === part.setting);
       if (row.when && !row.when(c)) assert.equal(design.parts[part.id], null, `${design.id}.${part.id} has no effect there and must be null`);
@@ -133,13 +133,8 @@ test('every design has its picture, drawn for the design row and the picker', ()
 function windowContext() {
   const keep = (key, value, dflt) => (value === dflt ? local.delete(key) : local.set(key, value));
   const ed = {
-    adminLayout: 'top-tabs', sidebarFolds: 'tree', panelTabMenus: false, tabMenus: 'groups', tabMenuStay: 'stay', settingsPlace: 'dialog',
-    addBlockMenuPref: 'side', toolbarPref: 'groups', toolbarLookPref: 'glass-accent', toolbarGearPref: 'on', toolbarPhonePref: 'on', toolbarPhonePlacePref: 'canvas', toolbarDesignPref: 'small', toolbarSizePref: 'regular', layoutPickerPref: 'strip', linkEditorPref: 'dialog', pageSettingsPref: 'dialog', collectionsLayout: 'drill', csvPreviewPref: 'dialog', phonePanelPref: 'dock', phoneColumnPref: 'table',
-    setAdminLayout(v) { this.adminLayout = v; keep('urd-admin-layout', v, 'top-tabs'); },
-    setSidebarFolds(v) { this.sidebarFolds = v; keep('urd-sidebar-folds', v, 'tree'); },
-    setPanelTabMenus(v) { this.panelTabMenus = v === 'on'; keep('urd-panel-tab-menus', v, 'off'); },
-    setTabMenus(v) { this.tabMenus = v; keep('urd-tab-menus', v, 'groups'); },
-    setTabMenuStay(v) { this.tabMenuStay = v; keep('urd-tab-menu-stay', v, 'stay'); },
+    settingsPlace: 'dialog',
+    addBlockMenuPref: 'side', toolbarPref: 'groups', toolbarLookPref: 'glass-accent', toolbarGearPref: 'on', toolbarPhonePref: 'on', toolbarPhonePlacePref: 'canvas', toolbarDesignPref: 'small', toolbarSizePref: 'regular', layoutPickerPref: 'strip', linkEditorPref: 'dialog', pageSettingsPref: 'dialog', collectionsLayout: 'drill', csvPreviewPref: 'dialog', phoneColumnPref: 'table',
     setSettingsPlace(v) { this.settingsPlace = v; keep('urd-settings-place', v, 'dialog'); },
     setAddBlockMenu(v) { this.addBlockMenuPref = v; keep('urd-add-block-menu', v, 'side'); },
     setToolbar(v) { this.toolbarPref = v; keep('urd-block-toolbar', v, 'groups'); },
@@ -154,7 +149,6 @@ function windowContext() {
     setPageSettingsPref(v) { this.pageSettingsPref = v; keep('urd-page-settings', v, 'dialog'); },
     setCollectionsLayout(v) { this.collectionsLayout = v; keep('urd-collections-layout', v, 'drill'); },
     setCsvPreview(v) { this.csvPreviewPref = v; keep('urd-csv-preview', v, 'dialog'); },
-    setPhonePanel(v) { this.phonePanelPref = v; keep('urd-phone-panel', v, 'dock'); },
     setPhoneColumn(v) { this.phoneColumnPref = v; keep('urd-phone-column', v, 'table'); },
   };
   const menu = { formPref: 'wide', foldsPref: 'left', extraPref: 'shown', capListPref: 'list', capAddPref: CAP_ADD_FORMS[0], shortcutsPref: SHORTCUTS_MODES[0], designsPref: 'row' };
@@ -183,7 +177,7 @@ test('a design chosen in the window sets every part through its row and as store
   applyDesign('panels', c);
   const after = partValues(c);
   assert.deepEqual(designState(after), { design: 'panels', changed: [] });
-  assert.equal(c.ed.adminLayout, 'page-tabs', 'the row\'s state follows at once');
+  assert.equal(c.ed.collectionsLayout, 'table', 'the row\'s state follows at once');
   assert.equal(local.get('urd-admin-menu-width'), 'tabs');
   assert.equal(c.menu.foldsPref, 'one', 'the menu\'s own choices follow through their rows');
   assert.equal(c.ed.toolbarPref, 'panels', 'the bar on the blocks follows through its row');
@@ -192,11 +186,11 @@ test('a design chosen in the window sets every part through its row and as store
   assert.ok(canUndo(after));
   undoDesign(c);
   assert.deepEqual(partValues(c), before);
-  assert.equal(c.ed.adminLayout, 'top-tabs');
+  assert.equal(c.ed.collectionsLayout, 'drill');
   assert.ok(!canUndo(partValues(c)), 'the undo is one step');
   applyDesign('floating', c);
   assert.ok(canUndo(partValues(c)));
-  c.ed.setTabMenus('plain');
+  c.ed.setCsvPreview('panel');
   assert.ok(!canUndo(partValues(c)), 'a part changed after the design ends its undo');
   applyDesign('floating', c);
   assert.ok(canUndo(partValues(c)), 'the design taken again sets the changed part back, which it can undo');
@@ -213,8 +207,8 @@ test('a part changed by hand names the design\'s value on its row, and goes back
   assert.deepEqual(designState(partValues(c)), { design: 'side', changed: ['linkEditor'] });
   const note = partNote('linkEditor', c);
   assert.deepEqual(note, { part: 'linkEditor', design: 'side', name: 'adminDesign.side', value: 'opt.linkEditor.dialog' });
-  assert.equal(partNote('layout', c), null, 'a part that agrees has no note');
-  assert.equal(partNote('tabMenus', c), null, 'a part the design leaves without effect has no note');
+  assert.equal(partNote('place', c), null, 'a part that agrees has no note');
+  assert.equal(partNote('toolbarGear', c), null, 'a part the design leaves without effect has no note');
   assert.equal(partNote('theme', c), null, 'a row that is no part has no note');
   partBack(note.part, note.design, c);
   assert.deepEqual(designState(partValues(c)), { design: 'side', changed: [] });

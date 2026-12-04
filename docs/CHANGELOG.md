@@ -8,6 +8,46 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.3 - The rail of destinations and the top bar as drawn - 4 December 2026
+
+- The fourteen panel tabs, the four ways to them (the rail of icons, the sidebar of words, the tabs at the panel's top and the strip under the top bar), the Site menu and the gear's three places are one rail of destinations: Pages, Add, Design, Content and Site, each an icon with its word, with «Help» and «Urd settings» at its foot (`shell/Rail.svelte`, `lib/destinations.js`).
+- A mouse resting on a destination lays its panel over the page with «Keep open», and a press pins it beside the page with «Close»; Escape or a press outside closes a panel over the page, and «Panels open on hover» in Urd settings turns the rest off.
+- A destination holding more than one panel opens on a row of word tabs, the open one filled, one Tab stop moved along by the arrow keys, Home and End, and each destination reopens on the tab it was left on (`shell/DestTabs.svelte`).
+- Add's new Sections tab holds Urd's section templates in their groups and the owner's own, each added under the section at work (`panels/SectionsPanel.svelte`).
+- The Phone panel is Design's Phone tab, holding the site's phone settings and «Back to top»'s «On phones» and «Size on phones»; a section's phone rows stand in its menu, and the blocks' phone order beside the phone.
+- «Help» opens «Keyboard shortcuts», «The guide» and «What's new in Urd», the two links opening the installed version's user guide and release notes on GitHub (`lib/help-links.js`).
+- The top bar is 48 px: the page's name, Screen, Phone and Both (today's live phone) as one framed control, and the zoom as a bare percentage; on the right undo, redo and the steps' list, the save state, Preview, the signed-in person and Publish.
+- The zoom's menu holds minus and plus, «Fit» with its percentage, 100, 75 and 50 %, and Grid and Guides, which left the bar.
+- The save state says «Everything published», «Saved in this browser», «Saving…» or «Saved to drafts» with its time, «Saved» or «Published» below 1400 px, with the yellow mark for a new saved draft; a press opens Drafts (`shell/SaveState.svelte`).
+- The signed-in person is a round mark with the name's first letter, its menu the whole name, «Signed in with GitHub» and «Log out» on the removal's red (`shell/PersonMenu.svelte`); the login as text and its icon are gone.
+- The Publish menu holds «Publish now», what waits, Drafts with its marks, the two latest publishes with when and by whom, «Every publish», which opens History, and the published site; «Discard drafts» stands in the steps' list alone.
+- Phone carries the count of sections that need a phone review, and its sizes menu a row to the first; the badge beside the bar's tools is gone.
+- «Clean view» is «Preview», left by «Back to editing».
+- The update pill left the bar: a new Urd is the yellow mark on «Urd settings», a stored pill read as the mark (`lib/update-notice.js`).
+- The retired layouts' choices (the panels' layout, the sidebar's folds, the tab menus and their two choices, and the Phone panel's form) are gone from the admin designs, Urd settings and the state, with their pictures, the tab-menu half of `lib/panel-folds.js` and `shell/tab-menu-open.svelte.js`; their words, the old bar's and the leftovers below are 69 keys fewer in nb, en-GB and tr, five in nn and se, and twelve in the Swedish pack.
+- A tooltip stayed open when the pointer went straight from its control onto the canvas, a frame whose moves the admin does not see; it closes as the pointer goes in (`tip.js`, found in the browser).
+- ADR-0032 decision 3 is rewritten: Drafts opens from the save state and from «Drafts» in the Publish menu, the mark on both, its earlier wording in its amended file.
+- BACKLOG: the shell's «Built» done-when says Shop waits for v1.1, and the field check's choices of 4 December 2026 stand under it; the maps hold the field check's 27 archive facts, mark E49 and E53 Partial with the rail, the save state, the steps' list and the Publish menu delivered, and the features «Save state in the top bar» Has and «Preview mode» named «Preview».
+
+The independent review before the commit found these:
+
+1. With the pill gone and Updates off the rail, nothing visible led to the Updates panel; Urd settings holds «Updates» with the yellow mark in the window, the sheet and the panel, until its Updates tab is built (`settings/UpdatesLink.svelte`).
+2. «Update notice» offered the dot and the pill, which drew the same mark; it chooses «The yellow mark» or «No mark», `none` added to `site.admin.updateNotice` in SCHEMA.md and the schema, a stored pill read as the mark.
+3. The amber mark for what the law asks went with the old tabs; it stands on Site on the rail and on its Legal tab, with its words for a screen reader.
+4. Below 1400 px the save state had no name for a screen reader; its short words are read where they show.
+5. A panel over the page closed while it was worked in, and a press in a picker or dialog it opened closed it at once; a press or the focus inside pins it.
+6. Escape on a list inside a panel over the page closed the panel with it; the pin of finding 5 keeps the panel.
+7. A rest on Design with its Phone tab left open switched the canvas to the phone view; the tab switches it once pinned.
+8. Add › Sections left out the plugins' section templates; the preview reports them with the plugins' blocks (`urd.js`, its note in `docs/engine-notes/urd.md`), and the tab lists them under Plugins.
+9. The owner's own section templates could stay missing from Sections when it opened with the admin; the templates' ids are set again once their stores stand.
+10. Help's pop-up took the menu role without the menu's keys; it is a group, as the admin's other pop-ups are.
+11. The gear told a new Urd when only the security headers waited; it says which.
+12. Help texts in nb, en-GB, tr, nn and the Swedish pack still named «Clean view», the Nav panel, the Phone panel and the Drafts tab; they name «Preview», the Menu tab, the phone and the save state. The user guides follow in 0.7.43.8.
+13. The rail had no scroll, so «Urd settings» was cut off at a large «Text size» on a low window; the destinations scroll above «Help» and «Urd settings».
+14. Leftovers: ten dictionary keys and the grid's and the guides' tooltips, `lib/panel-folds.js` and its test, three picture helpers, the old device buttons' rules, `togglePanel`, the device icons' getters, and the Drafts window's opening on a rest from its old tab, which nothing could reach; the save state and the Publish menu's Drafts row open the window beside the save state.
+15. The tabs did not name their tab panel, Phone's review words were read twice, the worded Grid and Guides rows had tooltips, a panel over the page appeared and went at once, and three comments and a test's name described what is gone; each is current, and the panel over the page slides in and out.
+
+
 ### 0.7.43.5.9 - Filled fields, one drawn tooltip and one set of icons: the visual language finished - 4 December 2026
 
 - The panels' text fields, the search fields, the dropdown, the stepped number field, the colour picker's numbers and the date picker's time stand filled, with a hairline under them at 3:1 against the fill (`--urd-color-line`) and a frame only while focused (`tests/admin-controls.test.mjs`).
