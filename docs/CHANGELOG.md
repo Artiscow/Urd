@@ -32,7 +32,7 @@ The independent review before the commit found these:
 5. A click into a field showed its tooltip at once and kept it over the typing; it shows on a focus by the keys alone, and a key typed closes it.
 6. A held drag showed the handle's tooltip; nothing shows while a button is held.
 7. The fields' hairline stood at 2.6 to 2.7:1 against their own fill; it has a token of its own, worked out to 3:1 on the fill, and a test computes the pair in every theme.
-8. The new rule that every icon that is not universal has its word beside it does not hold yet for the top bar's tools, the canvas's bars and the row kit's icon buttons; the rule stands as approved, and the done-whens of 0.7.43.1 and 0.7.43.2 give the top bar, the rail and the bars their words.
+8. The new rule that every icon that is not universal has its word beside it does not hold yet for the top bar's tools, the canvas's bars and the row kit's icon buttons; the rule stands as approved, the done-whens of 0.7.43.1 and 0.7.43.2 give the top bar, the rail and the bars their words, and 0.7.43.7 gains the row kit's.
 9. The side menu's grip and five of the site's blocks still set a title while edited; they set `data-tip`, and a test finds the admin's words in a title anywhere in the engine.
 10. Eight tooltips on the canvas's bars and the colour picker were still explanations; they are names, and the test reads the editing layer's tooltips too.
 11. At «Corners» Full a tooltip of two lines turned into a stadium; its corner stops at 8 px.
