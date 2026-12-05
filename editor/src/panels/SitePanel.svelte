@@ -1,11 +1,12 @@
 <script>
   /* The Site panel: the site's name, icon, language and place, the content width, the calendars, the links and the shop, each a fold. */
   import { getContext } from 'svelte';
+  import { FOLD_VALUES } from '../lib/fold-values.js';
   import { WIDTH_MIN, WIDTH_MAX, WIDTH_STEP, WIDTH_DEFAULT, GUTTER_MIN, GUTTER_MAX, GUTTER_STEP, GUTTER_DEFAULT, WIDTH_PRESETS, GUTTER_PRESETS, REF_SCREENS, clampWidth, clampGutter, contentBand, presetOf } from '../lib/content-width.js';
-  import { MOBILE_GAP, mobileGapOf } from '$engine/migrate.js';
+  import { MOBILE_GAP } from '$engine/migrate.js';
   import SitePhoneGap from './site/SitePhoneGap.svelte';
   import SiteToTop from './site/SiteToTop.svelte';
-  import { toTopOf, TOTOP_COUNT, TOTOP_ICON_SIZE } from '$engine/totop.js';
+  import { TOTOP_COUNT, TOTOP_ICON_SIZE } from '$engine/totop.js';
   import Choice from '../lib/Choice.svelte';
   import Fold from '../lib/rows/Fold.svelte';
   import Setting from '../lib/rows/Setting.svelte';
@@ -171,11 +172,6 @@
     change();
     if (siteDraft.layout?.toTop && !Object.keys(siteDraft.layout.toTop).length) delete siteDraft.layout.toTop;
   }), 'site-totop', { show: true, design: 'circle', text: undefined, waves: 0, count: TOTOP_COUNT.standard, hover: 'standard', press: undefined, line: 'solid', lineWidth: 1, place: 'corner', side: 'right', size: 'm', phoneSize: undefined, colors: undefined, after: 'little', phone: true, glyph: undefined, icon: undefined, image: undefined, iconSize: TOTOP_ICON_SIZE.standard, fill: 'edge', over: undefined, shape: undefined });
-  /** The fold's value while closed: the design, or that the button is hidden. */
-  const toTopValue = () => {
-    const set = toTopOf(siteDraft);
-    return set.show ? ta(`toTopDesign.${set.design}`) : ta('opt.showHide.hide');
-  };
   const regionGroup = () => siteGroup(() => siteDraft.site, (name, change) => { siteMutate(name, change); ed.siteZoneBad = false; }, 'site-region', { timeZone: undefined, mapService: 'osm' });
   const widthGroup = () => siteGroup(() => siteDraft.layout, (name, change) => siteMutate(name, () => {
     change();
@@ -188,11 +184,6 @@
     });
     ed.siteCurrencyBad = false;
   }, 'site-shop', { shop: undefined, currency: undefined });
-
-  /** The words for the closed folds. */
-  const langName = () => siteLangOptions().find(([code]) => code === siteLangValue())?.[1] ?? siteLangValue();
-  const widthValue = () => [`${layoutWidth === 'full' ? ta('lbl.width.full') : `${layoutWidth} px`}`, `${layoutGutter} vw`,
-    mobileGapOf(null, siteDraft) !== MOBILE_GAP ? ta('lbl.mobileGapValue', { n: mobileGapOf(null, siteDraft) }) : ''].filter(Boolean).join(' · ');
 
   /** A calendar's card: its colour, its name and its address. */
   const calendarCard = (cal) => ({ name: cal.name || cal.url || ta('ui.addSiteCalendar'), detail: cal.url || ta('calendar.sourceUrl'), swatch: swatchCss(cal.color) });
@@ -210,7 +201,7 @@
 
 <div class="panel-body">
   <!-- The site itself: its name, how a tab's title is formed, the description search engines and shares show, and its icon -->
-  <Fold id="identity" surface={S} title={ta('group.siteIdentity')} value={siteDraft.site.title || ta('common.none')} group={identityGroup()}>
+  <Fold id="identity" surface={S} title={ta('group.siteIdentity')} value={FOLD_VALUES.site.identity(ed)} group={identityGroup()}>
     <label class="field-stack" data-tip={ta('tip.site.name')}>{ta('lbl.name')}
       <input value={siteDraft.site.title ?? ''} placeholder={ta('ph.site.name')}
         oninput={(e) => setSiteName(e.target.value)} />
@@ -254,7 +245,7 @@
   </Fold>
 
   <!-- The site's language, the clock its calendars show times on, and the map service a place links to -->
-  <Fold id="region" surface={S} title={ta('group.siteRegion')} value={langName()} group={regionGroup()}>
+  <Fold id="region" surface={S} title={ta('group.siteRegion')} value={FOLD_VALUES.site.region(ed)} group={regionGroup()}>
     <SelectRow label={ta('site.langLabel')} title={ta('site.langTitle')} value={siteLangValue()} options={siteLangOptions()}
       onchange={(v) => setSiteLang(v)} />
     <Setting key="timeZone">
@@ -272,7 +263,7 @@
   </Fold>
 
   <!-- The content's width on a wide screen and its side margin; the sample shows where the width binds on three common screens -->
-  <Fold id="width" surface={S} title={ta('lbl.contentWidth')} tip={ta('tip.site.contentWidth')} value={widthValue()} group={widthGroup()}>
+  <Fold id="width" surface={S} title={ta('lbl.contentWidth')} tip={ta('tip.site.contentWidth')} value={FOLD_VALUES.site.width(ed)} group={widthGroup()}>
     <div class="sample cw-sample">
       {#each widthBands as band (band.screen)}
         <div class="cw-row">
@@ -312,12 +303,12 @@
   </Fold>
 
   <!-- The «Back to top» button on every page (site.layout.toTop, the engine's totop.js) -->
-  <Fold id="totop" surface={S} title={ta('group.siteToTop')} tip={ta('tip.site.toTop')} value={toTopValue()} group={toTopGroup()}>
+  <Fold id="totop" surface={S} title={ta('group.siteToTop')} tip={ta('tip.site.toTop')} value={FOLD_VALUES.site.totop(ed)} group={toTopGroup()}>
     <SiteToTop />
   </Fold>
 
   <!-- The site's calendars, registered once and picked by the calendar blocks; one card open at a time, a new one with the caret in its name -->
-  <Fold id="calendars" surface={S} title={ta('group.siteCalendars')} tip={ta('tip.site.calendars')} value={siteCalendars().length ? `${siteCalendars().length}` : ta('common.none')}>
+  <Fold id="calendars" surface={S} title={ta('group.siteCalendars')} tip={ta('tip.site.calendars')} value={FOLD_VALUES.site.calendars(ed)}>
     <button type="button" class="ghost action" onclick={() => addSiteCalendar()}>{@html ICONS.plus}{ta('ui.addSiteCalendar')}</button>
     {#if siteCalendars().length}
       <CardList items={siteCalendars()} label={ta('group.siteCalendars')} key={(cal) => cal.id} card={calendarCard}
@@ -364,14 +355,14 @@
   </Fold>
 
   <!-- The site's links (site.links): the owner's addresses with an icon, drawn by the footer, the menu's tools and the share block -->
-  <Fold id="links" surface={S} title={ta('group.siteLinks')} tip={ta('tip.site.links')} value={siteLinks().length ? `${siteLinks().length}` : ta('common.none')}>
+  <Fold id="links" surface={S} title={ta('group.siteLinks')} tip={ta('tip.site.links')} value={FOLD_VALUES.site.links(ed)}>
     <LinkList scope="site" links={siteLinks()}
       onchange={(i, patch) => setSiteLink(i, patch)} onadd={() => addSiteLink()}
       onremove={(i) => removeSiteLink(i)} onmove={(from, to) => moveSiteLink(from, to)} />
   </Fold>
 
   <!-- The shop's settings for the whole site -->
-  <Fold id="shop" surface={S} title={ta('group.siteShop')} tip={ta('tip.site.shop')} value={`${ed.shopBlocksOn() ? ta('opt.shopBlocks.shown') : ta('opt.shopBlocks.hidden')} · ${siteDraft.site.commerce?.currency || 'NOK'}`} group={shopGroup()}>
+  <Fold id="shop" surface={S} title={ta('group.siteShop')} tip={ta('tip.site.shop')} value={FOLD_VALUES.site.shop(ed)} group={shopGroup()}>
     <!-- The shop's blocks in the block lists (block-palette.js shopOn): Shown or Hidden, else shown while a product catalogue exists -->
     <Setting key="shop">
       <Choice label={ta('settings.shopOn')} title={ta('tip.settings.shopOn')} value={ed.shopBlocksOn() ? 'shown' : 'hidden'}

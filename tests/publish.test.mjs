@@ -28,7 +28,7 @@ const { collectionsState } = await import('../editor/src/state/collections.svelt
 const { createDraftStore } = await import('../editor/src/lib/draftStore.js');
 const { parseHostFile } = await import('../editor/src/lib/redirects-model.js');
 const { liftSiteFile, liftPageFile } = await import('$engine/migrate.js');
-const { ta } = await import('$engine/i18n.js');
+const { ta, taApiError } = await import('$engine/i18n.js');
 
 const editorFile = (path) => readFileSync(new URL(`../editor/src/${path}`, import.meta.url), 'utf8');
 const content = (path) => JSON.parse(readFileSync(new URL(`../template/content/${path}`, import.meta.url), 'utf8'));
@@ -48,10 +48,11 @@ const unasked = async ({ sections = [] }) => assert.fail(`publishing asked: ${se
  * The stand-in publishing layer: the HEAD the editor loaded on, the root index.html, the repository's `_redirects` and the commit's answer; every other address is not found.
  * @returns {{calls: string[], body: object|null, file(path: string): object|undefined}}
  */
-function layer({ commit = 200, head = 'h1', latest = null, redirects } = {}) {
+function layer({ commit = 200, head = 'h1', latest = null, redirects, ahead = 200 } = {}) {
   const seen = {
     calls: [],
     body: null,
+    ahead: [],
     file: (path) => seen.body?.files.find((f) => f.path === path),
   };
   globalThis.fetch = async (url, init = {}) => {
@@ -62,6 +63,12 @@ function layer({ commit = 200, head = 'h1', latest = null, redirects } = {}) {
     if (path === '/api/github/redirects') {
       if (redirects === undefined) throw new TypeError('the publishing layer cannot be reached');
       return Response.json({ text: redirects });
+    }
+    if (path === '/api/github/blobs') {
+      const { files } = JSON.parse(init.body);
+      seen.ahead.push(files);
+      if (ahead !== 200) return Response.json({ code: 'blobsFailed', detail: 'GitHub is down' }, { status: ahead });
+      return Response.json({ blobs: files.map((f) => ({ path: f.path, sha: 'f'.repeat(40), receipt: 'r'.repeat(43) })) });
     }
     if (path === '/api/github/commit') {
       seen.body = JSON.parse(init.body);
@@ -137,6 +144,32 @@ test('the pictures go out as files of their own while the drafts in memory keep 
   await publishState.publish();
   assert.match(pageState.store.data.sections[0].blocks.find((b) => b.id === image.id).props.src, /^\/media\//);
   assert.match(siteState.siteDraft.site.icon, /^\/media\//);
+});
+
+test('a publish with more pictures than the commit\'s call takes sends the rest ahead and commits them by their receipts; a failed send stops it before the commit', async () => {
+  const page = clone(OM_OSS);
+  const blocks = page.sections[0].blocks;
+  const image = blocks.find((b) => b.type === 'image');
+  for (let i = 0; i < 25; i++) blocks.push({ ...clone(image), id: `pic-${i}`, props: { ...clone(image.props), src: `data:image/png;base64,${Buffer.from(`picture ${i}`).toString('base64')}` } });
+  // The new blocks ask for a look on the phone first, which is answered by publishing anyway.
+  const publishAnyway = async () => true;
+  editing({ pages: { 'om-oss': page } });
+  shellState.askConfirm = publishAnyway;
+  let seen = layer();
+  await publishState.publish();
+  assert.deepEqual(seen.ahead.map((batch) => batch.length), [5], 'the five beyond the commit\'s twenty go ahead');
+  const sentAhead = seen.body.files.filter((f) => f.receipt);
+  assert.deepEqual(sentAhead.map((f) => f.path).sort(), seen.ahead.flat().map((f) => f.path).sort());
+  assert.ok(sentAhead.every((f) => f.sha === 'f'.repeat(40) && f.content === undefined), 'taken by blob and receipt, without the picture');
+  assert.equal(seen.body.files.filter((f) => f.encoding === 'base64').length, 20);
+
+  editing({ pages: { 'om-oss': page } });
+  shellState.askConfirm = publishAnyway;
+  seen = layer({ ahead: 502 });
+  await publishState.publish();
+  assert.equal(seen.body, null, 'no commit is asked for');
+  assert.equal(shellState.status, taApiError({ code: 'blobsFailed', detail: 'GitHub is down' }) ?? ta('status.publishFailed'), 'the failure is told as a failed publish');
+  assert.equal(memory.has('urd-draft-om-oss'), true, 'the draft stands');
 });
 
 test('two pages that swap their addresses keep both copies: a path the commit writes is never deleted in it', async () => {

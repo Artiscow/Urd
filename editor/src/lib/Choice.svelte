@@ -55,13 +55,16 @@
     overflow: hidden;
   }
 
-  .choice.fill,
-  .choice.fill .choice-seg {
+  .choice.fill {
     display: flex;
     flex: 1;
   }
 
-  .choice.fill .choice-seg button,
+  .choice.fill .choice-seg {
+    display: grid;
+    flex: 1;
+  }
+
   .choice.stacked .choice-seg button {
     flex: 1 1 0;
     min-width: max-content;

@@ -16,7 +16,6 @@
   import PhonePanel from './panels/PhonePanel.svelte';
   import PhoneDock from './panels/phone/PhoneDock.svelte';
   import PropertiesPanel from './panels/PropertiesPanel.svelte';
-  import CommandPalette from './lib/CommandPalette.svelte';
   import LazyPart from './lib/LazyPart.svelte';
   import { partsState } from './lib/parts.svelte.js';
   import { calDesign, calPhoneView, calCardDesign } from '$engine/calendar-designs.js';
@@ -47,6 +46,7 @@
   import { publishState } from './state/publish.svelte.js';
   import { linkState } from './state/link.svelte.js';
   import { paletteState } from './state/palette.svelte.js';
+  import { searchState } from './state/search.svelte.js';
   import { pageSettingsState } from './state/page-settings.svelte.js';
   import { redirectsState } from './state/redirects.svelte.js';
   import { pictureEditorState } from './state/picture-editor.svelte.js';
@@ -55,7 +55,7 @@
   import { draftsState } from './state/drafts.svelte.js';
   import { keepScroll } from './lib/scroll-place.js';
 
-  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState];
+  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState, paletteState, searchState];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   /** The side panel's place: per block or section in the docked menu, per open collection, per page in stepped page settings, else the panel; none until drawn. */
@@ -297,11 +297,6 @@
 
   {#if ed.shortcutsOpen}
     <LazyPart name="ShortcutSheet" onclose={() => (ed.shortcutsOpen = false)} />
-  {/if}
-
-  {#if paletteState.paletteOpen}
-    <!-- The command palette: built from the states as it opens, so the list reads the page, the panels and the draft as they stand -->
-    <CommandPalette commands={paletteState.buildCommands()} pinned={ed.siteDraft?.shortcuts ?? []} onpin={ed.siteDraft ? ed.toggleShortcut : null} onclose={() => (paletteState.paletteOpen = false)} />
   {/if}
 
   <LazyPart name="RedirectsDialog" when={ed.redirectsOpen} />

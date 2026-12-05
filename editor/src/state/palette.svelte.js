@@ -18,22 +18,21 @@ import { historyState } from './history.svelte.js';
 import { publishState } from './publish.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 
-/** Whether the palette stands open over the editor. */
-let paletteOpen = $state(false);
+/** Counts the asks for the search in the top bar, by Ctrl+K and Ctrl+Shift+P; its field takes the focus at each. */
+let searchAsked = $state(0);
 
 /** The commands plugins registered in the preview, as the preview reported them: `{ id, label }`. */
 let pluginCommands = $state([]);
 
 /**
- * Opens the palette. It stays shut while a confirmation or the image editor is open, and it closes the light menus first, as the shortcut sheet does.
+ * Asks the top bar's search for the focus. It stays shut over a question, the image editor, a saved draft looked at and Preview, and closes the light menus first.
  */
-function openPalette() {
-  // A look at a saved draft pauses what the palette changes (state/preview.svelte.js).
-  if (shellState.confirmBox || pictureEditorState.picture || previewState.looking) return;
+function openSearch() {
+  if (shellState.confirmBox || pictureEditorState.picture || previewState.looking || !previewState.chromeVisible) return;
   shellState.settingsOpen = false;
   shellState.toolMenu = null;
   shellState.shortcutsOpen = false;
-  paletteOpen = true;
+  searchAsked += 1;
 }
 
 /** The section templates by id, read once from the engine's own list. */
@@ -118,9 +117,8 @@ function buildCommands() {
 }
 
 export const paletteState = {
-  get paletteOpen() { return paletteOpen; },
-  set paletteOpen(v) { paletteOpen = v; },
-  openPalette,
+  get searchAsked() { return searchAsked; },
+  openSearch,
   get pluginCommands() { return pluginCommands; },
   set pluginCommands(v) { pluginCommands = Array.isArray(v) ? v.filter((c) => c && typeof c.id === 'string' && typeof c.label === 'string') : []; },
   buildCommands,

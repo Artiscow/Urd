@@ -11,6 +11,7 @@
   import DraftsMarks from './DraftsMarks.svelte';
   import SaveState from './SaveState.svelte';
   import PersonMenu from './PersonMenu.svelte';
+  import SearchBar from './SearchBar.svelte';
   import { PHONE_FILL_WIDTH, PHONE_WIDTH_MIN, PHONE_WIDTH_MAX, PHONE_HEIGHT_MIN, PHONE_HEIGHT_MAX } from '../lib/preview-width.js';
   import { SCREEN_WIDTH_MIN, SCREEN_WIDTH_MAX, SCREEN_HEIGHT_MIN, SCREEN_HEIGHT_MAX } from '../lib/own-screen.js';
   import { SCREEN_RATIOS, PHONE_RATIOS, RATIOS, ratioHeight, aspectOf, aspectText } from '../lib/aspect.js';
@@ -192,10 +193,11 @@
   </div>
 {/snippet}
 
-<header class="topbar" class:hidden={!ed.chromeVisible} bind:this={ed.toolMenuEl}>
+<header class="topbar" class:hidden={!ed.chromeVisible} class:search-left={ed.searchPlace === 'left'} bind:this={ed.toolMenuEl}>
   {#if ed.site}
     <span class="topbar-group">
       <PageSwitcher />
+      {#if ed.searchPlace === 'left'}<SearchBar />{/if}
       <!-- Screen, Phone and Both as one framed control; a press on another switches to it, and a press on the one shown, or a mouse's rest, opens its sizes -->
       <span class="device-seg" role="group" aria-label={ta('lbl.group.device')}>
         {#each ed.devices as d (d.id)}
@@ -255,7 +257,8 @@
       </span>
     </span>
 
-    <span class="topbar-mid"></span>
+    <!-- The bar's middle column: the search at its centre, or empty while the search stands on the left -->
+    {#if ed.searchPlace === 'left'}<span class="topbar-mid"></span>{:else}<SearchBar />{/if}
 
     <span class="topbar-group topbar-right">
       <UndoButtons />

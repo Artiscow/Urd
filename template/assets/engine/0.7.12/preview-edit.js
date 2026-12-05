@@ -4467,7 +4467,7 @@ window.addEventListener('keydown', (event) => {
     return;
   }
 
-  // Ctrl/⌘+K outside a text asks the editor for its command palette, as does Ctrl+Shift+P; in a text Ctrl+K is the link key, and a dialog keeps its keys.
+  // Ctrl/⌘+K outside a text asks the editor for its search, as does Ctrl+Shift+P; in a text Ctrl+K is the link key, and a dialog keeps its keys.
   const paletteKey = (!event.shiftKey && event.key.toLowerCase() === 'k') || (event.shiftKey && event.key.toLowerCase() === 'p');
   if (ctrl && !event.altKey && paletteKey
     && !(target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.closest('dialog, [role="dialog"]')))) {

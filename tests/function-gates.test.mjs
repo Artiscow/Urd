@@ -288,7 +288,8 @@ test('publishing: a signed-in login not in ALLOWED_LOGINS, and a publish of more
   seen = github(['index.html']);
   res = await commit({ request: request('/api/github/commit', { body: { message: 'Publish', files: files(200) } }), env: ENV });
   assert.equal(res.status, 200, 'the cap itself is let through');
-  assert.equal(seen.blobs.length, 200);
+  assert.equal(seen.tree.length, 200);
+  assert.equal(seen.blobs.length, 0, 'text stands in the tree, with no blob of its own');
 });
 
 test('publishing: an expect that is no longer the branch head answers 409 and makes no commit; the head it names publishes', async () => {

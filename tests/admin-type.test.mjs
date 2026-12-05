@@ -9,6 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
+import { markupOf, styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const ENGINE = fileURLToPath(ENGINE_DIR);
@@ -24,12 +25,12 @@ const IN_PAGE = /urd-(?:gallery-empty|audio-empty|product-adder|collection-image
 
 /** A sheet's rules as [selector, body], comments taken out; a component's style attributes come as rules without a selector. */
 function rulesOf(name, text) {
-  const style = name.endsWith('.css') ? text : (text.match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i)?.[1] ?? '');
-  const rules = [...style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  const style = name.endsWith('.css') ? text : styleOf(text);
+  const rules = [...withoutCssComments(style).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, sel, body]) => [sel.trim(), body])
     .filter(([sel]) => !sel.startsWith('@') && !/^(?:from|to|\d+%)/.test(sel));
   if (name.endsWith('.css')) return rules;
-  const markup = text.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const markup = markupOf(text);
   return [...rules, ...[...markup.matchAll(/\bstyle(?::[\w-]+)?=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)].map((m) => ['', m[1] ?? m[2] ?? m[3]])];
 }
 
@@ -148,8 +149,7 @@ test('no size comes from a style directive, and no rule takes the 12 px spacing 
 test('a component that draws emphasis draws it by weight, never in italics', () => {
   const italic = FILES.filter((f) => f.endsWith('.svelte')).filter((f) => {
     const text = readFileSync(SRC + f, 'utf8');
-    const markup = text.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
-    return /<em[\s>]/.test(markup) && !/(?:^|[\s}])em \{[^}]*font-style: normal;/.test(text);
+    return /<em[\s>]/.test(markupOf(text)) && !/(?:^|[\s}])em \{[^}]*font-style: normal;/.test(text);
   });
   assert.deepEqual(italic, []);
 });

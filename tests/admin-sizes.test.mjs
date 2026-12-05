@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
+import { escapeRegExp, styleOf, withoutCssComments } from './_markup.mjs';
 import { CORNERS } from '../editor/src/lib/admin-themes.js';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
@@ -25,8 +26,8 @@ const SITE_DRAWING = /^\.(?:tpv-[\w-]+|hover-sample)\b|^\.form-prev\b/;
 /** A sheet's rules as [selector, body], comments taken out. */
 function rulesOf(name) {
   const text = readFileSync(SRC + name, 'utf8');
-  const style = name.endsWith('.css') ? text : [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/gi)].map((m) => m[1]).join('\n');
-  return [...style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  const style = name.endsWith('.css') ? text : styleOf(text);
+  return [...withoutCssComments(style).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, sel, body]) => [sel.trim().replace(/\s+/g, ' ').replace(/:not\(:where\([^)]*\)\)/g, ''), body])
     .filter(([sel]) => !sel.startsWith('@') && !sel.split(',').every((s) => SITE_DRAWING.test(s.trim())));
 }
@@ -90,7 +91,7 @@ test('no drop shadow is written out in the admin, whatever its blur: every float
     .map((m) => m[1]).filter((v) => /(?:^|,)\s*-?[\d.]+(?:px)?\s+-?[\d.]+(?:px)?\s+(?:0?\.\d*[1-9]|[1-9][\d.]*)px/.test(v) && !/^\s*inset/.test(v)).map((v) => `${f} ${sel}: ${v.trim()}`)));
   assert.deepEqual(drops, []);
   for (const menu of ['.urd-cp', '.urd-multi-toolbar', '.urd-preview .urd-add-block-menu', '.urd-preview .urd-abm-slim .urd-abm-pane', '.urd-preview .urd-hidden-list', '.urd-preview .urd-ctx', '.urd-preview .urd-preset-menu', '.urd-preview .urd-layout-menu']) {
-    const body = [...PREVIEW.matchAll(new RegExp(`\\n${menu.replace(/[.]/g, '\\.')} \\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join('\n');
+    const body = [...PREVIEW.matchAll(new RegExp(`\\n${escapeRegExp(menu)} \\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join('\n');
     assert.match(body, /box-shadow: var\(--urd-admin-shadow-menu, /, menu);
     assert.match(body, /border-radius: var\(--urd-admin-radius-float, 12px\);/, menu);
   }

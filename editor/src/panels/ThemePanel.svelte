@@ -1,6 +1,7 @@
 <script>
   /* The Theme panel: the ready-made themes, the colour tokens in light and dark, the fonts and the corner radius, each a fold saying its value. */
   import { getContext } from 'svelte';
+  import { FOLD_VALUES } from '../lib/fold-values.js';
   import ColorPicker from '../lib/ColorPicker.svelte';
   import Choice from '../lib/Choice.svelte';
   import Fold from '../lib/rows/Fold.svelte';
@@ -118,9 +119,6 @@
 
   function setRadiusPx(name, n) { setRadiusToken(name, `${n}px`); }
 
-  /** The words for the closed folds: the theme chosen, the modes, the fonts' names and the corners. */
-  const presetName = () => THEME_PRESETS.find((pr) => pr.id === activeThemePreset)?.name ?? ta('opt.custom');
-  const fontName = (stack) => (fontChoices(ta, []).find(([v]) => v === stack)?.[1] ?? ta('opt.customFont'));
   const T = 'theme';
 </script>
 
@@ -136,8 +134,8 @@
     </div>
   {/snippet}
 
-  <!-- The ready-made themes: a press sets the colours, the fonts and the corners at once -->
-  <Fold id="presets" surface={T} title={ta('lbl.themePresets')} value={presetName()}>
+  <!-- The ready-made themes: a press sets the colours in light and dark, and which of the two a visitor sees first -->
+  <Fold id="presets" surface={T} title={ta('lbl.themePresets')} value={FOLD_VALUES.theme.presets(ed)}>
     <div class="theme-presets">
       {#each THEME_PRESETS as pr (pr.id)}
         <button type="button" class="theme-preset" class:sel={activeThemePreset === pr.id}
@@ -152,7 +150,7 @@
   </Fold>
 
   <!-- The colours: the light palette, and with light and dark on, the dark one, derived or the owner's own, and which of the two a visitor sees first -->
-  <Fold id="colours" surface={T} title={ta('lbl.colors')} value={dualMode ? `${ta('lbl.light')} · ${ta('lbl.dark')}` : ta('lbl.light')}>
+  <Fold id="colours" surface={T} title={ta('lbl.colors')} value={FOLD_VALUES.theme.colours(ed)}>
     <SwitchRow label={ta('lbl.dualMode')} title={ta('tip.theme.dualMode')} checked={dualMode} onchange={(on) => setDualMode(on)} />
     {#if dualMode}
       <Choice label={ta('lbl.darkColors')} title={ta('hint.theme.autoDark')} value={altAuto ? 'auto' : 'custom'}
@@ -192,7 +190,7 @@
     </div>
   </Fold>
 
-  <Fold id="typography" surface={T} title={ta('group.typography')} value={`${fontName(siteDraft.theme.tokens.font.heading)} · ${fontName(siteDraft.theme.tokens.font.body)}`}>
+  <Fold id="typography" surface={T} title={ta('group.typography')} value={FOLD_VALUES.theme.typography(ed)}>
     <SelectRow label={ta('lbl.headings')} title={ta('tip.theme.headingFont')} value={siteDraft.theme.tokens.font.heading} options={fontOptions('heading')}
       onchange={(v) => setFontToken('heading', v)} />
     <SelectRow label={ta('lbl.bodyText')} title={ta('tip.theme.bodyFont')} value={siteDraft.theme.tokens.font.body} options={fontOptions('body')}
@@ -209,7 +207,7 @@
     </div>
   </Fold>
 
-  <Fold id="shape" surface={T} title={ta('group.shape')} value={`${siteDraft.theme.tokens.radius.sm} · ${siteDraft.theme.tokens.radius.md}`}>
+  <Fold id="shape" surface={T} title={ta('group.shape')} value={FOLD_VALUES.theme.shape(ed)}>
     <div class="sample form-prev" style="--r-sm:{siteDraft.theme.tokens.radius.sm};--r-md:{siteDraft.theme.tokens.radius.md}">
       <span class="fp-btn">{ta('preview.button')}</span>
       <span class="fp-card">{ta('preview.card')}</span>

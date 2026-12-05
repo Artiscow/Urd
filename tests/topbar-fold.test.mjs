@@ -37,7 +37,12 @@ function ruleBody(selector) {
   return match ? match[2] : null;
 }
 
-for (const selector of ['.topbar', '.topbar-group']) {
+test('.topbar is one row of three columns, the search at its centre, and the groups beside it as they need', () => {
+  assert.match(ruleBody('.topbar'), /display:\s*grid;\s*grid-template-columns:\s*1fr minmax\(160px, 340px\) 1fr;/, 'the search 340 px where the bar has room, down to 160 px');
+  assert.match(ruleBody('.topbar.search-left'), /grid-template-columns:\s*auto 1fr auto;/);
+});
+
+for (const selector of ['.topbar-group']) {
   test(`${selector} never wraps to multiple rows`, () => {
     const body = ruleBody(selector);
     assert.ok(body, `rule ${selector} is missing`);
@@ -65,14 +70,14 @@ function jsSteps() {
   );
 }
 
-test('the bar folds in steps, the save state\'s short words first', () => {
+test('the bar folds in steps, the save state\'s short words first while the search stands in the middle', () => {
   assert.deepEqual(jsSteps(), { save: 1399 }, 'the save state reads «Saved» on a window narrower than 1400 px');
   const save = readFileSync(new URL('../editor/src/shell/SaveState.svelte', import.meta.url), 'utf-8');
   const css = save.match(/<style>([\s\S]*?)<\/style>/)[1];
   const hidden = css.search(/\.save-short \{\s*display: none;/);
-  const shown = css.search(/:global\(\.editor\[data-fold~="save"\]\) \.save-short \{\s*display: inline;/);
+  const shown = css.search(/:global\(\.editor\[data-fold~="save"\] \.topbar:not\(\.search-left\)\) \.save-short \{\s*display: inline;/);
   assert.ok(hidden >= 0 && shown > hidden, 'the short words are hidden by default and shown in the step, after the default');
-  assert.match(css, /:global\(\.editor\[data-fold~="save"\]\) \.save-long \{\s*display: none;/);
+  assert.match(css, /:global\(\.editor\[data-fold~="save"\] \.topbar:not\(\.search-left\)\) \.save-long \{\s*display: none;/, 'while the search stands in the middle');
 });
 
 test('the ladder is set by the shell, never by the window\'s own width, so «Text size» folds it sooner', () => {
@@ -89,8 +94,9 @@ test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the dr
   assert.match(NO_COMMENTS, /\.device-seg \{[^}]*height: 32px;/);
   const topbar = readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8');
   const markup = topbar.slice(topbar.indexOf('<header'));
-  const order = ['<PageSwitcher', 'class="device-seg"', 'lbl.view.both', 'class="zoom-cap"', 'class="topbar-mid"', '<UndoButtons', '<SaveState', "ta('ui.preview')", '<PersonMenu', 'publish-btn'];
+  const order = ['<PageSwitcher', 'class="device-seg"', 'lbl.view.both', 'class="zoom-cap"', '{:else}<SearchBar />', '<UndoButtons', '<SaveState', "ta('ui.preview')", '<PersonMenu', 'publish-btn'];
   const at = order.map((mark) => markup.indexOf(mark));
+  assert.ok(markup.indexOf("{#if ed.searchPlace === 'left'}<SearchBar />{/if}") > markup.indexOf('<PageSwitcher'), 'on the left, after the page\'s name');
   assert.ok(at.every((i) => i >= 0), `every control stands: ${order.filter((_, i) => at[i] < 0)}`);
   assert.deepEqual([...at].sort((x, y) => x - y), at, 'in the drawn order');
   assert.match(topbar, /class="bar-btn" disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');

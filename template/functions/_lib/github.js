@@ -111,13 +111,13 @@ export async function triggerDeploy(env) {
 }
 
 /**
- * Commits files as one commit by the Git Data API, without force.
- * A deletion the base tree lacks is skipped; with `expect`, a HEAD elsewhere throws 409.
+ * Commits files as one commit by the Git Data API, without force: text inside the tree, a base64 file as a blob.
+ * A deletion the base tree lacks is skipped.
  *
  * @param {string} token
  * @param {{repo: string, branch: string}} config From cfg(env)
- * @param {{message: string, files: Array<{path: string, content?: string, encoding?: 'utf-8'|'base64', delete?: boolean, from?: string}>, expect?: string}} payload
- *   A file with `from` takes the source's blob in the base tree and deletes the source; a source the tree lacks throws 404 `moveMissing`.
+ * @param {{message: string, files: Array<{path: string, content?: string, encoding?: 'utf-8'|'base64', delete?: boolean, from?: string, copyOf?: string, ahead?: string}>, expect?: string}} payload
+ *   `from` takes the source's blob and deletes it, 404 `moveMissing` where it is gone; `ahead` names a blob from blobs.js; a HEAD not `expect` throws 409.
  * @returns {Promise<{sha: string}>} The new commit SHA
  */
 export async function commitFiles(token, config, { message, files, expect }) {
@@ -176,12 +176,17 @@ export async function commitFiles(token, config, { message, files, expect }) {
       }
       continue;
     }
+    if (file.ahead) {
+      tree.push({ path: file.path, mode: '100644', type: 'blob', sha: file.ahead });
+      continue;
+    }
+    if (file.encoding !== 'base64') {
+      tree.push({ path: file.path, mode: '100644', type: 'blob', content: file.content });
+      continue;
+    }
     const blob = await gh(token, `/repos/${repo}/git/blobs`, {
       method: 'POST',
-      body: JSON.stringify({
-        content: file.content,
-        encoding: file.encoding === 'base64' ? 'base64' : 'utf-8',
-      }),
+      body: JSON.stringify({ content: file.content, encoding: 'base64' }),
     });
     tree.push({ path: file.path, mode: '100644', type: 'blob', sha: blob.sha });
   }

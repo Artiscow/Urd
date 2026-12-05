@@ -8,6 +8,43 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.4 - The search in the top bar, and a publish of many pictures within the free plan - 5 December 2026
+
+- The command palette's window is gone: a search field stands at the middle of the top bar, «Search in the bar» in Urd settings moving it to the left after the page's name, opened by Ctrl+K outside a text and Ctrl+Shift+P anywhere (`shell/SearchBar.svelte`, `state/search.svelte.js`).
+- The field and its list are one box, the field on the admin's darkest ground with the tabs All, Settings, Pages, Add and Actions under it; Tab and Shift+Tab switch the tabs, the arrow keys move one mark, Enter opens, and Escape or a press anywhere, the canvas included, closes the list and empties it.
+- With nothing typed, «All» shows the shared shortcuts, «Recent» and up to three suggestions for the selection; typed, it shows five settings and three of each other kind, each group ending in «See all», an exact name first and a word up to two letters off under «Close to it» (`lib/site-search.js`).
+- It finds every fold in Design and Site with the value it shows closed, every row in a fold, every row of Urd settings, the panels and Drafts, the pages, the blocks and section templates, and the actions with the plugins' commands, and a setting by its other names, written for 18 settings in nb, en-GB and tr; a fold or a row opens on its panel's tab lit, an Urd setting at its row.
+- The folds' closed values come from one module the panels and the search read (`lib/fold-values.js`), and `scripts/search-index.mjs` writes the index of folds and rows from the panels' sources, a test failing when a panel changes without it (`lib/search-index.js`).
+- A resting pointer marks nothing in the list, the pin showing only on the marked row, and the rows light at once; the shortcut sheet has «In the search».
+- The search draws no focus ring, named as the one exception in `tests/admin-focus.test.mjs` until ADR-0038 decision 4 is rewritten.
+- ADR-0039 «The UI kit»: every piece of the admin used in more than one place built once in `editor/src/lib/kit/` and shown on a page of its own. BACKLOG reopens 0.7.43.5 for the UI kit and «Raised to press, sunk to type» (R10b) with its AGENTS.md rule draft, adds 0.7.44 «The site's library» and the «+ New block» menu read by a screen reader under 0.7.40, and writes the order of work decided 4 December 2026.
+- A publish of more than about 42 changed files could stop at Cloudflare's free plan of 50 subrequests a call, one blob request a file: text now stands inside the commit's tree, a commit call makes at most 20 pictures into blobs, and the editor sends the rest ahead to the new `api/github/blobs.js` in calls of 20, the commit taking each by its blob and a receipt (`_lib/publish-files.js`, ARCHITECTURE.md); `tests/publish-ahead.test.mjs` counts the calls of a 200-file publish.
+- A segmented choice that fills its row took each word's own width where the row sizes it to its words («Folds» at 110, 110 and 74 px in Urd settings); it is the even grid a choice in a row of its own is, measured in a headless browser by `tests/choice-widths.test.mjs`.
+- Sixteen CodeQL alerts in the admin's look tests: the tests read a file's markup and styles through one scanner, `tests/_markup.mjs`, in place of regex replaces, and a selector is escaped whole before it goes into a RegExp.
+- A comment in the Theme panel said a theme suggestion sets the fonts and corners; it says the colours in light and dark and which comes first.
+
+The independent review before the commit found these:
+
+1. The search listed only the destinations' tabs, so History, Updates, Selection settings and Drafts could not be found, and a site's shared shortcut pinned to one of them from the palette was dropped; they are listed again.
+2. The ways from «All» to a tab read «All 12 settings» with a count; they read «See all».
+3. Folds a panel draws only under a condition (the phone's logo and «Back to top», the terms) were found while not drawn, their press opening only the panel; each has its condition in the search (`FOLD_WHEN`, held to the panels' `{#if}` by `tests/search-index.test.mjs`). The Site panel's «Shop» fold, drawn whether the shop is on or not, was hidden while it was off; it is found either way.
+4. A found row outside a `.setting` («Show footer», «Site language») scrolled into place without its light; the fold's own row around the words is lit.
+5. A screen reader heard nothing as the arrow keys walked the list; the field is a combobox and the list a listbox of options in named groups, read through `aria-activedescendant`. A pin by the keyboard and the number of hits told are written under 0.7.40.
+6. A picture's receipt held forever, so one made under an older check could be used after an update tightened it; it carries the time it was made and holds for an hour.
+7. The browser test read `BROWSER`, which many systems set to another program; it reads `URD_TEST_BROWSER`.
+8. The bar's 340 px search overflowed a window of 1100 px and narrower at a «Text size» of 100 %, measured in the live admin against the last commit; the search in the middle narrows to 160 px where the bar has no room, its open box keeping 340 px, and what still overflows, at 150 % and with the search on the left, stands under the shell's «Built» in BACKLOG.
+9. The pin's tooltip was a 115-character explanation and the clear button had a tooltip; the pin's is a short name and the clear button has none.
+10. Two comments over nothing, two blank lines where the palette stood and an unused parameter of `openSettingsAt` are gone.
+11. BACKLOG still listed the four bugs fixed here as open; they are marked delivered.
+
+A second review, of these fixes, found these:
+
+1. Three tests went red: the open box was placed with `translate`, which the press alone may use, the pin lost its name, and a render test's pattern missed the heading's new attributes; the box is placed by `left`, the pin keeps its name, and the pattern takes the attributes.
+2. A press on a pin left the focus on it, where the arrow keys, Enter and Escape do nothing; the pin leaves the focus in the field.
+3. With nothing found the field pointed at a listbox that was not drawn, and the line saying so came with its words already in it, so a screen reader did not read it; the listbox stands while the list is open, and one status line changes its words.
+4. On the left, the open box was centred on the field and could run past the window's edge; there it opens from the field's left edge.
+5. A lit row's ring was clipped at a fold's top and foot, and the row was found by the first matching word, which could be an option in an earlier row; the ring is drawn inside the row, and a row's label is taken first.
+
 ### 0.7.43.1.3 - The rail of destinations and the top bar as drawn - 4 December 2026
 
 - The fourteen panel tabs, the four ways to them (the rail of icons, the sidebar of words, the tabs at the panel's top and the strip under the top bar), the Site menu and the gear's three places are one rail of destinations: Pages, Add, Design, Content and Site, each an icon with its word, with «Help» and «Urd settings» at its foot (`shell/Rail.svelte`, `lib/destinations.js`).

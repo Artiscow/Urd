@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './_svelte-loader.mjs';
+import { styleOf, withoutCssComments } from './_markup.mjs';
 
 let reduced = false;
 globalThis.matchMedia = (query) => ({ matches: reduced && query.includes('prefers-reduced-motion'), addEventListener() {}, removeEventListener() {} });
@@ -141,8 +142,8 @@ const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).i
 /** Each admin style sheet: app.css whole, and each component's <style> blocks, comments taken out. */
 const SHEETS = walk(ROOT).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => {
   const text = readFileSync(f, 'utf8');
-  const css = f.endsWith('.css') ? text : [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/gi)].map((m) => m[1]).join('\n');
-  return [f.slice(ROOT.length), css.replace(/\/\*[\s\S]*?\*\//g, '')];
+  const css = f.endsWith('.css') ? text : styleOf(text);
+  return [f.slice(ROOT.length), withoutCssComments(css)];
 });
 /** The properties a transition keeps under reduced motion: colour, light and fades, nothing that moves. */
 const STILL = 'color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, filter !important';

@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
 import { THEMES, THEME_IDS, deriveTokens, tokenPairs, fiveFor, cssVars, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
+import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
 const SHELL = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
@@ -66,8 +67,8 @@ function adminRules() {
   const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
   const sheets = [['app.css', CSS]];
   for (const file of walk(src).filter((f) => f.endsWith('.svelte'))) {
-    const style = readFileSync(file, 'utf8').match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i);
-    if (style) sheets.push([file.slice(src.length), style[1].replace(/\/\*[\s\S]*?\*\//g, '')]);
+    const style = styleOf(readFileSync(file, 'utf8'));
+    if (style) sheets.push([file.slice(src.length), withoutCssComments(style)]);
   }
   return sheets.flatMap(([file, css]) => [...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, selector, body]) => ({ file, selector: selector.trim().replace(/\s+/g, ' '), body })));
 }

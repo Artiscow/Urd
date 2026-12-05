@@ -1,0 +1,81 @@
+/**
+ * The segmented choice (editor/src/lib/Choice.svelte) measured in a headless browser: every part as wide as the widest, in a row of the Urd settings
+ * window, where the control's column takes its words' width, and in a panel's row, as a choice of its own or filling its row.
+ * The components are compiled with their real styles and the en-GB words; the test is skipped on a machine without a Chromium-family browser.
+ */
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import './_svelte-loader.mjs';
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { findBrowser, openPage } from './_browser.mjs';
+import { engineUrl } from './_svelte-loader.mjs';
+
+const ROOT = new URL('../', import.meta.url);
+const { compile } = await import(new URL('editor/node_modules/svelte/src/compiler/index.js', ROOT).href);
+const { render } = await import('svelte/server');
+const { addAdminDict, ta } = await import(`${engineUrl}i18n.js`);
+addAdminDict((await import(`${engineUrl}locales/admin/nb.js`)).default.strings);
+addAdminDict((await import(`${engineUrl}locales/admin/en-GB.js`)).default.strings);
+const { default: Choice } = await import('../editor/src/lib/Choice.svelte');
+const { default: SettingControl } = await import('../editor/src/settings/SettingControl.svelte');
+const { SETTINGS_GROUPS } = await import('../editor/src/lib/settings-model.js');
+
+/** A component's own styles as the build scopes them: compiled from the same file, so its class hash is the one its markup carries. */
+function stylesOf(path) {
+  const filename = fileURLToPath(new URL(path, ROOT));
+  return compile(readFileSync(filename, 'utf8'), { generate: 'server', filename }).css?.code ?? '';
+}
+
+const BODY_CSS = stylesOf('editor/src/settings/SettingsBody.svelte');
+const ROW_HASH = BODY_CSS.match(/\.st-row\.(svelte-[\w-]+)/)[1];
+const CSS = [readFileSync(new URL('editor/src/app.css', ROOT), 'utf8'), BODY_CSS, stylesOf('editor/src/settings/SettingControl.svelte'), stylesOf('editor/src/lib/Choice.svelte')].join('\n');
+
+/** A context for the settings' options: their words in en-GB, and every state the options might read standing empty. */
+const empty = new Proxy({}, { get: () => undefined });
+const c = { ta, menu: empty, ed: empty };
+
+/** Each segmented setting of Urd settings as its row stands in the window: its name beside its control. */
+const rows = SETTINGS_GROUPS.flatMap((g) => g.settings).filter((s) => s.kind === 'seg').flatMap((s) => {
+  let options;
+  try { options = s.options(c); } catch { return []; }
+  if (!options?.length) return [];
+  const setting = { ...s, options: () => options, get: () => options[0][0] };
+  const { body } = render(SettingControl, { props: { setting, c, label: ta(s.labelKey), nameId: `n-${s.id}` } });
+  return [`<div class="st-row st-row-seg ${ROW_HASH}" data-id="${s.id}"><span class="st-name ${ROW_HASH}"><span id="n-${s.id}">${ta(s.labelKey)}</span></span>${body}</div>`];
+});
+
+/** Choices in a panel's row in their three forms: beside their label, stacked under it, and filling the row as the element menu's areas do. */
+const short = [['on', ta('common.on')], ['off', ta('common.off')], ['auto', ta('opt.auto')]];
+const long = [['auto', ta('opt.auto')], ['light', ta('lbl.light')], ['custom', ta('opt.custom')]];
+const panel = [
+  render(Choice, { props: { label: ta('lbl.colors'), value: 'on', options: short, onchange() {} } }).body,
+  render(Choice, { props: { label: ta('lbl.colors'), value: 'auto', options: long, onchange() {} } }).body,
+  render(Choice, { props: { fill: true, label: ta('menu.areas'), value: 'auto', options: long, onchange() {} } }).body,
+].map((body, i) => `<div class="panel-row" data-id="panel-${['beside', 'stacked', 'fill'][i]}">${body}</div>`);
+
+const PAGE = `<!doctype html><meta charset="utf-8"><style>${CSS}
+  .window { width: 720px; padding: 0 24px; }
+  .panel { width: 296px; padding: 0 12px; }
+  .panel-row { padding: 6px 0; }
+</style><div class="window">${rows.join('')}</div><div class="panel">${panel.join('')}</div>`;
+
+const BROWSER = findBrowser();
+
+test('every part of a segmented choice is as wide as the widest, in the Urd settings window and in a panel', { skip: BROWSER ? false : 'no Chromium-family browser on this machine' }, async () => {
+  assert.ok(rows.length >= 10, `the window's segmented settings render (${rows.length})`);
+  const page = await openPage(BROWSER, PAGE);
+  try {
+    const measured = await page.evaluate(`[...document.querySelectorAll('[data-id]')].map((row) => ({
+      id: row.dataset.id,
+      parts: [...row.querySelectorAll('.choice-seg button')].map((b) => Math.round(b.getBoundingClientRect().width * 10) / 10),
+      inside: row.querySelector('.choice-seg').getBoundingClientRect().right <= row.getBoundingClientRect().right + 0.5,
+    }))`);
+    assert.equal(measured.length, rows.length + panel.length);
+    const uneven = measured.filter(({ parts }) => Math.max(...parts) - Math.min(...parts) > 1).map(({ id, parts }) => `${id}: ${parts.join(', ')}`);
+    assert.deepEqual(uneven, [], 'parts of one width');
+    assert.deepEqual(measured.filter(({ inside }) => !inside).map(({ id }) => id), [], 'each choice inside its row');
+  } finally {
+    page.close();
+  }
+});

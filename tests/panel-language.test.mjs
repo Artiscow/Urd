@@ -206,7 +206,7 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
 
 test('a menu\'s rows answer the pointer at once, a submenu\'s row included, and a picture\'s thumbnail stands as tall as its picker', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /:root :is\(\.tool-pop, \.rail-menu, \.cm-card, \.cm-sub, \.cap-pop\) :is\(button, a\):not\(:disabled\) \{\s*transition: none;/, 'no fade on a menu\'s rows');
+  assert.match(css, /:root :is\(\.tool-pop, \.rail-menu, \.ss-list, \.cm-card, \.cm-sub, \.cap-pop\) :is\(button, a\):not\(:disabled\) \{\s*transition: none;/, 'no fade on a menu\'s rows');
   const menu = readFileSync(new URL('../editor/src/panels/collections/CollectionMenu.svelte', import.meta.url), 'utf8');
   assert.match(menu, /\.cm-card:has\(> button:hover:not\(:disabled\)\) > \.cm-sub-on:not\(:hover\),\s*\.cm-sub:has\(> button:hover:not\(:disabled\)\) > \.cm-sub-on:not\(:hover\) \{\s*background: transparent;/);
   // The menu's logo and the footer's brand: the thumbnail square at its column's height.

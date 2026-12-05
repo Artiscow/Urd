@@ -373,3 +373,34 @@ test('what the law asks marks Site on the rail and its Legal tab, each told to a
   assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesLink \/>/, 'and the panel');
   assert.match(src('settings/UpdatesLink.svelte'), /ed\.settingsOpen = false;\s*ed\.openPanel\('update'\);/);
 });
+
+test('the search stands in the bar\'s middle, or on its left after the page\'s name, and its list opens with the tabs and what it finds', async () => {
+  const { default: App } = await import('../editor/src/App.svelte');
+  const { siteState } = await import('../editor/src/state/site.svelte.js');
+  const { shellState } = await import('../editor/src/state/shell.svelte.js');
+  const { searchState } = await import('../editor/src/state/search.svelte.js');
+  const { liftSiteFile } = await import('$engine/migrate.js');
+  const { readFileSync } = await import('node:fs');
+  const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
+  siteState.site = site;
+  siteState.siteDraft = structuredClone(site);
+  let body = render(App).body;
+  const bar = body.slice(body.indexOf('<header'), body.indexOf('</header>'));
+  assert.ok(bar.indexOf('class="zoom-cap"') < bar.indexOf('class="ss') && bar.indexOf('class="ss') < bar.indexOf('undo-group'), 'in the middle');
+  assert.match(bar, /aria-label="search\.field"/);
+  shellState.setSearchPlace('left');
+  body = render(App).body;
+  const left = body.slice(body.indexOf('<header'), body.indexOf('</header>'));
+  assert.ok(left.indexOf('page-btn') < left.indexOf('class="ss') && left.indexOf('class="ss') < left.indexOf('device-seg'), 'on the left, after the page\'s name');
+  assert.match(left, /<header class="topbar search-left"/);
+  shellState.setSearchPlace('middle');
+  searchState.searchOpen = true;
+  // In node the words are their keys, so a key's word is typed.
+  searchState.searchQuery = 'group';
+  body = render(App).body;
+  assert.equal([...body.matchAll(/class="ss-tab[ "]/g)].length, 5, 'All, Settings, Pages, Add, Actions');
+  assert.match(body, /class="ss-head[^"]*"[^>]*>search\.group\.setting</, 'the settings found');
+  assert.doesNotMatch(body, /search\.keys/, 'no words on the keys under the list');
+  searchState.searchOpen = false;
+  searchState.searchQuery = '';
+});

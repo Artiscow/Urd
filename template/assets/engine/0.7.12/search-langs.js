@@ -176,3 +176,6 @@ export function matchAny(text, query) { return search.matchAny(text, query); }
 
 /** searchItems across the languages (see makeLanguageSearch). */
 export function searchItemsAny(items, query, getLabel) { return search.searchItemsAny(items, query, getLabel); }
+
+/** rankAny across the languages (see makeLanguageSearch): 0 to 4 for a hit, -1 a miss. */
+export function rankAny(label, query) { return search.rankAny(label, query); }

@@ -36,6 +36,8 @@ function ctx() {
     UPDATE_NOTICE_OPTIONS: [['dot', 'The yellow mark'], ['none', 'No mark']],
     PANEL_HOVER_OPTIONS: [['rest', 'After a short wait'], ['off', 'Off']],
     panelHover: 'rest',
+    SEARCH_PLACE_OPTIONS: [['middle', 'In the middle'], ['left', 'On the left']],
+    searchPlace: 'middle',
     PANELS_PREF_OPTIONS: [['remember', 'Remember'], ['reset', 'None'], ['fixed', 'Same']],
     PANELS_START_OPTIONS: [['pages', 'Pages'], ['site', 'Site']],
     panelsStart: 'pages',
@@ -157,9 +159,9 @@ test('the search keeps the settings a word of the query names, and the sheet spl
 test('the panel to start with stands under its choice only while «Always the same panel» is chosen, and a search for either shows both', () => {
   const c = ctx();
   const ids = (q) => visibleGroups(q, null, c).find((g) => g.id === 'window')?.settings.map((s) => s.id);
-  assert.deepEqual(ids(''), ['panelHover', 'panels']);
+  assert.deepEqual(ids(''), ['panelHover', 'searchPlace', 'panels']);
   c.ed.panelsPref = 'fixed';
-  assert.deepEqual(ids(''), ['panelHover', 'panels', 'panelsStart']);
+  assert.deepEqual(ids(''), ['panelHover', 'searchPlace', 'panels', 'panelsStart']);
   assert.deepEqual(ids('settings.panelsStart'), ['panels', 'panelsStart']);
   assert.deepEqual(ids('settings.panels'), ['panels', 'panelsStart']);
 });

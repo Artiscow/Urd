@@ -41,6 +41,12 @@ export const SHORTCUT_GROUPS = [
     { labelKey: 'shortcuts.save', ways: [['ctrl', 'S']] },
     { labelKey: 'shortcuts.grid', ways: [['G']] },
   ] },
+  { id: 'search', labelKey: 'shortcuts.group.search', rows: [
+    { labelKey: 'shortcuts.search.tabs', ways: [['tab'], ['shift', 'tab']] },
+    { labelKey: 'shortcuts.search.move', ways: [['up'], ['down']] },
+    { labelKey: 'shortcuts.search.open', ways: [['enter']] },
+    { labelKey: 'shortcuts.search.close', ways: [['esc']] },
+  ] },
   { id: 'blocks', labelKey: 'shortcuts.group.blocks', tipKey: 'tip.shortcuts.blocks', rows: [
     { labelKey: 'shortcuts.newBlock', ways: [['/']] },
     { labelKey: 'shortcuts.copy', ways: [['ctrl', 'C']] },

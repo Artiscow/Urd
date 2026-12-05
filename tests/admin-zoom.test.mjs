@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ZOOMED } from '../editor/src/lib/chrome-zoom.js';
+import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const CSS = readFileSync(`${SRC}app.css`, 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -27,8 +28,8 @@ test('every length of the window in the admin\'s styles is divided by the zoom i
   const found = [];
   for (const file of walk(SRC).filter((f) => /\.(css|svelte)$/.test(f))) {
     const text = readFileSync(file, 'utf8');
-    const css = file.endsWith('.css') ? text : text.match(/<style\b[^>]*>([\s\S]*?)<\/style>/)?.[1] ?? '';
-    for (const line of css.replace(/\/\*[\s\S]*?\*\//g, '').split('\n')) {
+    const css = file.endsWith('.css') ? text : styleOf(text);
+    for (const line of withoutCssComments(css).split('\n')) {
       if (/@media|--urd-zoom-here:/.test(line)) continue;
       for (const m of line.matchAll(/(?<![\w.-])\d*\.?\d+(?:vw|vh|dvh|svh|lvh)\b/g)) {
         if (!line.slice(m.index + m[0].length).startsWith(' / var(--urd-zoom-here)')) found.push(`${file.slice(SRC.length)}: ${line.trim()}`);

@@ -303,11 +303,11 @@ function onKeydown(e) {
     draftsState.saveKey();
     return;
   }
-  // Ctrl+K outside a text opens the command palette, and Ctrl+Shift+P anywhere; in a text Ctrl+K stays the link key.
+  // Ctrl+K outside a text opens the search in the top bar, and Ctrl+Shift+P anywhere; in a text Ctrl+K stays the link key.
   if ((key === 'k' && !e.altKey && !e.shiftKey) || (key === 'p' && e.shiftKey && !e.altKey)) {
     if (typed && key === 'k') return;
     e.preventDefault();
-    paletteState.openPalette();
+    paletteState.openSearch();
     return;
   }
   // Ctrl+D duplicates the selected block in the preview; only a text field keeps the browser's shortcut.
@@ -519,6 +519,18 @@ function setPanelHover(v) {
   if (panelHover === 'rest') localStorage.removeItem(PANEL_HOVER_KEY);
   else localStorage.setItem(PANEL_HOVER_KEY, 'off');
 }
+
+/** «Search in the bar»: the search in the bar's middle by default, or on its left; kept per browser. */
+const SEARCH_PLACE_KEY = 'urd-search-place';
+let searchPlace = $state(localStorage.getItem(SEARCH_PLACE_KEY) === 'left' ? 'left' : 'middle');
+
+function setSearchPlace(v) {
+  searchPlace = v === 'left' ? 'left' : 'middle';
+  if (searchPlace === 'middle') localStorage.removeItem(SEARCH_PLACE_KEY);
+  else localStorage.setItem(SEARCH_PLACE_KEY, 'left');
+}
+
+const SEARCH_PLACE_OPTIONS = $derived([['middle', ta('opt.searchPlace.middle')], ['left', ta('opt.searchPlace.left')]]);
 
 const PANEL_HOVER_OPTIONS = $derived([['rest', ta('opt.panelHover.rest')], ['off', ta('opt.panelHover.off')]]);
 
@@ -1101,13 +1113,33 @@ let panelEl = $state(null);
 /** A fold asked for by a link, unfolded alone and lit once its panel stands, its one button pressed (`press`) or a card in it opened (`part`). */
 let foldFocus = $state(null);
 
-/** Opens a panel at one of its folds, by its `data-fold`; `press` presses the fold's one button instead, and `part` opens a card in the fold. */
-function showFold(panel, fold, { press = false, part = null } = {}) {
-  foldFocus = { panel, fold, press, part };
+/** Opens a panel at a fold, by its `data-fold`: `press` presses its one button instead, `part` opens a card in it, and `row` marks a row by its name. */
+function showFold(panel, fold, { press = false, part = null, row = null } = {}) {
+  foldFocus = { panel, fold, press, part, row };
   activePanel = panel;
   panelPinned = true;
   const dest = destinationOf(panel);
   if (dest) destTabs[dest] = panel;
+}
+
+/** Opens Urd settings at one of its rows, scrolled to it and lit, in the place the settings open in. */
+function openSettingsAt(row) {
+  toolMenu = null;
+  if (settingsPlace === 'panel') activePanel = 'settings';
+  else settingsOpen = true;
+  const find = (tries) => {
+    const el = document.querySelector(`[data-st-row="${CSS.escape(row)}"]`);
+    if (!el) {
+      if (tries) setTimeout(() => find(tries - 1), 80);
+      return;
+    }
+    el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
+    el.classList.remove('st-flash');
+    void el.offsetWidth;
+    el.classList.add('st-flash');
+    setTimeout(() => el.classList.remove('st-flash'), 1900);
+  };
+  setTimeout(() => find(12), 60);
 }
 
 let panelHasGroups = $state(false);
@@ -1224,13 +1256,22 @@ export function effects() {
       fold.open = true;
       const part = want.part ? fold.querySelector(`[data-part="${CSS.escape(want.part)}"]`) : null;
       part?.querySelector(':scope > [aria-expanded="false"]')?.click();
-      const target = part ?? fold;
-      const bring = () => target.scrollIntoView({ block: 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
+      // A row asked for by its name: the setting that holds the words, or the fold's own row around them, marked as the fold is.
+      const found = want.row ? [...fold.querySelectorAll('.group-items *')].filter((el) => !el.children.length && el.textContent.trim() === want.row) : [];
+      const named = found.find((el) => el.closest('.row-label, .choice-label, .st-name, label, legend')) ?? found[0] ?? null;
+      let row = named?.closest('.setting') ?? named;
+      while (row && !row.classList.contains('setting') && row.parentElement && !row.parentElement.classList.contains('group-items')) row = row.parentElement;
+      const target = part ?? row ?? fold;
+      const bring = () => target.scrollIntoView({ block: row ? 'center' : 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
       if (reducedMotion) bring();
       else setTimeout(bring, 260);
       (part?.querySelector(':scope > [aria-expanded]') ?? fold.querySelector(':scope > summary'))?.focus({ preventScroll: true });
       fold.classList.add('fold-lit');
       setTimeout(() => fold.classList.remove('fold-lit'), 1400);
+      if (row) {
+        row.classList.add('row-lit');
+        setTimeout(() => row.classList.remove('row-lit'), 1900);
+      }
     });
   });
 
@@ -1457,6 +1498,9 @@ export const shellState = {
   PANEL_IDS,
   get activeDestination() { return activeDestination; },
   get destTabbed() { return destTabbed; },
+  get searchPlace() { return searchPlace; },
+  setSearchPlace,
+  get SEARCH_PLACE_OPTIONS() { return SEARCH_PLACE_OPTIONS; },
   get panelPinned() { return panelPinned; },
   set panelPinned(v) { panelPinned = v; },
   get destTabs() { return destTabs; },
@@ -1585,6 +1629,7 @@ export const shellState = {
   syncPanelFolds,
   togglePanelGroups,
   showFold,
+  openSettingsAt,
   decorateSubFolds,
   effects,
 };

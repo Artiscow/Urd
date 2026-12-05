@@ -17,6 +17,7 @@ import { pageState } from './page.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { draftsState } from './drafts.svelte.js';
+import { searchState } from './search.svelte.js';
 import { pictureEditorState } from './picture-editor.svelte.js';
 import { paletteState } from './palette.svelte.js';
 import { siteState } from './site.svelte.js';
@@ -217,10 +218,11 @@ function onIframeLoad() {
       canvasPlace = top ? { page: pageState.pageId, ...top } : null;
     }, 150);
   }, { passive: true });
-  // A press in the preview closes the element menu and the tool menu; a bar button marked `data-opens-menu` leaves the menu to the message after it.
+  // A press in the preview closes the element menu, a tool menu and the search's list; a bar button with `data-opens-menu` leaves the menu to its message.
   iframeEl?.contentDocument?.addEventListener('pointerdown', (event) => {
     if (pageState.blockMenu && !event.target?.closest?.('[data-opens-menu]')) pageState.blockMenu = null;
     if (shellState.toolMenu) shellState.toolMenu = null;
+    if (searchState.searchOpen) searchState.searchOpen = false;
     if (draftsState.draftsOpen && !draftsState.draftsPinned) draftsState.closeDrafts();
   }, true);
   bridge = createPreviewBridge(iframeEl, {
@@ -270,7 +272,7 @@ function onIframeLoad() {
     onCalendarDesigns: (msg) => { pageState.designPicker = { mode: 'add', place: { sectionId: msg.sectionId, at: msg.at, phone: blocksState.phoneOf(msg) } }; },
     onShortcuts: () => shellState.openShortcuts(),
     onToggleGrid: () => shellState.toggleGrid(),
-    onPalette: () => paletteState.openPalette(),
+    onPalette: () => paletteState.openSearch(),
     onSaveKey: () => draftsState.saveKey(),
     onCommands: (msg) => { paletteState.pluginCommands = msg.commands; },
     onMoveBlockSection: bridgeState.handleMoveBlockSection,

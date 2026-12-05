@@ -17,6 +17,7 @@ import { historyState } from './history.svelte.js';
 import { savedState } from './saved.svelte.js';
 import { partName } from '../lib/saved-model.js';
 import { pickParts, outSite, keptNotLive } from '../lib/publish-pick.js';
+import { picturesAhead } from '../lib/publish-ahead.js';
 import { readNotLive, stillNotLive, writeNotLive } from '../lib/not-live.js';
 import { draftsState } from './drafts.svelte.js';
 import { pageState } from './page.svelte.js';
@@ -642,21 +643,38 @@ async function publishOnce({ parts = null } = {}) {
   }
   if (refused.length) siteState.dropTypedPageFields();
 
-  const body = {
-    message: ta('publish.commitMessage', { titles: publishedTitles.join(', ') || ta('publish.theSite') }),
-    // A file named by its content (a PDF a page and the footer both link to) may be gathered from several drafts: it is sent once, the last copy as git would keep it.
-    files: [...new Map(files.map((file) => [file.path, file])).values()],
-    // The HEAD the conflict check saw, which the server holds the commit to.
-    ...(conflict.head ? { expect: conflict.head } : {}),
-  };
+  // A file named by its content (a PDF a page and the footer both link to) may be gathered from several drafts: it is sent once, the last copy as git would keep it.
+  let sent = [...new Map(files.map((file) => [file.path, file])).values()];
   let res = null;
   try {
-    res = await fetch('/api/github/commit', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch { /* network errors are handled below */ }
+    // More pictures than the commit's call takes go ahead in batches, each coming back as its blob with the receipt the commit takes it by.
+    for (const batch of picturesAhead(sent)) {
+      res = await fetch('/api/github/blobs', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ files: batch }),
+      });
+      if (!res.ok) break;
+      const ahead = new Map((await res.json()).blobs.map((blob) => [blob.path, blob]));
+      sent = sent.map((file) => ahead.get(file.path) ?? file);
+    }
+    if (!res || res.ok) {
+      const body = {
+        message: ta('publish.commitMessage', { titles: publishedTitles.join(', ') || ta('publish.theSite') }),
+        files: sent,
+        // The HEAD the conflict check saw, which the server holds the commit to.
+        ...(conflict.head ? { expect: conflict.head } : {}),
+      };
+      res = await fetch('/api/github/commit', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      });
+    }
+  } catch {
+    // A network error is handled below.
+    res = null;
+  }
 
   if (res?.ok) {
     // A change made while the commit was on its way is written before the drafts that went are let go, so no store left waiting writes over them later.

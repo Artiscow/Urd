@@ -2,6 +2,26 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.4): the search in the top bar, and a publish of many pictures
+
+- [ ] The top bar has a search field at the bar's true centre; Urd settings › «Search in the bar» › «On the left» moves it after the page's name, where the save state keeps its full words
+- [ ] Ctrl+K opens the search outside a text (inside a text it still opens the link editor), and Ctrl+Shift+P opens it anywhere
+- [ ] The field and its list are one box, the field darker than the list, with the tabs All, Settings, Pages, Add and Actions under it; Tab and Shift+Tab switch the tabs while the cursor is in the field
+- [ ] With nothing typed, «All» shows the shared shortcuts, then «Recent» once something was opened from the search, then the suggestions for what is selected
+- [ ] Type «corners»: «Shape» is found by its other name, shown in brackets; a word with a letter wrong stands under «Close to it»
+- [ ] Each group ends in «See all», with no count, which opens its tab
+- [ ] History, Updates, Selection settings and Drafts are found by their names and open
+- [ ] Rest the pointer on one row and press ArrowDown twice: only the marked row is lit and shows its pin, and the rows light at once
+- [ ] Enter on a fold opens its panel on its tab with the fold lit; on a row inside a fold («Show footer», «Site language») the row is lit too; on an Urd setting, Urd settings open at that row
+- [ ] With the logo hidden in the menu, the phone's «The logo» fold is not found; with the shop off, Site's «Shop» fold is still found
+- [ ] Escape closes the list and keeps the cursor in the field, so Tab then leaves it; a press anywhere, on the canvas too, closes the list; either way the field empties and goes back to «All»
+- [ ] The search shows no focus ring, closed or open
+- [ ] With a screen reader: walking the list with the arrow keys reads each row's name, and its group as it changes
+- [ ] On a window of 1024 px the bar fits, the search narrower; opened, its box is as wide as on a wide window
+- [ ] The keyboard shortcuts sheet has a group «In the search»
+- [ ] On the deployed site: add 25 or more new pictures and publish; the publish goes through as one commit in the repository with every picture in it
+- [ ] In Urd settings, «Folds», «Settings in a group» and the other choices of two to four words show each part as wide as the widest
+
 ### Test batch (0.7.43.1.3): the rail of destinations and the top bar
 
 - [ ] The admin opens on a rail at the left: Pages, Add, Design, Content and Site, each an icon with its word, and «Help» and «Urd settings» at its foot

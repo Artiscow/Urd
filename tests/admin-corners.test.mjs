@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { markupOf, styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
@@ -20,10 +21,10 @@ const LEFT = new Set(JSON.parse(readFileSync(new URL('./admin-corners-left.json'
 
 /** A file's rules as [selector, body], comments taken out, and its markup's style attributes as rules without a selector. */
 function rulesOf(file, text) {
-  const style = file.endsWith('.css') ? text : (text.match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i)?.[1] ?? '');
-  const rules = [...style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim(), body]);
+  const style = file.endsWith('.css') ? text : styleOf(text);
+  const rules = [...withoutCssComments(style).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim(), body]);
   if (file.endsWith('.css')) return rules;
-  const markup = text.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<!--[\s\S]*?-->/g, '');
+  const markup = markupOf(text);
   return [...rules, ...[...markup.matchAll(/\bstyle(?::[\w-]+)?=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)].map((m) => ['', m[1] ?? m[2] ?? m[3]])];
 }
 

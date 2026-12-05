@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { SYSTEM_SHOWS_LIGHT } from '../editor/src/lib/admin-themes.js';
+import { markupOf, styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
@@ -26,9 +27,9 @@ const LEFT = new Set(JSON.parse(readFileSync(new URL('./admin-colours-left.json'
 /** The styles of a file the rule reads: app.css whole, and a component's <style> and its markup's style attributes, less the rules KEEP holds. */
 function stylesOf(file, text, keep) {
   if (file.endsWith('.css')) return text;
-  const style = (text.match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i)?.[1] ?? '').replace(/\/\*[\s\S]*?\*\//g, '');
+  const style = withoutCssComments(styleOf(text));
   const rules = [...style.matchAll(/([^{}]+)\{([^{}]*)\}/g)].filter(([, sel]) => !keep?.rules.test(sel.trim())).map(([, , body]) => body).join('\n');
-  const markup = text.replace(/<script\b[\s\S]*?<\/script>/gi, '').replace(/<style\b[\s\S]*?<\/style>/gi, '');
+  const markup = markupOf(text);
   const inline = keep?.inline ? '' : [...markup.matchAll(/\bstyle(?::[\w-]+)?=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\})/g)].map((m) => m[1] ?? m[2] ?? m[3]).join('\n');
   return `${rules}\n${inline}`;
 }
@@ -36,7 +37,7 @@ function stylesOf(file, text, keep) {
 /** The colours written out in a file's styles, comments taken out. */
 function literalsIn(file) {
   const name = file.slice(SRC.length);
-  const css = stylesOf(file, readFileSync(file, 'utf8'), KEEP[name]).replace(/\/\*[\s\S]*?\*\//g, '').replace(/<!--[\s\S]*?-->/g, '');
+  const css = withoutCssComments(stylesOf(file, readFileSync(file, 'utf8'), KEEP[name]));
   return css.match(LITERAL) ?? [];
 }
 

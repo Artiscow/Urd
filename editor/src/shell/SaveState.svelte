@@ -58,11 +58,11 @@
     display: none;
   }
 
-  :global(.editor[data-fold~="save"]) .save-long {
+  :global(.editor[data-fold~="save"] .topbar:not(.search-left)) .save-long {
     display: none;
   }
 
-  :global(.editor[data-fold~="save"]) .save-short {
+  :global(.editor[data-fold~="save"] .topbar:not(.search-left)) .save-short {
     display: inline;
   }
 

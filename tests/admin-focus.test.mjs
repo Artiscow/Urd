@@ -9,6 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
 import { FOCUS, contrast, cssVars, deriveTokens, THEMES } from '../editor/src/lib/admin-themes.js';
+import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const ENGINE = fileURLToPath(ENGINE_DIR);
@@ -19,8 +20,8 @@ const PREVIEW = readFileSync(join(ENGINE, 'preview.css'), 'utf8');
 
 /** A sheet's rules as [selector, body], comments taken out. */
 function rulesOf(name, text) {
-  const style = name.endsWith('.css') ? text : (text.match(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/i)?.[1] ?? '');
-  return [...style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)]
+  const style = name.endsWith('.css') ? text : styleOf(text);
+  return [...withoutCssComments(style).matchAll(/([^{}]+)\{([^{}]*)\}/g)]
     .map(([, sel, body]) => [sel.trim().replace(/\s+/g, ' '), body])
     .filter(([sel]) => !sel.startsWith('@'));
 }
@@ -57,7 +58,9 @@ test('no focus rule in the admin draws a focus of its own: it draws the ring, tu
 });
 
 test('a part hands its ring away only where its frame or pill draws it, and turns it inward only while focused', () => {
-  const handed = ADMIN.filter(([, , body]) => OFF.test(body));
+  // The search in the top bar shows its focus by its box's lighter edge, with no ring.
+  const NO_RING = ['shell/SearchBar.svelte .ss-field input:focus-visible'];
+  const handed = ADMIN.filter(([, , body]) => OFF.test(body)).filter(([f, sel]) => !NO_RING.includes(`${f} ${sel}`));
   for (const [f, sel] of handed) {
     // The part whose ring is handed away, by its last compound: the frame's :has() names it, or its own ::before draws the ring.
     const part = sel.replace(/:focus-visible$/, '').trim().split(/\s+|>/).filter(Boolean).at(-1);

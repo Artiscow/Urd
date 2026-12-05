@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
+import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const ENGINE = fileURLToPath(ENGINE_DIR);
@@ -131,8 +132,8 @@ function rulesOf(where) {
   const text = where.startsWith('engine/') ? readFileSync(join(ENGINE, where.slice(7)), 'utf8') : readFileSync(SRC + where, 'utf8');
   const style = /\.(css)$/.test(where) ? text
     : where.endsWith('.js') ? [...text.matchAll(/_CSS = `([\s\S]*?)`;/g)].map((m) => m[1]).join('\n')
-      : [...text.matchAll(/<style\b[^>]*>([\s\S]*?)<\/style[^>]*>/gi)].map((m) => m[1]).join('\n');
-  return [...style.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim().replace(/\s+/g, ' '), body]);
+      : styleOf(text);
+  return [...withoutCssComments(style).matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, sel, body]) => [sel.trim().replace(/\s+/g, ' '), body]);
 }
 const SHEETS = [...FILES.filter((f) => /\.(css|svelte)$/.test(f)), 'engine/preview.css', 'engine/dropdown.js', 'engine/color-picker.js', 'engine/hint.js'];
 

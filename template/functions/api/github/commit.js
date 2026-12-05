@@ -1,9 +1,10 @@
 /**
- * POST /api/github/commit: publishes as one commit. Body: { message, expect?, files: [{path, content, encoding?} | {path, delete: true} | {path, from}] }.
+ * POST /api/github/commit: publishes as one commit. Body: { message, expect?, files }, each file written, deleted, moved or sent ahead.
  */
 import { commitFiles, triggerDeploy } from '../../_lib/github.js';
 import { requirePublisher } from '../../_lib/auth.js';
-import { isAllowedPath, isAllowedContent, isDeletablePath, isAllowedMove, isPageIndexCopy } from '../../_lib/guard.js';
+import { isAllowedPath, isDeletablePath, isAllowedMove, isPageIndexCopy } from '../../_lib/guard.js';
+import { BLOB_SHA, COMMIT_BLOB_ROOM, aheadReceiptHolds, writeRefusal } from '../../_lib/publish-files.js';
 
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -29,33 +30,46 @@ export async function onRequestPost({ request, env }) {
   if (!Array.isArray(files) || files.length === 0 || files.length > 200) {
     return json({ error: 'files must be a list of 1 to 200 files', code: 'badFiles' }, 400);
   }
+  // The pictures this call turns into blobs itself; a publish with more sends them ahead (blobs.js).
+  if (files.filter((f) => f?.encoding === 'base64' && typeof f.content === 'string').length > COMMIT_BLOB_ROOM) {
+    return json({ error: `One call can send at most ${COMMIT_BLOB_ROOM} images`, code: 'tooManyBlobs', count: COMMIT_BLOB_ROOM }, 400);
+  }
+  const written = [];
   for (const file of files) {
     // A move (from) is checked on its own: a file in media/ to another path in media/ with the same extension. A sha from the client is never read.
     if (typeof file?.from === 'string') {
       if (typeof file.path !== 'string' || !isAllowedMove(file.from, file.path)) {
         return json({ error: `The file '${file.from}' cannot be moved to '${file.path}'`, code: 'moveNotAllowed', path: file.path }, 400);
       }
+      written.push({ path: file.path, from: file.from });
       continue;
     }
-    // A deletion (delete: true) needs no content; ordinary files do.
-    if (typeof file?.path !== 'string' || (file.delete !== true && typeof file?.content !== 'string')) {
-      return json({ error: 'Each file needs path, and content (or delete: true, or from)', code: 'badFileEntry' }, 400);
+    // A deletion (delete: true) may also take a plugin's whole folder; a write never goes there.
+    if (file?.delete === true) {
+      if (typeof file.path !== 'string' || !isDeletablePath(file.path)) {
+        return json({ error: `The path '${file.path}' cannot be published from here`, code: 'pathNotAllowed', path: file.path }, 400);
+      }
+      written.push({ path: file.path, delete: true });
+      continue;
     }
-    // A deletion may also take a plugin's whole folder; a write never goes there.
-    if (!(file.delete === true ? isDeletablePath(file.path) : isAllowedPath(file.path))) {
-      return json({ error: `The path '${file.path}' cannot be published from here`, code: 'pathNotAllowed', path: file.path }, 400);
+    // A page's copy of index.html (<slug>/index.html) is written from the index.html the repository holds, never from what is sent.
+    if (typeof file?.path === 'string' && typeof file.content === 'string' && isAllowedPath(file.path) && isPageIndexCopy(file.path)) {
+      written.push({ path: file.path, copyOf: 'index.html' });
+      continue;
     }
-    // A file whose content is checked (a PDF or an SVG in media/, a feed in content/, the sitemap, `_redirects`) must be what its name says, and within its size.
-    if (file.delete !== true && !isAllowedContent(file.path, file.content, file.encoding)) {
-      if (file.path === '_redirects') return json({ error: 'The redirect file holds a line that is not a redirect Urd writes', code: 'redirectsNotAllowed', path: file.path }, 400);
-      if (/\.svg$/i.test(file.path)) return json({ error: `The SVG '${file.path}' holds a script, a link that runs code or a declaration`, code: 'svgNotAllowed', path: file.path }, 400);
-      if (/\.xml$/i.test(file.path)) return json({ error: `The file '${file.path}' holds a script, a stylesheet instruction or a declaration, or is not a feed or a sitemap`, code: 'xmlNotAllowed', path: file.path }, 400);
-      return json({ error: `The file '${file.path}' is not a PDF, or is too large`, code: 'fileNotAllowed', path: file.path }, 400);
+    // A picture sent ahead is taken by its blob only where its receipt is the one blobs.js made for this path and blob.
+    if (typeof file?.path === 'string' && typeof file.content !== 'string' && typeof file.sha === 'string') {
+      if (!isAllowedPath(file.path)) return json({ error: `The path '${file.path}' cannot be published from here`, code: 'pathNotAllowed', path: file.path }, 400);
+      if (!BLOB_SHA.test(file.sha) || !(await aheadReceiptHolds(config.clientSecret, file.path, file.sha, file.receipt))) {
+        return json({ error: `The image '${file.path}' was not sent ahead by this site`, code: 'badReceipt', path: file.path }, 400);
+      }
+      written.push({ path: file.path, ahead: file.sha });
+      continue;
     }
+    const refused = writeRefusal(file);
+    if (refused) return json(refused, 400);
+    written.push({ path: file.path, content: file.content, encoding: file.encoding === 'base64' ? 'base64' : 'utf-8' });
   }
-
-  // A page's copy of index.html (<slug>/index.html) is written from the index.html the repository holds, never from what is sent.
-  const written = files.map((f) => (f.delete !== true && typeof f.from !== 'string' && isPageIndexCopy(f.path) ? { path: f.path, copyOf: 'index.html' } : f));
 
   // The editor's paths are relative to the site: the repository's root folder is prefixed here, after the checks above.
   const prefix = (path) => `${config.rootDir}/${path}`;

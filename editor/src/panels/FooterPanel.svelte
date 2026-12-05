@@ -1,6 +1,7 @@
 <script>
   /* Design's Footer tab: each part of the footer a fold of the row kit. */
   import { getContext } from 'svelte';
+  import { FOLD_VALUES, footerAlignDefault, footerSharedParts } from '../lib/fold-values.js';
   import Fold from '../lib/rows/Fold.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import LookChoice from '../lib/rows/LookChoice.svelte';
@@ -16,7 +17,6 @@
   import { siteGroup } from '../lib/site-groups.js';
   import { squareBeside } from '../lib/square-beside.js';
   import { ta } from '$engine/i18n.js';
-  import { hasRichFooter } from '$engine/footer-model.js';
   import { siteContact, contactParts, legalParts } from '$engine/contact-model.js';
   import { ICONS } from '../lib/icons.js';
   import BackgroundEditor from '../section/BackgroundEditor.svelte';
@@ -180,29 +180,15 @@
   /** The groups of settings with a value of their own to go back from. */
   const writeFooter = (name, change) => footerMutate(name, () => change());
   /** The alignment the engine draws without one of its own: a footer of plain lines centred, one with columns or a brand at the left (footer.js). */
-  const alignDefault = () => (hasRichFooter(siteDraft) ? 'left' : 'center');
+  const alignDefault = () => footerAlignDefault(siteDraft);
   const pagesGroup = () => siteGroup(() => siteDraft.footer, writeFooter, 'footer-pages', { hideOn: undefined });
   // A big call to action centres the footer, so its alignment is neither shown nor reset then.
   const lookGroup = () => siteGroup(() => siteDraft.footer, writeFooter, 'footer-look', siteDraft.footer?.cta?.big === true ? {} : { align: alignDefault() });
   const brandGroup = () => siteGroup(() => siteDraft.footer?.brand, writeFooter, 'footer-brand', { mode: 'text', logoHeight: 40 });
   const columnsGroup = () => siteGroup(() => siteDraft.footer, writeFooter, 'footer-columns', { columnsAlign: 'left' });
-  /** The parts the footer can show from the site's links and contact details, each only where there is something to show. */
-  const sharedParts = () => {
-    const contact = siteContact(siteDraft);
-    return ['links', legalParts(contact).length > 0 && 'legal', Boolean(contactParts(contact)) && 'contact'].filter(Boolean);
-  };
+  const sharedParts = () => footerSharedParts(siteDraft);
   const sharedGroup = () => siteGroup(() => siteDraft.footer, writeFooter, 'footer-shared', Object.fromEntries(sharedParts().map((key) => [key, undefined])));
 
-  /** The words for the closed folds. */
-  const pagesValue = () => {
-    if (!siteDraft.footer?.show) return ta('common.off');
-    const pages = siteDraft.pages ?? [];
-    return `${pages.filter((pg) => !(siteDraft.footer?.hideOn ?? []).includes(pg.id)).length} / ${pages.length}`;
-  };
-  const alignName = (v) => ta(v === 'center' ? 'common.center' : v === 'right' ? 'common.right' : 'common.left');
-  /** How many of those parts the footer shows. */
-  const sharedValue = () => `${sharedParts().filter((key) => siteDraft.footer?.[key] !== false).length} / ${sharedParts().length}`;
-  const bottomValue = () => siteDraft.footer?.copyright || `${(siteDraft.footer?.linkRow?.length ?? 0) + (siteDraft.footer?.baseline?.length ?? 0)}`;
   const F = 'footer';
 
   /** The column whose card stands open, held as the column itself so the card moves with it; none once an undo or a preset swaps the columns. */
@@ -212,7 +198,7 @@
 
 <div class="panel-body">
   <!-- Whether the site has a footer, and the pages it is kept off (the page's settings share it): the switch alone until the footer is on -->
-  <Fold id="pages" surface={F} title={ta('group.showOnPages')} value={pagesValue()} group={pagesGroup()} rows={siteDraft.footer?.show ? undefined : 1}>
+  <Fold id="pages" surface={F} title={ta('group.showOnPages')} value={FOLD_VALUES.footer.pages(ed)} group={pagesGroup()} rows={siteDraft.footer?.show ? undefined : 1}>
     <SwitchRow label={ta('lbl.showFooter')} title={ta('tip.footer.show')} checked={Boolean(siteDraft.footer?.show)}
       onchange={(on) => footerMutate('footer', (f) => { f.show = on; })} />
     {#if siteDraft.footer?.show}
@@ -233,7 +219,7 @@
       onopen={() => (ed.designPicker = { kind: 'footer' })} />
   </Fold>
 
-  <Fold id="appearance" surface={F} title={ta('group.appearance')} value={siteDraft.footer?.cta?.big === true ? '' : alignName(siteDraft.footer?.align ?? alignDefault())} group={lookGroup()}>
+  <Fold id="appearance" surface={F} title={ta('group.appearance')} value={FOLD_VALUES.footer.appearance(ed)} group={lookGroup()}>
     {#if siteDraft.footer?.cta?.big !== true}
       <Setting key="align">
         <SelectRow label={ta('lbl.align')} title={ta('tip.footer.align')} value={siteDraft.footer?.align ?? alignDefault()}
@@ -245,7 +231,7 @@
     <BackgroundEditor bg={footerBgCtx} layers={siteDraft.footer?.background?.layers ?? []} />
   </Fold>
 
-  <Fold id="brand" surface={F} title={ta('group.brand')} value={siteDraft.footer?.brand?.title || ''} group={brandGroup()}>
+  <Fold id="brand" surface={F} title={ta('group.brand')} value={FOLD_VALUES.footer.brand(ed)} group={brandGroup()}>
     <label class="field-stack" data-tip={ta('tip.footer.brandTitle')}>{ta('lbl.title')}
       <input value={siteDraft.footer?.brand?.title ?? ''} placeholder={ta('ph.footer.brandTitle')}
         oninput={(e) => setFooterBrand('title', e.target.value)} /></label>
@@ -287,7 +273,7 @@
   </Fold>
 
   <!-- The columns, each with its heading and its links -->
-  <Fold id="columns" surface={F} title={ta('group.columns')} value={(siteDraft.footer?.columns ?? []).length ? `${siteDraft.footer.columns.length}` : ta('common.none')} group={columnsGroup()}>
+  <Fold id="columns" surface={F} title={ta('group.columns')} value={FOLD_VALUES.footer.columns(ed)} group={columnsGroup()}>
     <!-- Cards like the Nav tab's items: closed, a column's heading and how many links it holds; open, its heading and its links -->
     <CardList items={siteDraft.footer?.columns ?? []} label={ta('group.columns')} key={(col) => col}
       card={(col) => ({ name: col.title || ta('seed.column'), detail: `${(col.links ?? []).length}` })}
@@ -315,7 +301,7 @@
   </Fold>
 
   <!-- The site's links, legal line and contact details, each shown here or left out where there is something to leave out -->
-  <Fold id="shared" surface={F} title={ta('group.footerShared')} tip={ta('tip.footer.shared')} value={sharedValue()} group={sharedGroup()}>
+  <Fold id="shared" surface={F} title={ta('group.footerShared')} tip={ta('tip.footer.shared')} value={FOLD_VALUES.footer.shared(ed)} group={sharedGroup()}>
     <Setting key="links">
       <SwitchRow label={ta('ui.footerLinks')} title={ta('tip.footer.links')} checked={siteDraft.footer?.links !== false}
         onchange={(on) => footerMutate('footer', (f) => { if (on) delete f.links; else f.links = false; })} />
@@ -341,7 +327,7 @@
   </Fold>
 
   <!-- The call to action: its switch alone until it is on, and a group of what it then holds -->
-  <Fold id="cta" surface={F} title={ta('group.cta')} value={siteDraft.footer?.cta ? ta((siteDraft.footer.cta.kind ?? 'button') === 'button' ? 'opt.cta.button' : 'opt.cta.newsletter') : ta('common.off')} rows={siteDraft.footer?.cta ? undefined : 1}>
+  <Fold id="cta" surface={F} title={ta('group.cta')} value={FOLD_VALUES.footer.cta(ed)} rows={siteDraft.footer?.cta ? undefined : 1}>
     <SwitchRow label={ta('lbl.showCta')} title={ta('tip.footer.cta')} checked={Boolean(siteDraft.footer?.cta)} onchange={(on) => enableFooterCta(on)} />
     {#if siteDraft.footer?.cta}
       {@const cta = siteDraft.footer.cta}
@@ -375,7 +361,7 @@
   </Fold>
 
   <!-- The bottom row: a row of links above the bottom line, and the bottom line with the copyright and its own links -->
-  <Fold id="bottom" surface={F} title={ta('group.footerBottom')} value={bottomValue()}>
+  <Fold id="bottom" surface={F} title={ta('group.footerBottom')} value={FOLD_VALUES.footer.bottom(ed)}>
     <SubHeading text={ta('group.linkRow')} />
     {@render footerLinkList('linkRow', siteDraft.footer?.linkRow ?? [], ta('ui.addRowLink'))}
     <SubHeading text={ta('group.baseline')} />

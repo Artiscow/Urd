@@ -1,8 +1,9 @@
 <script>
   /* Design's Phone tab: the site's settings for the phone; a section's own stand in its menu. */
   import { getContext } from 'svelte';
+  import { FOLD_VALUES } from '../lib/fold-values.js';
   import { ta } from '$engine/i18n.js';
-  import { MOBILE_GAP, mobileGapOf } from '$engine/migrate.js';
+  import { MOBILE_GAP } from '$engine/migrate.js';
   import Fold from '../lib/rows/Fold.svelte';
   import NavMobile from './nav/NavMobile.svelte';
   import NavLauncherPhone from './nav/NavLauncherPhone.svelte';
@@ -36,25 +37,25 @@
 </script>
 
 <div class="panel-body">
-  <Fold id="nav-phone-bar" surface="phone" title={ta('phone.navBar')} tip={ta('tip.nav.mobileSame')} value={navFold.phoneBarValue()} group={navFold.phoneBarGroup()}>
+  <Fold id="nav-phone-bar" surface="phone" title={ta('phone.navBar')} tip={ta('tip.nav.mobileSame')} value={FOLD_VALUES.phone['nav-phone-bar'](ed)} group={navFold.phoneBarGroup()}>
     <NavMobile part="bar" />
   </Fold>
   {#if ed.siteDraft.nav?.logo?.show !== false}
-    <Fold id="nav-phone-logo" surface="phone" title={ta('lbl.navPhoneLogo')} value={navFold.phoneLogoValue()} group={navFold.phoneLogoGroup()}>
+    <Fold id="nav-phone-logo" surface="phone" title={ta('lbl.navPhoneLogo')} value={FOLD_VALUES.phone['nav-phone-logo'](ed)} group={navFold.phoneLogoGroup()}>
       <NavMobile part="logo" />
     </Fold>
   {/if}
-  <Fold id="nav-phone" surface="phone" title={ta('phone.navGroup')} value={navFold.mobileValue()} group={navFold.phoneMenuGroup({ launcher: true })}>
+  <Fold id="nav-phone" surface="phone" title={ta('phone.navGroup')} value={FOLD_VALUES.phone['nav-phone'](ed)} group={navFold.phoneMenuGroup({ launcher: true })}>
     <NavMobile part="menu" />
     {#if ed.siteDraft.nav?.launcher?.show === true}
       <NavLauncherPhone />
     {/if}
   </Fold>
-  <Fold id="site-phone" surface="phone" title={ta('phone.siteGap')} value={`${mobileGapOf(null, ed.siteDraft)} px`} group={gapGroup()}>
+  <Fold id="site-phone" surface="phone" title={ta('phone.siteGap')} value={FOLD_VALUES.phone['site-phone'](ed)} group={gapGroup()}>
     <SitePhoneGap />
   </Fold>
   {#if toTop.show}
-    <Fold id="totop-phone" surface="phone" title={ta('group.siteToTop')} value={ta(toTop.phone ? 'opt.showHide.show' : 'opt.showHide.hide')} group={toTopGroup()}>
+    <Fold id="totop-phone" surface="phone" title={ta('group.siteToTop')} value={FOLD_VALUES.phone['totop-phone'](ed)} group={toTopGroup()}>
       <SiteToTop part="phone" />
     </Fold>
   {/if}

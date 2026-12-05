@@ -200,6 +200,8 @@ export const SETTINGS_GROUPS = [
     settings: [
       { id: 'panelHover', labelKey: 'settings.panelHover', tipKey: 'tip.settings.panelHover', kind: 'seg',
         options: (c) => c.ed.PANEL_HOVER_OPTIONS, get: (c) => c.ed.panelHover, set: (c, v) => c.ed.setPanelHover(v) },
+      { id: 'searchPlace', labelKey: 'settings.searchPlace', tipKey: 'tip.settings.searchPlace', kind: 'seg',
+        options: (c) => c.ed.SEARCH_PLACE_OPTIONS, get: (c) => c.ed.searchPlace, set: (c, v) => c.ed.setSearchPlace(v) },
       { id: 'panels', labelKey: 'settings.panels', tipKey: 'tip.settings.panels', kind: 'choice',
         options: (c) => c.ed.PANELS_PREF_OPTIONS, get: (c) => c.ed.panelsPref, set: (c, v) => c.ed.setPanelsPref(v) },
       { id: 'panelsStart', parent: 'panels', labelKey: 'settings.panelsStart', tipKey: 'tip.settings.panelsStart', kind: 'choice',
