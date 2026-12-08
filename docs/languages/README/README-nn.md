@@ -14,13 +14,13 @@ Omsetjing av README. Hovudutgåva i repo-rota er på engelsk.
 <p align="center">
   <a href="../setup-publication/SETUP-nn.md"><strong>Kom i gang</strong></a> ·
   <a href="../user-guide/GUIDE-nn.md"><strong>Brukarrettleiing</strong></a> ·
-  <a href="../../VEIKART.md"><strong>Vegkart</strong></a>
+  <a href="../../ROADMAP.md"><strong>Vegkart</strong></a>
 </p>
 
 > Urd er truleg den eldste av dei tre nornene i norrøn mytologi som sit ved foten av Yggdrasil og avgjer skjebnen til æsene. Saman sit nornene og spinn skjebnetrådar eller ristar skjebnen inn i trestykke.
 > Urd er verktøyet for å spinne og riste inn di eiga nettside ut frå rota til treet.
 
-**Status: under utvikling - ikkje klar til bruk enno.** Sjå [veikartet](../../VEIKART.md) for kor langt vi har kome.
+**Status: under utvikling - ikkje klar til bruk enno.** Sjå [veikartet](../../ROADMAP.md) (på engelsk) for kor langt vi har kome.
 
 ## Kva er Urd?
 
@@ -57,12 +57,12 @@ Engelsk er hovudspråket i prosjektet. Dokument som berre finst på bokmål er m
 
 | Dokument | Innhald |
 |---|---|
-| [docs/VISJON.md](../../VISJON.md) | Kva Urd er, kven det er for, og lovnadene som styrer alle val (på bokmål) |
+| [Visjon](../../VISION.md) | Kva Urd er, kven det er for, og lovnadene som styrer alle val (på engelsk) |
 | [docs/ARCHITECTURE.md](../../ARCHITECTURE.md) | Systemoversikt: motoren, editoren, publiseringsflyten (på engelsk) |
 | [docs/SCHEMA.md](../../SCHEMA.md) | Datamodellen - kontrakten alt byggjer på (på engelsk) |
-| [docs/VEIKART.md](../../VEIKART.md) | Fasar frå skjelett til v1.0 (på bokmål) |
+| [Vegkart](../../ROADMAP.md) | Fasar frå skjelett til v1.0 (på engelsk) |
 | [Brukarrettleiing](../user-guide/GUIDE-nn.md) | For sideeigarar: korleis editoren blir brukt, utan kode |
-| [docs/UTVIKLING.md](../../UTVIKLING.md) | For oss som utviklar Urd: oppsett, reglar, vanlege oppgåver (på bokmål) |
+| [Utvikling](../../DEVELOPMENT.md) | For oss som utviklar Urd: oppsett, reglar, vanlege oppgåver (på engelsk) |
 | [Oppsett av publisering](../setup-publication/SETUP-nn.md) | Eingongsoppsett av publisering: ein GitHub-app + Cloudflare |
 | [Bilete frå ei delt mappe](../setup-photos/PHOTOS-nb.md) | Bakgrunnsbilete frå ei Google Drive-mappe, eit Google Foto-album eller ei Nextcloud-deling, og Cloudflare-variablane dei treng (på bokmål) |
 | [Kalenderen](../calendar-guide/CALENDAR-nb.md) | For nettstadeigarar: kalendertenester, møtelenkjer, påmelding, kart og kva kalenderblokka les frå eit arrangement (på bokmål) |

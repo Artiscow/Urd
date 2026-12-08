@@ -43,7 +43,7 @@ The field study (13 August 2026) is unambiguous. Squarespace Fluid Engine, Wix, 
 - **Full materialisation with re-derivation in the editor.** The Squarespace model expressed as data: all blocks keep concrete frames, and the editor recomputes the untouched ones on desktop changes. Rejected because the re-derivation requires a hidden flow measuring pass with three bad timings (on every desktop change is expensive, on opening mobile gives stale publishing if the view is never opened, on publishing puts DOM work into the publishing flow), and because measured px heights freeze content that varies (collection/faq for visitors).
 - **Mixed flow and absolute in the same section.** Absolute blocks do not reserve space in the flow, so overlap is unavoidable when text grows. The row grid is the repair of this: pinned blocks DO get space reservation via row tracks.
 - **A pure Fluid Engine copy with every block on 8 column tracks.** Taken in part: blocks that flow side by side, in the reading order and without rows of their own, need column tracks, since the rows alone stack every flowing block across the row. Rejected is putting EVERY block on them: a block placed by hand keeps its `x`/`w` in percent across the whole row, so no stored width is recalculated, and a block without cells keeps its full row.
-- **Tablet breakpoint.** Deliberately deferred (VEIKART); not reopened by this ADR.
+- **Tablet breakpoint.** Deliberately deferred (the roadmap); not reopened by this ADR.
 
 ## Consequences
 

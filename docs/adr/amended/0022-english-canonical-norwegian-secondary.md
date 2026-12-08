@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0022](../0022-english-canonical-norwegian-secondary.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-07
+
+Consequence 3 amended a second time 7 December 2026 (the vision, the roadmap and the development document exist in English only, as docs/VISION.md, docs/ROADMAP.md and docs/DEVELOPMENT.md; the Norwegian versions VISJON, VEIKART and UTVIKLING were retired).
+
+- The vision, the roadmap and the development document have their canonical English text under docs/languages/ (VISION-en-GB, ROADMAP-en-GB, DEVELOPMENT-en-GB) with the Norwegian version beside it in docs/ (VISJON, VEIKART, UTVIKLING), and a change to one is made in both in the same commit.
+
 ## Until 2026-10-11
 
 Consequence 3 (the placement of the two language versions of the developer documents) amended 11 October 2026.

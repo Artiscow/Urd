@@ -108,7 +108,7 @@ The maps this folder replaces are cited by number in CHANGELOG, BACKLOG and the 
 3. Check every Has row the round touches option by option against that count and against the settings in SETTINGS.md; anything short of every option is Partial, with the missing part named and placed.
 4. Move what was delivered to the Closed tables with its milestone or commit number, and write nothing more about how it happened.
 5. Check every Watch gate; a gate that has passed becomes a backlog item.
-6. Sort new findings into BACKLOG, and into the roadmap where they change a phase (ROADMAP-en-GB.md and VEIKART.md in the same commit).
+6. Sort new findings into BACKLOG, and into the roadmap where they change a phase ([ROADMAP.md](../ROADMAP.md)).
 7. Keep every ID; new ones continue each series.
 8. Add a new dated survey to SURVEYS.md as a section of its own; earlier surveys are never edited except for broken links.
 9. Before the commit: no em dash anywhere, every link and anchor resolves, and every row in a table has a source.

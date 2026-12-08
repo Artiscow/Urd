@@ -1,7 +1,7 @@
 # ADR-0021: English code text and contract identifiers
 
 Date: 30 August 2026
-Status: accepted; text restructured 11 October 2026 (the name map and the audit inventories moved to SCHEMA.md and DEVELOPMENT-en-GB.md, no decision changed), earlier text in [amended/](amended/0021-english-code-text-and-contract-identifiers.md).
+Status: accepted; text restructured 11 October 2026 (the name map and the audit inventories moved to SCHEMA.md and DEVELOPMENT.md, no decision changed), earlier text in [amended/](amended/0021-english-code-text-and-contract-identifiers.md).
 
 ## Context
 
@@ -33,7 +33,7 @@ All text in code is written in English: comments, strings, error and console mes
 
 - Migration and alias tests guard the contract: full lifting of all old tokens, idempotence, and the plugin matrix (old data against old and new plugin).
 - i18n key renames must hit all five admin dictionaries and the site dictionaries in the same commit as the consumers (the parity test rejects unknown keys).
-- The completion criterion is observable: a repo-wide Norwegian audit is clean outside the permitted places. The audit is run in three layers, since an æøå grep alone does not find Norwegian written without æøå; the working rule is in DEVELOPMENT-en-GB.md.
-- The æøå remainders that are allowed under the rule above (language names as technical terms, migration data, translation data, matches on user content and user-data defaults) are inventoried in DEVELOPMENT-en-GB.md. The plugin manifests' `name` field is the English fallback, while `names.nb` carries the Norwegian text.
+- The completion criterion is observable: a repo-wide Norwegian audit is clean outside the permitted places. The audit is run in three layers, since an æøå grep alone does not find Norwegian written without æøå; the working rule is in DEVELOPMENT.md.
+- The æøå remainders that are allowed under the rule above (language names as technical terms, migration data, translation data, matches on user content and user-data defaults) are inventoried in DEVELOPMENT.md. The plugin manifests' `name` field is the English fallback, while `names.nb` carries the Norwegian text.
 - Future code is written in English from the start; a Norwegian literal in code is a bug, not a matter of style.
 - Plugin folders copied from older templates keep running against later engines, so the aliases are one part of a wider compatibility surface, documented in SCHEMA.md under «The compatibility surface for plugin copies».

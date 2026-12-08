@@ -1,5 +1,5 @@
 /**
- * Version consistency guard for the release Action (see UTVIKLING.md).
+ * Version consistency guard for the release Action (see docs/DEVELOPMENT.md).
  *
  * The source of truth is the engine field in template/urd.json; the git tag
  * and the CHANGELOG heading must always agree with it. Run from the repo root:

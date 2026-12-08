@@ -14,7 +14,7 @@ README jorgalus. Váldoveršuvdna vuorkkáruohttasis lea eaŋgalasgillii.
 <p align="center">
   <a href="../setup-publication/SETUP-se.md"><strong>Álgge dás</strong></a> ·
   <a href="../user-guide/GUIDE-se.md"><strong>Geavaheaddjirávvagat</strong></a> ·
-  <a href="../ROADMAP-en-GB.md"><strong>Luoddakárta</strong></a>
+  <a href="../../ROADMAP.md"><strong>Luoddakárta</strong></a>
 </p>
 
 > FUOMÁŠ: dát lea maskiinjorgaluvvon vuosttašárvalus mii dárbbaša geahčadeami olbmos geas lea davvisámegiella eatnigiellan.
@@ -22,7 +22,7 @@ README jorgalus. Váldoveršuvdna vuorkkáruohttasis lea eaŋgalasgillii.
 > Urd lea muitalusaid mielde boarráseamos golmma nornas norrøna mytologiijas, geat čohkkájit Yggdrasila ruohttasa buohta ja mearridit áseid vuorbbi. Ovttas čohkkájit nornat ja bođđet vuorbebálgáid dahje ristet vuorbbi muorračoahkkái.
 > Urd lea reaidu mainna bođđet ja ristet iežat neahttasiiddu muora ruohttasis.
 
-**Stáhtus: ovddiduvvomin - ii leat vel geavahangearggus.** Geahča [luoddakártta](../ROADMAP-en-GB.md) das man guhkás mii leat boahtán.
+**Stáhtus: ovddiduvvomin - ii leat vel geavahangearggus.** Geahča [luoddakártta](../../ROADMAP.md) das man guhkás mii leat boahtán.
 
 ## Mii lea Urd?
 
@@ -59,12 +59,12 @@ Prošeavtta váldogiella lea eaŋgalasgiella. Dokumeanttat mat leat dušše dár
 
 | Dokumeanta | Sisdoallu |
 |---|---|
-| [Visuvdna](../VISION-en-GB.md) | Mii Urd lea, geasa dat lea, ja lohpádusat mat stivrejit buot válljemiid (eaŋgalasgillii) |
+| [Visuvdna](../../VISION.md) | Mii Urd lea, geasa dat lea, ja lohpádusat mat stivrejit buot válljemiid (eaŋgalasgillii) |
 | [docs/ARCHITECTURE.md](../../ARCHITECTURE.md) | Vuogádatgeahčastat: mohtor, doaimmaheaddji, almmuhanvuohki (eaŋgalasgillii) |
 | [docs/SCHEMA.md](../../SCHEMA.md) | Dáhtamodealla - šiehtadus masa buot huksejuvvo (eaŋgalasgillii) |
-| [Luoddakárta](../ROADMAP-en-GB.md) | Muttut skálžžus gitta v1.0 rádjai (eaŋgalasgillii) |
+| [Luoddakárta](../../ROADMAP.md) | Muttut skálžžus gitta v1.0 rádjai (eaŋgalasgillii) |
 | [Geavaheaddjirávvagat](../user-guide/GUIDE-se.md) | Siidooamasteddjiide: movt doaimmaheaddji geavahuvvo, almmá koda haga |
-| [Ovddideapmi](../DEVELOPMENT-en-GB.md) | Midjiide geat ovddidit Urd: heiveheapmi, njuolggadusat, dábálaš barggut (eaŋgalasgillii) |
+| [Ovddideapmi](../../DEVELOPMENT.md) | Midjiide geat ovddidit Urd: heiveheapmi, njuolggadusat, dábálaš barggut (eaŋgalasgillii) |
 | [Almmuhanheiveheapmi](../setup-publication/SETUP-se.md) | Ovttageardánis almmuhanheiveheapmi: GitHub App + Cloudflare |
 | [Govat juogaduvvon máhpas](../setup-photos/PHOTOS-en-GB.md) | Duogášgovat Google Drive-máhpas, Google Photos-albumis dahje Nextcloud-juogadeamis, ja Cloudflare-variábelat maid dat dárbbašit (eaŋgalasgillii) |
 | [Kaleandar](../calendar-guide/CALENDAR-en-GB.md) | Siidooamasteddjiide: kaleandarbálvalusat, čoahkkinliŋkkat, dieđiheapmi, kárttat ja maid Kaleandar-blohkka lohká dáhpáhusas (eaŋgalasgillii) |

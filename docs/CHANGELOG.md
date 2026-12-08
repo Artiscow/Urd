@@ -2,11 +2,33 @@
 
 Every notable change to Urd is documented in this file.
 
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [semantic versioning](https://semver.org/), with more numbers after the three for a release between two patch numbers (see [DEVELOPMENT-en-GB.md](languages/DEVELOPMENT-en-GB.md)).
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [semantic versioning](https://semver.org/), with more numbers after the three for a release between two patch numbers (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 
 ## [Unreleased]
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
+
+### 0.7.0.113 - The backlog written as steps of about one commit, the developer documents in English only, and new rules in AGENTS.md - 8 December 2026
+
+- BACKLOG.md held the full text of every phase, the delivered items among the open ones; it holds v0.7's open work and a short summary of each later item, and the full texts stand in `docs/backlog/`: a file for each v0.8 milestone, for v0.9, v1.0, v1.1's shop and after v1.0, the delivered items, the decisions of 0.7.43, the watch list and the known limitations.
+- Phase 0.7 is kept for the admin's redesign and what it needs: the rest is moved to v0.8, 0.7.45 «Admin features built with their panels» and 0.7.46 «The accessibility audit in the editor» are new, and 0.7.9, 0.7.10, 0.7.19, 0.7.24 and 0.7.41 are closed. `docs/backlog/MOVES.md` maps every old place to the new one, and the roadmap and the comparison maps point to the new places.
+- Open work stood as steps named only «Built», each with a «Done when» of up to 470 words; every open item of v0.7 and the later phases is written as steps of about one commit, with «Exists today», «Needs» and «Done when», for a reader who has never seen it. The later phases' earlier text stands at the foot of each file.
+- Two parts of 0.7.43.2, drawn or to be drawn, had no step and have one: «/» at the start of an empty line, and a section's background, phone rows and link name.
+- Three later steps were open though built, and are marked delivered: cut and one clipboard (0.7.10.30), «Undo the last publish» leaving an Urd update alone (0.7.37.1) and the proof of a block's props migration (0.7.28.1). Where a later step's words and the code disagree, it is a line under «Bugs» in BACKLOG.
+- The decisions of the pages list's design round, written into BACKLOG 5 December 2026 before its designs were agreed («Pages only some may see» under v0.9 among them), are taken out; they stand on the design canvas.
+- BACKLOG gave the raised controls' shadow as chosen; it says the shadow is open again since 6 December 2026, with R11a to R11c to pick from.
+- Links to the design canvases are gone from the repo; a drawing is named by its canvas, page and boards.
+- The vision, the roadmap and the development document stood in two languages; they are `docs/VISION.md`, `docs/ROADMAP.md` and `docs/DEVELOPMENT.md`, in English only, VISJON, VEIKART, UTVIKLING and PLAN are retired, and every link follows (ADR-0022 consequence 3).
+- AGENTS.md has new rules: a backlog step is about one commit, design rounds, an explanation answers only what was asked, a request to research is answered by reading only, every mark in a bar or a menu at one size, and contents ordered by likely use. The rules on moved items and on language follow the new files, and its list of ADRs has ADR-0039.
+- `docs/AGENTS-RULES.md` holds the rules weighed for AGENTS.md: four drafts with what each waits for, and two turned down 8 December 2026.
+
+The independent readings before the commit found these:
+
+1. A comparison of all 531 rewritten steps with their earlier text found 77 faults: conditions whose meaning had changed, explanations the sources do not support, and steps left unclear. 76 are fixed, and DS-7's two possible readings stand under «Bugs» in BACKLOG.
+2. The roadmap still listed the work moved to 0.7.45 and 0.7.46 under v0.8 and v0.9, and said v1.1 waits for the payment layer to leave Vipps Checkout, done in 0.7.0.68; both are corrected.
+3. ADR-0029, the comparison maps and the record of 0.7.43 pointed to closed or moved items as open work; they point to the new places, and PV-2 has the condition ADR-0029 sets, that the privacy page names a plugin's hosts.
+4. Restoring an earlier publish (0.7.45.1) waited for a step delivered in 0.7.37.1, and the board handover (0.7.45.5) for a site built in v0.9; the first no longer waits, and the second is tried on a test site.
+5. The README, DEVELOPMENT.md and AGENTS.md still described the Norwegian developer documents; they follow ADR-0022.
 
 ### 0.7.43.1.4 - The search in the top bar, and a publish of many pictures within the free plan - 5 December 2026
 

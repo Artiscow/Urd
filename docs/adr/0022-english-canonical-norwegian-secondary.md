@@ -1,7 +1,7 @@
 # ADR-0022: English as the canonical language, Norwegian as secondary
 
 Date: 11 September 2026
-Status: accepted; consequence 3 (the placement of the two language versions of the developer documents) amended 11 October 2026, earlier text in [amended/](amended/0022-english-canonical-norwegian-secondary.md).
+Status: accepted; consequence 3 (the developer documents in English only, in docs/ under plain names, their Norwegian versions retired) amended 7 December 2026, earlier text in [amended/](amended/0022-english-canonical-norwegian-secondary.md).
 
 ## Context
 
@@ -21,5 +21,5 @@ English is the canonical language of Urd and Norwegian (bokmål) the secondary; 
 
 - New ADRs, new developer documentation, new log entries and commit messages are written in English from the start. A Norwegian sentence in an English document is an error, not a style choice. The CHANGELOG is mixed at the boundary: entries before 11 September 2026 are Norwegian, entries after are English.
 - The README document tables (root and the four translations) state the language of each document, and are updated as documents are translated.
-- The vision, the roadmap and the development document have their canonical English text under docs/languages/ (VISION-en-GB, ROADMAP-en-GB, DEVELOPMENT-en-GB) with the Norwegian version beside it in docs/ (VISJON, VEIKART, UTVIKLING), and a change to one is made in both in the same commit.
+- The vision, the roadmap and the development document exist in English only, as docs/VISION.md, docs/ROADMAP.md and docs/DEVELOPMENT.md. A developer document has one text, and no Norwegian version is kept beside it.
 - The storage paths in user repos (content/samlinger/, content/maler/, page slugs) are unaffected; they are user data (ADR-0021).

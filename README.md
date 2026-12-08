@@ -18,7 +18,7 @@
 <p align="center">
   <a href="docs/languages/setup-publication/SETUP-en-GB.md"><strong>Get started</strong></a> ·
   <a href="docs/languages/user-guide/GUIDE-en-GB.md"><strong>User guide</strong></a> ·
-  <a href="docs/languages/ROADMAP-en-GB.md"><strong>Roadmap</strong></a>
+  <a href="docs/ROADMAP.md"><strong>Roadmap</strong></a>
 </p>
 
 > Urd is said to be the eldest of the three norns in Norse mythology who sit at the foot of Yggdrasil and decide the fates of the gods. Together the norns sit and spin threads of fate, or carve fate into pieces of wood.
@@ -26,7 +26,7 @@
 
 **Pronunciation:** *Urd* [ʉːɖ], roughly **oord**.
 
-**Status: under development - not ready for use yet.** See [the roadmap](docs/languages/ROADMAP-en-GB.md) for how far we have come, https://urdweb.pages.dev/admin/ to see the latest pre-release and https://urd-web.pages.dev/admin/ for the latest release.
+**Status: under development - not ready for use yet.** See [the roadmap](docs/ROADMAP.md) for how far we have come, https://urdweb.pages.dev/admin/ to see the latest pre-release and https://urd-web.pages.dev/admin/ for the latest release.
 
 ## What is Urd?
 
@@ -63,18 +63,18 @@ English is the project's canonical language. Documents not yet translated are ma
 
 | Document | Contents |
 |---|---|
-| [Vision](docs/languages/VISION-en-GB.md) | What Urd is, who it is for, and the promises that govern every decision |
+| [Vision](docs/VISION.md) | What Urd is, who it is for, and the promises that govern every decision |
 | [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System overview: the engine, the editor, the publishing flow |
 | [docs/SCHEMA.md](docs/SCHEMA.md) | The data model - the contract everything builds on |
-| [Roadmap](docs/languages/ROADMAP-en-GB.md) | Phases from skeleton to v1.0 |
+| [Roadmap](docs/ROADMAP.md) | Phases from skeleton to v1.0 |
 | [User guide](docs/languages/user-guide/GUIDE-en-GB.md) | For site owners: how the editor is used, without code |
-| [Development](docs/languages/DEVELOPMENT-en-GB.md) | For those of us developing Urd: setup, rules, common tasks |
+| [Development](docs/DEVELOPMENT.md) | For those of us developing Urd: setup, rules, common tasks |
 | [Publishing setup](docs/languages/setup-publication/SETUP-en-GB.md) | One-time publishing setup: a GitHub App + Cloudflare |
 | [Pictures from a shared folder](docs/languages/setup-photos/PHOTOS-en-GB.md) | Background pictures from a Google Drive folder, a Google Photos album or a Nextcloud share, and the Cloudflare variables they need |
 | [The calendar](docs/languages/calendar-guide/CALENDAR-en-GB.md) | For site owners: calendar services, meeting links, sign-up, maps and what the Calendar block reads from an event |
 | [docs/BACKLOG.md](docs/BACKLOG.md) | Running task list: to-dos, bugs and suggestions (older entries in Norwegian) |
 | [docs/TEST-ROUNDS.md](docs/TEST-ROUNDS.md) | Checklist for manual testing: delivered work waiting to be tested |
-| [docs/languages/](docs/languages/) | The translations: the user guide and the setup guide in five languages, the calendar and photo guides in English and Norwegian, and the vision, roadmap and development documents in Norwegian beside the English |
+| [docs/languages/](docs/languages/) | The translations: the user guide and the setup guide in five languages, and the calendar and photo guides in English and Norwegian |
 | [docs/comparison/](docs/comparison/README.md) | Urd against other website builders: features, elements, design and code, with the dated surveys behind the decisions |
 | [docs/CHANGELOG.md](docs/CHANGELOG.md) | Change log per commit and push (older entries in Norwegian) |
 | [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute: fork, branch, tests, pull request |

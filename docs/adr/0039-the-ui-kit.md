@@ -21,7 +21,7 @@ The line under fields, rejected on 4 December 2026, was built in eight places at
 3. **A page shows the whole kit.** A page in `editor/kit/`, outside `template/` and opened on the local machine with one command, shows every piece of the kit by level and name, drawn by the real components, the canvas's by the engine's own code and stylesheet. It can show any of the admin's colour themes, dark and light, at both densities. Each piece stands at rest and in every state it can hold without the pointer (chosen, disabled, empty, with a value, with an error), and live, so hover, press and keyboard focus can be tried by hand.
 4. **A piece is approved on the page.** A new piece, or a change to one, is shown on the page before any surface uses it, and is approved there.
 5. **The page is not part of the admin.** It is never built into `template/admin/assets/` and never ships with a site.
-6. **What visitors see has a library of its own.** The pieces the engine draws for a site's visitors (the blocks in their designs, the sections, the navigation and footer designs and the rest) are not in the UI kit. They get a library and a page of their own, kept apart from the UI kit so it is always clear which one a piece comes from (BACKLOG 0.7.44).
+6. **What visitors see has a library of its own.** The pieces the engine draws for a site's visitors (the blocks in their designs, the sections, the navigation and footer designs and the rest) are not in the UI kit. They get a library and a page of their own, kept apart from the UI kit so it is always clear which one a piece comes from (BACKLOG, the v0.8 stage SL «The site's library»).
 
 ## Consequences
 

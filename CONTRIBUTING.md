@@ -1,6 +1,6 @@
 # Contributing to Urd
 
-Thank you for wanting to contribute! This document is for everyone who wants to send changes to Urd. Setting up the development environment and the technical rules are in [docs/languages/DEVELOPMENT-en-GB.md](docs/languages/DEVELOPMENT-en-GB.md); read it first.
+Thank you for wanting to contribute! This document is for everyone who wants to send changes to Urd. Setting up the development environment and the technical rules are in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md); read it first.
 
 ## How to send a contribution
 
@@ -15,7 +15,7 @@ Thank you for wanting to contribute! This document is for everyone who wants to 
    git switch -c fix/mobile-stacking-decor
    # or: feature/calendar-block, docs/schema-clarification, ...
    ```
-3. **Make the change.** Keep it small and focused: one thing per branch and pull request. Follow the rules in [docs/languages/DEVELOPMENT-en-GB.md](docs/languages/DEVELOPMENT-en-GB.md), in particular:
+3. **Make the change.** Keep it small and focused: one thing per branch and pull request. Follow the rules in [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md), in particular:
    - If you change the props shape of a block, section, background or animation: bump `version`, write a migration, add a test.
    - Schema changes are made in three places in the same commit (SCHEMA.md, `schema/`, the example data).
    - The engine (`template/assets/engine/`) stays dependency-free, readable vanilla JS.
@@ -37,7 +37,7 @@ Thank you for wanting to contribute! This document is for everyone who wants to 
 
 ## What we look for in review
 
-- Does the change break one of the four promises in [docs/languages/VISION-en-GB.md](docs/languages/VISION-en-GB.md)? Then it has to change, however good it is.
+- Does the change break one of the four promises in [docs/VISION.md](docs/VISION.md)? Then it has to change, however good it is.
 - Are the tests green, and does new functionality have tests where they make sense?
 - Is the code in the same style as the rest (English in code and in everything developer-facing, user-facing text in both English and Norwegian, no em dashes in text)?
 - Large architecture changes: open an issue and discuss BEFORE you build, preferably with a proposal for a new ADR in `docs/adr/`.
@@ -74,7 +74,7 @@ Document translations (the README, the user guide and the setup guide) live in [
 
 ## Bug reports and suggestions
 
-Use GitHub Issues. For a bug: describe what you did, what you expected and what happened, preferably with the browser and operating system. For a suggestion: check [docs/BACKLOG.md](docs/BACKLOG.md) and [docs/languages/ROADMAP-en-GB.md](docs/languages/ROADMAP-en-GB.md) first, so we avoid duplicates.
+Use GitHub Issues. For a bug: describe what you did, what you expected and what happened, preferably with the browser and operating system. For a suggestion: check [docs/BACKLOG.md](docs/BACKLOG.md) and [docs/ROADMAP.md](docs/ROADMAP.md) first, so we avoid duplicates.
 
 ## Licence
 

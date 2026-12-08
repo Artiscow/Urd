@@ -14,7 +14,7 @@ README çevirisi. Depo kökündeki ana sürüm İngilizcedir.
 <p align="center">
   <a href="../setup-publication/SETUP-tr.md"><strong>Başla</strong></a> ·
   <a href="../user-guide/GUIDE-tr.md"><strong>Kullanıcı kılavuzu</strong></a> ·
-  <a href="../ROADMAP-en-GB.md"><strong>Yol haritası</strong></a>
+  <a href="../../ROADMAP.md"><strong>Yol haritası</strong></a>
 </p>
 
 > Urd, İskandinav mitolojisinde Yggdrasil'in dibinde oturup tanrıların kaderini belirleyen üç nornadan muhtemelen en yaşlısıdır. Nornalar birlikte oturur, kader ipliklerini eğirir ya da kaderi ağaç parçalarına kazır.
@@ -22,7 +22,7 @@ README çevirisi. Depo kökündeki ana sürüm İngilizcedir.
 
 **Adı nasıl okunur:** *Urd* [ʉːɖ], kabaca **uurd**.
 
-**Durum: geliştirme aşamasında - henüz kullanıma hazır değil.** Nereye geldiğimizi görmek için [yol haritasına](../ROADMAP-en-GB.md) bak.
+**Durum: geliştirme aşamasında - henüz kullanıma hazır değil.** Nereye geldiğimizi görmek için [yol haritasına](../../ROADMAP.md) bak.
 
 ## Urd nedir?
 
@@ -59,12 +59,12 @@ Projenin ana dili İngilizcedir. Yalnızca Norveççe olan belgeler işaretlenmi
 
 | Belge | İçerik |
 |---|---|
-| [Vizyon](../VISION-en-GB.md) | Urd'un ne olduğu, kimin için olduğu ve tüm kararları yöneten sözler (İngilizce) |
+| [Vizyon](../../VISION.md) | Urd'un ne olduğu, kimin için olduğu ve tüm kararları yöneten sözler (İngilizce) |
 | [docs/ARCHITECTURE.md](../../ARCHITECTURE.md) | Sistem genel bakışı: motor, düzenleyici, yayımlama akışı (İngilizce) |
 | [docs/SCHEMA.md](../../SCHEMA.md) | Veri modeli - her şeyin üzerine kurulduğu sözleşme (İngilizce) |
-| [Yol haritası](../ROADMAP-en-GB.md) | İskeletten v1.0'a kadar aşamalar (İngilizce) |
+| [Yol haritası](../../ROADMAP.md) | İskeletten v1.0'a kadar aşamalar (İngilizce) |
 | [Kullanıcı kılavuzu](../user-guide/GUIDE-tr.md) | Site sahipleri için: düzenleyicinin kodsuz kullanımı |
-| [Geliştirme](../DEVELOPMENT-en-GB.md) | Urd'u geliştiren bizler için: kurulum, kurallar, sık yapılan işler (İngilizce) |
+| [Geliştirme](../../DEVELOPMENT.md) | Urd'u geliştiren bizler için: kurulum, kurallar, sık yapılan işler (İngilizce) |
 | [Yayımlama kurulumu](../setup-publication/SETUP-tr.md) | Tek seferlik yayımlama kurulumu: bir GitHub uygulaması (GitHub App) + Cloudflare |
 | [Paylaşılan bir klasörden resimler](../setup-photos/PHOTOS-en-GB.md) | Bir Google Drive klasöründen, Google Fotoğraflar albümünden ya da Nextcloud paylaşımından arka plan resimleri ve gereken Cloudflare değişkenleri (İngilizce) |
 | [Takvim](../calendar-guide/CALENDAR-en-GB.md) | Site sahipleri için: takvim hizmetleri, toplantı bağlantıları, kayıt, haritalar ve Takvim bloğunun bir etkinlikten okudukları (İngilizce) |
