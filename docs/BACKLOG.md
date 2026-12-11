@@ -124,11 +124,11 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       Needs: the fold steps drawn.
       Drawing: to be drawn.
       Done when: with the window's width and the «Text size» set to each case measured, the bar stays inside the window: at 150 % on a window of 1366 px and narrower; and, with the search on the left, at 1180 px and narrower at 100 % and on every width at 150 %.
-    - [ ] The «Urd settings» window, where the owner's own settings for the admin stand: «This browser», the settings kept in this browser only, in six groups listed in a sidebar, each group with «Reset this group»; «Restore defaults» at the foot, followed by the settings the whole site shares; and an «Updates» tab, where new versions of Urd are fetched.
+    - [ ] The «Urd settings» panel, where the owner's own settings for the admin stand: a panel docked at the side, as the other panels are, opened from «Urd settings» at the rail's foot. «Find a setting» stands at its top. Under it stand the six groups of «This browser», the settings kept in this browser only (Look, Size, Panels, Editing, Guides and grid, Language and keys), each a fold that says its values while it is closed. «Restore defaults» stands under the folds, then «This site» and «Grid», the settings the whole site shares, each marked «Shared». «Updates», the panel's foot row, opens the Updates window.
       Exists today: Urd settings in three bands with their groups (`lib/settings-model.js`, `settings/SettingsDialog.svelte`, `settings/SettingsBody.svelte`); the yellow mark for a new version on the gear (`lib/update-notice.js`); and a link to the Updates panel (`settings/UpdatesLink.svelte`).
       Needs: nothing first.
-      Drawing: page «Urd settings», US1 to US4.
-      Done when: the owner opens the «Urd settings» window and sees «This browser» in its six groups of at most six rows each, with «Restore defaults» at its foot; after a press on «Restore defaults», one undo takes it back. When a new version of Urd is out, the yellow mark stands on the window's gear in the rail and on its «Updates» tab.
+      Drawing: page «Urd settings», US1a to US4a and US5b1a (every fold open); Urd settings on a phone and a tablet is still to be drawn.
+      Done when: at desktop width, the owner opens «Urd settings» and sees the panel docked at the side, Look open and the other groups closed, each closed group showing its values at its right. A press on a closed group opens it, and when the panel opens again, each group stands open or closed as the owner left it. A group holding a value of its own shows a quiet dot, and «Reset this group» in its head while it is open. After a press on «Restore defaults», one undo takes it back. When a new version of Urd is out, the yellow mark stands on «Urd settings» in the rail and on the «Updates» row.
     - [ ] The People tab in Site: Site, the destination for the site's own settings, gets a People tab that shows who can publish the site, read through a Cloudflare Pages Function of its own.
       Exists today: Site holds the tabs Site, Legal and Plugins (`lib/destinations.js`); who signs in is the list `ALLOWED_LOGINS`, an environment variable, in the Pages settings.
       Needs: the drawing.
@@ -151,7 +151,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       Done when: on a deployed site, the admin shows only «Log in to edit» while no one is signed in, until a login on the site's list signs in, and again after «Log out». When GitHub does not answer, the admin stays open with publishing turned off and the drafts kept. On the local server, the admin opens straight away, with no sign-in.
     - [ ] The AGENTS.md rules of the shell: the rule «No accent line on the left» gets its new wording, and the rule on the removal's red gains «Log out» and the two buttons that reset a whole, «Restore defaults» and «Reset to the template's look».
       Exists today: the two rules in their earlier form in AGENTS.md; their drafts, approved 3 December 2026, under «Built» in [backlog/0.7.43-admin-redesign.md](backlog/0.7.43-admin-redesign.md#07431-the-shell).
-      Needs: the «Urd settings» window, whose «Restore defaults» the second rule names.
+      Needs: the «Urd settings» panel, whose «Restore defaults» the second rule names.
       Drawing: none.
       Done when: the two changes stand in AGENTS.md, with the tests that held their earlier form changed.
     - [ ] Publishing does not ride out a longer GitHub outage: when a publish ends in a server error from GitHub (a 5xx status), the admin shows a short message and a «Try again» button that runs the publish again. Running it again does no harm (it is idempotent), since the update of the branch names the commit it expects to replace, the expected previous sha.
@@ -489,9 +489,9 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       Needs: its drawing.
       Drawing: to be drawn; page «The windows», «Redirects» (round 4).
       Done when: opened at desktop width and at phone width, Redirects look as their agreed drawing shows them, and every control they held before is still in them.
-    - [ ] Updates, the headers and the release notes: the panel that compares the site's version of Urd with the newest release, lists what an update brings and runs it; the window that says in plain words what an update changes in the site's security headers, or what the owner must change by hand; and each release's notes. All of it is rebuilt on the new design as a tab of the «Urd settings» window.
+    - [ ] Updates, the headers and the release notes: the panel that compares the site's version of Urd with the newest release, lists what an update brings and runs it; the window that says in plain words what an update changes in the site's security headers, or what the owner must change by hand; and each release's notes. All of it is rebuilt on the new design as the Updates window, opened from the «Updates» row at the foot of the «Urd settings» panel.
       Exists today: the Updates panel, the headers' window and the release notes (`panels/UpdatePanel.svelte`, `panels/update/HeadersWindow.svelte`, `lib/ReleaseNotes.svelte`, `lib/ReadingWindow.svelte`).
-      Needs: its drawing; the «Urd settings» window (0.7.43.1), whose «Updates» tab it becomes.
+      Needs: its drawing; the «Urd settings» panel (0.7.43.1), whose «Updates» row opens it.
       Drawing: to be drawn; page «Urd settings», «Updates, the headers and the release notes» (round 7).
       Done when: opened at desktop width and at phone width, Updates look as their agreed drawing shows them, and every control they held before is still in them.
     - [ ] The published history: the list of what waits to be published and of the publishes already made, with the way to undo the last publish, rebuilt on the new design.
@@ -596,7 +596,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
     Done when: on a site with one engine file removed and another edited by hand, «Fetch again» brings the removed file back and offers the choice for the edited one, all in one commit. No file in a user path (the owner's own files, listed under `userPaths` in `urd.json`) is touched.
   - [ ] 0.7.45.4 **One editing size per site, shared between editors**: the editing size is the screen size the desktop canvas is drawn at, which is the owner's own window, a common screen size, a width the owner sets, or a ratio. The site gets one editing size in site.json, which every person who edits the site starts from, and each browser can still choose its own on top of it (Wix Studio keeps the editing size as a site setting).
     Exists today: the editing size kept in each browser (`urd-admin-screen` in `editor/src/state/preview.svelte.js`); a site with several editors through `ALLOWED_LOGINS`.
-    Needs: a schema change in the three places; the «Urd settings» window (0.7.43.1), which holds the settings a site shares between its editors.
+    Needs: a schema change in the three places; the «Urd settings» panel (0.7.43.1), which holds the settings a site shares between its editors.
     Drawing: none on the agreed canvas.
     Done when: two editors signed in from different browsers see the same editing size on first opening; a change made by one is published with the site and reaches the other after a reload; and a browser's own choice overrides it for that browser only.
   - [ ] 0.7.45.5 **Board handover** ([comparison/FEATURES.md](comparison/FEATURES.md#open) C95, C115; the comparison of 11 October 2026, the audit of 22 October 2026 and the map round of 28 November 2026): an association's board, the people elected to run it, changes every year, so access to the site must follow the role, not the person. The steps below hand the site from one board to the next without losing access.
