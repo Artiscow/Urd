@@ -4759,6 +4759,7 @@ export default {
     'group.siteCalVisitors': 'Vist for besøkende',
     'siteCal.link': 'Nettside',
     'tip.siteCal.link': 'Kalenderens egen side, vist i arrangementskortet som «Mer om …»',
+    'siteCal.linkBad': 'Ikke en nettadresse, så den er ikke lagret',
     'siteCal.organizer': 'Arrangør',
     'tip.siteCal.organizer': 'Vises i arrangementskortet og gis til søkemotorer i stedet for nettstedets navn',
     'siteCal.subscribable': 'Kan abonneres på',

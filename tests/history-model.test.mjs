@@ -64,6 +64,11 @@ test('stepKind: each kind of change named in words with an icon, a page change m
   assert.equal(stepKind('edit:multi-arrow').labelKey, 'history.step.moveBlock');
   assert.equal(stepKind('duplicate-section').labelKey, 'history.step.duplicateSection');
   assert.equal(stepKind('faq-item').labelKey, 'history.step.addBlock');
+  for (const key of ['edit:collection:news:e-1:title', 'edit:collection:news:e-1:picture:2', 'collection:news:name', 'collection:news:remove-entries', 'collections:move', 'collections:copy']) assert.deepEqual(stepKind(key), { labelKey: 'history.step.collections', icon: 'panel_collections', onPage: false }, `${key}: a collection's change is the collections' step, never a page's`);
+  assert.deepEqual(stepKind('edit:picture:nav:3'), { labelKey: 'history.step.nav', icon: 'panel_nav', onPage: false }, 'the menu logo is the site file\'s picture');
+  assert.deepEqual(stepKind('edit:picture:footer:1'), { labelKey: 'history.step.footer', icon: 'panel_footer', onPage: false }, 'the footer logo is the site file\'s picture');
+  for (const key of ['edit:picture:icon:4', 'edit:picture:icon:4:own-step-2']) assert.deepEqual(stepKind(key), { labelKey: 'history.step.site', icon: 'panel_site', onPage: false }, `${key}: the site icon is the site file's picture`);
+  assert.deepEqual(stepKind('edit:picture:blk-1a2b3c4d:2'), { labelKey: 'history.step.picture', icon: 'image', onPage: true }, 'a block\'s picture stays the page\'s');
 });
 
 test('stepKind: every words key is in the admin base and every icon is drawn', () => {

@@ -4757,6 +4757,7 @@ export default {
     'group.siteCalVisitors': 'Shown to visitors',
     'siteCal.link': 'Web page',
     'tip.siteCal.link': 'The calendar\'s own page, shown in the event card as «More about …»',
+    'siteCal.linkBad': 'Not a web address, so it is not saved',
     'siteCal.organizer': 'Organiser',
     'tip.siteCal.organizer': 'Shown in the event card and given to search engines instead of the site\'s name',
     'siteCal.subscribable': 'Can be subscribed to',

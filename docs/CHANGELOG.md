@@ -8,6 +8,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.6.0.1, 0.6.0.2 … (the next phase: 0.7.0.x), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the numbers share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.114 - Bug Fixes: a collection's changes named in the undo history, the template's empty products removed, and a calendar's address and web page as the schema takes them - 12 December 2026
+
+- Every change to a collection or one of its entries was named «Changed a block» in the list of steps and filed under the page open at the time, there and in the list of unpublished changes (found reading the code for round 5 of the admin's redesign, 12 December 2026). `stepKind` names the keys `collection:`, `collections:` and `edit:collection:` as the collections' step (`lib/history-model.js`), with tests.
+- The template's products collection held 34 empty «New product» entries beside its three products, written through the admin on 5 November 2026 (found the same day); they are removed.
+- A new calendar was saved with an empty address, and «Web page» as typed; the schema refused both while publishing never checks, and the engine dropped them without a word (found the same day). The schema takes an empty address while a calendar waits for one, as SCHEMA.md says, and a web page typed as a host name gets https://; anything else is not stored and is marked under the field (`siteCal.linkBad`).
+- BACKLOG 0.7.45.9 placed the «Media» group in the Site panel and named the wrong files, and FEATURES.md placed a viewer role in 0.7.45.5, not taken 12 December 2026; both are corrected.
+
+The independent review before the commit found these:
+
+1. An entry's picture kept the picture editor's key `edit:picture:`, so its step was still named a picture and filed under the open page. The picture editor keys an entry's picture as its collection's (`state/picture-editor.svelte.js`), with a test.
+2. The menu's logo, the footer's logo and the site icon, pictures of the site file, were filed as page steps. `stepKind` names them the menu's, the footer's and the site's, with tests.
+3. A web page typed as «HTTPS://x.no» was stored as typed, which the schema's pattern, written in lower case, refuses. The scheme is written in lower case.
+4. The web page's rule stood in the panel with no test. It is the pure `calendarLink` in `lib/link-edit.js`, with a test.
+5. The error line outlived its text when a calendar's card was closed and opened again. Opening or closing a card clears it.
+6. `tests/app-render.test.mjs` fails on the committed code as well as with this diff (`settings/AdminDesignRow.svelte` reads `designs`, which the test's context lacks), so the targeted run was not green; it is left for a fix of its own.
+
 ### 0.7.43.7.2 - The Site, Legal, Plugins and Access tabs and Redirects drawn, and the functions they bring placed in 0.7.45 - 12 December 2026
 
 - Round 4 of the admin's redesign is drawn and agreed after the field checks of 11 December 2026; the chosen drawings stand on «Urd admin, the agreed design», those not taken on «Admin Redesign, not taken», and the record of 0.7.43 holds what was decided and chosen, by date, and what was not taken, with the reasons.

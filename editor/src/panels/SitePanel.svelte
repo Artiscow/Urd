@@ -26,6 +26,7 @@
   import { meetingHostList } from '$engine/meeting-links.js';
   import { ICONS } from '../lib/icons.js';
   import { groupChip } from '../lib/legal-model.js';
+  import { calendarLink } from '../lib/link-edit.js';
   import { swatchCss } from '../lib/swatch.js';
   const ed = getContext('urd-editor');
   const bindsFrom = $derived(ed.bindsFrom);
@@ -130,6 +131,18 @@
       if (clean || keep) cal[key] = clean;
       else delete cal[key];
     });
+  }
+
+  /** The calendar whose typed web page is not a web address, so it was not stored; the field is marked. */
+  let calLinkBad = $state(null);
+
+  /** A calendar's web page as calendarLink reads it: stored when it is a web address, else the field is marked and nothing is stored. */
+  function setSiteCalendarLink(i, field) {
+    const { href, bad } = calendarLink(field.value);
+    calLinkBad = bad ? (siteDraft.site.calendars[i]?.id ?? null) : null;
+    if (bad) return;
+    setSiteCalendar(i, 'link', href);
+    field.value = href;
   }
 
   /** A switch that is on unless stored as false. */
@@ -313,7 +326,7 @@
     {#if siteCalendars().length}
       <CardList items={siteCalendars()} label={ta('group.siteCalendars')} key={(cal) => cal.id} card={calendarCard}
         isOpen={(i) => ed.openSiteCalendar === siteCalendars()[i]?.id}
-        ontoggle={(i) => { const id = siteCalendars()[i]?.id; ed.openSiteCalendar = ed.openSiteCalendar === id ? null : id; }}
+        ontoggle={(i) => { const id = siteCalendars()[i]?.id; ed.openSiteCalendar = ed.openSiteCalendar === id ? null : id; calLinkBad = null; }}
         onmove={moveSiteCalendar} onremove={removeSiteCalendar} removeLabel={ta('tip.site.removeCalendar')}>
         {#snippet body(cal, ci)}
           <SubHeading text={ta('group.siteCalBasics')} />
@@ -336,8 +349,9 @@
           {/each}
           <SubHeading text={ta('group.siteCalVisitors')} />
           <label class="field-stack" data-tip={ta('tip.siteCal.link')}>{ta('siteCal.link')}
-            <input value={cal.link ?? ''} placeholder="https://" spellcheck="false"
-              onchange={(e) => setSiteCalendar(ci, 'link', e.target.value)} /></label>
+            <input value={cal.link ?? ''} placeholder="https://" spellcheck="false" class:place-error={calLinkBad === cal.id}
+              onchange={(e) => setSiteCalendarLink(ci, e.target)} /></label>
+          {#if calLinkBad === cal.id}<ErrorLine text={ta('siteCal.linkBad')} />{/if}
           <label class="field-stack" data-tip={ta('tip.siteCal.organizer')}>{ta('siteCal.organizer')}
             <input value={cal.organizer ?? ''}
               onchange={(e) => setSiteCalendar(ci, 'organizer', e.target.value)} /></label>

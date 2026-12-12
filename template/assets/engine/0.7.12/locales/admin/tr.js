@@ -4757,6 +4757,7 @@ export default {
     'group.siteCalVisitors': 'Ziyaretçilere gösterilen',
     'siteCal.link': 'Web sayfası',
     'tip.siteCal.link': 'Takvimin kendi sayfası, etkinlik kartında «… hakkında» olarak gösterilir',
+    'siteCal.linkBad': 'Bir web adresi değil ve kaydedilmedi',
     'siteCal.organizer': 'Düzenleyen',
     'tip.siteCal.organizer': 'Etkinlik kartında gösterilir ve arama motorlarına sitenin adı yerine verilir',
     'siteCal.subscribable': 'Abone olunabilir',

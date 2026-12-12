@@ -43,6 +43,7 @@ test('stepsForPart: a page\'s steps are those made on it, the site\'s are the si
     { key: 'move-block', at: 400, pageId: 'home', typed: false },
     { key: 'page-meta:title', at: 350, pageId: 'home', pages: ['about'], typed: false },
     { key: 'edit:page-noindex', at: 320, pageId: 'home', typed: false },
+    { key: 'edit:collection:news:e-1:title', at: 310, pageId: 'home', typed: false },
     { key: 'collections', at: 300, pageId: 'home', typed: false },
     { key: 'add-block', at: 100, pageId: 'home', typed: false },
   ];
@@ -50,7 +51,8 @@ test('stepsForPart: a page\'s steps are those made on it, the site\'s are the si
   // A page's search title is the page file's, credited to the page the step names even while another page is open; its search visibility is the site file's.
   assert.deepEqual(stepsForPart({ kind: 'page', id: 'about' }, steps, 200).map((s) => s.labelKey), ['history.step.typed', 'history.step.pageSettings']);
   assert.deepEqual(stepsForPart({ kind: 'site' }, steps, 200).map((s) => s.labelKey), ['history.step.nav', 'history.step.pageSettings']);
-  assert.deepEqual(stepsForPart({ kind: 'collection', id: 'news' }, steps, 200).map((s) => s.at), [300]);
+  // An entry's change is the collections' step, never the page open while it was made.
+  assert.deepEqual(stepsForPart({ kind: 'collection', id: 'news' }, steps, 200).map((s) => s.at), [310, 300]);
   assert.deepEqual(stepsForPart({ kind: 'page', id: 'home' }, steps, 0).map((s) => s.at), [400, 100], 'with no publish known every kept step counts');
   assert.deepEqual(stepsForPart({ kind: 'plugins' }, steps, 0), []);
 });

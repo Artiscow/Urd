@@ -44,7 +44,7 @@
             "additionalProperties": false,
             "properties": {
               "id": { "$ref": "#/$defs/id" },
-              "url": { "type": "string", "minLength": 1 },
+              "url": { "type": "string", "description": "An iCal address, a webcal:// address or a Google calendar id; empty while the calendar is being made in the admin, and the engine skips a calendar without one." },
               "name": { "type": "string" },
               "color": { "type": "string" },
               "colorText": { "type": "string" },

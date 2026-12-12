@@ -54,6 +54,17 @@ export function webHref(text) {
   return isSafeUrl(guessed) ? guessed : '';
 }
 
+/**
+ * A calendar's web page as typed: an http or https address with its scheme in lower case, a host name given https://, and anything else bad.
+ * @param {string} text
+ * @returns {{href: string, bad: boolean}} href '' for an empty field or a bad one
+ */
+export function calendarLink(text) {
+  const typed = String(text ?? '').trim();
+  const href = webHref(typed).replace(/^https?:/i, (scheme) => scheme.toLowerCase());
+  return /^https?:\/\//.test(href) ? { href, bad: false } : { href: '', bad: Boolean(typed) };
+}
+
 /** A plausible email address. */
 export function emailLike(text) {
   return /^[^\s@?]+@[^\s@?]+\.[^\s@?]+$/.test(String(text ?? '').trim());

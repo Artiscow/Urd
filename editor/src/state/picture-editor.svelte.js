@@ -133,7 +133,9 @@ function open(t) {
   comparing = false;
   gestureBefore = null;
   openings += 1;
-  key = `edit:picture:${t.blockId ?? t.entryId ?? t.pageId ?? (typeof t.place === 'string' ? t.place : t.kind)}:${openings}`;
+  // An entry's picture is its collection's step, so its key is the collection's.
+  key = t.kind === 'entry' ? `edit:collection:${t.collection}:${t.entryId}:picture:${openings}`
+    : `edit:picture:${t.blockId ?? t.pageId ?? (typeof t.place === 'string' ? t.place : t.kind)}:${openings}`;
   openedStep = snapshot();
   pageState.blockMenu = null;
 }

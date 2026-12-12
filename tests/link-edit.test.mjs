@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 
-const { setLinkOn, linkOf, hasLink, readLink, writeLink, linkReady, linkSummary, linkText, linkProblem, webHref, emailHref, emailLike } = await import('../editor/src/lib/link-edit.js');
+const { setLinkOn, linkOf, hasLink, readLink, writeLink, linkReady, linkSummary, linkText, linkProblem, webHref, calendarLink, emailHref, emailLike } = await import('../editor/src/lib/link-edit.js');
 const { heldPdf, heldName, isFileHref, fileLabel, siteFiles, publishHeldFiles } = await import('../editor/src/lib/file-links.js');
 
 // Deliberately Norwegian page titles and slugs: user data stays Norwegian (ADR-0021).
@@ -73,6 +73,15 @@ test('webHref, emailHref and emailLike: what the link editor takes as typed', ()
   assert.equal(emailHref('a@b'), '');
   assert.equal(emailLike('post@apeiron.no'), true);
   assert.equal(emailLike('post@apeiron.no?subject=x'), false);
+});
+
+test('calendarLink: a calendar\'s web page as the site schema takes it (^https?://)', () => {
+  assert.deepEqual(calendarLink('https://x.no/om'), { href: 'https://x.no/om', bad: false });
+  assert.deepEqual(calendarLink(' x.no '), { href: 'https://x.no', bad: false }, 'a host name gets https://');
+  assert.deepEqual(calendarLink('HTTPS://x.no'), { href: 'https://x.no', bad: false }, 'the scheme is written in lower case');
+  assert.deepEqual(calendarLink('Http://x.no'), { href: 'http://x.no', bad: false });
+  assert.deepEqual(calendarLink(''), { href: '', bad: false }, 'an empty field removes the web page');
+  for (const typed of ['ikke en side', '/om-oss', '#kontakt', 'mailto:a@b.no', 'tel:12345678', 'javascript:alert(1)']) assert.deepEqual(calendarLink(typed), { href: '', bad: true }, typed);
 });
 
 test('linkSummary and linkText: the words a link field and a closed group show', () => {

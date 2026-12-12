@@ -2,6 +2,19 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.114): a collection's changes in the undo history, and a calendar's web page
+
+- [ ] Change an entry's title in Content, then open the list of steps beside undo: the step is named «Changed a collection», not «Changed a block»
+- [ ] Change an entry's picture in the picture editor: the step is named «Changed a collection» too
+- [ ] Rename a collection, add an entry, and move ticked entries to another collection: each step is named «Changed a collection»
+- [ ] With a page open, change an entry, then open the Publish menu: the change stands under the collection, not under the page
+- [ ] Change the menu's logo, the footer's logo and the site icon in the picture editor: the steps are named «Changed the nav», «Changed the footer» and «Changed the site settings», not «Edited a picture», and stand under «Site settings» in the Publish menu, not under the page
+- [ ] In Site › Calendars, type «example.org» in a calendar's «Web page»: the field becomes «https://example.org», and the event card says «More about …» with that address
+- [ ] Type «HTTPS://example.org»: the field becomes «https://example.org»
+- [ ] Type «not a page» in «Web page»: a red line under the field says it is not a web address and is not saved, and the event card shows no «More about» link; closing the calendar's card and opening it again takes the line away
+- [ ] Empty the field: the red line goes, and the web page is removed
+- [ ] Content › Produkter holds three products, with no empty «New product» entries
+
 ### Test batch (0.7.43.1.4): the search in the top bar, and a publish of many pictures
 
 - [ ] The top bar has a search field at the bar's true centre; Urd settings › «Search in the bar» › «On the left» moves it after the page's name, where the save state keeps its full words

@@ -58,10 +58,13 @@ export function stepKind(key, { typed = false } = {}) {
   if (k === 'theme' || k.startsWith('edit:theme-') || k.startsWith('theme-colour-set')) return kind('theme', 'panel_theme', false);
   if (k === 'legal' || k.startsWith('edit:legal-')) return kind('legal', 'panel_legal', false);
   if (k === 'site' || k === 'setup' || k.startsWith('site-') || k === 'grid:site' || k.startsWith('edit:site-')) return kind('site', 'panel_site', false);
-  if (k === 'collections') return kind('collections', 'panel_collections', false);
+  if (k === 'collections' || k.startsWith('collections:') || k.startsWith('collection:') || k.startsWith('edit:collection:')) return kind('collections', 'panel_collections', false);
   if (k === 'templates') return kind('templates', 'bookmark', false);
   if (k === 'plugins') return kind('plugins', 'panel_plugins', false);
   if (k === 'redirects') return kind('redirects', 'redirect', false);
+  // The menu's and the footer's logos and the site icon are the site file's pictures, not a page's.
+  const sitePicture = /^edit:picture:(nav|footer|icon):\d+(?::own-step-\d+)?$/.exec(k)?.[1];
+  if (sitePicture) return sitePicture === 'icon' ? kind('site', 'panel_site', false) : kind(sitePicture, `panel_${sitePicture}`, false);
   if (k.startsWith('edit:picture:')) return kind('picture', 'image', true);
   if (k === 'add-section') return kind('addSection', 'plus', true);
   if (k === 'delete-section') return kind('deleteSection', 'cross', true);
