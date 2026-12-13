@@ -636,7 +636,7 @@ Urd has the contact details block in eleven designs, read from the site's contac
 | Contact actions: call, email, map, WhatsApp and SMS | EL, SQ | Partial: call, email and directions in the buttons design and the call bar on phones; no WhatsApp or SMS | v0.8 ER-G (WhatsApp and SMS actions in the call bar) |
 | A bar docked to the bottom on phones | EL, SQ | Partial: «Call bar on phones» with call, email and map, one per page (0.7.24.5.2); no bar on every page, no light or dark look and no hiding while the page scrolls | v0.8 ER-C (a site-wide call bar on phones, light or dark, hidden while the page scrolls) |
 | A floating button that opens a short list of contact links | EL | Missing | v0.8 ER-G (a docked button that opens a short list of contact links) |
-| Opening hours with an open-now status | SQ | Missing | v0.8 ER-C (opening hours in the site settings, with an «open now» status) |
+| Opening hours with an open-now status | SQ | Missing | v0.8 ER-C (opening hours in the Legal tab's «Contact», with an «open now» status) |
 | A person card: portrait, name, role, text and social links | SP, ST | Partial: the team preset with a portrait, a name, a role and an email as text; no social links per person | v0.8 AR-4 (the people kind, with social links per person) |
 | The portrait's place and shape (above or beside, square or round) | SP | Partial: the portrait is an image block placed freely, with three corner choices; no round crop | v0.8 BE-2 (mask shapes on the image block) |
 | The site's logo, name and tagline together | KB, SH | Has: the menu's logo and name, and the footer's brand as text, a logo or both, with a tagline | - |

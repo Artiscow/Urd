@@ -1051,7 +1051,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **Typed custom fields per collection** (to be weighed): an owner adds fields of chosen types to a collection, such as a number, a repeating group or an audio file that makes a podcast feed. [Full text](backlog/v0.8/other.md#typed-custom-fields-per-collection)
 - [ ] **Publish-time files for search engines and AI agents**: publishing writes llms.txt, a Markdown twin per page, the owner's robots.txt signals and a fuller sitemap, with a switch that keeps a site being built out of search. [Full text](backlog/v0.8/other.md#publish-time-files-for-search-engines-and-ai-agents)
 - [ ] **Site search** (to be weighed): visitors search the site's pages, entries and products from the menu bar, a misspelt word still finding its page. Needs: research into how to build it. [Full text](backlog/v0.8/other.md#site-search)
-- [ ] **Visitor speed findings**: visitors get Early Hints and a stylesheet without editor rules, and each page its own module list. Needs: baked pages for the module lists. [Full text](backlog/v0.8/other.md#visitor-speed-findings)
+- [ ] **Visitor speed findings**: visitors get Early Hints and a stylesheet in cascade layers, and each page its own module list. Needs: baked pages for the module lists. [Full text](backlog/v0.8/other.md#visitor-speed-findings)
 - [ ] **contentHash for media file names is 32-bit**: a longer hash in media file names, so two different images can never silently share one file. [Full text](backlog/v0.8/other.md#contenthash-for-media-file-names-is-32-bit)
 - [ ] **Entry pages**: every collection entry gets a page of its own from a template the owner lays out, with links to its neighbours, an author and structured data. Needs: baked HTML at publishing. [Full text](backlog/v0.8/other.md#entry-pages)
 - [ ] **Product permalinks**: every product gets a page of its own with its pictures, structured data and related products, linked from the quick view. Needs: the entry pages and the baked HTML. [Full text](backlog/v0.8/other.md#product-permalinks)
@@ -1084,8 +1084,8 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **A translation round for nn and se**: the nynorsk and northern Sami texts have no gaps left unknowingly and describe what the editor does today. [Full text](backlog/v0.9.md#a-translation-round-for-nn-and-se)
 - [ ] **The MCP server's WRITE tools**: an agent adds sections, edits blocks and entries and creates pages through tools that build structure with the engine's own factories, each tool switchable and every write logged. Needs: the v0.8 read tools. [Full text](backlog/v0.9.md#the-mcp-servers-write-tools)
 - [ ] **Tidy up and complete the user guide**: the user guide covers everything the editor can do. [Full text](backlog/v0.9.md#tidy-up-and-complete-the-user-guide)
-- [ ] **The documentation round**: the guides explain deploying again, troubleshooting and a start-up tutorial, and give recipes such as a members' page and an own domain. [Full text](backlog/v0.9.md#the-documentation-round)
-- [ ] **Release and updater hardening**: releases and updates get safer: docs-only releases, no downgrade, pages that heal after an update, and a release in one command. [Full text](backlog/v0.9.md#release-and-updater-hardening)
+- [ ] **The documentation round**: the guides explain deploying again, give troubleshooting a file of its own and add a start-up tutorial, and give recipes such as a members' page and the rest of an own domain. [Full text](backlog/v0.9.md#the-documentation-round)
+- [ ] **Release and updater hardening**: releases and updates get safer: docs-only releases, release candidates kept from the sites, every page of tags read, pages that heal after an update, and a release in one command. [Full text](backlog/v0.9.md#release-and-updater-hardening)
 - [ ] **The comments reviewed before v1.0**: outside developers read comments that say what the code does, without restating it or telling its history. [Full text](backlog/v0.9.md#the-comments-reviewed-before-v10)
 - [ ] **Touch-friendliness for the published page**: the published pages work by touch block by block. [Full text](backlog/v0.9.md#touch-friendliness-for-the-published-page)
 - [ ] **Any static host**: the site is served, signed in to and published from hosts beyond Cloudflare Pages, with the setup guide covering each host. [Full text](backlog/v0.9.md#any-static-host)
@@ -1100,7 +1100,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 
 ### No phase marked
 
-- [ ] **Exporting a built site or template**: an owner exports a built site or a template. [Full text](backlog/v1.0.md#exporting-a-built-site-or-template)
+- [ ] **Exporting a built site**: an owner exports a built site; exporting a template is v0.8's template model. [Full text](backlog/v1.0.md#exporting-a-built-site)
 - [ ] **More languages**: Urd in French, German, Spanish, Finnish and Danish. [Full text](backlog/v1.0.md#more-languages)
 
 ### v1.1
@@ -1113,7 +1113,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **Full editing in both the desktop and the phone canvases**: an owner selects, drags and types on either canvas side by side, with one selection and one undo history. Needs: v0.8's finer patch protocol. [Full text](backlog/after-v1.0.md#full-editing-in-both-the-desktop-and-the-phone-canvases)
 - [ ] **Import from an existing site**: a wizard brings an existing site's texts and pictures into new Urd pages. [Full text](backlog/after-v1.0.md#import-from-an-existing-site)
 - [ ] **The order side of the shop: only in a server version of Urd**: an order list, refunds and customer accounts, and the reviews, waitlists, gift cards, downloads, membership fees and bookings built on them, need a store that keeps buyers' personal data, which is never built in Urd as it is, and stock that counts down on a sale waits with them (decided 13 December 2026). Needs: a server version of Urd. [Full text](backlog/after-v1.0.md#the-order-side-of-the-shop-only-in-a-server-version-of-urd)
-- [ ] **Shop extensions**: bundles, quantity limits, pre-orders, cart links, item questions, paid add-ons and brands on top of the shop. Needs: the v1.1 shop. [Full text](backlog/after-v1.0.md#shop-extensions)
+- [ ] **Shop extensions**: bundles, a limit on an order's value, pre-orders and backorders, cart links, upsells, item questions, paid add-ons and a brand field on top of the shop. Needs: the v1.1 shop. [Full text](backlog/after-v1.0.md#shop-extensions)
 - [ ] **Multilingual content**: a site in several languages, each page under its language's address, with a language switcher, right-to-left layouts and a translation state per page. [Full text](backlog/after-v1.0.md#multilingual-content)
 - [ ] **Concurrency view in admin**: editors see who is editing which page right now. Needs: real-time infrastructure beyond static hosting and functions. [Full text](backlog/after-v1.0.md#concurrency-view-in-admin)
 - [ ] **A gallery site of community templates and plugins**: an owner finds and installs plugins from a community gallery in admin, and sees when a newer version is out. Needs: a community. [Full text](backlog/after-v1.0.md#a-gallery-site-of-community-templates-and-plugins)
@@ -1125,48 +1125,6 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **A menu built freely**: an owner lays out a menu of any look anywhere on the page. Needs: ER-G's second menu as its first step. [Full text](backlog/after-v1.0.md#a-menu-built-freely)
 
 ## Bugs, (bad) functions and stuff that needs fixing
-
-- [ ] **Later-phase steps whose words and today's code disagree** (read 7 December 2026, when the later phases were written as steps): each line below names a step whose sentence or «Done when» asks for something the code already holds, or rests on something the code does not hold. The steps' «Exists today» lines already say what the code holds; what is left is to settle the step's own words.
-  Exists today: the steps as written in the files under [backlog/](backlog/).
-  Needs: nothing first.
-  Done when: every line below is settled: its step is reworded to what is left, struck as delivered, or kept with the reason written on it.
-  - [ ] v0.8 AF-3 and AF-4 ([AF.md](backlog/v0.8/AF.md)): `cspMissing` reads a `scriptSrc` the manifest schema forbids, and a manifest's `connectSrc` takes only `https://` origins, so AF-4's `connect-src blob:` needs a schema change the step does not name (`schema/plugin.schema.json`, `panels/PluginsPanel.svelte`).
-  - [ ] v0.8 AF and OL, their milestones ([AF.md](backlog/v0.8/AF.md), [OL.md](backlog/v0.8/OL.md)): the publishing cap of 25 MiB per file stands in no code; the cap of 200 files per commit does (`template/functions/api/github/commit.js`).
-  - [ ] v0.8 CD-8 ([CD.md](backlog/v0.8/CD.md)): the open question of which «now» word is the common one looks settled: the common word is «Coming up», and four designs have a word of their own (`locales/site/en-GB.js`).
-  - [ ] v0.8 CD-10 ([CD.md](backlog/v0.8/CD.md)): the calendar already stands in its own design under «Loading the events» while its feeds load (0.7.37.3.4); the icon and the still-loading line are what is left (`blocks/calendar.js`).
-  - [ ] v0.8 CV-1 ([CV.md](backlog/v0.8/CV.md)): the stored data holds one of nine anchor points with one offset, and no free position, so a block left «where it was let go» may need a field of its own (`schema/page.schema.json`, `sticky-model.js`).
-  - [ ] v0.8 CV-2 ([CV.md](backlog/v0.8/CV.md)): Ctrl+S saves the ticked drafts today, and the step asks it to open the publish dialog; G already shows and hides the grid, which the step lists as a key to add (`state/shell.svelte.js`, `lib/shortcuts.js`, `preview-edit.js`).
-  - [ ] v0.8 DS-2 ([DS.md](backlog/v0.8/DS.md)): a text's line height and letter spacing are set from the text toolbar on the words selected, not as the block's own, which the stage takes as in place (`menu/WholeText.svelte`, `lib/TextToolbar.svelte`).
-  - [ ] v0.8 DS-7 ([DS.md](backlog/v0.8/DS.md)): «the menu's pills» is named and not explained. It can be read as the menu design «Floating (pill)» (`locales/admin/en-GB.js`) or as the submenu's pill style (`.urd-nav-sub-pills` in `template/assets/styles/base.css`); DESIGN.md D22 says only «nav pills and bars».
-  - [ ] v0.8 ER-B ([ER.md](backlog/v0.8/ER.md)): «a text mask» is named among an image's effects and not described, so its step has no condition for it.
-  - [ ] v0.8 ER-C ([ER.md](backlog/v0.8/ER.md)): opening hours are to be «typed once in the site settings» beside the contact details, which are typed in the Legal panel's «Who you are» today (`panels/legal/ContactFields.svelte`).
-  - [ ] v0.8 ER-J ([ER.md](backlog/v0.8/ER.md)): its only condition, a dashed line with an icon and a colour of its own, is met since 0.7.10.34 (`blocks/shape.js`); the settings decided 28 November 2026 have no condition.
-  - [ ] v0.8 ER-K ([ER.md](backlog/v0.8/ER.md)): it names «an icon list» and «the info box», and no such blocks exist (`core-types.js`); ER-D's lists with icon bullets and ER-F's callout may be meant.
-  - [ ] v0.8 FO ([FO.md](backlog/v0.8/FO.md)): the text rests on `font-src 'self'`, and the site's policy has no `font-src`; `default-src 'self'` is what keeps other hosts' fonts off (`template/_headers`).
-  - [ ] v0.8 OL-2 ([OL.md](backlog/v0.8/OL.md)): «an SVG never enters the DOM» holds for an uploaded SVG; Urd's own icons are drawn inline (`icons.js`, `blocks/icon.js`).
-  - [ ] v0.8 OL-4 ([OL.md](backlog/v0.8/OL.md)): `content/theme.css` holds only checked token values and no free CSS today, so «no new attack surface» rests on a file that takes no CSS from the owner (`theme.js`).
-  - [ ] v0.8 PG-1 ([PG.md](backlog/v0.8/PG.md)): its condition «the numbers in the guide match the dictionaries» has nothing to match, since the plugins' README is in English and gives no key counts (0.7.0.71); the README already names «Selection settings» and «Pinned» (`template/plugins/README.md`).
-  - [ ] v0.8 PV-1 ([PV.md](backlog/v0.8/PV.md)): the video block and the map block already stand behind the cover until pressed (`blocks/video.js`, `blocks/map.js`, `embed-cover.js`).
-  - [ ] v0.8 PV-2 ([PV.md](backlog/v0.8/PV.md)): the privacy page already names the counting of visits (`blocks/privacy.js`, `privacy-model.js`); only `docs/SCHEMA.md` and the tip `tip.analytics` say that no banner is needed, the guides do not.
-  - [ ] v0.8 PV-3 ([PV.md](backlog/v0.8/PV.md)): the form block has a checkbox field; a consent field as such is what is missing (`blocks/form.js`, `form-model.js`).
-  - [ ] v0.8 WR-1 ([WR.md](backlog/v0.8/WR.md)): the sanitiser and the paste cleaner already read one schema (`RICH_TEXT` in `sanitize.js`), which is one of its conditions, and most single-line fields are already `plaintext-only`.
-  - [ ] v0.8 «Visitor speed findings» ([other.md](backlog/v0.8/other.md#visitor-speed-findings)): the shells carry 22 modulepreloads, not 64 (`template/index.html`); base.css holds no rule of the preview, held by `tests/stylesheets.test.mjs`, so the stylesheet half of its condition looks met.
-  - [ ] v0.8 «`content-visibility` for sections below the fold» ([other.md](backlog/v0.8/other.md)): base.css no longer holds the property; it stands in `doc-look.css` and the admin's `app.css`.
-  - [ ] v0.8 «The template model: export and whole-site templates» ([other.md](backlog/v0.8/other.md)): each starter pack is one page with no site settings (`page-presets.js`), where the text takes the packs as several pages with site settings. The item also covers the same export as «Exporting a built site or template» ([v1.0.md](backlog/v1.0.md#exporting-a-built-site-or-template)), which has no phase; one of the two should hold it.
-  - [ ] v0.9 «Release and updater hardening», its two assessments ([v0.9.md](backlog/v0.9.md#release-and-updater-hardening)): the updater already refuses a target older than the installed engine (`updateOlder`, 0.7.37.1), so one of the two is decided in code; the docs-only release and the tags' pagination are what is left (`template/functions/_lib/update-plan.js`).
-  - [ ] v0.9 «The comments reviewed before v1.0» ([v0.9.md](backlog/v0.9.md#the-comments-reviewed-before-v10)): its first condition looks met: a search finds none of the history words, and `tests/comments.test.mjs` refuses them; the reading file by file is what is left.
-  - [ ] v0.9 «Optimistic commits» ([v0.9.md](backlog/v0.9.md#release-and-updater-hardening)): the check before a publish already sends the HEAD it saw and asks only on an overlap; the retry after a 409 is what is left (`state/updater.svelte.js`, `template/functions/api/github/commit.js`).
-  - [ ] v0.9 «The documentation round» ([v0.9.md](backlog/v0.9.md#the-documentation-round)): the setup guide already holds «Troubleshooting» and «Your own domain» (`docs/languages/setup-publication/SETUP-en-GB.md`).
-  - [ ] v0.9 «Forms through the site's own function» ([v0.9.md](backlog/v0.9.md#forms-through-the-sites-own-function)): its notice email per submission needs the email Worker of SHOP-7, which stands in v1.1; the step or the Worker changes phase.
-  - [ ] v1.1 SHOP-6 ([v1.1-shop.md](backlog/v1.1-shop.md)): with a provider on, the checkout shows the word of the site's currency, not always «kr», and «MVA» already stands after the organisation number while «Registered for VAT» is on (`shop.js`, `contact-model.js`).
-  - [ ] v1.1 SHOP-7 ([v1.1-shop.md](backlog/v1.1-shop.md)): a webhook call without a valid signature is already rejected, and the buyer already gets a printable confirmation with the order lines; the owner's notice is what is left (`template/functions/api/pay/`, `blocks/checkout.js`).
-  - [ ] v1.1 SHOP-8 ([v1.1-shop.md](backlog/v1.1-shop.md)): «Payment instructions» already stand on each checkout block (`menu/families/Checkout.svelte`); a setting for the whole site and the mention on the terms page are what is left.
-  - [ ] v1.1 SHOP-4, SHOP-7 and SHOP-10 ([v1.1-shop.md](backlog/v1.1-shop.md)): «the shop settings» name a surface that does not exist; the nearest is the Site panel's «Shop» group (`panels/SitePanel.svelte`), and SHOP-12, Shop on the rail (decided 12 December 2026), is where they will stand.
-  - [ ] After v1.0 «Shop extensions» ([after-v1.0.md](backlog/after-v1.0.md#shop-extensions)): a product's least and most quantity already exist (0.7.10.26); the limit on an order's value is what is left (`template/functions/_lib/order.js`).
-  - [ ] After v1.0 «Synced global blocks» ([after-v1.0.md](backlog/after-v1.0.md#synced-global-blocks)): «the uses list of 0.7.27.7» is a list of the links to a spot, not of a block's uses (`anchor-model.js`).
-
-- [x] **An archive's heading for undated entries would show «ui.noDate» to visitors** FIXED 0.7.0.115 (13 December 2026): the heading is drawn from the site dictionaries as `collection.noDate`
-- [x] **A new entry made just after midnight gets yesterday's date** FIXED 0.7.0.115 (13 December 2026): a new entry is dated with the local day (`todayValue` in `lib/date-grid.js`)
 - [ ] **A collection's feed links to the front page** (found 13 December 2026, reading the code for the news round's field check): in the RSS feed written for a news, notices or publications collection, the channel's link and the link of an entry with no link of its own are the site's root, while the comment beside the code says such an entry gets the feed's own address.
   Exists today: `buildRssXml` in `feeds.js`; the feed written at publishing, its addresses from the admin's origin, in `editor/src/state/publish.svelte.js`.
   Needs: the news round's call on where a story without a link leads (G11 in its field check on the canvas «News round · writing and publishing»).
@@ -1175,7 +1133,6 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
   Exists today: `title` and `text` in `schema/collection.schema.json`; `docs/SCHEMA.md`; the «Title» field in `editor/src/panels/collections/EntryFields.svelte`; the feed's `plainTitle`.
   Needs: the news round's call on the title (P3 in its field check).
   Done when: the schema, SCHEMA.md and the example data say one thing about an entry's title, changed in the same commit, and the owner opens an entry whose title holds a bold word and sees words in «Title», never tags.
-- [x] **`tests/app-render.test.mjs` fails** FIXED 0.7.0.115 (13 December 2026): the local packages had drifted from the lockfile, and the test passes with them installed again
 
 ## Suggestions, Ideas and Wishes
 - [ ] Static image as background - while you scroll, the image stays still

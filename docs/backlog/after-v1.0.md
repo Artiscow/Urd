@@ -27,7 +27,7 @@ The items after v1.0, in the horizon, listed in [BACKLOG.md](../BACKLOG.md).
 
 ## Shop extensions
 
-- [ ] Shop extensions on top of the v1.1 shop (the research round of 25 August 2026; the audit of 22 October 2026): bundles, quantity and order-value limits, pre-orders and backorders, cart links, upsells, item questions, paid add-ons and a brand field. Back-in-stock alerts keep the buyers' addresses, so they come only with the order side, in a server version of Urd ([ADR-0027](../adr/0027-a-shop-without-a-database.md) decision 11).
+- [ ] Shop extensions on top of the v1.1 shop (the research round of 25 August 2026; the audit of 22 October 2026): bundles, a limit on an order's value, pre-orders and backorders, cart links, upsells, item questions, paid add-ons and a brand field. A product's least and most quantity per basket line already stand (0.7.10.26). Back-in-stock alerts keep the buyers' addresses, so they come only with the order side, in a server version of Urd ([ADR-0027](../adr/0027-a-shop-without-a-database.md) decision 11).
   Done when: the steps below are delivered.
   - [ ] Bundles, pre-orders and backorders, upsells and a brand field, each weighed: bundles, products assembled from other products; pre-orders, sold before a product is released; backorders, sold while it is out of stock; upsells; and a brand or maker field on products, filtered like a category. Pre-orders and backorders reserve the payment at the order and capture (take) it when the goods ship, with a deposit up front as a choice.
     Exists today: a product's fields, its sizes and colours, and the buyer's quantity within the product's least and most (`blocks/product.js`, `shop.js`, `quantityProblems` in `template/functions/_lib/order.js`; 0.7.10.26); no bundles, pre-orders, backorders, upsells or brand field.
@@ -137,7 +137,7 @@ The items after v1.0, in the horizon, listed in [BACKLOG.md](../BACKLOG.md).
     Needs: nothing first.
     Done when: the owner makes a synced section the footer and sees it as the footer on every page.
   - [ ] The uses list: a synced block lists the pages that use it, and each entry leads to that use. The list is built like the one under «Link name» (0.7.27.7), which shows the links that point at a spot, a section or block the owner has named so a link can point at it.
-    Exists today: the links that point at a spot, listed under «Link name», each leading to its block or panel (`spotLinks` in `anchor-model.js`, `lib/AnchorField.svelte`; 0.7.27.7).
+    Exists today: the links that point at a spot, listed under «Link name», each leading to its block or panel (`spotLinks` in `anchor-model.js`, `lib/AnchorField.svelte`; 0.7.27.7), read from the spot's own page, the menu and the footer only, where a uses list reads every page; no list of a block's uses.
     Needs: nothing first.
     Done when: for a block synced on three pages, the owner sees the uses list name the three pages, and each name leads to that page's use.
 

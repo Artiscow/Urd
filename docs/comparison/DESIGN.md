@@ -204,7 +204,7 @@ Hostinger proxies Google Fonts through its own origin, so no request reaches Goo
 
 **The font items in v0.8 FO keep that score** (D10, D11):
 - System stacks stay the default.
-- A chosen font is a self-hosted file under `font-src 'self'`, never a third-party request.
+- A chosen font is a self-hosted file, kept to the site itself by the policy's `default-src 'self'` (`_headers` has no `font-src`), never a third-party request.
 - The site's own fonts can come from a folder in the repo.
 
 **Text size for older readers.** NN/g asks sites aimed at seniors for at least 12-point text by default, which is 16 CSS px, and every site to let the visitor enlarge it ([NN/g](https://www.nngroup.com/articles/usability-seniors-improvements/), 28 May 2013, primary). W3C WAI names reduced contrast sensitivity and near focus among the changes that come with age, and its guide for older people points to text that resizes to 200% (WCAG 1.4.4) ([older users](https://www.w3.org/WAI/older-users/), updated 20 November 2025; [developing websites for older people](https://www.w3.org/WAI/older-users/developing/); primary). Urd sets no base text size, so body text starts at the browser's own size, 16 px unless the visitor has changed it (code: `styles/base.css`).

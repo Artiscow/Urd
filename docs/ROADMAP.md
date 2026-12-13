@@ -130,7 +130,7 @@ A shop without a database on top of the payment layer ([ADR-0027](adr/0027-a-sho
 - Variants with their own price, SKU and image, and published stock per variant with «sold out»; the payment is reserved at the order and captured when the goods ship, so an oversold order is cancelled with nothing charged.
 - Static shipping tables with pickup and a delivery time, and discount codes published only as an HMAC.
 - MVA as a seller switch, off by default, and the before price read from the catalogue's git history.
-- A notice to the owner from the provider's webhook, the buyer's receipt in the payment app with a printable confirmation, and shop terms with the withdrawal form generated from the shop settings.
+- A notice to the owner from the provider's webhook, beside the buyer's receipt in the payment app and the printable confirmation that stand today, and shop terms with the withdrawal form generated from the shop's settings.
 - A shop template for association merch; a kind chosen for each product, «Course» the first beside physical goods, as paid registration (SHOP-11); automatic discounts without a code (SHOP-5); and Shop on the rail while the shop's switch is on (SHOP-12).
 - What keeps a buyer's personal data, the order side, counted stock and the kinds Download, Gift card, Membership fee and Booking among it, comes only in a server version of Urd (ADR-0027, decided 13 December 2026).
 

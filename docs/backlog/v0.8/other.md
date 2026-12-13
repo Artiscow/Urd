@@ -106,10 +106,10 @@ The v0.8 items that have no stage code, listed in [BACKLOG.md](../../BACKLOG.md)
 
 ## Visitor speed findings
 
-- [ ] **Visitor speed findings** (measured on the demo 11 October 2026, [comparison/CODE.md](../../comparison/CODE.md#part-3-the-generated-site-measured)): visitors get a stylesheet without editor rules, ordered in cascade layers (`@layer`). The site sends a short `Link` header, naming the few files a page needs first (its stylesheet, its main image and its boot module), so that Cloudflare Pages sends 103 Early Hints, an early response that lets the browser start fetching those files before the page arrives. Once pages are baked («Baking» below), each page gets its own module list, the JavaScript modules it preloads. That changes ADR-0013's two conditions (the modulepreload test, and the copy-refresh duty that keeps the slug copies of index.html byte-identical to the root), and ADR-0013 is rewritten.
-  Exists today: base.css holds what a visitor's page draws and the engine's `preview.css` the editing layer's rules (0.7.37.3.3, 0.7.37.3.15, 0.7.37.3.16), held apart by `tests/stylesheets.test.mjs`, and base.css has no `@layer`; the root index.html and its slug copies carry 22 modulepreloads of boot.js's static import closure (`template/index.html`, `tests/modulepreload.test.mjs`); `template/_headers` sets HSTS (0.7.0.100) and no `Link` header.
+- [ ] **Visitor speed findings** (measured on the demo 11 October 2026, [comparison/CODE.md](../../comparison/CODE.md#part-3-the-generated-site-measured)): the stylesheet visitors get, which already holds no editor rule, is ordered in cascade layers (`@layer`). The site sends a short `Link` header, naming the few files a page needs first (its stylesheet, its main image and its boot module), so that Cloudflare Pages sends 103 Early Hints, an early response that lets the browser start fetching those files before the page arrives. Once pages are baked («Baking» below), each page gets its own module list, the JavaScript modules it preloads. That changes ADR-0013's two conditions (the modulepreload test, and the copy-refresh duty that keeps the slug copies of index.html byte-identical to the root), and ADR-0013 is rewritten.
+  Exists today: base.css holds what a visitor's page draws and the engine's `preview.css`, loaded in the preview alone (`urd.js`), the editing layer's rules (0.7.37.3.3, 0.7.37.3.15, 0.7.37.3.16), held apart by `tests/stylesheets.test.mjs`, and base.css has no `@layer`; the root index.html and its slug copies carry 22 modulepreloads of boot.js's static import closure (`template/index.html`, `tests/modulepreload.test.mjs`); `template/_headers` sets HSTS (0.7.0.100) and no `Link` header.
   Needs: baked pages, for the per-page module lists («Baking» below).
-  Done when: loading the published demo, the browser receives a 103 response. The stylesheet a visitor's page loads holds no editor rule.
+  Done when: loading the published demo, the browser receives a 103 response. A developer who opens base.css finds its rules in cascade layers, and the published demo looks as it did before. A baked page preloads only the modules that page holds.
 
 ## contentHash for media file names is 32-bit
 
@@ -231,7 +231,7 @@ The v0.8 items that have no stage code, listed in [BACKLOG.md](../../BACKLOG.md)
     Needs: nothing first.
     Done when: the owner exports a template, or a group of templates, as a file or as a plugin, and another site imports it.
   - [ ] Whole-site templates: examples and suggestions of several pages plus site settings, kept in Urd instead of in the user's repo.
-    Exists today: the page starter packs kept in Urd, each one page of core section presets (`page-presets.js`).
+    Exists today: the page starter packs kept in Urd, each one page of core section presets with no site settings, offered under «Built-in» beside «Blank page» when the owner makes a page (`page-presets.js`, `panels/PagesPanel.svelte`); no example of several pages.
     Needs: nothing first.
     Done when: starting a new site from a whole example site gives it the example's pages and settings, and the example is not stored in that site's repo.
   - [ ] «My templates» kept in order: a saved template renamed, overwritten with the current selection or updated from a changed section, and categories in «My templates» (the audit of 22 October 2026).
@@ -290,7 +290,7 @@ The v0.8 items that have no stage code, listed in [BACKLOG.md](../../BACKLOG.md)
 ## `content-visibility` for sections below the fold
 
 - [ ] **`content-visibility` for sections below the fold**: `content-visibility` is the CSS property that lets the browser skip rendering content until it nears the screen. With it, long pages with many sections skip rendering the sections below the fold, the ones visitors do not see yet. It is part of the phase's performance work, measured rather than assumed, since a wrong `contain-intrinsic-size`, the size the browser assumes for content it has not rendered, gives a jumping scrollbar.
-  Exists today: `content-visibility` only in the open and close transition of a fold, in the document designs' sheet (`doc-look.css`) and the admin's (`app.css`); no section skips its rendering (`template/assets/styles/base.css`).
+  Exists today: `content-visibility` only in the open and close transition of a fold, in the FAQ's sheet (`blocks/faq.css`), the document designs' (`doc-look.css`) and the admin's (`app.css`); no section skips its rendering (`template/assets/styles/base.css`).
   Needs: nothing first.
   Done when: on a long published page, the sections below the fold skip their rendering until they near the view. A measurement shows a shorter first rendering. As the visitor scrolls to those sections, the scrollbar does not jump.
 
