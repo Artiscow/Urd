@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0032](../0032-saved-drafts-on-a-branch-of-their-own.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-13
+
+Decision 1 amended a second time 13 December 2026 (one entry of a collection published alone, the Publish menu opening a collection into its changed entries; decided 12 December 2026 in round 5 of the admin's redesign).
+
+## ADR-0032: Saved drafts on a branch of their own
+
+Status: Accepted. Builds on publishing through GitHub ([ADR-0003](../0003-publishing-via-github-oauth-and-pages-functions.md)), whose functions write the repo for the signed-in owner, and on the drafts kept in the browser since v0.2. The two-button form was chosen on the «Not Published Yet» canvas on 8 November 2026 (BACKLOG 0.7.35), and the four open questions were answered on 11 November 2026. Decision 1 amended 12 December 2026 (a file per login with the person's own Urd settings, and the saved drafts opened to those who can contribute; decided 11 and 12 December 2026 in round 4 of the admin's redesign), earlier text in [amended/](0032-saved-drafts-on-a-branch-of-their-own.md).
+
+1. **Saved drafts live on one branch of their own, `urd-drafts`.** It holds an index and one file per part (a page, the site settings, the collections' list, a collection, the templates, the plugins, the redirects), and one file per login with that person's own Urd settings ([ADR-0030](../0030-admin-designs.md) decision 2), written and read only through a function for a signed-in person on the site's lists: one who may publish, or one who may contribute, who saves drafts and opens them but never publishes (BACKLOG 0.7.45.5). Every commit on it begins with the skip marker, so it is never built or deployed, never reaches the live site and never stands in History. The site's branch is never written by a save, and the branch is made the first time something is saved. One branch serves the whole site; a branch per draft, published as a merge, waits for the work after v1.0.
+
 ## Until 2026-12-12
 
 Decision 1 amended 12 December 2026 (a file per login with the person's own Urd settings, and the saved drafts opened to those who can contribute; decided 11 and 12 December 2026 in round 4 of the admin's redesign).

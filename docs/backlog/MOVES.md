@@ -75,3 +75,5 @@ The dated overviews of backlog items moved from one phase to another, old place 
 - After v1.0, A menu built freely: moved from Suggestions 12 November 2026. The original: «Custom nav builder - able to make the nav have any look, be anywhere and act as one wants».
 
 **The later phases written as steps on 7 December 2026**: the files of v0.8, v0.9, v1.0, v1.1 and after v1.0 were rewritten in steps of about one commit each. The notes on when an item was created or added were taken off the steps; each file keeps its text as it stood, word for word, under «As the items stood until 7 December 2026» at its foot.
+
+**Moved from after v1.0 to v0.7 on 13 December 2026** (decided 12 December 2026, in round 5 of the admin's redesign): «Products from another shop platform's CSV export mapped onto a product collection», a step of the after-v1.0 item «Import from an existing site», is part of **0.7.45.25 Import and export with other platforms**, in its steps «The columns matched» and «Pictures by their web address»; the item after v1.0 keeps the wizard for an existing site's pages.

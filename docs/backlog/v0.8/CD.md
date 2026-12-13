@@ -68,9 +68,10 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Exists today: the month view opens on the current month and pages with «Previous month» and «Next month» (`blocks/calendar-time.js`); the year wheel opens on «The month at the top of the wheel» (`firstMonth` in `calendar-designs.js`); no date picker.
       Needs: nothing first.
       Done when: a month view opens on the month the owner set, and a visitor who picks a date sees the view jump to it.
-    - [ ] Feeds fetched again: a refresh interval or a reload control for the feeds (the calendar addresses the block reads its events from), which are kept 10 minutes in the browser.
+    - [ ] Feeds fetched again: a refresh interval or a reload control for the feeds (the calendar addresses the block reads its events from), which are kept 10 minutes in the browser. Where the interval is set for each calendar, it stands as «Refresh» in the calendar's settings in Content's Calendars tab (decided 12 December 2026).
       Exists today: a feed is kept 10 minutes in the visitor's session and fetched again at the next drawing after that (`CALENDAR_FEED_MINUTES` in `keep-minutes.js`, `fetchSource` in `blocks/calendar-load.js`); no interval and no reload control.
       Needs: nothing first.
+      Drawing: «Urd admin, the agreed design», page «Content and Site», CA1b.7 («Refresh», dashed until this step).
       Done when: the feeds are fetched again at the interval set, or when a visitor presses the reload control.
     - [ ] A place filter: a filter that shows only the events at one place, beside the calendar filter's chips, which hold one button per calendar or per title prefix (titles like «Meeting: AGM»).
       Exists today: the chips of «Show calendar filter», one per named calendar or title prefix (`categoryRow` in `blocks/calendar.js`, the prefix read in `ics.js`), and «Show search field»; no place filter.

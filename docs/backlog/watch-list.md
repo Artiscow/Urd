@@ -1,6 +1,6 @@
 # Watch list
 
-The watch list of phase 0.7's standing item 0.7.0, moved word for word from [BACKLOG.md](../BACKLOG.md).
+The watch list of phase 0.7's standing item 0.7.0, moved word for word from [BACKLOG.md](../BACKLOG.md), with the field's features the maps mark «Watch» added since 13 December 2026.
 
 - [ ] The watch list from the modernisation review of 10 August 2026: platform features that are interesting but not ready. Each has an explicit gate, as ADR-0011 requires; checked at the phase reviews, and not built before its gate is passed
   - `::scroll-marker()` / `::scroll-button()` (Chrome 135+ only; Safari 26 and 27 and Firefox have none; checked 11 October 2026): would replace the hand-rolled dots and arrows in `blocks/gallery.js`, and probably the engine's only `setInterval`. Gate: Baseline in all three engines
@@ -15,3 +15,5 @@ The watch list of phase 0.7's standing item 0.7.0, moved word for word from [BAC
   - `moveBefore()` (Chrome 133 and Firefox 144, not Safari): the editor moves a block without reloading a video or a frame inside it; `insertBefore` does the move today (T76). Gate: Safari stable
   - `text-fit` (Chrome 150 only): a headline that fills its box; «fit: shrink» and the poster hero of v0.8 DS-6 give the look meanwhile (T77, DESIGN.md D14). Gate: a second engine
   - The support figures above and the full table are in [comparison/CODE.md](../comparison/CODE.md#part-4-the-web-platform-october-2026)
+- [ ] The field's features the comparison maps mark «Watch»: features other builders offer that Urd leaves for now, each with the condition that would bring it in
+  - Markdown in and out for a collection ([comparison/FEATURES.md](../comparison/FEATURES.md#open) C62): a collection's entries imported from Markdown files and exported as them. CSV covers moving a collection in bulk today, and Content's import and export read and write other platforms' formats with 0.7.45.25 (decided 12 December 2026, round 5 of the admin's redesign). Gate: a site owner moving to or away from Urd whose content stands in Markdown files, or a Markdown reader and writer Urd gets anyway, from the Markdown typed at a line's start in v0.8 WR-1 and the Markdown twin per page of v0.8's publish-time files
