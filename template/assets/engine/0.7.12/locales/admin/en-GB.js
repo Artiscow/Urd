@@ -2787,7 +2787,6 @@ export default {
     'ui.addPlugin': '+ Add plugin',
     'ui.addQuestion': '+ New question',
     'ui.addTlItem': '+ New event',
-    'ui.noDate': 'No date',
     'ui.quotePortrait': 'Choose portrait',
     'ui.quotePortraitRemove': 'Remove the portrait',
     'ui.quotePortraitEdit': 'Edit the portrait',

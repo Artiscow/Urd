@@ -31,6 +31,7 @@ export default {
     'gallery.imageN': 'Bild {n}',
     'gallery.pause': 'Pausa bildspelet',
     'gallery.play': 'Spela upp bildspelet',
+    'collection.noDate': 'Utan datum',
     'ribbon.pause': 'Pausa bandet',
     'ribbon.play': 'Spela upp bandet',
     'video.unknownUrl': 'Okänd videolänk (YouTube och Vimeo stöds)',

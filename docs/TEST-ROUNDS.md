@@ -2,6 +2,12 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.115): an archive's undated heading, a new entry's date, and the editor's build tools
+
+- [ ] Show a collection holding an entry without a date in a collection block set to «Archive (per year)»: the heading over that entry reads «Uten dato» on a site in Norwegian, «No date» in English and «Tarih yok» in Turkish, in the editor and on the published site, never «ui.noDate»
+- [ ] Set the computer's clock to 00:30 and add a news entry in Content: it is dated today, not yesterday
+- [ ] With the editor built by the new versions of its tools: the admin opens, a page is edited, a picture added, an entry written and a publish goes through as before
+
 ### Test batch (0.7.0.114): a collection's changes in the undo history, and a calendar's web page
 
 - [ ] Change an entry's title in Content, then open the list of steps beside undo: the step is named «Changed a collection», not «Changed a block»

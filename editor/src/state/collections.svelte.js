@@ -15,6 +15,7 @@ import { previewState } from './preview.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { siteState } from './site.svelte.js';
 import { copyJSON } from '../lib/json-copy.js';
+import { todayValue } from '../lib/date-grid.js';
 
 // An index file and one file per collection, each with its own draft store; edits go through the undo history.
 let collectionsIndexStore = null;
@@ -356,7 +357,7 @@ function addCollectionEntry(id) {
       data.entries.unshift({
         id: entryId,
         title: ta('seed.newEntry'),
-        date: new Date().toISOString().slice(0, 10),
+        date: todayValue(),
         text: '',
       });
     }

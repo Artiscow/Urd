@@ -2787,7 +2787,6 @@ export default {
     'ui.addPlugin': '+ Eklenti ekle',
     'ui.addQuestion': '+ Yeni soru',
     'ui.addTlItem': '+ Yeni olay',
-    'ui.noDate': 'Tarih yok',
     'ui.quotePortrait': 'Portre seç',
     'ui.quotePortraitRemove': 'Portreyi kaldır',
     'ui.quotePortraitEdit': 'Portreyi düzenle',

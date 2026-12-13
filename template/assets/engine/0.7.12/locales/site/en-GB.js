@@ -188,6 +188,7 @@ export default {
     'gallery.imageN': 'Image {n}',
     'gallery.pause': 'Pause the slideshow',
     'gallery.play': 'Play the slideshow',
+    'collection.noDate': 'No date',
     'ribbon.pause': 'Pause the band',
     'ribbon.play': 'Play the band',
     'video.unknownUrl': 'Unrecognised video link (YouTube and Vimeo are supported)',

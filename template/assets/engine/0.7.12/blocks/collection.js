@@ -5,8 +5,8 @@
 import { getCollection, sortEntries, groupByYear, dateBadge } from '../collections.js';
 import { setRichHtml } from '../sanitize.js';
 import { resolveLink, linkAttrs } from '../nav-model.js';
-// Only called in preview (after the admin dictionary is loaded): never at module level.
-import { ta, adminLocaleReady } from '../i18n.js';
+// What ta gives shows only in preview, where the admin dictionary is loaded; never called at module level.
+import { t, ta, adminLocaleReady } from '../i18n.js';
 import { drawPicture } from '../picture.js';
 
 /** Editing context while a collection renders in preview: {collection}, or null (visitors). */
@@ -187,7 +187,7 @@ function renderList(host, entries) {
 function renderArchive(host, entries) {
   const wrap = el2('div', 'urd-collection-archive');
   for (const group of groupByYear(entries)) {
-    wrap.appendChild(el2('h3', 'urd-collection-year', group.year ?? ta('ui.noDate')));
+    wrap.appendChild(el2('h3', 'urd-collection-year', group.year ?? t('collection.noDate')));
     const list = el2('div', 'urd-collection-list');
     for (const entry of group.entries) {
       const row = el2('article', 'urd-collection-row');

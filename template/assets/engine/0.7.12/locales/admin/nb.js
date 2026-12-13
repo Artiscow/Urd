@@ -2788,7 +2788,6 @@ export default {
     'ui.addPlugin': '+ Legg til plugin',
     'ui.addQuestion': '+ Nytt spørsmål',
     'ui.addTlItem': '+ Ny hendelse',
-    'ui.noDate': 'Uten dato',
     'ui.quotePortrait': 'Velg portrett',
     'ui.quotePortraitRemove': 'Fjern portrettet',
     'ui.quotePortraitEdit': 'Rediger portrettet',

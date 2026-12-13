@@ -188,6 +188,7 @@ export default {
     'gallery.imageN': 'Görsel {n}',
     'gallery.pause': 'Slayt gösterisini duraklat',
     'gallery.play': 'Slayt gösterisini oynat',
+    'collection.noDate': 'Tarih yok',
     'ribbon.pause': 'Şeridi duraklat',
     'ribbon.play': 'Şeridi oynat',
     'video.unknownUrl': 'Bilinmeyen video bağlantısı (YouTube ve Vimeo desteklenir)',

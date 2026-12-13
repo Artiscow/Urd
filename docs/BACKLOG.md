@@ -1165,14 +1165,8 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
   - [ ] After v1.0 «Shop extensions» ([after-v1.0.md](backlog/after-v1.0.md#shop-extensions)): a product's least and most quantity already exist (0.7.10.26); the limit on an order's value is what is left (`template/functions/_lib/order.js`).
   - [ ] After v1.0 «Synced global blocks» ([after-v1.0.md](backlog/after-v1.0.md#synced-global-blocks)): «the uses list of 0.7.27.7» is a list of the links to a spot, not of a block's uses (`anchor-model.js`).
 
-- [ ] **An archive's heading for undated entries would show «ui.noDate» to visitors** (found 13 December 2026, reading the code for the news round's field check; read, not tried): the collection block's «Archive (per year)» draws the heading over entries without a date with the admin's text function, and the key stands only in the admin dictionaries, which a published site never loads.
-  Exists today: `renderArchive` in `blocks/collection.js`, calling `ta('ui.noDate')`; `ta` and `t` in `i18n.js`; the key `ui.noDate` in `locales/admin/*.js` only.
-  Needs: nothing first.
-  Done when: the owner publishes an archive collection holding an entry without a date and sees, on the published page and in the preview alike, the heading in the site's language from the site dictionaries, in nb, en-GB and tr, never a key.
-- [ ] **A new entry made just after midnight gets yesterday's date** (found 13 December 2026, reading the code for the news round's field check): a new entry is dated with the UTC date, so one made between midnight and 01:00 Norwegian time, 02:00 in summer, is dated the day before.
-  Exists today: `addCollectionEntry` in `editor/src/state/collections.svelte.js`, dating with `new Date().toISOString().slice(0, 10)`.
-  Needs: nothing first.
-  Done when: the owner adds a news entry at 00:30 and sees that day's date on it; a test with a fixed clock in the Oslo time zone holds it.
+- [x] **An archive's heading for undated entries would show «ui.noDate» to visitors** FIXED 0.7.0.115 (13 December 2026): the heading is drawn from the site dictionaries as `collection.noDate`
+- [x] **A new entry made just after midnight gets yesterday's date** FIXED 0.7.0.115 (13 December 2026): a new entry is dated with the local day (`todayValue` in `lib/date-grid.js`)
 - [ ] **A collection's feed links to the front page** (found 13 December 2026, reading the code for the news round's field check): in the RSS feed written for a news, notices or publications collection, the channel's link and the link of an entry with no link of its own are the site's root, while the comment beside the code says such an entry gets the feed's own address.
   Exists today: `buildRssXml` in `feeds.js`; the feed written at publishing, its addresses from the admin's origin, in `editor/src/state/publish.svelte.js`.
   Needs: the news round's call on where a story without a link leads (G11 in its field check on the canvas «News round · writing and publishing»).
@@ -1181,10 +1175,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
   Exists today: `title` and `text` in `schema/collection.schema.json`; `docs/SCHEMA.md`; the «Title» field in `editor/src/panels/collections/EntryFields.svelte`; the feed's `plainTitle`.
   Needs: the news round's call on the title (P3 in its field check).
   Done when: the schema, SCHEMA.md and the example data say one thing about an entry's title, changed in the same commit, and the owner opens an entry whose title holds a bold word and sees words in «Title», never tags.
-- [ ] **`tests/app-render.test.mjs` fails** (noted in 0.7.0.114 and left for a fix of its own; still failing 13 December 2026): «the shell renders the workspace with every panel open in turn, from the modules' own state» fails on the committed code, since `settings/AdminDesignRow.svelte` reads `designs`, which the test's context lacks.
-  Exists today: the test in `tests/app-render.test.mjs`, 14 of its 15 passing; `editor/src/settings/AdminDesignRow.svelte`.
-  Needs: nothing first.
-  Done when: `node --test tests/app-render.test.mjs` passes all 15, and the full round is green.
+- [x] **`tests/app-render.test.mjs` fails** FIXED 0.7.0.115 (13 December 2026): the local packages had drifted from the lockfile, and the test passes with them installed again
 
 ## Suggestions, Ideas and Wishes
 - [ ] Static image as background - while you scroll, the image stays still

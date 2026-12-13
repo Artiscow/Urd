@@ -3,7 +3,8 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { parseDateValue, formatDateValue, weekStartFor, weekdayNames, monthName, monthGrid, shiftMonth, shiftDays, formatDateLabel } from '../editor/src/lib/date-grid.js';
+import { readFileSync } from 'node:fs';
+import { parseDateValue, formatDateValue, weekStartFor, weekdayNames, monthName, monthGrid, shiftMonth, shiftDays, formatDateLabel, todayValue } from '../editor/src/lib/date-grid.js';
 
 test('a stored value is read with or without its time, and an impossible one is refused', () => {
   assert.deepEqual(parseDateValue('2026-10-31'), { y: 2026, m: 10, d: 31, hh: null, mm: null });
@@ -20,6 +21,22 @@ test('a value is written as the fields keep it, the time only when the field tak
   assert.equal(formatDateValue({ y: 2026, m: 3, d: 7 }, false), '2026-03-07');
   assert.equal(formatDateValue({ y: 2026, m: 3, d: 7, hh: 9, mm: 30 }, true), '2026-03-07T09:30');
   assert.equal(formatDateValue({ y: 2026, m: 3, d: 7 }, true), '2026-03-07T00:00');
+});
+
+test('a new entry is dated with today in the runtime\'s own zone, so half past midnight in Oslo is already the new day', () => {
+  const before = process.env.TZ;
+  try {
+    process.env.TZ = 'Europe/Oslo';
+    // 00:30 in Oslo in winter (UTC+1) and in summer (UTC+2), when the UTC date is still the day before.
+    assert.equal(todayValue(new Date(Date.UTC(2026, 11, 13, 23, 30))), '2026-12-14');
+    assert.equal(todayValue(new Date(Date.UTC(2026, 5, 13, 22, 30))), '2026-06-14');
+    assert.equal(todayValue(new Date(Date.UTC(2026, 11, 14, 22, 59))), '2026-12-14');
+    const entries = readFileSync(new URL('../editor/src/state/collections.svelte.js', import.meta.url), 'utf8');
+    assert.match(entries, /date: todayValue\(\)/, 'a new entry takes this date');
+  } finally {
+    if (before == null) delete process.env.TZ;
+    else process.env.TZ = before;
+  }
 });
 
 test('the week starts where the language says, Monday when the runtime does not know, and the names follow', () => {

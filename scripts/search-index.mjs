@@ -21,8 +21,18 @@ export const SEARCH_PANELS = {
 
 const read = (path) => readFileSync(join(SRC, path), 'utf8');
 
-/** The markup after a component's script, comments taken out. */
-const markupOf = (src) => src.slice(src.lastIndexOf('</script>') + 9).replace(/<style[\s\S]*?<\/style>/g, '').replace(/<!--[\s\S]*?-->/g, '');
+/** Every match of `re` taken out, again until none is left, so no match is formed by what the last removal joined. */
+function removeAll(text, re) {
+  let before;
+  do {
+    before = text;
+    text = text.replace(re, '');
+  } while (text !== before);
+  return text;
+}
+
+/** The markup after a component's script, its style and comments taken out. */
+const markupOf = (src) => removeAll(src.slice(src.lastIndexOf('</script>') + 9), /<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g);
 
 /** Where a tag that starts at `at` ends, braces kept whole. */
 function tagEnd(text, at) {

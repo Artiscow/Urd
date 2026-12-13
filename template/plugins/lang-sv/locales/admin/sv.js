@@ -904,7 +904,6 @@ export default {
     'ui.addPlugin': '+ Lägg till tillägg',
     'ui.addQuestion': '+ Ny fråga',
     'ui.addTlItem': '+ Ny händelse',
-    'ui.noDate': 'Utan datum',
     'ui.quotePortrait': 'Välj porträtt',
     'ui.quotePortraitRemove': 'Ta bort porträttet',
     'ui.addRowLink': '+ Ny länk i raden',

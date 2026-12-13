@@ -122,6 +122,15 @@ export function todayParts(now = new Date()) {
 }
 
 /**
+ * Today's date in the stored form, in the runtime's own zone, as a new entry is dated.
+ * @param {Date} [now]
+ * @returns {string}
+ */
+export function todayValue(now = new Date()) {
+  return formatDateValue(todayParts(now), false);
+}
+
+/**
  * The value as the field shows it: the date in the language's own order, the time after it when the value carries one; empty for no value.
  * @param {string|null|undefined} value
  * @param {string} lang
