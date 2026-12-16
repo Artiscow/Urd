@@ -2,6 +2,30 @@
 
 The earlier wording of [ADR-0016](../0016-panel-language.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-16
+
+Decision 3 amended 16 December 2026 (where the selection's settings stand in each layout of [ADR-0041](../0041-the-admins-layout-follows-the-window.md): an open panel's place taken under 1280 px in the computer layout, and the half-height sheet in the tablet and the phone layouts; decided in the news round).
+
+## ADR-0016: The panel language and the selection's settings
+
+Date: 8 August 2026. Status: accepted (v0.6, the panel-language rollout 0.6.6.6); decisions 1 and 3 amended 3 December 2026 (the kit in the visual language, and the selection's settings as drawn in BACKLOG 0.7.43.2), earlier text in [amended/](0016-panel-language.md). The parts of the row kit are described in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-editor-editor--templateadminassets).
+
+3. **The selection's settings: Content, Design and Placement.** What is selected on the page (a block, a section, a text) has its settings in one place, drawn by the same parts whatever is selected. From the top they hold the scope line, the search, the tabs and the groups, the capabilities' names at the foot of each tab ([ADR-0031](../0031-capabilities-in-the-element-menu.md)), and the «Phone» row at the settings' foot (BACKLOG 0.7.43.2):
+   - **Three tabs, worded.** Content (what the block says and shows), Design (how it looks and moves) and Placement (only what the page itself cannot show: the frame as X, Y, W and H with the letter inside, rotation, layer, «On narrower screens» and pinning). A tab stands only where a block has more than one; the open tab is kept when another block is selected. No «Advanced» tab exists.
+   - **Where they stand.** Docked on the right at 320 px on windows 1440 px and wider, and a card of 360 px beside the selection below that, never over it; «The selection's settings» in Urd settings chooses «A card when narrow» (the default) or «Always docked» ([ADR-0030](../0030-admin-designs.md) decision 2). A picker opens beside the settings column, 4 px from it.
+   - **The scope said first.** A line at the head says what a change reaches, and the phone view carries a lasting chip that its changes are for phones.
+   - **The search under it.** The search field finds a setting in every tab, and a capability the block does not hold yet, which it adds.
+   - **A part, then the looks, first in Design.** A «Part» row stands first for a block of several parts (the checkout), and a press on a part on the page chooses it. Then the looks: none for a block with one design; two to six as pictures, a press applying one; seven to thirty as the first five and «See all», which opens the panel of groups; more than thirty in the full gallery. A text written on the page has no Content: the font, the size and the colour for the whole text stand in Design.
+   - **The block's own editor first in Content.** The way into a block's own editor (the image editor) is the first row of Content.
+   - **A shared setting keeps one tab on every block.** What a press does (the lightbox), what a visitor agrees to before something loads («Ask before loading») and the way into the image editor stand in Content, and the fonts in Design, whatever the block, even where only one design shows the setting.
+   - **Groups as they were left.** A group stays open or closed as it was left when another block is selected; a group holding one setting is drawn as that setting; a group that only switches something on is drawn as its switch until it is on; a group with nothing for the block is left out.
+   - **The phone at the foot.** The «Phone» row at the settings' foot says the phone's state and opens all a block or a section has for the phone (hiding, «Only on phones», its size, width and height, its words, its phone design, its animation and «On phones too» for a pinned block; a section's space, layout, order, height and background), each value the phone holds of its own tagged «Phone» with its reset.
+   - **Nothing selected.** With nothing selected the settings show the page's own and two next steps; an empty section and an empty page offer three suggestions.
+   - **One bar per selection.** The selection's name first, in the selection's colour ([ADR-0038](../0038-the-admins-visual-language.md) decision 4), with the way to its section, then words, a few icons, the help chip and «More»; the text's tools only while typing; «Align», «Only on phones» and the order in the right-click menu; in the phone view the bar stands whole over the canvas past the phone's edge.
+   - **A section's settings in the same form, and one name for the way to them.** The gear on a section's bar and «Settings» in its right-click menu open the section's settings as a block's do: Design and Placement, with the same groups and search, and the space above and below as named steps (None, S, M, L, XL) with the exact number one press away. The way to them is named «Settings».
+   - **The actions on the bar and in the right-click menu.** Duplicate, the order and delete stand in the bar's «More» and in the right-click menu, the delete last on the removal's red; a section's deletion acts at its second press.
+   - **Every selection's settings are built from the same parts.** A block type contributes its Content and Design groups; the frame, Placement, the motion, the phone's settings, the design rows and the search are shared.
+
 ## Until 2026-12-03
 
 Decisions 1 and 3 amended 3 December 2026 (the kit in the visual language, and the selection's settings as drawn in BACKLOG 0.7.43.2); the title changed with them.
