@@ -12,7 +12,7 @@ The items after v1.0, in the horizon, listed in [BACKLOG.md](../BACKLOG.md).
 ## Import from an existing site
 
 - [ ] Import from an existing site: a wizard brings an existing site's texts and images into new Urd pages. The pilot site that the v1.0 gate asks for, an existing site recreated with Urd and then run on it, is rebuilt by hand, which also tests the editor. The item is moved forward only if the dress rehearsal of v0.9 (a real site set up by following the setup guide alone and built through admin alone) or the pilot shows the need (11 October 2026).
-  Exists today: no import of another site's pages; a collection imported from a CSV file (`collections-csv.js`), which reads other platforms' exports with 0.7.45.25.
+  Exists today: no import of another site's pages; a collection imported from a CSV file (`collections-csv.js`), which reads other platforms' exports with 0.7.43.9.25.
   Needs: nothing first.
   Drawing: its place only, named in the sheet «Import and export: what goes in» on «Urd admin, the agreed design», page «Content and Site».
   Done when: the owner runs the wizard on an existing site and finds that site's page texts and pictures in new Urd pages.
@@ -88,10 +88,10 @@ The items after v1.0, in the horizon, listed in [BACKLOG.md](../BACKLOG.md).
 
 ## External media storage (Cloudflare R2) as a plugin
 
-- [ ] External media storage (Cloudflare R2) as a plugin for picture-heavy sites: the plugin keeps the site's media in a bucket on Cloudflare R2, outside the repo. The media library of 0.7.45.9 shows what `media/` holds and how large each file is, with «Almost full» near the size that calls for outside storage, and so whether the repo's size makes the plugin needed before v1.0; the media library draws the plugin's place only (decided 12 December 2026). The responsive pictures of v0.8 add files, since each picture is stored in a few widths so a phone fetches a smaller one.
+- [ ] External media storage (Cloudflare R2) as a plugin for picture-heavy sites: the plugin keeps the site's media in a bucket on Cloudflare R2, outside the repo. The media library of 0.7.43.9.9 shows what `media/` holds and how large each file is, with «Almost full» near the size that calls for outside storage, and so whether the repo's size makes the plugin needed before v1.0; the media library draws the plugin's place only (decided 12 December 2026). The responsive pictures of v0.8 add files, since each picture is stored in a few widths so a phone fetches a smaller one.
   Exists today: pictures compressed in the editor and published into the repo's `media/` (`state/media.svelte.js`), each file listed with its size by `template/functions/api/github/media.js`; the plugin layer (`plugins.js`, `template/plugins/README.md`); no storage outside the repo.
   Needs: nothing first.
-  Drawing: its place only, on «Urd admin, the agreed design», page «Content and Site», MD3.4 («Outside storage», dashed).
+  Drawing: its place only, on «Urd admin, the agreed design», page «Content and Site», MD3.6 («Outside storage», dashed).
   Done when: on a site with the plugin set up, a picture uploaded in admin is stored in the R2 bucket instead of the repo's `media/`, and the published page shows it.
 
 ## Own functions beside Urd's
@@ -147,6 +147,14 @@ The items after v1.0, in the horizon, listed in [BACKLOG.md](../BACKLOG.md).
   Exists today: the one site menu, built from the page register and `site.nav` in its layouts and styles (`nav.js`, `nav-model.js`, `panels/NavPanel.svelte`, `panels/nav/`).
   Needs: the second menu at the bottom or the side of the page in v0.8 ER-G ([v0.8/ER.md](v0.8/ER.md)), its first step.
   Done when: the owner lays out a menu in the editor from its own parts and places it anywhere on the page; a visitor can use it by the keyboard and on touch; and after an Urd update the menu still stands and can be used.
+
+## Folding phones
+
+- [ ] **Folding phones** ([ADR-0041](../adr/0041-the-admins-layout-follows-the-window.md) decision 10; [comparison/CODE.md](../comparison/CODE.md#open) T119): a folding phone half open with the fold across, as a small laptop, takes the admin's phone layout (decided 16 December 2026). The item is worded by what the browser reports, the viewport's segments (the Viewport Segments API), never by a browser's name, and where the browser reports no segments the window's rule alone holds ([ADR-0011](../adr/0011-native-css-first.md)).
+  Exists today: nothing reads the fold.
+  Needs: «The layout by window» in 0.7.43.1 The shell ([BACKLOG.md](../BACKLOG.md)); its drawing; the gate of the Viewport Segments API passed ([watch-list.md](watch-list.md); [comparison/CODE.md](../comparison/CODE.md)).
+  Drawing: to be drawn when the item comes, on «Urd admin, the agreed design», page «The shell», in the row of «The admin's layout by window: what goes in».
+  Done when: on a folding phone half open with the fold across, or in a browser's device toolbar reporting two segments one above the other, the owner sees the phone layout, laid out as its drawing shows it; a browser that reports no segments shows the layout of the window's rule.
 
 ## As the items stood until 7 December 2026
 

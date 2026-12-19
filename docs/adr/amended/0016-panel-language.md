@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0016](../0016-panel-language.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-19
+
+Decision 1 amended 19 December 2026 (the quiet dot on a group holding a value of its own taken out, «Reset this group» and the «Changed» filter kept; decided in the news round of the admin's redesign).
+
+## ADR-0016: The panel language and the selection's settings
+
+Date: 8 August 2026. Status: accepted (v0.6, the panel-language rollout 0.6.6.6); decision 3 amended 16 December 2026 (where the selection's settings stand in each layout of [ADR-0041](../0041-the-admins-layout-follows-the-window.md); decided in the news round), earlier text in [amended/](0016-panel-language.md). The parts of the row kit are described in [ARCHITECTURE.md](../../ARCHITECTURE.md#the-editor-editor--templateadminassets).
+
+1. **The panel language is a shared kit of rows.** Every row in the admin (the selection's settings, the panels, the dialogs and the settings window alike) comes from a shared component in `editor/src/lib/rows/`, one per kind of row, chosen on the Design canvas «Block Menus» on 7 November 2026, in the visual language of [ADR-0038](../0038-the-admins-visual-language.md): a group under a label in sentence case at 12 px semibold, never in uppercase, that says its value while folded; a switch for on and off; a segment for two to five short choices, its parts sharing the row evenly, each as wide as its word with room on both sides, the chosen one bold on its fill (`lib/Choice.svelte`, never a native `<select>`, ADR-0009); a dropdown for more choices or longer ones; a slider with its value; a number with its unit inside, to type or step; a field, filled, with a hairline at 3:1 under it; a colour swatch that opens the colour picker; a picture row that opens the design picker; a list editor; a sub-heading; a row that opens another panel; the search field; the empty state and the error line; and a setting's way back to the default, which a switch does not have, since it is its own way back. A group holding a value of its own carries one quiet dot, said in words to a screen reader, and «Reset this group» in its head; a group that keeps settings folded says how many in its head («+ 4 more»); and the «Changed» filter gathers every setting holding a value of its own from every tab into one list, each its own control, with the tab it lives in and its reset. The yellow mark is kept for what needs filling in (the Legal panel's). The empty state and the error line are the ONLY legitimate uses of a prose surface in a panel; explanatory prose belongs in the drawn tooltip of a «?» or in the help chip (the prose rule in [AGENTS.md]). tests/panel-language.test.mjs holds the kit: outside `lib/rows/` it finds the hand-made rows the kit replaces.
+
 ## Until 2026-12-16
 
 Decision 3 amended 16 December 2026 (where the selection's settings stand in each layout of [ADR-0041](../0041-the-admins-layout-follows-the-window.md): an open panel's place taken under 1280 px in the computer layout, and the half-height sheet in the tablet and the phone layouts; decided in the news round).

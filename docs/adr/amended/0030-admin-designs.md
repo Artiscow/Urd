@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0030](../0030-admin-designs.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-19
+
+Decision 2 amended 19 December 2026 («Layout» in the Panels group, the owner's choice of the admin's layout, «By the window» by default and kept per browser; decided in the news round, [ADR-0041](../0041-the-admins-layout-follows-the-window.md)).
+
+## ADR-0030: One admin, and the owner's own settings
+
+Status: Accepted. Builds on the row kit of [ADR-0016](../0016-panel-language.md). Decision 2 amended 16 December 2026 (the layout the admin takes in a window kept per browser, the one choice that does not follow the person; decided in the news round, [ADR-0041](../0041-the-admins-layout-follows-the-window.md)), earlier text in [amended/](0030-admin-designs.md).
+
+2. **What stays a choice is the owner's own, in groups of at most six, and it follows the person.** Urd settings' «You» holds them: «Look» (Colour theme, Selection colour, Corners, Button press, Canvas loading, The phone view), «Size» (Text size, Density, More contrast), «Panels» (Panels open on hover, The selection's settings, Search in the bar, Open panel with Panel to start with), «Editing» (Text tools, The text editor, Numbers, Moving rows, Spell check in the texts), «Guides and grid» (Grid drawn as, Gaps drawn as, Guide colour with Guide strength, Snap colour) and «Language and keys» (Language, Single-key shortcuts). Each is stored only where it differs from its default, in one file per login on the drafts branch ([ADR-0032](../0032-saved-drafts-on-a-branch-of-their-own.md) decision 1), read at sign-in, so the settings open the same on every computer the person signs in on; the browser's own copy serves on the local server and while signed out. Anyone can read that file in a public repository, so it holds only the admin's look and habits. One choice is the browser's and never follows the person: the layout the admin takes in a window, chosen from the layout button ([ADR-0041](../0041-the-admins-layout-follows-the-window.md) decision 5), is kept per browser, since it belongs to the device; its name and its row are settled when the row is drawn. A setting added later joins the group it belongs to, and a group that would pass six is split.
+
 ## Until 2026-12-16
 
 Decision 2 amended 16 December 2026 (the layout the admin takes in a window kept per browser, the one choice that does not follow the person; decided in the news round, [ADR-0041](../0041-the-admins-layout-follows-the-window.md)).

@@ -54,10 +54,10 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Drawing: «Urd admin, the agreed design», page «Content and Site», CL2a.3 and CL3.3 («Documents» among the kinds, dashed until this step).
       Done when: a file list shows the type, size and date of each file. A PDF opens in the PDF view.
-    - [ ] Other document types: the owner can upload Word, spreadsheet, OpenDocument, zip and plain text files beside PDF. Each file is checked by its content, so it is taken only when its content matches its type (the audit of 22 October 2026). The media library of 0.7.45.9 shows such a file with its type and its date (decided 12 December 2026).
+    - [ ] Other document types: the owner can upload Word, spreadsheet, OpenDocument, zip and plain text files beside PDF. Each file is checked by its content, so it is taken only when its content matches its type (the audit of 22 October 2026). The media library of 0.7.43.9.9 shows such a file with its type and its date (decided 12 December 2026).
       Exists today: the publishing guard takes pictures, audio, video and PDF in media/ and checks a PDF's and an SVG's content (`template/functions/_lib/guard.js`); the link editor's «File» kind picks a PDF only (`lib/LinkDialog.svelte`).
       Needs: nothing first.
-      Drawing: «Urd admin, the agreed design», page «Content and Site», MD3.4 (a Word file's tile with its type and date, dashed until this step).
+      Drawing: «Urd admin, the agreed design», page «Content and Site», MD3.6 (a Word file's tile with its type and date, dashed until this step).
       Done when: a Word file and a zip upload, and each is listed with its type. A file whose content does not match its type is refused.
     - [ ] Hotspots and a before and after comparison: hotspots are pins placed on an image, each opening a small panel when pressed. A before and after comparison shows two pictures in one frame, with a slider that moves the line between them; the comparison can take a vertical orientation, and the pictures carry «before» and «after» labels (the audit of 22 October 2026).
       Exists today: neither; the image block (`blocks/image.js`).
@@ -138,7 +138,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Exists today: the gallery's mosaic (`mosaicWall` in `gallery-model.js`) and its slides view with a cross-fade (`blocks/gallery.js`, `blocks/gallery.css`); no accordion view.
       Needs: nothing first.
       Done when: an accordion view folds each entry's body out from its title row, by keyboard too. A collection can be shown as a slideshow, one entry at a time, with the entry's title and button over its picture. It can also be shown as a wall, where the cards are laid out like the gallery's mosaic.
-    - [ ] Load more, pagination and infinite scroll: a collection with many entries shows them in parts. «load more» adds the next entries to the ones shown. Pagination spreads them over pages, as a named `<nav>` with `aria-current` on the current page and `rel` prev and next links. Infinite scroll, a third choice, adds entries as the visitor scrolls, and keeps the footer reachable. After «load more», the new count is announced through a status region, a part of the page a screen reader reads out when it changes (the audit of 22 October 2026).
+    - [ ] Load more, pagination and infinite scroll: a collection with many entries shows them in parts. «load more» adds the next entries to the ones shown. Pagination spreads them over pages, as a named `<nav>` with `aria-current` on the current page and `rel` prev and next links. Infinite scroll, a third choice, adds entries as the visitor scrolls, and keeps the footer reachable; a list of stories offers it beside paging (decided 19 December 2026, the news round). After «load more», the new count is announced through a status region, a part of the page a screen reader reads out when it changes (the audit of 22 October 2026).
       Exists today: the collection block shows its first entries up to its `limit` (`blocks/collection.js`); no paging.
       Needs: nothing first.
       Done when: «load more» adds entries without moving focus. With infinite scroll, the footer stays reachable by keyboard. Pagination is a named navigation region with the current page marked.
