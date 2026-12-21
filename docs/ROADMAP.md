@@ -61,7 +61,7 @@ The phase was steered as milestones 0.6.1-0.6.9 in [BACKLOG.md](BACKLOG.md), and
 
 **Gate:** clone the template via «Use this template», build a page in admin, install the calendar plugin, and run the update button: everything survives. *(Passed 9 August 2026.)*
 
-## v0.7 - Polish + shop
+## v0.7 - Foundations and the admin designed again
 
 - **Shop without a payment gateway as a core feature** (the ApeironLF model, chosen 18 July 2026): product card block with variants, shopping cart (localStorage + drawer), order form to email/optional endpoint, payment via Vipps number instructions. Dependency-free, git-owned catalogue; built on the v0.6 data block pattern. A real payment checkout was moved into the phase as an optional layer on top of the form checkout (9 August 2026; Vipps Checkout, [ADR-0020](adr/0020-optional-payment-layer-vipps-checkout.md)); the core stays gateway-free. Vipps MobilePay Checkout is discontinued on 30 April 2027 (Kustom took it over); the optional layer moved to the Vipps MobilePay ePayment API on 23 October 2026, and milestone 0.7.28 put Stripe and PayPal beside it, chosen per checkout block ([ADR-0028](adr/0028-payment-providers-in-the-optional-layer.md)).
 - **SEO base package** (from the feature map of 23 July 2026, see [FEATURES.md](comparison/FEATURES.md)): per-page meta/og fields, sitemap, robots, 404, canonical. Plus RSS for collections, more form field types, video background layer and CSV/table.
@@ -83,9 +83,9 @@ The phase is steered as milestones 0.7.0-0.7.49 in [BACKLOG.md](BACKLOG.md), spl
 
 **Gate:** a test order goes through cart, order form and email on a deployed site; the published site has meta/og fields, sitemap, robots and 404; the intuitiveness review has been carried out and the findings sorted into the backlog; and every milestone above is delivered and has passed its test round, or has been moved to a later phase with the move recorded in the backlog.
 
-## v0.8 - Speed, media and baked pages
+## v0.8 - The site's design, content and speed
 
-Three threads: a performance and size review of the whole product, the media work that makes pictures light and manageable, and pages baked into HTML at publishing, together with the content that needs its own address. (Basic image compression on upload - webp, max 1600 px, size warning - was delivered in v0.3.)
+Three threads: the site's design (the design system, own looks, fonts, the calendar's designs and the element round), its content (archiving, entry pages and events, the template model and writing), and its speed (a performance and size review of the whole product, light and manageable pictures, and pages baked into HTML at publishing). (Basic image compression on upload - webp, max 1600 px, size warning - was delivered in v0.3.)
 
 - **Speed for visitors:** measure and lower weight and load time (engine size, critical CSS, caching headers, `content-visibility` for sections below the fold, a Lighthouse budget as a CI check?), and show the engine's lightness measurably; publish-time files for search engines and AI agents (llms.txt, a Markdown twin per page, an owner-chosen Content-Signal line, sitemap `lastmod`), and per-page module lists once pages are baked.
 - **Speed in the editor:** profile rendering and rerendering with many sections and blocks, a finer patch protocol in the preview (one block or attribute instead of a section rerender), bundle size and startup time, drag and resize at 60 fps on large pages, and an index layer so admin queries stay fast as collections grow.
@@ -103,7 +103,7 @@ Three threads: a performance and size review of the whole product, the media wor
 
 **Gate:** the performance budget (Lighthouse thresholds and weight targets, fixed when the phase starts) has been measured and held on a published example page, and drag/resize holds 60 fps on a large page.
 
-## v0.9 - The dress rehearsal
+## v0.9 - The dress rehearsal and the guides
 
 We use Urd as an outside user, without shortcuts:
 
@@ -121,9 +121,9 @@ Until v0.6, `template/` was both workshop and demo (urdweb); from v0.6 the templ
 
 **Gate:** Urd-Design survives the update without loss of content or manual intervention - promise 2 proven in practice, not just in the test suite.
 
-## v1.0 - Usable
+## v1.0 - Usable without a developer
 
-An association can clone, set up, build and maintain a site without a developer.
+Anyone can clone, set up, build and maintain a site without a developer.
 
 **Gate:** the migration contract has been tested with at least one real v1→v2 block change in the test suite; a pilot site (candidate: recreating ApeironLF with Urd) has been built and is being operated. The pilot presupposes the v0.7 shop (ApeironLF has merch with a cart) and the calendar block (events from a Google Calendar/iCal feed).
 
@@ -140,7 +140,7 @@ A shop without a database on top of the payment layer ([ADR-0027](adr/0027-a-sho
 
 **Gate:** a test order with two variants, a shipping rule and a discount code is paid on a deployed site; the amount charged equals the function's total; a variant published at 0 cannot be ordered; and no order data lands in the repo or in the function's logs.
 
-## After 1.0 (horizon)
+## After v1.0 (horizon)
 
 Unprioritised, depends on community and needs: import from existing sites,
 multilingual CONTENT (nb/nn/en variants of the pages themselves; the UI and the documentation
