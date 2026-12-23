@@ -29,4 +29,4 @@ The line under fields, rejected on 4 December 2026, was built in eight places at
 - The tokens stay the source of every colour, size, corner, shadow and motion ([ADR-0038](0038-the-admins-visual-language.md) decision 1); the kit is where they are put together into pieces.
 - The row kit of [ADR-0016](0016-panel-language.md) decision 1 becomes the kit's rows, and the shared pickers move into the kit with it.
 - The canvas's pieces cannot use Svelte components. They share the tokens, stand on the page beside the admin's for comparison, and stay held by the tests that already find a removal or a colour drawn another way.
-- AGENTS.md gains a rule that a piece is taken from the UI kit, shown as a draft first; the rules on removals, tooltips and «Raised to press, sunk to type» then name the kit's pieces.
+- `editor/ADMIN-RULES.md` gains a rule that a piece is taken from the UI kit, shown as a draft first; the rules on removals, tooltips and «Raised to press, sunk to type» then name the kit's pieces.

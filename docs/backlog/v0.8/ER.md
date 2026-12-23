@@ -316,10 +316,10 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Exists today: parallax on the image and video background layers, behind `@supports (animation-timeline: view())` with a script path (`backgrounds/image.js`, `backgrounds/video.js`, `template/assets/styles/base.css`); the image layer's own motions «Slow zoom in» and «Slow drift» (`BG_MOTIONS`); nothing tied to the scroll on a block.
       Needs: nothing first.
       Done when: a block tied to the scroll moves with it and stands still under reduced motion.
-    - [ ] The countdown's zone and units, and a count-up timer: the countdown reads its target in the site's time zone, shows the units chosen (days, hours, minutes, seconds), and can hide at zero through its date window. A count-up timer shows the time since a date (the audit of 22 October 2026).
+    - [ ] The countdown's zone and units, and a count-up timer: the countdown reads its target in the site's time zone, which the admin names in words under the time, as «Norwegian time» (DP7, decided 23 December 2026), shows the units chosen (days, hours, minutes, seconds), and can hide at zero through its date window. A count-up timer shows the time since a date (the audit of 22 October 2026).
       Exists today: the countdown in «Boxes» or «Plain», with «Show seconds», its target read on the visitor's own clock and its «Text when the target is reached» after zero (`blocks/countdown.js`); the site's time zone (`site.timeZone`), which the calendar reads (`calendar-format.js`).
       Needs: date windows on blocks.
-      Done when: a countdown set to 18:00 ends at 18:00 in the site's time zone and is gone after zero. A countdown set to days and hours shows only those two units.
+      Done when: a countdown set to 18:00 ends at 18:00 in the site's time zone and is gone after zero. Its settings name the zone under the time. A countdown set to days and hours shows only those two units.
     - [ ] A block shown by the page address: a block can be shown or hidden by a query parameter in the page address, or by the referrer, the page the visitor came from, as for a campaign link (the audit of 22 October 2026).
       Exists today: no block is shown or hidden by the page address.
       Needs: nothing first.

@@ -1,0 +1,40 @@
+# The documents: guidance for coding agents
+
+This file is part of the root [AGENTS.md](../AGENTS.md), whose rules hold here too. It holds how the documents are written: the log, the backlog, the test rounds, the ADRs, the comparison maps and the guides, and how a design round is worked. A path in code marks is from the repo root.
+
+## Commit numbers and the push entry
+
+- **Versioning (commit = code building, push = test delivery):** how a commit, a push and a release are numbered stands in the introduction under «Unreleased» in [CHANGELOG.md](CHANGELOG.md), and is followed there. A piece of work is built in numbered commits and pushed to testing only when the whole is finished.
+- **Along the way, several small commits can be made without full ceremony**; the scope of verification follows the diff (see Verification in the root file).
+- **The last commit in a push is the push preparation**, where the p-entry is written; commit entries, backlog and TEST-ROUNDS have all been updated continuously at every commit. The push's number is used both in the push-preparation commit's message title and in CHANGELOG.
+- **The push entry** is a separate CHANGELOG entry (directly above the commit entries) that owns the FINDINGS from the preparation: what was wrong, how it was discovered and how it was fixed - detailed enough to learn from, never just «findings fixed». That build, tests and validation were run and were green must not be there, however (see «Routine verification is not logged»); only deviations from the ritual are logged. The commit entries describe what was built, each with the findings of the review before that commit and their fixes (under «The independent review before the commit found these:»); the p-entry holds only what the push preparation found, so the two never overlap.
+
+## CHANGELOG
+
+- **CHANGELOG records only real events**: actual fixes (what was wrong, how it was discovered, how it was fixed). Disproved assumptions, the agent's own misunderstandings and «clarifications» where nothing was done never go in - they are dropped silently.
+- **CHANGELOG entries are short: what was wrong, and what was done**: one bullet per change, one to two sentences. The symptom and the action must be there, so a reader sees what was actually done to fix a bug or build something. The rationale, the mechanics and the background belong in the code comment (for code a visitor's page loads, its notes in `docs/engine-notes/` or `docs/STYLES.md`), SCHEMA.md or the ADR, and are pointed to by file name instead of being repeated. If a bullet explains WHY the action works, it is too long.
+- **Routine verification is not logged**: that build, tests and schema validation were run and were green is not a change, and must not appear in CHANGELOG. What must appear is outcomes: what a review FOUND and what was done about it, findings that turned out to be already solved and were therefore closed without a code change, and deviations from the ritual (e.g. that the review step had to be replaced by mechanical checks).
+
+## BACKLOG and the roadmap
+
+- **Done criteria:** new backlog milestones get a 'finished/done when:' line with observable conditions, and roadmap phases have a corresponding «Gate:» line. «Works» is not a criterion; write what can be observed. «Done when» stands directly under the step it belongs to, never gathered at the end of a milestone. BACKLOG holds no test status; TEST-ROUNDS owns it.
+- **A backlog step is about one commit**: a milestone or a stage opens with a short paragraph on what it is for, and the approach where one is decided. Under it stand its steps, each about one commit of work: its name and what it brings; «Exists today:», what the code already holds that the step builds on, with its files; «Needs:», what must come first; and «Done when:». A step is written for a reader who has never seen it: whole sentences in plain words, the thing named before what happens to it, and a word the reader may not know explained where it first stands. Each condition under «Done when» says what a person does and what they then see. A step's length follows from that; it is never shortened to fit a length, and never padded. A step that builds something drawn on a design canvas also names the canvas, the page and the boards in a «Drawing:» line, never as a link. A step whose «Done when» grows past a handful of conditions is split. Sources are named as references, not retold. A delivered step shrinks to one line with its commit number, its full text in the phase's delivered file.
+- **Moving items between phases**: a moved item is cut out and written into its new phase under that phase's naming (a stage code in v0.8, such as AR-1; a milestone number in v0.7). Every reference in BACKLOG, the roadmap and the comparison maps is rewritten in the same commit, with a short name beside the code; CHANGELOG, TEST-ROUNDS and the dated surveys keep the numbers they had. The item says nothing of where it was: one dated overview in `docs/backlog/MOVES.md` maps old to new, and the roadmap's old phase gets one «Moved to» line.
+
+## Design rounds and the comparison maps
+
+- **Design rounds**: a part of the admin is designed on the design canvases before it is built, in rounds. The canvas «Urd admin, the agreed design» holds every decision and every agreed drawing; during a round BACKLOG takes nothing from it unless asked, and the round's decisions are written into its steps once the round is agreed. The chosen drawing is what is built: when a later decision changes what a drawing shows, the drawing is redrawn, not only noted. A choice is shown as live drawings, never as screenshots of them, side by side on the same content and differing only in what is being chosen. An answer to a round's question is recorded as «Decided» with its date; «Chosen» is written only when a drawing itself is picked as the design to build. The canvases are private: an agent without their links asks the user.
+- **A comparison row is «Has» only when every option it lists is in Urd**: a round that touches a «Has» row checks it option by option against a fresh count of the code and the settings read from source ([comparison/SETTINGS.md](comparison/SETTINGS.md)); anything less is «Partial» with the missing part named and placed, so the backlog can see it.
+- **Raw research stays outside the repo**; the repo keeps the dated surveys in docs/comparison/ and the decisions drawn from them. No file, survey, section or commit title is about one builder; builders appear together, as the maps do.
+
+## Guides
+
+- **User guides hold only steps the reader can follow**: no ADR references and no provenance («validated in …»).
+
+## ADRs
+
+**An ADR is one text that is always true, and each ADR has one amended file that is its changelog**: when a decision changes, that decision is rewritten in place, and its wording as it stood before goes into the ADR's own amended file, `docs/adr/amended/<number>-<slug>.md` (ADR-0014's into `docs/adr/amended/0014-updater-model.md`). The first amendment of an ADR creates that file; every later amendment of the same ADR goes into it, never into a new file. Each amendment is a section `## Until <date>` added at the top of the file, naming the decisions that changed and holding their earlier wording, with relative links made to resolve from that folder; a section is never edited afterwards, apart from a link a rename breaks. The ADR's status line names the date and the decisions changed by the latest amendment, and links to its amended file. Addenda inside an ADR are for notes that change no decision. An ADR holds context, decisions and consequences only; how a decision is built goes to ARCHITECTURE.md and SCHEMA.md, and the sequence of events to CHANGELOG.
+
+## The test rounds (docs/TEST-ROUNDS.md)
+
+[TEST-ROUNDS.md](TEST-ROUNDS.md) is the checklist of delivered work awaiting manual testing. On delivery: add a new «Test batch (<commit number>)» section at the top there (batches may be merged when asked). **Add new items when you deliver something, but never remove anything there; items are struck only by whoever tests.**

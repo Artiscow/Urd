@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0019](../0019-synced-mobile-model.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-23
+
+Decision 5 amended 23 December 2026 (every block that fell behind kept and told on a line of its own, with its answers; the count leading to the next section; the card giving way to a mark where there is no room; and what does not fit on the phone told on the same card; decided 23 December 2026 in round 8 of the admin's redesign).
+
+5. **The review covers what can fall behind the desktop, and a phone check before publishing covers the rest.**
+   - The review flag is set only where the phone keeps something the desktop no longer drives: a block pinned to rows of its own (`frames.mobile.row`), which stays on its rows while a change on the desktop reshapes the phone around it (`pinned-behind`), a block with words of the phone's own ([ADR-0033](../0033-words-of-its-own-on-the-phone.md)) whose desktop words change (`words-changed`, the block named in `blockId`), and a block with a size of the phone's own whose desktop size changes (`size-changed`, the block named the same way). Cells, a phone height and the order follow the desktop by rule, so they set no flag, and a change made in the phone view sets none, since it is seen as it is made.
+   - The badge in the top bar jumps to the first flagged section in the phone view, and the editor draws a card beside the phone, level with the section, naming the blocks that fell behind and saying when, with «Reviewed».
+   - Reset exists at two levels: per block (nulls that block's `frames.mobile`) and per section (nulls the placements, but keeps `hideMobile` and `mobileOrder`: visibility and order are intent and not drift, and a preset-set order key cannot in any case be distinguished from a user-set one in the data). A pinned block's own way back is to unpin it, which takes it back into the order and keeps its cells. A section where nothing can fall behind any more loses its flag.
+   - Every other change that shapes the phone and is made outside the phone view (the reading order, the desktop size of a block whose content does not set its height, a block added or removed, a setting for the phone, a new section) is left to the phone check before publishing. Each page keeps, in the editor's browser, the phone layout of each section as it last stood in the phone view, first taken from the page as published, and publishing lists the pages with sections whose phone layout changed since, with a way to the first of them. It is editorial state of the browser, not page data: it never reaches the published files or another editor.
+
 ## Until 2026-11-19
 
 Decisions 1 and 5 amended 19 November 2026 (a block's own size on the phone, `phoneSize`, and the review when the desktop's size changes under it).

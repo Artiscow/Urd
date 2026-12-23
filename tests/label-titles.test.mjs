@@ -1,5 +1,5 @@
 /**
- * Every label in the editor carries the admin's drawn tooltip (`data-tip`, the engine's tip.js), as AGENTS.md's tooltip rule asks, never the browser's title text.
+ * Every label in the editor carries the admin's drawn tooltip (`data-tip`, the engine's tip.js), as the tooltip rule in editor/ADMIN-RULES.md asks, never the browser's title text.
  * The files are read through Svelte's own parser, so the markup is walked as a tree, never scanned as text.
  */
 import { test } from 'node:test';

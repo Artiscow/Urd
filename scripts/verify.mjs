@@ -37,19 +37,33 @@ function changedPaths() {
   return [...new Set([...git(['diff', '--name-only', 'HEAD']), ...git(['ls-files', '--others', '--exclude-standard'])])];
 }
 
-/** The engine modules the editor bundles: every `$engine/<path>` import in its source. */
+/** The engine modules the editor bundles: every `$engine/<path>` import in its source, and every engine module those import in turn. */
 function bundledEngineModules() {
-  const found = new Set();
+  const named = new Set();
   const walk = (dir) => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const url = new URL(entry.name + (entry.isDirectory() ? '/' : ''), dir);
       if (entry.isDirectory()) walk(url);
       else if (/\.(js|svelte)$/.test(entry.name)) {
-        for (const m of readFileSync(url, 'utf8').matchAll(/\$engine\/([\w./-]+)/g)) found.add(m[1]);
+        for (const m of readFileSync(url, 'utf8').matchAll(/\$engine\/([\w./-]+)/g)) named.add(m[1]);
       }
     }
   };
   walk(new URL('editor/src/', ROOT));
+  const engine = new URL(ENGINE_DIR, ROOT);
+  const found = new Set();
+  const queue = [...named];
+  while (queue.length) {
+    const path = queue.shift();
+    const url = new URL(path, engine);
+    if (found.has(path)) continue;
+    found.add(path);
+    if (!existsSync(url)) continue;
+    for (const m of readFileSync(url, 'utf8').matchAll(/(?:from\s*|import\s*\(?\s*)['"](\.\.?\/[^'"]+)['"]/g)) {
+      const { href } = new URL(m[1], url);
+      if (href.startsWith(engine.href)) queue.push(href.slice(engine.href.length));
+    }
+  }
   return found;
 }
 

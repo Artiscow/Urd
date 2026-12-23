@@ -354,7 +354,7 @@ Hostinger proxies Google Fonts through its own origin, so no request reaches Goo
 - **Lasting or fad.** Lasting as a tool.
 - **Urd today.**
   - The gallery and the image gallery layer have twelve tones. One of them is a duotone in the accent colour: the picture in greyscale with the accent laid over it in `mix-blend-mode: color` (code: `gallery-layout.js`, `styles/base.css`).
-  - The image block has brightness, contrast, saturation and blur, twelve looks with a two-colour duotone, and a colour overlay with a strength, set in the image editor (code: `picture.js`, 0.7.29.1-3); it has no blend modes.
+  - The image block has brightness, contrast, saturation and blur, twelve looks with a two-colour duotone, and a colour overlay with a strength, set in the image editor (code: `picture.js`, 0.7.29.1-3), and sixteen blend modes (0.7.9.4).
   - See D30.
 
 ### P3
@@ -362,7 +362,7 @@ OKLCH reaches the P3 gamut directly, and `@media (color-gamut: p3)` can raise th
 
 ### Contrast rules
 - WCAG 1.4.3 asks for 4.5:1 for body text and 3:1 for large text, at level AA since 2.0, so it is inside the Norwegian floor ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html), primary).
-- WCAG 1.4.11 Non-text Contrast asks 3:1 for what identifies a control and its state, such as a border, a focus ring or a slider's track, and for the parts of a graphic needed to understand it. It is level AA from 2.1, so above the Norwegian floor ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), primary).
+- WCAG 1.4.11 Non-text Contrast asks 3:1 for what identifies a control and its state, such as a border, a focus ring or a slider's track, and for the parts of a graphic needed to understand it. It is level AA from 2.1, so above the Norwegian floor ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/non-text-contrast.html), primary). A line on a control's edge is measured against both sides of it and a line inside the control against its fill, and a mark made by a changed fill alone does not pass 1.4.1 Use of Color (the same page).
 - Apple asks for at least 4.5:1, and to «strive for a contrast ratio of 7:1, especially in small text» ([Apple HIG: Dark Mode](https://developer.apple.com/design/human-interface-guidelines/dark-mode), primary).
 - Webflow's colour picker shows the ratio against AA and AAA ([Webflow](https://webflow.com/updates/check-text-accessibility-with-built-in-color-contrast-ratio-tool), primary), and Duda's text widget has a checker ([Duda](https://www.duda.co/accessibility), primary).
 - WordPress checks contrast where the colour is chosen: a block's colour settings show a warning when its text and background read too low ([developer blog](https://developer.wordpress.org/news/2024/10/mastering-theme-json-you-might-not-need-css/), 17 October 2024, primary; walked through in WordPress 7.1.5, 28 November 2026).
@@ -558,6 +558,7 @@ OKLCH reaches the P3 gamut directly, and `@media (color-gamut: p3)` can raise th
 **Since then:**
 - Framer shipped shaders (24 March 2026), mouse-tracking shaders (17 July 2026) and video shaders (11 August 2026) ([Creative AI News](https://www.creativeainews.com/blog/framer-shaders-animated-web-design/), secondary; [Releasebot](https://releasebot.io/updates/framer), secondary).
 - Wix Studio offers WebGL effects on media backgrounds, and Spline embeds ([Wix](https://support.wix.com/en/article/studio-editor-about-animations), primary).
+- Read again on 23 December 2026, setting by setting in [SETTINGS.md](SETTINGS.md#container-or-section): a layer mixes with those behind it by a blend mode in Elementor, Kadence, Spectra, Stackable and Divi; Squarespace gives an image an effect, liquid, film grain, parallax or refracted circles or lines ([background images](https://support.squarespace.com/hc/en-us/articles/4424798177549-Section-background-images), primary); Kadence puts arrows, dots and a pause on a background slider, where Elementor's slides or fades with none; and Figma and Webflow hide a layer with an eye ([fills](https://help.figma.com/hc/en-us/articles/360041003694-Guide-to-fills), primary; [background styles](https://help.webflow.com/hc/en-us/articles/33961278898323-Background-styles), primary, search extract).
 - Elementor 4.3 added a Background Video container on 22 September 2026 ([The Plus Addons](https://theplusaddons.com/blog/elementor-4-3-update.md), secondary).
 
 **Five rules from the survey:**
@@ -582,7 +583,8 @@ OKLCH reaches the P3 gamut directly, and `@media (color-gamut: p3)` can raise th
 
 **Against the field.**
 - Urd layers everything the builders layer except WebGL art, which stays out; Lottie, Rive and 3D come as the Animation block of v0.8 (D40, D44).
-- Two things are missing: a mesh gradient (D29), and a scroll zoom on the image layer (D26).
+- Two looks are missing: a mesh gradient (D29), and a scroll zoom on the image layer (D26).
+- Of a layer's settings Urd lacks a blend mode, hiding, saved gradients, an image that stays still or carries an overlay of its own, a video that ends or runs at another speed, and a gallery that slides, ends or has arrows and dots: 0.7.43.9.31 (A background layer's new settings; decided 23 December 2026). A colour or a gradient of its own on the phone is v0.8 CV-6. Not taken: art shuffled by a press, an inset background with a border, and a conic gradient.
 - Two Baseline features can simplify what exists ([CODE.md](CODE.md)): `shape()` (24 February 2026) can draw the dividers without SVG, and `light-dark()` for images lets a background picture follow the colour scheme.
 
 ---

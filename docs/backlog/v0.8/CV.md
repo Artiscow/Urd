@@ -52,10 +52,11 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Exists today: a block's «Hide on phones» and «Only on phones» (`hideMobile` and `hideDesktop` in `schema/page.schema.json`); a section has neither.
       Needs: nothing first.
       Done when: a section hidden on phones is absent from the published page at phone width and present on the desktop. A section shown only on phones is present at phone width and absent on the desktop. Both are marked in the editor.
-    - [ ] A section background of its own on the phone: on the phone, a section can show a picture of its own with its own focal point, and a still picture in place of a background video (Elementor, SQ, SH).
+    - [ ] A section background of its own on the phone: on the phone, a section can show a picture of its own with its own focal point (Elementor, SQ, SH), or a colour or a gradient of its own (Wix Studio, Elementor; decided 23 December 2026, round 8). A still picture in place of a background video on phones comes earlier, with 0.7.43.9.31 (A background layer's new settings).
       Exists today: a section's background layers, the same on every screen: an image layer with its focal point, and a video layer whose poster stands in only under reduced motion (`backgrounds/image.js`, `backgrounds/video.js`, `section/BackgroundEditor.svelte`).
       Needs: nothing first.
-      Done when: a section with a phone background shows that picture at its own focal point at phone width, and its background video gives way to the still picture there.
+      Drawing: «Urd admin, the agreed design», page «Editing an element», PR4 (its outline in a section's «Phone»).
+      Done when: a section with a phone background shows that picture at its own focal point at phone width, and the desktop's background elsewhere. A section with a colour or a gradient of its own on the phone shows it there and the desktop's background elsewhere.
     - [ ] A logo picture of its own on the phone: the phone can show a logo picture of its own, beside the one set for the Desktop view (SQ, Klubbnettside).
       Exists today: the logo on the phone with its place in the bar, the picture or the words alone, and its sizes there (`panels/nav/NavPhoneLogo.svelte`, `panels/nav/NavLogoPhone.svelte`, `schema/site.schema.json`); no picture of its own.
       Needs: nothing first.
