@@ -1,5 +1,5 @@
 /**
- * The Screen device's viewport (editor/src/lib/own-screen.js): the owner's
+ * The Desktop device's viewport (editor/src/lib/own-screen.js): the owner's
  * own window width, and the per-browser editing size with its clamping.
  */
 import { test } from 'node:test';

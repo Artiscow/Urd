@@ -2,6 +2,16 @@
 
 The earlier wording of [ADR-0030](../0030-admin-designs.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-23
+
+Decision 4 amended 23 December 2026 (a group's reset taken back by one step as «Restore defaults» is, «Undo» standing in the button's place, and «Layout» reset in this browser alone; decided 22 December 2026 in round 7 of the admin's redesign).
+
+## ADR-0030: One admin, and the owner's own settings
+
+Status: Accepted. Builds on the row kit of [ADR-0016](../0016-panel-language.md). Decision 2 amended 19 December 2026 («Layout» in the Panels group, the owner's choice of the admin's layout, «By the window» by default and kept per browser; decided in the news round, [ADR-0041](../0041-the-admins-layout-follows-the-window.md)), earlier text in [amended/](0030-admin-designs.md).
+
+4. **«Restore defaults» sets every one back at once, and one step takes it back.** It stands at the foot of «You» on the removal's red ([ADR-0038](../0038-the-admins-visual-language.md)) and sets every setting there to its default, Language included, which then follows the browser's; «Custom»'s five colours are kept, so choosing «Custom» again brings them back. The values before it are written back by the step's undo, which lives with the settings panel, not in the site's undo history.
+
 ## Until 2026-12-19
 
 Decision 2 amended 19 December 2026 («Layout» in the Panels group, the owner's choice of the admin's layout, «By the window» by default and kept per browser; decided in the news round, [ADR-0041](../0041-the-admins-layout-follows-the-window.md)).

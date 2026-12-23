@@ -5174,7 +5174,7 @@
     background: var(--urd-wash-3);
   }
 
-  /* Screen, Phone and Both: one framed control, the one shown filled and its word bold */
+  /* Desktop, Phone and Both: one framed control, the one shown filled and its word bold */
   .device-seg {
     display: inline-flex;
     align-items: stretch;
@@ -5421,7 +5421,7 @@
     background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
   }
 
-  /* The Screen setting in a tool menu: the mode segment and the size fields on one compact row. */
+  /* The Desktop setting in a tool menu: the mode segment and the size fields on one compact row. */
   .tool-pop .seg {
     align-self: flex-start;
     margin: 2px 4px 4px;

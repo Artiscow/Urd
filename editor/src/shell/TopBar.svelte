@@ -1,5 +1,5 @@
 <script>
-  /* The top bar: the page's name, Screen, Phone and Both, and the zoom; undo, the save state, Preview, the person and Publish on the right. */
+  /* The top bar: the page's name, Desktop, Phone and Both, and the zoom; undo, the save state, Preview, the person and Publish on the right. */
   import { menuMotion } from '../lib/motion.svelte.js';
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
@@ -73,10 +73,10 @@
   /** Each device's button: the fold-out it opens once shown, and the name of its sizes. */
   const SPLITS = { desktop: { menu: 'screen', sizesKey: 'lbl.screenSizes' }, mobile: { menu: 'phone', sizesKey: 'lbl.phoneSizes' } };
 
-  /** What the canvas shows: the screen, the phone, or both, the screen with the live phone beside it. */
+  /** What the canvas shows: the desktop, the phone, or both, the desktop with the live phone beside it. */
   const showing = $derived(ed.freeWidth ? null : ed.deviceId === 'mobile' ? 'mobile' : ed.livePhoneOn ? 'both' : 'desktop');
 
-  /** A press on Screen or Phone: another view switches to it, and the one shown opens its sizes. */
+  /** A press on Desktop or Phone: another view switches to it, and the one shown opens its sizes. */
   function pressDevice(id) {
     if (showing === id) {
       pressMenu(SPLITS[id].menu);
@@ -86,7 +86,7 @@
     if (id === 'desktop') ed.setLivePhone(false);
   }
 
-  /** «Both»: the screen with the live phone beside it. */
+  /** «Both»: the desktop with the live phone beside it. */
   function showBoth() {
     ed.deviceId = 'desktop';
     ed.setLivePhone(true);
@@ -130,7 +130,7 @@
 </script>
 
 {#snippet screenSizes()}
-  <!-- The screen's sizes, each with its ratio: your own window, the common sizes, the common ratios and an own size; the pick sets the Screen device -->
+  <!-- The desktop's sizes, each with its ratio: your own window, the common sizes, the common ratios and an own size; the pick sets the Desktop device -->
   <button type="button" class="ghost device-size" class:active={ed.deviceId === 'desktop' && !ed.freeWidth && ed.screenPref.size === 'window'}
     onclick={() => pickScreen({ size: 'window' })}><span>{ta('lbl.screen.own')}</span><span class="device-size-px">{ed.ownWidth}</span><span class="device-ratio"></span></button>
   {#each ed.SCREEN_SIZES as s (s.id)}
@@ -198,7 +198,7 @@
     <span class="topbar-group">
       <PageSwitcher />
       {#if ed.searchPlace === 'left'}<SearchBar />{/if}
-      <!-- Screen, Phone and Both as one framed control; a press on another switches to it, and a press on the one shown, or a mouse's rest, opens its sizes -->
+      <!-- Desktop, Phone and Both as one framed control; a press on another switches to it, and a press on the one shown, or a mouse's rest, opens its sizes -->
       <span class="device-seg" role="group" aria-label={ta('lbl.group.device')}>
         {#each ed.devices as d (d.id)}
           {@const split = SPLITS[d.id]}

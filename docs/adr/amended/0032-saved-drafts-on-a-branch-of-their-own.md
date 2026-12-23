@@ -2,6 +2,18 @@
 
 The earlier wording of [ADR-0032](../0032-saved-drafts-on-a-branch-of-their-own.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-23
+
+Decision 3 amended 23 December 2026 (the Drafts window one list of what is saved for another device, the ticks and the save in the Publish menu, a saved draft opened with no question first, and an earlier publish restored into the drafts; decided 21 to 23 December 2026 in round 7 of the admin's redesign).
+
+## ADR-0032: Saved drafts on a branch of their own
+
+Status: Accepted. Builds on publishing through GitHub ([ADR-0003](../0003-publishing-via-github-oauth-and-pages-functions.md)), whose functions write the repo for the signed-in owner, and on the drafts kept in the browser since v0.2. The two-button form was chosen on the «Not Published Yet» canvas on 8 November 2026 (BACKLOG 0.7.35), and the four open questions were answered on 11 November 2026. Decisions 1 and 3 amended 16 December 2026 (a suggestion kept with its draft, with its notes, its comments and a denial's note, and a contributor's «Save» where «Publish» stands; decided 15 and 16 December 2026 in the news round of the admin's redesign), earlier text in [amended/](0032-saved-drafts-on-a-branch-of-their-own.md).
+
+3. **A saved draft comes into this browser only when it is opened, and nothing is merged inside a part.** The drafts stand in a window of their own, Drafts, opened from the save state in the top bar and from «Drafts» in the Publish menu; Save leaves the top bar for those who can publish, and Publish stays; a contributor, who never publishes, has «Save» where «Publish» stands, its menu built as the Publish menu is, «Save to drafts» saving the ticked parts and «Suggest publishing» suggesting them (BACKLOG 0.7.43.9.5). Its three tabs say where each change stands: in this browser alone, saved, or live. Every saved draft stands in the Saved tab with a picture of a page, who saved it, from which browser and when, and the owner's note on the save; it is opened here by choice, as one undo step, after a question where this browser holds its own unsaved changes to the part, and is looked at in the canvas before that. A saved draft this browser has not seen is told by the yellow mark on the save state and on «Drafts» in the Publish menu, and by a line in the status bar, as the admin loads and as its browser tab comes back into view. A part this browser holds exactly as it is saved, whose saved copy has left the branch (published or discarded elsewhere), leaves this browser too. A save writes the parts ticked in this browser, the unticked kept for later, with an optional note in the owner's words and the name the owner gave this browser; it asks before it writes over a saved part newer than the one this browser last saw. Ctrl+S saves the ticked parts without a window, and autosave every few minutes is a choice kept per browser; neither writes over a part saved elsewhere since, which waits for the owner in Drafts.
+
+The addendum of 12 November 2026 ended: «The ticks stand on the rows of the Publish menu and History as well as in the Drafts window, and decide a publish as they decide a save.»
+
 ## Until 2026-12-16
 
 Decisions 1 and 3 amended 16 December 2026 (a suggestion kept with its draft, with its notes, its comments and a denial's note, and a contributor's «Save» where «Publish» stands; decided 15 and 16 December 2026 in the news round of the admin's redesign).

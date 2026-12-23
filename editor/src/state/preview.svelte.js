@@ -1,5 +1,5 @@
 /**
- * The preview: the iframe and the bridge to it, the device and the zoom, the Screen setting, the chrome, and the light or dark preview mode.
+ * The preview: the iframe and the bridge to it, the device and the zoom, the Desktop setting, the chrome, and the light or dark preview mode.
  */
 import { ownWindowWidthOf, screenSetting, screenViewport, SCREEN_SIZES } from '../lib/own-screen.js';
 import { contentBand } from '../lib/content-width.js';
@@ -33,10 +33,10 @@ let iframeEl = $state(null);
 /** Clean preview: hides all editing handles in the iframe */
 let chromeVisible = $state(true);
 
-/** The owner's browser window width, the Screen's default size beside a common screen size or an own size (ADR-0018, lib/own-screen.js). */
+/** The owner's browser window width, the Desktop's default size beside a common screen size or an own size (ADR-0018, lib/own-screen.js). */
 let ownWidth = $state(ownWindowWidthOf(typeof window !== 'undefined' ? window : null) ?? 1920);
 
-/** The Screen preference, per browser like the admin theme and language. */
+/** The Desktop preference, per browser like the admin theme and language. */
 const SCREEN_PREF_KEY = 'urd-admin-screen';
 
 function readScreenPref() {
@@ -56,7 +56,7 @@ function setScreenPref(patch) {
 
 let screenTarget = $derived(screenViewport(screenPref, ownWidth));
 
-/** The Phone device's size (lib/preview-width.js): a preset with its height, the width alone, or an own size; per browser like the Screen's editing size. */
+/** The Phone device's size (lib/preview-width.js): a preset with its height, the width alone, or an own size; per browser like the Desktop's editing size. */
 const PHONE_PREF_KEY = 'urd-admin-phone';
 
 function readPhonePref() {
@@ -84,7 +84,7 @@ let devices = $derived([
 /** A width dragged at the canvas's edge, in canvas px; null while a device stands. A reload of the tab keeps it (lib/reload-place.js). */
 let freeWidth = $state(null);
 
-/** The widths a dragged edge snaps to: the devices', the screen and phone sizes' and the site's phone breakpoint. */
+/** The widths a dragged edge snaps to: the devices', the desktop and phone sizes' and the site's phone breakpoint. */
 const dragStops = $derived([...devices.map((d) => d.width), ...SCREEN_SIZES.map((s) => s.width), ...PHONE_SIZES.map((p) => p.width), siteState.siteDraft?.breakpoints?.mobile ?? 640]);
 
 /** The sections that need a phone review, with where each stands in the canvas (urd-attention-cards), drawn beside the phone by AttentionCards.svelte. */
@@ -115,7 +115,7 @@ function setFreeWidth(width, tolerance = 0) {
   freeWidth = snapWidth(width, dragStops, tolerance);
 }
 
-/** The device tooltip: the Screen and the Phone name their size, a dragged width its number. */
+/** The device tooltip: the Desktop and the Phone name their size, a dragged width its number. */
 function deviceTip(d) {
   const c = Math.round(contentBand(siteState.layoutWidth, siteState.layoutGutter, d.width).width);
   const key = d.id === 'free' ? 'tip.view.free'

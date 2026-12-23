@@ -21,7 +21,7 @@ For deg som eig eller redigerer ei side bygd med Urd. Ingen kode, ingen git-kunn
 
 Skjermen har tre delar:
 
-- **Topplinja**: vel side, byt mellom desktop- og mobilvising (skjerm- og telefonikona), og publiser.
+- **Topplinja**: vel side, byt mellom desktop- og mobilvising (PC- og telefonikona), og publiser.
 - **Panelveljaren til venstre**, gruppert etter arbeidsflyt: Sider, Blokker, Eigenskapar og Grid (byggje sida), Tema, Nav og Footer (nettstaden), og Historikk. Klikk for å opne eit panel; klikk igjen for å lukke.
 - **Admin-tema**: nedtrekket ved sida av Urd-logoen byter editoren sitt eige fargetema (sju variantar). Det påverkar aldri nettsida di.
 - **Førehandsvisinga**: den ekte sida di. Det du ser er det besøkjande får.

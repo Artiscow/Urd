@@ -1,5 +1,5 @@
 /**
- * The Screen device of the editing canvas (ADR-0018): the owner's window width, a common screen size with its height, an own size or a ratio, kept per browser.
+ * The Desktop device of the editing canvas (ADR-0018): the owner's window width, a common screen size with its height, an own size or a ratio, kept per browser.
  */
 
 import { SCREEN_RATIOS, ratioHeight } from './aspect.js';
@@ -36,7 +36,7 @@ export function ownWindowWidthOf(win) {
 }
 
 /**
- * Normalises a stored Screen preference: `window`, a common size's id, `own` with a width and optional height, or `ratio` with its ratio and its own width.
+ * Normalises a stored Desktop preference: `window`, a common size's id, `own` with a width and optional height, or `ratio` with its ratio and its own width.
  * @param {unknown} raw The stored object, or anything else
  * @param {number} ownWidth The own window width
  * @returns {{size: string, width: number, height: number, ratio?: string, ratioWidth?: number}}
@@ -71,7 +71,7 @@ export function screenViewport(pref, ownWidth) {
   return { width: ownWidth, height: 0 };
 }
 
-/** The icon the Screen button shows: a laptop while a laptop size is chosen, else a screen. */
+/** The icon the Desktop button shows: a laptop while a laptop size is chosen, else a screen. */
 export function screenIcon(pref) {
   return SCREEN_SIZES.find((s) => s.id === pref?.size)?.icon ?? 'device_desktop';
 }

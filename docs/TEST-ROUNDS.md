@@ -2,6 +2,12 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.7.8): the desktop view named Desktop, and Svelte 5.61.1 with Vite 8.4.4
+
+- [ ] The admin loads, and the element menu, the panels, the dialogs, undo and the canvas work as before
+- [ ] The view beside «Phone» in the top bar reads «Desktop» in English, «PC» in Norwegian, «Masaüstü» in Turkish and «Dator» in Swedish, in its tooltip too, and a size chosen before the update is still chosen
+- [ ] Look at a saved draft from Drafts: in the line over the page the choice between the two views reads «Desktop» and «Phone» in English, «PC» and «Mobil» in Norwegian
+
 ### Test batch (0.7.0.115): an archive's undated heading, a new entry's date, and the editor's build tools
 
 - [ ] Show a collection holding an entry without a date in a collection block set to «Archive (per year)»: the heading over that entry reads «Uten dato» on a site in Norwegian, «No date» in English and «Tarih yok» in Turkish, in the editor and on the published site, never «ui.noDate»
