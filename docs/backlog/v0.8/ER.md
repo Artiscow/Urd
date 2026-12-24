@@ -48,7 +48,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: a FAQ's title alignment, item gap, divider thickness and row padding show on the published page.
 
-  - [ ] ER-B Media and files: documents, pictures, video and audio, with the settings other site builders offer for them: a file list with a PDF view, more document types, hotspots and a before and after comparison, captions, a fuller lightbox, the video's play in view, more gallery layouts and the audio player's own look.
+  - [ ] ER-B Media and files: documents, pictures, video and audio, with the settings other site builders offer for them: a file list with a PDF view, more document types, hotspots and a before and after comparison, captions, a fuller lightbox, the video's play in view, more gallery layouts and the audio player's own look, and two tools in the image editor.
     Done when: the steps below are delivered.
     - [ ] A file list and a documents kind: a file list shows each file with its type, size and date. A new collection kind, documents, holds an organisation's papers, such as «vedtekter», «protokoller» and «årsberetning» (Norwegian for statutes, minutes and annual report), by category and year; a collection is a list of entries, such as news or products, that blocks on the pages show; «Documents» stands among the kinds in «New collection» (decided 12 December 2026). A PDF view shows a PDF on the page.
       Exists today: none of them; a PDF picked in the link editor's «File» kind is held in the draft and published to media/files/ (`lib/LinkDialog.svelte`, `lib/file-links.js`), taken by the publishing guard only when it starts as a PDF does (`template/functions/_lib/guard.js`); the collection kinds are news, notices, publications, products and custom (`schema/collection.schema.json`).
@@ -68,6 +68,14 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Exists today: no caption, overlay colour or zoom on hover on the image block (`blocks/image.js`), whose lightbox shows the picture's text as a caption (`lightbox.js`); the pointer effect «Lift on pointer» (`animations/core.js`); no text mask.
       Needs: nothing first.
       Done when: a caption shown on hover is also shown on focus. An image can have a plain caption under it. Its overlay colour, its zoom, its opacity and its filter show when the image has keyboard focus, as they do under the pointer; a black and white image set so shows its colours there. An image given a text mask shows through the letters of its words on the published page, and the words can still be selected and are read by a screen reader.
+    - [ ] An image's light improved with one press: one press in the image editor makes a dark or flat photo look right (decided 24 December 2026, after the field check of the image editor). It is tried on real photos first, such as one from a dark hall, and the trial settles whether it is built and how it reckons.
+      Exists today: the four adjustments, set by hand (`lib/PictureEditor.svelte`, `picture.js`).
+      Needs: the image editor's four tabs (0.7.43.3).
+      Done when: one press on a photo from a dark hall makes it lighter, the sliders in «Adjust» show what was set, and one undo takes it back.
+    - [ ] A face or a number plate made unreadable: the owner drags a frame over a part of an image and it is blurred or covered (decided 24 December 2026, after the field check of the image editor). The change is drawn into a new image file, since a cover laid over the image on the page would leave the face in the published file. An image that is published already stays in the repository's history, and what is done or said about that is settled before the step is built.
+      Exists today: nothing of it; the image editor writes its settings beside the image and leaves the file as it is, but for a logo, an icon and a sharing image, which are drawn into a file of their own.
+      Needs: the image editor's four tabs (0.7.43.3).
+      Done when: a face covered in the image editor cannot be seen on the published page or in the image file the page loads, and the image with the face is not among the site's published files.
     - [ ] Gallery captions: a caption per gallery picture, shown in every gallery view (the audit of 22 October 2026). The captions can be set to show only under the pointer and on keyboard focus, and then stand under their pictures where there is no pointer (round 9, decided 23 December 2026).
       Exists today: «Image text on the card» shows a picture's text in the polaroid view only (`captions` in `blocks/gallery.js`).
       Needs: nothing first.

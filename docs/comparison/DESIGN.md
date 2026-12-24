@@ -350,11 +350,12 @@ Hostinger proxies Google Fonts through its own origin, so no request reaches Goo
 - **Examples.**
   - Divi offers 16 blend modes on background images ([Divi](https://www.elegantthemes.com/documentation/divi/background-options/), primary).
   - Framer offers blend modes and filters ([Framer](https://www.framer.com/features/design/), primary).
+  - WordPress and Canva have the duotone itself: ready pairs first, then the two colours, «Shadows» and «Highlights», and in Canva a strength (read 24 December 2026; Canva from other makers' guides).
 - **Build.** SVG `feColorMatrix`, or a greyscale picture under the brand colour with `mix-blend-mode`.
 - **Lasting or fad.** Lasting as a tool.
 - **Urd today.**
   - The gallery and the image gallery layer have twelve tones. One of them is a duotone in the accent colour: the picture in greyscale with the accent laid over it in `mix-blend-mode: color` (code: `gallery-layout.js`, `styles/base.css`).
-  - The image block has brightness, contrast, saturation and blur, twelve looks with a two-colour duotone, and a colour overlay with a strength, set in the image editor (code: `picture.js`, 0.7.29.1-3), and sixteen blend modes (0.7.9.4).
+  - The image block has brightness, contrast, saturation and blur, twelve looks with a two-colour duotone, and a colour overlay with a strength, set in the image editor (code: `picture.js`, 0.7.29.1-3), and sixteen blend modes (0.7.9.4). Six ready pairs and a strength come in 0.7.43.3.
   - See D30.
 
 ### P3
