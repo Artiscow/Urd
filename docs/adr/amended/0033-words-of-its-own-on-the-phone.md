@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0033](../0033-words-of-its-own-on-the-phone.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-24
+
+Decision 2 amended 24 December 2026 (the words every screen shares written in the phone view too, and what a field in the settings writes there; decided 23 December 2026 in round 9 of the admin's redesign).
+
+2. **Writing in the phone view writes the phone's words, and formatting goes where the words are.** The typing says it is the phone's, and the editor keeps only the typed words that differ from the desktop's; words typed back to the desktop's are the desktop's again. Formatting made in the phone view (bold, italics, a colour) writes the words it is made on: shared words, so it reaches both layouts, or the phone's own, so it reaches the phone only. A style for the whole text is the design's and reaches both. The desktop's frame is never written from the phone view.
+
 ## Until 2026-12-03
 
 Decisions 2 and 4 amended 3 December 2026 (formatting in the phone view, the words' row among the phone's settings).

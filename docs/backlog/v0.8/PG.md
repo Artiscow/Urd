@@ -20,6 +20,10 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
     Exists today: the field contract (`key`, `type`, `label`, `hint`, `placeholder`, `min`, `max`, `step`, `options`) passed to the admin by `urd.js` and drawn by `menu/families/Fields.svelte`, with no condition; the core's own settings already shown only where they are relevant.
     Needs: nothing first.
     Done when: a plugin field with a condition is absent from the element menu until the condition holds, and keeps its stored value while hidden. A node test fails a block definition whose condition names a field the block does not declare.
+  - [ ] PG-5 An image, a longer text and a list among a plugin's settings (Shopify, Webflow, Builder.io, Puck; round 9, decided 23 December 2026): the field contract gets three more kinds of field. An image field opens Urd's own image picker and keeps the image with its alt text. A longer text is a field of several lines. A list holds entries with fields of their own, and a pressed entry takes the settings column, as an entry in a core block's list does. Without them a plugin builds a panel of its own, which the search in the settings cannot reach.
+    Exists today: six kinds of field, `text`, `number`, `toggle`, `select`, `place` and `link` (`menu/families/Fields.svelte`); a colour field comes with 0.7.43.9.19 and a field's own tab and group with 0.7.43.2; a plugin that needs more draws a config panel of its own.
+    Needs: nothing first.
+    Done when: a plugin block that declares an image, a longer text and a list gets the three in the settings, drawn with the same controls as a core block's, and the search finds each. What the owner puts in them reaches the plugin's render on the published page. A node test holds the kinds in the plugin guide against those the admin draws.
 
 ## As the items stood until 7 December 2026
 

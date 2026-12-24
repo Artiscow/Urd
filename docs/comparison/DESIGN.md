@@ -179,8 +179,8 @@ So a page-layout pattern becomes a section preset of placed blocks on the deskto
   - WCAG 2.2.2 Pause, Stop, Hide (level A): moving content that starts by itself and lasts more than five seconds needs a way to pause or stop it ([W3C](https://www.w3.org/WAI/WCAG22/Understanding/pause-stop-hide.html), primary). The criterion has been in WCAG since 2.0, so it is inside the Norwegian floor.
 - **Accordions.** Use them when readers need only a few sections; avoid them when most of the content is needed ([NN/g](https://www.nngroup.com/articles/accordions-on-desktop/), primary).
 - **Urd today.**
-  - The gallery's slides view advances every 5 s by default and stands still under reduced motion. A manual step restarts the timer rather than stopping it, and there is no pause button (code: `blocks/gallery.js`).
-  - The ribbon block and the gallery's ribbon view pause under the pointer and while keyboard focus is inside them (`:focus-within`, `styles/base.css`); a tap on a phone stops them only because the browser emulates `:hover`, which is not specified behaviour and lets go at the next tap elsewhere. There is no control that pauses them and stays, and a hold that lasts only while the pointer or focus is there is not a pause in WCAG's sense. The calendar's Band design has a «Pause» option with a button (code).
+  - The gallery's slides view advances every 5 s by default and stands still under reduced motion. It has a pause button, and a step made by hand stops it for good (code: `blocks/gallery.js`).
+  - The ribbon block and the gallery's ribbon view pause under the pointer and while keyboard focus is inside them (`:focus-within`, `styles/base.css`); a tap on a phone stops them only because the browser emulates `:hover`, which is not specified behaviour and lets go at the next tap elsewhere. Each has a pause button that stays paused, or a pause on touch where the owner chooses it (`bandPauseControl` in `blocks/ribbon.js`, 0.7.0.51). The calendar's Band design has a «Pause» option with a button (code).
   - The FAQ is built on `<details name>` (code).
   - See D25.
 

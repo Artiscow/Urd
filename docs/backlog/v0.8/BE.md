@@ -4,9 +4,9 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
 
 - [ ] To be weighed: **Editing backgrounds and elements as Canva does**: a weighing of which of Canva's tools for backgrounds, pictures and elements (grouping, aligning, cropping on the canvas, effects) Urd's background editor and element menu lack. The image editor of 0.7.29 counts as what Urd already has. The stages below are already decided (the audit of 22 October 2026 and the comparison of 11 October 2026); the weighing covers the rest.
   Done when: the tools found missing are written into this item as stages with their own criteria, or left out with the reason.
-  - [ ] BE-2 Mask shapes on the image block: the owner cuts a picture in the image block to a shape, a circle, an arch, a blob or a polygon, through the CSS property `clip-path`.
+  - [ ] BE-2 Mask shapes on the image block: the owner cuts a picture in the image block to a shape, a circle, an arch, a blob or a polygon, or any other shape of the shape window, which is the one place a shape is chosen or drawn ([ADR-0035](../../adr/0035-shapes.md) decision 1; round 9, decided 23 December 2026). The cut is made through the CSS property `clip-path`, or as a mask where the shape has parts or holes.
     Exists today: the image block's frame takes an aspect ratio and rounded corners (`blocks/image.js`, `IMAGE_ASPECTS` in `push-model.js`); the image gallery background layer already cuts its pictures to shapes such as a circle, an arch, a blob and a hexagon (`GALLERY_SHAPES` in `gallery-layout.js`, `backgrounds/slideshow.js`).
-    Needs: nothing first.
+    Needs: the shape window for every shape (0.7.43.3 The pickers).
     Done when: an image masked as an arch keeps the arch shape when the page is seen at desktop width and at phone width.
   - [ ] BE-3 More section divider shapes: a section divider is the shaped edge, such as a wave, drawn at the top or the bottom of a section. This stage brings more shapes for it, a divider laid over the section's content, a line style for the divider's edge, and a divider's width ([comparison/DESIGN.md](../../comparison/DESIGN.md#recommendations) D61).
     Done when: the steps below are delivered.
@@ -34,6 +34,16 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
     Exists today: a grain layer per section (`backgrounds/grain.js`), and the black-and-white looks per picture, «Black and white» and «Noir» among them (`PICTURE_LOOKS` in `picture.js`) (0.7.29.1-3); nothing in the Theme panel sets a look over the whole site (`panels/ThemePanel.svelte`).
     Needs: nothing first.
     Done when: the owner sets black and white and film grain once in the Theme panel, and both show on every page of the published site. For a visitor whose device asks for reduced motion, the grain stands still. With the look switched off, the pages read as before.
+  - [ ] BE-8 What a shape holds and how it blends: words or an image inside a shape, and a blend mode on a shape (Canva, Duda, Squarespace; round 9, decided 23 December 2026).
+    Done when: the steps below are delivered.
+    - [ ] Words or an image in a shape: a shape holds a text, written on the page inside its outline, or an image cut to its outline, chosen in the image picker. Any shape of the shape window can hold them, one from the library and one drawn by hand among them ([ADR-0035](../../adr/0035-shapes.md)). The words keep inside the shape's box and grow it when they need more room.
+      Exists today: a shape with a fill and an edge alone (`blocks/shape.js`, `shape-model.js`); a text laid over a shape as a block of its own.
+      Needs: the mask shapes (BE-2), whose way of cutting an image the shape shares.
+      Done when: a word typed in a star stands inside it at desktop and phone width and moves with it. An image chosen for a shape from the library shows cut to the shape's outline, with an alt text of its own.
+    - [ ] A blend mode on a shape: a shape meets the section's background and the blocks under it with a blend mode and a strength, in the image block's words and with its row.
+      Exists today: «Blend» and its strength on the image block (`pictureBlend`, `blendStrength` and `PICTURE_BLENDS` in `picture.js`, `blocks/image.js`); none on a shape.
+      Needs: nothing first.
+      Done when: a shape set to «Multiply» darkens the image under it on the published page, and a shape with no blend mode looks as before.
 
 ## As the items stood until 7 December 2026
 

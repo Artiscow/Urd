@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0035](../0035-shapes.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2026-12-24
+
+Decision 5 amended 24 December 2026 (the edge's thickness and line in the window, and what a shape block's Design holds beside it; decided 23 and 24 December 2026 in round 9 of the admin's redesign).
+
+5. **Shaping by values and drawing by hand are apart, in two tabs.** The shape window has two tabs, «Shapes» and «Custom». «Shapes» holds the values' sliders; «Custom» takes the shape over as points, where they are dragged, each corner is set and a part is added. The handover goes one way: a drawn shape keeps the values it came from beside its points, and taking the drawing away returns to them. Beside the shape the window holds the colours of what it shapes: the fill, the edge, the mark and each part.
+
 ## Until 2026-12-03
 
 Decisions 2 to 5 amended 3 December 2026 (shapes in parts with holes and colours, shipped shapes as points, the library and the window's two tabs).

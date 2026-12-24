@@ -435,7 +435,7 @@ Measured on [urdweb.pages.dev](https://urdweb.pages.dev/) (measured), with the s
 - **Images** (`blocks/image.js:72-73`): `loading='lazy'` and `decoding='async'` on every image, the hero too; no `width`/`height`, no `srcset`, no `fetchpriority`.
 - **Fonts and third parties.** System font stacks only, so 0 font bytes and no third-party requests.
 - **Extras.** robots.txt has 4 lines and no AI or Content-Signal lines; the sitemap has 7 `<loc>` entries and 0 `<lastmod>`; there is no llms.txt.
-- **Own finding in the source.** The video block creates the YouTube or Vimeo iframe at once, lazily but with no click to load (`blocks/video.js:143`); the privacy side is in [FEATURES.md](FEATURES.md).
+- **Own finding in the source.** A YouTube or Vimeo frame is created only when the visitor presses the cover over it (`embed-cover.js`, 0.7.24.1.1); the privacy side is in [FEATURES.md](FEATURES.md).
 
 ```
 <script src="/assets/engine/0.7.4/theme-init.js"></script>

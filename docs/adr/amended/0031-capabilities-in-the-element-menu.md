@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0031](../0031-capabilities-in-the-element-menu.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-24
+
+The last consequence amended 24 December 2026 (a calendar's texts always shown as rows in Design; decided 24 December 2026 in round 9 of the admin's redesign).
+
+- The image's and the calendar's own capabilities stand with the shared ones; a block's own capability whose card a tool of its bar opens keeps the id of the fold it was, so the tool finds it. Of the other families' groups, sorted on 11 November 2026, the button's colours and the ribbon's stripes are capabilities, and so are the calendar's text fields and, since 12 November 2026, an uploaded film's playback, a group that starts with nothing on; every other group stands as a fold, a block's content and its look being its core, and a group that is on from the start (the checkout's seller) staying a fold.
+
 ## Until 2026-12-03
 
 Decisions 1, 3, 5 and 6 amended 3 December 2026 (one way to add beside the search, tabs in place of areas, Pinned gone); the title changed with them.
