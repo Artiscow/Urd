@@ -92,3 +92,5 @@ The dated overviews of backlog items moved from one phase to another, old place 
 **Moved from v0.7 to v0.8 on 19 December 2026** (decided 19 December 2026, in the news round): the words and reading time while writing, in the writing mode's top bar and in a text's settings, placed with **0.7.48.1 An audit panel in the editor** when the writing mode was drawn, and the page's word count and reading time beside the audit panel's heading outline, from its step «The search checks and the outline's figures», now «The search checks», are v0.8 **WR-3 Words and reading time** in Writing.
 
 **Moved from v0.7 to after v1.0 on 19 December 2026** (decided 19 December 2026, in the news round): «Folding phones», a step of **0.7.43.1 The shell**, is the after-v1.0 item **Folding phones**.
+
+**Moved from v0.8 to v0.7 on 24 December 2026** (decided 24 December 2026, while the owed boards were redrawn): the line's own opacity, a setting of v0.8 ER-J, is the opacity every block gets in «Lock, hide and opacity», a step of **0.7.47 The layers panel**.

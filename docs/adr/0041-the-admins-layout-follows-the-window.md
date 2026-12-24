@@ -1,7 +1,7 @@
 # ADR-0041: The admin's layout follows the window
 
 Date: 16 December 2026
-Status: Accepted. Decided in the news round on the canvas «News round · writing on the page», from the plan for the admin's layout by window and its review, and drawn as LY1.2, LY2.3, LY3.2 and LY4 (BACKLOG 0.7.43.1). [ADR-0016](0016-panel-language.md) decision 3, [ADR-0030](0030-admin-designs.md) decision 2 and [ADR-0038](0038-the-admins-visual-language.md) decisions 5 and 6 were amended with it. Decision 5 amended 19 December 2026 (the choice's name and row, «Layout» in the Panels group of Urd settings with «By the window» its default; decided in the news round), earlier text in [amended/](amended/0041-the-admins-layout-follows-the-window.md).
+Status: Accepted. Decided in the news round on the canvas «News round · writing on the page», from the plan for the admin's layout by window and its review, and drawn as LY1.2, LY2.3, LY3.2 and LY4 (BACKLOG 0.7.43.1). [ADR-0016](0016-panel-language.md) decision 3, [ADR-0030](0030-admin-designs.md) decision 2 and [ADR-0038](0038-the-admins-visual-language.md) decisions 5 and 6 were amended with it. The consequence on the phone layout from 600 px wide amended 24 December 2026 («Publish» and «Save» open at the right side there; decided 24 December 2026 as the owed boards of the admin's redesign were redrawn), earlier text in [amended/](amended/0041-the-admins-layout-follows-the-window.md).
 
 ## Context
 
@@ -29,5 +29,5 @@ The field lays out by window, not by device. Material Design's window classes br
 - One function decides the layout from the width, the height, the main pointer, «Text size» and the owner's choice, and a `node --test` table holds it, the windows of LY1.2 among its rows.
 - Rows and targets grow to touch sizes by the layout instead of by `pointer: coarse` alone.
 - The top bar's fold steps follow the layout: the computer bar must fit from 1024 px counted, the tablet bar's search narrows to its magnifier, and the phone bar holds its marks at 44 px while the page's name gives way.
-- In the phone layout from 600 px wide a destination opens at the side at full height, and in the computer layout under 1280 px a block's settings take an open panel's place ([ADR-0016](0016-panel-language.md) decision 3).
+- In the phone layout from 600 px wide a destination opens at the left side at full height, and «Publish» and a contributor's «Save» open at the right, 390 px wide; in the computer layout under 1280 px a block's settings take an open panel's place ([ADR-0016](0016-panel-language.md) decision 3).
 - The layout choice is the one setting of the owner's kept per browser; every other stays with the person, as ADR-0030 decision 2 has it.

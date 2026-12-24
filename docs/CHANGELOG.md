@@ -8,6 +8,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.7.11 - Twelve groups of owed redraws agreed and written into the plan, and plain words for a visitor when nothing can be sent - 24 December 2026
+
+- A visitor who pressed the button on a form, a checkout or a newsletter with nowhere to send read «The form has no recipient address.», «The checkout is missing a recipient or endpoint.» or «The newsletter has no recipient or endpoint.». The three texts say what was not sent, why, and to get in touch another way, in the site dictionaries that had them and in the Swedish language pack.
+- Twelve of the seventeen groups of boards that rounds 6 to 9 left out of date are drawn again on the canvas «Urd admin, the owed redraws», agreed, and moved onto «Urd admin, the agreed design». Groups 8, 9a, 9d, 9g and 9i, 83 boards, are still to draw.
+- The record of 0.7.43 gains a section on the round, with what was not taken and the names that change when each surface is built.
+- BACKLOG's steps follow the redrawn boards: their «Drawing» lines, the names after ADR-0040, and what was decided along the way for the Publish menu, the form fields in the theme, the phone's sheets, a contributor's «Save» menu, collections, products and Urd settings.
+- Two steps are new in 0.7.43: «Words typed on a phone» in 0.7.43.2, where words typed on a phone change the desktop too, and «A publish on its way, not on the site yet, or turned down» in 0.7.43.7.
+- The page's background becomes a list of layers in v0.8, as a stage of its own (CV-8), and a side area's too (CV-7).
+- Writing in v0.8 (WR-2): a footnote opens at its number, with «Notes in the margin» as a choice, and an image or a table in a text is shared between the desktop and the phone.
+- A line's opacity moves from v0.8 ER-J to the one every block gets in 0.7.47.
+- In v1.1 «New product» shows only the kinds of product an owner can make (SHOP-11).
+- ADR-0016 decision 1, ADR-0030 decisions 2 and 4, ADR-0032 decision 3, ADR-0033 decision 2 and its last rejected alternative, ADR-0038 decision 4 and a consequence of ADR-0041 are amended to what was decided.
+- The maps gain what editors say while nothing waits, while a site is built and when a publish fails, a suggested deletion and a denial, a background for the whole page, where a footnote is read, and what form fields can look like for a whole site. Four rows no longer say that the admin marks kinds of product as «Server version only».
+- Four faults stand under «Bugs»: «Discard drafts» deletes other people's saved drafts, the words on the checkout's payment buttons are too faint, the red words of an error are too faint, and what a visitor has typed in a form or a checkout is lost when the phone is turned. The last two were found while the three new texts were looked at.
+
+The independent review before the commit found these:
+
+1. A decision stood in no step: a row under «Links» in Site ends in three dots, and its link takes the panel. The Site tab's step has it.
+2. The step on the form fields said that a site built before looks as it did, while the checkout, the newsletter and a product's quantity take a new look with it. It says so, and names how each is drawn today.
+3. A press on a shortcut in the link launcher opens it, which ADR-0016 decision 1 allowed for the footer's links alone. The decision names both.
+4. The step on a contributor's «Save» menu read as if discarding drafts saved them, and the step on a publish on its way let its rows vanish at the next publish. Both are written again.
+5. A line's opacity stood in two places of the plan at once, and the kinds of product were still «marked» in the plan for a server version. Each stands in one way.
+6. Several steps and maps kept names and places the round changed, among them «Reset this group», «the shared picture picker» and Urd settings «docked at the side». They have the new ones.
+7. The map's row on what an editor says about a publish told one of its three states for Urd. It tells all three.
+8. «Blocks shown first» was named with no word of what it shows. Its step says what «Suggested» holds, and that the setting takes the place of «New block menu».
+9. The newsletter's text in Northern Sami could be read as «you did not have to be signed up», and the Swedish one as «you were not reported». Both are written again.
+
 ### 0.7.43.7.10 - The settings of every block family drawn and agreed - 24 December 2026
 
 - Round 9 of the admin's redesign is drawn and agreed, after a field check for each of twenty-five kinds of block: the settings of every block family, what they all share, a block in a story, and several blocks selected. The drawings stand on «Urd admin, the agreed design», page «The block families», in place of its board «To be drawn». Fifty-one older boards they leave out of date carry an orange note «Owed from round 9», and the board «Owed» lists all 184 that rounds 6 to 9 left so. The variants not taken stand on «Admin Redesign, not taken».

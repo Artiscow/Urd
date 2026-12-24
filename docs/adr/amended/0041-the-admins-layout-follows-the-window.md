@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0041](../0041-the-admins-layout-follows-the-window.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2026-12-24
+
+The consequence on the phone layout from 600 px wide amended 24 December 2026 («Publish» and «Save» open at the right side there; decided 24 December 2026 as the owed boards of the admin's redesign were redrawn).
+
+- In the phone layout from 600 px wide a destination opens at the side at full height, and in the computer layout under 1280 px a block's settings take an open panel's place ([ADR-0016](../0016-panel-language.md) decision 3).
+
 ## Until 2026-12-19
 
 Decision 5 amended 19 December 2026 (the choice's name and row, «Layout» in the Panels group of Urd settings with «By the window» its default; decided in the news round).

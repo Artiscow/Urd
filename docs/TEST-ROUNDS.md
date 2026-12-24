@@ -2,6 +2,13 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.7.11): what a visitor reads when a form, a checkout or a newsletter has nowhere to send
+
+- [ ] On the published page, send a form set to email with no recipient: it says «Your message wasn't sent, because this form has no address to send it to yet. Please contact us another way.» on a site in English, and the same in the site's own language
+- [ ] Send an order from a checkout with no payment service, no recipient and no web address: it says «Your order wasn't sent, because this checkout has no address to send it to yet. Please contact us another way.», and the basket keeps what is in it
+- [ ] Sign up for a newsletter in the footer that has no recipient and no web address: it says «You weren't signed up, because this newsletter has no address to send to yet. Please contact us another way.»
+- [ ] At phone width the three texts wrap inside their form, with nothing cut at the edge
+
 ### Test batch (0.7.0.117): Svelte 5.62.0
 
 - [ ] The admin loads, and the element menu, the panels, the dialogs, undo and the canvas work as before

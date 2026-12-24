@@ -2,6 +2,14 @@
 
 The earlier wording of [ADR-0033](../0033-words-of-its-own-on-the-phone.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-24 (2)
+
+Decision 2 and the last of the alternatives rejected amended 24 December 2026 (words typed on a phone reach the desktop too, one press choosing between every screen and phones only, and a table or an image inside a text shared with the desktop; decided 24 December 2026 as the owed boards of the admin's redesign were redrawn).
+
+2. **Writing in the phone view writes the phone's words, and formatting goes where the words are.** The typing says it is the phone's, and the editor keeps only the typed words that differ from the desktop's; words typed back to the desktop's are the desktop's again. Formatting made in the phone view (bold, italics, a colour) writes the words it is made on: shared words, so it reaches both layouts, or the phone's own, so it reaches the phone only. A style for the whole text is the design's and reaches both. Words that every screen shares, a list's entries and a table's cells among them, are written on the page in the phone view as well; they change the desktop too, and the typing says so. A field in the block's settings follows the same line: in the phone view it writes the phone's own words where the block can have them, and says that it reaches the desktop where it cannot. The desktop's frame is never written from the phone view.
+
+- **Writing in the phone view writes the shared words:** a typo fixed on the phone would be fixed everywhere, but the phone could never say less than the desktop, which is what the phone view is for.
+
 ## Until 2026-12-24
 
 Decision 2 amended 24 December 2026 (the words every screen shares written in the phone view too, and what a field in the settings writes there; decided 23 December 2026 in round 9 of the admin's redesign).

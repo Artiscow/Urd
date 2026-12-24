@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0038](../0038-the-admins-visual-language.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2026-12-24
+
+Decision 4 amended 24 December 2026 (the reset of the theme named «Reset to template's look»; decided 24 December 2026 as the owed boards of the admin's redesign were redrawn).
+
+4. **The selection, removals and the focus keep looks of their own.** The selection on the page is one blue in every theme by default, so it stands apart from whatever colours the owner's page has; «Selection colour» in Urd settings can give it the theme's accent instead. Removals («Delete», the bins, «Log out») and the two resets of a whole («Restore defaults» and «Reset to the template's look») stand on the removal's red: a dark red in the dark versions and a clearer red with white in the light ones, and in «Custom» the one that suits the lightness of its Background. Keyboard focus is shown on the control itself and never as a ring around it: a 2 px line on the control's own edge in the focus line's colour, its fill and shadow kept; on the accent and on the removal's red the line stands 2 px inside the edge in the colour of the button's words, and the pointer moves the fill instead; a field that is typed in takes the line at 1 px, 2 px under «More contrast»; a row is framed whole, the row of a switch or a tick box too, or the switch alone where the row holds another control; a slider's thumb grows; and a handle over a picture or beside the page turns white in a thin near-black casing and grows. What is chosen is marked by a fill, or by the accent with a tick, never by a neutral line, and the pointer and the focus never share a look. In forced colours the focus is a real outline in the system's highlight, and what is chosen has a thicker border with a tick.
+
 ## Until 2026-12-23
 
 Decisions 3 to 6 amended 23 December 2026 (keyboard focus shown on the control's own edge in place of the ring of two bands, a focus line of its own in the themes, what is chosen marked by a fill or a tick, quiet text held on every ground it stands on, the sizes of an icon that stands alone, and the three dots and a layer's eye among the marks that stand without a word; decided 23 December 2026 in round 8 of the admin's redesign).

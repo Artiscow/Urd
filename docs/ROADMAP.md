@@ -116,7 +116,7 @@ Also in the phase (details in [BACKLOG.md](BACKLOG.md)): the documentation round
 
 Until v0.6, `template/` was both workshop and demo (urdweb); from v0.6 the template is its own repo, and Urd-Design is the first site that lives as a real user's.
 
-- **Moved to v0.7 (2 December 2026):** «Reset the theme» from the blank start (C126), now «Reset to the template's look» in 0.7.43.4 The site's look.
+- **Moved to v0.7 (2 December 2026):** «Reset the theme» from the blank start (C126), now «Reset to template's look» in 0.7.43.4 The site's look.
 - **Moved to v0.7 (6 December 2026):** restoring an earlier publish, undoing an Urd update, fetching the current version again, one editing size per site, board handover, the blank start with full page templates, touch-friendliness for the admin and the content-only editing mode, now 0.7.43.9 Admin features built with their panels.
 
 **Gate:** Urd-Design survives the update without loss of content or manual intervention - promise 2 proven in practice, not just in the test suite.
