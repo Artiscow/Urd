@@ -71,7 +71,7 @@ test('every hover handler of the editing layer that opens, switches, closes or d
     assert.ok(leaves.test(handler.body) || only.test(handler.body), `${m[1]} at ${src.slice(0, m.index).split('\n').length}: ${handler.body.split('\n')[0]}`);
   }
   assert.deepEqual([...neutral].sort(), [...NEUTRAL.keys()].sort(), 'each handler let through still stands');
-  // The ones named in AGENTS.md's rule: the + New block menu's group rows and the button that acts at its second press.
+  // The rule in docs/CODE-RULES.md, hybrid devices: the + New block menu's group rows and the button that acts at its second press.
   assert.match(src, /tab\.addEventListener\('pointerenter', \(event\) => \{\s*if \(event\.pointerType !== 'mouse' \|\| !menu\.classList\.contains\('urd-abm-slim'\)\) return;/);
   assert.match(src.slice(src.indexOf('function armedButton(')), /^function armedButton\([\s\S]*?btn\.addEventListener\('pointerleave', \(e\) => \{ if \(e\.pointerType === 'mouse'\) disarm\(\); \}\);/);
 });

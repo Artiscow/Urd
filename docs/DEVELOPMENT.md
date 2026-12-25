@@ -40,7 +40,8 @@ cd editor && npm run validate
 
 CI (`.github/workflows/tests.yml`) runs the same on every push and PR,
 plus the editor build. CodeQL, Dependabot and dependency review guard
-security and dependencies.
+security and dependencies. `node scripts/codeql.mjs` runs the same JavaScript
+scan locally, before a push; the script's header says how to install the tool.
 
 The first `npm install` creates `package-lock.json`; it is to be committed, so that all machines get identical dependency versions.
 

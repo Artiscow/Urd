@@ -75,11 +75,13 @@ test('validVariants: a variant must be a size and a colour the product has, in t
   assert.equal(validVariants([{ id: 'skjerf', qty: 1, variant: 'Rød · Blå' }], dotted), true, 'a colour name that holds the separator');
 });
 
-test('titleWords: the plain words of a rich title, read in one pass, and a title typed as plain text left as it is', () => {
+test('titleWords: the plain words of a rich title, its entities read once, and a title typed as plain text left as it is', () => {
   assert.equal(titleWords('Linje<br>to&nbsp;<span style="color:#fff">rød</span>'), 'Linje to rød');
   assert.equal(titleWords('Kaffe & te, 3 < 5; R&D'), 'Kaffe & te, 3 < 5; R&D');
   assert.equal(titleWords('&amp;lt;b&amp;gt; &#8211; &#x2013; &hellip;'), '&lt;b&gt; \u2013 \u2013 &hellip;', 'an entity is read once, and one unknown stands');
   assert.equal(titleWords('&#0;&#x7FFFFFF;Kake'), '&#x7FFFFFF;Kake');
+  assert.equal(titleWords('<<b>script>Kake'), 'Kake', 'the text around a tag that is out never joins into a new tag');
+  assert.equal(titleWords('<scr<b>ipt>Kake<<br>br>til'), 'Kake< br>til');
   assert.equal(titleWords(undefined), '');
 });
 

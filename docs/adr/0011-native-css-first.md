@@ -23,9 +23,9 @@ Urd's engine is dependency-free vanilla JS served raw. Components built «the ol
 
 - Building on primitives deletes fragile JS and gives better accessibility «for free» (the dialog's focus trap and focus return, the popover's light dismiss).
 - The invariant holds: the props shape is not changed by a pure render rework, so no migration is needed; if a rebuild changes props, [ADR-0005] applies as usual.
-- New engine lessons are pinned in [AGENTS.md]. The rule about `@supports` gating and «fallback = end state» is a fixed checkpoint in the test rounds.
+- New lessons about the code are pinned in [CODE-RULES.md]. The rule about `@supports` gating and «fallback = end state» is a fixed checkpoint in the test rounds.
 - Where a primitive is not mature enough (native masonry), we deliberately wait; see [CODE.md](../comparison/CODE.md#not-ready-or-deliberately-not-taken), «Not ready, or deliberately not taken».
 
 [ADR-0010]: 0010-disclosure-navigation.md
 [ADR-0005]: 0005-versioning-and-migration.md
-[AGENTS.md]: ../../AGENTS.md
+[CODE-RULES.md]: ../CODE-RULES.md

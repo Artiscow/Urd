@@ -8,6 +8,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.119 - CodeQL's two alerts, a CodeQL scan before a push, and the mistakes that come back in the code in a rules file of their own - 25 December 2026
+
+- CodeQL raised two «Incomplete multi-character sanitization» alerts on 0.7.0.118: the tags in a product's title were taken out once on its way to the payment page, so the text around a tag could join into a new one, and a test's stand-in did the same. `titleWords` (`functions/_lib/order.js`) takes tags out until none is left, and the stand-in in `tests/rich-line.test.mjs` splits on them.
+- CodeQL's alerts showed only after a push. `scripts/codeql.mjs` makes its JavaScript scan locally, on the paths the workflow scans, and tells every alert but the ones it lists as judged harmless; AGENTS.md has it run at a push with code changes, where the tool is installed.
+- AGENTS.md's longest section, «Engine lessons», was read in every session, code or not. It stands in the new `docs/CODE-RULES.md`, the five lessons a test holds written as four shorter ones, and the lessons on themed dropdowns and the help card stand in `editor/ADMIN-RULES.md`; AGENTS.md goes from about 4,600 words to about 3,700, and what pointed to the section, ADR-0011 among them, points to the new file.
+- The two CodeQL pitfalls stand there as four, with tags taken out in one pass and regexes that backtrack, and `docs/CODE-RULES.md` gains rules for the mistakes this log's reviews found again and again: late answers, keys and focus, controls without a name, undo steps, drags, ids in copies, new fields, lengths, contrast, full storage, tests that pass with the change taken out, and what a change leaves behind.
+- Seven drags end on `pointerup` alone, so one the browser breaks off stays on. The fault stands under Bugs in BACKLOG.
+
+The independent review before the commit found these:
+
+1. CodeQL passes over a file it cannot parse and still ends as done, so the new script said that nothing was wrong after a scan with files left out. It names the files and ends with 2 (`unreadOf`).
+2. A scan that broke off ended with the code for alerts, and a wrong path in `CODEQL` was told as a tool not installed. Both say what is wrong and end with 2.
+3. Other queries chosen in the workflow, or a tool older than GitHub's, would have made the two scans differ with no word of it. A test holds that the workflow chooses none, and the script prints its version.
+4. What the script prints and ends with had no test. It is the pure `report`, tested.
+5. The script's words on installing the tool fitted Linux on x64 alone. They cover the other systems.
+6. The stand-in in `tests/rich-line.test.mjs` joined the words around a tag with nothing between, against the new rule. It puts a space there.
+7. That functions never have locale infrastructure had fallen out of the rules, and the line on how paths are read did not cover those in `template/`. Both are in `docs/CODE-RULES.md`.
+8. A comment in `tests/canvas-hover.test.mjs` still named AGENTS.md for the rule on hybrid devices. It names the new file.
+
 ### 0.7.0.118 - Bug Fixes: forms, the basket and the checkout, the map, the calendar, saved drafts, and words too faint to read, eighteen faults in all - 25 December 2026
 
 - «Discard drafts», and undoing the last publish, deleted every saved draft on the drafts branch, whoever had saved it. Both take the person's own saved drafts alone (`functions/api/github/drafts.js`, `state/saved.svelte.js`).

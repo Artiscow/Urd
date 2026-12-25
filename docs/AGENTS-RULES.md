@@ -1,6 +1,6 @@
 # Rules weighed for AGENTS.md
 
-This file holds rules proposed for [AGENTS.md](../AGENTS.md), or for the file of one area beside it ([editor/ADMIN-RULES.md](../editor/ADMIN-RULES.md) for the admin, [docs/DOCUMENT-RULES.md](DOCUMENT-RULES.md) for the documents), that are not written in yet, so each can be evaluated and discussed before it is. A rule leaves this file when it is written into its file, and its story then goes into CHANGELOG with that commit. A rule turned down moves to «Turned down» at the foot, with the date, and the reason where one was given.
+This file holds rules proposed for [AGENTS.md](../AGENTS.md), or for the file of one area beside it ([editor/ADMIN-RULES.md](../editor/ADMIN-RULES.md) for the admin, [docs/DOCUMENT-RULES.md](DOCUMENT-RULES.md) for the documents, [docs/CODE-RULES.md](CODE-RULES.md) for the code), that are not written in yet, so each can be evaluated and discussed before it is. A rule leaves this file when it is written into its file, and its story then goes into CHANGELOG with that commit. A rule turned down moves to «Turned down» at the foot, with the date, and the reason where one was given.
 
 A rule keeps its number while it is weighed, so a number is never reused.
 

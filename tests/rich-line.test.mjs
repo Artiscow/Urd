@@ -33,7 +33,7 @@ test('the line gives its markup on when it changed, the empty name when it holds
   const given = [];
   const typed = [];
   const el = { innerHTML: 'Kake' };
-  const plain = (html) => html.replace(/<[^>]*>/g, '').trim();
+  const plain = (html) => html.split(/<[^>]*>/).join(' ').trim();
   const [draw, commit, paste] = new Function('line', 'setRichHtml', 'plainText', 'trimLine', 'empty', 'onchange', 'document',
     `let held = null; let markup = '';\n${['draw', 'commit', 'insert', 'onPaste'].map(part).join('\n')}\nreturn [draw, commit, onPaste];`)(
     el, (node, html) => { node.innerHTML = html; }, plain, trimLine, 'Untitled', (html) => given.push(html), { execCommand: (...args) => typed.push(args) });

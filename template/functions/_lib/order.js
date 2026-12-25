@@ -214,11 +214,23 @@ export function validQuantities(order, catalogs) {
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
 
-/** The plain words of a product's title, which is rich text: its markup out and its entities read, in one pass, on one line. */
+const TAG = /<\/?[a-z][^<>]*>/gi;
+const BREAK = /^<(?:br|\/?p|\/?div)\b/i;
+
+/** A text with its tags out, a space where one broke the line, until none is left: the text around a tag can join into a new one. */
+function withoutTags(text) {
+  let before;
+  do {
+    before = text;
+    text = text.replace(TAG, (tag) => (BREAK.test(tag) ? ' ' : ''));
+  } while (text !== before);
+  return text;
+}
+
+/** The plain words of a product's title, which is rich text: its tags out, then its entities read once, on one line. */
 export function titleWords(title) {
-  return String(title ?? '')
-    .replace(/<\/?[a-z][^<>]*>|&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (all, dec, hex, name) => {
-      if (all[0] === '<') return /^<(?:br|\/?p|\/?div)\b/i.test(all) ? ' ' : '';
+  return withoutTags(String(title ?? ''))
+    .replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (all, dec, hex, name) => {
       if (name) return ENTITIES[name.toLowerCase()] ?? all;
       const code = dec ? Number(dec) : parseInt(hex, 16);
       return code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : '';

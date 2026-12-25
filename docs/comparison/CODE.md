@@ -56,7 +56,7 @@ Urd has by design hit the architecture the field is moving towards. Worth saying
 
 **Modern CSS already in use.** The measured base.css holds `@container` 12 times, `light-dark()` 5 (14 with `content/theme.css`), `:has()` 26, `@view-transition` 1, `animation-timeline` 2 (parallax under `@supports (animation-timeline: view())`), reduced-motion queries 16, `:focus-visible` 24, `color-mix()` 193, `interpolate-size` 4 and `anchor-name` 2 ([urdweb.pages.dev](https://urdweb.pages.dev/), measured). Only Shopify Horizon used more modern CSS among the sites measured.
 
-**Build-side invariants already coded** (the engine lessons in [AGENTS.md](../../AGENTS.md)):
+**Build-side invariants already coded** (the rules in [CODE-RULES.md](../CODE-RULES.md)):
 
 - Ids from `crypto.getRandomValues`, since `crypto.randomUUID` does not exist on insecure origins.
 - Listeners scoped by an AbortController that is aborted on re-render, so nothing stacks.

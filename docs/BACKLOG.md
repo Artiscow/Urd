@@ -1573,6 +1573,10 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
   Exists today: the theme's colours set as `--urd-color-*` on the section (`applySectionTheme` in `theme.js`); the text's colour written once, on `body` in `base.css`, so a section inherits the page's; the blocks that write their own from the token (`stats.css`, `cart.css` and some others) are right.
   Needs: nothing first.
   Done when: a heading, a text and a form on each section theme are read in the section's own text colour, on the light and the dark look, in the editor and on the published page, at least 4.5:1 against the ground, or as well as the theme's own pair; a colour the owner has chosen stands; and a test holds it.
+- [ ] **A drag the browser breaks off never ends** (found 25 December 2026, reading the code for the rules in CODE-RULES.md): seven drags let go only when the pointer is lifted. When the browser takes the pointer away in the middle of one, as it can on a touch screen, the drag stays on, and the next movement over the same place goes on changing the colour, the crop, the angle or the width with nothing pressed.
+  Exists today: the side menu's width (`renderNav` in `nav.js`), a block's rotation handle (`rotHandle` in `preview-edit.js`), the colour field of the two colour pickers (`color-picker.js` and `lib/ColorPicker.svelte`), a colour's handle on a gradient's bar (`startHandleDrag` in `section/BackgroundEditor.svelte`), and the frame moved and the crop handle dragged in the image editor (`startMove` and `startCrop` in `lib/PictureEditor.svelte`), which all end on `pointerup` alone; the other drags end on `pointercancel` too.
+  Needs: nothing first.
+  Done when: each of the seven ends when the browser breaks it off, with its listeners gone and at most one undo step written, and a test that breaks each off holds it.
 - [ ] **A collection's feed links to the front page** (found 13 December 2026, reading the code for the news round's field check): in the RSS feed written for a news, notices or publications collection, the channel's link and the link of an entry with no link of its own are the site's root, while the comment beside the code says such an entry gets the feed's own address.
   Exists today: `buildRssXml` in `feeds.js`; the feed written at publishing, its addresses from the admin's origin, in `editor/src/state/publish.svelte.js`.
   Needs: a news story's own page («A story's own page» in 0.7.43.7), where a story's title leads unless another place is chosen (decided 16 December 2026). The channel's link, and an entry with no page or link of its own, lead to the page that shows the collection (decided 19 December 2026, G11 in the news round's field check «Field check News · 3 of 3 · Publishing a post and where posts show», page «Content and Site»).
@@ -1646,7 +1650,7 @@ Before the UI kit is built:
 
 At any time, beside the drawing and the building:
 
-- [ ] **The bugs that need nothing first**: every fault under [Bugs](#bugs-bad-functions-and-stuff-that-needs-fixing) whose «Needs:» line says «nothing first». Eighteen are fixed (0.7.0.118); one is left, «Text on a section theme keeps the page's colour», found while they were looked at.
+- [ ] **The bugs that need nothing first**: every fault under [Bugs](#bugs-bad-functions-and-stuff-that-needs-fixing) whose «Needs:» line says «nothing first». Eighteen are fixed (0.7.0.118); two are left, both found since: «Text on a section theme keeps the page's colour» and «A drag the browser breaks off never ends».
   Needs: nothing first.
   Done when: no fault under Bugs has «nothing first» in its «Needs:» line.
 - [ ] **A release before the rebuild**, to be weighed: 0.7.12, tagged 27 November 2026, is the last release, and nothing says how releases go while the admin is half rebuilt. A release now brings the mended faults, the top bar and the colour themes to the sites before the panels change.

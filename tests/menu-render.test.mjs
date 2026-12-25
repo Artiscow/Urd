@@ -171,7 +171,7 @@ test('«Settings in a group» stands in a fold\'s foot in the full menu, under t
   assert.match(fold, /onclick=\{\(\) => takeAway\(name\)\}/, 'an added row is listed to take away');
   assert.match(fold, /dispatchEvent\(new CustomEvent\('setting-back'\)\)[\s\S]*folds\.hide\(surface, id, name\)/, 'taken away: back to the standard, then hidden');
   assert.match(readFileSync(new URL('../editor/src/lib/rows/Setting.svelte', import.meta.url), 'utf8'), /addEventListener\('setting-back', back\)/, 'a setting row answers with its own way back');
-  // A mouse resting on the chip opens the list; a touch does not (AGENTS.md, hybrid devices).
+  // A mouse resting on the chip opens the list; a touch does not (docs/CODE-RULES.md, hybrid devices).
   assert.match(fold, /function hoverIn\(event\) \{\s*if \(event\.pointerType !== 'mouse'\) return;/);
 });
 
