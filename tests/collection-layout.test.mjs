@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLLECTION_LAYOUTS, collectionLayoutOf, movable, sameColorName, entryMatches, entryPosition, afterRemoval, tableColumns, cellText } from '../editor/src/lib/collection-layout.js';
+import { COLLECTION_LAYOUTS, collectionLayoutOf, movable, sameColorName, entryMatches, entryPosition, afterRemoval, tableColumns, cellText, blockSources } from '../editor/src/lib/collection-layout.js';
 
 /** A stand-in for the editor's plainTitle: the words of a simple rich text. */
 const plain = (html) => String(html).split(/<[^>]*>/).join(' ').replace(/\s+/g, ' ').trim();
@@ -54,4 +54,12 @@ test('the table shows a product\'s shop fields and another kind\'s date and text
   assert.equal(cellText('colors', entry, plain), 'Grønn, Rosa');
   assert.equal(cellText('text', entry, plain), 'Saftig');
   assert.equal(cellText('memberPrice', entry, plain), '');
+});
+
+test('the collection block lists no collection of products, but keeps one it already shows', () => {
+  const ids = ['nytt', 'varer', 'egne'];
+  const view = { nytt: { kind: 'news' }, varer: { kind: 'products' }, egne: { kind: 'custom' } };
+  assert.deepEqual(blockSources(ids, view), ['nytt', 'egne']);
+  assert.deepEqual(blockSources(ids, view, 'varer'), ids);
+  assert.deepEqual(blockSources(['ukjent'], {}), ['ukjent'], 'a collection not read yet stays');
 });

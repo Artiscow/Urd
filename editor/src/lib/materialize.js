@@ -17,10 +17,10 @@ export function materializeField(obj, field, name, files) {
   obj[field] = `/${path}`;
 }
 
-/** One collection entry's images: the main image + the product colors' images (kind products); and a PDF its link goes to. */
-export function materializeEntryImages(entry, files) {
-  materializeField(entry, 'image', entry.title, files);
-  for (const color of entry.colors ?? []) materializeField(color, 'image', `${entry.title}-${color.name}`, files);
+/** One collection entry's images, named by the title's plain words: the main image + the product colors' images (kind products); and a PDF its link goes to. */
+export function materializeEntryImages(entry, files, name = entry.title) {
+  materializeField(entry, 'image', name, files);
+  for (const color of entry.colors ?? []) materializeField(color, 'image', `${name}-${color.name}`, files);
   publishHeldFiles(entry, files);
 }
 

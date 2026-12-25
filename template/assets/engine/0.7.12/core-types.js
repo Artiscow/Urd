@@ -48,9 +48,9 @@ export const CORE_BLOCKS = {
   audio: () => withSheets(import('./blocks/audio.js'), 'audio').then((m) => m.audioBlock),
   product: () => withSheets(beside(import('./blocks/product.js'), import('./blocks/collection.js'), import('./collections.js'), import('./picture.js'), import('./sanitize.js'), import('./shop.js')), 'product', 'collection').then((m) => m.productBlock),
   cart: () => withSheets(beside(import('./blocks/cart.js'), import('./shop.js')), 'cart').then((m) => m.cartBlock),
-  checkout: () => withSheets(beside(import('./blocks/checkout.js'), import('./contact-checks.js'), import('./contact-model.js'), import('./contact-profiles.js'), import('./footer-model.js'), import('./shop.js')), 'checkout').then((m) => m.checkoutBlock),
+  checkout: () => withSheets(beside(import('./blocks/checkout.js'), import('./contact-checks.js'), import('./contact-model.js'), import('./contact-profiles.js'), import('./footer-model.js'), import('./shop.js'), import('./typed.js')), 'checkout').then((m) => m.checkoutBlock),
   map: () => withSheets(beside(import('./blocks/map.js'), import('./embed-cover.js'), import('./osm.js'), import('./picture.js')), 'map').then((m) => m.mapBlock),
-  form: () => withSheets(beside(import('./blocks/form.js'), import('./form-model.js')), 'form').then((m) => m.formBlock),
+  form: () => withSheets(beside(import('./blocks/form.js'), import('./form-model.js'), import('./typed.js')), 'form').then((m) => m.formBlock),
   calendar: () => beside(import('./blocks/calendar.js'), import('./blocks/calendar-load.js'), import('./sanitize.js')).then((m) => m.calendarBlock),
   ribbon: () => withSheets(beside(import('./blocks/ribbon.js'), import('./ribbon-model.js')), 'ribbon').then((m) => m.ribbonBlock),
 };

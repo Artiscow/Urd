@@ -8,7 +8,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  validOrderPayload, orderAmountMinor, validVariants, validQuantities, quantityProblems, quantityLimits, orderLineItems, orderDescription, currencyExponent,
+  validOrderPayload, orderAmountMinor, validVariants, validQuantities, quantityProblems, quantityLimits, orderLineItems, titleWords, orderDescription, currencyExponent,
   makeReference, isReference, orderCurrency, vatRegistered, returnUrl, cancelUrl, PROVIDERS, pageCheckout,
   priceChanges, buyerKey, hasBuyerKey, sessionAnswer, majorAmount, variantProblems,
 } from '../template/functions/_lib/order.js';
@@ -75,6 +75,14 @@ test('validVariants: a variant must be a size and a colour the product has, in t
   assert.equal(validVariants([{ id: 'skjerf', qty: 1, variant: 'Rød · Blå' }], dotted), true, 'a colour name that holds the separator');
 });
 
+test('titleWords: the plain words of a rich title, read in one pass, and a title typed as plain text left as it is', () => {
+  assert.equal(titleWords('Linje<br>to&nbsp;<span style="color:#fff">rød</span>'), 'Linje to rød');
+  assert.equal(titleWords('Kaffe & te, 3 < 5; R&D'), 'Kaffe & te, 3 < 5; R&D');
+  assert.equal(titleWords('&amp;lt;b&amp;gt; &#8211; &#x2013; &hellip;'), '&lt;b&gt; \u2013 \u2013 &hellip;', 'an entity is read once, and one unknown stands');
+  assert.equal(titleWords('&#0;&#x7FFFFFF;Kake'), '&#x7FFFFFF;Kake');
+  assert.equal(titleWords(undefined), '');
+});
+
 test('orderLineItems and orderDescription: the lines with title, variant and minor-unit prices; the description cut at the limit', () => {
   const items = orderLineItems([{ id: 'kake', qty: 2, variant: 'Stor' }, { id: 'boller', qty: 1 }], CATALOGS);
   assert.deepEqual(items, [
@@ -82,6 +90,8 @@ test('orderLineItems and orderDescription: the lines with title, variant and min
     { id: 'boller', name: 'Kanelboller', qty: 1, unit: 4950, total: 4950 },
   ]);
   assert.equal(orderLineItems([{ id: 'gratis', qty: 1 }], CATALOGS), null);
+  const rich = [{ kind: 'products', entries: [{ id: 'te', title: '<b>Ny</b> kaffe &amp; te', price: 90 }, { id: 'tom', title: '<b></b>', price: 10 }] }];
+  assert.deepEqual(orderLineItems([{ id: 'te', qty: 1 }, { id: 'tom', qty: 1 }], rich).map((line) => line.name), ['Ny kaffe & te', 'tom'], 'the buyer reads the title\'s words, never its markup');
   const text = orderDescription([{ id: 'kake', qty: 2, variant: 'Stor' }], { name: 'Kari', email: 'kari@forening.no', phone: '' });
   assert.equal(text, '2 x kake (Stor) - Kari / kari@forening.no');
   const long = orderDescription(Array.from({ length: 12 }, (_, i) => ({ id: `produkt-${i}`, qty: 1 })), {}, 100);

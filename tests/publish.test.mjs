@@ -201,6 +201,26 @@ test('a new page never goes out without its page file: a blank one is published 
   assert.ok(JSON.parse(seen.file('content/site.json').content).pages.some((p) => p.id === 'new-page'));
 });
 
+test('a basket with no checkout to lead to is asked about before a publish, and one with a checkout is not', async () => {
+  const shop = clone(OM_OSS);
+  shop.sections[0].blocks.push({ id: 'kurv', type: 'cart', version: 1, props: { variant: 'button', href: '', currency: 'kr' }, frames: { desktop: { x: 0, y: 0, w: 20, h: 40, z: 1, rot: 0 } } });
+  const site = { ...SITE, nav: { ...SITE.nav, cart: { show: false } }, pages: SITE.pages.filter((p) => p.id === 'om-oss') };
+  const asked = [];
+  const ask = async ({ sections = [] }) => { asked.push(...sections.map((s) => s.heading)); return false; };
+  editing({ published: site, pages: { 'om-oss': shop } });
+  shellState.askConfirm = ask;
+  layer();
+  await publishState.publish();
+  assert.ok(asked.includes(ta('confirm.basket.title')), asked.join(', '));
+  asked.length = 0;
+  shop.sections[0].blocks.push({ ...shop.sections[0].blocks.at(-1), id: 'kasse', type: 'checkout', version: 2, props: {} });
+  editing({ published: site, pages: { 'om-oss': shop } });
+  shellState.askConfirm = ask;
+  layer();
+  await publishState.publish();
+  assert.ok(!asked.includes(ta('confirm.basket.title')), asked.join(', '));
+});
+
 test('publishing waits while an update deploys, and after a revert until the admin is loaded again', async () => {
   const draft = { ...SITE, site: { ...SITE.site, title: 'A new name' } };
   for (const [flag, message] of [['updateBusy', 'update.publishBlocked'], ['revertedSinceLoad', 'status.revertReloadBeforePublish']]) {

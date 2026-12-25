@@ -5,65 +5,34 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
+import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
+import { makeGroupHelpers } from '../editor/src/menu/groups.js';
 
 const { checkoutBlock } = await engineImport('blocks/checkout.js');
+const { standardPayments } = await engineImport('shop.js');
 const { siteLang } = await engineImport('i18n.js');
 const sites = Object.fromEntries(await Promise.all(['nb', 'en-GB', 'tr', 'nn', 'se'].map(async (lang) =>
   [lang, (await engineImport(`locales/site/${lang}.js`)).default.strings])));
 sites.sv = (await import(new URL('../template/plugins/lang-sv/locales/site/sv.js', import.meta.url).href)).default.strings;
 
-/** The smallest element stub the checkout render needs. */
-class StubElement {
-  constructor(tag) {
-    this.tagName = tag.toUpperCase();
-    this.children = [];
-    this.className = '';
-    this.hidden = false;
-    this.isConnected = true;
-    this.ownText = '';
-    this.attributes = {};
-    this.value = '';
-    this.listeners = {};
-    this.classList = { toggle() {} };
-  }
-
-  get textContent() { return this.ownText + this.children.map((c) => c.textContent).join(''); }
-
-  set textContent(value) {
-    this.children = [];
-    this.ownText = value == null ? '' : String(value);
-  }
-
-  appendChild(child) { this.children.push(child); return child; }
-
-  append(...children) { for (const child of children) this.appendChild(child); }
-
-  prepend(child) { this.children.unshift(child); }
-
-  setAttribute(name, value) { this.attributes[name] = String(value); }
-
-  addEventListener(type, fn) { this.listeners[type] = fn; }
-}
-
 /** What this tab remembers between renders: the last order's record. */
 const session = new Map();
 
 /** The page globals the block reads, over a basket; the returned function takes them away again. */
-function holdGlobals(cart) {
+function holdPage(cart) {
   const store = new Map([['urd-cart', JSON.stringify(cart)]]);
-  const globals = {
-    document: { createElement: (tag) => new StubElement(tag), addEventListener() {} },
+  return holdGlobals({
+    document: stubDocument(),
     window: { addEventListener() {} },
     location: { search: '', href: 'https://example.org/checkout', pathname: '/checkout' },
     localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v), removeItem: (k) => store.delete(k) },
     sessionStorage: { getItem: (k) => session.get(k) ?? null, setItem: (k, v) => session.set(k, v), removeItem: (k) => session.delete(k) },
-  };
-  for (const [name, value] of Object.entries(globals)) Object.defineProperty(globalThis, name, { value, configurable: true, writable: true });
-  return () => { for (const name of Object.keys(globals)) delete globalThis[name]; };
+  });
 }
+
 /** Renders the block over a basket and returns its form. */
 function renderCheckout(cart, props, site, preview = false) {
-  const release = holdGlobals(cart);
+  const release = holdPage(cart);
   try {
     const el = new StubElement('div');
     checkoutBlock.render(el, { ...checkoutBlock.defaults(), ...props }, { preview, site });
@@ -139,11 +108,38 @@ test('the seller stands under the order buttons from the Site panel, and the blo
 
 test('the payment buttons follow the settings: Vipps, a card at Vipps, and nothing for a provider that is off', () => {
   const buttonsOf = (props) => renderCheckout(CART, props).children.find((c) => c.className === 'urd-checkout-buttons').children.map((b) => b.textContent);
-  assert.deepEqual(buttonsOf({ recipient: 'post@example.org' }), [sites.nb['shop.sendOrder']]);
-  assert.deepEqual(buttonsOf({ payments: { vipps: true, card: 'vipps' } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps'], sites.nb['shop.payWithCard']]);
-  assert.deepEqual(buttonsOf({ payments: { card: 'vipps' } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithCard']]);
-  assert.deepEqual(buttonsOf({ payments: { card: 'stripe', vipps: true } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps'], sites.nb['shop.payWithCard']], 'one card button whichever provider');
-  assert.deepEqual(buttonsOf({ payments: { vipps: true, card: 'stripe', paypal: true } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps'], sites.nb['shop.payWithCard'], sites.nb['shop.payWithPaypal']], 'every provider, in the order of PAY_PROVIDERS');
+  const recipient = 'post@example.org';
+  assert.deepEqual(buttonsOf({ recipient }), [sites.nb['shop.sendOrder']]);
+  assert.deepEqual(buttonsOf({ recipient, payments: { vipps: true, card: 'vipps' } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps'], sites.nb['shop.payWithCard']]);
+  assert.deepEqual(buttonsOf({ recipient, payments: { card: 'vipps' } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithCard']]);
+  assert.deepEqual(buttonsOf({ recipient, payments: { card: 'stripe', vipps: true } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps'], sites.nb['shop.payWithCard']], 'one card button whichever provider');
+  assert.deepEqual(buttonsOf({ recipient, payments: { vipps: true, card: 'stripe', paypal: true } }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps'], sites.nb['shop.payWithCard'], sites.nb['shop.payWithPaypal']], 'every provider, in the order of PAY_PROVIDERS');
+});
+
+test('with a provider on, the order button stands only where an order can be sent; without one it always stands', () => {
+  const buttonsOf = (props) => renderCheckout(CART, props).children.find((c) => c.className === 'urd-checkout-buttons').children.map((b) => b.textContent);
+  assert.deepEqual(buttonsOf({ payments: { vipps: true } }), [sites.nb['shop.payWithVipps']]);
+  assert.deepEqual(buttonsOf({ payments: { vipps: true }, endpoint: 'https://example.org/order' }), [sites.nb['shop.sendOrder'], sites.nb['shop.payWithVipps']]);
+  assert.deepEqual(buttonsOf({}), [sites.nb['shop.sendOrder']]);
+  // The instructions go with the button: they are the payment of an order that has nowhere to go.
+  const manual = [{ id: 'a', label: 'Vipps', text: '12345' }, { id: 'b', label: '', text: 'Betal ved henting' }];
+  const ways = (props) => renderCheckout(CART, props).children.filter((c) => /urd-checkout-(?:vipps|paychoice)/.test(c.className)).length;
+  assert.equal(ways({ payments: { vipps: true, manual } }), 0);
+  assert.equal(ways({ payments: { vipps: true, manual: manual.slice(0, 1) } }), 0);
+  assert.equal(ways({ payments: { vipps: true, manual }, recipient: 'post@example.org' }), 1);
+  assert.equal(ways({ payments: { manual } }), 1);
+});
+
+test('a reset of the payment settings turns every provider off and keeps the instructions as they were written', () => {
+  const manual = [{ id: 'a', label: 'Vipps', text: '12345' }, { id: 'b', label: '', text: 'Betal ved henting' }];
+  const props = { payments: { vipps: true, card: 'stripe', paypal: true, capture: 'now', manual } };
+  assert.deepEqual(standardPayments(props), { vipps: false, card: 'none', paypal: false, capture: 'ship', manual });
+  // Through the menu's own group: the reset writes it, and a group that holds nothing but instructions counts as unchanged.
+  const group = makeGroupHelpers(() => props, (id, patch) => Object.assign(props, patch)).groupOf('checkout-payment', { payments: standardPayments(props) });
+  group.reset();
+  assert.deepEqual(props.payments.manual, manual);
+  assert.equal(props.payments.vipps, false);
+  assert.equal(makeGroupHelpers(() => props, () => {}).groupOf('checkout-payment', { payments: standardPayments(props) }).reset, null);
 });
 
 test('one payment instruction stands as a line above the order summary; a row still being typed is left out', () => {
@@ -166,7 +162,7 @@ test('two or more payment instructions are a radio group above the order summary
   assert.equal(options.length, 3);
   const radios = options.map((o) => o.children[0]);
   assert.ok(radios.every((r) => r.type === 'radio' && r.name === radios[0].name && !r.checked), 'one group, nothing chosen in advance');
-  assert.deepEqual(radios.map((r) => r.value), ['0', '1', '2']);
+  assert.deepEqual(radios.map((r) => r.value), ['a', 'b', 'c'], 'each known by its instruction\'s id, whatever its place');
   assert.equal(options[0].children[1].textContent, 'VippsVipps til 12345', 'the name, then the instruction');
   assert.equal(options[0].children[1].children[1].className, 'urd-checkout-paychoice-text');
   assert.equal(options[1].children[1].textContent, 'Betal ved henting', 'an instruction without a name is its own name');
@@ -275,7 +271,7 @@ test('the mailto draft carries the seller\'s details, so the buyer\'s sent mail 
 test('a pay button on a site without functions, or without the keys, says payment is not set up; another failure says try again', async () => {
   const realFetch = globalThis.fetch;
   const answer = async (status) => {
-    const release = holdGlobals(CART);
+    const release = holdPage(CART);
     try {
       const el = new StubElement('div');
       checkoutBlock.render(el, { ...checkoutBlock.defaults(), payments: { vipps: true } }, { preview: false, site: {} });
@@ -283,7 +279,7 @@ test('a pay button on a site without functions, or without the keys, says paymen
       const pay = form.children.find((c) => c.className === 'urd-checkout-buttons').children.find((b) => b.textContent === sites.nb['shop.payWithVipps']);
       globalThis.fetch = async () => ({ ok: false, status, json: async () => null });
       await pay.listeners.click();
-      return form.children.find((c) => c.className === 'urd-checkout-status').textContent;
+      return form.children.find((c) => c.classList.contains('urd-checkout-status')).textContent;
     } finally {
       globalThis.fetch = realFetch;
       release();
@@ -299,7 +295,7 @@ test('the published checkout names the providers on test keys in a line at the t
   const realFetch = globalThis.fetch;
   const asked = [];
   const render = async (answers, preview = false) => {
-    const release = holdGlobals(CART);
+    const release = holdPage(CART);
     globalThis.fetch = async (url) => {
       asked.push(url);
       const provider = String(url).split('/')[3];
@@ -329,7 +325,7 @@ test('the published checkout names the providers on test keys in a line at the t
 test('a pay button in the draft view tells the function so, and the published page does not', async () => {
   const realFetch = globalThis.fetch;
   const sent = async (search) => {
-    const release = holdGlobals(CART);
+    const release = holdPage(CART);
     globalThis.location = { ...globalThis.location, search };
     const bodies = [];
     globalThis.fetch = async (url, init) => {

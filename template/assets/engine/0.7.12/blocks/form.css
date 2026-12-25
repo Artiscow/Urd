@@ -45,12 +45,6 @@ textarea.urd-form-input {
   resize: vertical;
 }
 
-/* Native select and date input for visitors */
-.urd-form-select,
-.urd-form-input[type="date"] {
-  color-scheme: light dark;
-}
-
 .urd-form-checkrow .urd-form-label {
   font-weight: 400;
 }
@@ -58,7 +52,7 @@ textarea.urd-form-input {
 .urd-form-error {
   min-height: 0;
   font-size: 0.8em;
-  color: #e05252;
+  color: var(--urd-error);
 }
 
 .urd-form-hp {
@@ -75,7 +69,7 @@ textarea.urd-form-input {
   padding: 10px 20px;
   font: inherit;
   font-weight: 600;
-  color: #fff;
+  color: var(--urd-color-accent-text, var(--urd-color-bg));
   background: var(--urd-color-accent);
   border: 0;
   border-radius: var(--urd-radius-sm);

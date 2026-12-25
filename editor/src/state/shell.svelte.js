@@ -271,7 +271,7 @@ function onKeydown(e) {
       previewState.endLook();
       return;
     }
-    if ((e.ctrlKey || e.metaKey) && ['z', 'y', 'd', 'v', 'x'].includes(e.key.toLowerCase()) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement)) {
+    if ((e.ctrlKey || e.metaKey) && ['z', 'y', 'd', 'v', 'x'].includes(e.key.toLowerCase()) && !(e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target?.isContentEditable)) {
       e.preventDefault();
       return;
     }

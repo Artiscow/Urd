@@ -4,6 +4,14 @@
  */
 import { isSafeHref, isSafeImage } from './nav-model.js';
 import { ICON_LIBRARY, iconSvg } from './icons.js';
+import { t } from './i18n.js';
+
+/** An icon's name in the page's language; a brand's name has no translation. */
+function iconName(icon) {
+  const { label, labelKey } = ICON_LIBRARY[icon];
+  const name = t(labelKey);
+  return name === labelKey ? label : name;
+}
 
 /**
  * One validated link, or null when it cannot be drawn: a library icon or own image, a safe address (isSafeHref) and a label (else the icon's, else the address).
@@ -18,7 +26,7 @@ export function linkEntry(raw) {
   const icon = ICON_LIBRARY[iconId] ? iconId : '';
   const image = typeof raw.image === 'string' && isSafeImage(raw.image) ? raw.image : '';
   if (!icon && !image) return null;
-  const label = typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim() : (icon ? ICON_LIBRARY[icon].label : url);
+  const label = typeof raw.label === 'string' && raw.label.trim() ? raw.label.trim() : (icon ? iconName(icon) : url);
   return { id: typeof raw.id === 'string' ? raw.id : '', icon, image, label, url };
 }
 
@@ -51,7 +59,7 @@ export function leavesSite(url) {
 }
 
 /**
- * Site migration 4 -> 5 on a clone: footer.social's entries with an icon join the site's links, labelled by the icon's label or id; footer.social is dropped.
+ * Site migration 4 -> 5 on a clone: footer.social's entries with an icon join the site's links, named by the icon alone; footer.social is dropped.
  */
 export function liftFooterSocial(file) {
   const social = Array.isArray(file?.footer?.social) ? file.footer.social : null;
@@ -61,7 +69,7 @@ export function liftFooterSocial(file) {
   const existing = Array.isArray(lifted.site.links) ? lifted.site.links : [];
   const moved = social
     .filter((s) => s && typeof s.icon === 'string' && s.icon.trim())
-    .map((s, i) => ({ id: `link-${existing.length + i + 1}`, icon: s.icon.trim(), label: ICON_LIBRARY[s.icon.trim()]?.label ?? s.icon.trim(), url: typeof s.url === 'string' ? s.url.trim() : '' }));
+    .map((s, i) => ({ id: `link-${existing.length + i + 1}`, icon: s.icon.trim(), url: typeof s.url === 'string' ? s.url.trim() : '' }));
   lifted.site.links = [...existing, ...moved];
   delete lifted.footer.social;
   return lifted;

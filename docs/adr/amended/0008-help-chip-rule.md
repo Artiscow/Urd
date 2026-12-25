@@ -1,6 +1,21 @@
-# Amendments to ADR-0008: The help chip rule («?» on everything with special functions)
+# Amendments to ADR-0008: The help card rule (a help card on everything with special functions)
 
 The earlier wording of [ADR-0008](../0008-help-chip-rule.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
+
+## Until 2026-12-25
+
+Decisions 1 to 4 and the consequences amended 25 December 2026 (a block's help opens from «Help» in its bar's «More» in place of a «?» in the bar; decided 25 December 2026, since the admin is not to have too many «?» and none of the drawings of the blocks' settings agreed 24 December 2026 has one in the bar). The title was «The help chip rule («?» on everything with special functions)».
+
+1. **All blocks, sections and elements with SPECIAL functions must have a help chip** in the preview: a «?» that opens a persistent help card where ALL the functions are explained, one line per function. The card stays until you click outside or press Escape, so it can be read in peace. «Special» means: something beyond the move/scale/delete standard all blocks have (dedicated editing surfaces, conventions in the content, panels, automation).
+2. **One shared helper owns the form**: [hint.js](../../../template/assets/urd/hint.js) (stable plugin API path, ADR-0013). The chip is shown only with the editing chrome in the preview, never in Clean view, never for visitors: on a block it is the last tool on the block's toolbar, so it shows with the bar (on hover, and while the block is selected) and never stands under another tool; on a host without a bar it shows on hover. Nobody makes their own variants.
+3. **The rule applies to the core AND plugins alike.** Plugin authors import the same helper through the plugin API and attach it only in the preview. The requirement is stated in plugins/README.md.
+4. New blocks with special functions deliver the chip in the same push as the function.
+
+The consequences:
+
+- Functions are documented WHERE they are used; the user guide remains the overview, not the reference for individual blocks.
+- Checkpoint in test rounds: do new special functions have a chip? (Belongs in the phase gates' checklists.)
+- The help card's texts are short and go through translation keys: one sentence per line; if a line grows longer, the function is probably too complex or the chip is in the wrong place.
 
 ## Until 2026-11-10
 

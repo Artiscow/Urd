@@ -15,6 +15,7 @@
   import EntryFields from './EntryFields.svelte';
   import { collectionActions } from './actions.js';
   import { keepScroll } from '../../lib/scroll-place.js';
+  import { focusWords } from '../../lib/rich-line.js';
 
   const ed = getContext('urd-editor');
   const act = collectionActions(ed);
@@ -54,11 +55,7 @@
     const [copy] = ed.duplicateEntries(id, [entry.id]);
     if (!copy) return;
     ed.panelEntry = copy;
-    tick().then(() => {
-      const title = document.querySelector('.ct-drawer [data-field="title"]');
-      title?.focus();
-      title?.select();
-    });
+    tick().then(() => focusWords(document.querySelector('.ct-drawer [data-field="title"]')));
   }
 
   function close() {
@@ -70,11 +67,7 @@
   function newEntry() {
     query = '';
     ed.panelEntry = ed.addCollectionEntry(id);
-    tick().then(() => {
-      const title = document.querySelector('.ct-drawer [data-field="title"]');
-      title?.focus();
-      title?.select();
-    });
+    tick().then(() => focusWords(document.querySelector('.ct-drawer [data-field="title"]')));
   }
 
   function deleteEntry() {
@@ -85,7 +78,7 @@
 
   /** Ctrl+A ticks every row shown; Escape clears the ticks, else goes back to the page, unless a field or a picker inside answers it. */
   function onKey(e) {
-    const inField = e.target instanceof Element && e.target.closest('input:not([type="checkbox"]), textarea, [popover], .dd, .dp-overlay, .cp');
+    const inField = e.target instanceof Element && e.target.closest('input:not([type="checkbox"]), textarea, [contenteditable], [popover], .dd, .dp-overlay, .cp');
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a' && !inField) {
       e.preventDefault();
       setTicks(withTicks(ticks, rowIds, true));

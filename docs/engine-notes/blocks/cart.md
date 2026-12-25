@@ -28,6 +28,8 @@ The basket drawer as a reusable factory: the block AND the nav basket
 (nav.js) build the same drawer. The caller attaches the dialog to the DOM
 and calls open()/refresh().
 
+Where neither the block nor the menu names a checkout page, the drawer looks for one itself: the first page in the register that is shown and holds a checkout block. The register does not say what a page holds, so the pages' files are read, one at a time until one is found, and only as the drawer first opens with goods in it: a site whose basket has a page chosen reads nothing, and neither does a visitor who never opens the basket. Where a page could not be read and no checkout was found, the search is made again the next time the drawer opens, so a lost connection never leaves the basket without a way on. In the preview and the draft view a page's draft is read ahead of its published file, since the checkout may stand on a page not published yet.
+
 ## `cartBlock › render › let openArmed`
 
 While editing, the drawer opens only when the block was already selected

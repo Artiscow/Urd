@@ -59,6 +59,9 @@ test('an entry and a block: the same content gives the same path, so a republish
   materializeEntryImages(entry, files);
   assert.equal(files.length, 2, 'two fields, two entries in the list');
   assert.equal(files[0].path.split('-').pop(), files[1].path.split('-').pop(), 'the same hash');
+  const rich = { title: '<b>Kaffe</b> &amp; te', image: PNG };
+  materializeEntryImages(rich, [], 'Kaffe & te');
+  assert.match(rich.image, /^\/media\/images\/kaffe-te-/, 'the file is named by the title\'s plain words');
   const block = { type: 'image', props: { src: '/media/images/kake-1a2b3c4d.webp', alt: 'Kake' } };
   materializeBlockImages(block, files);
   assert.equal(files.length, 2, 'a published path adds nothing');

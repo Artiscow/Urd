@@ -41,6 +41,8 @@ let available = $state(null);
 /** The drafts branch's head as last read, and its index. */
 let head = null;
 let index = $state.raw({ version: 1, parts: {} });
+/** Who is signed in, as the function names the one who saves. */
+let login = $state('');
 /** The hash of each saved part as this browser last saw it. */
 let seen = $state.raw(readKept(SEEN_KEY));
 /** The hash of each saved part as the Saved tab last showed it, which ends its being new here. */
@@ -181,6 +183,7 @@ async function meetSaved(mayLeave) {
     available = true;
     head = read.body.head ?? null;
     index = indexOf(read.body);
+    login = read.body.login ?? '';
     lastRead = Date.now();
     // The drafts are met as they stand, a change waiting to be written written first.
     flushDrafts();
@@ -221,6 +224,7 @@ function watchSaves() {
     if (!read.ok || !indexOf(read.body)) return;
     head = read.body.head ?? null;
     index = indexOf(read.body);
+    login = read.body.login ?? '';
     noticeNew();
   });
 }
@@ -243,6 +247,7 @@ async function readAgain() {
   available = true;
   head = read.body.head ?? null;
   index = indexOf(read.body);
+  login = read.body.login ?? '';
   return true;
 }
 
@@ -630,12 +635,15 @@ async function afterPublish(names, again = true) {
   keepSeen(next);
 }
 
-/** After Discard drafts, or a revert of the last publish: every saved part goes too. */
+/** The parts this person saved last: the ones a discard takes, another person's never among them. */
+const ownSaved = $derived(available && login ? Object.keys(index.parts).filter((name) => index.parts[name].saver === login) : []);
+
+/** After Discard drafts, or a revert of the last publish: the parts this person saved go too. */
 async function discardSaved() {
   await loadMeeting;
-  if (!available || (head === null && !Object.keys(index.parts).length)) return;
+  if (!ownSaved.length) return;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const res = await post({ expect: head, all: true });
+    const res = await post({ expect: head, mine: true });
     if (res.status === 409 && res.body?.code === 'draftsRace' && attempt === 0) {
       if (!(await readAgain())) return;
       continue;
@@ -646,7 +654,8 @@ async function discardSaved() {
     }
     head = res.body.head;
     index = indexOf(res.body);
-    keepSeen({});
+    // What others saved stays, and stays seen.
+    keepSeen(Object.fromEntries(Object.entries(seen).filter(([name]) => index.parts[name])));
     return;
   }
 }
@@ -665,8 +674,8 @@ export const savedState = {
   get savedList() { return list; },
   get savedFresh() { return fresh; },
   savedDoc: (name) => docs[name]?.doc ?? null,
-  /** How many parts are saved, for Discard's question. */
-  get savedCount() { return available ? Object.keys(index.parts).length : 0; },
+  /** How many saved parts a discard takes, for its question. */
+  get savedCount() { return ownSaved.length; },
   meetOnLoad,
   saveDrafts: save,
   useSaved: openSaved,

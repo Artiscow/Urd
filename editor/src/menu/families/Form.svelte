@@ -9,6 +9,7 @@
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
   import ListEditor from '../../lib/rows/ListEditor.svelte';
   import { makeGroupHelpers } from '../groups.js';
+  import { OPTION_TYPES, changedField, optionsFrom, optionsText } from '../form-fields.js';
   import { pinnedNow } from '../pinned.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
@@ -22,21 +23,14 @@
 
   /* The form's Content: send mode, recipient or endpoint, the fields with short random ids, and the texts; options only for the types that use them. */
   const FORM_FIELD_TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'radio', 'date'];
-  const FORM_OPTION_TYPES = new Set(['select', 'radio']);
   const formFieldId = () => {
     const bytes = crypto.getRandomValues(new Uint8Array(3));
     return 'f' + [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
   };
   function setFormField(i, patch) {
     mutateBlock(`edit:${selectedBlock.blockId}:field${i}`, (b) => {
-      const next = { ...b.props.fields[i], ...patch };
-      if (!FORM_OPTION_TYPES.has(next.type)) delete next.options;
-      else next.options ??= [];
-      b.props.fields[i] = next;
+      b.props.fields[i] = changedField(b.props.fields[i], patch, () => [1, 2].map((n) => ta('form.newOption', { n })));
     });
-  }
-  function setFormFieldOptions(i, text) {
-    setFormField(i, { options: String(text).split(',').map((v) => v.trim()).filter(Boolean) });
   }
   function addFormField() {
     mutateBlock('form-field', (b) => {
@@ -86,9 +80,9 @@
               onchange={(v) => setFormField(i, { type: v })} />
           </span>
           <SwitchRow label={ta('form.required')} title={ta('tip.form.required')} checked={field.required === true} onchange={(on) => setFormField(i, { required: on })} />
-          {#if FORM_OPTION_TYPES.has(field.type)}
-            <input value={(field.options ?? []).join(', ')} placeholder={ta('form.optionsPh')} aria-label={ta('form.optionsPh')}
-              onchange={(e) => setFormFieldOptions(i, e.target.value)} />
+          {#if OPTION_TYPES.has(field.type)}
+            <textarea rows={Math.max(2, (field.options ?? []).length)} value={optionsText(field.options)} placeholder={ta('form.optionsPh')} aria-label={ta('form.optionsPh')}
+              onchange={(e) => setFormField(i, { options: optionsFrom(e.target.value) })}></textarea>
           {/if}
         </div>
       {/snippet}

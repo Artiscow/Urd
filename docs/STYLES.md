@@ -10,6 +10,10 @@ The :root below is Urd's DEFAULT theme as a safe fallback (single values). The s
 
 The default theme follows OS lightness where light-dark() is supported (Baseline 2024), which keeps the first paint from flashing a palette the site does not use. color-scheme makes browser chrome (scrollbar, form fields) match; a manual choice overrides via data-urd-theme (set by theme-init.js before paint). The site's own theme.css wins.
 
+### `.urd-section, :root`
+
+`--urd-error` is the one red every error a visitor reads is written in: the form, the checkout, the basket, the product card and the footer's newsletter. It leans 35 % to the text's colour, so it is a dark red on a light page and a light red on a dark one, each at least 4.5:1 against the page and the surface (tests/visitor-colours.test.mjs). It is set again on each section, since a section theme changes the text's colour there, and a value set on the root alone would keep the page's. The section themes «Inverse» and «Deep» lean it 60 % to the text, and on «Accent» an error is written in the text's own colour, since no red can be read on every accent (`SECTION_THEMES` in theme.js).
+
 ### `html : background`
 
 The canvas background (behind body): on displays with fractional scaling 100vh rounds off and leaves a sub-pixel strip at the bottom where this layer shows. With surface the strip matches the footer and the panels, so it does not read as a dark line.
@@ -154,7 +158,7 @@ A narrow block (its own width, see urd-block): tighter cells, so more of the tab
 
 ### `.urd-audio audio : color-scheme`
 
-The player chrome follows the user's OS theme, like the date picker in the form.
+The player chrome follows the user's OS theme.
 
 ### `.urd-cover`
 
@@ -1344,9 +1348,13 @@ The map's box is its frame (ADR-0025 decision 2): the iframe takes the height le
 
 The form block: the visitor form.
 
-### `.urd-form-select, .urd-form-input[type="date"]`
+### `.urd-form-input`
 
-Native select and date input for visitors (ADR-0009 covers editing UI only): color-scheme lets the popup and the date picker follow the user's OS theme.
+The fields a visitor fills in, the native select and date input among them (ADR-0009 covers editing UI only). None sets a color-scheme of its own: each takes the page root's, which follows the visitor's device until the site or the visitor's own choice settles it, so the dropdown's list and the date picker stand in the same look as the page and the words beside them.
+
+### `.urd-form-submit`
+
+The site's own button colours, as on the checkout: the theme's accent under its accent text or, where the theme names none, `contrast-color()`.
 
 # blocks/product.css, rule by rule
 
@@ -1426,9 +1434,17 @@ The buyer's choice among the payment instructions: the form block's radio rows, 
 
 The summary right above the order buttons (angrerettloven § 16): the order in one line and the total.
 
-### `.urd-checkout-vippspay`
+### `.urd-checkout-send, .urd-checkout-pay`
 
-Pay with Vipps (ADR-0020): the brand color, independent of the theme.
+The order button and the payment buttons (ADR-0020, ADR-0028) are one size, since Vipps asks that no button beside its own is larger. A card's button belongs to no provider's brand, so it keeps the site's own button colours, whose words are the theme's accent text or, where the theme names none, `contrast-color()`.
+
+### `.urd-checkout-pay-wallet`
+
+Pay with Vipps in Vipps's own brand colours, its orange with white words, on the page's light and dark look alike, since buyers know the way to pay by them. White on the orange is 3.1:1, under the 4.5:1 every other button here keeps: the pair is the brand's, and it is held as an exception (decided 25 December 2026).
+
+### `.urd-checkout-pay-paypal`
+
+Pay with PayPal in the gold PayPal recommends first (read 25 December 2026 in PayPal's button style guide), with black words on both looks.
 
 ### `.urd-checkout-confirmation`
 

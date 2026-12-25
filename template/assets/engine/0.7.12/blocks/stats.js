@@ -4,44 +4,49 @@
  * Notes: docs/engine-notes/blocks/stats.md (Urd repository).
  */
 // Only called in preview (after the admin dictionary is loaded): never at module level.
-import { ta, adminLocaleReady } from '../i18n.js';
+import { ta, adminLocaleReady, siteLang } from '../i18n.js';
 
-/**
- * Parses the display value as a number: digits with an optional decimal comma or period, grouped with spaces or thin spaces; anything else gives null.
- * @param {string} value The display value from props
- * @returns {{num: number, decimals: number}|null}
- */
-export function parseStatValue(value) {
-  const text = String(value ?? '').trim();
-  if (!/^\d[\d\s  ]*([.,]\d+)?$/.test(text)) return null;
-  const clean = text.replace(/[\s  ]/g, '');
-  const decimals = clean.includes(',') || clean.includes('.')
-    ? clean.length - Math.max(clean.indexOf(','), clean.indexOf('.')) - 1
-    : 0;
-  return { num: Number.parseFloat(clean.replace(',', '.')), decimals };
+/** The decimal mark of the site's language; a comma where the browser does not know the language. */
+function decimalMark() {
+  const lang = siteLang();
+  try {
+    return Intl.NumberFormat.supportedLocalesOf([lang]).length && new Intl.NumberFormat(lang).format(1.5).includes('.') ? '.' : ',';
+  } catch {
+    return ',';
+  }
 }
 
 /**
- * Formats a number during the count in the SAME form as the target value: the same number of decimals, the same decimal separator and the same grouping.
+ * Parses the display value as a number, thousands grouped or not; null for anything else.
+ * The language's decimal mark decides a lone mark before three digits.
+ * @param {string} value The display value from props
+ * @param {','|'.'} [decimal] The language's decimal mark
+ * @returns {{num: number, decimals: number, mark: string, group: string}|null}
+ */
+export function parseStatValue(value, decimal = ',') {
+  const text = String(value ?? '').trim();
+  const shape = (whole, group, mark = '', tail = '') => ({ num: Number(`${whole.replace(/\D/g, '')}.${tail || 0}`), decimals: tail.length, mark, group });
+  const grouped = text.match(/^([1-9]\d{0,2}(?:([.,])\d{3})(?:\2\d{3})*)(?:([.,])(\d+))?$/);
+  if (grouped) {
+    const [, whole, group, mark, tail] = grouped;
+    const lone = !mark && whole.split(group).length === 2;
+    if (mark !== group && !(lone && group === decimal)) return shape(whole, group, mark, tail);
+  }
+  const plain = text.match(/^(\d[\d\s]*?)(?:([.,])(\d+))?$/);
+  if (!plain) return null;
+  return shape(plain[1], plain[1].match(/\d(\s)\d/)?.[1] ?? '', plain[2], plain[3]);
+}
+
+/**
+ * Formats a number during the count in the form of the target value: its decimals, its decimal mark and its grouping.
  * @param {number} n The number to show
- * @param {string} reference The target value as it stands in props
- * @param {number} decimals The number of decimals from parseStatValue
+ * @param {{decimals: number, mark: string, group: string}} shape The target value's form, from parseStatValue
  * @returns {string}
  */
-export function formatStatValue(n, reference, decimals) {
-  const ref = String(reference ?? '');
-  const comma = ref.includes(',');
-  // The grouping character is taken from the target value itself (normal, hard or narrow space), so the form never changes during the count.
-  const group = ref.match(/\d([\s  ])\d/)?.[1] ?? null;
-  let text = n.toFixed(decimals);
-  if (comma) text = text.replace('.', ',');
-  if (group) {
-    const sep = text.includes(',') ? ',' : '.';
-    const [whole, frac] = decimals ? text.split(sep) : [text, null];
-    const spaced = whole.replace(/\B(?=(\d{3})+(?!\d))/g, group);
-    text = frac == null ? spaced : spaced + sep + frac;
-  }
-  return text;
+export function formatStatValue(n, { decimals, mark, group }) {
+  const [whole, tail] = n.toFixed(decimals).split('.');
+  const spaced = group ? whole.replace(/\B(?=(\d{3})+(?!\d))/g, group) : whole;
+  return tail ? spaced + mark + tail : spaced;
 }
 
 /** How the figure is dressed: bare, in a card, or on a band of the accent colour. */
@@ -130,7 +135,7 @@ export const statsBlock = {
     }
 
     // Count-up on first entrance: only for visitors, only when the value is a number, and never under reduced motion - otherwise the final state stands.
-    const parsed = parseStatValue(props.value);
+    const parsed = parseStatValue(props.value, decimalMark());
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
     if (props.countUp !== false && parsed && parsed.num > 0 && !editable && !reduce
       && typeof IntersectionObserver === 'function') {
@@ -142,7 +147,7 @@ export const statsBlock = {
         const tick = (now) => {
           const t = Math.min(1, (now - start) / duration);
           const eased = 1 - (1 - t) ** 3;
-          value.textContent = formatStatValue(parsed.num * eased, props.value, parsed.decimals);
+          value.textContent = formatStatValue(parsed.num * eased, parsed);
           if (t < 1) requestAnimationFrame(tick);
           else value.textContent = props.value;
         };

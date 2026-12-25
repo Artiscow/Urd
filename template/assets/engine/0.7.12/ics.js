@@ -1102,6 +1102,11 @@ export function laterCount(count) {
   return Math.min(LATER_COUNT.max, Math.max(LATER_COUNT.min, Math.round(n)));
 }
 
+/** The events after the `full` ones a design draws whole, up to as many as nextCount and laterCount hold together. */
+export function laterEvents(occs, props, full = 1) {
+  return occs.slice(full, nextCount(props.nextCount) + laterCount(props.laterCount));
+}
+
 /**
  * Merges occurrences with the same start and title into the first, which takes a signup link or place it lacks; the order is kept.
  * @param {Array<object>} occurrences With `start` and `title` (or `summary`)

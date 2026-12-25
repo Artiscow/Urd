@@ -1,6 +1,6 @@
 /**
  * GET and POST /api/github/drafts: the saved drafts on the branch urd-drafts.
- * GET reads its head and index, or ?parts= texts; POST commits writes and removals.
+ * GET reads its head and index and who asks, or ?parts= texts; POST commits.
  */
 import { gh, ghGraphql, cleanBase64, commitTree } from '../../_lib/github.js';
 import { requirePublisher } from '../../_lib/auth.js';
@@ -52,14 +52,14 @@ function refused(config) {
 export async function onRequestGet({ request, env }) {
   const auth = await requirePublisher(request, env);
   if (auth.response) return auth.response;
-  const { config, token } = auth;
+  const { config, token, user } = auth;
   const clash = refused(config);
   if (clash) return clash;
 
   try {
     const head = await headOf(token, config.repo);
     const asked = new URL(request.url).searchParams.get('parts');
-    if (asked === null) return json({ head, index: await indexAt(token, config.repo, head) });
+    if (asked === null) return json({ head, index: await indexAt(token, config.repo, head), login: user.login });
 
     const names = asked.split(',').filter(Boolean);
     if (!names.length || names.length > 200 || !names.every(isPartName)) {
@@ -104,11 +104,11 @@ export async function onRequestPost({ request, env }) {
   } catch {
     return json({ error: 'Invalid JSON in the request', code: 'badJson' }, 400);
   }
-  const { expect = null, writes = [], removes = [], all = false } = body ?? {};
+  const { expect = null, writes = [], removes = [], mine = false } = body ?? {};
   if (expect !== null && (typeof expect !== 'string' || !/^[0-9a-f]{40}$/.test(expect))) {
     return json({ error: 'expect must be a commit sha or null', code: 'badExpect' }, 400);
   }
-  if (!Array.isArray(writes) || !Array.isArray(removes) || writes.length > 200 || removes.length > 200 || typeof all !== 'boolean') {
+  if (!Array.isArray(writes) || !Array.isArray(removes) || writes.length > 200 || removes.length > 200 || typeof mine !== 'boolean') {
     return json({ error: 'writes and removes must be lists of at most 200 parts', code: 'draftsBadPart' }, 400);
   }
   let size = 0;
@@ -135,8 +135,10 @@ export async function onRequestPost({ request, env }) {
     if (expect !== head) return json({ error: 'The saved drafts changed on another device', code: 'draftsRace', head }, 409);
     const index = await indexAt(token, config.repo, head);
     const written = new Set(writes.map((w) => w.name));
+    // `mine` removes every part the signed-in person saved last, and never another person's.
+    const own = Object.keys(index.parts ?? {}).filter((name) => index.parts[name]?.saver === user.login);
     // Only parts the index lists are removed, so every deletion names a file the branch holds.
-    const gone = (all ? Object.keys(index.parts ?? {}) : removes).filter((name) => isPartName(name) && index.parts?.[name] && !written.has(name));
+    const gone = (mine ? own : removes).filter((name) => isPartName(name) && index.parts?.[name] && !written.has(name));
     if (!writes.length && !gone.length) return json({ head, index });
 
     const next = mergeIndex(index, writes, gone, { login: user.login, now: new Date().toISOString() });

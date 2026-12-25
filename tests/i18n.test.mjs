@@ -237,6 +237,19 @@ for (const dir of localeDirs()) {
   });
 }
 
+test('no key stands twice in a dictionary, where the first would be read by nobody', () => {
+  const files = [...localeDirs().flatMap((dir) => readdirSync(dir).map((file) => new URL(file, dir))),
+    ...languagePacks().flatMap(([id, manifest]) => manifest.languages.flatMap((entry) =>
+      ['site', 'admin'].filter((kind) => entry[kind] === true).map((kind) => new URL(`${id}/locales/${kind}/${entry.code}.js`, PLUGINS))))]
+    .filter((file) => file.href.endsWith('.js'));
+  assert.ok(files.length >= 12, 'the dictionaries are found');
+  for (const file of files) {
+    const keys = [...readFileSync(file, 'utf8').matchAll(/^    '([^']+)':/gm)].map((m) => m[1]);
+    assert.ok(keys.length, `${file.pathname}: the keys are read`);
+    assert.deepEqual(keys.filter((key, i) => keys.indexOf(key) !== i), [], file.pathname);
+  }
+});
+
 test('the site base has fallback date tables with 12/12/7/7 entries', async () => {
   const nb = (await engineImport('locales/site/nb.js')).default;
   assert.equal(nb.dates.months.length, 12);

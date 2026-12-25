@@ -94,7 +94,7 @@
       const now = await snap();
       if (paths.some((path) => now[path] !== null && before[path] !== null && now[path] !== before[path])) {
         setStatus(ta('status.revertDeployed'), 'ok');
-        // The drafts describe the state before the revert, so they go, the saved ones too (ADR-0032).
+        // The drafts describe the state before the revert, so they go, the person's own saved ones too (ADR-0032).
         await ed.discardSaved();
         cancelWaitingDrafts();
         for (const key of Object.keys(localStorage).filter((k) => k.startsWith('urd-draft-'))) {

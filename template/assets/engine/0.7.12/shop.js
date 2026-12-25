@@ -185,6 +185,11 @@ export function paymentsOf(props) {
   };
 }
 
+/** The payment settings a reset leaves: every provider off, and the instructions the owner has written as they stand. */
+export function standardPayments(props) {
+  return { ...paymentsOf({}), manual: paymentsOf(props).manual };
+}
+
 /** Whether a payment provider is switched on, so the prices show the site currency's word. */
 export function anyProvider(payments) {
   return payments.vipps || payments.card !== 'none' || payments.paypal;
@@ -348,4 +353,35 @@ export function writeCart(items) {
     // Full or unavailable storage: the basket lives on in memory for this view.
   }
   document.dispatchEvent(new CustomEvent('urd-cart-change', { detail: { count: cartCount(items) } }));
+}
+
+/** Reads a page's draft by its id, in the preview and the draft view; a visitor's page has none. */
+let readDraftPage = () => null;
+
+/** Lets the baskets read the drafts this tab draws. */
+export function setPageDrafts(read) {
+  readDraftPage = read;
+}
+
+/** A page's draft, or null. */
+export const pageDraft = (id) => readDraftPage(id);
+
+/** Whether a page's data holds a checkout. */
+export const holdsCheckout = (page) => (page?.sections ?? []).some((section) => (section.blocks ?? []).some((block) => block.type === 'checkout'));
+
+/**
+ * The page a basket leads to where none is chosen: the first shown page that holds a checkout, the pages read one at a time until it is found.
+ * @param {Array<{id: string, path: string, hidden?: boolean}>} pages The page register
+ * @param {(entry: object) => Promise<object|null>} read A page's data
+ * @returns {Promise<object|null>} The page's entry in the register; the read's error where none is found and a page could not be read
+ */
+export async function pageWithCheckout(pages, read) {
+  let failed = null;
+  for (const entry of pages ?? []) {
+    if (entry.hidden) continue;
+    const page = await Promise.resolve(read(entry)).catch((err) => { failed = err; });
+    if (holdsCheckout(page)) return entry;
+  }
+  if (failed) throw failed;
+  return null;
 }

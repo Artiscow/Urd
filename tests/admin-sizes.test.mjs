@@ -34,7 +34,7 @@ function rulesOf(name) {
 
 /** A size of its own: anything but one of the three tokens as it stands, an em held up by the small token, or what inherits. */
 function ownSize(value) {
-  const v = value.trim();
+  const v = value.replace(/\s*!important$/, '').trim();
   if (/^var\(--urd-text-(?:title|body|small)\)$/.test(v) || /^max\([\d.]+em, var\(--urd-text-small\)\)$/.test(v)) return false;
   return !/^(?:inherit|initial|unset|1em|100%)$/.test(v);
 }

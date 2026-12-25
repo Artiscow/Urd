@@ -8,9 +8,6 @@ import { daysBetween, isMultiDay } from '../calendar-format.js';
 const dayOf = (occ) => new Date(occ.start);
 const two = (n) => String(n).padStart(2, '0');
 
-/** The events after the featured one, as the block's nextCount and laterCount say (the same slice as the «Coming up» designs). */
-const laterOf = (occs, props, ics) => occs.slice(ics.nextCount(props.nextCount), ics.nextCount(props.nextCount) + ics.laterCount(props.laterCount));
-
 /**
  * «Add to calendar» as a button that opens the event's card, where the ways to add it stand.
  * Null on a cancelled event, and when the card leaves it out (showAdd).
@@ -75,7 +72,7 @@ export function pad(host, occs, props, ics, ui) {
   const add = addButton(hero, props, ui, page, 'urd-cal-pad-add');
   if (add) buttons.appendChild(add);
   if (buttons.childElementCount) body.appendChild(buttons);
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     const list = ui.el('div', 'urd-cal-pad-later');
     for (const occ of later) list.appendChild(laterRow(occ, ui, 'urd-cal-pad-row'));
@@ -332,7 +329,7 @@ export function marquee(host, occs, props, ics, ui) {
     }
     board.appendChild(text);
   }
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     board.appendChild(ui.tx('later', 'urd-cal-mq-soon'));
     const rows = ui.el('div', 'urd-cal-mq-rows');

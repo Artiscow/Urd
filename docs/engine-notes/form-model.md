@@ -12,6 +12,10 @@ Visitor input is NEVER treated as HTML: the values are URL-encoded for
 mailto and sent as JSON to an optional endpoint. The honeypot is a hidden
 field that bots fill in; when it is filled in, the submission is discarded.
 
+## `isRequired`
+
+A required dropdown or radio group with no options left has nothing a visitor could choose, so it is not held as required: the rest of the form can still be sent.
+
 ## `validate`
 
 Validates the collected values against the field definitions.

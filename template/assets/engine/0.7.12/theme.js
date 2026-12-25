@@ -273,12 +273,15 @@ export const SECTION_THEMES = {
     '--urd-color-text': 'var(--urd-base-accent-text)',
     '--urd-color-accent': 'var(--urd-base-accent-text)',
     '--urd-color-accent-text': 'var(--urd-base-accent)',
+    // No red can be read on every accent, so an error is written as the text is.
+    '--urd-error': 'var(--urd-base-accent-text)',
   },
   inverse: {
     '--urd-color-bg': 'var(--urd-base-text)',
     // 78/22 (not 88/12): the cards (surface) need enough separation from the inverted background, or they turn muddy.
     '--urd-color-surface': 'color-mix(in srgb, var(--urd-base-text) 78%, var(--urd-base-bg))',
     '--urd-color-text': 'var(--urd-base-bg)',
+    '--urd-error': 'color-mix(in srgb, #e5383b 40%, var(--urd-base-bg))',
   },
   // Soft: the accent as a faint pastel tint across the whole section.
   soft: {
@@ -296,6 +299,7 @@ export const SECTION_THEMES = {
     '--urd-color-bg': 'color-mix(in srgb, var(--urd-base-accent) 30%, var(--urd-base-text))',
     '--urd-color-surface': 'color-mix(in srgb, var(--urd-base-accent) 40%, var(--urd-base-text))',
     '--urd-color-text': 'var(--urd-base-bg)',
+    '--urd-error': 'color-mix(in srgb, #e5383b 40%, var(--urd-base-bg))',
   },
   // Highlighted cards: the section stays Standard, only the surface (the cards) is tinted.
   highlighted: {

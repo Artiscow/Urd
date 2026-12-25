@@ -24,7 +24,7 @@ import { PAGE_SCHEMA_VERSION, liftPageFile, phoneCells, phoneHeight, MOBILE_ROOM
 import { makeId } from '$engine/sections/presets.js';
 import { anchorError, takenAnchors } from '$engine/anchor-model.js';
 import { setLinkOn } from '../lib/link-edit.js';
-import { readCart, writeCart, cartAdd, itemKey } from '$engine/shop.js';
+import { readCart, writeCart, cartAdd, itemKey, pageWithCheckout } from '$engine/shop.js';
 import { createDraftStore, flushDrafts } from '../lib/draftStore.js';
 import { layoutKey, layoutKeys, uncheckedSections, seeSections } from '../lib/phone-check.js';
 import { createHeld } from '../lib/held-publish.js';
@@ -568,7 +568,7 @@ function mutateBlock(key, fn) {
 /** A block's change by its section and its id rather than the selection: the image editor writes the block it was opened on, whichever is selected meanwhile. */
 function mutateBlockAt(sectionId, blockId, key, fn) {
   const { section, block } = readBlock(sectionId, blockId);
-  if (!block) return;
+  if (!block) return false;
   if (key) historyState.pushHistory(key);
   const before = pinnedKey(section);
   fn(block, section);
@@ -578,6 +578,7 @@ function mutateBlockAt(sectionId, blockId, key, fn) {
   previewState.bridge?.sendSection(pageId, section);
   syncSelectedBlock();
   fitBlockSoon(section.id, block);
+  return true;
 }
 
 function setBlockProp(name, value) {
@@ -1534,6 +1535,11 @@ async function readPageDraft(entry) {
   if (raw) {
     try { return JSON.parse(raw); } catch { /* corrupt: fetched again */ }
   }
+  return readPagePublished(entry);
+}
+
+/** Another page as the site has it: the file a publish holds, else the published one, else blank. */
+async function readPagePublished(entry) {
   const committed = held.get(entry.file);
   if (committed) return committed;
   try {
@@ -1605,6 +1611,9 @@ async function openPageWith(type) {
     pageSearch = false;
   }
 }
+
+/** The page a basket leads to where none is chosen: the first shown page with a checkout, or null. */
+const checkoutPage = () => pageWithCheckout(siteState.siteDraft.pages, (entry) => (entry.id === pageId ? store?.data : readPageDraft(entry)));
 
 /** Changes another page's draft (creates a draft from published as needed). */
 async function patchPageDraft(entry, fn) {
@@ -1868,6 +1877,8 @@ export const pageState = {
   blankPage,
   selectPage,
   readPageDraft,
+  readPagePublished,
+  checkoutPage,
   openPageWith,
   testPayment,
   patchPageDraft,

@@ -439,7 +439,7 @@ export function renderNav(site, host, pageId) {
     let drawer = null;
     const drawerReady = Promise.all([import('./blocks/cart.js'), loadBlockSheet('cart')]).then(([{ createCartDrawer }]) => {
       if (!cartBtn.isConnected) return null;
-      drawer = createCartDrawer({ href: checkoutLink.missing ? '' : checkoutLink.href, currency: cartCfg.currency || 'kr' });
+      drawer = createCartDrawer({ href: checkoutLink.missing ? '' : checkoutLink.href, currency: cartCfg.currency || 'kr', site });
       nav.insertBefore(drawer.dialog, keptSheet?.parentNode === nav ? keptSheet : null);
       return drawer;
     }, () => null);

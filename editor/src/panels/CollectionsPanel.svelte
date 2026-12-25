@@ -7,6 +7,7 @@
   import IconButton from '../lib/rows/IconButton.svelte';
   import { entryPosition, afterRemoval, entryMatches } from '../lib/collection-layout.js';
   import { liveTicks } from '../lib/collection-bulk.js';
+  import { focusWords } from '../lib/rich-line.js';
   import CollectionList from './collections/CollectionList.svelte';
   import CollectionMenu from './collections/CollectionMenu.svelte';
   import SelectionBar from './collections/SelectionBar.svelte';
@@ -104,8 +105,8 @@
       if (!box) return;
       box.scrollIntoView({ block: 'nearest' });
       const el = box.querySelector(`[data-field="${CSS.escape(field)}"]`) ?? box.querySelector('[data-field="title"]');
-      el?.focus();
-      if (select) el?.select?.();
+      if (select) focusWords(el);
+      else el?.focus();
     });
   }
 

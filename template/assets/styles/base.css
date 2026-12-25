@@ -24,6 +24,12 @@
 
 }
 
+/* The words of an error */
+.urd-section,
+:root {
+  --urd-error: color-mix(in srgb, #e5383b 65%, var(--urd-color-text));
+}
+
 *, *::before, *::after {
   box-sizing: border-box;
   margin: 0;
@@ -684,7 +690,7 @@ html {
 }
 
 .urd-form-status.error {
-  color: #e05252;
+  color: var(--urd-error);
 }
 
 /* The loading state */
@@ -908,7 +914,7 @@ html {
   display: none;
 }
 
-.urd-checkout-vippspay:disabled {
+.urd-checkout-pay:disabled {
   opacity: 0.6;
   cursor: default;
 }

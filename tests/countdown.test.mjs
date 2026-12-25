@@ -1,10 +1,11 @@
 /**
  * Contract tests for the countdown's pure logic (countdownParts/parseTarget).
- * The ticking and the DOM are tested manually (the test rounds).
+ * What the block draws is read from a stub document; the ticking is tested manually (the test rounds).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
+import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
 
 const { countdownParts, parseTarget, countdownBlock } = await engineImport('blocks/countdown.js');
 
@@ -34,4 +35,25 @@ test('defaults: the target is seeded ahead in time in datetime-local form', () =
   assert.equal(countdownBlock.version, 1);
   assert.match(d.target, /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/);
   assert.ok(parseTarget(d.target) > Date.now());
+});
+
+/** What the block draws for a visitor, or in the editor, at a target. */
+function draw(target, preview = false) {
+  const release = holdGlobals({ document: stubDocument(), setInterval: () => 0 });
+  try {
+    const el = new StubElement('div');
+    countdownBlock.render(el, { target, doneText: 'Vi er i gang!' }, { preview, viewport: 'mobile', section: { id: 's' } });
+    return el;
+  } finally {
+    release();
+  }
+}
+
+test('a block with no date draws nothing for a visitor, and says so in the editor', () => {
+  for (const target of ['', undefined, 'i morgen']) {
+    assert.equal(draw(target).children.length, 0, String(target));
+    assert.deepEqual(draw(target, true).children.map((c) => c.className), ['urd-countdown-empty'], String(target));
+  }
+  assert.equal(draw('2020-01-01T12:00').textContent, 'Vi er i gang!', 'a time that has passed shows the end text');
+  assert.equal(draw('2999-01-01T12:00').querySelectorAll('.urd-countdown-unit').length, 4);
 });

@@ -14,6 +14,11 @@ Sorts entries: newest date first (or oldest when newestFirst is false).
 Entries without a date keep their relative order and end up last.
 Never mutates the input.
 
+## `shownEntries`
+
+The entries a collection block shows: sorted, then the first of them up to the block's limit, 0 for all.
+An archive draws the newest year first whatever «Newest first» says, so its limit is measured on the newest entries too: sorted oldest first, a limit of six would keep the six oldest and leave out this year.
+
 ## `groupByYear`
 
 Groups entries by year (from the date), newest year first; entries without a

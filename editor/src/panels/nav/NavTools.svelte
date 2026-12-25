@@ -2,7 +2,7 @@
   /* The Nav panel's Tools fold: where the buttons beside the burger stand, then each tool as a card in the cluster's order, dragged to move it in the menu. */
   import { getContext } from 'svelte';
   import Choice from '../../lib/Choice.svelte';
-  import LinkField from '../../lib/LinkField.svelte';
+  import CheckoutPageField from '../../lib/CheckoutPageField.svelte';
   import Setting from '../../lib/rows/Setting.svelte';
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
   import CardList from '../../lib/rows/CardList.svelte';
@@ -97,7 +97,7 @@
             else delete siteDraft.nav.cart;
           })} />
         {#if siteDraft.nav.cart?.show}
-          <LinkField scope="site" label={ta('lbl.checkoutPage')} title={ta('tip.cart.checkout')} pagesOnly value={linkOf(siteDraft.nav.cart)}
+          <CheckoutPageField scope="site" label={ta('lbl.checkoutPage')} from={siteDraft.nav.cart}
             onchange={(link) => siteMutate('nav', () => setLinkOn(siteDraft.nav.cart, link))} />
           <label class="field-stack" data-tip={ta('tip.product.currency')}>{ta('lbl.currency')}
             <input value={siteDraft.nav.cart.currency ?? 'kr'}

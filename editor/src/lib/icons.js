@@ -1,5 +1,10 @@
 /** The admin's icons by the names its parts use, each drawn from the one set (the engine's admin-icons.js) - never emoji. */
 import { adminIcon } from '$engine/admin-icons.js';
+import { ICON_LIBRARY } from '$engine/icons.js';
+import { ta } from '$engine/i18n.js';
+
+/** The name of an icon in the site's icon library, as its picker shows it; '' for none. */
+export const iconName = (id) => (ICON_LIBRARY[id] ? ta(ICON_LIBRARY[id].labelKey) : '');
 
 const from = (names) => Object.fromEntries(Object.entries(names).map(([key, name]) => [key, adminIcon(name)]));
 

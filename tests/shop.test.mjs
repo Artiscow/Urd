@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
+import { stubDocument, holdGlobals } from './_dom.mjs';
 
 const {
   cartAdd, cartSetQty, cartRemove, cartCount, cartTotal, itemKey, variantLabel, formatPrice,
@@ -181,7 +182,7 @@ test('a basket block without a checkout page of its own links to the menu basket
   assert.equal(cartCheckoutHref({ href: '/egen' }, site), '/egen', 'the block\'s own path');
   assert.equal(cartCheckoutHref({ page: 'gone' }, site), '/kasse', 'a page that is gone falls back');
   assert.equal(cartCheckoutHref({}, { pages: site.pages, nav: { cart: { show: true, href: '/checkout' } } }), '/checkout', 'the menu basket\'s path');
-  assert.equal(cartCheckoutHref({}, { pages: site.pages, nav: {} }), '', 'neither: no checkout link');
+  assert.equal(cartCheckoutHref({}, { pages: site.pages, nav: {} }), '', 'neither: the drawer looks for the page itself');
 });
 
 test('quantity limits: a product\'s least and most, held by the line it adds and by its steps, with the words that tell them', () => {
@@ -269,12 +270,91 @@ test('the checkout\'s payment settings are written whole, through paymentsOf, wh
       writes += 1;
       assert.match(m[1], /^\{ \.\.\.(?:pays|paymentsOf\(\w+\)), /, `${name}: a write starts from paymentsOf`);
     }
-    // A whole object written at once, a new block's seed or a group's way back, holds every field at its standard.
+    // A whole object written at once, a new block's seed, holds every field at its standard; a group's way back is standardPayments.
     for (const m of source.matchAll(/\bpayments: (\{[^{}]*\})/g)) {
       whole += 1;
       assert.deepEqual(new Function(`return ${m[1]};`)(), paymentsOf({}), `${name}: ${m[1]}`);
     }
   }
-  assert.ok(writes >= 5 && whole >= 2, `the writes are read (${writes}, ${whole})`);
+  assert.ok(writes >= 5 && whole >= 1, `the writes are read (${writes}, ${whole})`);
   assert.doesNotMatch(sources.map(([, s]) => s).join('\n'), /\.payments\s*=[^=]/, 'never set field by field');
+});
+
+/** A page's data holding one block of a type. */
+const pageOf = (type, props = {}) => ({ sections: [{ id: 's', blocks: [{ id: 'b', type, props }] }] });
+
+test('pageWithCheckout: the first shown page with a checkout, the pages after it never read', async () => {
+  const { pageWithCheckout } = await engineImport('shop.js');
+  const pages = [{ id: 'hjem', path: '/' }, { id: 'gammel', path: '/gammel', hidden: true }, { id: 'borte', path: '/borte' }, { id: 'kasse', path: '/kasse' }, { id: 'sist', path: '/sist' }];
+  const data = { hjem: pageOf('cart'), gammel: pageOf('checkout'), kasse: pageOf('checkout'), sist: pageOf('checkout') };
+  const read = [];
+  const reader = async (entry) => { read.push(entry.id); if (!data[entry.id]) throw new Error('404'); return data[entry.id]; };
+  assert.equal((await pageWithCheckout(pages, reader))?.id, 'kasse');
+  assert.deepEqual(read, ['hjem', 'borte', 'kasse'], 'a hidden page is passed over, and one that cannot be read');
+  assert.equal(await pageWithCheckout(pages.slice(0, 2), reader), null);
+  await assert.rejects(pageWithCheckout(pages.slice(0, 3), reader), /404/, 'none found and one unread is no answer');
+  assert.equal(await pageWithCheckout(undefined, reader), null);
+});
+
+test('the basket\'s drawer leads to the page that holds a checkout where none is chosen, and looks for it once, with goods in it', async () => {
+  const { createCartDrawer } = await engineImport('blocks/cart.js');
+  const site = { pages: [{ id: 'hjem', path: '/', file: 'content/pages/hjem.json' }, { id: 'kasse', path: '/kasse', file: 'content/pages/kasse.json' }] };
+  const files = { '/content/pages/hjem.json': pageOf('cart'), '/content/pages/kasse.json': pageOf('checkout') };
+  const store = new Map();
+  const asked = [];
+  const release = holdGlobals({
+    document: stubDocument(),
+    window: { addEventListener() {} },
+    location: { search: '', pathname: '/' },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    fetch: async (url) => { asked.push(url); return { ok: true, json: async () => ({ schemaVersion: 2, ...files[url] }) }; },
+  });
+  try {
+    const drawer = createCartDrawer({ site });
+    drawer.dialog.showModal = () => { drawer.dialog.open = true; };
+    const links = () => drawer.dialog.querySelectorAll('.urd-cart-checkout').map((a) => a.href);
+    drawer.open();
+    await new Promise((done) => { setTimeout(done, 20); });
+    assert.deepEqual([links(), asked], [[], []], 'an empty basket looks for nothing');
+    store.set('urd-cart', JSON.stringify([{ key: 'kake', id: 'kake', title: 'Kake', price: 100, qty: 1 }]));
+    drawer.open();
+    await new Promise((done) => { setTimeout(done, 50); });
+    assert.deepEqual(links(), ['/kasse']);
+    const reads = asked.length;
+    drawer.open();
+    assert.deepEqual(links(), ['/kasse']);
+    assert.equal(asked.length, reads, 'the page is looked for once');
+  } finally {
+    release();
+  }
+});
+
+test('a search for the checkout page the network cut short is made again the next time the drawer opens', async () => {
+  const { createCartDrawer } = await engineImport('blocks/cart.js');
+  const site = { pages: [{ id: 'kasse', path: '/kasse', file: 'content/pages/kasse.json' }] };
+  let online = false;
+  const release = holdGlobals({
+    document: stubDocument(),
+    window: { addEventListener() {} },
+    location: { search: '', pathname: '/' },
+    localStorage: { getItem: () => JSON.stringify([{ key: 'kake', id: 'kake', title: 'Kake', price: 100, qty: 1 }]), setItem() {} },
+    fetch: async () => {
+      if (!online) throw new TypeError('offline');
+      return { ok: true, status: 200, json: async () => ({ schemaVersion: 2, ...pageOf('checkout') }) };
+    },
+  });
+  try {
+    const drawer = createCartDrawer({ site });
+    drawer.dialog.showModal = () => { drawer.dialog.open = true; };
+    const links = () => drawer.dialog.querySelectorAll('.urd-cart-checkout').map((a) => a.href);
+    drawer.open();
+    await new Promise((done) => { setTimeout(done, 20); });
+    assert.deepEqual(links(), []);
+    online = true;
+    drawer.open();
+    await new Promise((done) => { setTimeout(done, 20); });
+    assert.deepEqual(links(), ['/kasse']);
+  } finally {
+    release();
+  }
 });

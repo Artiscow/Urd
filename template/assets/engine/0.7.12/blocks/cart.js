@@ -2,8 +2,9 @@
  * Core block: basket, a button with a count badge opening a native `<dialog>` drawer of the basket in localStorage (shop.js), following urd-cart-change.
  * Notes: docs/engine-notes/blocks/cart.md (Urd repository).
  */
-import { readCart, writeCart, cartSetQty, cartRemove, cartCount, cartTotal, formatPrice, onCartChange, lineLimits, limitNote } from '../shop.js';
+import { readCart, writeCart, cartSetQty, cartRemove, cartCount, cartTotal, formatPrice, onCartChange, lineLimits, limitNote, pageWithCheckout, pageDraft } from '../shop.js';
 import { iconSvg } from '../icons.js';
+import { liftPageFile } from '../migrate.js';
 import { isSafeHref, resolveLink } from '../nav-model.js';
 // Only called in preview (after the admin dictionary has loaded): never at module level.
 import { ta, adminLocaleReady, t } from '../i18n.js';
@@ -133,8 +134,27 @@ export function cartCheckoutHref(props, site) {
   return menu.missing ? '' : menu.href;
 }
 
-/** The basket drawer the block and the nav basket share; the caller attaches the dialog and calls open() and refresh(). */
-export function createCartDrawer({ href = '', currency = 'kr' } = {}) {
+/** A page's data in the current format: its draft where the tab draws drafts, else its published file. */
+async function pageData(entry, site) {
+  const draft = pageDraft(entry.id);
+  if (draft) return draft;
+  const res = await fetch(`/${entry.file}`);
+  if (res.status === 404) return null;
+  if (!res.ok) throw new Error(String(res.status));
+  return liftPageFile(await res.json(), site);
+}
+
+/** The address of the site's page with a checkout, or '' where no shown page holds one; the error where a page could not be read. */
+async function findCheckout(site) {
+  const page = await pageWithCheckout(site?.pages, (entry) => pageData(entry, site));
+  return page && isSafeHref(page.path) ? page.path : '';
+}
+
+/**
+ * The basket drawer the block and the nav basket share, attached by the caller.
+ * With no address, it looks for the page with a checkout as it opens with goods.
+ */
+export function createCartDrawer({ href = '', currency = 'kr', site = null } = {}) {
   const dialog = document.createElement('dialog');
   dialog.className = 'urd-cart-dialog';
   const head = el2('div', 'urd-cart-head');
@@ -152,15 +172,24 @@ export function createCartDrawer({ href = '', currency = 'kr' } = {}) {
   dialog.addEventListener('click', (event) => {
     if (event.target === dialog) dialog.close();
   });
+  let sought = Boolean(href);
+  const refresh = () => {
+    if (dialog.open) renderDrawer(body, { href }, currency);
+  };
   return {
     dialog,
     open() {
       renderDrawer(body, { href }, currency);
       dialog.showModal();
+      if (sought || !readCart().length) return;
+      sought = true;
+      // A search the network cut short is made again the next time the drawer opens.
+      findCheckout(site).then((found) => {
+        href = found;
+        if (href) refresh();
+      }, () => { sought = false; });
     },
-    refresh() {
-      if (dialog.open) renderDrawer(body, { href }, currency);
-    },
+    refresh,
   };
 }
 
@@ -193,8 +222,8 @@ export const cartBlock = {
     btn.appendChild(badge);
     el.appendChild(btn);
 
-    // The checkout page: the block's own (props.page or props.href), else the menu basket's.
-    const drawer = createCartDrawer({ href: cartCheckoutHref(props, ctx.site), currency });
+    // The checkout page: the block's own (props.page or props.href), else the menu basket's, else the one the drawer finds.
+    const drawer = createCartDrawer({ href: cartCheckoutHref(props, ctx.site), currency, site: ctx.site });
     el.appendChild(drawer.dialog);
 
     const updateBadge = () => {

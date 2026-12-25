@@ -2184,6 +2184,14 @@
     overflow: hidden;
   }
 
+  /* The entry's title: its name over the line it is written on */
+  .entry-title-field {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+    font-size: var(--urd-text-body);
+  }
+
   /* Actions stacked in a menu column, each across the column on one line */
   .menu-stack {
     display: grid;

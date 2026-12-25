@@ -469,6 +469,12 @@ test('hiding on phones goes back to what the block type starts with: a shape sta
   assert.equal(ownOf('text', false), false, 'a text shown on phones holds its standard');
 });
 
+test('an archive has no «Newest first», which would change nothing in it; the other views have', async () => {
+  const { ta } = await import('$engine/i18n.js');
+  const shown = (view) => render(ElementMenu, { props: { wide: true, query: '' }, context: new Map([['urd-editor', handleFor(block('collection', { view }))]]) }).body.includes(ta('lbl.newestFirst'));
+  assert.deepEqual(['cards', 'list', 'archive'].map(shown), [true, true, false]);
+});
+
 test('the image\'s and the calendar\'s own capabilities stand as cards while the block uses them, and take no room before', () => {
   const cards = (type, props) => {
     setQuickChoice(type, { pinned: [], removed: PIN_IDS });
@@ -823,26 +829,68 @@ test('a small panel stands as wide as the menu places it until it is measured, a
   assert.match(page, /small \? \(smallMenuSize\?\.w \?\? MENU_SMALL_W\) : menuIsWide\(\) \? MENU_WIDE_W : /);
 });
 
-test('a place found after the selection moved to another block is dropped, never written to the block selected now', async () => {
+test('a place found after the selection moved to another block is kept on its own block, never written to the one selected now', async () => {
   const fields = editorSource('menu/families/Fields.svelte');
-  let selected = { blockId: 'b1', props: {} };
+  const { readPlace } = await import('../editor/src/menu/place.js');
+  let selected = { sectionId: 's1', blockId: 'b1', type: 'map', props: {} };
   // The selection as the family reads it: whatever block is selected at the moment it is read.
   const selection = new Proxy({}, { get: (_, key) => selected[key] });
   const written = [];
+  const ed = { mutateBlockAt: (section, block, _, change) => { const b = { props: {} }; change(b); written.push([section, block, b.props]); return true; } };
+  const drafts = { 'b1:place': 'Trondheim torg' };
   let answer = null;
   const geocode = () => new Promise((resolve) => { answer = resolve; });
-  const searchPlace = new Function('selectedBlock', 'placeDrafts', 'placeStatus', 'placeBusy', 'setBlockProps', 'fetch', 'ta', 'taApiError', `${scriptFunction(fields, 'searchPlace')}\nreturn searchPlace;`)(
-    selection, { 'b1:place': 'Trondheim torg' }, {}, false, (key, patch) => written.push([selected.blockId, patch]), geocode, (key) => key, () => null);
+  const searchPlace = new Function('selectedBlock', 'ed', 'readPlace', 'placeAsked', 'placeDrafts', 'placeStatus', 'placeBusy', 'fetch', 'ta', 'taApiError', `${scriptFunction(fields, 'searchPlace')}\nreturn searchPlace;`)(
+    selection, ed, readPlace, {}, drafts, {}, false, geocode, (key) => key, () => null);
   let run = searchPlace({ key: 'place' });
   answer(Response.json({ lat: 63.43, lon: 10.39 }));
   await run;
-  assert.deepEqual(written, [['b1', { place: 'Trondheim torg', lat: 63.43, lon: 10.39 }]], 'a reply for the block still selected is written to it');
+  const found = [['s1', 'b1', { place: 'Trondheim torg', lat: 63.43, lon: 10.39 }]];
+  assert.deepEqual(written, found, 'a reply for the block still selected is written to it');
   written.length = 0;
+  drafts['b1:place'] = 'Trondheim torg';
   run = searchPlace({ key: 'place' });
-  selected = { blockId: 'b2', props: { place: 'Bergen' } };
+  selected = { sectionId: 's2', blockId: 'b2', type: 'map', props: { place: 'Bergen' } };
   answer(Response.json({ lat: 63.43, lon: 10.39 }));
   await run;
-  assert.deepEqual(written, [], 'the block selected now is left as it is');
+  assert.deepEqual(written, found, 'the place stands on the block it was typed for');
+});
+
+test('a place typed and left is looked up once, a slow reply never takes over from a later one, and the words stand while their page is closed', async () => {
+  const fields = editorSource('menu/families/Fields.svelte');
+  assert.match(fields, /onblur=\{\(\) => leavePlace\(f\)\}/);
+  const { readPlace } = await import('../editor/src/menu/place.js');
+  const block = { sectionId: 's1', blockId: 'b1', type: 'map', props: {} };
+  const [asked, drafts, status, replies] = [{}, {}, {}, []];
+  let onPage = true;
+  const ed = { mutateBlockAt: (section, id, _, change) => { if (onPage) change(block); return onPage; } };
+  const geocode = (url) => new Promise((resolve) => { replies.push([new URL(url, 'https://x.no').searchParams.get('q'), (lat) => resolve(Response.json({ lat, lon: 10 }))]); });
+  const leave = new Function('selectedBlock', 'ed', 'readPlace', 'placeAsked', 'placeDrafts', 'placeStatus', 'placeBusy', 'fetch', 'ta', 'taApiError',
+    `${scriptFunction(fields, 'searchPlace')}\n${scriptFunction(fields, 'leavePlace')}\nreturn leavePlace;`)(block, ed, readPlace, asked, drafts, status, false, geocode, (key) => key, () => null);
+  const type = (words) => { drafts['b1:place'] = words; leave({ key: 'place' }); };
+  const settled = () => new Promise((done) => { setTimeout(done, 5); });
+  type('Oslo');
+  leave({ key: 'place' });
+  assert.deepEqual(replies.map(([q]) => q), ['Oslo'], 'the same words are asked about once');
+  type('59.1, 10.2');
+  replies[0][1](59.9);
+  await settled();
+  assert.deepEqual(block.props, { place: '59.1, 10.2', lat: 59.1, lon: 10.2 }, 'the point typed after them stands');
+  type('Oslo');
+  type('Bergen');
+  replies[2][1](60.4);
+  await settled();
+  replies[1][1](59.9);
+  await settled();
+  assert.deepEqual(block.props, { place: 'Bergen', lat: 60.4, lon: 10 });
+  // After an undo the same words are asked about again.
+  block.props = {};
+  type('Bergen');
+  assert.equal(replies.length, 4);
+  onPage = false;
+  replies[3][1](60.4);
+  await settled();
+  assert.deepEqual([block.props, drafts['b1:place']], [{}, 'Bergen'], 'the block is on a page that is closed');
 });
 
 test('the fold\'s watch on its rows never watches an attribute its own pass sets, so the pass never calls itself', () => {

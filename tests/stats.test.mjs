@@ -11,26 +11,59 @@ import { engineImport } from './_engine.mjs';
 const { parseStatValue, formatStatValue } = await engineImport('blocks/stats.js');
 const { accentCss } = await engineImport('blocks/timeline.js');
 
+/** The number and the count of decimals a value reads as, on a site whose language writes decimals with the mark. */
+const read = (value, decimal) => {
+  const { num, decimals } = parseStatValue(value, decimal);
+  return [num, decimals];
+};
+
 test('parseStatValue: plain numbers with grouping and decimals are parsed', () => {
-  assert.deepEqual(parseStatValue('4800'), { num: 4800, decimals: 0 });
-  assert.deepEqual(parseStatValue('4 800'), { num: 4800, decimals: 0 });
-  assert.deepEqual(parseStatValue('1 234,5'), { num: 1234.5, decimals: 1 });
-  assert.deepEqual(parseStatValue('98.25'), { num: 98.25, decimals: 2 });
+  assert.deepEqual(read('4800'), [4800, 0]);
+  assert.deepEqual(read('4 800'), [4800, 0]);
+  assert.deepEqual(read('1 234,5'), [1234.5, 1]);
+  assert.deepEqual(read('98.25'), [98.25, 2]);
+});
+
+test('parseStatValue: a thousands mark is told from a decimal mark, by the language where the value could be read both ways', () => {
+  assert.deepEqual(read('4,800', '.'), [4800, 0], 'English thousands');
+  assert.deepEqual(read('4.800', ','), [4800, 0], 'Norwegian thousands with a period');
+  for (const space of [' ', '\u00a0', '\u2009', '\u202f']) assert.deepEqual(read(`4${space}800`, ','), [4800, 0], 'Norwegian thousands with a space');
+  for (const decimal of ['.', ',']) {
+    assert.deepEqual(read('1,234,567', decimal), [1234567, 0], 'a mark that comes twice groups');
+    assert.deepEqual(read('1.234.567', decimal), [1234567, 0]);
+    assert.deepEqual(read('1,234.5', decimal), [1234.5, 1], 'the last of two marks is the decimal mark');
+    assert.deepEqual(read('1.234,5', decimal), [1234.5, 1]);
+    assert.deepEqual(read('4,8', decimal), [4.8, 1], 'one digit after the mark is a decimal in every language');
+    assert.deepEqual(read('4.8', decimal), [4.8, 1]);
+    assert.deepEqual(read('0,125', decimal), [0.125, 3], 'a number under one has no thousands');
+  }
+  assert.deepEqual(read('4,800', ','), [4.8, 3]);
+  assert.deepEqual(read('4.800', '.'), [4.8, 3]);
 });
 
 test('parseStatValue: everything that is not a plain number gives null (no animation)', () => {
   assert.equal(parseStatValue('12+'), null);
   // 'ca 40' is deliberate non-numeric input ("about 40").
   assert.equal(parseStatValue('ca 40'), null);
+  assert.equal(parseStatValue('1,234,56'), null);
   assert.equal(parseStatValue(''), null);
   assert.equal(parseStatValue(undefined), null);
 });
 
 test('formatStatValue: the shape follows the target value (separator and grouping)', () => {
-  assert.equal(formatStatValue(2400, '4 800', 0), '2 400');
-  assert.equal(formatStatValue(2400, '4800', 0), '2400');
-  assert.equal(formatStatValue(617.2, '1 234,5', 1), '617,2');
-  assert.equal(formatStatValue(49.12, '98.25', 2), '49.12');
+  const during = (n, target, decimal) => formatStatValue(n, parseStatValue(target, decimal));
+  assert.equal(during(2400, '4 800'), '2 400');
+  assert.equal(during(2400, '4800'), '2400');
+  assert.equal(during(617.2, '1 234,5'), '617,2');
+  assert.equal(during(49.12, '98.25'), '49.12');
+  assert.equal(during(2400, '4,800', '.'), '2,400');
+  assert.equal(during(2400, '4.800', ','), '2.400');
+  assert.equal(during(1034567, '1,234,567', ','), '1,034,567');
+  assert.equal(during(1017.25, '1,234.50', '.'), '1,017.25');
+  for (const [target, decimal] of [['4,800', '.'], ['4.800', ','], ['1,234,567', '.'], ['1 234,5', ','], ['4,8', ','], ['4.8', '.']]) {
+    const parsed = parseStatValue(target, decimal);
+    assert.equal(formatStatValue(parsed.num, parsed), target, 'the count ends in the form it was typed in');
+  }
 });
 
 test('accentCss: hex and theme tokens pass, everything else is rejected', () => {

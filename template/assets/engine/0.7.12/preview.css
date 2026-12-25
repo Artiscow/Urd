@@ -455,7 +455,8 @@ body.urd-preview.urd-chrome-off .urd-nav-side-resize {
   display: none;
 }
 
-/* An empty gallery's note in the preview (gallery.js), the same pattern as the image block's. */
+/* An empty gallery's note in the preview (gallery.js) and that of a countdown with no date (countdown.js), the same pattern as the image block's. */
+.urd-preview .urd-countdown-empty,
 .urd-preview .urd-gallery-empty {
   display: grid;
   place-items: center;

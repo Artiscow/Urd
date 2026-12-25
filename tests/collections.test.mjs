@@ -7,7 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
-const { sortEntries, groupByYear, dateBadge } = await engineImport('collections.js');
+const { sortEntries, shownEntries, groupByYear, dateBadge } = await engineImport('collections.js');
 
 // Deliberate Norwegian titles: plain fixture data (user collection content).
 const entries = [
@@ -22,6 +22,17 @@ test('sortEntries: newest first, undated last in original order, input untouched
   const sorted = sortEntries(entries);
   assert.deepEqual(sorted.map((e) => e.id), ['c', 'd', 'a', 'b', 'e']);
   assert.deepEqual(entries.map((e) => e.id), ['a', 'b', 'c', 'd', 'e'], 'the input must not be mutated');
+});
+
+test('shownEntries: an archive keeps the newest up to its limit whatever «Newest first» says; the other designs follow the switch', () => {
+  const thirty = Array.from({ length: 30 }, (_, i) => ({ id: `e${i}`, date: `${2000 + i}-01-01` }));
+  const newestSix = ['e29', 'e28', 'e27', 'e26', 'e25', 'e24'];
+  for (const newestFirst of [true, false]) {
+    assert.deepEqual(shownEntries(thirty, { view: 'archive', limit: 6, newestFirst }).map((e) => e.id), newestSix);
+  }
+  assert.deepEqual(shownEntries(thirty, { view: 'list', limit: 2, newestFirst: false }).map((e) => e.id), ['e0', 'e1']);
+  assert.deepEqual(shownEntries(thirty, { view: 'cards', limit: 2 }).map((e) => e.id), ['e29', 'e28']);
+  assert.equal(shownEntries(thirty, { view: 'archive', limit: 0 }).length, 30);
 });
 
 test('sortEntries: oldest first when newestFirst is false', () => {

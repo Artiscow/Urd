@@ -94,3 +94,11 @@ export function cellText(key, entry, plain) {
   if (key === 'text') return plain(String(v));
   return String(v);
 }
+
+/**
+ * The collections a collection block can show: every one but the products, which the product block draws, and the one it already shows.
+ * @param {string[]} ids
+ * @param {Record<string, {kind?: string}>} view The collections by id
+ * @param {string|null} [own] The block's collection
+ */
+export const blockSources = (ids, view, own = null) => ids.filter((id) => id === own || view[id]?.kind !== 'products');

@@ -15,6 +15,16 @@ export function sortEntries(entries, newestFirst = true) {
 }
 
 /**
+ * The entries a collection block shows: sorted, then as many as its limit (0 for all), the newest ones in an archive.
+ * @param {object[]} entries
+ * @param {{view?: string, limit?: number, newestFirst?: boolean}} props The block's props
+ */
+export function shownEntries(entries, props) {
+  const sorted = sortEntries(entries, props.view === 'archive' || props.newestFirst !== false);
+  return props.limit > 0 ? sorted.slice(0, props.limit) : sorted;
+}
+
+/**
  * Groups entries by the year of their date, newest year first and each group newest first; undated entries form the last group, with year null.
  * @returns {Array<{year: string|null, entries: object[]}>}
  */

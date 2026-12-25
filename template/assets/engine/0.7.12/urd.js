@@ -850,6 +850,8 @@ export async function boot(opts) {
   const page = await pageReady;
   if (!preview && needsPlugins(pageTypes(page, site.footer), Urd)) await pluginsLoaded;
   if (drafts) feature('collections')?.setCollectionsDraft(drafts.collections);
+  // A basket that looks for the checkout page reads the same drafts.
+  if (drafts) import('./shop.js').then((shop) => shop.setPageDrafts(drafts.page), () => {});
   document.title = pageTitle(site, page, entry);
   // SEO metadata (description, canonical, og: fields, JSON-LD) is set only outside the preview, and the analytics mounted only where no drafts were read.
   if (!preview) {

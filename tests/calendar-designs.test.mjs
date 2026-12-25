@@ -7,6 +7,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport, ENGINE_DIR, readStyles, calendarSheets } from './_engine.mjs';
+import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
 
 const {
   CAL_DESIGNS, CAL_VIEWS, CAL_FIELDS, CAL_TEXTS, CAL_SIZE, CAL_MODULES,
@@ -49,6 +50,53 @@ test('every renderer module exports a function per design that names it', async 
     for (const design of CAL_DESIGNS.filter((d) => d.module === module)) {
       assert.equal(typeof mod[design.id], 'function', `${design.id} in calendar-${module}.js`);
     }
+  }
+});
+
+/** The titles a design draws, in order, from a renderer's `field` calls; its other helpers answer with an empty element or nothing. */
+function titlesOf(render, occs, props, ics) {
+  const titles = [];
+  const el = (tag, className, content) => {
+    const node = new StubElement(tag);
+    if (className) node.className = className;
+    if (content) node.append(content);
+    return node;
+  };
+  const empty = () => el('span');
+  const known = {
+    el,
+    field: (tag, kind, text, className) => {
+      if (kind === 'title') titles.push(text);
+      return el(tag, className, text);
+    },
+    tx: empty, link: empty, tint: (node) => node, color: (node) => node, retx() {}, group: () => null, notice: () => null, opt: {}, all: occs, offset: 0,
+    dateLine: () => 'date', dayMonth: () => 'date', timeText: () => 'time', time: () => 'time', percent: () => '0 %', countdown: () => 'in 3 days', hasTime: () => true, excerpt: () => '',
+  };
+  const ui = new Proxy(known, { get: (target, name) => target[name] ?? (() => null) });
+  const release = holdGlobals({ document: stubDocument(), window: {}, setInterval: () => 0, requestAnimationFrame() {} });
+  try {
+    render(new StubElement('div'), occs, props, ics, ui);
+  } finally {
+    release();
+  }
+  return titles;
+}
+
+test('every «Coming up» design draws the next event and then the ones after it, none left out', async () => {
+  const ics = await engineImport('ics.js');
+  const day = 24 * 3600 * 1000;
+  const start = Date.now() + 3 * day;
+  const occs = ['1', '2', '3', '4', '5', '6', '7'].map((title, i) => ({ title, start: start + i * day, location: 'Klubbhuset' }));
+  const designs = CAL_DESIGNS.filter((d) => d.view === 'next');
+  assert.ok(designs.length > 10);
+  const { VIEWS } = await engineImport('blocks/calendar-plain.js');
+  for (const [id, render] of [...await Promise.all(designs.map(async (d) => [d.id, (await engineImport(`blocks/calendar-${d.module}.js`))[d.id]])), ['plain', VIEWS.next]]) {
+    for (const nextCount of [1, 2, 3]) {
+      const held = occs.slice(0, nextCount + 3).map((occ) => occ.title);
+      assert.deepEqual(titlesOf(render, occs, { nextCount, laterCount: 3 }, ics), held, `${id} with ${nextCount} in the card and 3 under «Later»`);
+      assert.deepEqual(titlesOf(render, occs.slice(0, 5), { nextCount, laterCount: 3 }, ics), held.slice(0, 5), `${id} with ${nextCount} in the card and five events ahead`);
+    }
+    assert.deepEqual(titlesOf(render, occs.slice(0, 1), { nextCount: 3, laterCount: 3 }, ics), ['1'], `${id} with one event ahead`);
   }
 });
 

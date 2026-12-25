@@ -191,11 +191,12 @@ export function coverFrame(host, { src, makeFrame, kind = 'video', image, imageS
   return cover;
 }
 
-/** Returns the embed URL for a known video service, otherwise null. */
+/** Returns the embed URL for a known video service, otherwise null; an address typed without its «https://» is read as one with it. */
 export function embedUrl(raw) {
+  const text = String(raw ?? '').trim();
   let url;
   try {
-    url = new URL(raw);
+    url = new URL(/^[a-z][a-z0-9+.-]*:/i.test(text) ? text : `https://${text}`);
   } catch {
     return null;
   }

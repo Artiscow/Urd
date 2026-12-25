@@ -30,7 +30,7 @@
               "id": { "type": "string", "description": "Made by the editor" },
               "icon": { "type": "string", "description": "Id from the icon library (icons.js); image wins when both are set" },
               "image": { "type": "string", "description": "An own icon: a /media/images/ path (a data URL in the draft until publishing)" },
-              "label": { "type": "string", "description": "The accessible name; empty falls back to the icon's brand name" },
+              "label": { "type": "string", "description": "The accessible name; empty falls back to the icon's name in the site's language" },
               "url": { "type": "string", "description": "http/https/mailto/tel, or a site path or anchor" }
             }
           }

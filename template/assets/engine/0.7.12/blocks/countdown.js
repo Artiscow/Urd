@@ -58,12 +58,22 @@ export const countdownBlock = {
    * @param {object} ctx Render context
    */
   render(el, props, ctx) {
+    const target = parseTarget(props.target);
+    // With no date: a quiet placeholder in the editor; visitors see nothing.
+    if (target === null) {
+      if (ctx.preview) {
+        const empty = document.createElement('div');
+        empty.className = 'urd-countdown-empty';
+        adminLocaleReady.then(() => { empty.textContent = ta('canvas.countdownEmpty'); });
+        el.appendChild(empty);
+      }
+      return;
+    }
     const host = document.createElement('div');
     host.className = `urd-countdown${props.variant === 'plain' ? ' urd-countdown-plain' : ''}`;
     el.appendChild(host);
     const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 
-    const target = parseTarget(props.target);
     const units = [
       ['days', t('countdown.days')],
       ['hours', t('countdown.hours')],
@@ -89,8 +99,8 @@ export const countdownBlock = {
     doneEl.textContent = props.doneText ?? '';
 
     const paint = () => {
-      const parts = countdownParts(target ?? 0, Date.now());
-      if (target === null || parts.done) {
+      const parts = countdownParts(target, Date.now());
+      if (parts.done) {
         host.replaceChildren(doneEl);
         return false;
       }
@@ -109,7 +119,7 @@ export const countdownBlock = {
     }
 
     // The done text is click-and-type while it is shown, in the phone view as the phone's own (PHONE_WORDS, ADR-0033); the target is set in the panel.
-    if (ctx.preview && (target === null || countdownParts(target, Date.now()).done)) {
+    if (ctx.preview && countdownParts(target, Date.now()).done) {
       try {
         doneEl.contentEditable = 'plaintext-only';
       } catch {

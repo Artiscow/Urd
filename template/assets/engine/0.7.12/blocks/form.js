@@ -3,7 +3,8 @@
  * Visitor input is never HTML.
  * Notes: docs/engine-notes/blocks/form.md (Urd repository).
  */
-import { isSpam, validate, buildMailto, buildPayload } from '../form-model.js';
+import { isSpam, validate, buildMailto, buildPayload, sendsBy, isRequired } from '../form-model.js';
+import { valueOf, carryTyped, emptyTyped } from '../typed.js';
 // t() for visitor texts (the site language), ta() for the editor chrome and the seed defaults (the admin language); never called at module level.
 import { t, ta, adminLocaleReady } from '../i18n.js';
 
@@ -17,7 +18,7 @@ const el2 = (tag, className, textContent) => {
 /* ---------- Form rendering ---------- */
 
 function fieldControl(field) {
-  // A visitor's dropdown is a native select with color-scheme (ADR-0009 covers editing UI); its empty placeholder makes the required check possible.
+  // A visitor's dropdown is a native select in the site's look (ADR-0009 covers editing UI); its empty placeholder makes the required check possible.
   if (field.type === 'select') {
     const control = el2('select', 'urd-form-input urd-form-select');
     const placeholder = el2('option', null, t('form.choose'));
@@ -51,7 +52,7 @@ function fieldControl(field) {
 
 /** One form row for the field: structure and control vary with the type. */
 function fieldRow(field, controls) {
-  const star = field.required ? ' *' : '';
+  const star = isRequired(field) ? ' *' : '';
   // Radio group: fieldset/legend instead of a wrapping label, one radio per option sharing a name.
   // Harvesting reads the group's :checked.
   if (field.type === 'radio') {
@@ -86,7 +87,7 @@ function fieldRow(field, controls) {
   return row;
 }
 
-function renderForm(host, props, ctx) {
+function renderForm(host, props, ctx, key) {
   const fields = props.fields ?? [];
   const form = el2('form', 'urd-form-form');
   form.noValidate = true;
@@ -115,6 +116,18 @@ function renderForm(host, props, ctx) {
 
   const status = el2('p', 'urd-form-status');
   form.appendChild(status);
+  /** Draws how the sending goes: the button held while it is under way, and the words when it is over. */
+  const tell = carryTyped(key, form, controls, ({ busy = false, kind = '', text = '' }) => {
+    submit.disabled = busy;
+    status.className = `urd-form-status${kind ? ` ${kind}` : ''}`;
+    status.textContent = text;
+  });
+  const by = sendsBy(props);
+  // A form that reaches nobody says so in the editor before anyone presses the button.
+  if (ctx.preview && !by) {
+    tell({ kind: 'error' });
+    adminLocaleReady.then(() => tell({ kind: 'error', text: ta('form.previewCannotSend') }));
+  }
 
   const showErrors = (errors) => {
     for (const field of fields) {
@@ -125,21 +138,13 @@ function renderForm(host, props, ctx) {
 
   form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    status.className = 'urd-form-status';
-    status.textContent = '';
-    // Per-type harvesting: a checkbox is boolean, a radio group reads :checked, and the rest read .value.
-    const values = {};
-    for (const field of fields) {
-      const control = controls[field.id];
-      values[field.id] = field.type === 'checkbox' ? control?.checked === true
-        : field.type === 'radio' ? (control?.querySelector('input:checked')?.value ?? '')
-          : (control?.value ?? '');
-    }
+    if (ctx.preview && !by) return;
+    tell({});
+    const values = Object.fromEntries(fields.map((field) => [field.id, valueOf(controls[field.id])]));
 
     // Spam: act as if it went through, but send nothing (do not tip off the bot).
     if (isSpam(honeypot.value)) {
-      status.classList.add('ok');
-      status.textContent = props.successText || t('form.thanks');
+      tell({ kind: 'ok', text: props.successText || t('form.thanks') });
       return;
     }
 
@@ -153,20 +158,19 @@ function renderForm(host, props, ctx) {
     if (!result.ok) return;
 
     if (ctx.preview) {
-      status.classList.add('ok');
-      status.textContent = ta('form.previewOk');
+      const text = by === 'mailto' && props.mode === 'endpoint' ? ta('form.previewOkEmail', { recipient: props.recipient }) : ta('form.previewOk');
+      tell({ kind: 'ok', text });
       return;
     }
 
     // Endpoint mode shows the owner's receipt text or that the message was sent; mailto mode says the visitor sends the opened draft.
     const done = (text) => {
-      status.classList.add('ok');
-      status.textContent = text;
-      form.reset();
+      emptyTyped(key, form);
+      tell({ kind: 'ok', text });
     };
 
-    if ((props.mode ?? 'mailto') === 'endpoint' && props.endpoint) {
-      submit.disabled = true;
+    if (by === 'endpoint') {
+      tell({ busy: true });
       try {
         const res = await fetch(props.endpoint, {
           method: 'POST',
@@ -177,16 +181,12 @@ function renderForm(host, props, ctx) {
         if (!res.ok) throw new Error(String(res.status));
         done(props.successText || t('form.thanks'));
       } catch {
-        status.classList.add('error');
-        status.textContent = t('form.sendFailed');
-      } finally {
-        submit.disabled = false;
+        tell({ kind: 'error', text: t('form.sendFailed') });
       }
     } else {
       const url = buildMailto(props.recipient, props.subject || t('form.subjectDefault'), fields, values, { yes: t('form.yes') });
       if (!url) {
-        status.classList.add('error');
-        status.textContent = t('form.noRecipient');
+        tell({ kind: 'error', text: t('form.noRecipient') });
         return;
       }
       window.location.href = url;
@@ -202,7 +202,8 @@ function renderForm(host, props, ctx) {
 function renderFormBlock(el, props, ctx) {
   const host = el2('div', 'urd-form');
   el.appendChild(host);
-  renderForm(host, props, ctx);
+  // The editor draws the form empty each time; only a visitor's words are carried.
+  renderForm(host, props, ctx, ctx.preview ? undefined : el.dataset.blockId);
 
   if (ctx.preview && ctx.viewport !== 'mobile') {
     // Help chip (ADR-0008): the send modes and the field conventions need explaining.

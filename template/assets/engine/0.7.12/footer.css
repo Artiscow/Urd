@@ -404,7 +404,7 @@
   color: var(--urd-color-accent);
 }
 .urd-footer-nl-status.error {
-  color: #e5484d;
+  color: var(--urd-error);
 }
 /* Honeypot */
 .urd-footer-hp {

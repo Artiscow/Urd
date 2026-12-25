@@ -32,6 +32,7 @@ import { redirectsState } from './redirects.svelte.js';
 import { updaterState } from './updater.svelte.js';
 import { pageFills } from '../lib/fill-in.js';
 import { hasSellerDetails } from '../lib/site-seed.js';
+import { basketLeadsNowhere } from '../lib/basket-check.js';
 
 /**
  * The tidy of media/: the files at its root move into the folder of their kind, the rewritten documents into the drafts, and the moves ride on the next publish.
@@ -182,7 +183,7 @@ async function askDiscard() {
   discardAsked = true;
   let ok = false;
   try {
-    // The question names the saved drafts that go too, as the meeting at load found them.
+    // The question names the person's own saved drafts, which go too, as the meeting at load found them.
     await savedState.loadMeeting;
     const saved = savedState.savedCount;
     const lines = [ta('confirm.discardDraftsLine'), ...(saved ? [ta(saved === 1 ? 'confirm.discardSavedLine.one' : 'confirm.discardSavedLine', { n: saved })] : [])];
@@ -191,7 +192,7 @@ async function askDiscard() {
     discardAsked = false;
   }
   if (!ok || !discardDrafts()) return false;
-  // The saved drafts go with this browser's (ADR-0032), and what was kept for later with them; an undo brings back this browser's drafts alone.
+  // The person's own saved drafts go with this browser's (ADR-0032), and what was kept for later with them; an undo brings back this browser's drafts alone.
   void savedState.discardSaved();
   draftsState.clearLater();
   shellState.setStatus(ta('ui.discarded'), 'info', { label: ta('ui.redoAll'), run: () => { if (historyState.steps.undo[0]?.key === 'discard') historyState.undo(); } });
@@ -444,7 +445,7 @@ async function publishOnce({ parts = null } = {}) {
   if (!collectionsState.collectionsUnavailable && (changedCollections.length || (indexGoes && (indexPending(collectionsState.collectionsIndexStore?.hasDraft() ?? false, collectionsState.legacyIndexIds) || collectionsState.legacyIndexIds !== null)))) {
     for (const [id, st] of changedCollections) {
       const out = JSON.parse(JSON.stringify(st.data));
-      for (const entry of out.entries) materializeEntryImages(entry, files);
+      for (const entry of out.entries) materializeEntryImages(entry, files, collectionsState.plainTitle(entry.title));
       files.push({ path: `content/samlinger/${id}.json`, content: JSON.stringify(out, null, 2) + '\n', encoding: 'utf-8' });
       // A dated collection gets its RSS feed in the same publish, its addresses from the admin's origin.
       if (FEED_KINDS.includes(out.kind)) {
@@ -615,6 +616,12 @@ async function publishOnce({ parts = null } = {}) {
       ]),
     });
   }
+  // A basket that leads nowhere, read from the pages as they go out.
+  const outPages = new Map(files.filter((f) => f.encoding === 'utf-8').map((f) => [f.path, f.content]));
+  const pageGoing = async (entry) => (outPages.has(entry.file) ? JSON.parse(outPages.get(entry.file)) : pageState.readPagePublished(entry));
+  if (await basketLeadsNowhere(siteGoing, pageGoing)) {
+    warnings.push({ heading: ta('confirm.basket.title'), lines: [ta('confirm.basket.line')] });
+  }
   // Sections whose layout changed on the desktop and that have not stood in the phone view since: a reminder to look at them there, with the way to the first.
   let lookedOnPhone = false;
   if (unchecked.length) {
@@ -711,7 +718,7 @@ async function publishOnce({ parts = null } = {}) {
     if (collectionsState.collectionsIndexStore) {
       // Mirror the materialization into memory (the same deterministic paths the clones got).
       for (const [, st] of changedCollections) {
-        for (const entry of st.data.entries) materializeEntryImages(entry, []);
+        for (const entry of st.data.entries) materializeEntryImages(entry, [], collectionsState.plainTitle(entry.title));
       }
       if (indexGoes) {
         // The list as it went out; the draft keeps a collection left behind.

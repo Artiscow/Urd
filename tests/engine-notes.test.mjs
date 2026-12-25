@@ -25,7 +25,7 @@ const VISITOR_MODULES = [
   'ics.js', 'keep-minutes.js', 'layout-die.js', 'lightbox.js', 'links-model.js', 'locales/site/nb.js', 'map-links.js', 'meeting-links.js',
   'migrate.js', 'nav-launcher.js', 'nav-model.js', 'nav.js', 'osm.js', 'phone-order.js', 'photo-source.js', 'picture.js', 'plugins.js',
   'prefetch.js', 'privacy-model.js', 'push-model.js', 'qr.js', 'registry.js', 'render.js', 'ribbon-model.js', 'sanitize.js',
-  'seo.js', 'shape-model.js', 'sheets.js', 'shop.js', 'sticky-model.js', 'sticky.js', 'theme.js', 'totop.js', 'urd.js', 'vcard.js',
+  'seo.js', 'shape-model.js', 'sheets.js', 'shop.js', 'sticky-model.js', 'sticky.js', 'theme.js', 'totop.js', 'typed.js', 'urd.js', 'vcard.js',
 ];
 
 const source = (module) => readFileSync(new URL(module, ENGINE_DIR), 'utf8');

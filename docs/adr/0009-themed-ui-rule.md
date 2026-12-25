@@ -1,6 +1,6 @@
 # ADR-0009: The themed UI rule (never native select in editing UI)
 
-Date: 19 July 2026. Status: accepted (v0.6 M3). How the components are built is described in [ARCHITECTURE.md](../ARCHITECTURE.md).
+Date: 19 July 2026. Status: accepted (v0.6 M3); decision 5 amended 25 December 2026 (a visitor's fields take the site's light or dark look, not the device's), earlier text in [amended/](amended/0009-themed-ui-rule.md). How the components are built is described in [ARCHITECTURE.md](../ARCHITECTURE.md).
 
 ## Context
 
@@ -15,7 +15,7 @@ Native select popups are drawn by the browser/OS, outside the page's rendering m
    - **Segment buttons** for small option sets (2-5 short labels)
 3. Other native controls are fine: checkbox/range/number follow `accent-color`/`color-scheme` without the popup problem. The colour picker is a themed component; the OS colour dialogue it opens, like the file dialogue, is an OS surface with its own theme and is fine.
 4. The rule applies to the core AND plugins; the requirement is stated in plugins/README.md.
-5. **Visitor surfaces follow the visitor:** visitor forms (the form block) follow the visitor's OS theme and may use native select with `color-scheme`.
+5. **Visitor surfaces follow the site's look:** a visitor's form (the form block) may use native select and the browser's date field. Neither sets a `color-scheme` of its own: they take the page root's, which follows the visitor's device until the site or the visitor's own choice settles light or dark, so their words and their ground always come from the same look.
 
 ## Consequences
 

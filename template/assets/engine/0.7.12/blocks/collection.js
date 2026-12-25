@@ -2,7 +2,7 @@
  * Core block: collection (ADR-0007). Draws a collection's entries from content/samlinger/ as cards, a list or a yearly archive, once they are loaded.
  * Notes: docs/engine-notes/blocks/collection.md (Urd repository).
  */
-import { getCollection, sortEntries, groupByYear, dateBadge } from '../collections.js';
+import { getCollection, shownEntries, groupByYear, dateBadge } from '../collections.js';
 import { setRichHtml } from '../sanitize.js';
 import { resolveLink, linkAttrs } from '../nav-model.js';
 // What ta gives shows only in preview, where the admin dictionary is loaded; never called at module level.
@@ -245,8 +245,7 @@ export const collectionBlock = {
         emptyState(el, ctx, ta('canvas.collectionMissing', { name: props.collection }));
         return;
       }
-      let entries = sortEntries(data.entries, props.newestFirst !== false);
-      if (props.limit > 0) entries = entries.slice(0, props.limit);
+      const entries = shownEntries(data.entries, props);
       if (!entries.length) {
         emptyState(el, ctx, ta('canvas.collectionNoEntries', { name: data.name }));
         return;

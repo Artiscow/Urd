@@ -32,6 +32,7 @@ first payment instruction.
 ## `checkoutBlock › render › const methods`
 
 The payment instructions above the order summary: one stands as a line; two or more are a radio group, as the form block draws one, and the buyer chooses before ordering.
+With a payment provider on and neither an email address nor an endpoint, an order can be made through the provider alone: the order button is left out, and the instructions with it, since there is no order they could be the payment of.
 
 ## `checkoutBlock › render › const providerName`
 

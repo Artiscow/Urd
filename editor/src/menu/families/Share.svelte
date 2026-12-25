@@ -10,7 +10,8 @@
   import Setting from '../../lib/rows/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeId } from '$engine/sections/presets.js';
-  import { ICON_LIBRARY, iconSvg } from '$engine/icons.js';
+  import { iconSvg } from '$engine/icons.js';
+  import { iconName } from '../../lib/icons.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
@@ -47,7 +48,7 @@
       {#if useSite}
         <!-- Each of the site's links can be left out of this block alone (hidden, by id) -->
         {#each siteLinks() as link (link.id)}
-          <SwitchRow label={link.label || ICON_LIBRARY[link.icon]?.label || link.url} title={`${ta('tip.share.pick')}${link.url ? `\n${link.url}` : ''}`}
+          <SwitchRow label={link.label || iconName(link.icon) || link.url} title={`${ta('tip.share.pick')}${link.url ? `\n${link.url}` : ''}`}
             checked={!(selectedBlock.props.hidden ?? []).includes(link.id)} onchange={(on) => toggleSiteLink(link.id, on)}>
             {#snippet lead()}<span class="footer-soc-preview" aria-hidden="true">{#if link.image}<img src={link.image} alt="">{:else}{@html iconSvg(link.icon) || ''}{/if}</span>{/snippet}
           </SwitchRow>

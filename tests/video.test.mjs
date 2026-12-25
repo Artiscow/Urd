@@ -23,6 +23,16 @@ test('known video links give a privacy-friendly embed URL', () => {
     'https://player.vimeo.com/video/76979871?dnt=1');
 });
 
+test('an address typed without its «https://» is the same film, its host still compared whole', () => {
+  assert.equal(embedUrl('youtube.com/watch?v=dQw4w9WgXcQ'), 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  assert.equal(embedUrl(' www.youtube.com/watch?v=dQw4w9WgXcQ '), 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  assert.equal(embedUrl('youtu.be/dQw4w9WgXcQ'), 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ');
+  assert.equal(embedUrl('vimeo.com/76979871/abcdef1234'), 'https://player.vimeo.com/video/76979871?h=abcdef1234&dnt=1');
+  for (const raw of ['youtube.com.evil.com/watch?v=dQw4w9WgXcQ', 'evil.com/youtube.com/watch?v=dQw4w9WgXcQ', 'youtube.com@evil.com/watch?v=dQw4w9WgXcQ', 'evil.com/?u=vimeo.com/76979871']) {
+    assert.equal(embedUrl(raw), null, raw);
+  }
+});
+
 test('vimeo private links keep the hash (required for private videos)', () => {
   assert.equal(embedUrl('https://vimeo.com/76979871/abcdef1234'),
     'https://player.vimeo.com/video/76979871?h=abcdef1234&dnt=1');

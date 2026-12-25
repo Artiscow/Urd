@@ -54,8 +54,36 @@ test('linkIconHtml and leavesSite: a drawn SVG or a quoted image, and only http(
 test('liftFooterSocial: pure, and a file without the footer list is returned as it is', () => {
   const file = { schemaVersion: 4, site: {}, footer: { social: [{ icon: 'youtube', url: 'https://y.com' }] } };
   const lifted = liftFooterSocial(file);
-  assert.deepEqual(lifted.site.links, [{ id: 'link-1', icon: 'youtube', label: 'YouTube', url: 'https://y.com' }]);
+  assert.deepEqual(lifted.site.links, [{ id: 'link-1', icon: 'youtube', url: 'https://y.com' }]);
   assert.deepEqual(file.footer.social.length, 1, 'the original is untouched');
   const plain = { schemaVersion: 4, site: {}, footer: {} };
   assert.equal(liftFooterSocial(plain), plain);
+});
+
+test('a link with an icon and no name takes the icon\'s name in the page\'s language, and a brand its own', async () => {
+  await import('./_site-paths.mjs');
+  const { initSiteLocale } = await engineImport('i18n.js');
+  const { registerPackLanguages } = await engineImport('language-packs.js');
+  const { ICON_LIBRARY } = await engineImport('icons.js');
+  registerPackLanguages('lang-sv', [{ code: 'sv', name: 'Svenska', site: true }]);
+  const globe = { icon: 'globe', url: 'https://example.org' };
+  // Nynorsk and Northern Sami take the bokmål words until they have their own, never the English ones.
+  const names = { nb: 'Nettside', 'en-GB': 'Website', tr: 'Web sitesi', sv: 'Webbplats', nn: 'Nettside', se: 'Nettside' };
+  try {
+    for (const [lang, name] of Object.entries(names)) {
+      assert.equal(await initSiteLocale(lang), lang);
+      assert.equal(linkEntry(globe).label, name, lang);
+      assert.equal(linkEntry({ icon: 'facebook', url: 'https://example.org' }).label, 'Facebook', lang);
+      assert.equal(linkEntry({ ...globe, label: 'Vår side' }).label, 'Vår side', lang);
+      for (const icon of Object.keys(ICON_LIBRARY)) assert.doesNotMatch(linkEntry({ icon, url: '/x' }).label, /^icon\./, `${lang}: ${icon}`);
+    }
+    // Every icon but a brand's has its name in the languages the site dictionaries hold whole.
+    const brands = ['facebook', 'instagram', 'x', 'linkedin', 'youtube', 'tiktok', 'whatsapp', 'snapchat', 'pinterest', 'spotify', 'discord', 'github'];
+    for (const lang of ['nb', 'en-GB', 'tr']) {
+      const { strings } = (await engineImport(`locales/site/${lang}.js`)).default;
+      assert.deepEqual(Object.keys(ICON_LIBRARY).filter((id) => !strings[ICON_LIBRARY[id].labelKey]), brands, lang);
+    }
+  } finally {
+    await initSiteLocale('nb');
+  }
 });

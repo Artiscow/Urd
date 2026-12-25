@@ -14,8 +14,9 @@ DOM is built where each is drawn.
 One link, validated: an icon from the library or an own image, a label
 and a safe address (http(s), mailto, tel, or a path or anchor of the site,
 the block href's rule). Null when it cannot be drawn. The label falls back to
-the icon's label, or to the address for a link with an own image, so every link has an
-accessible name.
+the icon's name in the page's language, or to the address for a link with an own image, so every link has an
+accessible name. The names stand in the site's dictionaries (`icon.*`), since the picker's own are the admin's,
+which a visitor's page never loads; a brand (Facebook, YouTube) has none there, its name being the same in every language.
 
 ## `blockLinks`
 
@@ -33,5 +34,5 @@ link carries the name.
 ## `liftFooterSocial`
 
 The site migration 4 -> 5: the footer's social links that have an icon (footer.social, the
-icon and the address) join the site's links, after those already there, with the icon's label (else its id)
-as the label, and the footer field is dropped. Pure: the file is cloned.
+icon and the address) join the site's links, after those already there, and the footer field is dropped. They
+get no label of their own, since the footer had none: `linkEntry` names them by the icon, in the page's language. Pure: the file is cloned.

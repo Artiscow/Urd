@@ -97,6 +97,8 @@ color tokens. The values reference the BASE copies (--urd-base-\*, set by
 the theme's CSS from buildThemeCss, or by applyTokens without light-dark()), not the live --urd-color-\*, so a role that swaps bg\<->text
 (inverse) does not create a var() cycle, and light/dark follows along by
 itself. The blocks inherit the overrides via resolveColor -> var(--urd-color-\*).
+A role whose ground is far from the page's also sets the red of an error (`--urd-error`, STYLES.md): «Inverse» and
+«Deep» a paler or darker one, and «Accent» the section's own text colour.
 
 ## `const SECTION_THEME_LABELS`
 

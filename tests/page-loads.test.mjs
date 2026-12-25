@@ -111,7 +111,7 @@ const EXPECTED = {
     blocks: 'button checkout text',
     backgrounds: 'color glow grain',
     features: 'footer shop totop',
-    loads: 'backgrounds/color.js backgrounds/glow.js backgrounds/grain.js blocks/button.css blocks/button.js blocks/cart.css blocks/cart.js blocks/checkout.css blocks/checkout.js blocks/text.js box-style.js contact-checks.js contact-model.js contact-profiles.js footer-model.js footer.css footer.js nav-cart.css sanitize.js shop.js totop.css totop.js',
+    loads: 'backgrounds/color.js backgrounds/glow.js backgrounds/grain.js blocks/button.css blocks/button.js blocks/cart.css blocks/cart.js blocks/checkout.css blocks/checkout.js blocks/text.js box-style.js contact-checks.js contact-model.js contact-profiles.js footer-model.js footer.css footer.js nav-cart.css sanitize.js shop.js totop.css totop.js typed.js',
   },
   'shop-fp': {
     blocks: 'button cart icon image product text',

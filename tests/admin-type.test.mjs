@@ -21,7 +21,7 @@ const PREVIEW = readFileSync(join(ENGINE, 'preview.css'), 'utf8');
 /** The admin's rules that draw the site's look in small (the theme's preview, a hover sample, a form's preview), whose type is the site's. */
 const SITE_DRAWING = /^\.(?:tpv-[\w-]+|hover-sample)\b|^\.form-prev\b/;
 /** The preview's placeholders inside a block, drawn in the site's type at the page's own scale. */
-const IN_PAGE = /urd-(?:gallery-empty|audio-empty|product-adder|collection-image-adder|collection-empty)\b/;
+const IN_PAGE = /urd-(?:gallery-empty|countdown-empty|audio-empty|product-adder|collection-image-adder|collection-empty)\b/;
 
 /** A sheet's rules as [selector, body], comments taken out; a component's style attributes come as rules without a selector. */
 function rulesOf(name, text) {

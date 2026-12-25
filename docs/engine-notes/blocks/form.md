@@ -17,9 +17,14 @@ tooltip in Properties says so.
 
 ## `fieldControl › if (field.type === 'select'`
 
-A visitor-facing dropdown is a NATIVE select with color-scheme (ADR-0009
-covers editing UI only); an empty placeholder option is what makes the
-required check possible.
+A visitor-facing dropdown is a NATIVE select, which takes the site's light
+or dark look from the page's root (ADR-0009 decision 5; its ban covers
+editing UI only); an empty placeholder option is what makes the required
+check possible.
+
+## `renderForm › const by`
+
+A form with neither a recipient nor an endpoint looks finished on the page, so the editor's canvas says under the button that visitors cannot send it, before anyone presses. A visitor who presses it on the published page is told that nothing was sent (`form.noRecipient`). An endpoint form whose address is empty is sent by email where a recipient still stands from the other mode, so a message is never lost; the preview names that address, since the settings show the endpoint's field alone.
 
 ## `renderForm › addEventListener('submit') › const done`
 

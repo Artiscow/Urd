@@ -12,6 +12,7 @@ import {
 import { ta, adminLocaleReady, t, siteLang } from '../i18n.js';
 import { sellerParts, legalText } from '../contact-model.js';
 import { sitePageLink } from '../footer-model.js';
+import { carryTyped, emptyTyped } from '../typed.js';
 
 /**
  * What a provider's function says of itself: `{configured, test}`, or null where the site has no functions (a local server, a host without them).
@@ -220,8 +221,6 @@ export const checkoutBlock = {
     const seller = props.seller === false ? null : sellerParts(ctx.site);
     let confirmation = null;
     const showConfirmation = (record) => {
-      if (ctx.preview) return;
-      saveOrder(record);
       const next = buildConfirmation(record, seller, record.currency || currency);
       if (confirmation) confirmation.replaceWith(next);
       else host.prepend(next);
@@ -275,9 +274,12 @@ export const checkoutBlock = {
     hpWrap.appendChild(hp);
     form.appendChild(hpWrap);
 
+    // With a payment provider on, an order without one is made only where it can be sent: to an email address or an endpoint.
+    const takesOrders = Boolean(props.recipient || props.endpoint) || !anyProvider(pays);
     // The payment instructions above the order summary: one stands as a line; two or more are a radio group the buyer chooses in before ordering.
-    const methods = shownMethods(pays);
+    const methods = takesOrders ? shownMethods(pays) : [];
     const methodRadios = [];
+    const controls = { name: nameInput, email: emailInput, phone: phoneInput, comment: commentInput };
     if (methods.length === 1) {
       form.appendChild(el2('p', 'urd-checkout-vipps', methodText(methods[0])));
     } else if (methods.length > 1) {
@@ -288,7 +290,7 @@ export const checkoutBlock = {
         const radio = el2('input');
         radio.type = 'radio';
         radio.name = `${recap.id}-pay`;
-        radio.value = String(i);
+        radio.value = method.id || String(i);
         const words = el2('span');
         words.appendChild(el2('span', null, method.label || method.text));
         if (method.label && method.text) words.appendChild(el2('span', 'urd-checkout-paychoice-text', method.text));
@@ -297,16 +299,20 @@ export const checkoutBlock = {
         methodRadios.push(radio);
       });
       form.appendChild(group);
+      controls.payment = group;
     }
     /** The way to pay this order names: the only instruction, the buyer's choice among several, or none. */
     const chosenMethod = () => (methods.length === 1 ? methods[0] : methods[methodRadios.findIndex((radio) => radio.checked)] ?? null);
 
     form.appendChild(recap);
     const buttons = el2('div', 'urd-checkout-buttons');
-    const submit = el2('button', 'urd-checkout-send', t('shop.sendOrder'));
-    submit.type = 'submit';
-    submit.setAttribute('aria-describedby', recap.id);
-    buttons.appendChild(submit);
+    let submit = null;
+    if (takesOrders) {
+      submit = el2('button', 'urd-checkout-send', t('shop.sendOrder'));
+      submit.type = 'submit';
+      submit.setAttribute('aria-describedby', recap.id);
+      buttons.appendChild(submit);
+    }
     form.appendChild(buttons);
 
     const status = el2('p', 'urd-checkout-status');
@@ -323,16 +329,27 @@ export const checkoutBlock = {
       line.appendChild(a);
       form.appendChild(line);
     }
-    const setStatus = (text, isError) => {
+    // The editor draws the checkout empty each time; only a buyer's words are carried.
+    const key = ctx.preview ? undefined : el.dataset.blockId;
+    /** Draws how the order goes: the order button held while it is sent, the words when it is over, and the confirmation of one that went through. */
+    const tell = carryTyped(key, form, controls, ({ busy = false, text = '', isError = false, record = null }, again = false) => {
+      if (submit) submit.disabled = busy;
       status.textContent = text;
-      status.hidden = false;
-      status.classList.toggle('urd-checkout-error', Boolean(isError));
+      status.hidden = !text;
+      status.classList.toggle('urd-checkout-error', isError);
+      if (record && !again) showConfirmation(record);
+    });
+    const setStatus = (text, isError) => tell({ text, isError: Boolean(isError) });
+    /** An order that went through: its confirmation, kept in this tab, and the words. */
+    const placed = (record, text) => {
+      saveOrder(record);
+      tell({ text, record });
     };
 
     // The optional payment layer (ADR-0028): a button per provider sends the basket to the site's function, which answers with the address at the provider.
     const providerName = { vipps: 'Vipps', stripe: 'Stripe', paypal: 'PayPal' };
     const payButton = (labelKey, provider, method) => {
-      const pay = el2('button', 'urd-checkout-vippspay urd-checkout-pay', t(labelKey));
+      const pay = el2('button', `urd-checkout-pay urd-checkout-pay-${method}`, t(labelKey));
       pay.type = 'button';
       pay.setAttribute('aria-describedby', recap.id);
       pay.addEventListener('click', async () => {
@@ -456,12 +473,14 @@ export const checkoutBlock = {
           // The buyer key lets this page alone read the buyer's details and the amount.
           const data = await fetch(`/api/pay/${via}/session?${query}`, { method: 'POST', headers: key ? { 'x-urd-key': key } : {} }).then((res) => (res.ok ? res.json() : null)).catch(() => null);
           if (data?.paid) {
+            // The reference is gone where the form drawn before this one has taken the answer.
+            if (!sessionStorage.getItem('urd-pay-reference')) return;
             // The confirmation is drawn from the basket before it empties, with the buyer the provider named and the amount it confirms.
-            showConfirmation(orderRecord(readCart(), data.buyer ?? {}, { currency, provider: via, reference: ordered, total: data.amount }));
+            const record = orderRecord(readCart(), data.buyer ?? {}, { currency, provider: via, reference: ordered, total: data.amount });
             writeCart([]);
             // The buyer the provider named is thanked by name; the receipt with the order lines sits with the provider.
             const name = String(data.buyer?.name ?? '').trim();
-            setStatus(name ? t('shop.paidThanks', { name }) : t('shop.orderSent'), false);
+            placed(record, name ? t('shop.paidThanks', { name }) : t('shop.orderSent'));
             try { sessionStorage.removeItem('urd-pay-reference'); } catch { /* no storage */ }
             settle();
             return;
@@ -511,6 +530,7 @@ export const checkoutBlock = {
       const withPayment = (text) => (method ? `${text} ${t('shop.payBy', { method: methodText(method) })}` : text);
       const contact = { name, email, phone: phoneInput.value.trim(), comment: commentInput.value.trim() };
       if (props.endpoint) {
+        tell({ busy: true });
         try {
           const res = await fetch(props.endpoint, {
             method: 'POST',
@@ -519,10 +539,9 @@ export const checkoutBlock = {
           });
           if (!res.ok) throw new Error(String(res.status));
           // The endpoint has confirmed: the basket is delivered, so it is emptied, and the confirmation drawn.
-          showConfirmation(orderRecord(items, contact, { currency, payment: method ? methodText(method) : '' }));
           writeCart([]);
-          form.reset();
-          setStatus(withPayment(t('shop.orderSent')), false);
+          emptyTyped(key, form);
+          placed(orderRecord(items, contact, { currency, payment: method ? methodText(method) : '' }), withPayment(t('shop.orderSent')));
         } catch {
           setStatus(t('shop.sendFailed'), true);
         }
@@ -540,8 +559,7 @@ export const checkoutBlock = {
         }, currency, t('shop.total'));
         location.href = buildOrderMailto(props.recipient, t('shop.orderSubject', { site: document.title }), body);
         // mailto opens a draft: the basket survives until the email is actually sent; the confirmation shows meanwhile.
-        showConfirmation(orderRecord(items, contact, { currency, payment: method ? methodText(method) : '' }));
-        setStatus(withPayment(t('shop.orderDraft')), false);
+        placed(orderRecord(items, contact, { currency, payment: method ? methodText(method) : '' }), withPayment(t('shop.orderDraft')));
         return;
       }
       setStatus(t('shop.missingTarget'), true);

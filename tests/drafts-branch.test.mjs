@@ -137,7 +137,7 @@ test('commitTree with orphan where another save made the branch first answers 40
 test('GET with nothing saved: no head and an empty index; GET of parts reads their texts at the head', async () => {
   github();
   const empty = await (await drafts.onRequestGet({ request: call('GET'), env: ENV })).json();
-  assert.deepEqual(empty, { head: null, index: { version: 1, parts: {} } });
+  assert.deepEqual(empty, { head: null, index: { version: 1, parts: {} }, login: 'owner' });
   github({ head: 'a'.repeat(40), files: { 'index.json': JSON.stringify({ version: 1, parts: { site: { hash: 'h' } } }), 'parts/site.json': partText({ 'urd-draft-site': '{}' }) } });
   const read = await (await drafts.onRequestGet({ request: call('GET'), env: ENV })).json();
   assert.equal(read.head, 'a'.repeat(40));
@@ -196,14 +196,25 @@ test('the index is read at the branch\'s head, never at the site\'s branch', asy
   assert.deepEqual(seen.indexRefs, ['a'.repeat(40)]);
 });
 
-test('all removes every part the index lists and keeps the index, so the tree is never empty', async () => {
-  const seen = github({ head: 'a'.repeat(40), files: { 'index.json': INDEX({ site: { hash: 'h' }, 'page-hjem': { hash: 'k' } }) } });
-  const res = await drafts.onRequestPost({ request: call('POST', { expect: 'a'.repeat(40), all: true }), env: ENV });
+test('mine removes every part the signed-in person saved and no other person\'s, and keeps the index, so the tree is never empty', async () => {
+  const other = { hash: 'p', saver: 'per-k' };
+  const seen = github({ head: 'a'.repeat(40), files: { 'index.json': INDEX({ site: { hash: 'h', saver: 'owner' }, 'page-hjem': { hash: 'k', saver: 'owner' }, 'page-om-oss': other }) } });
+  const res = await drafts.onRequestPost({ request: call('POST', { expect: 'a'.repeat(40), mine: true }), env: ENV });
   assert.equal(res.status, 200);
-  assert.deepEqual((await res.json()).index.parts, {});
+  assert.deepEqual((await res.json()).index.parts, { 'page-om-oss': other });
   const tree = seen.trees[0].tree;
   assert.deepEqual(tree.filter((e) => e.sha === null).map((e) => e.path).sort(), ['parts/page-hjem.json', 'parts/site.json']);
   assert.ok(tree.some((e) => e.path === 'index.json' && typeof e.content === 'string'));
+});
+
+test('mine removes nothing where every saved part is another person\'s, nor does a request that names all', async () => {
+  const parts = { site: { hash: 'h', saver: 'per-k' } };
+  for (const ask of [{ mine: true }, { all: true }]) {
+    const seen = github({ head: 'a'.repeat(40), files: { 'index.json': INDEX(parts) } });
+    const res = await drafts.onRequestPost({ request: call('POST', { expect: 'a'.repeat(40), ...ask }), env: ENV });
+    assert.deepEqual((await res.json()).index.parts, parts);
+    assert.equal(seen.trees.length, 0, 'nothing is committed');
+  }
 });
 
 test('a race found as the ref moves answers 409 with the head as it stands', async () => {

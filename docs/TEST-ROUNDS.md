@@ -2,6 +2,39 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.118): the bug round before the admin is built again
+
+What a visitor sees, on the published site:
+
+- [ ] Fill in half a form and half a checkout on a phone, with a ticked box and a chosen option, and turn it sideways and back: every field keeps what was typed. Load the page again: the fields are empty
+- [ ] Send a form that was filled in, and turn the phone afterwards: the fields stay empty
+- [ ] With the device set to light, switch the site to dark, and open a form's dropdown and its date field: the fields, the open list and the calendar are dark with light words. With the device set to dark and the site switched to light, all of them are light with dark words
+- [ ] The form's send button has the same colours as the checkout's, and its words are easy to read on the light and the dark look
+- [ ] Send a form, a checkout and a newsletter with a field missing or wrong, on the light and the dark look: the red words are easy to read in all three
+- [ ] With card, Vipps and PayPal on: the card's button has the site's own button colours, PayPal's is gold with black words, and Vipps's is orange with white words
+- [ ] With a payment service on and neither an email address nor a web address for orders, the checkout shows the payment buttons alone, with no «Confirm purchase»
+- [ ] On a site where no page is chosen for the basket and one page holds a checkout, «Go to checkout» in the basket leads there
+- [ ] The statistic with «4,800» on a site in English and «4.800» or «4 800» on one in Norwegian counts from 0 to its value, with no decimals on the way
+- [ ] Show a calendar with five coming events in a «Coming up» design, such as «Billboard» or «Split card»: the second event stands first among the later ones, and none is missing
+- [ ] With a screen reader, on a site in Norwegian: a link with an icon and no name is read by the icon's Norwegian name
+
+In the editor:
+
+- [ ] Clear a countdown's date: the block says «Nothing is shown without a date», and the published page shows nothing there
+- [ ] A form set to «Email client (mailto)» with no address: the form in the editor says «Visitors can't send this form yet». Set to «External endpoint» with no address and with an email address kept from before, a test send in the editor names that email address
+- [ ] Add a «Dropdown» field: it has two options. Write «Gulrotkake, uten nøtter» on a line of its own: it stays one option. Change the field to «Text» and back: the options are still there
+- [ ] On a site with no checkout, the basket's «Checkout page» has the yellow mark with «No page visitors can see has a checkout block yet», and the question before a publish says «The basket leads nowhere». With a checkout on a page, the field names that page in grey
+- [ ] «Reset this group» on the checkout's «Payment»: the payment instructions stand as they were typed
+- [ ] Paste an OpenStreetMap link with zoom 12 in a map: the map and its «Zoom» say 12. Type an address and press Tab: it is looked up. Paste a Google Maps link: a red line under the field refuses it, and the map stands as it was
+- [ ] The collection block's list offers no collection of products
+- [ ] With «Archive (per year)» and a «Max count» lower than the number of entries, the newest entries are the ones shown, and «Newest first» is not among the settings
+- [ ] Open an entry whose title holds a bold word in Content: «Title» shows the word bold. Paste text from a web page into it: it comes in as one line
+- [ ] Type «youtube.com/watch?v=…» without «https://» in a video block: the film is shown
+
+With two people who can publish, on the deployed site:
+
+- [ ] One saves a draft and the other saves two and presses «Discard drafts»: the question says that two saved drafts go too, and the first person's still stands in Drafts
+
 ### Test batch (0.7.43.7.11): what a visitor reads when a form, a checkout or a newsletter has nowhere to send
 
 - [ ] On the published page, send a form set to email with no recipient: it says «Your message wasn't sent, because this form has no address to send it to yet. Please contact us another way.» on a site in English, and the same in the site's own language

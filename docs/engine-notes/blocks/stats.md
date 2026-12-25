@@ -15,9 +15,13 @@ requirement.
 
 ## `parseStatValue`
 
-Parses the display value as a number (pure, node-testable): the digits with an
-optional decimal separator (comma or period), grouped with spaces or thin
-spaces ("4 800", "1 234,5"). Anything else gives null (no animation).
+Parses the display value as a number (pure, node-testable): digits with an
+optional decimal mark, the thousands grouped by spaces, commas or periods
+("4 800", "4,800", "4.800", "1 234,5", "1,234.5"). Two marks tell themselves
+apart, the last one the decimal mark, and a mark that comes twice groups. A lone
+mark before three digits can be either ("4,800"), so the site's language decides:
+it is the decimal mark where that language writes decimals with it. A number that
+starts with 0 has no thousands. Anything else gives null (no animation).
 
 ## `statsBlock › render › const fields`
 

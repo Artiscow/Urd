@@ -29,6 +29,23 @@ export function isIsoDate(value) {
 }
 
 /**
+ * How a form is sent: to its endpoint, by email, or by nothing where neither has an address.
+ * An endpoint form with no endpoint goes by email if it can.
+ * @param {{mode?: string, endpoint?: string, recipient?: string}} props
+ * @returns {'endpoint'|'mailto'|null}
+ */
+export function sendsBy(props) {
+  if (props.mode === 'endpoint' && props.endpoint) return 'endpoint';
+  return String(props.recipient ?? '').trim() ? 'mailto' : null;
+}
+
+/** Whether a field must be filled in: marked so, and with something to choose where it is a choice. */
+export function isRequired(field) {
+  if (field.type === 'select' || field.type === 'radio') return Boolean(field.required && field.options?.length);
+  return Boolean(field.required);
+}
+
+/**
  * Validates the values against the fields: a required checkbox must be ticked, a select or radio takes only its options, and a date must be a valid ISO date.
  * @param {Array<{id, label, type, required, options?: string[]}>} fields
  * @param {Record<string,string|boolean>} values
@@ -45,13 +62,13 @@ export function validate(fields, values, messages = {}) {
   for (const field of fields) {
     // Boolean before string coercion: String(false) is a non-empty string and would let a required, unticked box through.
     if (field.type === 'checkbox') {
-      if (field.required && values[field.id] !== true) {
+      if (isRequired(field) && values[field.id] !== true) {
         errors[field.id] = requiredMsg.replaceAll('{label}', field.label);
       }
       continue;
     }
     const value = String(values[field.id] ?? '').trim();
-    if (field.required && !value) {
+    if (isRequired(field) && !value) {
       errors[field.id] = requiredMsg.replaceAll('{label}', field.label);
       continue;
     }

@@ -5,7 +5,7 @@
   import Setting from '../../lib/rows/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
-  import LinkField from '../../lib/LinkField.svelte';
+  import CheckoutPageField from '../../lib/CheckoutPageField.svelte';
   import { linkOf, linkText } from '../../lib/link-edit.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
@@ -13,15 +13,17 @@
   const { setBlockProp, setBlockProps, setBlockLink } = ed;
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
   let { area } = $props();
-  /** The checkout the drawer links to, in words: the block's own page, else the menu basket's, else none. */
+  /** The title of the page the basket leads to by itself. */
+  let found = $state('');
+  /** The checkout the drawer links to, in words: the block's own page, else the menu basket's, else the one found, else none. */
   const checkoutText = () => linkText(linkOf(selectedBlock.props), { pages: siteDraft.pages, here: ed.pageId })
     || linkText(linkOf(siteDraft.nav?.cart ?? {}), { pages: siteDraft.pages, here: ed.pageId })
-    || ta('common.none');
+    || found || ta('common.none');
 </script>
 
 {#if area === 'content'}
   {#snippet cartCheckout()}
-    <LinkField label={ta('lbl.checkoutPage')} title={ta('tip.cart.checkout')} pagesOnly value={linkOf(selectedBlock.props)} onchange={setBlockLink} />
+    <CheckoutPageField label={ta('lbl.checkoutPage')} from={selectedBlock.props} onchange={setBlockLink} found={(title) => { found = title; }} />
     <Setting key="currency">
       <label data-tip={ta('tip.product.currency')}>{ta('lbl.currency')}
         <input value={selectedBlock.props.currency ?? 'kr'}

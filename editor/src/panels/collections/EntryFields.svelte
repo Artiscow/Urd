@@ -5,6 +5,7 @@
   import { ta } from '$engine/i18n.js';
   import DatePicker from '../../lib/DatePicker.svelte';
   import LinkField from '../../lib/LinkField.svelte';
+  import RichLine from '../../lib/RichLine.svelte';
   import { linkOf } from '../../lib/link-edit.js';
   import { sameColorName } from '../../lib/collection-layout.js';
   import { ICONS } from '../../lib/icons.js';
@@ -80,9 +81,8 @@
 {/snippet}
 
 <div class="entry-body coll-entry" data-entry-id={entry.id} bind:this={root}>
-  <label class="field-stack" data-tip={ta('lbl.title')}>{ta('lbl.title')}
-    <input value={entry.title} data-field="title"
-      onchange={(e) => act.setEntryField(id, entry.id, 'title', e.target.value || ta('ui.untitled'))} /></label>
+  <div class="entry-title-field"><span aria-hidden="true">{ta('lbl.title')}</span>
+    <RichLine value={entry.title} label={ta('lbl.title')} field="title" empty={ta('ui.untitled')} onchange={(html) => act.setEntryField(id, entry.id, 'title', html)} /></div>
   {#if kind !== 'products'}
     <div class="entry-fields">
       <span class="nav-body-label">{ta('lbl.date')}</span>

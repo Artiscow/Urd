@@ -56,9 +56,6 @@ function longWhen(occ, ui, { place = true } = {}) {
   return line;
 }
 
-/** The events after the featured ones, as the block's laterCount says. */
-const laterOf = (occs, props, ics) => occs.slice(ics.nextCount(props.nextCount), ics.nextCount(props.nextCount) + ics.laterCount(props.laterCount));
-
 /** A one-line «date · title · time» row for the later list. */
 function laterRow(occ, ui, className) {
   const d = dayOf(occ);
@@ -117,7 +114,7 @@ export function billboard(host, occs, props, ics, ui) {
     board.appendChild(signup);
   }
   const foot = ui.el('div', 'urd-cal-bb-foot');
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     const then = ui.el('span');
     then.appendChild(ui.tx('then'));
@@ -174,7 +171,7 @@ export function stacked(host, occs, props, ics, ui) {
   pile.style.setProperty('--urd-cal-stack-n', String(count));
   order();
   wrap.appendChild(pile);
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props, count);
   if (later.length) {
     const list = ui.el('div', 'urd-cal-stack-later');
     for (const occ of later) list.appendChild(laterRow(occ, ui, 'urd-cal-stack-row'));
@@ -215,7 +212,7 @@ export function noticeboard(host, occs, props, ics, ui) {
     notice.prepend(ui.el('i', 'urd-cal-nb-pin urd-cal-nb-pin-alt'));
     board.appendChild(notice);
   }
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     const strip = ui.el('div', 'urd-cal-nb-strip');
     const sl = ui.el('span', 'urd-cal-nb-kicker');
@@ -252,7 +249,7 @@ export function split(host, occs, props, ics, ui) {
   if (signup) body.appendChild(signup);
   top.append(panel, body);
   card.appendChild(top);
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     const list = ui.el('div', 'urd-cal-split-later');
     const sl = ui.el('span', 'urd-cal-split-kicker');
@@ -460,7 +457,7 @@ export function ring(host, occs, props, ics, ui) {
   if (signup) body.appendChild(signup);
   main.append(figure, body);
   card.appendChild(main);
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     const list = ui.el('div', 'urd-cal-ring-later');
     for (const occ of later) {
@@ -514,7 +511,7 @@ export function darkGlass(host, occs, props, ics, ui) {
   const sub = ui.subscribe();
   if (sub) buttons.appendChild(sub);
   if (buttons.children.length) inner.appendChild(buttons);
-  const later = laterOf(occs, props, ics);
+  const later = ics.laterEvents(occs, props);
   if (later.length) {
     const box = ui.el('div', 'urd-cal-dg-later');
     const kicker = ui.el('span', 'urd-cal-dg-kicker');
@@ -556,8 +553,7 @@ export function nextBento(host, occs, props, ics, ui) {
   if (signup) foot.appendChild(signup);
   heroTile.append(top, foot);
   grid.appendChild(heroTile);
-  // The day tiles: the featured events after the first, then the later ones.
-  const later = occs.slice(1, ics.nextCount(props.nextCount) + ics.laterCount(props.laterCount));
+  const later = ics.laterEvents(occs, props);
   later.forEach((occ, i) => {
     const od = dayOf(occ);
     const tile = ui.tint(ui.el('article', 'urd-cal-nbento-tile urd-cal-nbento-day'), occ);

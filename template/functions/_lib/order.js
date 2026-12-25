@@ -212,6 +212,20 @@ export function validQuantities(order, catalogs) {
   return quantityProblems(order, catalogs).length === 0;
 }
 
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ' };
+
+/** The plain words of a product's title, which is rich text: its markup out and its entities read, in one pass, on one line. */
+export function titleWords(title) {
+  return String(title ?? '')
+    .replace(/<\/?[a-z][^<>]*>|&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (all, dec, hex, name) => {
+      if (all[0] === '<') return /^<(?:br|\/?p|\/?div)\b/i.test(all) ? ' ' : '';
+      if (name) return ENTITIES[name.toLowerCase()] ?? all;
+      const code = dec ? Number(dec) : parseInt(hex, 16);
+      return code > 31 && code <= 0x10ffff ? String.fromCodePoint(code) : '';
+    })
+    .replace(/\s+/g, ' ').trim();
+}
+
 /**
  * The order lines with the product's title, the variant and the prices in the minor unit, for a provider's receipt or line items.
  * @returns {Array<{id: string, name: string, qty: number, unit: number, total: number}>|null} null when a line has no priced product
@@ -223,7 +237,7 @@ export function orderLineItems(order, catalogs, currency = 'NOK') {
     const entry = products.get(line.id);
     const unit = priceMinor(entry, currency);
     if (unit == null) return null;
-    const title = String(entry.title ?? line.id).trim() || line.id;
+    const title = titleWords(entry.title) || line.id;
     lines.push({ id: line.id, name: line.variant ? `${title} (${line.variant})` : title, qty: line.qty, unit, total: unit * line.qty });
   }
   return lines;
