@@ -123,7 +123,7 @@ Until v0.6, `template/` was both workshop and demo (urdweb); from v0.6 the templ
 
 ## v1.0 - Usable without a developer
 
-Anyone can clone, set up, build and maintain a site without a developer.
+Anyone can clone, set up, build and maintain a site without a developer. Swedish is supported in full: every text of Urd's own, in the admin and on the pages, is there in Swedish (decided 25 December 2026, [backlog/v1.0.md](backlog/v1.0.md#swedish-in-full)).
 
 **Gate:** the migration contract has been tested with at least one real v1→v2 block change in the test suite; a pilot site (candidate: recreating ApeironLF with Urd) has been built and is being operated. The pilot presupposes the v0.7 shop (ApeironLF has merch with a cart) and the calendar block (events from a Google Calendar/iCal feed).
 

@@ -1,7 +1,7 @@
 # ADR-0035: Shapes
 
 Date: 19 November 2026
-Status: Accepted. Chosen in the design pass of BACKLOG 0.7.13.14 on 19 November 2026, from three sketches of a shape gallery and four ways to shape by hand. The first user is the «Back to top» button. Decision 5 amended 24 December 2026 (the edge's thickness and line in the window, and what a shape block's Design holds beside it; decided 23 and 24 December 2026 in round 9 of the admin's redesign), earlier text in [amended/](amended/0035-shapes.md).
+Status: Accepted. Chosen in the design pass of BACKLOG 0.7.13.14 on 19 November 2026, from three sketches of a shape gallery and four ways to shape by hand. The first user is the «Back to top» button. Decision 4 amended 26 December 2026 (the library's groups in a field «Show»; decided 25 and 26 December 2026 in the check of the whole canvas), earlier text in [amended/](amended/0035-shapes.md).
 
 ## Context
 
@@ -19,7 +19,7 @@ An outline that Urd draws itself, as one SVG path, is the same in every browser,
 
 3. **A shape is stored one of two ways: its values, or its points.** The values are a round outline or a polygon, with its corners, bulge, turn and stretch, an edge of waves, a point drawn out of one side and a wobble; each is stored only where it differs from the circle. The points are a shape drawn by hand, or a shipped shape no set of values makes (an arrow, a bubble, a heart), each point with a corner of its own and each part in its own list. A shape with points is drawn from them.
 
-4. **The shipped shapes stand in a library.** A shape Urd ships is a set of the values where the sliders make it, so picking it fills the sliders, and points where they cannot; every shipped shape can be changed. The library opens beside the settings column with its search, «Recent» and eight groups (Basic, Polygons and stars, Arrows, Callouts, Symbols, Banners and frames, Flowchart, Maths) as chips, each shape drawn live, with no picture files.
+4. **The shipped shapes stand in a library.** A shape Urd ships is a set of the values where the sliders make it, so picking it fills the sliders, and points where they cannot; every shipped shape can be changed. The library opens beside the settings column with its search and a field «Show», which shows every shape or one of eight groups (Basic, Polygons and stars, Arrows, Callouts, Symbols, Banners and frames, Flowchart, Maths). With every shape shown, those used last stand first, under «Recent». Each shape is drawn live, with no picture files.
 
 5. **Shaping by values and drawing by hand are apart, in two tabs.** The shape window has two tabs, «Shapes» and «Custom». «Shapes» holds the values' sliders; «Custom» takes the shape over as points, where they are dragged, each corner is set and a part is added. The handover goes one way: a drawn shape keeps the values it came from beside its points, and taking the drawing away returns to them. Beside the shape the window holds the colours of what it shapes: the fill, the edge with its thickness and its line, the mark and each part. A shape block's Design holds those changed often too, the fill, the edge, the thickness, the corners and the opacity among them, and the window opens on the shape as it stands, so a value has one place in the data and is set from either.
 

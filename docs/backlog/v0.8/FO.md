@@ -18,10 +18,12 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
     - [ ] Own fonts in the font list: a woff2 file in the site's font folder, put there through git or uploaded in admin, stands in the font lists beside the others and is served on the published page.
       Exists today: no font folder, and the font lists hold `FONT_STACKS` only (`fonts.js`); a file chosen in admin is held in the draft until publishing writes it, as a PDF is (`lib/file-links.js`).
       Needs: the publishing guard taking the font types, for a file uploaded in admin.
+      Drawing: page «The pickers», K6, and page «Design», L1 and W3.3: the outline «Own fonts» at the foot of the font list, under «Search fonts». What it opens is to be drawn.
       Done when: a woff2 file put in the font folder through git, or uploaded in admin, shows in the font list beside the others and is used on the published page.
   - [ ] FO-3 Curated font packs as one choice: a heading and a text font chosen together (E10, D10).
     Exists today: the Theme panel sets «Headings» and «Body text» one at a time (`tokens.font.heading` and `tokens.font.body`, `panels/ThemePanel.svelte`), and its «Theme suggestions» set colours only.
     Needs: nothing first.
+    Drawing: page «Design», P1.3, for its place alone: last in «Fonts», in the outline «Text styles, type scale and font packs». The packs are to be drawn.
     Done when: a font pack chosen in the Theme panel sets both font roles, «Headings» and «Body text», in one undo step. The published page shows both fonts.
   - [ ] FO-4 A font weight choice: a weight from light to black beside bold, for a block and for a selection in a text.
     Exists today: «Bold» in the text toolbar (`lib/TextToolbar.svelte`), and «Weight» on the calendar's text fields as «Bold» or «Normal» (`menu/families/Calendar.svelte`); no weight between.

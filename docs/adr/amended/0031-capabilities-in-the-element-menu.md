@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0031](../0031-capabilities-in-the-element-menu.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-26
+
+Decision 6 amended 26 December 2026 (the count of the folded settings in the group's last row; decided 25 and 26 December 2026 in the check of the whole canvas).
+
+6. **A group that is not a capability folds its extra settings behind «+ N more».** The settings a block type marks as extra stand folded, their count in the group's head ([ADR-0016](../0016-panel-language.md) decision 1); a card shows all its settings.
+
 ## Until 2026-12-24
 
 The last consequence amended 24 December 2026 (a calendar's texts always shown as rows in Design; decided 24 December 2026 in round 9 of the admin's redesign).

@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0035](../0035-shapes.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2026-12-26
+
+Decision 4 amended 26 December 2026 (the library's groups in a field «Show»; decided 25 and 26 December 2026 in the check of the whole canvas).
+
+4. **The shipped shapes stand in a library.** A shape Urd ships is a set of the values where the sliders make it, so picking it fills the sliders, and points where they cannot; every shipped shape can be changed. The library opens beside the settings column with its search, «Recent» and eight groups (Basic, Polygons and stars, Arrows, Callouts, Symbols, Banners and frames, Flowchart, Maths) as chips, each shape drawn live, with no picture files.
+
 ## Until 2026-12-24
 
 Decision 5 amended 24 December 2026 (the edge's thickness and line in the window, and what a shape block's Design holds beside it; decided 23 and 24 December 2026 in round 9 of the admin's redesign).

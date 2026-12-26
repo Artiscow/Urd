@@ -98,6 +98,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
     - [ ] A visited link style and a focus ring colour in the theme: a link to a page the visitor has already opened takes a style of its own. The theme, the site's shared colours and fonts, gets a setting for the colour of the focus ring, the outline drawn around whatever has keyboard focus, and the focus ring on every block takes that colour.
       Exists today: no `:visited` style in the engine's stylesheets or `template/assets/styles/base.css`; focus outlines drawn in the accent colour (`template/assets/styles/base.css`), and no focus ring colour among the theme's settings (`theme.js`).
       Needs: nothing first.
+      Drawing: page «Design», P1.3, for its place alone: under «All colours», in the outline «Named colours, visited links and focus ring colour». Its settings are to be drawn.
       Done when: a link to a page already visited shows the visited style. The focus ring on every block follows the theme's focus ring colour.
 
 ## As the items stood until 7 December 2026

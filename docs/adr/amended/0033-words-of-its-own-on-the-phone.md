@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0033](../0033-words-of-its-own-on-the-phone.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-26
+
+Decision 2 amended 26 December 2026 (the line «Text changes:» for six seconds at every press, and the decision written in plainer words; decided 25 and 26 December 2026 in the check of the whole canvas).
+
+2. **Writing in the phone view writes the phone's words, writing on a phone writes every screen's, and formatting goes where the words are.** In the phone view on a computer or a tablet the words typed are for phones only. In the phone layout ([ADR-0041](../0041-the-admins-layout-follows-the-window.md)), where the owner edits the site and not its phone version, they change the desktop too, apart from words that are the phone's own already. While words that can be the phone's own are typed, on the page or in a field of the settings, a line over the page says «These words change» with the choice «Everywhere» or «Phones only», and one press chooses the other: «Phones only» gives the desktop back the words it had when the typing began, and «Everywhere» gives the desktop the phone's words. The editor keeps only the typed words that differ from the desktop's; words typed back to the desktop's are the desktop's again. Formatting made in the phone view (bold, italics, a colour) writes the words it is made on: shared words, so it reaches both layouts, or the phone's own, so it reaches the phone only. A style for the whole text is the design's and reaches both. Words that every screen shares, a list's entries and a table's cells among them, are written on the page in the phone view as well; they change the desktop too, and the typing says so. A table or an image inside a text is shared in the same way, also where the text has words of its own on the phone. A field in the block's settings is under the same choice where the block can have words of the phone's own, and it says that it reaches the desktop where it cannot. The desktop's frame is never written from the phone view.
+
 ## Until 2026-12-24 (2)
 
 Decision 2 and the last of the alternatives rejected amended 24 December 2026 (words typed on a phone reach the desktop too, one press choosing between every screen and phones only, and a table or an image inside a text shared with the desktop; decided 24 December 2026 as the owed boards of the admin's redesign were redrawn).

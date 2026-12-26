@@ -29,6 +29,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
   - [ ] OL-5 The tokens importer: a design-tokens file, the file in which a design tool exports its named values, is read into the theme through a mapping step. The step lists the file's tokens, and the owner picks which of them stands for each of the theme's tokens, with Urd suggesting a match by name. The importer reads the three shapes the tools export: DTCG 2025.10, the stable format for design tokens; the multi-set shape that Tokens Studio writes, with several sets of tokens in one file; and a design tool's own variables JSON, such as Figma's. It reads colours written as objects of their components and as hex codes. Each shape is verified against real exports.
     Exists today: no import of a tokens file; the theme's small fixed set of tokens (`theme.tokens` in `theme.js`, set in `panels/ThemePanel.svelte`).
     Needs: the token contract of DS-1 to DS-3.
+    Drawing: page «Design», P1.3, for its place alone: last in «Presets» in the Theme panel, in the outline «Whole looks, saved themes, import and export». The mapping step is to be drawn.
     Done when: a Penpot token export and a Figma variables export each set the theme's colours, type, radius and shadows through the mapping step. A token the owner leaves unmapped changes nothing.
 
 ## As the items stood until 7 December 2026

@@ -1,7 +1,7 @@
 # ADR-0031: Capabilities in the selection's settings
 
 Date: 9 November 2026
-Status: Accepted. Builds on the setting rows of the row kit ([ADR-0016](0016-panel-language.md), 0.7.33.10), which let every row tell whether the block holds a value of its own. Chosen on the Design canvas «Adding a Setting» on 9 November 2026 (BACKLOG 0.7.33.11). The last consequence amended 24 December 2026 (a calendar's texts always shown as rows in Design, no longer capabilities; decided 24 December 2026 in round 9 of the admin's redesign), earlier text in [amended/](amended/0031-capabilities-in-the-element-menu.md).
+Status: Accepted. Builds on the setting rows of the row kit ([ADR-0016](0016-panel-language.md), 0.7.33.10), which let every row tell whether the block holds a value of its own. Chosen on the Design canvas «Adding a Setting» on 9 November 2026 (BACKLOG 0.7.33.11). Decision 6 amended 26 December 2026 (the count of the folded settings in the group's last row; decided 25 and 26 December 2026 in the check of the whole canvas), earlier text in [amended/](amended/0031-capabilities-in-the-element-menu.md).
 
 ## Context
 
@@ -23,7 +23,7 @@ The field was surveyed on 9 November 2026 (comparison/SURVEYS.md «Adding a sett
 3. **A card holds every setting of its capability and a way back; what the capability does is told where it is added.** A capability that is one switch is a card of one line, with an On/Off chip for the switch. The way back takes every setting to the standard in one undo step, and the capability back to where it is added from. The name for links is taken away only while no link on the page, in the menu or in the footer reaches the block by it.
 4. **What reads every capability draws every card.** The search's copy of the settings draws them all, so a setting is found where it stands. A tool on the block's bar opens its capability whether the block uses it or not, and a change made there puts the capability in use.
 5. **One way to add, beside the search.** A quiet column of the capabilities' names stands at the foot of each tab; a name pressed adds its card in the name's place, and the cards fold to one line at their name. The settings' search finds a capability the block does not hold and adds it the same way. No other way to add is offered ([ADR-0030](0030-admin-designs.md)).
-6. **A group that is not a capability folds its extra settings behind «+ N more».** The settings a block type marks as extra stand folded, their count in the group's head ([ADR-0016](0016-panel-language.md) decision 1); a card shows all its settings.
+6. **A group that is not a capability folds its extra settings behind «+ N more».** The settings a block type marks as extra stand folded, their count in the group's last row ([ADR-0016](0016-panel-language.md) decision 1); a card shows all its settings.
 
 ## Consequences
 

@@ -33,6 +33,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
   - [ ] BE-7 A look over the whole site: black and white, and film grain over every page, set once in the Theme panel.
     Exists today: a grain layer per section (`backgrounds/grain.js`), and the black-and-white looks per picture, «Black and white» and «Noir» among them (`PICTURE_LOOKS` in `picture.js`) (0.7.29.1-3); nothing in the Theme panel sets a look over the whole site (`panels/ThemePanel.svelte`).
     Needs: nothing first.
+    Drawing: page «Design», P1.3 and L6b, for its place alone: the outline «Black and white, film grain» in «More settings», between «Background and icon» and «Start over». Its settings are to be drawn.
     Done when: the owner sets black and white and film grain once in the Theme panel, and both show on every page of the published site. For a visitor whose device asks for reduced motion, the grain stands still. With the look switched off, the pages read as before.
   - [ ] BE-8 What a shape holds and how it blends: words or an image inside a shape, and a blend mode on a shape (Canva, Duda, Squarespace; round 9, decided 23 December 2026).
     Done when: the steps below are delivered.
