@@ -24,6 +24,7 @@ import { spawn } from 'node:child_process';
 import { mkdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { closeBrowser, freePort } from './browser.mjs';
 
 const arg = (name, fallback) => {
   const i = process.argv.indexOf(name);
@@ -33,7 +34,7 @@ const BASE = arg('--base', 'http://localhost:8123');
 const BROWSER = arg('--browser', process.env.BROWSER || 'brave-browser');
 const ONLY = arg('--only', '').split(',').filter(Boolean);
 const OUT = 'template/admin/designs';
-const PORT = 9300 + Math.floor(Math.random() * 300);
+const PORT = await freePort();
 const WIDTH = 1180;
 const PIC_W = 1120;
 
@@ -411,7 +412,7 @@ try {
   }
 } finally {
   cdp?.close();
-  browser.kill();
+  await closeBrowser(browser, PORT);
   // The browser may still be writing its profile as it closes; a folder it holds on to is left to the system's temp cleaning.
   try { rmSync(profile, { recursive: true, force: true }); } catch { /* left behind */ }
 }

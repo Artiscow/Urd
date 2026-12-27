@@ -88,6 +88,43 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
   assert.match(kitRule('Segments', '.choice-seg button.on::before'), /background: var\(--urd-color-accent\);\s*box-shadow: var\(--urd-shadow-raised\);/, 'the chosen part of a segmented choice stands raised on the accent');
 });
 
+/** What swaps the rows under it or the view shown, outside the kit's own tabs: the open one's rule. */
+const SMALL_TABS = [['app.css', '.device-seg .seg-btn.active'], ['shell/SearchBar.svelte', '.ss-tab.on'], ['lib/LinkDialog.svelte', '.ld-kind.on']];
+/** The controls drawn as small tabs, each by its component and the words that name it. */
+const DRAWN_SMALL = [
+  ['lib/LinkDialog.svelte', 'lbl.goesTo'], ['lib/ColorPicker.svelte', 'cp.tab.'], ['lib/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
+  ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'],
+];
+
+test('an open tab that swaps the rows under it stands on the fill of what is chosen, or on the accent when «Small tabs» says so, and a panel\'s own tabs and a set value never change', () => {
+  const onAccent = ":root[data-admin-small-tabs='accent']";
+  const swapped = (name, sel) => rulesOf(name).filter(([s]) => s.replace(/:global\((:root\[[^\]]*\])\)/g, '$1') === `${onAccent} ${sel}`).map(([, b]) => b).join('\n');
+  for (const [name, sel] of [['lib/kit/Tabs.svelte', '.tabs.small button.on'], ...SMALL_TABS]) {
+    const grey = ruleOf(name, sel.replace('.small', ''));
+    assert.match(grey, /background: var\(--urd-color-chosen\);/, `${name} ${sel} at first`);
+    assert.doesNotMatch(grey, /--urd-color-accent/, `${name} ${sel} at first`);
+    assert.match(swapped(name, sel), /background: var\(--urd-color-accent\);/, `${name} ${sel} on the accent`);
+    assert.match(swapped(name, sel), /color: var\(--urd-color-accent-text\);/, `${name} ${sel} in the accent's own text`);
+  }
+  const files = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length));
+  const known = ['lib/kit/Tabs.svelte', ...SMALL_TABS.map(([name]) => name)];
+  assert.deepEqual(files.filter((f) => rulesOf(f).some(([s]) => s.includes('data-admin-small-tabs')) && !known.includes(f)), [], 'the setting reaches small tabs alone');
+  for (const [name, words] of DRAWN_SMALL) {
+    const text = readFileSync(SRC + name, 'utf8');
+    const drawn = [...text.matchAll(/<(Choice|Tabs|Segments)\b[^\n]*/g)].filter(([line]) => line.includes(words));
+    assert.equal(drawn.length, 1, `${name} draws ${words} once`);
+    assert.match(drawn[0][0], /^<(?:Choice tabs|Tabs small) /, `${name} ${words}`);
+  }
+  const menu = readFileSync(`${SRC}menu/ElementMenu.svelte`, 'utf8');
+  const own = menu.match(/<Tabs class="emenu-tabs"[^\n]*/)?.[0] ?? '';
+  assert.ok(own && !/\bsmall\b/.test(own), 'a block\'s own tabs are no small tabs');
+  assert.match(menu, /id: 'videoSource',[^\n]* tabs: true,/, 'a video\'s source is small tabs in Pinned too');
+  assert.match(menu, /<Choice tabs=\{item\.tabs\} /, 'and Pinned draws it so');
+  const radio = swapped('lib/LinkDialog.svelte', '.ld-kind.on input');
+  assert.match(radio, /color: inherit;\s*accent-color: currentColor;/, 'the chosen kind\'s mark has the colour of its words');
+  assert.match(radio, /--urd-line-in: 2px;/, 'and its focus line stands outside it');
+});
+
 /** A shadow that is a line along one side: moved one way, with neither blur nor spread. */
 const ONE_SIDED = /inset\s+(?:0\s+-?[1-9][\d.]*px|-?[1-9][\d.]*px\s+0)\s+0(?![\d.])/;
 

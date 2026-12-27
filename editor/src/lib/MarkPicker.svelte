@@ -7,6 +7,7 @@
   import { ICON_CATEGORIES, ICON_LIBRARY, iconSvg } from '$engine/icons.js';
   import { ICONS } from './icons.js';
   import SearchField from './kit/SearchField.svelte';
+  import Tabs from './kit/Tabs.svelte';
   import ChosenTick from './ChosenTick.svelte';
   import { cellWalker } from './cell-walk.js';
   import { tick } from 'svelte';
@@ -168,44 +169,43 @@
 
 {#snippet body()}
   {#if !iconsOnly}
-  <div class="mp-tabs" role="group" aria-label={label}>
-    <button type="button" class="mp-tab" class:on={tab === 'icons'} aria-pressed={tab === 'icons'}
-      onclick={() => (tab = 'icons')}>{ta('mp.icons')}</button>
-    <button type="button" class="mp-tab" class:on={tab === 'images'} aria-pressed={tab === 'images'}
-      onclick={() => (tab = 'images')}>{ta('mp.images')}{#if ownImages.length}<span class="mp-count">{ownImages.length}</span>{/if}</button>
+  <div class="mp-tabs"><Tabs small {label} tabs={[['icons', ta('mp.icons')], ['images', ta('mp.images')]]} value={tab} onpick={(id) => (tab = id)} idOf={(id) => `${popId}-tab-${id}`} controls="{popId}-pane">
+    {#snippet mark(id)}{#if id === 'images' && ownImages.length}<span class="mp-count">{ownImages.length}</span>{/if}{/snippet}
+  </Tabs></div>
+  {/if}
+  <div id="{popId}-pane" role={iconsOnly ? undefined : 'tabpanel'} aria-labelledby={iconsOnly ? undefined : `${popId}-tab-${tab}`}>
+    {#if tab === 'icons'}
+      <SearchField class="mp-search" label={ta('mp.search')} bind:value={query} bind:el={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
+      <div class="mp-scroll">
+        <div class="mp-grid">
+          <button type="button" class="mp-cell mp-none" class:active={!icon && !image} aria-pressed={!icon && !image} data-tip={noneLabel}
+            aria-label={noneLabel} onclick={clearMark}>
+            {@html adminIcon('none')}
+          </button>
+          {#each hits as { id } (id)}
+            <button type="button" class="mp-cell" class:active={id === icon && !image} aria-pressed={id === icon && !image}
+              data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
+              onclick={() => pickIcon(id)}><span class="mp-svg">{@html iconSvg(id)}</span></button>
+          {/each}
+        </div>
+        {#if !hits.length}<p class="mp-hint">{ta('mp.noHits')}</p>{/if}
+      </div>
+    {:else}
+      <div class="mp-scroll">
+        <div class="mp-grid mp-grid-img">
+          <button type="button" class="mp-cell mp-upload" onclick={openChooser}>
+            {@html adminIcon('plus')}
+            <span>{ta('mp.upload')}</span>
+          </button>
+          {#each ownImages as src (src)}
+            <button type="button" class="mp-cell mp-img pic" class:active={src === image} aria-pressed={src === image} data-tip={src.split('/').pop()} aria-label={src.split('/').pop()}
+              onclick={() => pickImage(src)}><img src={src} alt="" />{#if src === image}<ChosenTick small />{/if}</button>
+          {/each}
+        </div>
+        <p class="mp-hint">{ta('mp.imagesHint')}</p>
+      </div>
+    {/if}
   </div>
-  {/if}
-  {#if tab === 'icons'}
-    <SearchField class="mp-search" label={ta('mp.search')} bind:value={query} bind:el={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
-    <div class="mp-scroll">
-      <div class="mp-grid">
-        <button type="button" class="mp-cell mp-none" class:active={!icon && !image} aria-pressed={!icon && !image} data-tip={noneLabel}
-          aria-label={noneLabel} onclick={clearMark}>
-          {@html adminIcon('none')}
-        </button>
-        {#each hits as { id } (id)}
-          <button type="button" class="mp-cell" class:active={id === icon && !image} aria-pressed={id === icon && !image}
-            data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
-            onclick={() => pickIcon(id)}><span class="mp-svg">{@html iconSvg(id)}</span></button>
-        {/each}
-      </div>
-      {#if !hits.length}<p class="mp-hint">{ta('mp.noHits')}</p>{/if}
-    </div>
-  {:else}
-    <div class="mp-scroll">
-      <div class="mp-grid mp-grid-img">
-        <button type="button" class="mp-cell mp-upload" onclick={openChooser}>
-          {@html adminIcon('plus')}
-          <span>{ta('mp.upload')}</span>
-        </button>
-        {#each ownImages as src (src)}
-          <button type="button" class="mp-cell mp-img pic" class:active={src === image} aria-pressed={src === image} data-tip={src.split('/').pop()} aria-label={src.split('/').pop()}
-            onclick={() => pickImage(src)}><img src={src} alt="" />{#if src === image}<ChosenTick small />{/if}</button>
-        {/each}
-      </div>
-      <p class="mp-hint">{ta('mp.imagesHint')}</p>
-    </div>
-  {/if}
 {/snippet}
 
 <style>
@@ -277,41 +277,11 @@
   }
 
   .mp-tabs {
-    display: flex;
-    gap: 3px;
-    padding: 3px;
     margin-bottom: 8px;
-    border-radius: 8px;
-    background: var(--urd-wash-1);
-    --urd-color-quiet: var(--urd-color-quiet-field);
-  }
-
-  .mp-tab {
-    flex: 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    gap: 5px;
-    padding: 5px;
-    border: 0;
-    border-radius: 6px;
-    background: none;
-    color: var(--urd-color-quiet);
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
-  }
-
-  .mp-tab.on {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    background: var(--urd-admin-accent);
-    --urd-color-quiet: currentColor;
-    color: var(--urd-admin-accent-text);
-    font-weight: 600;
   }
 
   .mp-count {
+    margin-left: 5px;
     font-size: var(--urd-text-small);
     color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);

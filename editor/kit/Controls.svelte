@@ -28,6 +28,8 @@
   const WITH_NOTES = [['all', 'Everyone', 'The page is in the menu and the search engines find it.'], ['link', 'Those with the link', 'The page is in no menu and asks not to be found.']];
   const FONTS = [['georgia', 'Georgia', undefined, { font: 'Georgia, serif' }], ['courier', 'Courier New', undefined, { font: '"Courier New", monospace' }]];
   const SETTINGS = [['content', 'Content'], ['design', 'Design'], ['placement', 'Placement']];
+  const PICKER = [['theme', 'Theme'], ['custom', 'Custom'], ['palette', 'Palette']];
+  const KINDS = [['page', 'Page'], ['web', 'Web address'], ['email', 'Email'], ['phone', 'Phone'], ['file', 'File']];
   const REACH = [['page', 'Only this page'], ['group', 'Every page in the group'], ['all', 'Every page on the site']];
 </script>
 
@@ -98,6 +100,8 @@
 
 <Piece name="Tabs" from="lib/kit/Tabs.svelte">
   <State name="With a tab open" value="design">{#snippet children(id, set)}<Tabs label="Settings" tabs={SETTINGS} value={id} onpick={set} />{/snippet}</State>
+  <State name="Small, inside a window" value="custom">{#snippet children(id, set)}<Tabs small label="Colour" tabs={PICKER} value={id} onpick={set} />{/snippet}</State>
+  <State name="Small, that need two rows" value="page">{#snippet children(id, set)}<div style="max-width: 296px"><Tabs small label="Goes to" tabs={KINDS} value={id} onpick={set} /></div>{/snippet}</State>
 </Piece>
 
 <Piece name="Segmented choice" from="lib/kit/Segments.svelte">

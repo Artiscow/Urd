@@ -103,8 +103,8 @@ test('the picker opens on the tab last chosen where it has that tab, the strengt
   assert.deepEqual(start('#123457', 'theme', { themed: false }), { tab: 'custom', strength: 'vivid' }, 'Theme kept, where the picker has no theme colours: the tab the colour comes from');
   assert.deepEqual(start(code, 'nonsense'), { tab: 'palette', strength: 'vivid' }, 'nothing usable kept: the tab the colour comes from');
   const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
-  assert.match(picker, /onclick=\{\(\) => setTab\(id\)\}/, 'a tab pressed is kept');
-  assert.match(picker, /setTab\(tabs\[\(at \+ \(event\.key === 'ArrowRight' \? 1 : tabs\.length - 1\)\) % tabs\.length\]\);/, 'a tab reached by the arrows is kept');
+  assert.match(picker, /<Tabs small [^\n]* onpick=\{setTab\}/, 'a tab pressed is kept');
+  assert.match(readFileSync(new URL('../editor/src/lib/kit/Tabs.svelte', import.meta.url), 'utf8'), /const to = tabStep\([^\n]*\n[^\n]*\n[^\n]*\n\s*onpick\(to\);/, 'a tab reached by the arrows is kept the same way');
   assert.match(picker, /keptTab = localStorage\.getItem\(TAB_KEY\);/);
 });
 

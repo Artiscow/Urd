@@ -8,6 +8,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.16 - Small tabs, grey or on the accent, both ways to try - 27 December 2026
+
+- Some controls look like a segmented choice but swap the rows or the view under them, as tabs do, and each was drawn its own way. They are the kit's small tabs (`small` in `lib/kit/Tabs.svelte`, `tabs` in `lib/Choice.svelte`): a link's kind in the pop-over, the tabs of the colour picker and the icon picker, a video's «Source», and the two choices on the banner over a saved draft.
+- «Small tabs» in Urd settings, under «Look and language», has «Grey», the fill of what is chosen, as at first, and «Theme accent». It swaps the open one of the small tabs, a link's kind in the link window, the views in the top bar and the search's tabs, so both ways can be tried before one is chosen.
+- «Content», «Style» and «Placement» in a block's settings stood on the accent as a value that is set. They are the kit's tabs, grey whichever way the setting is on.
+- The view in use in the top bar lost its fill while the pointer rested on it. It keeps it.
+- The kit's page has «Small tabs» at its top, and shows small tabs on one line and on two.
+- `tests/admin-controls.test.mjs` holds which controls are small tabs, and that the setting reaches nothing else.
+- The test that measures segmented choices, and `scripts/design-pictures.mjs`, left their browser running, and its profile folder on the disk, where the browser is started through Flatpak. Both ask the browser itself to close and wait until it has (`scripts/browser.mjs`).
+- AGENTS.md has a rule at its top: what is started for a check is closed after it, and seen to be gone.
+- BACKLOG: the step is delivered, and the steps for a layer's kind, the image editor's tabs and the «Aa» room name the small tabs.
+
+The independent review before the commit found these:
+
+1. A video's «Source» in «Pinned» stood on the accent whatever «Small tabs» said. It is small tabs there too.
+2. In the link editor beside the field, the row's tooltip opened over the fields from every kind of link. A tab shows a tooltip of its own or none.
+3. In the link window, with the kinds on the accent, the line that shows keyboard focus could not be seen, and the radio button had the wrong colour. Both have the colour of the row's words, and the line stands round the button.
+4. The scripts chose their browser's port at random, so another browser on the same port could be closed in its place. They take a port nothing answers on, and say so where the browser may still be running.
+5. The two choices on the banner over a saved draft did not fill their place. They do.
+6. In the icon picker and in the link editor beside the field, a screen reader was not told what the tabs lead to. What they swap is a tab panel, named by the open tab.
+7. ARCHITECTURE lacked the setting's key among those the admin's look is kept under, and three comments told of the look from before.
+8. Two steps of the test batch could not be followed as written.
+9. The test would have passed with a block's own tabs as small tabs, and with «Source» in «Pinned» as it was. It holds both, and `tests/choice-widths.test.mjs` holds the tooltips and the width.
+
 ### 0.7.43.5.15 - The admin's controls built once, raised to press and sunk to type - 27 December 2026
 
 - The admin's smallest pieces were drawn in many places, each a little differently. Fifteen of them stand in `editor/src/lib/kit/`, one component each with its own look: the button, the icon button, the text field, the search field, the number, the dropdown, the tabs, the segmented choice, the switch, the tick box, the slider, the link, a menu's row, a fold's row and the card. The kit's page draws each from there.

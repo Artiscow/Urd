@@ -21,9 +21,9 @@
     <span class="look-eye" aria-hidden="true">{@html ICONS.eye}</span>
     <span class="look-words"><b>{look.name}</b>{#if look.from || look.when}<small>{[look.from, look.when].filter(Boolean).join(' · ')}</small>{/if}</span>
     {#if look.both}
-      <span class="look-choice"><Choice fill label={ta('drafts.lookBoth')} value={look.showing} options={[['saved', ta('look.saved')], ['mine', ta('look.mine')]]} onchange={(v) => ed.showLooked(v)} /></span>
+      <span class="look-choice"><Choice tabs fill label={ta('drafts.lookBoth')} value={look.showing} options={[['saved', ta('look.saved')], ['mine', ta('look.mine')]]} onchange={(v) => ed.showLooked(v)} /></span>
     {/if}
-    <span class="look-choice"><Choice fill label={ta('look.view')} value={ed.deviceId === 'mobile' ? 'mobile' : 'desktop'} options={[['desktop', ta('look.screen')], ['mobile', ta('look.phone')]]} onchange={(v) => { ed.deviceId = v; }} /></span>
+    <span class="look-choice"><Choice tabs fill label={ta('look.view')} value={ed.deviceId === 'mobile' ? 'mobile' : 'desktop'} options={[['desktop', ta('look.screen')], ['mobile', ta('look.phone')]]} onchange={(v) => { ed.deviceId = v; }} /></span>
     {#if look.part.startsWith('page-')}<button type="button" class="ghost look-act" onclick={() => ed.openSavedInTab(look.part)}>{ta('drafts.newTab')}</button>{/if}
     <button type="button" class="ghost look-act" onclick={() => ed.endLook()}>{ta('look.back')}</button>
     {#if row && row.here !== 'same'}<button type="button" class="primary look-act" onclick={openHere}>{ta('saved.open')}</button>{/if}

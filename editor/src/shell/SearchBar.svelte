@@ -339,6 +339,16 @@
     color: var(--urd-color-text);
   }
 
+  /* «Small tabs» on the accent: the open tab with them (lib/kit/Tabs.svelte) */
+  :global(:root[data-admin-small-tabs='accent']) .ss-tab.on {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
+    border-color: transparent;
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
+    box-shadow: var(--urd-shadow-raised);
+  }
+
   .ss-rows {
     flex: 1 1 auto;
     min-height: 0;

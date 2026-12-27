@@ -7,7 +7,6 @@
   "lib/DesignPicker.svelte",
   "lib/GlyphPicker.svelte",
   "lib/LinkDialog.svelte",
-  "lib/MarkPicker.svelte",
   "lib/PictureEditor.svelte",
   "lib/ReadingWindow.svelte",
   "lib/ReleaseNotes.svelte",

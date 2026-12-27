@@ -333,9 +333,9 @@
   <dialog class="ld-pop dx" bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-label={ta('link.title')} style="top: {pos.top}px; left: {pos.left}px; width: {POP_WIDTH}px" onclose={() => onclose()}>
     <form class="ld-card ld-card-pop" onsubmit={(e) => { e.preventDefault(); use(); }}>
       {#if !request.pagesOnly}
-        <Choice label={ta('lbl.goesTo')} title={ta('tip.link.field')} value={link.kind} options={LINK_KINDS.map((kind) => [kind, ta(KIND_KEYS[kind])])} onchange={(v) => (link.kind = v)} />
+        <Choice tabs label={ta('lbl.goesTo')} title={ta('tip.link.field')} value={link.kind} options={LINK_KINDS.map((kind) => [kind, ta(KIND_KEYS[kind])])} onchange={(v) => (link.kind = v)} idOf={(kind) => `ld-tab-${uid}-${kind}`} controls="ld-pane-{uid}" />
       {/if}
-      <div class="ld-body panel-body">
+      <div class="ld-body panel-body" id="ld-pane-{uid}" role={request.pagesOnly ? undefined : 'tabpanel'} aria-labelledby={request.pagesOnly ? undefined : `ld-tab-${uid}-${link.kind}`}>
         {#if link.kind === 'page'}
           <SearchField bind:value={query} label={ta('link.searchAll')} />
           <div class="ld-list" role="group" aria-label={ta('link.kind.page')}>
@@ -376,7 +376,7 @@
     onpointerdown={(e) => (downOnBackdrop = e.target === e.currentTarget)}
     onclick={(e) => downOnBackdrop && e.target === e.currentTarget && leave()}>
     <form class="ld-card" class:ld-railed={!request.pagesOnly} onsubmit={(e) => { e.preventDefault(); use(); }}>
-      <!-- The kinds as a radio list on the left: one choice in sight, the picked row running into the fields it opens -->
+      <!-- The kinds as a radio list on the left: one choice in sight, the picked row on the fill of what is chosen -->
       {#if !request.pagesOnly}
         <div class="ld-rail" role="radiogroup" aria-label={ta('lbl.goesTo')}>
           <span class="ld-rail-head">{ta('lbl.goesTo')}</span>
@@ -501,7 +501,7 @@
     box-shadow: var(--urd-shadow-window);
   }
 
-  /* The dialog with the rail: the kinds on the left on a darker ground, the picked row in the surface's own colour.
+  /* The dialog with the rail: the kinds at the left on a darker ground, the picked one on the chosen fill.
      The box is as tall as the picked kind's fields. */
   .ld-railed {
     display: grid;
@@ -514,7 +514,7 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    padding: 0.8rem 0 0.8rem 0.6rem;
+    padding: 0.8rem 0.6rem;
     background: var(--urd-color-well);
     --urd-color-quiet: var(--urd-color-quiet-field);
   }
@@ -535,7 +535,7 @@
     padding: 0.45rem 0.7rem;
     font-size: 0.85rem;
     cursor: pointer;
-    border-radius: 7px 0 0 7px;
+    border-radius: var(--urd-radius-control);
   }
 
   .ld-kind input {
@@ -546,8 +546,23 @@
   }
 
   .ld-kind.on {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     font-weight: 600;
-    background: var(--urd-color-surface);
+    background: var(--urd-color-chosen);
+  }
+
+  /* «Small tabs» on the accent: the chosen kind with them (lib/kit/Tabs.svelte) */
+  :global(:root[data-admin-small-tabs='accent']) .ld-kind.on {
+    --urd-line: currentColor;
+    color: var(--urd-color-accent-text);
+    background: var(--urd-color-accent);
+    box-shadow: var(--urd-shadow-raised);
+  }
+
+  :global(:root[data-admin-small-tabs='accent']) .ld-kind.on input {
+    --urd-line-in: 2px;
+    color: inherit;
+    accent-color: currentColor;
   }
 
   .ld-main {

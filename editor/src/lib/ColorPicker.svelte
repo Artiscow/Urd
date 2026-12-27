@@ -8,6 +8,7 @@
   import { nativeAnchoring, anchorName, namePane } from '$engine/anchored.js';
   import { ta } from '$engine/i18n.js';
   import ChosenTick from './ChosenTick.svelte';
+  import Tabs from './kit/Tabs.svelte';
   import { ICONS } from './icons.js';
   import { colourGrid, GRID_HUES, GRID_STRENGTHS, pickerStart } from './colour-grid.js';
   import { setsOf, newSetId, colourCode, SET_LIMITS } from './colour-sets.js';
@@ -461,15 +462,6 @@
     event.currentTarget.querySelectorAll('.cp-cell')[next]?.focus();
   }
 
-  /** The tabs answer the arrow keys, as a tab list does. */
-  function tabKeys(event) {
-    if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-    event.preventDefault();
-    const at = tabs.indexOf(tab);
-    setTab(tabs[(at + (event.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length]);
-    event.currentTarget.querySelector(`[data-tab="${tab}"]`)?.focus();
-  }
-
   /** Eyedropper (the EyeDropper API): pick a color from anywhere on the screen. */
   const hasEyeDropper = typeof window !== 'undefined' && 'EyeDropper' in window;
 
@@ -550,11 +542,7 @@
 </span>
 
 {#snippet card()}
-      <div class="cp-tabs" role="tablist" aria-label={label} tabindex="-1" onkeydown={tabKeys}>
-        {#each tabs as id (id)}
-          <button type="button" role="tab" data-tab={id} id="{popId}-tab-{id}" aria-selected={tab === id} aria-controls="{popId}-pane" tabindex={tab === id ? 0 : -1} onclick={() => setTab(id)}>{ta(`cp.tab.${id}`)}</button>
-        {/each}
-      </div>
+      <Tabs small {label} tabs={tabs.map((id) => [id, ta(`cp.tab.${id}`)])} value={tab} onpick={setTab} idOf={(id) => `${popId}-tab-${id}`} controls="{popId}-pane" />
       <div class="cp-pane" id="{popId}-pane" role="tabpanel" aria-labelledby="{popId}-tab-{tab}">
         {#if tab === 'theme'}
           <!-- The theme's colours by name: a pick stores the name, so the colour follows the theme -->
@@ -935,8 +923,7 @@
     gap: 6px;
   }
 
-  /* The tabs and the format switch: segments of the card's own, the one chosen in the admin's accent */
-  .cp-tabs,
+  /* The format switch: segments of the card's own, the one chosen in the admin's accent */
   .cp-formats {
     flex: 1;
     min-width: 0;
@@ -948,11 +935,10 @@
     border-radius: 8px;
   }
 
-  .cp-tabs button,
   .cp-formats button {
     flex: 1;
     min-width: 0;
-    height: 26px;
+    height: 24px;
     padding: 0 6px;
     border: 0;
     border-radius: 6px;
@@ -967,19 +953,10 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .cp-formats button {
-    height: 24px;
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .cp-tabs button:hover,
   .cp-formats button:hover {
     color: var(--urd-color-text);
   }
 
-  .cp-tabs button[aria-selected='true'],
   .cp-formats button[aria-pressed='true'] {
     --urd-line: currentColor;
     --urd-line-in: -4px;

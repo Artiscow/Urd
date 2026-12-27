@@ -2,6 +2,8 @@
 
 This file is loaded automatically in every session (coding agents that follow the AGENTS.md standard read it directly). It pins the durable rules and points to the authoritative documents. Read it before making changes.
 
+**Close what you start.** A browser, local server or other program you started for a check is closed when the check is done, and the host's process list is read to see that it is gone: a Flatpak browser outlives the command that started it. An agent with a memory saves this rule there.
+
 **Three areas have rules of their own, in a file each that is part of this one.** No tool loads them by itself, so open the file before the work it names:
 
 - [editor/ADMIN-RULES.md](editor/ADMIN-RULES.md), how the admin looks and behaves: before you design, draw, change or review anything in the admin or in the editing tools the engine draws on the canvas (such as `preview-edit.js` and `preview.css`), add a setting, name a button or a function, or add a design to anything Urd ships with more than one.

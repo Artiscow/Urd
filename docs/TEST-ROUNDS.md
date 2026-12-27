@@ -2,6 +2,25 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.16): small tabs, grey or on the accent
+
+In the admin, once with a light «Colour theme» and once with a dark one:
+
+- [ ] Open «Urd settings», «Look and language»: «Small tabs» stands right after «Selection colour», on «Grey». The view in use in the top bar is grey
+- [ ] Choose «Theme accent»: the view in use in the top bar stands on the accent at once. Reload the admin: it still does
+- [ ] With each of the two, look at these: where a link goes, with «Link editor» in «Urd settings» on «Dialog» and on «Beside the field»; «Theme», «Custom» and «Palette» in the colour picker; «Icons» and «Images» in the icon picker, which opens from the mark under «The button» in Design's Menu tab, «Tools», «Link launcher», once «Show in the menu» is on; «Source» in a video's settings, also with «Top of the menu» in «Urd settings» on «Pinned settings»; and the tabs in the top bar's search. The open one is grey with «Grey» and on the accent with «Theme accent»
+- [ ] In «Urd settings», set «Where the menu opens» to «Docked, with tabs». With each of the two, open a block's settings: the open one of «Content», «Style» and «Placement» is grey. A choice that sets a value, such as «Density» in «Urd settings», stands on the accent
+- [ ] Press «Phone» in the top bar and let the mouse rest on it: it keeps its fill
+- [ ] Reach the tabs in the colour picker, the icon picker, the link editor «Beside the field» and a block's settings with Tab, and walk them with the arrow keys: the rows under them change, and the line that shows the focus is easy to see
+- [ ] Look at a saved draft from the Drafts window: the two choices on the banner over the page follow the setting, and work as before
+- [ ] With «Link editor» on «Dialog» and «Theme accent» chosen, walk to the kinds of link with Tab: the line that shows the focus is easy to see round the chosen one, and the arrow keys move it
+- [ ] On a phone, the tabs in the pickers, in a block's settings and in the link editor are easy to hit, and none falls outside at the right
+- [ ] Try both ways for a while, and note which one you want: one of them is taken away before v1.0
+
+On the kit's page (`npm run kit` in `editor/`):
+
+- [ ] Choose «Theme accent» at «Small tabs» at the top: the two rows named «Small» under «Tabs» stand on the accent, and the one named «With a tab open» stays grey
+
 ### Test batch (0.7.43.5.15): the admin's controls, raised to press and sunk to type
 
 In the admin, once with a light «Colour theme» and once with a dark one:

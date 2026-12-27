@@ -43,6 +43,7 @@ const ADMIN_THEMES = $derived([...THEME_IDS.map((id) => [id, ta(`adminTheme.${id
 const ADMIN_SCHEMES = $derived([['system', ta('adminScheme.system')], ['light', ta('adminScheme.light')], ['dark', ta('adminScheme.dark')]]);
 const MORE_CONTRAST_OPTIONS = $derived([['system', ta('moreContrast.system')], ['on', ta('moreContrast.on')]]);
 const SELECTION_COLOUR_OPTIONS = $derived([['blue', ta('selectionColour.blue')], ['accent', ta('selectionColour.accent')]]);
+const SMALL_TABS_OPTIONS = $derived([['grey', ta('smallTabs.grey')], ['accent', ta('smallTabs.accent')]]);
 const DENSITY_OPTIONS = $derived([['comfortable', ta('density.comfortable')], ['compact', ta('density.compact')]]);
 const CORNERS_OPTIONS = $derived(['none', 'small', 'medium', 'large', 'full'].map((id) => [id, ta(`corners.${id}`)]));
 /** «The phone view» (ADR-0038 decision 7): how the phone is drawn on the stage. */
@@ -83,6 +84,8 @@ let adminScheme = $state(storedChoice('urd-admin-scheme', ['system', 'light', 'd
 let adminCustom = $state(storedCustom());
 let moreContrast = $state(storedChoice('urd-admin-contrast', ['system', 'on'], 'system'));
 let selectionColour = $state(storedChoice('urd-admin-selection', ['blue', 'accent'], 'blue'));
+/** «Small tabs»: whether a tab that swaps the rows under it, inside a window or a setting, shows on the accent when open. */
+let smallTabs = $state(storedChoice('urd-admin-small-tabs', ['grey', 'accent'], 'grey'));
 let adminDensity = $state(storedChoice('urd-admin-density', ['comfortable', 'compact'], 'comfortable'));
 let adminCorners = $state(storedChoice('urd-admin-corners', ['none', 'small', 'medium', 'large', 'full'], 'medium'));
 let phoneView = $state(storedChoice('urd-admin-phone-view', PHONE_VIEWS, 'outline'));
@@ -107,7 +110,7 @@ const adminTokens = $derived(deriveTokens(adminFive, { more: adminMore }));
 
 /** Draws the admin's root with the tokens and the owner's choices of look. */
 function applyAdminTokens(tokens) {
-  drawLook(document.documentElement, tokens, { selection: selectionColour, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize });
+  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize });
 }
 if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
@@ -1277,6 +1280,7 @@ export function effects() {
       keepChoice('urd-admin-scheme', adminScheme, 'system');
       keepChoice('urd-admin-contrast', moreContrast, 'system');
       keepChoice('urd-admin-selection', selectionColour, 'blue');
+      keepChoice('urd-admin-small-tabs', smallTabs, 'grey');
       keepChoice('urd-admin-text-size', String(adminTextSize), '100');
       keepChoice('urd-admin-density', adminDensity, 'comfortable');
       keepChoice('urd-admin-corners', adminCorners, 'medium');
@@ -1392,6 +1396,7 @@ export const shellState = {
   get ADMIN_SCHEMES() { return ADMIN_SCHEMES; },
   get MORE_CONTRAST_OPTIONS() { return MORE_CONTRAST_OPTIONS; },
   get SELECTION_COLOUR_OPTIONS() { return SELECTION_COLOUR_OPTIONS; },
+  get SMALL_TABS_OPTIONS() { return SMALL_TABS_OPTIONS; },
   LEGACY_ADMIN_THEMES,
   get adminTheme() { return adminTheme; },
   set adminTheme(v) { setAdminTheme(v); },
@@ -1405,6 +1410,7 @@ export const shellState = {
   get moreContrast() { return moreContrast; },
   set moreContrast(v) { moreContrast = v; },
   get selectionColour() { return selectionColour; },
+  get smallTabs() { return smallTabs; },
   get DENSITY_OPTIONS() { return DENSITY_OPTIONS; },
   get CORNERS_OPTIONS() { return CORNERS_OPTIONS; },
   get adminDensity() { return adminDensity; },
@@ -1417,6 +1423,7 @@ export const shellState = {
   get adminTextSize() { return adminTextSize; },
   set adminTextSize(v) { adminTextSize = Math.min(200, Math.max(100, Math.round(Number(v) / 10) * 10)) || 100; },
   set selectionColour(v) { selectionColour = v; },
+  set smallTabs(v) { smallTabs = v; },
   sendAdminTheme,
   readableOn,
   get status() { return status; },

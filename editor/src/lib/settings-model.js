@@ -157,6 +157,8 @@ export const SETTINGS_GROUPS = [
         options: (c) => c.ed.MORE_CONTRAST_OPTIONS, get: (c) => c.ed.moreContrast, set: (c, v) => { c.ed.moreContrast = v; } },
       { id: 'selectionColour', labelKey: 'settings.selectionColour', tipKey: 'tip.settings.selectionColour', kind: 'seg',
         options: (c) => c.ed.SELECTION_COLOUR_OPTIONS, get: (c) => c.ed.selectionColour, set: (c, v) => { c.ed.selectionColour = v; } },
+      { id: 'smallTabs', labelKey: 'settings.smallTabs', tipKey: 'tip.settings.smallTabs', kind: 'seg',
+        options: (c) => c.ed.SMALL_TABS_OPTIONS, get: (c) => c.ed.smallTabs, set: (c, v) => { c.ed.smallTabs = v; } },
       { id: 'language', labelKey: 'settings.language', tipKey: 'topbar.language.title', kind: 'choice',
         options: (c) => [['auto', c.ta('lang.auto')], ...c.ed.adminLangOptions()], get: (c) => c.ed.adminLangChoice, set: (c, v) => c.ed.setAdminLang(v) },
       { id: 'press', labelKey: 'settings.press', tipKey: 'tip.settings.press', kind: 'choice', look: 'press',

@@ -25,16 +25,16 @@ globalThis.location ??= { search: '', hash: '', origin: 'http://localhost', href
 globalThis.document ??= { documentElement: { dataset: {}, style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {} } }, addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
 
 const { render } = await import('svelte/server');
-const { lookFrom, addressOf, SCHEMES, DENSITIES } = await import('../editor/kit/look.js');
+const { lookFrom, addressOf, SCHEMES, DENSITIES, SMALL_TABS } = await import('../editor/kit/look.js');
 const { THEME_IDS } = await import('../editor/src/lib/admin-themes.js');
 
-test('the look stands in the address: every theme, scheme and density comes back, and what is left out or named wrongly is the default', () => {
-  for (const theme of THEME_IDS) for (const scheme of SCHEMES) for (const density of DENSITIES) {
-    assert.deepEqual(lookFrom(addressOf({ theme, scheme, density })), { theme, scheme, density });
+test('the look stands in the address: every theme, scheme, density and colour of small tabs comes back, and what is left out or named wrongly is the default', () => {
+  for (const theme of THEME_IDS) for (const scheme of SCHEMES) for (const density of DENSITIES) for (const tabs of SMALL_TABS) {
+    assert.deepEqual(lookFrom(addressOf({ theme, scheme, density, tabs })), { theme, scheme, density, tabs });
   }
-  assert.deepEqual(lookFrom(''), { theme: 'grey', scheme: 'dark', density: 'comfortable' });
-  assert.deepEqual(lookFrom('', { light: true }), { theme: 'grey', scheme: 'light', density: 'comfortable' });
-  assert.deepEqual(lookFrom('?theme=neon&scheme=dim&density=tight'), lookFrom(''));
+  assert.deepEqual(lookFrom(''), { theme: 'grey', scheme: 'dark', density: 'comfortable', tabs: 'grey' });
+  assert.deepEqual(lookFrom('', { light: true }), { theme: 'grey', scheme: 'light', density: 'comfortable', tabs: 'grey' });
+  assert.deepEqual(lookFrom('?theme=neon&scheme=dim&density=tight&tabs=blue'), lookFrom(''));
 });
 
 /** The page's levels, each its pieces as { name, from, states }, read from the drawn page. */

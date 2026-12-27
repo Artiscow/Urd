@@ -24,6 +24,8 @@ function ctx() {
     moreContrast: 'system',
     SELECTION_COLOUR_OPTIONS: [['blue', 'Blue'], ['accent', 'Theme accent']],
     selectionColour: 'blue',
+    SMALL_TABS_OPTIONS: [['grey', 'Grey'], ['accent', 'Theme accent']],
+    smallTabs: 'grey',
     adminTextSize: 100,
     DENSITY_OPTIONS: [['comfortable', 'Comfortable'], ['compact', 'Compact']],
     adminDensity: 'comfortable',

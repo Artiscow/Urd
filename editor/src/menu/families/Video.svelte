@@ -57,7 +57,7 @@
   {@const askFirst = selectedBlock.props.askFirst !== false}
   <!-- The source is what the video is, a link or a file of its own, so it has no way back -->
   <Setting pin="videoSource">
-    <Choice stack label={ta('lbl.videoSource')} value={vsource}
+    <Choice tabs stack label={ta('lbl.videoSource')} value={vsource}
       options={[['embed', ta('opt.videoSource.embed')], ['file', ta('opt.videoSource.file')]]}
       onchange={(v) => setBlockProp('source', v)} />
   </Setting>

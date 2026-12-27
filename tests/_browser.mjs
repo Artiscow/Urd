@@ -8,6 +8,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { closeBrowser, freePort } from '../scripts/browser.mjs';
 
 const NAMES = ['google-chrome', 'google-chrome-stable', 'chromium', 'chromium-browser', 'brave-browser'];
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
@@ -60,12 +61,12 @@ export async function openPage(program, html, { width = 1280 } = {}) {
   const dir = mkdtempSync(join(tmpdir(), 'urd-browser-test-'));
   const file = join(dir, 'page.html');
   writeFileSync(file, html);
-  const port = 9600 + Math.floor(Math.random() * 300);
+  const port = await freePort();
   const browser = spawn(program, ['--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${join(dir, 'profile')}`, '--no-first-run', '--disable-gpu', `--window-size=${width},900`, 'about:blank'], { stdio: 'ignore' });
   const failed = new Promise((_, reject) => browser.on('error', (error) => reject(new Error(`the browser could not start: ${error.message}`))));
-  const close = () => {
+  const close = async () => {
     cdp?.close();
-    browser.kill();
+    await closeBrowser(browser, port);
     rmSync(dir, { recursive: true, force: true });
   };
   let cdp = null;
@@ -87,7 +88,7 @@ export async function openPage(program, html, { width = 1280 } = {}) {
       await wait(100);
     }
   } catch (err) {
-    close();
+    await close();
     throw err;
   }
   return { evaluate: cdp.evaluate, close };

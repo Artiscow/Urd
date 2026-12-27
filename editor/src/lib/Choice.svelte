@@ -1,10 +1,11 @@
 <script>
   import Segments from './kit/Segments.svelte';
+  import Tabs from './kit/Tabs.svelte';
   /**
-   * A segment of buttons for a few named values (ADR-0009); many or long options stack under the label, and `fill` spans the row.
-   * @type {{ label: string, title?: string, value: string, options: Array<[string, string, string?]>, onchange: (value: string) => void, stack?: boolean, rows?: boolean, fill?: boolean, mark?: import('svelte').Snippet<[string]> }}
+   * A few named values as buttons (ADR-0009): many or long ones stack, `fill` spans the row, and `tabs` draws a value that swaps the rows under it as small tabs.
+   * @type {{ label: string, title?: string, value: string, options: Array<[string, string, string?]>, onchange: (value: string) => void, stack?: boolean, rows?: boolean, fill?: boolean, tabs?: boolean, idOf?: (value: string) => string, controls?: string, mark?: import('svelte').Snippet<[string]> }}
    */
-  let { label, title = undefined, value, options, onchange, stack = false, rows = false, fill = false, mark = undefined } = $props();
+  let { label, title = undefined, value, options, onchange, stack = false, rows = false, fill = false, tabs = false, idOf = undefined, controls = undefined, mark = undefined } = $props();
   const lengths = $derived(options.map(([, text]) => `${text}`.length));
   /** The letters a line of the label has beside the parts and a reset button in a side panel, each part as wide as the longest. */
   const beside = $derived(30 - options.length * (Math.max(0, ...lengths) * 1.25 + 3));
@@ -16,7 +17,11 @@
 
 <div class="choice" class:stacked class:fill data-tip={title}>
   {#if !fill}<span class="choice-label">{label}</span>{/if}
-  <Segments {label} {value} {options} {onchange} {mark} {fill} {vertical} wrap={stacked} />
+  {#if tabs}
+    <Tabs small {label} {value} tabs={options} onpick={onchange} {idOf} {controls} {mark} />
+  {:else}
+    <Segments {label} {value} {options} {onchange} {mark} {fill} {vertical} wrap={stacked} />
+  {/if}
 </div>
 
 <style>
@@ -42,7 +47,8 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .choice.fill {
+  .choice.fill,
+  .choice.fill > :global(.tabs) {
     flex: 1;
   }
 </style>

@@ -2,6 +2,7 @@
   /* The element menu (ADR-0016): Pinned, Content, Style and Placement in two columns, stacked or as tabs; a pinned setting stands in Pinned alone. */
   import { getContext, setContext } from 'svelte';
   import Choice from '../lib/Choice.svelte';
+  import Tabs from '../lib/kit/Tabs.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import LookChoice from '../lib/rows/LookChoice.svelte';
   import LookRows from '../lib/rows/LookRows.svelte';
@@ -150,7 +151,7 @@
       items.push({ id: 'radius', label: ta('lbl.radius'), tip: ta('tip.image.radius'), kind: 'choice', value: p.radius ?? '',
         options: [['', ta('common.none')], ['sm', ta('opt.size.sm')], ['md', ta('opt.radius.md')]], set: (v) => setBlockProp('radius', v || null), ...standard('radius', 'md') });
     } else if (b.type === 'video') {
-      items.push({ id: 'videoSource', label: ta('lbl.videoSource'), kind: 'choice', value: p.source === 'file' ? 'file' : 'embed',
+      items.push({ id: 'videoSource', label: ta('lbl.videoSource'), kind: 'choice', tabs: true, value: p.source === 'file' ? 'file' : 'embed',
         options: [['embed', ta('opt.videoSource.embed')], ['file', ta('opt.videoSource.file')]], set: (v) => setBlockProp('source', v) });
     } else if (b.type === 'icon') {
       items.push({ id: 'iconSize', label: ta('lbl.sizePx'), tip: ta('tip.icon.size'), kind: 'number', min: 8, max: 400, value: p.size ?? 48, set: (v) => setBlockProp('size', Math.max(8, Math.min(400, Number(v) || 48))), ...standard('size', 48) });
@@ -342,7 +343,7 @@
               {:else if item.kind === 'switch'}
                 <SwitchRow label={item.label} title={item.tip} checked={item.value} onchange={(on) => item.set(on)} />
               {:else}
-                <Choice label={item.label} title={item.tip} value={item.value} options={item.options} stack onchange={(v) => item.set(v)} />
+                <Choice tabs={item.tabs} label={item.label} title={item.tip} value={item.value} options={item.options} stack onchange={(v) => item.set(v)} />
               {/if}
               <!-- What belongs to the setting and shows with some of its values stands in its row, under its line, as in its area -->
               {#snippet more()}
@@ -414,8 +415,9 @@
   {:else if layout === 'tabs'}
     <!-- With tabs: Pinned, then the areas as tabs, each drawn so a tab whose area holds nothing for this block can be left out (`tabsIn`) -->
     {@render pinnedPart()}
-    <div class="emenu-tabs"><Choice fill label={ta('menu.areas')} value={menu.tab} options={AREA_TABS.filter(([area]) => !emptyAreas.has(area))} onchange={(v) => (menu.tab = v)} /></div>
-    <div class="emenu-cols emenu-stack emenu-tabbed" data-tab={menu.tab} {@attach tabsIn}>
+    <Tabs class="emenu-tabs" label={ta('menu.areas')} tabs={AREA_TABS.filter(([area]) => !emptyAreas.has(area))} value={menu.tab} onpick={(v) => (menu.tab = v)}
+      idOf={(area) => `emenu-tab-${area}`} controls="emenu-tab-body" />
+    <div class="emenu-cols emenu-stack emenu-tabbed" id="emenu-tab-body" role="tabpanel" aria-labelledby="emenu-tab-{menu.tab}" data-tab={menu.tab} {@attach tabsIn}>
       {@render areaContent()}{@render areaStyle()}{@render areaPlacement()}
     </div>
   {:else}

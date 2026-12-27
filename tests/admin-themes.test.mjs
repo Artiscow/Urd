@@ -78,7 +78,7 @@ test('the selection is one blue in every theme, or the theme\'s accent when chos
 
 test('app.css holds no theme of its own, and the admin writes the module\'s tokens on its root and sends them to the canvas', () => {
   assert.doesNotMatch(CSS, /data-admin-theme/, 'no theme blocks are left in app.css');
-  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize \}\);/, 'the root is drawn with the tokens and every choice of look');
+  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize \}\);/, 'the root is drawn with the tokens and every choice of look');
   assert.match(SHELL, /'accent-text': t\.onAccent/, 'the canvas gets the theme\'s own text on its accent');
   assert.match(SHELL, /select: selectionColour === 'accent' \? t\.accent : SELECTION_BLUE/, 'and the selection\'s colour');
   const urd = readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8');
@@ -188,13 +188,13 @@ test('drawLook writes every token on the root as a CSS variable, with the scheme
   drawLook(root, tokens);
   for (const [name, value] of Object.entries(cssVars(tokens))) assert.equal(root.style.set[name], value, name);
   assert.equal(root.style.colorScheme, 'light');
-  assert.deepEqual(root.dataset, { adminScheme: 'light', adminDensity: 'comfortable', adminCorners: 'medium', adminContrast: 'normal' });
+  assert.deepEqual(root.dataset, { adminScheme: 'light', adminSmallTabs: 'grey', adminDensity: 'comfortable', adminCorners: 'medium', adminContrast: 'normal' });
   assert.equal(root.style.set['--urd-text-size'], '1');
   const dark = deriveTokens(THEMES.ember.dark, { more: true });
-  drawLook(root, dark, { selection: 'accent', density: 'compact', corners: 'full', more: true, textSize: 120 });
+  drawLook(root, dark, { selection: 'accent', smallTabs: 'accent', density: 'compact', corners: 'full', more: true, textSize: 120 });
   assert.equal(root.style.set['--urd-color-select'], dark.accent);
   assert.equal(root.style.colorScheme, 'dark');
-  assert.deepEqual(root.dataset, { adminScheme: 'dark', adminDensity: 'compact', adminCorners: 'full', adminContrast: 'more' });
+  assert.deepEqual(root.dataset, { adminScheme: 'dark', adminSmallTabs: 'accent', adminDensity: 'compact', adminCorners: 'full', adminContrast: 'more' });
   assert.equal(root.style.set['--urd-text-size'], '1.2');
 });
 

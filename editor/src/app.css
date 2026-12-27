@@ -937,7 +937,6 @@
 
   /* The forms with tabs: the three areas over one area in view, the area's own heading left out since the tab names it */
   .emenu-tabs {
-    display: flex;
     margin-bottom: 0.6rem;
   }
 
@@ -5265,7 +5264,7 @@
     border-end-end-radius: calc(var(--urd-radius-control) - 1px);
   }
 
-  .device-seg .seg-btn:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .device-seg .seg-btn:hover:not(:disabled, .active):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
   .device-seg .seg-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-wash-2);
   }
@@ -5274,6 +5273,14 @@
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     font-weight: 600;
+  }
+
+  /* «Small tabs» on the accent: the view in use with them (lib/kit/Tabs.svelte) */
+  :root[data-admin-small-tabs='accent'] .device-seg .seg-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
+    background: var(--urd-color-accent);
+    color: var(--urd-color-accent-text);
   }
 
   /* The count of sections that need a phone review, on Phone in the mark's amber */
