@@ -190,8 +190,8 @@ test('the element menu\'s «Folds» and «Settings in a group» say what each ch
       assert.notEqual(tip, row(id).tipKey, `${id}: ${value} is not the row\'s tooltip`);
     }
   }
-  const choice = readFileSync(new URL('../editor/src/lib/Choice.svelte', import.meta.url), 'utf8');
-  assert.match(choice, /aria-pressed=\{key\(v\) === key\(value\)\} data-tip=\{tip \?\? ''\}/, 'an empty data-tip stops the row\'s tooltip from showing over the option');
+  const choice = readFileSync(new URL('../editor/src/lib/kit/Segments.svelte', import.meta.url), 'utf8');
+  assert.match(choice, /aria-pressed=\{on\} \{disabled\} data-tip=\{tip \?\? ''\}/, 'an empty data-tip stops the row\'s tooltip from showing over the option');
 });
 
 

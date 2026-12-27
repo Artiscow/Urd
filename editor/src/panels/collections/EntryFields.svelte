@@ -10,7 +10,7 @@
   import { sameColorName } from '../../lib/collection-layout.js';
   import { ICONS } from '../../lib/icons.js';
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import { collectionActions } from './actions.js';
   import SizePresets from './SizePresets.svelte';
 
@@ -169,10 +169,10 @@
           aria-invalid={twice || undefined}
           onchange={(e) => act.setEntryColor(id, entry.id, ci, 'name', e.target.value)} />
         {#if twice}<span class="entry-color-warn" data-tip={ta('tip.entry.colorTwice')} role="img" aria-label={ta('tip.entry.colorTwice')}>{@html ICONS.warn}</span>{/if}
-        <label data-tip={color.image ? ta('ui.changeImage') : ta('tip.entry.colorImage')} class="icon-btn ghost filepick entry-color-pick" aria-label={color.image ? ta('ui.changeImage') : ta('ui.addImage')}>
+        <IconButton class="entry-color-pick" label={color.image ? ta('ui.changeImage') : ta('tip.entry.colorImage')} onclick={(e) => e.currentTarget.nextElementSibling.click()}>
           {#if color.image}<img class="entry-color-thumb" src={color.image} alt="" />{:else}{@html ICONS.image}{/if}
-          <input type="file" accept="image/*" onchange={(e) => act.setEntryColorImage(id, entry.id, ci, e)} />
-        </label>
+        </IconButton>
+        <input type="file" accept="image/*" hidden onchange={(e) => act.setEntryColorImage(id, entry.id, ci, e)} />
         <IconButton icon={ICONS.bin} danger label={ta('tip.entry.removeColor')} onclick={() => act.removeEntryColor(id, entry.id, ci)} />
       </span>
     {/each}

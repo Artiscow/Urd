@@ -4,7 +4,7 @@
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../../lib/icons.js';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import PageSettingsFields from './PageSettingsFields.svelte';
   import HideButton from './HideButton.svelte';
   import HiddenRow from './HiddenRow.svelte';
@@ -213,8 +213,9 @@
     font: inherit;
     font-size: 0.84rem;
     color: inherit;
-    background: var(--urd-wash-1);
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 6px;
   }
 

@@ -10,7 +10,7 @@
   import SliderRow from '../lib/rows/SliderRow.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import SubHeading from '../lib/rows/SubHeading.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import ListEditor from '../lib/rows/ListEditor.svelte';
   import CardList from '../lib/rows/CardList.svelte';
   import PanelLinkRow from '../lib/rows/PanelLinkRow.svelte';
@@ -266,7 +266,7 @@
       {#if siteDraft.footer?.brand?.logo}
         <Setting key="logoHeight">
           <SliderRow label={ta('lbl.logoHeight')} title={ta('tip.footer.logoHeight')} value={siteDraft.footer?.brand?.logoHeight ?? 40} min={16} max={160} step={2}
-            shown={`${siteDraft.footer?.brand?.logoHeight ?? 40} px`} oninput={(v) => setFooterLogoHeight(v)} />
+            unit="px" oninput={(v) => setFooterLogoHeight(v)} />
         </Setting>
       {/if}
     {/if}

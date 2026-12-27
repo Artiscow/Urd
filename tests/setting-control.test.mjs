@@ -11,12 +11,12 @@ const { render } = await import('svelte/server');
 const { default: SettingControl } = await import('../editor/src/settings/SettingControl.svelte');
 const { SETTINGS_GROUPS } = await import('../editor/src/lib/settings-model.js');
 
-test('the grid\'s cell size draws a slider from 4 to 96 px in steps of 2, its value in px beside it, its name for a screen reader', () => {
+test('the grid\'s cell size draws a slider from 4 to 96 px in steps of 2, its value in px in a field beside it, its name for a screen reader', () => {
   const setting = SETTINGS_GROUPS.flatMap((g) => g.settings).find((s) => s.id === 'gridSize');
   const c = { ed: { grid: { size: 24, snap: true }, setGrid() {} }, ta: (k) => k };
   const { body } = render(SettingControl, { props: { setting, c, label: 'Grid cell size', nameId: 'n' } });
   assert.match(body, /<input type="range" min="4" max="96" step="2" value="24" aria-label="Grid cell size" aria-valuetext="24 px"/);
-  assert.match(body, />24 px</);
+  assert.match(body, /<input type="text" inputmode="decimal" value="24"[^>]*\/?>[^]*?>px<\/span>/);
 });
 
 test('the phone order column stands through the phone view, on the desktop while Design\'s Phone tab is open, and never under a table over the stage', () => {

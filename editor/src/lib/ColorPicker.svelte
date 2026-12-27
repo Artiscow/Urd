@@ -734,7 +734,7 @@
 
   .cp-swatch {
     width: 3rem;
-    height: 2.2rem;
+    height: var(--urd-control);
     padding: 0;
     border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
@@ -748,7 +748,7 @@
       repeating-conic-gradient(var(--urd-wash-3) 0 25%, transparent 0 50%) 0 0 / 12px 12px !important;
   }
 
-  /* The colour's removal: the bin on the removal's red every removal draws (app.css .icon-btn.danger), small on the swatch's top right corner */
+  /* The colour's removal: the bin on the removal's red every removal draws, small on the swatch's top right corner */
   .cp-remove {
     --urd-line: currentColor;
     --urd-line-in: -3px;
@@ -1057,8 +1057,9 @@
     box-sizing: border-box;
     font: 500 13px/1.2 var(--urd-font-mono);
     color: inherit;
-    background: var(--urd-shade-2);
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 6px;
     padding: 0 8px;
     text-transform: lowercase;
@@ -1074,11 +1075,11 @@
     align-items: center;
     gap: 3px;
     padding: 0 5px;
-    background: var(--urd-color-fill);
+    background: var(--urd-color-well);
     --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid transparent;
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   .cp-num span {
@@ -1265,8 +1266,9 @@
     font: inherit;
     font-size: var(--urd-text-small);
     color: inherit;
-    background: var(--urd-shade-2);
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 6px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
@@ -1418,7 +1420,7 @@
     display: inline-flex;
   }
 
-  /* A saved colour's deletion: the bin on the removal's red every deletion draws (app.css .icon-btn.danger), small on the swatch's corner */
+  /* A saved colour's deletion: the bin on the removal's red every deletion draws, small on the swatch's corner */
   .cp-del {
     --urd-line: currentColor;
     --urd-line-in: -3px;

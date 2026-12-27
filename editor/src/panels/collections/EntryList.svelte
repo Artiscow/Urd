@@ -191,8 +191,8 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
+    width: var(--urd-control);
+    height: var(--urd-control);
     overflow: hidden;
     border-radius: 6px;
     background: color-mix(in srgb, currentColor 6%, transparent);

@@ -4,6 +4,7 @@
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import SearchField from '../lib/kit/SearchField.svelte';
 
   const ed = getContext('urd-editor');
   let query = $state('');
@@ -120,10 +121,7 @@
     onclick={toggle}><span class="page-btn-name">{current?.title ?? ''}</span>{@html ICONS.caret}</button>
   {#if open}
     <div class="tool-pop page-pop" transition:menuMotion role="dialog" aria-label={ta('tip.switchPage')}>
-      <label class="field-frame page-find" data-tip={ta('ph.findPage')}>
-        {@html ICONS.search}
-        <input type="text" bind:this={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; byPointer = false; }} placeholder={ta('ph.findPage')} aria-label={ta('ph.findPage')} onkeydown={onSearchKey} />
-      </label>
+      <SearchField class="page-find" label={ta('ph.findPage')} bind:el={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; byPointer = false; }} onkeydown={onSearchKey} />
       <div class="page-list" bind:this={listEl}>
         {#each shown as p, i (p.id)}
           <!-- One row is marked: lit where the pointer moves over it, framed as the focused one where the arrow keys moved the mark -->
@@ -188,27 +186,8 @@
     max-width: calc(calc(100vw / var(--urd-zoom-here)) - 2rem);
   }
 
-  .page-find {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
+  .page-pop :global(.page-find) {
     margin: 0.1rem 0.1rem 0.3rem;
-    padding: 0 0.55rem;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 7px;
-  }
-
-  .page-find input {
-    flex: 1;
-    min-width: 0;
-    height: 2rem;
-    padding: 0;
-    font: inherit;
-    font-size: var(--urd-text-body);
-    color: inherit;
-    background: transparent;
-    border: 0;
-    outline: none;
   }
 
   .page-list {

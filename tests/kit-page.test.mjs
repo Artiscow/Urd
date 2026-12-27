@@ -66,11 +66,12 @@ test('the page draws the kit\'s three levels, each piece with a name of its own,
   }
 });
 
-test('every row of the row kit stands on the page, and a piece names a component the page draws', async () => {
+test('every control of the kit and every row of the row kit stands on the page, and a piece names a component the page draws', async () => {
   const drawn = new Set((await drawnLevels()).flatMap((level) => level.pieces.map(({ from }) => from)));
-  const rows = readdirSync(at('editor/src/lib/rows/')).filter((name) => name.endsWith('.svelte'));
-  assert.ok(rows.length > 15);
-  assert.deepEqual(rows.filter((name) => !drawn.has(`lib/rows/${name}`)), []);
+  const piecesIn = (folder) => readdirSync(at(`editor/src/lib/${folder}/`)).filter((name) => name.endsWith('.svelte'));
+  assert.ok(piecesIn('kit').length >= 15 && piecesIn('rows').length > 15);
+  assert.deepEqual(piecesIn('kit').filter((name) => !drawn.has(`lib/kit/${name}`)), []);
+  assert.deepEqual(piecesIn('rows').filter((name) => !drawn.has(`lib/rows/${name}`)), []);
   const page = readdirSync(at('editor/kit/')).filter((name) => name.endsWith('.svelte')).map((name) => text(`editor/kit/${name}`)).join('\n');
   for (const from of [...drawn].filter((file) => file.endsWith('.svelte'))) {
     const name = page.match(new RegExp(`import (\\w+) from '\\.\\./src/${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}';`))?.[1];

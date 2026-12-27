@@ -22,15 +22,17 @@
     font-size: var(--urd-text-body);
     color: inherit;
     text-align: left;
-    background: color-mix(in srgb, currentColor 5%, transparent);
+    background: var(--urd-color-raised);
     --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
     cursor: pointer;
   }
 
   .row-link:hover {
-    border-color: var(--urd-color-accent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
   }
 
   .row-link-name {

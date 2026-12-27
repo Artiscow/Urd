@@ -103,15 +103,15 @@
       <!-- The compact state: how much of the thickness remains, where and how fast it shrinks, and whether the logo image follows -->
       <Setting key="shrinkTo">
         <SliderRow label={ta('lbl.navShrinkTo')} title={ta('tip.nav.shrinkTo')} value={shrinkPercent} min={30} max={80} step={5}
-          shown={`${shrinkPercent}%`} oninput={(v) => setNavShrinkTo(v)} />
+          unit="%" oninput={(v) => setNavShrinkTo(v)} />
       </Setting>
       <Setting key="shrinkAt">
         <SliderRow label={ta('lbl.navShrinkAt')} title={ta('tip.nav.shrinkAt')} value={siteDraft.nav.style?.shrinkAt ?? 80} min={0} max={400} step={10}
-          shown={`${siteDraft.nav.style?.shrinkAt ?? 80} px`} oninput={(v) => setNavShrinkAt(v)} />
+          unit="px" oninput={(v) => setNavShrinkAt(v)} />
       </Setting>
       <Setting key="shrinkMs">
         <SliderRow label={ta('lbl.navShrinkMs')} title={ta('tip.nav.shrinkMs')} value={siteDraft.nav.style?.shrinkMs ?? 220} min={0} max={1200} step={20}
-          shown={`${siteDraft.nav.style?.shrinkMs ?? 220} ms`} oninput={(v) => setNavShrinkMs(v)} />
+          unit="ms" oninput={(v) => setNavShrinkMs(v)} />
       </Setting>
       {#if siteDraft.nav.logo?.show !== false && (siteDraft.nav.logo?.type ?? 'text') !== 'text'}
         <Setting key="shrinkLogo">

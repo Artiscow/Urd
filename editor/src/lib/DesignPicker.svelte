@@ -6,6 +6,8 @@
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import ChosenTick from './ChosenTick.svelte';
+  import IconButton from './kit/IconButton.svelte';
+  import SearchField from './kit/SearchField.svelte';
   import { matchAny } from '$engine/search-langs.js';
   import { searchLangs } from './search-langs.svelte.js';
   import { keepScroll } from './scroll-place.js';
@@ -239,11 +241,9 @@
   <div class="dp-card" class:nofilters={!source.filters}>
     <div class="dp-head">
       <h2>{source.title}</h2>
-      <input class="dp-search" type="search" bind:this={searchEl} bind:value={query} placeholder={source.searchLabel} aria-label={source.searchLabel} onkeydown={searchKeys} />
+      <SearchField class="dp-search" bind:el={searchEl} bind:value={query} label={source.searchLabel} onkeydown={searchKeys} />
       <span class="dp-count">{source.countText(count)}</span>
-      <button type="button" class="dp-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={() => dialogEl.close()}>
-        {@html adminIcon('close')}
-      </button>
+      <IconButton icon={adminIcon('close')} label={ta('ui.close')} onclick={() => dialogEl.close()} />
     </div>
     {#if source.filters}
     <div class="dp-views" role="group">
@@ -382,32 +382,14 @@
     font-size: 1.1rem;
   }
 
-  .dp-search {
+  .dp-head :global(.dp-search) {
     flex: 1 1 12rem;
     min-width: 8rem;
-    padding: 0.45rem 0.7rem;
-    font: inherit;
-    color: inherit;
-    background: var(--urd-wash-1);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 999px;
   }
 
   .dp-count {
     font-size: 0.8rem;
     color: var(--urd-color-quiet);
-  }
-
-  .dp-close {
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 999px;
   }
 
   .dp-views {

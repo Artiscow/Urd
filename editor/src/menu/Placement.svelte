@@ -2,14 +2,14 @@
   /* Placement: how the block sits on the page, its frame, its size and fit, and its name for links; the pinning and the decor are capabilities (ADR-0031). */
   import { getContext } from 'svelte';
   import Capability from '../lib/rows/Capability.svelte';
-  import Dropdown from '../lib/Dropdown.svelte';
+  import Dropdown from '../lib/kit/Dropdown.svelte';
   import Fold from '../lib/rows/Fold.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import SliderRow from '../lib/rows/SliderRow.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import Choice from '../lib/Choice.svelte';
   import SelectRow from '../lib/rows/SelectRow.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import NumberRow from '../lib/rows/NumberRow.svelte';
   import FitMin from './FitMin.svelte';
   import SizeBounds from './SizeBounds.svelte';
@@ -100,7 +100,7 @@
   <!-- The block's size (ADR-0025): the whole block drawn smaller or larger, the slider ending where the base text meets a bound the owner set -->
   <Setting pin="size" own={blockSize(selectedBlock) !== 1} reset={() => { setBlockSize(1); ed.endSizeGesture(); }}>
     <SliderRow label={ta('lbl.scale')} title={ta('tip.scale')} min={Math.round(sizeRange(selectedBlock).min * 100)} max={Math.round(sizeRange(selectedBlock).max * 100)} step={Math.round(SIZE.step * 100)}
-      value={Math.round(blockSize(selectedBlock) * 100)} shown={`${Math.round(blockSize(selectedBlock) * 100)} %`}
+      value={Math.round(blockSize(selectedBlock) * 100)} unit="%"
       oninput={(v) => setBlockSize(v / 100)} onchange={ed.endSizeGesture} />
     {#snippet more()}<SizeBounds />{/snippet}
   </Setting>
@@ -111,7 +111,7 @@
       onchange={(v) => setBlockPhoneSize(v === 'own' ? blockSize(selectedBlock) : undefined)} />
     {#if selectedBlock.phoneSize !== undefined}
       <SliderRow label={ta('lbl.scale')} min={Math.round(sizeRange(selectedBlock).min * 100)} max={Math.round(sizeRange(selectedBlock).max * 100)} step={Math.round(SIZE.step * 100)}
-        value={Math.round(selectedBlock.phoneSize * 100)} shown={`${Math.round(selectedBlock.phoneSize * 100)} %`}
+        value={Math.round(selectedBlock.phoneSize * 100)} unit="%"
         oninput={(v) => setBlockPhoneSize(v / 100)} />
     {/if}
   </Setting>
@@ -200,7 +200,7 @@
       <span class="setting-source">{held ? ta('menu.phoneRow', { n: selectedBlock.mobileRow + 1 }) : ta('menu.followsDesktop', { v: ta('menu.phoneFlow') })}</span>
     </div>
     {#if held}
-      <IconButton size="sm" quiet class="setting-reset" icon={ICONS.unpin} label={ta('phone.unpin')}
+      <IconButton quiet class="setting-reset" icon={ICONS.unpin} label={ta('phone.unpin')}
         onclick={() => handlePhoneUnpin({ sectionId: selectedBlock.sectionId, blockId: selectedBlock.blockId })} />
     {/if}
   </div>
@@ -212,7 +212,7 @@
         <span class="setting-source">{ta(selectedBlock.phoneWords ? 'opt.phoneWords.own' : 'opt.phoneWords.desktop')}</span>
       </div>
       {#if selectedBlock.phoneWords}
-        <IconButton size="sm" quiet class="setting-reset" icon={RESET_ICON} label={ta('tip.phoneWordsReset')}
+        <IconButton quiet class="setting-reset" icon={RESET_ICON} label={ta('tip.phoneWordsReset')}
           onclick={() => resetPhoneWords(selectedBlock.sectionId, selectedBlock.blockId)} />
       {/if}
     </div>

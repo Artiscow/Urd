@@ -71,7 +71,7 @@
 {#if siteDraft.nav.style?.hover === 'lift'}
   <Setting key="hoverGlow">
     <SliderRow label={ta('lbl.glowStrength')} title={ta('tip.nav.hoverGlow')} value={siteDraft.nav.style?.hoverGlow ?? 0.6} min={0.1} max={1} step={0.01}
-      shown={`${Math.round((siteDraft.nav.style?.hoverGlow ?? 0.6) * 100)}%`} oninput={(v) => setNavStyle('hoverGlow', v)} />
+      scale={100} unit="%" oninput={(v) => setNavStyle('hoverGlow', v)} />
   </Setting>
 {/if}
 {#if hoverColorLabel}

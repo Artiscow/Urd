@@ -9,6 +9,8 @@
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
   import { ICONS } from '../lib/icons.js';
+  import SearchField from '../lib/kit/SearchField.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import { visibleGroups, inBands } from '../lib/settings-model.js';
   import { settingsContext } from '../state/admin-design.svelte.js';
   import { keepPlace, recall, remember } from './keep-place.js';
@@ -157,10 +159,10 @@
     <div class="st-card st-sheet">
       <div class="st-head">
         <h2 id="st-title">{ta('settings.title')}</h2>
-        <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} />
+        <SearchField class="st-search" label={ta('settings.find')} bind:value={query} />
         <UpdatesLink />
         <span class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</span>
-        <button type="button" class="st-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
+        <IconButton class="st-close" icon={ICONS.cross} label={ta('ui.close')} onclick={close} />
       </div>
       <div class="st-sheet-cols">
         <div class="st-col st-col-look" {@attach keepPlace('sheet-look', query)}>
@@ -177,7 +179,7 @@
     <div class="st-card st-dialog">
       <nav class="st-nav" aria-label={ta('settings.title')}>
         <h2 id="st-title">{ta('settings.title')}</h2>
-        <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} />
+        <SearchField class="st-search" label={ta('settings.find')} bind:value={query} />
         <div class="st-nav-list">
           {#each navBands as band (band.id)}
             <span class="st-nav-band" data-tip={ta(band.tipKey)}>{ta(band.labelKey)}</span>
@@ -214,7 +216,7 @@
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="st-content" bind:this={contentEl} onscroll={track} onwheel={scrollingByHand} ontouchstart={scrollingByHand} onkeydown={scrollingByHand} onpointerdown={scrollingByHand}
         {@attach keepPlace('dialog', query)}>
-        <button type="button" class="st-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
+        <IconButton class="st-close" icon={ICONS.cross} label={ta('ui.close')} onclick={close} />
         <SettingsBody place="dialog" {query} />
       </div>
     </div>
@@ -288,18 +290,8 @@
     padding: 0;
   }
 
-  .st-search {
-    box-sizing: border-box;
-    width: 100%;
-    height: 2.1rem;
+  .st-card :global(.st-search) {
     margin-bottom: 0.6rem;
-    padding: 0 0.6rem;
-    font: inherit;
-    font-size: 0.82rem;
-    color: inherit;
-    background: var(--urd-color-surface);
-    border: 1px solid var(--urd-wash-4);
-    border-radius: var(--urd-radius-control);
   }
 
   /* The list scrolls on its own where the window is too low for every section */
@@ -442,19 +434,23 @@
     display: flex;
     gap: 0.5rem;
     align-items: center;
-    padding: 0.55rem 0.6rem;
+    min-height: var(--urd-row);
+    padding: 0 0.6rem;
     font: inherit;
-    font-size: 0.88rem;
+    font-size: var(--urd-text-body);
     color: inherit;
     text-align: left;
     cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .st-keys:hover {
-    border-color: var(--urd-color-accent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
   }
 
   .st-keys span {
@@ -488,23 +484,10 @@
     scrollbar-width: thin;
   }
 
-  .st-close {
+  .st-content > :global(.st-close) {
     position: absolute;
     top: 0.7rem;
     right: 0.8rem;
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    color: inherit;
-    cursor: pointer;
-    background: var(--urd-color-surface);
-    border: 1px solid var(--urd-wash-4);
-    border-radius: var(--urd-radius-control);
-  }
-
-  .st-close:hover {
-    border-color: var(--urd-color-accent);
   }
 
   /* The sheet: the head across the top, the look at the left on the surface and the rows at the right on the darker ground */
@@ -527,18 +510,13 @@
     flex: 1;
   }
 
-  .st-head .st-search {
+  .st-head :global(.st-search) {
     width: 16rem;
     margin: 0;
-    background: var(--urd-color-bg);
   }
 
   .st-head .st-version {
     padding: 0;
-  }
-
-  .st-head .st-close {
-    position: static;
   }
 
   .st-sheet-cols {

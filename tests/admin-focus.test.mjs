@@ -44,7 +44,7 @@ const HANDED = {
   'app.css .frame-wrap .stage .stage-handle:focus-visible': '.stage .stage-handle:focus-visible::before',
   'lib/PictureEditor.svelte .pe-stage:focus-visible': '.pe-stage:focus-visible::after',
   'lib/ColorPicker.svelte :is(.cp-hue, .cp-alpha):focus-visible': ':is(.cp-hue, .cp-alpha):focus-visible::-webkit-slider-thumb',
-  'lib/rows/Slider.svelte .slider:focus-visible': '.slider:focus-visible::-webkit-slider-thumb',
+  'lib/kit/Slider.svelte .slider:focus-visible': '.slider:focus-visible::-webkit-slider-thumb',
   'panels/phone/PhoneOutline.svelte .pc-sec > .pc-name:focus-visible': '.pc-sec:has(> .pc-name:focus-visible)',
 };
 /** The only lines that stand outside a box: round a row that holds only a switch or a tick box, and round a box alone. */
@@ -121,6 +121,9 @@ test('a field takes the line at 1 px, 2 px under more contrast, in the error\'s 
 const MARKS = ['chosen-tick', 'badge', 'rail-mark', 'update-dot', 'dest-mark', 'row-drag-line', 'po-btn', 'hover-pill', 'cw-fill', 'fp-btn', 'seg-count', 'legal-need-dot', 'legal-dot',
   'dp-mark', 'pe-meter', 'saved-diff-line', 'hw-add', 'st-mark', 'page-dot', 'save-mark', 'unpub-band'];
 
+/** The kit's switch and tick box, whose line stands a gap outside the box (`input[type='checkbox']` in app.css). */
+const BOXES = ['.switch', '.tick-box'];
+
 /** A list of selectors split at its own commas, not those inside brackets. */
 const listed = (sel) => sel.split(/,(?![^(]*\))/).map((one) => one.trim()).filter(Boolean);
 /** A selector with each :is() written out, one selector for each of its choices. */
@@ -145,7 +148,7 @@ test('a control filled with the accent, the mark or the removal\'s red takes the
     if (!/(?:^|[;\s])background(?:-color)?\s*:\s*var\(--urd-color-(?:accent|danger|mark)\)/.test(body) || /--urd-line:/.test(body)) continue;
     for (const one of listed(plain(raw)).flatMap(spread)) {
       const { last, all } = asks(one);
-      if (last.some((word) => /type='checkbox'/.test(word) || MARKS.includes(word.slice(1))) || all.some((word) => word === '.pe-meter' || word === '.saved-diff-line')) continue;
+      if (last.some((word) => /type='checkbox'/.test(word) || BOXES.includes(word) || MARKS.includes(word.slice(1))) || all.some((word) => word === '.pe-meter' || word === '.saved-diff-line')) continue;
       // The rule that turns the line holds wherever the fill does only when it asks for nothing more than the fill's own rule
       if (!inside.some(([g, turn]) => (g === f || g === 'app.css') && within(turn.last, last) && within(turn.all, all))) wrong.push(`${f} ${one}`);
     }
@@ -191,7 +194,7 @@ test('a row that holds only a switch or a tick box is framed whole, and beside a
 });
 
 test('a slider\'s thumb grows while the keyboard is on it, which neither the pointer nor a drag makes it do', () => {
-  for (const [file, thumb] of [['lib/rows/Slider.svelte', '.slider'], ['lib/ColorPicker.svelte', ':is(.cp-hue, .cp-alpha)']]) {
+  for (const [file, thumb] of [['lib/kit/Slider.svelte', '.slider'], ['lib/ColorPicker.svelte', ':is(.cp-hue, .cp-alpha)']]) {
     const rules = rulesOf(file, readFileSync(SRC + file, 'utf8'));
     const grown = rules.filter(([sel, body]) => /slider-thumb|range-thumb/.test(sel) && /transform: scale\(1\.\d+\)/.test(body)).map(([sel]) => sel);
     assert.deepEqual(grown, [`${thumb}:focus-visible::-webkit-slider-thumb`, `${thumb}:focus-visible::-moz-range-thumb`], file);
@@ -306,10 +309,10 @@ test('the help chip on a section\'s bar takes the line on its edge, though the r
   assert.match(CANVAS.find(([sel]) => sel === '.urd-section-toolbar > .urd-hint-chip')?.[1] ?? '', /--urd-line-in: -2px;/);
 });
 
-test('a typed field on the canvas takes the thinner line the admin sends, the block search on the frame round it', () => {
-  for (const sel of ['.urd-cp-fields input', '.urd-preview .urd-preset-menu .urd-preset-search']) assert.match(CANVAS.find(([one]) => one === sel)[1], /--urd-line-w: var\(--urd-admin-field-line, 1px\);/, sel);
-  assert.match(PREVIEW, /\.urd-block-search:has\(input:focus-visible\) \{\s*outline: var\(--urd-admin-field-line, 1px\) solid var\(--urd-admin-focus, #e8e8e8\);/);
-  assert.match(PREVIEW, /\.urd-add-block-menu \.urd-block-search input:focus-visible \{\s*outline: none !important;/);
+test('a typed field on the canvas takes the thinner line the admin sends, a search on the frame round it', () => {
+  assert.match(CANVAS.find(([one]) => one === '.urd-cp-fields input')[1], /--urd-line-w: var\(--urd-admin-field-line, 1px\);/);
+  assert.match(PREVIEW, /:is\(\.urd-block-search, \.urd-preset-search\):has\(input:focus-visible\) \{\s*outline: var\(--urd-admin-field-line, 1px\) solid var\(--urd-admin-focus, #e8e8e8\);/);
+  assert.match(PREVIEW, /:is\(\.urd-add-block-menu \.urd-block-search, \.urd-preset-menu \.urd-preset-search\) input:focus-visible \{\s*outline: none !important;/);
 });
 
 test('the block menu\'s walked row is framed as the focus, never filled, and one row at a time', () => {

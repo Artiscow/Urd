@@ -13,7 +13,7 @@
   import { menuMotion } from '../../lib/motion.svelte.js';
   import { phoneMark } from '$engine/phone-layouts.js';
   import { ICONS, CAP_ICONS } from '../../lib/icons.js';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import EmptyState from '../../lib/rows/EmptyState.svelte';
   import { zoomOf } from '../../lib/chrome-zoom.js';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -340,7 +340,7 @@
           {@render mark(block)}
           <span class="pp-num">{numbers.get(block.id)}</span>
           <span class="pp-name">{nameOf(block)}</span>
-          <IconButton size="sm" quiet icon={ICONS.unpin} label={ta('phone.unpin')} onclick={() => ed.handlePhoneUnpin({ sectionId: section.id, blockId: block.id })} />
+          <IconButton quiet icon={ICONS.unpin} label={ta('phone.unpin')} onclick={() => ed.handlePhoneUnpin({ sectionId: section.id, blockId: block.id })} />
         </div>
       {/each}
     </div>
@@ -353,7 +353,7 @@
         <div class="pp-row pp-still pp-off" class:pp-hovered={block.id === ed.hoveredBlockId} class:pp-selected={block.id === ed.selectedBlock?.blockId} role="listitem" data-block-id={block.id} onclick={(e) => pick(e, { ids: [block.id] })}>
           {@render mark(block)}
           <span class="pp-name">{nameOf(block)}</span>
-          <IconButton size="sm" quiet icon={ICONS.eye} label={ta('tip.phone.show')} onclick={() => ed.handleBlockFlag({ sectionId: section.id, blockId: block.id, hideMobile: false })} />
+          <IconButton quiet icon={ICONS.eye} label={ta('tip.phone.show')} onclick={() => ed.handleBlockFlag({ sectionId: section.id, blockId: block.id, hideMobile: false })} />
         </div>
       {/each}
     </div>

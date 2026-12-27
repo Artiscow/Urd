@@ -91,3 +91,15 @@ test('the search watches the menu\'s children and words, never its attributes, w
   assert.ok(narrow.length > 50, 'narrowMenu is found');
   assert.doesNotMatch(narrow, /\.(append|appendChild|prepend|before|after|insertBefore|replaceWith|replaceChildren|remove)\(|\.(textContent|innerHTML|innerText|nodeValue|data)\s*=/, 'marking the parts adds, removes or writes no node and no text');
 });
+
+test('the tools and the values the search leaves out are named by the classes the kit draws them with', () => {
+  const src = readFileSync(new URL('../editor/src/lib/menu-search.js', import.meta.url), 'utf8');
+  const kit = (name) => readFileSync(new URL(`../editor/src/lib/kit/${name}.svelte`, import.meta.url), 'utf8');
+  const [, tools] = src.match(/const TOOL_TITLE = '([^']+)';/);
+  const [, values] = src.match(/const VALUE_TEXT = '([^']+)';/);
+  for (const selector of ['.btn-icon.quiet', '.btn-icon.danger', '.step-field button']) assert.ok(tools.split(', ').includes(selector), selector);
+  for (const selector of ['.fold-row .value', '.step-field .unit']) assert.ok(values.split(', ').includes(selector), selector);
+  assert.match(kit('IconButton'), /class="kit btn-icon \{own\}" class:quiet class:danger/);
+  assert.match(kit('NumberField'), /class="kit step-field [^]*<span class="unit"/);
+  assert.match(kit('FoldRow'), /class="kit fold-row [^]*<span class="value">/);
+});

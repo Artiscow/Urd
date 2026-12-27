@@ -8,6 +8,7 @@
   import { rowMotion } from '../motion.svelte.js';
   import { followOpen } from '../follow-open.js';
   import { SvelteMap } from 'svelte/reactivity';
+  import FoldRow from '../kit/FoldRow.svelte';
   import Setting from './Setting.svelte';
   /* `group` (groupOf in menu/groups.js) carries the defaults and the reset, for the Setting rows inside. */
   let { id, title, value, tip = undefined, reset = null, group = null, rows = undefined, defaultOpen = false, surface = 'menu', ontoggle = undefined, children } = $props();
@@ -201,7 +202,7 @@
       if (folded) folds.set(surface, id, e.currentTarget.open);
     }}>
     <!-- A fold the owner opens by its heading is followed into view as it opens (lib/follow-open.js); one opened by «All open» or a tool of the bar is not -->
-    <summary data-tip={tip} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }}><span class="menu-group-title">{title}</span>{#if typeof value === 'function'}<span class="menu-group-value">{@render value()}</span>{:else}<span class="menu-group-value">{value}</span>{/if}</summary>
+    <FoldRow data-tip={tip} {value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }}><span class="menu-group-title">{title}</span></FoldRow>
     <div class="group-items" {@attach extraRows}>
       {@render children()}
       {#each placedNames as name (name)}

@@ -4,6 +4,7 @@
   import UpdatesLink from '../settings/UpdatesLink.svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import SearchField from '../lib/kit/SearchField.svelte';
   import SettingsBody from '../settings/SettingsBody.svelte';
   import { keepPlace } from '../settings/keep-place.js';
 
@@ -18,7 +19,7 @@
 </script>
 
 <div class="panel-body st-panel" {@attach keepPlace('panel', query, (el) => el.closest('.panel'))}>
-  <input type="text" class="st-search" placeholder={ta('settings.find')} aria-label={ta('settings.find')} bind:value={query} bind:this={searchEl} />
+  <SearchField label={ta('settings.find')} bind:value={query} bind:el={searchEl} />
   <SettingsBody place="panel" {query} />
   <button type="button" class="ghost st-keys" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
   <UpdatesLink />
@@ -29,10 +30,6 @@
   .st-panel {
     display: grid;
     gap: 0.7rem;
-  }
-
-  .st-search {
-    height: 2.1rem;
   }
 
   .st-keys {

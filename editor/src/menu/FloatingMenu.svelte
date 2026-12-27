@@ -13,8 +13,8 @@
   import CapabilityAdd from './CapabilityAdd.svelte';
   import BlockActions from './BlockActions.svelte';
   import SectionMenu from '../section/SectionMenu.svelte';
-  import SearchField from '../lib/rows/SearchField.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import MenuSearch from './MenuSearch.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import { keepScroll } from '../lib/scroll-place.js';
   import { chromeZoomState } from '../lib/zoom-state.svelte.js';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -53,7 +53,7 @@
   let dragging = $state(false);
   /** The menu opens ready to type in: the focus goes to the search field, where 1, 2 and 3 still choose the areas. */
   let rootEl;
-  onMount(() => rootEl?.querySelector('.menu-search')?.focus());
+  onMount(() => rootEl?.querySelector('.menu-search input')?.focus());
   /* A small panel is placed by its own size, measured as it opens (`opened`) and as it grows or shrinks (fitSmallMenu in state/page.svelte.js). */
   const opened = $derived(pos.opened);
   $effect(() => {
@@ -100,7 +100,7 @@
     <!-- The small window's way back for its group, and its way to the full menu at the same group -->
     {#if only && headReset}<IconButton class="menu-head-reset" icon={ICONS.reset} label={ta('menu.reset')} onclick={() => historyState.asOwnStep(headReset)} />{/if}
     {#if only}<IconButton class="menu-full" icon={ICONS.expand} label={ta('menu.openFull')} onclick={ed.openFullMenu} />{/if}
-    {#if !only && !searchFirst}<SearchField get={() => menu.menuQuery} set={(v) => (menu.menuQuery = v)} />{/if}
+    {#if !only && !searchFirst}<MenuSearch get={() => menu.menuQuery} set={(v) => (menu.menuQuery = v)} />{/if}
     <!-- The block's actions at the right, where the head has room for them beside the search field (BlockActions.svelte) -->
     {#if !only && !pos.section && !actionsBelow}<BlockActions />{/if}
     <!-- What the block can take that it has not (ADR-0031), before the buttons: not in a small panel, a section's menu or a search, which draws every capability -->
@@ -115,7 +115,7 @@
   {#if !only && !pos.section && actionsBelow}<div class="block-menu-actions"><BlockActions /></div>{/if}
   <!-- The menu opens where it was left for its block or section; a small panel opens at its top (lib/scroll-place.js) -->
   <div class="panel-body block-menu-body" {@attach keepScroll(menuPlace)}>
-    {#if searchFirst}<div class="menu-search-first"><SearchField get={() => menu.menuQuery} set={(v) => (menu.menuQuery = v)} /></div>{/if}
+    {#if searchFirst}<div class="menu-search-first"><MenuSearch get={() => menu.menuQuery} set={(v) => (menu.menuQuery = v)} /></div>{/if}
     {#if pos.section}
       <SectionMenu wide={!only && layout === 'wide'} query={only ? '' : menu.menuQuery} {only} />
     {:else}

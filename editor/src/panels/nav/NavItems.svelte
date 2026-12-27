@@ -9,7 +9,7 @@
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
   import ColourRow from '../../lib/rows/ColourRow.svelte';
   import SubHeading from '../../lib/rows/SubHeading.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import LinkField from '../../lib/LinkField.svelte';
   import { navActions, isSideNav } from './nav-actions.js';
   import { ta } from '$engine/i18n.js';

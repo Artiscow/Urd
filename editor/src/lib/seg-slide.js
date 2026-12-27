@@ -23,10 +23,13 @@ export function slideFrom(from, to, zoom = 1) {
   return { left: `${round(left)}px`, top: `${round(top)}px`, right: `${round(right)}px`, bottom: `${round(bottom)}px` };
 }
 
-/** The segment control a click landed in, or null. */
+const CHOSEN = ':scope > button.on, :scope > .pair > button.on';
+
+/** The segment control a click landed in, or null; four parts that may wrap stand in it two and two (lib/kit/Segments.svelte). */
 function segOf(target) {
   const button = target instanceof Element ? target.closest('button') : null;
-  const seg = button?.parentElement;
+  const row = button?.parentElement;
+  const seg = row?.matches('.pair') ? row.parentElement : row;
   return seg?.matches('.seg, .choice-seg') ? seg : null;
 }
 
@@ -42,11 +45,11 @@ export function installSegSlide(root = document) {
   root.addEventListener('click', (event) => {
     if (still.matches) return;
     const seg = segOf(event.target);
-    const before = seg?.querySelector(':scope > button.on');
+    const before = seg?.querySelector(CHOSEN);
     if (!before) return;
     const from = before.getBoundingClientRect();
     requestAnimationFrame(() => {
-      const now = seg.querySelector(':scope > button.on');
+      const now = seg.querySelector(CHOSEN);
       if (!now || now === before || !now.isConnected) return;
       const move = slideFrom(from, now.getBoundingClientRect(), zoomOf(now));
       if (!move) return;

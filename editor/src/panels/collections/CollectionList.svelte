@@ -2,7 +2,7 @@
   /* The site's collections as rows, each with its name, its kind and its count, the open one marked; and the form that makes a new collection under them. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import Dropdown from '../../lib/Dropdown.svelte';
+  import Dropdown from '../../lib/kit/Dropdown.svelte';
   import SubHeading from '../../lib/rows/SubHeading.svelte';
   import ErrorLine from '../../lib/rows/ErrorLine.svelte';
   import { adminIcon } from '$engine/admin-icons.js';

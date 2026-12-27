@@ -1219,7 +1219,7 @@ function decorateSubFolds(root) {
     });
     group.addEventListener('toggle', sync, true);
     sync();
-    summary.appendChild(button);
+    summary.querySelector('.turn').before(button);
   }
 }
 

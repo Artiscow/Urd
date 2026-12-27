@@ -4,7 +4,7 @@
   import { getContext, setContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import Pin from '../../menu/Pin.svelte';
-  import IconButton from './IconButton.svelte';
+  import IconButton from '../kit/IconButton.svelte';
   import { ICONS } from '../icons.js';
   import { pinnedNow } from '../../menu/pinned.js';
   import { historyState } from '../../state/history.svelte.js';
@@ -72,7 +72,7 @@
       {#if more}{@render more()}{/if}
     </div>
     {#if own && !row.switch && !row.colour && !inHead}
-      <IconButton size="sm" quiet class="setting-reset" icon={ICONS.reset} label={ta(source === 'theme' ? 'menu.resetTheme' : 'menu.resetSetting')}
+      <IconButton quiet class="setting-reset" icon={ICONS.reset} label={ta(source === 'theme' ? 'menu.resetTheme' : 'menu.resetSetting')}
         onclick={() => historyState.asOwnStep(goBack)} />
     {/if}
   </div>

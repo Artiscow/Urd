@@ -20,5 +20,5 @@
 
 <Setting key="mobileGap">
   <SliderRow label={ta('lbl.mobileGap')} title={ta('tip.site.mobileGap')} value={mobileGapOf(null, siteDraft)} min={0} max={MOBILE_GAP_MAX} step={4}
-    shown={`${mobileGapOf(null, siteDraft)} px`} oninput={(v) => setMobileGap(v)} />
+    unit="px" oninput={(v) => setMobileGap(v)} />
 </Setting>

@@ -3,7 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../../lib/icons.js';
-  import Dropdown from '../../lib/Dropdown.svelte';
+  import Dropdown from '../../lib/kit/Dropdown.svelte';
 
   const ed = getContext('urd-editor');
   let { id } = $props();

@@ -1,0 +1,38 @@
+<script>
+  /* Quiet underlined words: a link where it has an `href`, else a button that does what it says. */
+  let { href = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+</script>
+
+{#if href}
+  <a {href} bind:this={el} class="kit text-link {own}" {...rest}>{@render children?.()}</a>
+{:else}
+  <button type="button" bind:this={el} class="kit text-link {own}" {...rest}>{@render children?.()}</button>
+{/if}
+
+<style>
+  .text-link {
+    display: inline;
+    margin-inline: -4px;
+    padding: 2px 4px;
+    font: inherit;
+    text-align: start;
+    color: var(--urd-color-quiet);
+    background: none;
+    border: 0;
+    border-radius: var(--urd-radius-control);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  .text-link:hover {
+    color: var(--urd-color-text);
+  }
+
+  .text-link:disabled,
+  .text-link[aria-disabled='true'] {
+    color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
+    text-decoration: none;
+    cursor: default;
+  }
+</style>

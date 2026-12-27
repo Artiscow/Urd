@@ -19,7 +19,7 @@
   import CalShowMore from './CalShowMore.svelte';
   import { pictureList, calendarDesignSource } from '../../lib/design-sources.js';
   import { getContext } from 'svelte';
-  import Dropdown from '../../lib/Dropdown.svelte';
+  import Dropdown from '../../lib/kit/Dropdown.svelte';
   import Choice from '../../lib/Choice.svelte';
   import ColorPicker from '../../lib/ColorPicker.svelte';
   import MarkPicker from '../../lib/MarkPicker.svelte';
@@ -271,7 +271,7 @@
     </Setting>
     <Setting own={Number(selectedBlock.props.laterCount) !== 3} reset={() => setBlockProp('laterCount', 3)}>
       <SliderRow label={ta('calendar.laterCount')} title={ta('tip.calendar.laterCount')} value={selectedBlock.props.laterCount ?? 0} min={0} max={10} step={1}
-        shown={String(selectedBlock.props.laterCount ?? 0)} oninput={(v) => setBlockProp('laterCount', v)} />
+        oninput={(v) => setBlockProp('laterCount', v)} />
     </Setting>
   {/if}
   {/snippet}

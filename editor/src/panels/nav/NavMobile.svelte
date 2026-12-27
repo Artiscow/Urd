@@ -273,7 +273,7 @@
   </Setting>
   <Setting key="bgOpacity">
     <SliderRow label={ta('lbl.sheetOpacity')} title={ta('tip.nav.sheetOpacity')} value={sheetOpacity} min={0} max={100} step={1}
-      shown={`${sheetOpacity}%`} oninput={(v) => setNavSheet('bgOpacity', v / 100)} />
+      unit="%" oninput={(v) => setNavSheet('bgOpacity', v / 100)} />
   </Setting>
   <Setting key="blur">
     <SwitchRow label={ta('lbl.sheetBlur')} title={ta('tip.nav.sheetBlur')} checked={siteDraft.nav.style?.sheet?.blur ?? siteDraft.nav.style?.blur !== false}

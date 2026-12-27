@@ -8,6 +8,40 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.15 - The admin's controls built once, raised to press and sunk to type - 27 December 2026
+
+- The admin's smallest pieces were drawn in many places, each a little differently. Fifteen of them stand in `editor/src/lib/kit/`, one component each with its own look: the button, the icon button, the text field, the search field, the number, the dropdown, the tabs, the segmented choice, the switch, the tick box, the slider, the link, a menu's row, a fold's row and the card. The kit's page draws each from there.
+- The panels and windows take the number, the dropdown, the slider, the search, the icon button, a destination's tabs, the segmented choice and the folds from the kit. The five older components they had are gone.
+- The line under fields is gone. What is pressed stands raised, lighter than the panels with a small shadow; what is typed in, and the track behind tabs and choices, stands sunk within an edge on all four sides (ADR-0016 decision 1, ADR-0038 decisions 3 and 5). The kit's controls, the fields and most buttons of the panels and windows have the look, and BACKLOG names what is still drawn another way.
+- A field's edge was told from the panels alone; it is at 3:1 on the Background and on an open card too, 4.5:1 under «More contrast».
+- A number field cut its lower arrow off and its number stood low. It shows both arrows whole, with the number midway.
+- Most sliders only showed their number. It stands in a field beside the slider, to type or step, and the knob has the text's colour in every theme.
+- A text field, a switch and a tick box that cannot be used looked as those that can; they are fainter and lie flat.
+- On the kit's page a button on the accent was 30 px high and a plain one 40; both are 32 px, at Comfortable and Compact, and buttons and fields are 44 px on touch.
+- Only «Find a page» and «+ New block» had a glass in their search. Every search has the same magnifying glass with a thick handle, in the panels, the pickers, the windows, the top bar and on the canvas, and a press on it in a panel or a window puts the cursor in the field.
+- An icon's line grew with the icon, to 1.88 px at 20 px; it is 1.5 px at both sizes (`ICON_LINES` in `admin-icons.js`).
+- The words in a segmented choice are 14 px, 12 before. Four that need two lines stand two and two, and a name that would need more than two lines beside its choice stands above it.
+- A fold's value with room for less than four letters was cut to one, «4...», which reads as a number; it is left out there.
+- On touch, a page's name in Pages stands on a line above its address and its buttons, so it is read whole.
+- Bug from the backlog: the bin that cannot be used on a card showed no icon in the light themes, 1.04 to 1.13:1. It is at 2.6:1 or more, and a test computes it.
+- `tests/admin-controls.test.mjs` holds the kit's controls and the fields outside it to the two looks, and finds a shadow along one side anywhere in the admin and a border along one side in the kit; `tests/choice-widths.test.mjs` measures four parts on one line and on two.
+- The rule on removals in `editor/ADMIN-RULES.md` names the kit's icon button as the file that draws the bin on red.
+- BACKLOG: the step is delivered, «Raised to press, sunk to type» holds what is left of it, and one new bug names three places where words are cut off or squeezed.
+
+The independent review before the commit found these:
+
+1. A number field emptied and left set the value to 0. It keeps the value it had (`editor/src/lib/typed-number.js`).
+2. A number typed and followed by a press on the field's arrow was lost; the arrow steps from what was typed.
+3. In the image editor an arrow held down wrote one undo step for each number. A held arrow and a drag are one step each.
+4. A gradient's stop stepped past its neighbour took the neighbour along, since the rows changed places under the pointer. They change places when the owner has left them.
+5. A menu's search found every setting with an arrow or a bin when «decrease» or «away» was typed. The tooltips of arrows and bins, and a number's unit, are left out of it.
+6. «Expand the sub-groups» in a fold's heading was 18 px high; it is 28 px, 24 at Compact and 44 on touch.
+7. The bin on an own phone layout covered half of its drawing. It is 24 px in the corner, and under the card on touch.
+8. The kit's wide number fields ran out of their row.
+9. A choice with a button back to the standard stood beside a name over three lines; the button's room is counted.
+10. In some rows a button was a few pixels higher than the field beside it, and in the shape window at phone width the parts of a choice were under 24 px wide.
+11. The field of «Paste a list» in Redirects and the two fields in «Presets» for a product's sizes lacked the new look.
+
 ### 0.7.43.5.14 - A page that shows the admin's shared pieces - 27 December 2026
 
 - A shared piece of the admin could be seen only inside the panels that use it. `npm run kit` in `editor/` opens a page (`editor/kit/`) that draws 39 of them by level and name, each in the states it holds and live, in any colour theme, light or dark, at both densities; the choice stands in the page's address.

@@ -6,7 +6,7 @@
   import { folds } from '../../lib/folds.svelte.js';
   import { rowMotion } from '../../lib/motion.svelte.js';
   import { ICONS } from '../../lib/icons.js';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import EmptyState from '../../lib/rows/EmptyState.svelte';
   import PhoneOrder from './PhoneOrder.svelte';
   const ed = getContext('urd-editor');
@@ -113,7 +113,7 @@
       {#if !open}<span class="pc-count" aria-hidden="true">{s.count}</span><span class="sr-only">{ta('phone.blocks', { n: s.count })}</span>{/if}
       {#if s.review}<span class="pc-review" role="img" data-tip={ta('phone.needsReview')} aria-label={ta('phone.needsReview')}>{@html ICONS.phone}</span>{/if}
       <!-- The gear opens the section's menu and closes it at a second press, as the gear on the section's bar does -->
-      <span class="pc-gear" data-opens-menu><IconButton size="sm" quiet icon={ICONS.gear} label={ta('phone.sectionSettings')} onclick={() => ed.bridge?.sendSectionSettings(s.id)} /></span>
+      <span class="pc-gear" data-opens-menu><IconButton quiet icon={ICONS.gear} label={ta('phone.sectionSettings')} onclick={() => ed.bridge?.sendSectionSettings(s.id)} /></span>
     </div>
     {#if open}
       <div class="pc-rows" transition:rowMotion onintroend={() => opened(s.id)}><PhoneOrder sectionId={s.id} /></div>

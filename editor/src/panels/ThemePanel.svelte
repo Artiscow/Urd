@@ -215,8 +215,8 @@
       <span class="fp-card">{ta('preview.card')}</span>
     </div>
     <SliderRow label={ta('lbl.smallCorners')} title={ta('tip.theme.radiusSm')} value={radiusNum(siteDraft.theme.tokens.radius.sm)} min={0} max={24} step={1}
-      shown={siteDraft.theme.tokens.radius.sm} oninput={(v) => setRadiusPx('sm', v)} />
+      unit="px" oninput={(v) => setRadiusPx('sm', v)} />
     <SliderRow label={ta('lbl.largeCorners')} title={ta('tip.theme.radiusMd')} value={radiusNum(siteDraft.theme.tokens.radius.md)} min={0} max={40} step={1}
-      shown={siteDraft.theme.tokens.radius.md} oninput={(v) => setRadiusPx('md', v)} />
+      unit="px" oninput={(v) => setRadiusPx('md', v)} />
   </Fold>
 </div>

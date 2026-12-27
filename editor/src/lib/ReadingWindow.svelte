@@ -7,6 +7,7 @@
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
+  import IconButton from './kit/IconButton.svelte';
 
   let { title, onclose, lead = undefined, children, foot = undefined } = $props();
   let dialogEl = $state(null);
@@ -52,7 +53,7 @@
         <h2 id={titleId}>{title}</h2>
         {#if lead}<div class="rw-lead">{@render lead()}</div>{/if}
       </div>
-      <button type="button" class="rw-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={() => close()}>{@html ICONS.cross}</button>
+      <IconButton icon={ICONS.cross} label={ta('ui.close')} onclick={() => close()} />
     </header>
     <div class="rw-body" bind:this={bodyEl} tabindex="-1">{@render children()}</div>
     {#if foot}<footer class="rw-foot">{@render foot(close)}</footer>{/if}
@@ -127,23 +128,6 @@
     gap: 0.3rem 0.9rem;
     font-size: 0.85rem;
     color: var(--urd-color-quiet);
-  }
-
-  .rw-close {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 2.4rem;
-    height: 2.4rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
-  }
-
-  .rw-close:hover {
-    border-color: var(--urd-color-accent);
   }
 
   .rw-body {

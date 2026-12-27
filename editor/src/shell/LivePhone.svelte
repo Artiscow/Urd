@@ -4,8 +4,8 @@
   import { ta } from '$engine/i18n.js';
   import { PHONE_FILL_WIDTH } from '../lib/preview-width.js';
   import { ICONS } from '../lib/icons.js';
-  import IconButton from '../lib/rows/IconButton.svelte';
-  import Dropdown from '../lib/Dropdown.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
+  import Dropdown from '../lib/kit/Dropdown.svelte';
   import { scrollMap, mapScroll } from '../lib/scroll-map.js';
   import { dockMotion, menuMotion } from '../lib/motion.svelte.js';
   import CanvasCover from '../lib/CanvasCover.svelte';
@@ -502,9 +502,9 @@
         {/each}
       </span>
       <span class="lp-grow"></span>
-      <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet size="sm" onclick={toggleFollow} />
-      <IconButton icon={ICONS.liveDock} label={ta('ui.livePhoneDock')} quiet size="sm" onclick={() => setLook({ form: 'column' })} />
-      <IconButton icon={ICONS.cross} label={ta('ui.livePhoneOff')} quiet size="sm" onclick={ed.toggleLivePhone} />
+      <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet onclick={toggleFollow} />
+      <IconButton icon={ICONS.liveDock} label={ta('ui.livePhoneDock')} quiet onclick={() => setLook({ form: 'column' })} />
+      <IconButton icon={ICONS.cross} label={ta('ui.livePhoneOff')} quiet onclick={ed.toggleLivePhone} />
     </div>
   {:else}
     <!-- The column's edge, dragged or moved by the arrow keys to make it wider -->
@@ -514,9 +514,9 @@
       <Dropdown compact fit value={ed.phonePref.size} options={sizes} title={ta('tip.livePhoneSize')} onchange={pickSize} />
       <span class="lp-grow"></span>
       <button type="button" class="ghost lp-edit" onclick={ed.toPhoneView}>{ta('ui.livePhoneEdit')}</button>
-      <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet size="sm" onclick={toggleFollow} />
-      <IconButton icon={ICONS.liveFloat} label={ta('ui.livePhoneFloat')} quiet size="sm" onclick={() => setLook({ form: 'float' })} />
-      <IconButton icon={ICONS.cross} label={ta('ui.livePhoneOff')} quiet size="sm" onclick={ed.toggleLivePhone} />
+      <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet onclick={toggleFollow} />
+      <IconButton icon={ICONS.liveFloat} label={ta('ui.livePhoneFloat')} quiet onclick={() => setLook({ form: 'float' })} />
+      <IconButton icon={ICONS.cross} label={ta('ui.livePhoneOff')} quiet onclick={ed.toggleLivePhone} />
     </div>
   {/if}
   <div class="lp-room" bind:clientWidth={roomW} bind:clientHeight={roomH}>
@@ -657,13 +657,6 @@
   .lp-seg button.on {
     color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
-  }
-
-  /* A toggle of the bar that is on (the two scrolling together), marked as the size chosen is */
-  .lp-bar :global(.icon-btn[aria-pressed='true']) {
-    color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
-    opacity: 1;
   }
 
   /* The phone in its bezel, as the phone view draws it, the page scaled into it from its top left corner */

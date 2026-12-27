@@ -2,9 +2,9 @@
   /* The Nav panel's «Logo» fold: whether the bar shows the logo, as words, a picture or both, with the words' font and the picture's heights. */
   import { getContext } from 'svelte';
   import Choice from '../../lib/Choice.svelte';
-  import Dropdown from '../../lib/Dropdown.svelte';
+  import Dropdown from '../../lib/kit/Dropdown.svelte';
   import Setting from '../../lib/rows/Setting.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { fontChoices } from '$engine/fonts.js';

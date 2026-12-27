@@ -87,18 +87,20 @@
     box-sizing: border-box;
     padding: 0.4rem 0.55rem;
     font: inherit;
-    font-size: 0.85rem;
+    font-size: var(--urd-text-body);
     color: inherit;
     text-align: left;
     cursor: pointer;
-    background: var(--urd-wash-1);
+    background: var(--urd-color-raised);
     --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
   }
 
   .link-field:hover {
-    border-color: var(--urd-color-accent);
+    background: var(--urd-color-raised-hover);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .link-field.empty:not(.missing) .link-field-text {

@@ -14,6 +14,7 @@
   import { tick } from 'svelte';
   import { pictureEditorState } from '../state/picture-editor.svelte.js';
   import { ICONS } from './icons.js';
+  import SearchField from './kit/SearchField.svelte';
   import { zoomOf } from './chrome-zoom.js';
 
   let { value = '★', icon = null, image = null, label = ta('gp.pickGlyph'), onpick, onicon, onimage, iconsOnly = false, onremove = undefined, removeLabel = undefined, blank = undefined } = $props();
@@ -175,7 +176,7 @@
       {#if onimage}
         <button type="button" class="gp-upload" onclick={() => fileEl.click()}>{@html ICONS.upload}<span>{ta('gp.upload')}</span></button>
       {/if}
-      <input class="gp-search" type="search" placeholder={ta('gp.search')} aria-label={ta('gp.search')} bind:value={query} bind:this={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
+      <SearchField class="gp-search" label={ta('gp.search')} bind:value={query} bind:el={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
       {#if hits}
         {#if !hits.icons.length && !hits.glyphs.length}
           <p class="gp-hint">{ta('gp.noHits')}</p>
@@ -239,21 +240,23 @@
   }
 
   .gp-swatch {
-    width: 2.2rem;
-    height: 2.2rem;
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    width: var(--urd-control);
+    height: var(--urd-control);
     padding: 0;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     font-size: 1.1rem;
     color: var(--urd-color-text);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
-    background: var(--urd-wash-2);
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
     cursor: pointer;
   }
 
-  /* The mark's removal: the bin on the removal's red every removal draws (app.css .icon-btn.danger), small on the button's top right corner */
+  /* The mark's removal: the bin on the removal's red every removal draws, small on the button's top right corner */
   .gp-remove {
     --urd-line: currentColor;
     --urd-line-in: -3px;
@@ -317,18 +320,8 @@
     }
   }
 
-  .gp-search {
-    width: 100%;
+  .gp-pop :global(.gp-search) {
     margin-bottom: 6px;
-    padding: 6px 9px;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 7px;
-    background: var(--urd-wash-1);
-    color: inherit;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
   }
 
   .gp-group {

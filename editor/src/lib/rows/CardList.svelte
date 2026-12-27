@@ -5,7 +5,7 @@
   import { cardFold } from '../motion.svelte.js';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
-  import IconButton from './IconButton.svelte';
+  import IconButton from '../kit/IconButton.svelte';
   import { reorderRows } from '../row-drag.js';
   import { RowDrag, slotOut } from './row-drag.svelte.js';
   import { adminIcon } from '$engine/admin-icons.js';

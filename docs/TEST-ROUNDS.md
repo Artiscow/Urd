@@ -2,6 +2,33 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.15): the admin's controls, raised to press and sunk to type
+
+In the admin, once with a light «Colour theme» and once with a dark one:
+
+- [ ] Open Design and Site with their groups open: buttons, dropdowns and the groups' rows stand a little lighter than the panel, with a small shadow. Fields stand darker, with an edge all the way round. No field, button or tab has a line along one side
+- [ ] Drag a slider, then write a number in the field beside it and press Enter, then use the field's two arrows: the slider and the page follow each time. Both arrows are whole, and the number stands in the middle of its field
+- [ ] Look at every search you know: in a block's settings, in Add, in Content, in «Find a page», in the icon and design pickers, in the link editor, in «Urd settings», in the top bar, and in «+ New block» and «+ New section» on the page. All have the same magnifying glass. In a panel, press the glass: the cursor stands in the field
+- [ ] In a block's settings, press «/», write a word and press Enter: the setting is reached as before, and Escape empties the search
+- [ ] Go through the tabs in Design and Site with the mouse and with the arrow keys: the open tab is bold on its fill, and the panel changes as before
+- [ ] In Site, look at «Content width» and «Side margin», and in Design's Phone tab at «When touched»: four choices stand two and two. Press one on the other line: the marker slides to it
+- [ ] In Design's Phone tab, «Place the menu on top of the top section» stands above its three choices, and not squeezed beside them
+- [ ] Open and close groups in the panels and in a block's settings: each shows its value at the right while closed. A long name such as «Placement, layer and rotation» stands without a value, not with a single letter
+- [ ] «Density» on Compact: rows are lower, and every field and button still has the same height as those beside it
+- [ ] Let a link lead to a block by its name, and open that block's settings: the bin on the card «Link name» is faint, and its icon can be seen
+- [ ] Select an image and open the image editor: its sliders have their numbers in fields, and each works as before
+- [ ] In the image editor, hold an arrow of «Zoom» down for a second: one press on undo takes the whole step back
+- [ ] Empty a number field in Design and press Tab: the number it had comes back
+- [ ] Add a «Gradient» layer to a section's background and step the first colour past the second with its arrow: only that colour moves, and the rows change places when you leave them
+
+On a phone:
+
+- [ ] Open Pages, Design and Site: every button, field and choice is easy to hit, a page's name stands whole on a line above its address and buttons, and nothing falls outside at the right
+
+On the kit's page (`npm run kit` in `editor/`):
+
+- [ ] Go through Controls in some themes, light and dark, at both densities: a text field, a switch and a tick box marked «Disabled» are told apart from the others, and the button on the accent is as high as the plain one
+
 ### Test batch (0.7.43.5.14): the page that shows the admin's shared pieces
 
 On a computer with Node, in a terminal in the folder `editor/` (after `npm install`):

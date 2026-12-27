@@ -6,7 +6,7 @@
   import SliderRow from '../../lib/rows/SliderRow.svelte';
   import NumberRow from '../../lib/rows/NumberRow.svelte';
   import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import ListEditor from '../../lib/rows/ListEditor.svelte';
   import Fold from '../../lib/rows/Fold.svelte';
   import Setting from '../../lib/rows/Setting.svelte';
@@ -82,11 +82,11 @@
       </Setting>
       <Setting key="speed">
         <SliderRow label={ta('lbl.ribbonSpeed')} title={ta('tip.ribbon.speed')} value={selectedBlock.props.speed ?? 60} min={10} max={300} step={5}
-          shown={String(selectedBlock.props.speed ?? 60)} oninput={(v) => setBlockProp('speed', v)} />
+          oninput={(v) => setBlockProp('speed', v)} />
       </Setting>
       <!-- The band fills the block's box, so its height is the frame's -->
       <SliderRow label={ta('lbl.ribbonHeight')} title={ta('tip.ribbon.bandHeight')} value={selectedBlock.frame.h} min={60} max={800} step={10}
-        shown={`${selectedBlock.frame.h} px`} oninput={(v) => setBlockFrame('h', v)} />
+        unit="px" oninput={(v) => setBlockFrame('h', v)} />
     {/if}
     <!-- The three views that are grids of tiles share the columns -->
     {#if GRID_VIEWS.includes(gview)}
@@ -97,7 +97,7 @@
     {#if gview === 'ribbon' || GRID_VIEWS.includes(gview)}
       <Setting key="gap">
         <SliderRow label={ta('lbl.imageGap')} title={ta('tip.gallery.gap')} value={selectedBlock.props.gap ?? 12} min={0} max={32} step={2}
-          shown={`${selectedBlock.props.gap ?? 12} px`} oninput={(v) => setBlockProp('gap', v)} />
+          unit="px" oninput={(v) => setBlockProp('gap', v)} />
       </Setting>
     {/if}
     {#if gview === 'ribbon'}
@@ -116,7 +116,7 @@
     {#if gview === 'mosaic'}
       <Setting key="rowHeight">
         <SliderRow label={ta('lbl.galleryRowHeight')} title={ta('tip.gallery.rowHeight')} value={selectedBlock.props.rowHeight ?? MOSAIC_ROW.dflt} min={MOSAIC_ROW.min} max={MOSAIC_ROW.max} step={10}
-          shown={`${selectedBlock.props.rowHeight ?? MOSAIC_ROW.dflt} px`} oninput={(v) => setBlockProp('rowHeight', v)} />
+          unit="px" oninput={(v) => setBlockProp('rowHeight', v)} />
       </Setting>
       <button type="button" class="ghost action" data-tip={ta('tip.gallery.shuffleMosaic')}
         onclick={() => setBlockProp('seed', newSeed())}>
@@ -126,7 +126,7 @@
     {#if gview === 'polaroid'}
       <Setting key="tilt">
         <SliderRow label={ta('lbl.polaroidTilt')} title={ta('tip.gallery.tilt')} value={selectedBlock.props.tilt ?? POLAROID_TILT.dflt} min={POLAROID_TILT.min} max={POLAROID_TILT.max} step={1}
-          shown={`${selectedBlock.props.tilt ?? POLAROID_TILT.dflt}°`} oninput={(v) => setBlockProp('tilt', v)} />
+          unit="°" oninput={(v) => setBlockProp('tilt', v)} />
       </Setting>
       <!-- A new lean only where the cards lean at all -->
       {#if (selectedBlock.props.tilt ?? POLAROID_TILT.dflt) > 0}

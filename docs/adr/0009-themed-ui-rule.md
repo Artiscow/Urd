@@ -10,7 +10,7 @@ Native select popups are drawn by the browser/OS, outside the page's rendering m
 
 1. **Native `<select>` is forbidden in all editing UI** (the admin panels and the preview layer). `color-scheme: dark` is not an accepted solution; it is overridden by browsers.
 2. **The shared components own the form**:
-   - Admin (Svelte): [Dropdown.svelte](../../editor/src/lib/Dropdown.svelte)
+   - Admin (Svelte): [Dropdown.svelte](../../editor/src/lib/kit/Dropdown.svelte)
    - The canvas and plugins (vanilla): [dropdown.js](../../template/assets/urd/dropdown.js) (stable plugin API path, ADR-0013)
    - **Segment buttons** for small option sets (2-5 short labels)
 3. Other native controls are fine: checkbox/range/number follow `accent-color`/`color-scheme` without the popup problem. The colour picker is a themed component; the OS colour dialogue it opens, like the file dialogue, is an OS surface with its own theme and is fine.

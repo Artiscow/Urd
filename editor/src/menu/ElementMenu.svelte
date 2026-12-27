@@ -164,7 +164,7 @@
       const motion = p.motion ?? 'roll';
       items.push({ id: 'ribbonMotion', label: ta('group.motion'), tip: ta('tip.ribbon.motion'), below: RibbonMotion, kind: 'select', value: motion, options: ribbonMotions(), set: (v) => setBlockProp('motion', v), ...standard('motion', 'roll') });
       if (motion === 'roll' || motion === 'sway') {
-        items.push({ id: 'speed', label: ta('lbl.ribbonSpeed'), tip: ta('tip.ribbon.speed'), kind: 'slider', min: 10, max: 300, step: 5, value: p.speed ?? 60, shown: String(p.speed ?? 60), input: (v) => setBlockProp('speed', v), ...standard('speed', 60) });
+        items.push({ id: 'speed', label: ta('lbl.ribbonSpeed'), tip: ta('tip.ribbon.speed'), kind: 'slider', min: 10, max: 300, step: 5, value: p.speed ?? 60, input: (v) => setBlockProp('speed', v), ...standard('speed', 60) });
       }
     } else if (b.type === 'shape') {
       items.push({ id: 'shapeColor', label: ta('lbl.color'), tip: ta('tip.shape.color'), kind: 'color', value: p.color ?? 'accent', set: (v) => setBlockProp('color', v), ...standard('color', 'accent') });
@@ -196,7 +196,7 @@
       // The size ends where the block's base text meets a bound the owner set (sizeRange); setBlockSize holds it there.
       const range = sizeRange(b);
       items.push({ id: 'size', label: ta('lbl.scale'), tip: ta('tip.scale'), more: SizeBounds, kind: 'slider', min: Math.round(range.min * 100), max: Math.round(range.max * 100), step: Math.round(SIZE.step * 100), value: Math.round(blockSize(b) * 100),
-        shown: `${Math.round(blockSize(b) * 100)} %`, input: (v) => setBlockSize(v / 100), done: endSizeGesture,
+        unit: '%', input: (v) => setBlockSize(v / 100), done: endSizeGesture,
         own: blockSize(b) !== 1, reset: () => { setBlockSize(1); endSizeGesture(); } });
     }
     return items;
@@ -277,7 +277,7 @@
     if (event.key === '/') {
       event.preventDefault();
       // The floating menu's field stands in its head, above the body; the panel's over the menu.
-      const field = (root.closest('.block-menu') ?? root.closest('.panel-body'))?.querySelector('.menu-search');
+      const field = (root.closest('.block-menu') ?? root.closest('.panel-body'))?.querySelector('.menu-search input');
       field?.focus();
       field?.select();
     }
@@ -330,7 +330,7 @@
                   <input type="number" min={item.min} max={item.max} step={item.step ?? 1} value={item.value || ''} placeholder={item.zero}
                     onchange={(e) => { const stored = item.set(e.target.value); if (stored !== undefined) e.target.value = stored || ''; }} /></label>
               {:else if item.kind === 'slider'}
-                <SliderRow label={item.label} title={item.tip} value={item.value} min={item.min} max={item.max} step={item.step ?? 1} shown={item.shown} oninput={(v) => item.input(v)} onchange={() => item.done?.()} />
+                <SliderRow label={item.label} title={item.tip} value={item.value} min={item.min} max={item.max} step={item.step ?? 1} unit={item.unit} oninput={(v) => item.input(v)} onchange={() => item.done?.()} />
               {:else if item.kind === 'link'}
                 <LinkField label={item.label} value={item.value} onchange={(link) => item.set(link)} />
               {:else if item.kind === 'number'}

@@ -202,7 +202,7 @@
       {#if set.line !== 'none'}
         <Setting key="lineWidth">
           <SliderRow label={ta('lbl.toTopLineWidth')} value={set.lineWidth} min={TOTOP_LINE_WIDTH.min} max={TOTOP_LINE_WIDTH.max} step={TOTOP_LINE_WIDTH.step}
-            shown={`${set.lineWidth} px`} oninput={(v) => write('lineWidth', v, TOTOP_LINE_WIDTH.standard, 'edit:site-totop-line')} />
+            unit="px" oninput={(v) => write('lineWidth', v, TOTOP_LINE_WIDTH.standard, 'edit:site-totop-line')} />
         </Setting>
       {/if}
     {/if}
@@ -225,7 +225,7 @@
           {#if sizeShown}
             <span class="totop-mark-size" data-tip={sizeLabel}>
               <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
-                shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
+                unit="%" oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
             </span>
           {/if}
         </span>
@@ -257,7 +257,7 @@
                 onremove={markOwn ? () => write('over', {}, null) : undefined} removeLabel={ta('ui.toTopArrowBack')} />
               <span class="totop-mark-size" data-tip={sizeLabel}>
                 <SliderRow compact label={sizeLabel} value={set.iconSize} min={TOTOP_ICON_SIZE.min} max={TOTOP_ICON_SIZE.max} step={TOTOP_ICON_SIZE.step}
-                  shown={`${set.iconSize} %`} oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
+                  unit="%" oninput={(v) => write('iconSize', v, TOTOP_ICON_SIZE.standard, 'edit:site-totop-icon-size')} />
               </span>
             </span>
           </div>

@@ -4,7 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
   import { showFocus } from '../lib/shown-focus.js';
-  import Dropdown from '../lib/Dropdown.svelte';
+  import Dropdown from '../lib/kit/Dropdown.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
@@ -160,7 +160,7 @@
     border: 0;
   }
 
-  /* The page to choose: a slim framed field on a faint fill of its own at the tile's right end, in the tile's own size, dimmed until the choice is taken */
+  /* The page to choose: a slim dropdown at the tile's right end, in the tile's own size, dimmed until the choice is taken */
   .dest-choice :global(.dd) {
     flex: 0 1 11rem;
     min-width: 0;
@@ -171,10 +171,6 @@
     height: 1.9rem;
     min-height: 0;
     padding: 0 0.55rem;
-    font-size: var(--urd-text-body);
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-control);
   }
 
   .dest-choice:not(.on) :global(.dd-btn) {

@@ -4,7 +4,7 @@
   import { ta, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import SubHeading from '../lib/rows/SubHeading.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import ErrorLine from '../lib/rows/ErrorLine.svelte';
@@ -70,7 +70,7 @@
       <span class="plugin-head">
         <span class="plugin-name">{info?.names?.[currentAdminLang()] ?? info?.name ?? id}</span>
         {#if info?.version}<span class="plugin-meta">v{info.version}</span>{/if}
-        <IconButton size="sm" icon={ICONS.bin} danger label={ta('tip.plugins.remove')} onclick={() => removePlugin(id)} />
+        <IconButton icon={ICONS.bin} danger label={ta('tip.plugins.remove')} onclick={() => removePlugin(id)} />
       </span>
       <SwitchRow label={ta('lbl.pluginActive')} title={enabled ? ta('tip.plugins.on') : ta('tip.plugins.off')} checked={enabled}
         disabled={Boolean(info?.errors?.length)} onchange={(on) => setPluginEnabled(id, on)} />
@@ -94,7 +94,7 @@
         <span class="plugin-head">
           <span class="plugin-name">{pluginInfo[id]?.names?.[currentAdminLang()] ?? pluginInfo[id]?.name ?? id}</span>
           {#if pluginInfo[id]?.version}<span class="plugin-meta">v{pluginInfo[id].version}</span>{/if}
-          <IconButton size="sm" icon={ICONS.plus} label={ta('tip.plugins.addFound')} onclick={() => addFoundPlugin(id)} />
+          <IconButton icon={ICONS.plus} label={ta('tip.plugins.addFound')} onclick={() => addFoundPlugin(id)} />
         </span>
       </div>
     {/each}

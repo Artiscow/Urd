@@ -6,6 +6,7 @@
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
+  import IconButton from './kit/IconButton.svelte';
   import { SHORTCUT_GROUPS, KEY_LABELS, POINTER_TOKENS, ARROW_TOKENS } from './shortcuts.js';
   import { adminIcon } from '$engine/admin-icons.js';
 
@@ -40,7 +41,7 @@
   <div class="sk-card">
     <div class="sk-head">
       <h2 id="sk-title">{ta('shortcuts.title')}</h2>
-      <button type="button" class="sk-close" aria-label={ta('ui.close')} data-tip={ta('ui.close')} onclick={close}>{@html ICONS.cross}</button>
+      <IconButton icon={ICONS.cross} label={ta('ui.close')} onclick={close} />
     </div>
     <div class="sk-body">
       <div class="sk-cols">
@@ -130,22 +131,6 @@
   .sk-head h2 {
     margin: 0;
     font-size: 1.1rem;
-  }
-
-  .sk-close {
-    display: grid;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
-  }
-
-  .sk-close:hover {
-    border-color: var(--urd-color-accent);
   }
 
   /* The groups flow into two columns of their natural height, each group kept whole, and the body scrolls them when the window is short */

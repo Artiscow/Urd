@@ -20,6 +20,15 @@ export function sortStops(stops) {
 }
 
 /**
+ * Whether the stops stand in position order already.
+ * @param {{at?: number}[]} stops
+ * @returns {boolean}
+ */
+export function stopsInOrder(stops) {
+  return (Array.isArray(stops) ? stops : []).every((s, i, all) => i === 0 || clampAt(all[i - 1]?.at) <= clampAt(s?.at));
+}
+
+/**
  * A pointer's place on the bar as a position, 0 to 100.
  * @param {number} clientX
  * @param {{left: number, width: number}} rect The bar's box

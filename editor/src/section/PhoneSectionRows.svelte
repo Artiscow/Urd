@@ -8,7 +8,7 @@
   import { phoneMark, phoneLayouts, phoneLayoutChange, phoneLayoutSketch, phoneSameWidths, PHONE_ROWS, ownLayoutFits } from '$engine/phone-layouts.js';
   import { makeId } from '$engine/sections/presets.js';
   import { rowMotion } from '../lib/motion.svelte.js';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import SliderRow from '../lib/rows/SliderRow.svelte';
   import ChosenTick from '../lib/ChosenTick.svelte';
@@ -102,16 +102,16 @@
 <!-- The space between the blocks on the phone, its own with the way back to the site's -->
 <Setting own={ed.sectionMobileGap !== null} reset={() => ed.setSectionMobileGap(null)}>
   <SliderRow label={ta('lbl.mobileGap')} title={ta('tip.props.mobileGap')} value={phoneGap} min={0} max={MOBILE_GAP_MAX} step={4}
-    shown={`${phoneGap} px`} oninput={(v) => ed.setSectionMobileGap(v)} />
+    unit="px" oninput={(v) => ed.setSectionMobileGap(v)} />
 </Setting>
 <!-- The room above the first block and below the last on the phone, each with the way back to the standard; the seams on the canvas drag the same -->
 <Setting own={ed.sectionPhoneRoom.top !== null} reset={() => ed.setSectionPhoneRoom('top', null)}>
   <SliderRow label={ta('lbl.phoneRoomTop')} title={ta('tip.phoneRoomTop')} value={phoneRoom.top} min={0} max={Math.max(MOBILE_ROOM_REACH, phoneRoom.top)} step={4}
-    shown={`${phoneRoom.top} px`} oninput={(v) => ed.setSectionPhoneRoom('top', v)} />
+    unit="px" oninput={(v) => ed.setSectionPhoneRoom('top', v)} />
 </Setting>
 <Setting own={ed.sectionPhoneRoom.bottom !== null} reset={() => ed.setSectionPhoneRoom('bottom', null)}>
   <SliderRow label={ta('lbl.phoneRoomBottom')} title={ta('tip.phoneRoomBottom')} value={phoneRoom.bottom} min={0} max={Math.max(MOBILE_ROOM_REACH, phoneRoom.bottom)} step={4}
-    shown={`${phoneRoom.bottom} px`} oninput={(v) => ed.setSectionPhoneRoom('bottom', v)} />
+    unit="px" oninput={(v) => ed.setSectionPhoneRoom('bottom', v)} />
 </Setting>
 <!-- «Force readable text» on the phone (ADR-0034): a block with words never narrower than its words read well, and a drop or a handle that would squeeze it greyed -->
 <Setting own={!ed.sectionReadable.phone} reset={() => ed.setSectionReadable('phone', true)}>
@@ -151,7 +151,7 @@
             </span>
             <span class="po-name">{preset.own.name || ta('phone.ownLayout.unnamed')}</span>
           </button>
-          <span class="po-own-bin"><IconButton size="sm" danger icon={ICONS.bin} label={ta('phone.ownLayout.remove', { name: preset.own.name || ta('phone.ownLayout.unnamed') })} onclick={() => removeOwn(preset.own.id)} /></span>
+          <span class="po-own-bin"><IconButton danger icon={ICONS.bin} label={ta('phone.ownLayout.remove', { name: preset.own.name || ta('phone.ownLayout.unnamed') })} onclick={() => removeOwn(preset.own.id)} /></span>
         </div>
       {:else}
         <button type="button" class="po-card" disabled={!preset.fits} onclick={() => applyPreset(preset.id)}>
@@ -188,7 +188,7 @@
               <button type="button" role="radio" aria-checked={row === shape} class:on={row === shape} data-tip={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} aria-label={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} onclick={() => setRow(i, shape)}>{@html rowPicture(shape)}</button>
             {/each}
           </div>
-          <IconButton size="sm" danger icon={ICONS.bin} label={ta('phone.ownLayout.removeRow')} disabled={composing.rows.length < 2} onclick={() => { composing.rows = composing.rows.filter((_, k) => k !== i); }} />
+          <IconButton danger icon={ICONS.bin} label={ta('phone.ownLayout.removeRow')} disabled={composing.rows.length < 2} onclick={() => { composing.rows = composing.rows.filter((_, k) => k !== i); }} />
         </div>
       {/each}
       <button type="button" class="ghost action po-add-row" onclick={() => { composing.rows = [...composing.rows, 'two']; }}>{@html ICONS.plus}<span>{ta('phone.ownLayout.addRow')}</span></button>

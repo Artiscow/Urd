@@ -10,7 +10,7 @@
   import MarkPicker from '../src/lib/MarkPicker.svelte';
   import EmptyState from '../src/lib/rows/EmptyState.svelte';
   import ErrorLine from '../src/lib/rows/ErrorLine.svelte';
-  import IconButton from '../src/lib/rows/IconButton.svelte';
+  import IconButton from '../src/lib/kit/IconButton.svelte';
   import { iconSvg } from '$engine/icons.js';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
@@ -54,7 +54,7 @@
       <button type="button" class="ghost action" bind:this={opener} aria-expanded={v.open} onclick={() => set({ ...v, open: !v.open })}>Open window</button>
       {#if v.open}
         <FloatWindow label="Drafts" place={v.place ?? { left: 340, top: 120 }} onmove={(place) => set({ ...v, place })}>
-          {#snippet head()}<strong style="flex: 1">Drafts</strong><IconButton icon={ICONS.cross} label="Close" size="sm" quiet onclick={() => { set({ ...v, open: false }); opener?.focus(); }} />{/snippet}
+          {#snippet head()}<strong style="flex: 1">Drafts</strong><IconButton icon={ICONS.cross} label="Close" quiet onclick={() => { set({ ...v, open: false }); opener?.focus(); }} />{/snippet}
           <div class="panel-body" style="padding: 0 0.7rem 0.7rem"><EmptyState text="Nothing is waiting to be published." /></div>
         </FloatWindow>
       {/if}

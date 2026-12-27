@@ -1,5 +1,5 @@
 /**
- * The admin's one set of icons (ADR-0038 decision 5), for the admin and the canvas's bars: each drawn on the 16 px grid in a 1.5 stroke.
+ * The admin's one set of icons (ADR-0038 decision 5), for the admin and the canvas's bars: each drawn on the 16 px grid, its line 1.5 px wide as shown.
  */
 
 /** Each icon's drawing on the 16 px grid, by its name. */
@@ -46,8 +46,8 @@ const DRAWINGS = {
   history: '<path d="M2.75 8A5.38 5.38 0 1 0 4.25 4.25L2.75 5.75"/><path d="M2.75 2.75L2.75 5.75L5.75 5.75M8 5.25L8 8L10 9.25"/>',
   undo: '<path d="M4 7h6a3 3 0 0 1 0 6H7"/><path d="M6.5 4.5 4 7l2.5 2.5"/>',
   redo: '<path d="M12 7H6a3 3 0 0 0 0 6h3"/><path d="M9.5 4.5 12 7 9.5 9.5"/>',
-  search: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/>',
-  searchOff: '<circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14M2.5 2.5l9.5 9.5"/>',
+  search: '<circle cx="6.5" cy="6.5" r="4"/><path d="M9.5 9.5 11 11"/><path d="M11.25 11.25 13.75 13.75" stroke-width="2.75"/>',
+  searchOff: '<path d="M10.5 6.64A4 4 0 0 1 6.64 10.5M2.56 7.2A4 4 0 0 1 7.2 2.56M9.5 9.5 11 11"/><path d="M11.25 11.25 13.75 13.75" stroke-width="2.75"/><path d="M12.25 1.25 1.25 12.25"/>',
   desktop: '<rect x="1.5" y="2" width="13" height="8.5" rx="1.25"/><path d="M5.25 14L10.75 14M8 10.75L8 14"/>',
   laptop: '<rect x="2.5" y="2.5" width="11" height="7.5" rx="1"/><path d="M1.25 12.75L14.75 12.75"/>',
   tablet: '<rect x="3.5" y="1.5" width="9" height="13" rx="1.25"/><path d="M7.25 12.25L8.75 12.25"/>',
@@ -232,6 +232,9 @@ export const ICON_NAMES = Object.freeze(Object.keys(DRAWINGS));
 /** The two sizes an icon is shown at: 16 px, and 20 px where `--urd-icon` asks for it. */
 export const ICON_SIZES = Object.freeze([16, 20]);
 
+/** The line of an icon in units of its 16 px grid, by its size: 1.5 px wide as shown at both, which `--urd-icon-line` sets beside `--urd-icon`. */
+export const ICON_LINES = Object.freeze({ 16: 1.5, 20: 1.2 });
+
 /**
  * An icon of the set as SVG markup in the current colour, sized by `--urd-icon` where the admin's sheet stands.
  * @param {string} name
@@ -242,5 +245,5 @@ export function adminIcon(name, size = 16) {
   const body = DRAWINGS[name];
   if (!body) return '';
   const px = ICON_SIZES.includes(size) ? size : 16;
-  return `<svg class="urd-i" width="${px}" height="${px}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  return `<svg class="urd-i" width="${px}" height="${px}" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="${ICON_LINES[px]}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
 }

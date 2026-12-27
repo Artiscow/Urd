@@ -14,6 +14,7 @@
   import { LINK_KINDS, readLink, writeLink, linkReady, webHref, hasLink } from './link-edit.js';
   import { siteFiles, heldPdf, heldName, fileLabel } from './file-links.js';
   import { ICONS } from './icons.js';
+  import SearchField from './kit/SearchField.svelte';
   import { chromeZoom } from './chrome-zoom.js';
   const ed = getContext('urd-editor');
   /** request: the value, `shape`, `pagesOnly`, `here`, `anchor` (the field to stand beside) and `apply`; onclose: leaves. */
@@ -288,7 +289,7 @@
     <label data-tip={ta('tip.link.phone')} class="field-stack">{ta('link.phone')}
       <input type="tel" bind:value={link.phone} spellcheck="false" autocomplete="off" /></label>
   {:else if link.kind === 'file'}
-    <input class="ld-search" type="search" bind:value={fileQuery} placeholder={ta('link.searchFiles')} aria-label={ta('link.searchFiles')} />
+    <SearchField bind:value={fileQuery} label={ta('link.searchFiles')} />
     <div class="ld-list" role="group" aria-label={ta('link.kind.file')}>
       <!-- A PDF taken from the computer stands first until it is published -->
       {#if heldName(link.file)}
@@ -336,7 +337,7 @@
       {/if}
       <div class="ld-body panel-body">
         {#if link.kind === 'page'}
-          <input class="ld-search" type="search" bind:value={query} placeholder={ta('link.searchAll')} aria-label={ta('link.searchAll')} />
+          <SearchField bind:value={query} label={ta('link.searchAll')} />
           <div class="ld-list" role="group" aria-label={ta('link.kind.page')}>
             {#each found as row (row.key)}
               <button type="button" class="ld-row" class:on={row.page.id === link.page && (row.spot ? link.target === row.spot.id : !link.target)}
@@ -404,7 +405,7 @@
           <!-- The pages on the left, the chosen page's spots on the right -->
           <div class="ld-cols">
             <div class="ld-col">
-              <input class="ld-search" type="search" bind:value={query} placeholder={ta('link.searchPages')} aria-label={ta('link.searchPages')} />
+              <SearchField bind:value={query} label={ta('link.searchPages')} />
               <div class="ld-list ld-tall" role="group" aria-label={ta('link.kind.page')}>
                 {#each shownPages as page (page.id)}
                   <button type="button" class="ld-row" class:on={page.id === link.page} aria-pressed={page.id === link.page} onclick={() => choosePage(page.id)}>
@@ -609,15 +610,6 @@
     gap: 0.4rem;
     min-width: 0;
     min-height: 0;
-  }
-
-  .ld-search {
-    padding: 0.4rem 0.6rem;
-    font: inherit;
-    color: inherit;
-    background: var(--urd-wash-1);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 7px;
   }
 
   .ld-list {

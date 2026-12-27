@@ -288,9 +288,10 @@
     font: inherit;
     font-size: 0.85rem;
     color: inherit;
-    background: var(--urd-color-surface);
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 6px;
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   .sp-preview {

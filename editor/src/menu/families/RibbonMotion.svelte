@@ -28,12 +28,12 @@
     <!-- A ticker is timed per word, not per pixel -->
     <Setting key="dwell">
       <SliderRow label={ta('lbl.ribbonDwell')} title={ta('tip.ribbon.dwell')} value={selectedBlock.props.dwell ?? 2.5} min={0.5} max={10} step={0.5}
-        shown={`${selectedBlock.props.dwell ?? 2.5} s`} oninput={(v) => setBlockProp('dwell', v)} />
+        unit="s" oninput={(v) => setBlockProp('dwell', v)} />
     </Setting>
   {:else}
     <Setting key="speed" pin="speed">
       <SliderRow label={ta('lbl.ribbonSpeed')} title={ta('tip.ribbon.speed')} value={selectedBlock.props.speed ?? 60} min={10} max={300} step={5}
-        shown={String(selectedBlock.props.speed ?? 60)} oninput={(v) => setBlockProp('speed', v)} />
+        oninput={(v) => setBlockProp('speed', v)} />
     </Setting>
   {/if}
   <Setting key="pauseOnHover">

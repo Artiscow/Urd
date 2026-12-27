@@ -94,7 +94,7 @@
     <!-- The blend, with its strength under it while there is one; the way back takes both -->
     {#snippet blendStrengthRow()}
       {#if blend !== 'normal'}
-        <SliderRow label={ta('lbl.strength')} title={ta('tip.image.blendStrength')} value={strength} min={5} max={100} step={1} shown={`${strength} %`}
+        <SliderRow label={ta('lbl.strength')} title={ta('tip.image.blendStrength')} value={strength} min={5} max={100} step={1} unit="%"
           oninput={(v) => setBlockProp('blendStrength', v >= 100 ? undefined : v / 100)} />
       {/if}
     {/snippet}

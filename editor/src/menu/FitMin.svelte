@@ -9,6 +9,6 @@
 </script>
 
 {#if block.fit}
-  <SliderRow label={ta('lbl.fitMin')} title={ta('tip.fitMin')} min={1} max={100} step={1} value={percent} shown={`${percent} %`}
+  <SliderRow label={ta('lbl.fitMin')} title={ta('tip.fitMin')} min={1} max={100} step={1} value={percent} unit="%"
     oninput={(v) => ed.setBlockFitMin(v / 100)} />
 {/if}

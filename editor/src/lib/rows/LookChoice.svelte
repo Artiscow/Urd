@@ -163,6 +163,7 @@
 
   .look-all .look-pic {
     --urd-icon: 20px;
+    --urd-icon-line: 1.2;
     opacity: 0.75;
   }
 

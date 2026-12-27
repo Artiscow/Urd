@@ -7,6 +7,7 @@
   import { historyState } from '../../state/history.svelte.js';
   import { pinnedNow } from '../../menu/pinned.js';
   import Pin from '../../menu/Pin.svelte';
+  import IconButton from '../kit/IconButton.svelte';
   import { capability, carries } from '../../menu/capabilities.js';
   import { isAdded, keepCapability, dropCapability, isFresh, capabilities, addedAt } from '../../menu/capabilities.svelte.js';
   import { menu } from '../../menu/state.svelte.js';
@@ -125,9 +126,8 @@
       {/if}
       {#if takeable}
         <!-- Greyed, not disabled, so its words still tell why it cannot take the name away -->
-        <button type="button" class="icon-btn sm ghost danger cap-remove" aria-disabled={removable ? undefined : 'true'}
-          data-tip={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')} aria-label={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')}
-          onclick={takeAway}>{@html ICONS.bin}</button>
+        <IconButton danger class="cap-remove" icon={ICONS.bin} aria-disabled={removable ? undefined : 'true'}
+          label={removable ? ta('cap.remove', { name: title }) : ta('cap.linked')} onclick={takeAway} />
       {/if}
     </header>
     {#if children && !cap.single && !folded}<div class="group-items cap-body" transition:rowMotion>{@render children()}</div>{/if}

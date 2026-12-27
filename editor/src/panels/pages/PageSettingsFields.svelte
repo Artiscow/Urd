@@ -6,7 +6,7 @@
   import Choice from '../../lib/Choice.svelte';
   import Fold from '../../lib/rows/Fold.svelte';
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
 
   const ed = getContext('urd-editor');
   /** id: the page; grouped: each part a fold-out group, not a heading; wide: the pairs side by side; actions: the page's own actions at the end. */
@@ -263,7 +263,7 @@
     display: flex;
     align-items: center;
     min-width: 0;
-    height: 2.2rem;
+    height: var(--urd-control);
     padding: 0 0.6rem;
     overflow: hidden;
     font-weight: 600;
@@ -298,7 +298,7 @@
   }
 
   .ps-locked {
-    height: 2.2rem;
+    height: var(--urd-control);
     background: var(--urd-wash-1);
     --urd-color-quiet: var(--urd-color-quiet-field);
     border-radius: 6px;
@@ -314,7 +314,7 @@
   .ps-thumb {
     flex: none;
     width: 3.6rem;
-    height: 2.2rem;
+    height: var(--urd-control);
     object-fit: cover;
     border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
@@ -326,7 +326,7 @@
     align-items: center;
     justify-content: center;
     min-width: 0;
-    height: 2.2rem;
+    height: var(--urd-control);
   }
 
   .ps-actions {

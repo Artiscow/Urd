@@ -6,7 +6,7 @@
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
   import { currencyWord } from '$engine/shop.js';
   import { ICONS } from '../../lib/icons.js';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import { dismiss } from '../../lib/dismiss.js';
   import DatePicker from '../../lib/DatePicker.svelte';
   import { kindChoices, entriesFit, settableFields, fieldSummary, valuesInUse } from '../../lib/collection-bulk.js';
@@ -603,7 +603,7 @@
     background: var(--urd-wash-3);
   }
 
-  /* The deletions on the removal's red (app.css .icon-btn.danger), lighter under the pointer; what needs a selection is greyed without one */
+  /* The deletions on the removal's red, lighter under the pointer; what needs a selection is greyed without one */
   .cm-card > .cm-danger {
     --urd-line: currentColor;
     --urd-line-in: -4px;
@@ -752,8 +752,9 @@
     padding: 0 0.5rem;
     font: inherit;
     color: inherit;
-    background: var(--urd-color-surface);
-    border: 1px solid var(--urd-wash-4);
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 6px;
   }
 

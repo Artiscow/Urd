@@ -4,7 +4,8 @@
   import { ta } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';
   import { ICONS } from '../lib/icons.js';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import SearchField from '../lib/kit/SearchField.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import { entryPosition, afterRemoval, entryMatches } from '../lib/collection-layout.js';
   import { liveTicks } from '../lib/collection-bulk.js';
   import { focusWords } from '../lib/rich-line.js';
@@ -147,7 +148,7 @@
 
 {#snippet search()}
   <span class="toolbar-row coll-search">
-    <input type="text" bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} data-tip={ta('ph.collections.find')} />
+    <SearchField bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} label={ta('ph.collections.find')} />
     <button class="ghost action" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
   </span>
   {#if ticks.length}
@@ -182,7 +183,7 @@
       <div class="coll-list">
         <div class="coll-list-head">
           <span class="toolbar-row coll-search">
-            <input type="text" bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} data-tip={ta('ph.collections.find')} />
+            <SearchField bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} label={ta('ph.collections.find')} />
           </span>
           {#if ticks.length}<SelectionBar id={ed.panelCollection} {ticks} {shownIds} onticks={setTicks} />{/if}
         </div>
@@ -257,9 +258,8 @@
     text-overflow: ellipsis;
   }
 
-  .coll-search input {
+  .coll-search > :global(.search-field) {
     flex: 1;
-    min-width: 0;
   }
 
   .coll-entry-head {
@@ -335,7 +335,6 @@
     border-top: 1px solid var(--urd-wash-2);
   }
 
-  .coll-cols .coll-search input,
   .coll-list-foot .coll-new {
     box-sizing: border-box;
     height: 2rem;

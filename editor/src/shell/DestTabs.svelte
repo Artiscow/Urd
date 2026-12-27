@@ -1,12 +1,12 @@
 <script>
-  /* A destination's row of word tabs at its panel's top: one framed control, the open tab filled, its only Tab stop. */
-  import { getContext, tick } from 'svelte';
+  /* A destination's row of word tabs at its panel's top. */
+  import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import { DESTINATIONS, tabStep } from '../lib/destinations.js';
+  import { DESTINATIONS } from '../lib/destinations.js';
+  import Tabs from '../lib/kit/Tabs.svelte';
   const ed = getContext('urd-editor');
 
   const tabs = $derived(DESTINATIONS.find((d) => d.id === ed.activeDestination)?.tabs ?? []);
-  let rowEl = $state(null);
 
   /** Opens a tab and keeps it as the one its destination opens on. */
   function pick(id) {
@@ -16,24 +16,10 @@
     ed.panelPinned = pinned;
     ed.loadPanelData();
   }
-
-  /** The arrow keys, Home and End move along the row and open the tab they reach. */
-  async function onKey(event) {
-    const to = tabStep(tabs, ed.activePanel, event.key);
-    if (!to) return;
-    event.preventDefault();
-    pick(to);
-    await tick();
-    rowEl?.querySelector(`[data-tab="${to}"]`)?.focus();
-  }
 </script>
 
 {#if tabs.length > 1}
-  <div class="dest-tabs" role="tablist" aria-label={ta(`shell.${ed.activeDestination}`)} bind:this={rowEl}>
-    {#each tabs as id (id)}
-      {@const on = ed.activePanel === id}
-      <button type="button" role="tab" class="dest-tab" class:on data-tab={id} id={`dest-tab-${id}`} aria-controls="dest-panel" aria-selected={on} tabindex={on ? 0 : -1}
-        onclick={() => pick(id)} onkeydown={onKey}>{ed.PANEL_LABELS[id]}{#if id === 'legal' && ed.legal?.dot === true}<span class="dest-mark" aria-hidden="true"></span><span class="sr-only">{ta('legal.dotLabel')}</span>{/if}</button>
-    {/each}
-  </div>
+  <Tabs class="dest-tabs" label={ta(`shell.${ed.activeDestination}`)} tabs={tabs.map((id) => [id, ed.PANEL_LABELS[id]])} value={ed.activePanel} onpick={pick} idOf={(id) => `dest-tab-${id}`} controls="dest-panel">
+    {#snippet mark(id)}{#if id === 'legal' && ed.legal?.dot === true}<span class="dest-mark" aria-hidden="true"></span><span class="sr-only">{ta('legal.dotLabel')}</span>{/if}{/snippet}
+  </Tabs>
 {/if}

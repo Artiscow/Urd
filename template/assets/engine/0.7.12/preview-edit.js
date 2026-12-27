@@ -2826,9 +2826,11 @@ function makeSectionAdder(index, above = null, below = null) {
     main.className = 'urd-preset-main';
     const top = document.createElement('div');
     top.className = 'urd-preset-top';
+    const searchField = document.createElement('div');
+    searchField.className = 'urd-preset-search';
+    searchField.innerHTML = adminIcon('search');
     const search = document.createElement('input');
     search.type = 'text';
-    search.className = 'urd-preset-search';
     search.placeholder = ta('canvas.searchSections');
     search.dataset.tip = ta('canvas.searchSections');
     search.setAttribute('aria-label', search.dataset.tip);
@@ -2839,7 +2841,8 @@ function makeSectionAdder(index, above = null, below = null) {
     cancel.dataset.tip = ta('confirm.cancel');
     cancel.setAttribute('aria-label', cancel.dataset.tip);
     cancel.addEventListener('click', collapse);
-    top.append(search, cancel);
+    searchField.append(search);
+    top.append(searchField, cancel);
     const content = document.createElement('div');
     content.className = 'urd-preset-content';
     main.append(top, content);

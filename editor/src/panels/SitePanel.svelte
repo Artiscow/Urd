@@ -17,7 +17,7 @@
   import SubHeading from '../lib/rows/SubHeading.svelte';
   import ErrorLine from '../lib/rows/ErrorLine.svelte';
   import PanelLinkRow from '../lib/rows/PanelLinkRow.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import CardList from '../lib/rows/CardList.svelte';
   import { siteGroup } from '../lib/site-groups.js';
   import { ta } from '$engine/i18n.js';
@@ -301,7 +301,7 @@
         onchange={(id) => setContentWidth(WIDTH_PRESETS.find((p) => p.id === id).width)} />
       {#if layoutWidth !== 'full'}
         <SliderRow label={ta('lbl.widthFree')} title={ta('tip.site.contentWidthFree')} value={widthSlider} min={WIDTH_MIN} max={WIDTH_MAX} step={WIDTH_STEP}
-          shown={`${widthSlider} px`} oninput={(v) => setContentWidth(v)} />
+          unit="px" oninput={(v) => setContentWidth(v)} />
       {/if}
     </Setting>
     <Setting key="gutter">
@@ -309,7 +309,7 @@
         options={GUTTER_PRESETS.map((p) => [p.id, ta(`lbl.gutter.${p.id}`)])}
         onchange={(id) => setContentGutter(GUTTER_PRESETS.find((p) => p.id === id).gutter)} />
       <SliderRow label={ta('lbl.gutterVw')} title={ta('tip.site.gutterVw')} value={layoutGutter} min={GUTTER_MIN} max={GUTTER_MAX} step={GUTTER_STEP}
-        shown={`${layoutGutter} vw`} oninput={(v) => setContentGutter(v)} />
+        unit="vw" oninput={(v) => setContentGutter(v)} />
     </Setting>
     <!-- The space between the blocks on the phone, for every section that has none of its own -->
     <SitePhoneGap />

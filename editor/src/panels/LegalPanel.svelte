@@ -1,11 +1,11 @@
 <script>
   /* The Legal panel: who runs the site (site.contact), the privacy page and the terms of sale, a fold each with its state. */
   import { getContext, tick } from 'svelte';
-  import Dropdown from '../lib/Dropdown.svelte';
+  import Dropdown from '../lib/kit/Dropdown.svelte';
   import Fold from '../lib/rows/Fold.svelte';
   import SelectRow from '../lib/rows/SelectRow.svelte';
   import SubHeading from '../lib/rows/SubHeading.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import ContactFields from './legal/ContactFields.svelte';
   import { ta } from '$engine/i18n.js';
   import { groupChip } from '../lib/legal-model.js';

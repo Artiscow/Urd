@@ -187,7 +187,7 @@
 
 {#if offered.length && form === 'head'}
   <span class="cap-add-wrap">
-    <button type="button" class="icon-btn cap-add-head" bind:this={opener} aria-expanded={open}
+    <button type="button" class="cap-add-head" bind:this={opener} aria-expanded={open}
       data-tip="" aria-label={ta('cap.add')} onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut}>{@html ICONS.plus}</button>
     {#if open}{@render list()}{/if}
   </span>

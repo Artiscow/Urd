@@ -32,6 +32,9 @@ function rulesOf(name) {
     .filter(([sel]) => !sel.startsWith('@') && !sel.split(',').every((s) => SITE_DRAWING.test(s.trim())));
 }
 
+/** What every rule for one selector says. */
+const rule = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((one) => one.trim() === sel)).map(([, body]) => body).join('\n');
+
 /** A size of its own: anything but one of the three tokens as it stands, an em held up by the small token, or what inherits. */
 function ownSize(value) {
   const v = value.replace(/\s*!important$/, '').trim();
@@ -54,7 +57,7 @@ test('text stands on three sizes: 16 px for titles, 14 px for labels, values and
 });
 
 test('the row kit and the shared windows set no text size of their own', () => {
-  const shared = FILES.filter((f) => f.startsWith('lib/rows/') || ['lib/Choice.svelte', 'lib/Dropdown.svelte', 'lib/CommandPalette.svelte', 'shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/SaveState.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
+  const shared = FILES.filter((f) => f.startsWith('lib/rows/') || ['lib/Choice.svelte', 'lib/CommandPalette.svelte', 'shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/SaveState.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
   assert.deepEqual(shared.flatMap((f) => sizesIn(f).map((hit) => `${f} ${hit}`)), []);
 });
 
@@ -74,15 +77,18 @@ test('the list of files still to move only shrinks, and names only files that st
 });
 
 test('the row kit\'s single-line rows take «Density»: a fold\'s head, a link row, a switch row and the control rows', () => {
-  const rule = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((one) => one.trim() === sel)).map(([, body]) => body).join('\n');
-  assert.match(rule('app.css', '.group summary'), /min-height: var\(--urd-row\);\s*padding: var\(--urd-row-pad\) 0\.8em;/);
+  assert.match(rule('lib/kit/FoldRow.svelte', '.fold-row'), /min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 8px var\(--urd-row-pad\) 12px;/);
   assert.match(rule('app.css', '.gridmenu-snap'), /min-height: var\(--urd-row\);/);
   assert.match(rule('app.css', '.ctl-row'), /min-height: var\(--urd-row\);/);
   assert.match(rule('lib/rows/PanelLinkRow.svelte', '.row-link'), /min-height: var\(--urd-row\);\s*padding: var\(--urd-row-pad\) 0\.7rem;/);
 });
 
-test('on touch an icon button answers over 44 px, its drawing kept', () => {
-  assert.match(APP, /@media \(pointer: coarse\) \{\s*:where\(\.icon-btn\) \{ position: relative; \}\s*\.icon-btn::after \{ content: ''; position: absolute; inset: min\(0px, calc\(\(100% - 44px\) \/ 2\)\); \}/);
+test('an icon button is a square of the controls\' height, 32 px, and 44 px on touch', () => {
+  assert.match(APP, /--urd-control: 32px;/);
+  assert.match(APP, /@media \(pointer: coarse\) \{\s*:root \{ --urd-control: 44px;/);
+  assert.match(rule('lib/kit/IconButton.svelte', '.btn-icon'), /width: var\(--urd-control\);\s*height: var\(--urd-control\);/);
+  const own = FILES.flatMap((f) => rulesOf(f).filter(([sel, body]) => /\.btn-icon/.test(sel) && f !== 'lib/kit/IconButton.svelte' && /(?<![-\w])(?:width|height):/.test(body)).map(([sel]) => `${f} ${sel}`));
+  assert.deepEqual(own, [], 'and no rule outside the kit gives one another size');
 });
 
 test('no drop shadow is written out in the admin, whatever its blur: every floating part takes one of the two shadows, and the canvas\'s menus the admin\'s menu shadow and corner', () => {
@@ -101,7 +107,7 @@ test('no drop shadow is written out in the admin, whatever its blur: every float
 });
 
 test('«Corners» draws in app.css the corners the canvas is sent', () => {
-  assert.match(APP, new RegExp(`:root \\{\\s*--urd-row: 40px;\\s*--urd-row-pad: 6px;\\s*--urd-radius-control: ${CORNERS.medium.control};\\s*--urd-radius-float: ${CORNERS.medium.float};`));
+  assert.match(APP, new RegExp(`:root \\{\\s*--urd-control: 32px;\\s*--urd-part: 28px;\\s*--urd-row: 40px;\\s*--urd-row-pad: 6px;\\s*--urd-radius-control: ${CORNERS.medium.control};\\s*--urd-radius-float: ${CORNERS.medium.float};`));
   for (const id of ['none', 'small', 'large', 'full']) {
     assert.match(APP, new RegExp(`:root\\[data-admin-corners="${id}"\\] \\{ --urd-radius-control: ${CORNERS[id].control}; --urd-radius-float: ${CORNERS[id].float}; \\}`));
   }

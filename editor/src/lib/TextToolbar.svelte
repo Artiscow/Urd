@@ -5,7 +5,7 @@
   import { fontChoices } from '$engine/fonts.js';
   import { SIZE_MIN, SIZE_MAX, LINE_HEIGHTS } from '$engine/text-typo.js';
   import { GLYPH_CATEGORIES, readRecentGlyphs, saveRecentGlyph } from '$engine/glyphs.js';
-  import Dropdown from './Dropdown.svelte';
+  import Dropdown from './kit/Dropdown.svelte';
   import ColorPicker from './ColorPicker.svelte';
   import { placeClearOf } from './menu-place.js';
   import { chromeZoom } from './chrome-zoom.js';
@@ -392,6 +392,7 @@
 
   .tb-pick :global(.dd-btn) {
     width: max-content;
+    min-height: 26px;
     padding: 0.3em 0.5em;
     font: 600 var(--urd-text-small)/1.2 var(--urd-font-ui);
     letter-spacing: var(--urd-small-track);
@@ -405,8 +406,9 @@
     padding: 3px 4px;
     font: 400 var(--urd-text-small)/1.3 var(--urd-font-ui);
     color: inherit;
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 5px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);

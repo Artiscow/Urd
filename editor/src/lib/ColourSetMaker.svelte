@@ -342,8 +342,9 @@
     padding: 0 7px;
     font: var(--urd-text-small)/1.3 var(--urd-font-mono);
     color: inherit;
-    background: var(--urd-shade-2);
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 6px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);

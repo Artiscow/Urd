@@ -1,7 +1,7 @@
 <script>
   /* One Urd setting's control, from pictures to Custom's colours; `c` is the context it writes through, `compact` the narrow column. */
   import { ta } from '$engine/i18n.js';
-  import Dropdown from '../lib/Dropdown.svelte';
+  import Dropdown from '../lib/kit/Dropdown.svelte';
   import ChosenTick from '../lib/ChosenTick.svelte';
   import Choice from '../lib/Choice.svelte';
   import { pictured } from '../lib/settings-model.js';
@@ -30,7 +30,7 @@
 {:else if setting.kind === 'seg'}
   <Choice fill {label} {value} {options} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'range'}
-  <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} shown={setting.unit ? `${value} ${setting.unit}` : undefined}
+  <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} unit={setting.unit}
     oninput={setting.onRelease ? undefined : (v) => setting.set(c, v)} onchange={setting.onRelease ? (v) => setting.set(c, v) : undefined} /></div>
 {:else if setting.kind === 'custom'}
   <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => setting.set(c, [index, hex])} />
@@ -121,18 +121,19 @@
     min-width: 10rem;
   }
 
-  /* A text field in the admin's own box: the darker ground, a faint border */
+  /* A text field */
   .st-text {
     box-sizing: border-box;
     width: 100%;
-    height: 2.2rem;
+    height: var(--urd-control);
     min-width: 0;
     padding: 0 0.7rem;
     font: inherit;
     font-size: 0.88rem;
     color: inherit;
-    background: var(--urd-color-bg);
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: var(--urd-radius-control);
   }
 

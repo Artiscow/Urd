@@ -52,13 +52,6 @@
     e.target.value = siteDraft.nav.style?.[key] ?? '';
   }
 
-  /** The number beside a size slider: empty restores the step; the field then shows what the bar renders. */
-  function onNavSizeField(e, key, range) {
-    const raw = e.target.value;
-    setNavStyle(key, raw === '' ? undefined : clampRange(raw, range, undefined));
-    e.target.value = key === 'padY' ? navPadY : navTextSize;
-  }
-
   function setNavLayout(value) {
     siteMutate('nav', () => { siteDraft.nav.layout = value; });
   }
@@ -209,36 +202,6 @@
   </div>
 {/if}
 
-<!-- A size slider with the number typed beside it, where the slider's own words would stand, so the value shows once -->
 {#snippet exact(label, tip, value, range, key)}
-  <div class="slider-exact">
-    <SliderRow {label} title={tip} {value} min={range.min} max={range.max} step={range.step} shown={`${value} px`}
-      oninput={(v) => setNavStyle(key, v)} />
-    <input type="number" class="tb-num" min={range.min} max={range.max} {value} data-tip={tip} aria-label={label}
-      onchange={(e) => onNavSizeField(e, key, range)} />
-  </div>
+  <SliderRow {label} title={tip} {value} min={range.min} max={range.max} step={range.step} unit="px" oninput={(v) => setNavStyle(key, v)} />
 {/snippet}
-
-<style>
-  .slider-exact {
-    display: flex;
-    align-items: flex-end;
-    gap: 0.6rem;
-  }
-
-  .slider-exact > :global(.row-slider) {
-    flex: 1;
-    min-width: 0;
-  }
-
-  .slider-exact :global(.row-slider-line .gridmenu-value) {
-    display: none;
-  }
-
-  .slider-exact .tb-num {
-    flex: none;
-    width: 3.4rem;
-    padding: 0 0.3em;
-    text-align: center;
-  }
-</style>

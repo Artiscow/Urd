@@ -1,0 +1,179 @@
+<script>
+  /* A sunk field for a number to type or step, a `letter` before it and its unit after it; an arrow held down keeps stepping. */
+  // `scale` shows the number in another unit, and `onchange` gets the value's own.
+  import { ta } from '$engine/i18n.js';
+  import { ICONS } from '../icons.js';
+  import { typedNumber } from '../typed-number.js';
+
+  let { value, min, max, step = 1, scale = 1, decimals = 0, unit = '', letter = '', label = '', disabled = false, wide = false, class: own = '', onchange = undefined } = $props();
+
+  let typing = $state(null);
+
+  const round = (v) => Math.round(v * 10 ** decimals) / 10 ** decimals;
+  /** The value as the field shows it, in its display unit. */
+  const shown = $derived(String(round((Number(value) || 0) * scale)));
+
+  /** The most characters the field holds, its unit's among them, so that every number is read whole. */
+  const chars = $derived(Math.max(...[min, max].map((n) => (Number.isFinite(n) ? `${round(n * scale)}`.length : 0))) + (decimals ? decimals + 1 : 0) + unit.length + (letter ? 2 : 0));
+
+  /** A value in the display unit, held within the bounds, out in the value's own unit. */
+  function emit(display) {
+    const clamped = Math.min(max * scale, Math.max(min * scale, display));
+    const next = round(clamped) / scale;
+    if (next !== value) onchange?.(next);
+  }
+
+  function stepBy(times) {
+    emit(round((Number(value) || 0) * scale) + times * step);
+  }
+
+  function commitTyped() {
+    if (typing === null) return;
+    const n = typedNumber(typing);
+    typing = null;
+    if (n !== null) emit(n);
+  }
+
+  function onKey(event) {
+    if (event.key === 'ArrowUp' || event.key === 'ArrowDown') {
+      event.preventDefault();
+      commitTyped();
+      stepBy((event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1));
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      commitTyped();
+    }
+  }
+
+  /** A held arrow: one step at once, then a step every tenth of a second after a short wait. */
+  let repeatTimer = 0;
+  function hold(event, times) {
+    if (event.button !== 0) return;
+    event.preventDefault();
+    commitTyped();
+    stepBy(times);
+    const again = () => {
+      stepBy(times);
+      repeatTimer = setTimeout(again, 90);
+    };
+    repeatTimer = setTimeout(again, 380);
+  }
+  const release = () => clearTimeout(repeatTimer);
+  $effect(() => release);
+</script>
+
+{#snippet arrow(times, icon, name)}
+  <button type="button" tabindex="-1" {disabled} data-tip={name} aria-label={name}
+    onpointerdown={(e) => hold(e, times)} onpointerup={release} onpointerleave={release} onpointercancel={release}>{@html icon}</button>
+{/snippet}
+
+<span class="kit step-field field-frame {own}" class:wide class:off={disabled} style:--chars={chars}>
+  {#if letter}<span class="letter" aria-hidden="true">{letter}</span>{/if}
+  <input type="text" inputmode="decimal" value={typing ?? shown} aria-label={label} data-tip={label} {disabled}
+    oninput={(e) => (typing = e.target.value)} onkeydown={onKey} onblur={commitTyped} />
+  {#if unit}<span class="unit" aria-hidden="true">{unit}</span>{/if}
+  <span class="arrows">
+    {@render arrow(1, ICONS.chevronUp, ta('ui.increase'))}
+    {@render arrow(-1, ICONS.chevronDown, ta('ui.decrease'))}
+  </span>
+</span>
+
+<style>
+  .step-field {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    --arrows: 22px;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    width: max(78px, calc(var(--arrows) + 14px + var(--chars) * 1ch));
+    height: var(--urd-control);
+    box-sizing: border-box;
+    padding-left: 8px;
+    font-size: var(--urd-text-body);
+    color: var(--urd-color-text);
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-sunk);
+  }
+
+  .step-field.wide {
+    display: flex;
+    flex: 1 1 0;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .letter,
+  .unit {
+    flex: none;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    color: var(--urd-color-quiet);
+  }
+
+  .unit {
+    padding-left: 3px;
+  }
+
+  .step-field input {
+    flex: 1;
+    width: 100%;
+    min-width: 0;
+    height: 100%;
+    padding: 0;
+    font: inherit;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    color: inherit;
+    background: transparent;
+    border: 0;
+  }
+
+  .arrows {
+    flex: none;
+    align-self: stretch;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+    width: var(--arrows);
+  }
+
+  /* The two arrows stand close round the field's middle, each answering over its half of the height */
+  .arrows button {
+    display: flex;
+    justify-content: center;
+    min-width: 0;
+    padding: 0;
+    color: var(--urd-color-quiet);
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+  }
+
+  .arrows button:first-child { align-items: flex-end; }
+  .arrows button:last-child { align-items: flex-start; }
+  .arrows button:first-child :global(svg) { margin-bottom: -3.5px; }
+  .arrows button:last-child :global(svg) { margin-top: -3.5px; }
+
+  .arrows button:hover {
+    color: var(--urd-color-text);
+  }
+
+  .step-field.off {
+    --urd-color-quiet: currentColor;
+    color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
+    background: var(--urd-wash-1);
+    border-color: var(--urd-wash-3);
+    box-shadow: none;
+  }
+
+  .off .arrows button {
+    color: inherit;
+    cursor: default;
+  }
+
+  @media (pointer: coarse) {
+    .step-field { --arrows: 32px; min-width: 96px; }
+  }
+</style>

@@ -44,7 +44,7 @@
       {#if selectedBlock.props.columns > 1}
         <Setting own={selectedBlock.props.columnGap != null} reset={() => setBlockProp('columnGap', null)}>
           <SliderRow label={ta('lbl.columnGap')} value={selectedBlock.props.columnGap ?? 32} min={8} max={96} step={4}
-            shown={`${selectedBlock.props.columnGap ?? 32} px`} oninput={(v) => setBlockProp('columnGap', v)} />
+            unit="px" oninput={(v) => setBlockProp('columnGap', v)} />
         </Setting>
       {/if}
     {/if}

@@ -2,7 +2,7 @@
   /* The selected block's actions in the element menu's head: duplicate, the layer order, greyed on the phone for a block that flows, and delete. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import { ICONS } from '../lib/icons.js';
   const ed = getContext('urd-editor');
   const block = $derived(ed.selectedBlock);

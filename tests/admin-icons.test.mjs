@@ -1,6 +1,6 @@
 /**
  * The admin's one set of icons (ADR-0038 decision 5, the engine's admin-icons.js): every icon of the admin and of the canvas's bars drawn on the 16 px grid,
- * shown at 16 or 20 px through `--urd-icon`; the pictures that are no icon (a design, a shape, the site's own look) and the badges stand named below.
+ * shown at 16 or 20 px through `--urd-icon` in a line 1.5 px wide at both (`--urd-icon-line`); the pictures that are no icon (a design, a shape, the site's own look) and the badges stand named below.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -12,7 +12,7 @@ import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const ENGINE = fileURLToPath(ENGINE_DIR);
-const { adminIcon, ICON_NAMES, ICON_SIZES } = await engineImport('admin-icons.js');
+const { adminIcon, ICON_LINES, ICON_NAMES, ICON_SIZES } = await engineImport('admin-icons.js');
 const SET = readFileSync(join(ENGINE, 'admin-icons.js'), 'utf8');
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
 const FILES = walk(SRC).filter((f) => /\.(js|svelte|css)$/.test(f)).map((f) => f.slice(SRC.length)).sort();
@@ -53,6 +53,7 @@ const BADGES = {
 /** The rules that size a picture's drawing to its box, by sheet and selector. */
 const PICTURE_RULES = [
   'app.css .footer-soc-preview svg, .footer-soc-preview img',
+  'app.css .lbtn-mark > svg',
   'app.css .page-template-thumb svg',
   'app.css .frame-wrap.mobile .phone-status svg',
   'lib/CanvasCover.svelte .cc-art :global(svg)',
@@ -144,7 +145,7 @@ test('every icon of the set is drawn on the 16 px grid, inside its box, in one s
   assert.ok(ICON_NAMES.length > 150, 'the set holds the admin\'s icons');
   for (const name of ICON_NAMES) {
     const svg = adminIcon(name);
-    assert.match(svg, /^<svg class="urd-i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">/, name);
+    assert.match(svg, /^<svg class="urd-i" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1\.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">/, name);
     const body = svg.replace(/^<svg[^>]*>|<\/svg>$/g, '');
     const out = reach(body).filter(([x, y]) => !(x >= 0 && x <= 16 && y >= 0 && y <= 16));
     assert.deepEqual(out, [], `${name} stays inside the 16 px box`);
@@ -196,13 +197,32 @@ test('no rule sizes an icon but through --urd-icon, at 16 or 20 px, and a badge\
   assert.deepEqual(Object.keys(BADGES).filter((where) => !tokens.some(([w]) => w === where)), [], 'a badge no longer in the code comes off the list');
 });
 
-test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s tiles, a large tile\'s mark, a look\'s «All», and the large bars on the canvas', () => {
+test('an icon\'s line is 1.5 px wide at 16 and at 20 px: every part that shows one at 20 px sets the line of that size beside it', () => {
+  for (const size of ICON_SIZES) assert.equal(ICON_LINES[size] * (size / 16), 1.5, `${size} px`);
+  assert.match(adminIcon('bin', 20), / stroke-width="1\.2" /);
+  for (const [where, sel] of [['app.css', '.urd-i'], ['engine/preview.css', '.urd-preview .urd-i']]) {
+    assert.match(rulesOf(where).find(([one]) => one === sel)[1], /stroke-width: var\(--urd-icon-line, 1\.5\);/, `${where} draws the line its part asks for`);
+  }
+  const wrong = SHEETS.flatMap((where) => rulesOf(where)
+    .filter(([, body]) => /--urd-icon:\s*20px;/.test(body) !== /--urd-icon-line:\s*1\.2;/.test(body))
+    .map(([sel]) => `${where} ${sel}`));
+  assert.deepEqual(wrong, [], 'the size and its line are set together');
+});
+
+test('a search\'s glass is one drawing with a thick handle, and «not in search» is the same glass struck through', () => {
+  const [on, off] = ['search', 'searchOff'].map((name) => adminIcon(name));
+  const handle = '<path d="M11.25 11.25 13.75 13.75" stroke-width="2.75"/>';
+  assert.ok(on.includes(handle) && off.includes(handle));
+});
+
+test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s tiles, a large tile\'s mark, a look\'s «All», the large bars on the canvas, and the kit\'s icon button on touch', () => {
   const at20 = SHEETS.flatMap((where) => rulesOf(where).filter(([, body]) => /--urd-icon:\s*20px;/.test(body)).map(([sel]) => `${where} ${sel}`));
   assert.deepEqual(at20.sort(), [
     'app.css .lrow-tile-mark',
     'app.css .rail',
     'app.css .tile',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
+    'lib/kit/IconButton.svelte .btn-icon',
     'lib/rows/LookChoice.svelte .look-all .look-pic',
   ]);
 });

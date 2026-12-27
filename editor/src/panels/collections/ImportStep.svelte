@@ -3,7 +3,7 @@
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import ImportSummary from './ImportSummary.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import ImportChoices from './ImportChoices.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
 

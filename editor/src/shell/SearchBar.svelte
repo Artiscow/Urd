@@ -119,6 +119,7 @@
 <div class="ss" bind:this={boxEl} class:left={ed.searchPlace === 'left'}>
   <div class="field-frame ss-box" class:open>
     <div class="ss-field">
+      <span class="ss-glass" aria-hidden="true">{@html ICONS.search}</span>
       <input type="text" bind:this={fieldEl} value={query} placeholder={ta('search.field')} aria-label={ta('search.field')} role="combobox" aria-autocomplete="list"
         aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined} autocomplete="off" spellcheck="false"
         oninput={(e) => { ed.searchQuery = e.currentTarget.value; ed.searchOpen = true; }}
@@ -242,11 +243,19 @@
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
+  .ss-glass {
+    flex: none;
+    display: grid;
+    padding-left: 10px;
+    color: var(--urd-color-quiet);
+    pointer-events: none;
+  }
+
   .ss-field input {
     flex: 1;
     min-width: 0;
     height: 100%;
-    padding: 0 58px 0 10px;
+    padding: 0 58px 0 8px;
     border: 0;
     background: transparent;
     color: var(--urd-color-text);

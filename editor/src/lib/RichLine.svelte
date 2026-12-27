@@ -66,17 +66,17 @@
   .rich-line {
     box-sizing: border-box;
     min-width: 0;
-    min-height: 2.2rem;
-    padding: calc((2.2rem - 1.3em) / 2 - 1px) 0.5em;
+    min-height: var(--urd-control);
+    padding: calc((var(--urd-control) - 1.3em) / 2 - 1px) 0.5em;
     font-size: var(--urd-text-body);
     line-height: 1.3;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
     cursor: text;
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
     border-radius: var(--urd-radius-control);
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   /* The words keep their weight, slant and lines; size, font and colours are the page's */

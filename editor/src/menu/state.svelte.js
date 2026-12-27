@@ -151,7 +151,7 @@ export function chooseArea(area, root = null) {
     const col = root?.querySelector(`.emenu-cols [data-area="${area}"]`);
     if (!col) return;
     col.scrollIntoView({ block: 'start' });
-    if (!document.activeElement?.classList.contains('menu-search')) col.querySelector('summary, button:not(.help-chip, .cap-remove, [data-cap-add])')?.focus();
+    if (!document.activeElement?.closest('.menu-search')) col.querySelector('summary, button:not(.help-chip, .cap-remove, [data-cap-add])')?.focus();
   });
 }
 

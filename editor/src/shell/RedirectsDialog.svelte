@@ -7,7 +7,7 @@
   import { HOST_LIMITS, REDIRECT_KINDS, normalizeFrom, normalizeTo, redirectIssues, hostLines, kindOf, parseList, rulesFromCsv, rulesToCsv, mergeRules } from '../lib/redirects-model.js';
   import { pageSpots } from '$engine/anchor-model.js';
   import PlaceField from './PlaceField.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import Choice from '../lib/Choice.svelte';
 
   const ed = getContext('urd-editor');
@@ -360,9 +360,10 @@
     line-height: 1.5;
     color: inherit;
     resize: vertical;
-    background: var(--urd-shade-1);
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 6px;
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   .rd-paste-acts {

@@ -4,7 +4,8 @@
   import { ta } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';
   import { ICONS } from '../../lib/icons.js';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import SearchField from '../../lib/kit/SearchField.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import EmptyState from '../../lib/rows/EmptyState.svelte';
   import { movable, entryMatches, entryPosition, afterRemoval, tableColumns, cellText } from '../../lib/collection-layout.js';
   import { liveTicks, tickRun, withTicks } from '../../lib/collection-bulk.js';
@@ -133,7 +134,7 @@
   <section class="ct" class:ct-ticking={ticks.length > 0} aria-label={view.name ?? id} onkeydown={onKey}>
     <div class="ct-head">
       <h2 class="ct-title">{view.name ?? id}</h2>
-      <input type="text" class="ct-search" bind:value={query} placeholder={ta('ph.collections.find')} aria-label={ta('ph.collections.find')} data-tip={ta('ph.collections.find')} />
+      <SearchField class="ct-search" bind:value={query} label={ta('ph.collections.find')} />
       <span class="ct-grow"></span>
       <button class="ghost action ct-new" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
       <CollectionMenu {id} {ticks} shownIds={rowIds} onticks={setTicks} />
@@ -246,16 +247,8 @@
     font-size: 1rem;
   }
 
-  .ct-search {
+  .ct-head :global(.ct-search) {
     width: 16rem;
-    height: 2rem;
-    box-sizing: border-box;
-    padding: 0 0.6rem;
-    font: inherit;
-    color: inherit;
-    background: var(--urd-color-bg);
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
   }
 
   .ct-grow {

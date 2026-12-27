@@ -215,7 +215,7 @@
       <!-- The edge's own settings, only while it has a shape -->
       {#if own?.shape}
         <SliderRow label={ta('lbl.height')} value={own.height ?? DIVIDER_HEIGHT.dflt} min={DIVIDER_HEIGHT.min} max={DIVIDER_HEIGHT.max} step={4}
-          shown={`${own.height ?? DIVIDER_HEIGHT.dflt} px`} oninput={(v) => setSectionDivider(edge, 'height', v)} />
+          unit="px" oninput={(v) => setSectionDivider(edge, 'height', v)} />
         <ColourRow label={ta('lbl.color')} title={ta('tip.divider.color')} value={own.color ?? 'bg'} tokens={themeSwatches()}
           onchange={(hex) => setSectionDivider(edge, 'color', hex)} />
         <SwitchRow label={ta('lbl.dividerFlip')} title={ta('tip.divider.flip')} checked={own.flip === true} onchange={(on) => setSectionDivider(edge, 'flip', on)} />
@@ -234,7 +234,7 @@
       onchange={(mode) => { if (mode !== sectionWidth.mode) ed.setSectionWidth(sectionWidthValue(mode, sectionWidth.px)); }} />
     {#if sectionWidth.mode === 'own'}
       <SliderRow label={ta('lbl.widthFree')} title={ta('tip.props.sectionWidthPx')} value={sectionWidth.px} min={SECTION_WIDTH_MIN} max={SECTION_WIDTH_MAX} step={SECTION_WIDTH_STEP}
-        shown={sectionWidth.shown} oninput={(v) => ed.setSectionWidth(sectionWidthValue('own', v))} />
+        unit="px" oninput={(v) => ed.setSectionWidth(sectionWidthValue('own', v))} />
     {/if}
     <!-- «Force readable text on the desktop» (ADR-0034): a text's lines wrap at a measure, and its width stops before its lines get too narrow -->
     <Setting own={!ed.sectionReadable.desktop} reset={() => ed.setSectionReadable('desktop', true)}>
@@ -248,7 +248,7 @@
     <SwitchRow label={ta('lbl.sectionGrid')} title={ta('tip.sectionGrid')} checked={sectionGrid !== null} onchange={(on) => toggleSectionGrid(on)} />
     {#if sectionGrid}
       <SliderRow label={ta('lbl.gridSize')} title={ta('tip.gridSize')} value={sectionGrid.size} min={4} max={96} step={2}
-        shown={`${sectionGrid.size} px`} oninput={(v) => setSectionGrid('size', v)} />
+        unit="px" oninput={(v) => setSectionGrid('size', v)} />
     {/if}
   </Fold>
   <!-- The section's name for links, typed or suggested from its first heading: one setting, so it stands alone -->

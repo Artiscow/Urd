@@ -1,11 +1,11 @@
 <script>
   /* The site's contact details (site.contact), the Legal panel's «Who you are»: the country, the names and numbers, the address and its point, and the contacts. */
   import { getContext } from 'svelte';
-  import Dropdown from '../../lib/Dropdown.svelte';
+  import Dropdown from '../../lib/kit/Dropdown.svelte';
   import SwitchRow from '../../lib/rows/SwitchRow.svelte';
   import ErrorLine from '../../lib/rows/ErrorLine.svelte';
   import SubHeading from '../../lib/rows/SubHeading.svelte';
-  import IconButton from '../../lib/rows/IconButton.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
   import ListEditor from '../../lib/rows/ListEditor.svelte';
   import { ta, taApiError, adminLang } from '$engine/i18n.js';
   import { normaliseId, validateId, formatId } from '$engine/contact-model.js';

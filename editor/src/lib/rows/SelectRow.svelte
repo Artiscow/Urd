@@ -1,6 +1,6 @@
 <script>
   /* More than three choices, or long ones: the label and the themed dropdown under it, or beside it with `inline`; `stay` keeps the list open. */
-  import Dropdown from '../Dropdown.svelte';
+  import Dropdown from '../kit/Dropdown.svelte';
   let { label, title = undefined, value, options, onchange, disabled = false, inline = false, stay = false } = $props();
   const id = $props.id();
 </script>

@@ -4,7 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { isInRow } from '../lib/quick-row.js';
   import { ICONS } from '../lib/icons.js';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import { quickChoice, pinToggle } from './state.svelte.js';
   import { capabilityOfPin } from './capabilities.js';
   import { keepCapability } from './capabilities.svelte.js';
@@ -21,5 +21,5 @@
   }
 </script>
 
-<IconButton size="sm" quiet class={on ? 'menu-pin on' : 'menu-pin'} pressed={on} icon={on ? ICONS.pinOn : ICONS.pin}
+<IconButton quiet class={on ? 'menu-pin on' : 'menu-pin'} pressed={on} icon={on ? ICONS.pinOn : ICONS.pin}
   label={on ? ta('menu.unpin') : ta('menu.pin')} onclick={toggle} />

@@ -6,7 +6,7 @@
   import { iconSvg } from '$engine/icons.js';
   import { ICONS, iconName } from './icons.js';
   import ListEditor from './rows/ListEditor.svelte';
-  import IconButton from './rows/IconButton.svelte';
+  import IconButton from './kit/IconButton.svelte';
   /** scope: 'site' for the site's links, 'page' for a links block's own; `onmove(from, to)` gets a row's index before and after a move. */
   let { links = [], scope = 'page', label = '', onchange, onadd, onremove, onmove } = $props();
 </script>
@@ -39,6 +39,7 @@
 
   .link-cell {
     display: block;
+    grid-column: 1 / -1;
     min-width: 0;
   }
 </style>

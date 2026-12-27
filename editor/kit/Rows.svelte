@@ -7,6 +7,7 @@
   import CardList from '../src/lib/rows/CardList.svelte';
   import ColourRow from '../src/lib/rows/ColourRow.svelte';
   import ColoursRow from '../src/lib/rows/ColoursRow.svelte';
+  import Fold from '../src/lib/rows/Fold.svelte';
   import LinkField from '../src/lib/LinkField.svelte';
   import ListEditor from '../src/lib/rows/ListEditor.svelte';
   import LookChoice from '../src/lib/rows/LookChoice.svelte';
@@ -43,9 +44,11 @@
   const LINKED = { sections: [{ id: 's', blocks: [{ id: 'link', type: 'button', props: { text: 'Opening hours', target: 'hours' } }] }] };
   // A card is folded by its group's name, so the page draws each group once, and each starts as its state is named.
   for (const id of ['text-box', 'link-target', 'sticky']) folds.set('cap-folded', id, id === 'sticky');
+  // The browser keeps which folds stand open, so each starts as its state is named.
+  for (const id of ['closed', 'open', 'reset']) folds.set('kit', id, id !== 'closed');
 </script>
 
-{#snippet space(n, set)}<Setting key="kit" own={n !== 24} reset={() => set(24)}><SliderRow label="Space" value={n} min={0} max={100} shown="{n} px" oninput={set} /></Setting>{/snippet}
+{#snippet space(n, set)}<Setting key="kit" own={n !== 24} reset={() => set(24)}><SliderRow label="Space" value={n} min={0} max={100} unit="px" oninput={set} /></Setting>{/snippet}
 {#snippet roleField(person)}<input type="text" style="width: 100%" value={person.name} aria-label="Role" />{/snippet}
 {#snippet holder(person)}<input type="text" value={person.who} placeholder="Name" aria-label="Who is {person.name}" />{/snippet}
 
@@ -61,7 +64,7 @@
 </Piece>
 
 <Piece name="Slider row" from="lib/rows/SliderRow.svelte">
-  <State name="Its label over it" value={70}>{#snippet children(n, set)}<SliderRow label="Opacity" value={n} min={0} max={100} shown="{n} %" oninput={set} />{/snippet}</State>
+  <State name="Its label over it" value={70}>{#snippet children(n, set)}<SliderRow label="Opacity" value={n} min={0} max={100} unit="%" oninput={set} />{/snippet}</State>
   <State name="On one line" value={12}>{#snippet children(n, set)}<SliderRow inline label="Corner size" value={n} min={0} max={100} oninput={set} />{/snippet}</State>
   <State name="On one line, from the middle" value={-15}>{#snippet children(n, set)}<SliderRow inline label="Warmth" value={n} min={-100} max={100} oninput={set} />{/snippet}</State>
 </Piece>
@@ -118,6 +121,12 @@
   <State name="Two side by side">
     <LookRows pins={['design']}><LookChoice label="Design" value="Card" picture={DESIGN} /><LookChoice label="On a phone" value="Lines" picture={designPicture('lines-phone')} /></LookRows>
   </State>
+</Piece>
+
+<Piece name="Fold" from="lib/rows/Fold.svelte">
+  <State name="Closed, with its value"><Fold surface="kit" id="closed" title="Shadow" value="Soft">Its settings</Fold></State>
+  <State name="Open"><Fold surface="kit" id="open" title="Shadow" value="Soft">Its settings</Fold></State>
+  <State name="Open, with «Reset this group» at its foot"><Fold surface="kit" id="reset" title="Shadow" value="Soft" reset={() => {}}>Its settings</Fold></State>
 </Piece>
 
 <Piece name="Card of a group" from="lib/rows/Capability.svelte">

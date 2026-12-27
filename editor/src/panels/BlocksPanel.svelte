@@ -8,7 +8,7 @@
   import { calDesignGroups } from '$engine/calendar-designs.js';
   import { PALETTE_KINDS, paletteGroupsFor } from '$engine/block-palette.js';
   import Fold from '../lib/rows/Fold.svelte';
-  import SearchField from '../lib/rows/SearchField.svelte';
+  import MenuSearch from '../menu/MenuSearch.svelte';
   import SubHeading from '../lib/rows/SubHeading.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   const ed = getContext('urd-editor');
@@ -137,7 +137,7 @@
 
 <div class="panel-body" class:locked={viewMode === 'mobile'}
   data-tip={viewMode === 'mobile' ? ta('tip.blocks.mobileLocked') : undefined}>
-  <SearchField get={() => blockSearch} set={(v) => (blockSearch = v)} menu={false} label={ta('canvas.searchBlocks')} />
+  <MenuSearch get={() => blockSearch} set={(v) => (blockSearch = v)} menu={false} label={ta('canvas.searchBlocks')} />
   {#if blockSearch.trim()}
     <!-- An active search shows a flat, ranked hit list instead of the groups. -->
     {#each blockHits as item (item.label)}

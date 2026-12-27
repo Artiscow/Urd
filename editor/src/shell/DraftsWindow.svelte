@@ -11,7 +11,7 @@
   import { menuMotion, rowMotion } from '../lib/motion.svelte.js';
   import FloatWindow from '../lib/FloatWindow.svelte';
   import SavedRows from '../lib/SavedRows.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -240,15 +240,15 @@
       <span class="wip-tag" data-tip={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>
       <span class="dw-space"></span>
       {#if ed.draftsPlace}
-        <IconButton icon={ICONS.reset} size="sm" quiet label={ta('drafts.backToTab')} onclick={() => ed.resetDraftsPlace()} />
+        <IconButton icon={ICONS.reset} quiet label={ta('drafts.backToTab')} onclick={() => ed.resetDraftsPlace()} />
       {/if}
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <span class="dw-more-wrap" onpointerenter={(e) => moreRest('button', true, e)} onpointerleave={(e) => moreRest('button', false, e)}>
-        <IconButton icon={ICONS.kebab} size="sm" quiet tip={false} class="dw-more-btn" label={ta('drafts.more')} expanded={moreOpen} onclick={pressMore} />
+        <IconButton icon={ICONS.kebab} quiet tip={false} class="dw-more-btn" label={ta('drafts.more')} expanded={moreOpen} onclick={pressMore} />
       </span>
-      <IconButton icon={ICONS.foldPill} size="sm" quiet label={ta('drafts.pill')} onclick={() => ed.foldDraftsToPill()} />
-      <IconButton icon={ed.draftsPinned ? ICONS.pinOn : ICONS.pin} size="sm" quiet label={ta('drafts.pin')} pressed={ed.draftsPinned} onclick={() => ed.setDraftsPinned(!ed.draftsPinned)} />
-      <IconButton icon={ICONS.cross} size="sm" quiet label={ta('ui.close')} onclick={() => ed.closeDrafts()} />
+      <IconButton icon={ICONS.foldPill} quiet label={ta('drafts.pill')} onclick={() => ed.foldDraftsToPill()} />
+      <IconButton icon={ed.draftsPinned ? ICONS.pinOn : ICONS.pin} quiet label={ta('drafts.pin')} pressed={ed.draftsPinned} onclick={() => ed.setDraftsPinned(!ed.draftsPinned)} />
+      <IconButton icon={ICONS.cross} quiet label={ta('ui.close')} onclick={() => ed.closeDrafts()} />
     {/snippet}
 
     {#if moreOpen}
@@ -475,7 +475,7 @@
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
-  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -489,7 +489,7 @@
     cursor: pointer;
   }
 
-  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     color: var(--urd-color-text);
@@ -536,7 +536,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     padding: 0.1rem 0.3rem;
     border: 0;
     background: none;
@@ -569,7 +569,7 @@
     flex: none;
   }
 
-  .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
@@ -691,7 +691,7 @@
   }
 
   /* Folded: a pill in the canvas's corner */
-  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     position: fixed;
     right: 16px;
     bottom: 16px;

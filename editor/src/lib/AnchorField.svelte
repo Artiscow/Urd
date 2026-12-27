@@ -5,7 +5,7 @@
   import { ANCHOR_MAX, anchorError, suggestAnchor, spotLinks } from '$engine/anchor-model.js';
   import { slugText } from '$engine/imageTools.js';
   import { ICONS } from './icons.js';
-  import IconButton from './rows/IconButton.svelte';
+  import IconButton from './kit/IconButton.svelte';
   import ErrorLine from './rows/ErrorLine.svelte';
   const ed = getContext('urd-editor');
   /** value: the stored name; own: the spot's id; taken: () => the other ids in use on the page; words: the suggestion's source; path: the page's address. */

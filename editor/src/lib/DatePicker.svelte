@@ -216,10 +216,11 @@
     font: inherit;
     color: inherit;
     text-align: left;
-    background: var(--urd-wash-1);
+    background: var(--urd-color-raised);
     --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
     padding: 0.45em 0.6em;
     cursor: pointer;
   }
@@ -381,10 +382,10 @@
     padding: 0.35em 0.5em;
     font: inherit;
     color: inherit;
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   .dp-colon {

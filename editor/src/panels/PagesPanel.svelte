@@ -9,7 +9,7 @@
   import { ICONS } from '../lib/icons.js';
   import { pageFills } from '../lib/fill-in.js';
   import PageSettingsStep from './pages/PageSettingsStep.svelte';
-  import IconButton from '../lib/rows/IconButton.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   const ed = getContext('urd-editor');
   const pageId = $derived(ed.pageId);
   const siteDraft = $derived(ed.siteDraft);

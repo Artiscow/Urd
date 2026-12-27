@@ -6,7 +6,7 @@
   import { ICONS } from './icons.js';
   import { PART_KINDS } from './part-kinds.js';
   import { rowMotion } from './motion.svelte.js';
-  import IconButton from './rows/IconButton.svelte';
+  import IconButton from './kit/IconButton.svelte';
   let { rows, docOf = () => null, whenOf = (iso) => iso, themeStyle = '', onopen, onremove, onlook = null, ontab = null, onkeep = null, online = null, changesOf = null, lineText = (line) => line.kind, opened = $bindable(null) } = $props();
   /** The most lines of what changed a row lists; the rest are counted. */
   const LINES = 6;
@@ -95,7 +95,7 @@
             {:else if row.here === 'none' || row.here === 'behind'}
               <button type="button" class="ghost saved-open" data-tip={ta('tip.saved.open')} onclick={() => onopen(row)}>{ta('saved.open')}</button>
             {/if}
-            <IconButton icon={ICONS.bin} size="sm" danger class={armed === row.part ? 'armed' : ''} label={armed === row.part ? ta('saved.removeArmed') : ta('saved.remove', { name: nameOf(row) })} onclick={() => pressBin(row)} />
+            <IconButton icon={ICONS.bin} danger armed={armed === row.part} label={armed === row.part ? ta('saved.removeArmed') : ta('saved.remove', { name: nameOf(row) })} onclick={() => pressBin(row)} />
           </div>
         </div>
       {/if}
@@ -121,7 +121,7 @@
     --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
-  .saved-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .saved-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     gap: 0.55rem;
@@ -244,7 +244,7 @@
     gap: 1px;
   }
 
-  .saved-diff-line:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .saved-diff-line:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -291,8 +291,8 @@
     font-size: 0.8rem;
   }
 
-  .saved-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .saved-open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .saved-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .saved-open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     flex: none;
     width: auto;
     min-height: 1.8rem;

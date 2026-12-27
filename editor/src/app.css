@@ -1,6 +1,6 @@
 /*
  * The admin's global stylesheet: themes, top bar, panels, element menu and stage.
- * A control's rule keeps out of the lib components by a :not(:where()) guard.
+ * Rules for controls keep out of the kit and the lib components by :not(:where()).
  */
   /* The help card (hint.js) and the drawn tooltip (tip.js) take the admin's look from the --urd-admin-* variables, here its own tokens. */
   :root {
@@ -25,7 +25,7 @@
   }
 
   /* Quiet words stand in --urd-color-quiet (ADR-0038 decision 3). A ground of its own names its step beside its fill: a field's, or what is chosen's */
-  :where(input, textarea, .menu-search-wrap) { --urd-color-quiet: var(--urd-color-quiet-field); }
+  :where(input, textarea) { --urd-color-quiet: var(--urd-color-quiet-field); }
   ::placeholder { color: var(--urd-color-quiet); opacity: 1; }
 
   /* «Text size» scales the chrome whole, never the canvas; a help card on the body takes it as the chrome scale (hint.js), a chip inside the chrome by its zoom */
@@ -39,8 +39,11 @@
     }
   }
 
-  /* «Density» sets a row's height, 48 or 44 px on touch; «Corners» sets the corners of controls and of what floats (ADR-0038 decision 5) */
+  /* «Density» sets a row's height, 48 or 44 px on touch; «Corners» sets the corners (ADR-0038 decision 5) */
+  /* A control is 32 px high, and a part of a segmented choice 28 px or 24, both 44 on touch */
   :root {
+    --urd-control: 32px;
+    --urd-part: 28px;
     --urd-row: 40px;
     --urd-row-pad: 6px;
     --urd-radius-control: 7px;
@@ -64,8 +67,8 @@
   h1, h2, h3, h4, h5, h6 { font-family: inherit; line-height: var(--urd-leading-title); }
   kbd { font-family: var(--urd-font-mono); }
   small { font-size: var(--urd-text-small); line-height: var(--urd-leading-small); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-  /* An icon of the one set (the engine's admin-icons.js): 16 px, or 20 px where its part sets --urd-icon */
-  .urd-i { flex: none; width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); }
+  /* An icon of the one set (the engine's admin-icons.js): 16 px, or 20 px where its part sets --urd-icon, its line 1.5 px at both by --urd-icon-line */
+  .urd-i { flex: none; width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); stroke-width: var(--urd-icon-line, 1.5); }
 
   /* Motion (ADR-0038 decision 5): 150 ms for a change of state and 240 ms for what opens and closes (MOTION in lib/motion.svelte.js) */
   :root {
@@ -80,12 +83,6 @@
     }
   }
 
-  /* On touch an icon button answers a press over 44 px around its centre, its drawing kept (ADR-0038 decision 5) */
-  @media (pointer: coarse) {
-    :where(.icon-btn) { position: relative; }
-    .icon-btn::after { content: ''; position: absolute; inset: min(0px, calc((100% - 44px) / 2)); }
-  }
-
   /* The focus line (ADR-0038 decision 4): 2 px on a control's own edge, over its fill and shadow, an outline drawn inward; a drawing's parts keep their own */
   :root { --urd-field-line: 1px; }
   :root[data-admin-contrast="more"] { --urd-field-line: 2px; }
@@ -97,7 +94,7 @@
   :where(:focus-visible, [data-focus-shown]:focus):where(:not(svg *, [type='file'])) { opacity: 1 !important; }
 
   /* On the accent, the mark and the removal's red the line stands 2 px inside the edge, in the colour of the button's own words */
-  :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head, .help-chip, .pp-way, .seg button.on, .icon-btn.danger, .ghost.action.danger, .page-template-del) {
+  :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head, .help-chip, .pp-way, .seg button.on, .ghost.action.danger, .page-template-del) {
     --urd-line: currentColor;
     --urd-line-in: -4px;
   }
@@ -192,7 +189,7 @@
     :is(button, a)[aria-expanded='true'],
     details[open] > summary,
     :is(button, a, [role='option']):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], .ss-row, .pic, :has(.pic)) { border: 2px solid CanvasText !important; }
-    :is(button, a):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], [aria-label], .gp-cell, .ss-row, .pic, :has(.pic))::before {
+    :is(button, a):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], [aria-label], .gp-cell, .ss-row, .pic, :has(.pic), .menu-line, .card)::before {
       content: '' !important;
       position: static !important;
       z-index: auto !important;
@@ -226,14 +223,14 @@
     input[type='checkbox'].tick-box::after { border-color: CanvasText !important; }
   }
   :root { --urd-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E"); }
-  :root[data-admin-density="compact"] { --urd-row: 32px; --urd-row-pad: 2px; }
+  :root[data-admin-density="compact"] { --urd-part: 24px; --urd-row: 32px; --urd-row-pad: 2px; }
   :root[data-admin-corners="none"] { --urd-radius-control: 0px; --urd-radius-float: 0px; }
   :root[data-admin-corners="small"] { --urd-radius-control: 4px; --urd-radius-float: 8px; }
   :root[data-admin-corners="large"] { --urd-radius-control: 12px; --urd-radius-float: 18px; }
   :root[data-admin-corners="full"] { --urd-radius-control: 999px; --urd-radius-float: 24px; }
   @media (pointer: coarse) {
-    :root { --urd-row: 48px; --urd-row-pad: 8px; }
-    :root[data-admin-density="compact"] { --urd-row: 44px; --urd-row-pad: 6px; }
+    :root { --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; }
+    :root[data-admin-density="compact"] { --urd-part: 44px; --urd-row: 44px; --urd-row-pad: 6px; }
   }
 
   /* The window's units are zoomed too, so a length of the window is divided by the zoom it is drawn at */
@@ -324,7 +321,7 @@
   }
 
   /* Buttons with an SVG icon: icon and text in line, vertically centered */
-  .topbar .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
+  .topbar .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
   .chrome-restore {
     display: inline-flex;
     align-items: center;
@@ -419,6 +416,7 @@
   /* The rail: 72 px, each destination an icon over its word, «Help» and «Urd settings» at its foot */
   .rail {
     --urd-icon: 20px;
+    --urd-icon-line: 1.2;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -430,13 +428,13 @@
     border-right: 1px solid var(--urd-wash-2);
   }
 
-  .rail-dest:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .rail-dest:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     position: relative;
     flex-direction: column;
     gap: 5px;
     width: 60px;
     min-height: 54px;
-    padding: 6px 2px;
+    padding: 6px 0;
     border: 0;
     border-radius: var(--urd-radius-control);
     background: transparent;
@@ -449,12 +447,12 @@
     text-align: center;
   }
 
-  .rail-dest:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .rail-dest:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-wash-1);
   }
 
   /* The open destination: its fill and its word in bold, never a line at the edge */
-  .rail-dest.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .rail-dest.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     font-weight: 700;
@@ -498,7 +496,7 @@
     font-size: var(--urd-text-body);
   }
 
-  .rail-menu :is(button, a):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .rail-menu :is(button, a):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     justify-content: flex-start;
@@ -512,7 +510,7 @@
     text-decoration: none;
   }
 
-  .rail-menu :is(button, a):hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .rail-menu :is(button, a):hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-wash-2);
   }
 
@@ -607,16 +605,12 @@
   }
   .panel-head-tools { display: inline-flex; align-items: center; gap: 0.3rem; }
   /* «Keep open» on a panel over the page, «Close» on a pinned one */
-  .panel-keep:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    min-height: 32px;
+  .panel-keep:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    min-height: var(--urd-control);
     padding: 0 10px;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    color: inherit;
   }
   /* The button that opens or folds every group: a box of its own size with the chevrons centred in it */
-  .fold-toggle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .fold-toggle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: grid;
     place-items: center;
     width: 1.75rem;
@@ -626,33 +620,8 @@
   }
   .fold-toggle svg { display: block; }
 
-  /* A destination's row of word tabs: one framed control, the open tab filled with its word in bold */
   .dest-tabs {
-    display: flex;
-    gap: 2px;
     margin: 0 0 12px;
-    padding: 2px;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-  }
-  .dest-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    flex: 1 1 0;
-    min-width: max-content;
-    min-height: 28px;
-    padding: 4px 8px;
-    border: 0;
-    border-radius: calc(var(--urd-radius-control) - 2px);
-    background: transparent;
-    color: inherit;
-    font-size: var(--urd-text-body);
-  }
-  .dest-tab:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: var(--urd-wash-1);
-  }
-  .dest-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    font-weight: 700;
   }
 
   /* The yellow mark for what the law asks, on the Legal tab */
@@ -671,9 +640,16 @@
     font-size: var(--urd-text-title);
   }
 
+  /* The button that opens every fold inside a fold, in that fold's heading, which it never makes higher */
   .fold-sub {
-    margin-left: auto;
-    margin-right: 0.6em;
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: var(--urd-part);
+    height: var(--urd-part);
+    margin: calc(var(--urd-row-pad) * -1) 0;
+    padding: 0;
+    line-height: 0;
   }
 
   /* The fold-all toggle: the chevrons point out to expand and turn in to collapse, each about its own centre. */
@@ -700,20 +676,24 @@
 
   .fold-all,
   .fold-sub {
-    display: inline-flex;
-    align-items: center;
-    padding: 3px 5px;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: var(--urd-radius-control);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     color: inherit;
-    opacity: 0.7;
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
     cursor: pointer;
+  }
+
+  .fold-all.fold-all {
+    width: var(--urd-control);
+    height: var(--urd-control);
   }
 
   .fold-all:hover,
   .fold-sub:hover {
-    opacity: 1;
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
   }
 
   .panel-body {
@@ -828,48 +808,13 @@
   }
 
   /* The element menu's search field, in the menu's head and over the menu in the Properties panel */
-  .menu-search-wrap {
-    position: relative;
-    display: inline-flex;
+  .menu-search {
     flex: 1 1 9rem;
     min-width: 6rem;
     max-width: 16rem;
   }
 
-  /* The key that brings the focus to the field, dimmed at its end while it is empty */
-  .menu-search-key {
-    position: absolute;
-    right: 0.6em;
-    top: 50%;
-    transform: translateY(-50%);
-    font-size: 0.8rem;
-    color: var(--urd-color-quiet);
-    pointer-events: none;
-  }
-
-  .menu-search-wrap.filled .menu-search-key {
-    display: none;
-  }
-
-  .menu-search {
-    flex: 1 1 9rem;
-    width: 100%;
-    min-width: 6rem;
-    box-sizing: border-box;
-    height: 2.2rem;
-    padding: 0 1.5em 0 0.6em;
-    font: inherit;
-    font-size: var(--urd-text-body);
-    font-weight: 400;
-    color: inherit;
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-control);
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
-  }
-
-  .panel-body > .menu-search-wrap {
-    display: flex;
+  .panel-body > .menu-search {
     max-width: none;
   }
 
@@ -1033,7 +978,7 @@
     margin-bottom: 0.6rem;
   }
 
-  .menu-search-first .menu-search-wrap {
+  .menu-search-first .menu-search {
     flex: 1;
     max-width: none;
   }
@@ -1081,7 +1026,7 @@
   }
 
   /* «Add a setting»: a chip in the rows' column, a soft accent tint at rest and a stronger one under the pointer, at focus and while its list is open. */
-  .menu-group-foot-line .menu-extra:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .menu-group-foot-line .menu-extra:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
@@ -1094,7 +1039,7 @@
     border-radius: 999px;
   }
 
-  .menu-group-foot-line .menu-extra:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)):is(:hover, [aria-expanded='true']) {
+  .menu-group-foot-line .menu-extra:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)):is(:hover, [aria-expanded='true']) {
     background: color-mix(in srgb, var(--urd-color-accent) 24%, transparent);
     border-color: color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
   }
@@ -1147,11 +1092,11 @@
   }
 
   /* The list's rows answer the pointer at once in the chip's soft accent tint, over the buttons' own fade and hover. */
-  .menu-extra-list .menu-extra-part .menu-extra-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .menu-extra-list .menu-extra-part .menu-extra-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     transition: none;
   }
 
-  .menu-extra-list .menu-extra-part .menu-extra-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)):hover {
+  .menu-extra-list .menu-extra-part .menu-extra-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)):hover {
     background: color-mix(in srgb, var(--urd-color-accent) 20%, transparent);
     border-color: transparent;
   }
@@ -1208,34 +1153,26 @@
     padding-block: 0.35rem;
   }
 
-  .cap-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .cap-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    --urd-color-quiet: var(--urd-color-quiet-field);
     height: 1.4rem;
     padding: 0 0.6rem;
     font: inherit;
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    color: var(--urd-color-quiet);
+    color: var(--urd-color-text);
     cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
     border-radius: 999px;
+    box-shadow: var(--urd-shadow-raised);
     word-spacing: var(--urd-small-word);
   }
 
-  .cap-chip[aria-checked='true']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
-    border-color: color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
-  }
-
-  /* A removal that cannot be made yet still takes focus, so its fill and its bin are faint and its focus line is not */
-  .icon-btn.danger.cap-remove[aria-disabled='true']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    --urd-line: var(--urd-color-on-danger);
-    cursor: not-allowed;
-    color: color-mix(in srgb, var(--urd-color-on-danger) 45%, var(--urd-color-danger));
-    background: color-mix(in srgb, var(--urd-color-danger) 55%, var(--urd-color-surface));
-    border-color: transparent;
+  .cap-chip[aria-checked='true']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-chosen);
   }
 
   /* The card just added glows once; with reduced motion it stands as it ends */
@@ -1271,12 +1208,6 @@
     margin-left: 0;
   }
 
-  :is(.block-menu-head, .block-menu-actions, .panel-head-tools) .icon-btn:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: var(--urd-radius-control);
-  }
-
   .block-actions {
     display: inline-flex;
     gap: 2px;
@@ -1290,11 +1221,11 @@
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
-  .cap-add-head:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .cap-add-head:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: inline-grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
+    place-content: center;
+    width: var(--urd-control);
+    height: var(--urd-control);
     padding: 0;
     color: var(--urd-color-accent-text);
     cursor: pointer;
@@ -1348,7 +1279,7 @@
     padding: 0.1rem;
   }
 
-  .cap-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .cap-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: grid;
     grid-template-columns: 2rem minmax(0, 1fr);
     gap: 0.6rem;
@@ -1370,7 +1301,7 @@
   }
 
   /* As tiles: the drawing over the words, each tile framed */
-  .cap-tiles .cap-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .cap-tiles .cap-opt:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     grid-template-columns: minmax(0, 1fr);
     gap: 0.4rem;
     align-content: start;
@@ -1402,7 +1333,7 @@
     gap: 0.35rem;
   }
 
-  .emenu-area .cap-add-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-area .cap-add-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     gap: 0.3rem;
     height: 1.75rem;
     min-height: 0;
@@ -1418,7 +1349,7 @@
     margin-top: 0.4rem;
   }
 
-  .emenu-area .cap-add-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-area .cap-add-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     justify-content: flex-start;
     width: 100%;
     height: 2rem;
@@ -1431,7 +1362,7 @@
     border-radius: var(--urd-radius-control);
   }
 
-  .emenu-area :is(.cap-add-chip, .cap-add-btn):is(:hover, [aria-expanded='true']):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-area :is(.cap-add-chip, .cap-add-btn):is(:hover, [aria-expanded='true']):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     color: inherit;
     background: transparent;
     border-color: var(--urd-color-accent);
@@ -1454,7 +1385,7 @@
     justify-self: stretch;
   }
 
-  .emenu-area .cap-add-name:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-area .cap-add-name:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     gap: 0.25rem;
     height: auto;
     min-height: 0;
@@ -1466,7 +1397,7 @@
     border: 0;
   }
 
-  .emenu-area .cap-add-name:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-area .cap-add-name:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     color: var(--urd-color-accent);
     background: transparent;
   }
@@ -1476,7 +1407,7 @@
   }
 
   /* A folded card's name: the line folds and opens the card, its value at the right while folded, the caret turning with it */
-  .cap-card .cap-head .cap-fold:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .cap-card .cap-head .cap-fold:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     flex: 1;
     min-width: 0;
     justify-content: flex-start;
@@ -1492,7 +1423,7 @@
     border: 0;
   }
 
-  .cap-card .cap-head .cap-fold:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .cap-card .cap-head .cap-fold:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: transparent;
   }
 
@@ -1531,7 +1462,7 @@
     margin-left: auto;
   }
 
-  .emenu-head .cap-icon-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-head .cap-icon-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: inline-grid;
     place-items: center;
     width: 1.6rem;
@@ -1544,14 +1475,14 @@
     border-radius: var(--urd-radius-control);
   }
 
-  .emenu-head .cap-icon-btn.lit:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-head .cap-icon-btn.lit:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     color: inherit;
     background: color-mix(in srgb, var(--urd-color-accent) 34%, transparent);
     border-style: solid;
     border-color: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
   }
 
-  .emenu-head .cap-icon-btn:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .emenu-head .cap-icon-btn:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     color: inherit;
     background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
     border-color: var(--urd-color-accent);
@@ -1744,8 +1675,8 @@
   }
 
   /* A toggle's pin stands just left of the toggle, in room the row keeps for it, so a group's toggles line up at the right edge. */
-  .pin-line > .gridmenu-snap:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    gap: calc(0.6rem + 24px + 0.3rem + var(--reset-room));
+  .pin-line > .gridmenu-snap:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    gap: calc(0.6rem + var(--urd-control) + var(--reset-room));
   }
 
   .pin-line > .gridmenu-snap + .menu-pin {
@@ -1756,7 +1687,7 @@
   }
 
   /* Any other pinnable setting: its words over its control, the pin at the end of the words' line, the control keeping the row's full width. */
-  .pin-line > label:not(.gridmenu-snap):has(+ .menu-pin):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
+  .pin-line > label:not(.gridmenu-snap):has(+ .menu-pin):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
   .pin-line > .field-stack:has(+ .menu-pin),
   .pin-line > .choice:has(+ .menu-pin),
   .pin-line > .row-slider:has(+ .menu-pin),
@@ -1764,7 +1695,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 0.25rem;
-    padding-right: calc(30px + var(--reset-room));
+    padding-right: calc(var(--urd-control) + var(--reset-room));
   }
 
   .pin-line > label:not(.gridmenu-snap):has(+ .menu-pin) > :last-child,
@@ -1774,7 +1705,7 @@
   .pin-line > .row-select:has(+ .menu-pin) > :last-child {
     flex: none;
     box-sizing: border-box;
-    width: calc(100% + 30px + var(--reset-room));
+    width: calc(100% + var(--urd-control) + var(--reset-room));
     max-width: none;
   }
 
@@ -1787,7 +1718,7 @@
     position: absolute;
     top: 0;
     right: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc((1.1rem - var(--urd-control)) / 2));
   }
 
   /* The designs' pictures take the row's whole width, the pin at the end of their heading's line (lib/rows/LookChoice.svelte) */
@@ -1800,7 +1731,7 @@
     position: absolute;
     top: 0;
     right: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc((1.1rem - var(--urd-control)) / 2));
   }
 
   /* A row with its words left and its control right (a number, a colour) keeps the control at the right edge, the pin just left of it. */
@@ -1829,7 +1760,7 @@
 
   /* A row that opens a picker keeps its pin inside its own border, at its end */
   .pin-line > .menu-row:has(+ .menu-pin) {
-    padding-right: calc(0.4rem + 26px);
+    padding-right: calc(0.4rem + var(--urd-control));
   }
 
   .pin-line > .menu-row + .menu-pin {
@@ -1877,7 +1808,7 @@
     position: relative;
   }
 
-  .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset {
     position: absolute;
     top: -0.125rem;
     right: -0.4rem;
@@ -1886,14 +1817,17 @@
     height: 1.5rem;
     margin: 0;
     border-radius: 50%;
-    opacity: 1;
     color: var(--urd-color-text);
     background: color-mix(in srgb, var(--urd-color-text) 16%, var(--look-ground, var(--urd-color-surface)));
     box-shadow: 0 0 0 3px var(--look-ground, var(--urd-color-surface));
   }
 
-  .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset:hover {
     background: color-mix(in srgb, var(--urd-color-text) 28%, var(--look-ground, var(--urd-color-surface)));
+  }
+
+  @media (pointer: coarse) {
+    .setting:has(> .setting-body > .row-picture:first-child, > .setting-body > .pin-line:first-child > .row-picture:first-child) > .setting-reset::after { content: ''; position: absolute; inset: calc((100% - 44px) / 2); }
   }
 
   .setting:has(> .setting-reset) > .setting-body > .row-picture:first-child {
@@ -1901,7 +1835,7 @@
   }
 
   .setting:has(> .setting-reset) > .setting-body > .pin-line:first-child > .row-picture:has(+ .menu-pin) {
-    padding-right: calc(1.3rem + 26px);
+    padding-right: calc(1.3rem + var(--urd-control));
   }
 
   .setting:has(> .setting-reset) > .setting-body > .pin-line:first-child > .row-picture + .menu-pin {
@@ -1922,10 +1856,18 @@
     min-width: 0;
   }
 
-  /* The pin itself is the kit's small quiet icon button (Pin.svelte), in the accent while its setting stands in Pinned */
-  .icon-btn.menu-pin.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  /* The pin and the reset are the kit's quiet icon button, in the quiet text's colour, the pin in the accent while its setting stands in Pinned */
+  .btn-icon:is(.menu-pin, .setting-reset) {
+    color: var(--urd-color-quiet);
+  }
+
+  .btn-icon:is(.menu-pin, .setting-reset):hover {
+    color: var(--urd-color-text);
+  }
+
+  .btn-icon.btn-icon.btn-icon.menu-pin.on {
     color: var(--urd-color-accent);
-    opacity: 1;
+    background: transparent;
   }
 
   /* A button that opens the design picker (PictureRow.svelte): filled as the admin's buttons are, its picture first and its words beside it. */
@@ -1941,8 +1883,11 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
-    border: 1px solid var(--urd-color-edge);
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
+    box-shadow: var(--urd-shadow-raised);
     border-radius: var(--urd-radius-control);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .menu-row:has(> .row-picture-img) {
@@ -1950,18 +1895,8 @@
   }
 
   .menu-row:hover {
-    border-color: var(--urd-color-accent);
-  }
-
-  /* A group of the element menu: the title to the left, the current value muted to the right */
-  .menu-group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    gap: 0.6rem;
-  }
-
-  /* A fold's title takes the room it needs, never more than the line, and the value beside it gives way with an ellipsis */
-  .menu-group-title {
-    flex: 1 0 auto;
-    max-width: 100%;
+    background: var(--urd-color-raised-hover);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* A setting's row (Setting.svelte): the control, the reset at the right while the value is the block's own, and any value in words dimmed under it. */
@@ -1995,16 +1930,16 @@
     word-spacing: var(--urd-small-word);
   }
 
-  /* The reset is the kit's small quiet icon button, level with the first line of its setting */
+  /* The reset stands level with the first line of its setting */
   .setting-reset {
     right: 0;
-    margin-top: 0.55rem;
+    margin-top: calc((var(--urd-row) - var(--urd-control)) / 2);
   }
 
   /* A setting with its words over its control: the reset at the end of the words' line, before any pin, the control keeping the row's full width. */
   .setting:has(> .setting-reset):has(> .setting-body > :is(.choice.stacked, .row-select, .field-stack):first-child, > .setting-body > :is(.row-slider, .look-choice):first-child > :is(.row-label, .row-sub):first-child, > .setting-body > .pin-line:first-child > :is(label:not(.gridmenu-snap), .field-stack, .choice, .row-select):first-child, > .setting-body > .pin-line:first-child > :is(.row-slider, .look-choice):first-child > :is(.row-label, .row-sub):first-child),
   :is(.emenu-col, .emenu-pinned) .setting:has(> .setting-reset):has(> .setting-body > label:not(.gridmenu-snap):first-child) {
-    --reset-room: 1.8rem;
+    --reset-room: var(--urd-control);
     position: relative;
   }
 
@@ -2013,16 +1948,16 @@
     position: absolute;
     top: 0;
     margin-top: 0;
-    transform: translateY(-4px);
+    transform: translateY(calc((1.1rem - var(--urd-control)) / 2));
   }
 
   .setting:has(> .setting-body > .pin-line:first-child) > .setting-reset {
-    right: 30px;
+    right: var(--urd-control);
   }
 
   /* A switch's reset stands just left of the toggle, before any pin, so a group's toggles keep the right edge; it keeps to the switch's line. */
   .setting:has(> .setting-reset):has(> .setting-body > .gridmenu-snap:first-child, > .setting-body > .pin-line:first-child > .gridmenu-snap:first-child) {
-    --reset-room: 1.8rem;
+    --reset-room: var(--urd-control);
     position: relative;
   }
 
@@ -2035,7 +1970,7 @@
   }
 
   .setting:has(> .setting-reset):has(> .setting-body > .pin-line:first-child > .gridmenu-snap:first-child) > .setting-reset {
-    right: calc(2.1rem + 0.3rem + 24px + 0.3rem);
+    right: calc(2.1rem + 0.3rem + var(--urd-control));
   }
 
   .setting:has(> .setting-reset):has(> .setting-body > .gridmenu-snap:first-child, > .setting-body > .pin-line:first-child > .gridmenu-snap:first-child):has(> .setting-body > :nth-child(2)) > .setting-reset {
@@ -2043,7 +1978,7 @@
     transform: none;
   }
 
-  .setting:has(> .setting-reset) > .setting-body > .gridmenu-snap:first-child:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .setting:has(> .setting-reset) > .setting-body > .gridmenu-snap:first-child:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     gap: calc(0.6rem + var(--reset-room));
   }
 
@@ -2088,18 +2023,18 @@
   }
 
   /* In the element menu a label stands over its control, in the wide columns and the narrow menu alike, so a control keeps the row's width */
-  :is(.emenu-col, .emenu-pinned) label:not(.gridmenu-snap):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  :is(.emenu-col, .emenu-pinned) label:not(.gridmenu-snap):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex-direction: column;
     align-items: stretch;
     gap: 0.25rem;
   }
 
-  .panel-body :is(.emenu-col, .emenu-pinned) label:not(.gridmenu-snap):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) > * {
+  .panel-body :is(.emenu-col, .emenu-pinned) label:not(.gridmenu-snap):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) > * {
     flex: none;
   }
 
   /* A colour stands as its words and its swatch on one line, as a switch does: the swatch needs no row of its own */
-  :is(.emenu-col, .emenu-pinned) label:not(.gridmenu-snap):has(> .cp):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  :is(.emenu-col, .emenu-pinned) label:not(.gridmenu-snap):has(> .cp):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex-direction: row;
     align-items: center;
     justify-content: space-between;
@@ -2126,7 +2061,7 @@
   }
 
   /* Checkboxes as modern toggles: a pill with a sliding knob */
-  input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     appearance: none;
     width: 2.1rem;
     height: 1.2rem;
@@ -2139,7 +2074,7 @@
     transition: background var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease;
   }
 
-  input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
+  input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *))::after{
     content: '';
     position: absolute;
     top: 2px;
@@ -2151,18 +2086,18 @@
     transition: transform var(--urd-motion-state) ease;
   }
 
-  input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     background: var(--urd-color-accent);
     border-color: var(--urd-color-accent);
   }
 
-  input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
+  input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *))::after{
     transform: translateX(0.9rem);
     background: var(--urd-color-accent-text);
   }
 
   /* A tick box where a list ticks its rows (the Collections panel's entries and table), not a switch: a small square with a drawn tick, the half state a dash */
-  input[type='checkbox'].tick-box:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  input[type='checkbox'].tick-box:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     width: 16px;
     height: 16px;
     margin: 0;
@@ -2171,7 +2106,7 @@
     background: transparent;
   }
 
-  input[type='checkbox'].tick-box:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
+  input[type='checkbox'].tick-box:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *))::after{
     top: 1px;
     left: 4.5px;
     width: 4px;
@@ -2183,21 +2118,21 @@
     transform: rotate(45deg) scale(0);
   }
 
-  input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     background: var(--urd-color-accent);
     border-color: var(--urd-color-accent);
   }
 
-  input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
+  input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *))::after{
     transform: rotate(45deg) scale(1);
   }
 
-  input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     background: var(--urd-color-accent);
     border-color: var(--urd-color-accent);
   }
 
-  input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
+  input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *))::after{
     top: 5.5px;
     left: 3px;
     width: 7px;
@@ -2207,8 +2142,7 @@
   }
 
   /* All the row buttons in a panel (blocks, groups, file picker) share one height and layout. */
-  .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     display: flex;
     align-items: center;
     min-height: var(--urd-row);
@@ -2217,16 +2151,22 @@
   }
 
   /* A panel's list buttons are left-aligned, as a list reads; its action buttons (.action) stay centred. */
-  .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     justify-content: flex-start;
   }
 
-  .panel-body .ghost.action:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  /* A button on a line with a field is as high as the field */
+  .panel-body .toolbar-row > .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
+    min-height: var(--urd-control);
+    padding-block: 0;
+  }
+
+  .panel-body .ghost.action:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     justify-content: center;
     text-align: center;
   }
 
-  .panel-body label:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body label:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -2234,7 +2174,7 @@
     font-size: var(--urd-text-body);
   }
 
-  .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
+  .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
   .panel-body .filepick {
     text-align: left;
   }
@@ -2244,30 +2184,30 @@
     pointer-events: none;
   }
 
-  /* Shared control height (2.2rem) and size in the panels and the Drafts window: fields and buttons must line up wherever they stand */
-  .panel-body input:not([type]):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .drafts-window input:not([type]):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body input[type='text']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body input[type='tel']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body input[type='email']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body input[type='url']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body input[type='number']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  /* Shared control height (--urd-control) and size in the panels and the Drafts window: fields and buttons must line up wherever they stand */
+  .panel-body input:not([type]):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .drafts-window input:not([type]):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .panel-body input[type='text']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .panel-body input[type='tel']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .panel-body input[type='email']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .panel-body input[type='url']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .panel-body input[type='number']:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     font: inherit;
     font-size: var(--urd-text-body);
     color: inherit;
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
     border-radius: var(--urd-radius-control);
-    height: 2.2rem;
+    height: var(--urd-control);
     padding: 0 0.5em;
     min-width: 0;
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   /* A field whose value was turned down (a page's name or address): it keeps what was typed on the error's wash, the reason in its tooltip */
   .panel-body input[aria-invalid='true'] {
     border-color: var(--urd-color-error);
-    background: color-mix(in srgb, var(--urd-color-error) 14%, transparent);
+    background: color-mix(in srgb, var(--urd-color-error) 14%, var(--urd-color-well));
   }
 
   /* The page and nav rows: title/label takes the space, the tools are narrow */
@@ -2334,7 +2274,7 @@
     gap: 6px;
   }
 
-  .menu-stack > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .menu-stack > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     width: 100%;
     white-space: nowrap;
     overflow: hidden;
@@ -2349,9 +2289,8 @@
     align-items: center;
   }
 
-  .panel-body .entry-fields input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .entry-fields input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     width: 100%;
-    height: 2rem;
   }
 
   /* A colour: its name, its picture or the picker, and its removal on one row */
@@ -2377,7 +2316,7 @@
   }
 
   /* A colour name another colour has too: the field's frame and a mark in the amber the panels warn in */
-  .panel-body .entry-color.twice input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .entry-color.twice input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     border-color: var(--urd-color-mark);
   }
 
@@ -2410,7 +2349,10 @@
     gap: 4px;
     min-height: 2rem;
     padding: 3px;
+    background: var(--urd-color-well);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: min(var(--urd-radius-control), 12px);
   }
 
@@ -2424,8 +2366,8 @@
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
-  /* A size's deletion in its chip: the bin on the removal's red every deletion draws (.icon-btn.danger), round in the chip's end */
-  .panel-body .entry-chip-x:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  /* A size's deletion in its chip: the bin on the removal's red every deletion draws, round in the chip's end */
+  .panel-body .entry-chip-x:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     --urd-line: currentColor;
     --urd-line-in: -3px;
     display: inline-grid;
@@ -2440,14 +2382,14 @@
     background: var(--urd-color-danger);
   }
 
-  .panel-body .entry-chip-x:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .entry-chip-x:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     background: var(--urd-color-danger-hover);
     border-color: var(--urd-color-danger-edge-hover);
   }
 
 
   /* The add field is part of the chips' box, with no frame of its own: the box is the frame and takes the field's focus line (.field-frame) */
-  .panel-body .entry-chips .entry-chip-add:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .entry-chips .entry-chip-add:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex: 1 1 6rem;
     min-width: 6rem;
     height: 1.6rem;
@@ -2486,7 +2428,7 @@
     justify-content: center;
   }
 
-  .panel-body .entry-add-color:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body .entry-add-color:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     justify-self: start;
   }
 
@@ -2535,7 +2477,7 @@
   }
 
   /* A plugin's own button (its removal, or the adding of one found) at the head's right edge */
-  .plugin-head > .icon-btn {
+  .plugin-head > .btn-icon {
     margin-left: auto;
   }
 
@@ -2560,7 +2502,8 @@
     align-items: stretch;
     border: 1px solid transparent;
     border-radius: min(var(--urd-radius-control), 12px);
-    background: color-mix(in srgb, currentColor 3%, transparent);
+    background: var(--urd-color-raised);
+    box-shadow: var(--urd-shadow-raised);
     --urd-color-quiet: var(--urd-color-quiet-field);
     /* The card's frame changes in step with the fold, one motion rather than a snap and a slide */
     transition: background-color var(--urd-motion-open) ease-out, border-color var(--urd-motion-open) ease-out, box-shadow var(--urd-motion-open) ease-out;
@@ -2926,19 +2869,22 @@
   }
 
   /* The live tile: the mark above the name, as in the menu's grid. */
-  .lrow-tile {
-    display: grid !important;
+  .mp-trigger.lrow-tile {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    display: grid;
     align-self: start;
     justify-items: center;
     gap: 5px;
     padding: 9px 5px;
-    border: 1px solid var(--urd-wash-3) !important;
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-float);
-    background: var(--urd-wash-1) !important;
+    box-shadow: var(--urd-shadow-raised);
   }
 
-  .lrow-tile:hover {
-    border-color: var(--urd-admin-accent) !important;
+  .mp-trigger.lrow-tile:hover {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
   }
 
   .lrow-tile-mark {
@@ -2952,7 +2898,7 @@
     background: color-mix(in srgb, var(--urd-admin-accent) 18%, transparent);
   }
 
-  .lrow-tile-mark { --urd-icon: 20px; }
+  .lrow-tile-mark { --urd-icon: 20px; --urd-icon-line: 1.2; }
 
   .lrow-tile-mark img {
     width: 100%;
@@ -3018,7 +2964,7 @@
 
   /* A row that points at one of the site's calendars: its colour and name, read-only, on one line with the list's grip and cross */
   .cal-ref {
-    min-height: 2.2rem;
+    min-height: var(--urd-control);
   }
 
   /* The calendar's colour slots by section: each section after the first, and the edge stripe after them, under a line of its own */
@@ -3044,20 +2990,24 @@
   .cal-ref-name.muted {
     color: var(--urd-color-quiet);
   }
-  .lbtn-mark {
-    width: 2.2rem;
-    height: 2.2rem;
-    border: 1px solid var(--urd-wash-4) !important;
-    border-radius: var(--urd-radius-float);
-    background: var(--urd-wash-1) !important;
+  .mp-trigger.lbtn-mark {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    width: var(--urd-control);
+    height: var(--urd-control);
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
     overflow: hidden;
   }
 
-  .lbtn-mark:hover {
-    border-color: var(--urd-admin-accent) !important;
+  .mp-trigger.lbtn-mark:hover {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
   }
 
   .lbtn-mark img { width: 100%; height: 100%; object-fit: cover; }
+  .lbtn-mark > svg { width: 20px; height: 20px; }
 
   .lbtn-name {
     font-size: 0.82rem;
@@ -3132,7 +3082,7 @@
   }
 
   .page-title,
-  .nav-line input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .nav-line input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex: 1 1 0;
     min-width: 0;
   }
@@ -3140,6 +3090,25 @@
   .page-row input.page-slug {
     flex: 0 0 4.75rem;
     min-width: 0;
+  }
+
+  /* A finger's buttons leave no room for the name beside them, so a page's name has a line of its own over its address and its buttons */
+  @media (pointer: coarse) {
+    .page-row {
+      flex-wrap: wrap;
+    }
+
+    .page-row .page-title {
+      flex: 1 0 100%;
+    }
+
+    .page-row input.page-slug {
+      flex: 1 1 4.75rem;
+    }
+
+    .page-row .row-tools {
+      margin-left: auto;
+    }
   }
 
   .page-row input.page-slug:not([aria-invalid='true']) {
@@ -3210,62 +3179,15 @@
     height: 1.7rem;
   }
 
-  /* The row kit's icon button (lib/rows/IconButton.svelte): a square of the control height, its icon centred; small inside a row, quiet without a frame. */
-  .icon-btn:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body .icon-btn:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    flex: none;
-    display: inline-grid;
-    place-content: center;
-    place-items: center;
-    width: 2.2rem;
-    height: 2.2rem;
-    min-height: 0;
-    padding: 0;
-    box-sizing: border-box;
-    cursor: pointer;
-  }
-
-  .icon-btn.sm:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .panel-body .icon-btn.sm:is(.ghost, .quiet):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    width: 1.5rem;
-    height: 1.5rem;
-    border-radius: var(--urd-radius-control);
-  }
-
-  .icon-btn.quiet:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: inherit;
-    background: transparent;
-    border: 0;
-    opacity: 0.55;
-  }
-
-  .icon-btn.quiet:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    opacity: 1;
-    background: var(--urd-wash-2);
-  }
-
-  .icon-btn svg {
-    display: block;
-  }
-
-  /* Every removal: the bin on the removal's red, lighter under the pointer, brightest while a removal at its second press waits (ActionRow.svelte). */
-  .icon-btn.danger:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .ghost.action.danger:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  /* A worded removal: the removal's red, lighter under the pointer */
+  .ghost.action.danger:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
-    border-color: var(--urd-color-danger-edge);
+    border-color: transparent;
   }
 
-  .icon-btn.danger:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .ghost.action.danger:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .ghost.action.danger:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-danger-hover);
-    border-color: var(--urd-color-danger-edge-hover);
-  }
-
-  .icon-btn.danger.armed:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    color: var(--urd-color-on-danger-armed);
-    background: var(--urd-color-danger-armed);
-    border-color: var(--urd-color-danger-armed-edge);
   }
 
   /* The template grid for a new page: cards with a page thumbnail, the picked one what «+ Create page» starts from. */
@@ -3426,7 +3348,7 @@
     margin-top: 0.3rem;
   }
 
-  .po-card:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-card:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: grid;
     gap: 0.3rem;
     min-width: 0;
@@ -3439,7 +3361,7 @@
     cursor: pointer;
   }
 
-  .po-card:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-card:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
     border-color: transparent;
   }
@@ -3497,7 +3419,7 @@
   }
 
   /* The card's one column is its whole width, whatever its name's length, so every screen is as wide as its card */
-  .po-card:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-card:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -3558,7 +3480,7 @@
     background: var(--urd-color-accent);
   }
 
-  .po-card:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-card:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     opacity: 0.4;
     cursor: default;
   }
@@ -3582,14 +3504,28 @@
     min-width: 0;
   }
 
+  /* A small bin over the drawing's corner, and one of full size under the card on touch */
   .po-own-bin {
+    --urd-control: 24px;
     position: absolute;
     top: 0.2rem;
     right: 0.2rem;
   }
 
+  @media (pointer: coarse) {
+    .po-own-bin {
+      --urd-control: 44px;
+      position: static;
+      justify-self: center;
+    }
+
+    .po-grid > .po-new {
+      align-self: start;
+    }
+  }
+
   /* «New layout»: the card the composer opens from, its screen holding a plus */
-  .po-card.po-new:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-card.po-new:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     border-style: dashed;
   }
 
@@ -3643,7 +3579,7 @@
     gap: 0.25rem;
   }
 
-  .po-row-shapes > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-row-shapes > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: grid;
     place-items: center;
     height: 2rem;
@@ -3656,12 +3592,12 @@
     cursor: pointer;
   }
 
-  .po-row-shapes > button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-row-shapes > button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
     opacity: 1;
   }
 
-  .po-row-shapes > button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-row-shapes > button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     border-color: var(--urd-color-edge);
@@ -3669,7 +3605,7 @@
   }
 
   /* «Add a row»: a slim dashed row under the rows, lined up with their shapes between the number and the bin */
-  .po-compose .po-add-row.ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-add-row.ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3687,7 +3623,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .po-compose .po-add-row.ghost:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-add-row.ghost:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
     border-color: var(--urd-color-quiet);
     color: var(--urd-color-text);
@@ -3709,12 +3645,12 @@
     gap: 0.35rem;
   }
 
-  .po-compose .po-compose-act > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-compose-act > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     justify-content: center;
     min-width: 0;
-    min-height: 2.2rem;
+    min-height: var(--urd-control);
     padding: 0.3rem 0.6rem;
     font: inherit;
     font-size: 0.78rem;
@@ -3729,22 +3665,22 @@
     cursor: pointer;
   }
 
-  .po-compose .po-compose-act > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-compose-act > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
     border-color: var(--urd-color-quiet);
   }
 
-  .po-compose .po-compose-act > .po-save:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-compose-act > .po-save:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
     border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
   }
 
-  .po-compose .po-compose-act > .po-save:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-compose-act > .po-save:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, var(--urd-color-accent) 30%, transparent);
     border-color: var(--urd-color-accent);
   }
 
-  .po-compose .po-compose-act > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-compose .po-compose-act > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     opacity: 0.4;
     cursor: default;
   }
@@ -3757,7 +3693,7 @@
     margin-top: 0.35rem;
   }
 
-  .po-match > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-match > button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -3778,12 +3714,12 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .po-match > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-match > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, currentColor 6%, transparent);
     border-color: var(--urd-color-quiet);
   }
 
-  .po-match > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .po-match > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     opacity: 0.4;
     cursor: default;
   }
@@ -3991,7 +3927,7 @@
   }
 
   /* A way the row differs, marked as on the canvas: a place or words of its own in amber, the owner's stack in the accent, its way back on hover or focus. */
-  .pp-way:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .pp-way:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     position: relative;
     display: inline-grid;
     flex: none;
@@ -4007,7 +3943,7 @@
     cursor: pointer;
   }
 
-  .pp-way.pp-way-stack:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .pp-way.pp-way-stack:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
   }
@@ -4023,12 +3959,12 @@
     visibility: hidden;
   }
 
-  .pp-way:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .pp-way:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, var(--urd-color-mark) 85%, var(--urd-color-text));
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-mark) 45%, transparent);
   }
 
-  .pp-way.pp-way-stack:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .pp-way.pp-way-stack:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, var(--urd-color-accent) 85%, var(--urd-color-text));
     box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
   }
@@ -4100,9 +4036,9 @@
 
   .panel-body .toolbar-row .tbtn {
     flex: 0 0 auto;
-    width: 2.2rem;
+    width: var(--urd-control);
     min-height: 0;
-    height: 2.2rem;
+    height: var(--urd-control);
     padding: 0;
     display: inline-flex;
     align-items: center;
@@ -4297,7 +4233,7 @@
     font-size: 1.15rem;
   }
 
-  .setup-card label:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .setup-card label:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -4305,15 +4241,16 @@
     font-size: 0.88rem;
   }
 
-  .setup-card input:not([type='color']):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .setup-card input:not([type='color']):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex: 1 1 55%;
     min-width: 0;
     font: inherit;
     color: inherit;
-    background: transparent;
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: var(--urd-radius-control);
-    height: 2.2rem;
+    height: var(--urd-control);
     padding: 0 0.6em;
   }
 
@@ -4340,7 +4277,7 @@
   }
 
   /* Fields inside panel labels must never blow up the width */
-  .panel-body label > input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body label > input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     min-width: 0;
     max-width: 100%;
   }
@@ -4353,6 +4290,7 @@
   .tile-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
   .tile {
     --urd-icon: 20px;
+    --urd-icon-line: 1.2;
     display: flex; flex-direction: column; align-items: center; gap: 5px;
     padding: 8px 2px 6px; min-width: 0;
     background: color-mix(in srgb, currentColor 5%, transparent);
@@ -4379,7 +4317,7 @@
   /* A picture's row: the thumbnail square at the height of its column (squareBeside in lib/square-beside.js), the picker and the file's row in the column */
   .logo-pick { display: flex; align-items: flex-start; gap: 12px; }
   .logo-thumb {
-    box-sizing: border-box; width: 2.2rem; height: 2.2rem; flex: 0 0 auto; border-radius: var(--urd-radius-float); display: inline-flex; align-items: center; justify-content: center;
+    box-sizing: border-box; width: var(--urd-control); height: var(--urd-control); flex: 0 0 auto; border-radius: var(--urd-radius-float); display: inline-flex; align-items: center; justify-content: center;
     background: color-mix(in srgb, currentColor 8%, transparent); border: 1px solid color-mix(in srgb, currentColor 14%, transparent); overflow: hidden;
   }
   .logo-thumb img { max-width: 82%; max-height: 82%; }
@@ -4387,24 +4325,24 @@
   .logo-file { font-size: var(--urd-text-small); color: var(--urd-color-quiet); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .ctl-triple { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-items: end; }
 
-  /* A text field with its label in capitals above it: filled, without a frame, an accent underline while it has focus. */
-  .panel-body label.field-stack:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  /* A text field with its label above it. */
+  .panel-body label.field-stack:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex-direction: column;
     align-items: stretch;
     gap: 5px;
   }
 
   .panel-body .field-filled {
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
-    border-radius: min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px) 2px 2px;
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: min(var(--urd-radius-control), 12px);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   /* A text field that grows downwards with its text (the site's description); without field-sizing it stands three lines tall, scrolls and keeps its grip. */
   .panel-body textarea.field-grow {
     field-sizing: content;
-    min-height: 2.2rem;
+    min-height: var(--urd-control);
     padding: 0.45rem 0.5em;
     resize: none;
     overflow: hidden;
@@ -4444,18 +4382,18 @@
     min-width: 8rem;
   }
 
-  .panel-body textarea:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .panel-body textarea:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     font: inherit;
     font-size: var(--urd-text-body);
     line-height: 1.4;
     color: inherit;
-    background: var(--urd-color-fill);
-    border: 1px solid transparent;
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
     border-radius: min(var(--urd-radius-control), 12px);
     padding: 0.4em 0.5em;
     min-width: 0;
     resize: vertical;
-    box-shadow: inset 0 -1px 0 var(--urd-color-line);
+    box-shadow: var(--urd-shadow-sunk);
   }
 
   /* The position/size fields in Properties: two columns of narrow fields */
@@ -4465,60 +4403,10 @@
     gap: 0.4rem 0.6rem;
   }
 
-  .frame-grid input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    width: 4.2rem;
+  .frame-grid input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
+    width: 5.4rem;
   }
 
-  /* A group in a panel looks like a block button with an arrow, and opens into a list of blocks below. */
-  .group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    list-style: none;
-    justify-content: space-between;
-    cursor: pointer;
-    user-select: none;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-  }
-
-  /* The fold marker: a drawn chevron along the row while closed, turned down when open; child combinators keep a nested group to its own state. */
-  .group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
-    content: '';
-    flex-shrink: 0;
-    width: 0.55em;
-    height: 0.55em;
-    background: currentColor;
-    opacity: 0.6;
-    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 6l6 6-6 6'/%3E%3C/svg%3E") center / contain no-repeat;
-    transition: transform var(--urd-motion-state) ease;
-  }
-
-  .group[open] > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
-    transform: rotate(90deg);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::after{
-      transition: none;
-    }
-  }
-
-  /* The head of an open fold stands on the fill of what is chosen */
-  .group[open] > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
-  /* The placement group is a section fold, not a chip: a plain heading row without the pill's frame. */
-  .frame-group summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    border: 0;
-    border-radius: 0;
-    padding-left: 0.1em;
-    font-weight: 600;
-  }
-
-  .frame-group[open] > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
-    border-color: transparent;
-  }
 
   /* Grid items: min-width 0 lets a group shrink to the panel's width instead of cutting its content at the edge. */
   .group {
@@ -4534,7 +4422,7 @@
   }
 
   /* A fold of one setting is drawn bare: no heading, no frame, the setting in the place of the fold (lib/rows/Fold.svelte) */
-  .group.bare:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .group.bare:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     padding: 0;
     border: 0;
     background: none;
@@ -4681,12 +4569,12 @@
 
   /* Colors: the segments and the palette rows (Light and Dark) */
   .seg { display: inline-grid; grid-auto-columns: 1fr; grid-auto-flow: column; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
+  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
   /* The chosen button's pill is a layer under every button's words, so lib/seg-slide.js can slide it from the old choice to the new. */
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ position: relative; transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease; }
-  .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ color: var(--urd-color-accent-text); }
-  .seg button.on:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ background: transparent; }
-  .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *))::before{ content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--urd-color-accent); }
+  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){ position: relative; transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease; }
+  .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){ color: var(--urd-color-accent-text); }
+  .seg button.on:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){ background: transparent; }
+  .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *))::before{ content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--urd-color-accent); }
   .palcells { display: flex; gap: 6px; }
   .palcells .palcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
   .palcells .cp:not(.cp-pop *) { display: block; width: 100%; }
@@ -4752,7 +4640,7 @@
     box-shadow: 0 0 0 1px var(--urd-shade-3);
     pointer-events: none;
   }
-  label.sub:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  label.sub:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     font-size: max(0.85em, var(--urd-text-small));
     color: var(--urd-color-quiet);
   }
@@ -4762,7 +4650,7 @@
     gap: 6px;
     margin: 2px 0 6px;
   }
-  .sizestep button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .sizestep button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     width: 28px;
     height: 28px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -4773,21 +4661,22 @@
     line-height: 1;
     cursor: pointer;
   }
-  .sizestep button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: var(--urd-color-accent); }
-  .sizestep input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .sizestep button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){ border-color: var(--urd-color-accent); }
+  .sizestep input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     width: 60px;
     text-align: center;
     padding: 5px 4px;
-    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: var(--urd-radius-control);
-    background: transparent;
     color: inherit;
     font-variant-numeric: tabular-nums;
   }
   .sizeunit { color: var(--urd-color-quiet); }
   /* "Cover" / "Show all" quick buttons for Size */
   .sizefill { display: flex; gap: 6px; margin: 0 0 8px; }
-  .sizefill button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .sizefill button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     flex: 1;
     padding: 5px 8px;
     border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
@@ -4797,7 +4686,7 @@
     font-size: max(0.85em, var(--urd-text-small));
     cursor: pointer;
   }
-  .sizefill button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){ border-color: var(--urd-color-accent); }
+  .sizefill button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){ border-color: var(--urd-color-accent); }
 
   .gridmenu-divider {
     border: 0;
@@ -4809,12 +4698,12 @@
     cursor: pointer;
   }
 
-  .filepick input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .filepick input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     display: none;
   }
 
-  button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     font: inherit;
     color: inherit;
     background: transparent;
@@ -4826,8 +4715,8 @@
   }
 
   /* Buttons look like buttons: a filled surface, a clear hover and a small press; fields stay flat. */
-  button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -4836,11 +4725,25 @@
     transition: background var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease;
   }
 
-  button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .ghost:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .ghost:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     background: var(--urd-wash-3);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     border-color: var(--urd-color-quiet);
+  }
+
+  /* The admin's button with words stands raised: lighter than the panels, with a shadow and no drawn edge (ADR-0038 decision 3) */
+  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    background: var(--urd-color-raised);
+    border-color: transparent;
+    box-shadow: var(--urd-shadow-raised);
+  }
+
+  .ghost:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
+    border-color: transparent;
   }
 
   /* The filled buttons that hold quiet words at their end */
@@ -4849,19 +4752,19 @@
   }
 
   /* A button filled with the accent moves its fill a step away from its words' colour under the pointer */
-  :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head):hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head):hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-accent-hover);
     border-color: transparent;
   }
 
   /* The press feel (Urd settings «Button press», lib/press-feel.js): each button answers a press as data-press on the root says, Ripple by default. */
-  :root button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  :root .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  :root button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+  :root .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
     transition: color var(--urd-motion-state) ease, background-color var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease, translate var(--urd-motion-state) ease-out, scale var(--urd-motion-state) ease-out, filter var(--urd-motion-state) ease, box-shadow var(--urd-motion-open) ease-out;
   }
 
-  [data-press='sink'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  [data-press='sink'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  [data-press='sink'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+  [data-press='sink'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
     box-shadow: inset 0 2px 4px var(--urd-shade-3);
     filter: brightness(0.85);
     transition-duration: 0.05s;
@@ -4892,34 +4795,34 @@
     to { opacity: 0; scale: 22; }
   }
 
-  [data-press='ring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  [data-press='ring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  [data-press='ring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+  [data-press='ring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
     transition-duration: 0.04s;
   }
 
   /* The moving feels, only where motion is welcome */
   @media (prefers-reduced-motion: no-preference) {
-    [data-press='nudge'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-    [data-press='nudge'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+    [data-press='nudge'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+    [data-press='nudge'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
       translate: 0 1px;
       transition-duration: 0.05s;
     }
 
-    [data-press='press'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-    [data-press='press'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+    [data-press='press'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+    [data-press='press'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
       scale: 0.96;
       transition-duration: 0.07s;
     }
 
     /* Spring: in quickly, back out on a curve that overshoots a little as the press lets go */
-    [data-press='spring'] button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-    [data-press='spring'] .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+    [data-press='spring'] button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+    [data-press='spring'] .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
       transition: color var(--urd-motion-state) ease, background-color var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease, scale var(--urd-motion-open) cubic-bezier(0.3, 1.6, 0.55, 1), filter var(--urd-motion-state) ease;
     }
 
-    [data-press='spring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-    [data-press='spring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+    [data-press='spring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+    [data-press='spring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
       scale: 0.94;
       transition: scale 0.07s ease-in;
     }
@@ -4927,8 +4830,8 @@
 
   /* Under reduced motion the movements never apply, and a press darkens the control instead; the ripple is not drawn */
   @media (prefers-reduced-motion: reduce) {
-    [data-press] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-    [data-press] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+    [data-press] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)),
+    [data-press] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)){
       filter: brightness(0.85);
     }
 
@@ -4938,7 +4841,7 @@
   }
 
   /* The canvas's width handle shows only its pill: its full-height strip takes no button fill, press feel or focus line, and the pill answers for it */
-  .frame-wrap .stage .stage-handle:is(:hover, :active):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .frame-wrap .stage .stage-handle:is(:hover, :active):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .choice-seg *, .step-field *)) {
     background: transparent;
     border-color: transparent;
     filter: none;
@@ -4954,18 +4857,18 @@
   /* End of the press feel */
 
   /* Controls take a tight line-height, not the page's airy 1.6, so their content centres evenly. */
-  button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  button:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  input:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     line-height: 1.3;
   }
 
-  button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     opacity: 0.4;
     cursor: default;
   }
 
-  .primary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .primary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     background: var(--urd-color-accent);
     border-color: transparent;
     color: var(--urd-color-accent-text);
@@ -5020,7 +4923,7 @@
     position: relative;
   }
   /* The width handle: a bar beside the canvas's right edge, or inside it where the stage lacks room; its readout and the phone breakpoint's mark show in a drag. */
-  .stage-handle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .stage-handle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     --pill-x: calc(50% - 2px);
     position: absolute;
     top: 0;
@@ -5057,7 +4960,7 @@
     height: 19px;
     background: radial-gradient(circle at 1.5px 1.5px, var(--dot) 1.4px, transparent 1.7px) 0 0 / 3px 8px repeat-y;
   }
-  .stage-handle.out:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .stage-handle.out:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     --pill-x: 50%;
     right: -20px;
   }
@@ -5120,7 +5023,7 @@
   /* The sizes: plain rows with the size in grey, the current one tinted. */
   .device-pop { min-width: 18rem; padding: 0.4rem; }
   .device-pop .mini-label { padding: 0.3rem 0.6rem 0.2rem; }
-  .tool-pop .device-size:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .tool-pop .device-size:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     justify-content: space-between;
     width: 100%;
     padding: 0.45rem 0.6rem;
@@ -5129,8 +5032,8 @@
     background: transparent;
     font-size: 0.88rem;
   }
-  .tool-pop .device-size:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); --urd-color-quiet: var(--urd-color-quiet-field); }
-  .tool-pop .device-size.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .tool-pop .device-size:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) { background: var(--urd-wash-2); --urd-color-quiet: var(--urd-color-quiet-field); }
+  .tool-pop .device-size.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     color: inherit;
@@ -5149,7 +5052,7 @@
     font-size: 0.85rem;
   }
   .device-ratio-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .tool-pop .ghost.device-ratio-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .tool-pop .ghost.device-ratio-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     width: auto;
     min-height: 0;
     padding: 0.2rem 0.55rem;
@@ -5159,8 +5062,8 @@
     border-radius: 999px;
     background: transparent;
   }
-  .tool-pop .ghost.device-ratio-chip:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { background: var(--urd-wash-2); }
-  .tool-pop .ghost.device-ratio-chip.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .tool-pop .ghost.device-ratio-chip:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) { background: var(--urd-wash-2); }
+  .tool-pop .ghost.device-ratio-chip.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
@@ -5184,8 +5087,9 @@
     font: inherit;
     font-size: 0.85rem;
     color: inherit;
-    background: transparent;
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: var(--urd-radius-control);
   }
   .free-chip {
@@ -5300,14 +5204,14 @@
   }
 
   /* The bar's own buttons, the page's name, the zoom, Preview and Publish with its count, 32 px tall whatever they hold */
-  .topbar :is(.topbar-tall, .bar-btn, .publish-btn):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .topbar :is(.topbar-tall, .bar-btn, .publish-btn):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     box-sizing: border-box;
     height: 32px;
     min-height: 0;
     padding-block: 0;
   }
 
-  .topbar .bar-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .topbar .bar-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     display: inline-flex;
     align-items: center;
     gap: 6px;
@@ -5317,7 +5221,7 @@
     text-decoration: none;
   }
 
-  .topbar .bar-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .topbar .bar-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-wash-3);
   }
 
@@ -5335,7 +5239,7 @@
     border-left: 1px solid var(--urd-color-edge);
   }
 
-  .device-seg .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-seg .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     gap: 6px;
     height: 100%;
     padding: 0 11px;
@@ -5345,28 +5249,28 @@
     color: var(--urd-color-text);
   }
 
-  .device-seg .device-one .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-seg .device-one .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     padding-right: 8px;
   }
 
   .device-seg > :first-child,
-  .device-seg > :first-child .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-seg > :first-child .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     border-start-start-radius: calc(var(--urd-radius-control) - 1px);
     border-end-start-radius: calc(var(--urd-radius-control) - 1px);
   }
 
   .device-seg > :last-child,
-  .device-seg > .seg-btn:last-child:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-seg > .seg-btn:last-child:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     border-start-end-radius: calc(var(--urd-radius-control) - 1px);
     border-end-end-radius: calc(var(--urd-radius-control) - 1px);
   }
 
-  .device-seg .seg-btn:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)),
-  .device-seg .seg-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-seg .seg-btn:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)),
+  .device-seg .seg-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-wash-2);
   }
 
-  .device-seg .seg-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-seg .seg-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     font-weight: 600;
@@ -5394,13 +5298,13 @@
     text-box: trim-both cap alphabetic;
   }
 
-  .device-pop .device-review:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .device-pop .device-review:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     gap: 8px;
     color: var(--urd-color-mark);
   }
 
   /* The zoom's menu: each row its word with its value at the end */
-  .tool-pop .ghost.zoom-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .tool-pop .ghost.zoom-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     justify-content: space-between;
     gap: 16px;
   }
@@ -5472,8 +5376,8 @@
   }
 
   /* The acts and the rows of what waits share one height, so the menu reads as one list */
-  .publish-pop .publish-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    min-height: 2.2rem;
+  .publish-pop .publish-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+    min-height: var(--urd-control);
     padding-block: 0;
     gap: 0.5rem;
     white-space: nowrap;
@@ -5523,7 +5427,7 @@
     display: inline-flex;
   }
 
-  .toolmenu > .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .toolmenu > .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     gap: 0.25em;
     padding: 0.35em 0.55em;
   }
@@ -5557,13 +5461,19 @@
   }
 
   /* A vertical menu: icon and words start at the left edge, not centred as buttons are. */
-  .tool-pop .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .tool-pop .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     justify-content: flex-start;
     width: 100%;
+    background: transparent;
     border-color: transparent;
+    box-shadow: none;
   }
 
-  .tool-pop .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .tool-pop .ghost:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
+    background: var(--urd-wash-3);
+  }
+
+  .tool-pop .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
@@ -5591,7 +5501,7 @@
     gap: 2px;
   }
 
-  .tool-pop-row .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)){
+  .tool-pop-row .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)){
     width: auto;
     justify-content: center;
   }
@@ -5628,10 +5538,10 @@
     background: color-mix(in srgb, var(--urd-color-mark) 14%, var(--urd-color-surface));
   }
   /* A fold a link or a tab's menu opened: its heading lit for a moment (showFold in state/shell.svelte.js) */
-  .group > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    transition: box-shadow 0.6s ease, border-color var(--urd-motion-state) ease;
+  .group > .fold-row {
+    transition: box-shadow 0.6s ease;
   }
-  .group.fold-lit > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .group.fold-lit > .fold-row {
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
   }
 
@@ -5641,7 +5551,7 @@
     box-shadow: inset 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 55%, transparent);
   }
   @media (prefers-reduced-motion: reduce) {
-    .group > summary:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) { transition: none; }
+    .group > .fold-row { transition: none; }
   }
   /* A detail the law asks for, still empty: a dot by its name and the field framed, in the amber the panels warn in */
   .legal-need-dot {
@@ -5678,7 +5588,7 @@
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
-  .panel-body input.legal-need:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+  .panel-body input.legal-need:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
     border-color: color-mix(in srgb, var(--urd-color-mark) 70%, transparent);
   }
   .legal-page-row {

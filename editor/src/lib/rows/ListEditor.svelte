@@ -3,7 +3,7 @@
   import { tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
-  import IconButton from './IconButton.svelte';
+  import IconButton from '../kit/IconButton.svelte';
   import { reorderRows } from '../row-drag.js';
   import { RowDrag, slotOut } from './row-drag.svelte.js';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -78,7 +78,7 @@
     place-items: center;
     flex: none;
     width: 1rem;
-    height: 2.2rem;
+    height: var(--urd-control);
     opacity: 0.5;
     cursor: grab;
   }
@@ -90,6 +90,10 @@
   .row-list-body {
     flex: 1;
     min-width: 0;
+  }
+
+  .row-list-body > :global(input) {
+    width: 100%;
   }
 
   .row-list-add {

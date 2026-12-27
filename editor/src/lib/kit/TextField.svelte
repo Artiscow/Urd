@@ -1,0 +1,52 @@
+<script>
+  /* A sunk field to type words in, of one line, or of several with `lines`. Whatever else it is given goes to the field itself. */
+  let { value = $bindable(''), lines = 1, invalid = false, type = 'text', class: own = '', el = $bindable(null), ...rest } = $props();
+</script>
+
+{#if lines > 1}
+  <textarea bind:this={el} bind:value rows={lines} class="kit text-field several {own}" aria-invalid={invalid || undefined} {...rest}></textarea>
+{:else}
+  <input {type} bind:this={el} bind:value class="kit text-field {own}" aria-invalid={invalid || undefined} {...rest} />
+{/if}
+
+<style>
+  .text-field {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    width: 100%;
+    min-width: 0;
+    height: var(--urd-control);
+    box-sizing: border-box;
+    padding: 0 10px;
+    font: inherit;
+    font-size: var(--urd-text-body);
+    line-height: 1.3;
+    color: var(--urd-color-text);
+    background: var(--urd-color-well);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-sunk);
+  }
+
+  .text-field.several {
+    height: auto;
+    min-height: var(--urd-control);
+    padding-block: 6px;
+    line-height: 1.4;
+    border-radius: min(var(--urd-radius-control), 12px);
+    resize: vertical;
+  }
+
+  .text-field[aria-invalid='true'] {
+    border-color: var(--urd-color-error);
+    background: color-mix(in srgb, var(--urd-color-error) 14%, var(--urd-color-well));
+  }
+
+  .text-field:disabled {
+    color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
+    background: var(--urd-wash-1);
+    border-color: var(--urd-wash-3);
+    box-shadow: none;
+    resize: none;
+    cursor: default;
+  }
+</style>

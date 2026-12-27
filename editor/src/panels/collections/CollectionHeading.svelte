@@ -5,7 +5,7 @@
   import { sortEntries } from '$engine/collections.js';
   import { entryMatches } from '../../lib/collection-layout.js';
   import { liveTicks } from '../../lib/collection-bulk.js';
-  import Dropdown from '../../lib/Dropdown.svelte';
+  import Dropdown from '../../lib/kit/Dropdown.svelte';
   import CollectionMenu from './CollectionMenu.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
 

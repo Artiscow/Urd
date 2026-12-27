@@ -6,6 +6,7 @@
   import { nativeAnchoring, anchorName, namePane } from '$engine/anchored.js';
   import { ICON_CATEGORIES, ICON_LIBRARY, iconSvg } from '$engine/icons.js';
   import { ICONS } from './icons.js';
+  import SearchField from './kit/SearchField.svelte';
   import ChosenTick from './ChosenTick.svelte';
   import { cellWalker } from './cell-walk.js';
   import { tick } from 'svelte';
@@ -175,7 +176,7 @@
   </div>
   {/if}
   {#if tab === 'icons'}
-    <input class="mp-search" type="search" placeholder={ta('mp.search')} aria-label={ta('mp.search')} bind:value={query} bind:this={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
+    <SearchField class="mp-search" label={ta('mp.search')} bind:value={query} bind:el={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
     <div class="mp-scroll">
       <div class="mp-grid">
         <button type="button" class="mp-cell mp-none" class:active={!icon && !image} aria-pressed={!icon && !image} data-tip={noneLabel}
@@ -317,16 +318,8 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .mp-search {
-    width: 100%;
+  .mp-pop :global(.mp-search) {
     margin-bottom: 8px;
-    padding: 6px 9px;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 7px;
-    background: var(--urd-wash-1);
-    color: inherit;
-    font: inherit;
-    font-size: 0.82rem;
   }
 
   .mp-scroll {

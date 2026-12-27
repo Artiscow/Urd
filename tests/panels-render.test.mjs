@@ -23,7 +23,7 @@ const { liftSiteFile } = await import('$engine/migrate.js');
 const NAMES = ['Pages', 'Nav', 'Site', 'Theme', 'Footer', 'Blocks', 'Properties', 'Collections', 'Plugins', 'History', 'Update'];
 const panels = Object.fromEntries(await Promise.all(NAMES.map(async (name) => [name, (await import(`../editor/src/panels/${name}Panel.svelte`)).default])));
 const { default: BackgroundEditor } = await import('../editor/src/section/BackgroundEditor.svelte');
-const { default: Dropdown } = await import('../editor/src/lib/Dropdown.svelte');
+const { default: Dropdown } = await import('../editor/src/lib/kit/Dropdown.svelte');
 const layerDefs = Object.fromEntries(await Promise.all([
   ['color', 'colorLayer'], ['gradient', 'gradientLayer'], ['glow', 'glowLayer'], ['image', 'imageLayer'],
   ['slideshow', 'slideshowLayer'], ['video', 'videoLayer'], ['pattern', 'patternLayer'], ['grain', 'grainLayer'],
@@ -248,7 +248,7 @@ test('the Saved tab\'s rows: a page\'s picture, «New» where unseen, where and 
   const open = (part) => render(SavedRows, { props: { ...props, opened: part } }).body;
   assert.match(open('page-om-oss'), /class="ghost saved-open/, '«Open here» where this browser does not hold it as saved');
   assert.match(open('site'), /class="saved-here/, 'a check where it is held as saved');
-  for (const part of ['page-om-oss', 'site']) assert.equal((open(part).match(/icon-btn[^"]*danger/g) ?? []).length, 1, 'a bin in the open row');
+  for (const part of ['page-om-oss', 'site']) assert.equal((open(part).match(/btn-icon[^"]*danger/g) ?? []).length, 1, 'a bin in the open row');
 });
 
 test('the Nav and Footer panels draw the background editor', () => {
@@ -338,9 +338,10 @@ test('the dropdown draws a face\'s name in its typeface, and a decorative face\'
 });
 
 test('the dropdown\'s list opens with the chosen option in its middle, takes no tooltip from the row around it, and stays open after a choice where asked', () => {
-  const source = readFileSync(new URL('../editor/src/lib/Dropdown.svelte', import.meta.url), 'utf8');
-  assert.match(source, /function centred\(node\) \{\s*if \(node\.dataset\.value !== untrack\(\(\) => `\$\{value \?\? ''\}`\)\) return;\s*const list = node\.parentElement;\s*list\.scrollTop = node\.offsetTop - \(list\.clientHeight - node\.offsetHeight\) \/ 2;/, 'read as the option is drawn, so a choice in an open list moves nothing');
-  assert.equal((source.match(/data-value=\{`\$\{v \?\? ''\}`\} \{@attach centred\}/g) ?? []).length, 2, 'every option in both branches');
+  const source = readFileSync(new URL('../editor/src/lib/kit/Dropdown.svelte', import.meta.url), 'utf8');
+  assert.match(source, /function centred\(node\) \{\s*if \(node\.dataset\.value !== untrack\(\(\) => key\(value\)\)\) return;\s*const list = node\.parentElement;\s*list\.scrollTop = node\.offsetTop - \(list\.clientHeight - node\.offsetHeight\) \/ 2;/, 'read as the option is drawn, so a choice in an open list moves nothing');
+  assert.match(source, /data-value=\{key\(v\)\} \{@attach centred\}/);
+  assert.equal((source.match(/\{@render rows\(\)\}/g) ?? []).length, 2, 'the same options in both branches');
   assert.equal((source.match(/<div class="dd-pop[^"]*"[^>]* data-tip=""/g) ?? []).length, 2, 'an empty title on the list in both branches: the row\'s tooltip names the setting, not each choice');
   assert.match(source, /function pick\(v\) \{\s*if \(!stay\) \{\s*if \(native\) popEl\?\.hidePopover\(\);\s*open = false;\s*\}\s*onchange\?\.\(v\);/);
   const image = readFileSync(new URL('../editor/src/menu/families/Image.svelte', import.meta.url), 'utf8');
@@ -412,10 +413,11 @@ test('Escape closes a list or a colour picker open inside the floating menu firs
 
 test('the element menu\'s rule for a label\'s parts leaves the colour picker\'s own fields alone, and the live phone\'s toggle shows when it is on', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.panel-body :is\(\.emenu-col, \.emenu-pinned\) label:not\(\.gridmenu-snap\):not\(:where\(\.dd \*, \.cp \*, \.gp \*, \.mp \*, \.dp-overlay \*, \.choice \*, \.step-field \*\)\) > \* \{\s*flex: none;/, 'a number field in the picker shrinks beside its unit, so the per cent sign stays in its box');
+  assert.match(css, /\.panel-body :is\(\.emenu-col, \.emenu-pinned\) label:not\(\.gridmenu-snap\):not\(:where\(\.dd \*, \.cp \*, \.gp \*, \.mp \*, \.dp-overlay \*, \.choice \*, \.step-field \*, \.kit, \.kit \*\)\) > \* \{\s*flex: none;/, 'a number field in the picker shrinks beside its unit, so the per cent sign stays in its box');
   assert.doesNotMatch(css, /label:not\(\.gridmenu-snap\) > \* \{/);
   const phone = readFileSync(new URL('../editor/src/shell/LivePhone.svelte', import.meta.url), 'utf8');
-  assert.match(phone, /\.lp-bar :global\(\.icon-btn\[aria-pressed='true'\]\) \{\s*color: var\(--urd-color-accent\);\s*background: color-mix\(in srgb, var\(--urd-color-accent\) 22%, transparent\);\s*opacity: 1;/);
+  const icon = readFileSync(new URL('../editor/src/lib/kit/IconButton.svelte', import.meta.url), 'utf8');
+  assert.match(icon, /\.btn-icon\.btn-icon:is\(\[aria-pressed='true'\], \[aria-expanded='true'\]\) \{[^}]*background: var\(--urd-color-chosen\);/, 'a toggle that is on stands on the fill of what is chosen');
   assert.equal((phone.match(/label=\{ta\('ui\.livePhoneFollow'\)\} pressed=\{look\.follow\}/g) ?? []).length, 2, 'the toggle in the column\'s bar and in the floating one');
 });
 

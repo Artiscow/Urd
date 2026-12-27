@@ -36,7 +36,7 @@ test('quiet text sits under the main text, and more contrast makes the text pure
 });
 
 test('quiet text reads on every ground it stands on: 4.5:1 in a light theme and 7:1 in a dark one, a step further from the panel on each', () => {
-  assert.deepEqual(QUIET_GROUNDS, { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'fillHover'], quietChosen: ['chosen', 'bgHover'] });
+  assert.deepEqual(QUIET_GROUNDS, { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'raised', 'fillHover'], quietChosen: ['raisedHover', 'chosen', 'bgHover'] });
   const wrong = [];
   for (const id of THEME_IDS) for (const v of ['dark', 'light']) for (const more of [false, true]) {
     const t = deriveTokens(THEMES[id][v], { more });
@@ -118,7 +118,7 @@ test('a button filled with the accent moves its fill one step under the pointer,
 });
 
 test('the focus line stands at 3:1 or more on every surface it stands on, in every theme: the text\'s colour, or pure white or black where the text\'s falls short', () => {
-  assert.deepEqual(FOCUS_GROUNDS, ['panel', 'bg', 'fill', 'fillHover', 'chosen', 'well']);
+  assert.deepEqual(FOCUS_GROUNDS, ['panel', 'bg', 'fill', 'fillHover', 'raised', 'raisedHover', 'chosen', 'well']);
   for (const id of THEME_IDS) for (const v of ['dark', 'light']) for (const more of [false, true]) {
     const t = deriveTokens(THEMES[id][v], { more });
     assert.ok([t.text, '#ffffff', '#000000'].includes(t.focus), `${id} ${v}: ${t.focus}`);
@@ -200,15 +200,15 @@ test('drawLook writes every token on the root as a CSS variable, with the scheme
 
 test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» the corners of controls and of what floats, Medium at 7 and 12 px', () => {
   const css = CSS;
-  assert.match(css, /:root \{\s*--urd-row: 40px;\s*--urd-row-pad: 6px;\s*--urd-radius-control: 7px;\s*--urd-radius-float: 12px;\s*\}/);
-  assert.match(css, /:root\[data-admin-density="compact"\] \{ --urd-row: 32px; --urd-row-pad: 2px; \}/);
+  assert.match(css, /:root \{\s*--urd-control: 32px;\s*--urd-part: 28px;\s*--urd-row: 40px;\s*--urd-row-pad: 6px;\s*--urd-radius-control: 7px;\s*--urd-radius-float: 12px;\s*\}/);
+  assert.match(css, /:root\[data-admin-density="compact"\] \{ --urd-part: 24px; --urd-row: 32px; --urd-row-pad: 2px; \}/);
   for (const [corner, control, float] of [['none', '0px', '0px'], ['small', '4px', '8px'], ['large', '12px', '18px'], ['full', '999px', '24px']]) {
     assert.match(css, new RegExp(`:root\\[data-admin-corners="${corner}"\\] \\{ --urd-radius-control: ${control}; --urd-radius-float: ${float}; \\}`));
   }
   const radii = [...css.matchAll(/border-radius: ([^;]+);/g)].map((m) => m[1]);
   const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
   assert.deepEqual(fixed, ['9px', '7px', '8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview and the plain phone\'s page');
-  assert.match(css, /@media \(pointer: coarse\) \{\s*:root \{ --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-density="compact"\] \{ --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch rows of 48 px, or 44 px when Compact, after the densities');
+  assert.match(css, /@media \(pointer: coarse\) \{\s*:root \{ --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-density="compact"\] \{ --urd-part: 44px; --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch controls of 44 px, and rows of 48 px, or 44 px when Compact, after the densities');
   const body = readFileSync(new URL('../editor/src/settings/SettingsBody.svelte', import.meta.url), 'utf8');
   assert.match(body, /\.st-row \{[^}]*min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 0;/, 'Urd settings\' rows take the density');
   assert.match(body, /\.compact \.st-row \{[^}]*padding: var\(--urd-row-pad\) 0;/, 'the docked settings\' rows take it too');
@@ -253,10 +253,10 @@ const plain = (selector) => selector.replace(/:not\(:where\([^)]*\)\)/g, '');
 test('words are made quiet by their colour, never by opacity: a rule that fades is a sign\'s, a picture\'s, a disabled control\'s or a drag\'s', () => {
   const SIGN = /(?:-(?:grip|chev|caret|mark|icon|ico|sign|dot|arrow|handle|gear)|\bsvg\)?)(?::hover)?$/;
   /** What fades with no such name: icon buttons and icons, pictures, a line, a wash, a drag, what cannot be used, and the button left on the page while the tools are hidden. */
-  const FADES = new Set(['.chrome-restore', '.toast-x', '.fold-all, .fold-sub', '.icon-btn.quiet', '.phone-dock-tab', '.pc-away', '.pp-flag', '.nav-item-sub', '.group summary::after',
+  const FADES = new Set(['.chrome-restore', '.toast-x', '.phone-dock-tab', '.pc-away', '.pp-flag', '.nav-item-sub',
     '.ip-d-missing', '.ip-d-same', '.row-list-grip:hover', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button', '.look-all .look-pic',
     '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '.palcells.autopal .palcol > :not(.palcap, .palhex)', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
-    '.gridmenu-snap.muted', '.emenu-head .cap-icon-btn', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', '.nav-item:hover .nav-grip, .nav-item.selected .nav-grip', 'from']);
+    '.gridmenu-snap.muted', '.step-field.off', '.search-field.off', '.emenu-head .cap-icon-btn', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', '.nav-item:hover .nav-grip, .nav-item.selected .nav-grip', 'from']);
   const wrong = [];
   for (const { file, selector, body } of adminRules()) {
     const faded = /(?<![-\w])opacity:\s*(?:0?\.\d+|[1-9]\d?%)/.test(body);
@@ -270,16 +270,16 @@ test('words are made quiet by their colour, never by opacity: a rule that fades 
 });
 
 test('a ground in one of the theme\'s fills names its step of quiet text beside it, and an example in a field takes the field\'s', () => {
-  assert.match(CSS, /:where\(input, textarea, \.menu-search-wrap\) \{ --urd-color-quiet: var\(--urd-color-quiet-field\); \}/);
+  assert.match(CSS, /:where\(input, textarea\) \{ --urd-color-quiet: var\(--urd-color-quiet-field\); \}/);
   assert.match(CSS, /(?:^|\s)::placeholder \{ color: var\(--urd-color-quiet\); opacity: 1; \}/);
-  const STEPS = { chosen: 'chosen', bg: 'field', fill: 'field', well: 'field', 'fill-hover': '(?:field|chosen)' };
-  /** A field typed in has the shared rule's step, a dropdown's button its component's own. */
-  const FIELD = /(?:^|\s)(?:input|textarea|\.menu-search|\.field-filled|\.ct-search|\.st-search|\.st-text|\.dd-btn(?:\.dd-filled)?|:global\(\.dd-btn\))(?=$|[:[])/;
-  /** Pictures, and grounds that hold only words at full strength. */
-  const NO_QUIET = ['.row-drag-line::before', '.saved-pic.drawn', '.dw-pic.drawn', '.section-tile', '.section-tile:hover', '.rich-line'];
+  const STEPS = { chosen: 'chosen', bg: 'field', fill: 'field', well: 'field', raised: 'field', 'raised-hover': 'chosen', 'fill-hover': '(?:field|chosen)' };
+  /** A field typed in has the shared rule's step. */
+  const FIELD = /(?:^|\s)(?:input|textarea|\.field-filled|\.st-text|\.cp-hex|\.cp-set-name|\.sm-(?:field|text)|\.tb-num|\.cm-input|\.pt-cell)(?=$|[:[])/;
+  /** Pictures, a switch and a tick box, and grounds that hold only words at full strength. */
+  const NO_QUIET = ['.row-drag-line::before', '.saved-pic.drawn', '.dw-pic.drawn', '.section-tile', '.section-tile:hover', '.rich-line', '.switch', '.tick-box'];
   const wrong = [];
   for (const { file, selector, body } of adminRules()) {
-    const ground = body.match(/background(?:-color)?:\s*var\(--urd-color-(chosen|bg|fill-hover|fill|well)\)/)?.[1];
+    const ground = body.match(/background(?:-color)?:\s*var\(--urd-color-(chosen|bg|fill-hover|fill|well|raised-hover|raised)\)/)?.[1];
     if (!ground) continue;
     const own = plain(selector);
     if (own.split(',').every((part) => FIELD.test(part.trim())) || NO_QUIET.includes(own)) continue;
@@ -342,7 +342,7 @@ test('the canvas\'s own bars and menus write their quiet words in the admin\'s q
   // The menus for a new block and a new section stand on the panel and on the Background, so they take the field's step.
   assert.match(preview, /\.urd-preview \.urd-add-block,\s*\.urd-preview \.urd-add-section \{[^}]*--urd-color-quiet: var\(--urd-admin-quiet-field, #[0-9a-f]{6}\);/);
   assert.match(SHELL, /'quiet-field': t\.quietField,/, 'the admin sends it');
-  for (const selector of ['.urd-add-block-group', '.urd-block-hits .urd-search-empty', '.urd-template-empty', ':is(.urd-block-search input, .urd-preset-search)::placeholder']) {
+  for (const selector of ['.urd-add-block-group', '.urd-block-hits .urd-search-empty', '.urd-template-empty', ':is(.urd-block-search, .urd-preset-search) input::placeholder']) {
     assert.match(preview, new RegExp(`\\.urd-preview ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*(?<![-\\w])color: var\\(--urd-color-quiet\\);`), selector);
   }
 });

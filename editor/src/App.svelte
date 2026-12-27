@@ -10,7 +10,6 @@
   import CapabilityAdd from './menu/CapabilityAdd.svelte';
   import BlockActions from './menu/BlockActions.svelte';
   import { menu } from './menu/state.svelte.js';
-  import Dropdown from './lib/Dropdown.svelte';
   import PagesPanel from './panels/PagesPanel.svelte';
   import BlocksPanel from './panels/BlocksPanel.svelte';
   import PhonePanel from './panels/PhonePanel.svelte';

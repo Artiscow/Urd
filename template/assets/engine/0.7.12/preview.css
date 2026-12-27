@@ -40,11 +40,12 @@
   --urd-chrome-motion-open: 240ms;
 }
 
-/* An icon of the one set (admin-icons.js): 16 px, or 20 px where its part sets --urd-icon (ADR-0038 decision 5) */
+/* An icon of the one set (admin-icons.js): 16 px, or 20 px where its part sets --urd-icon, its line 1.5 px at both (ADR-0038 decision 5) */
 .urd-preview .urd-i {
   flex: none;
   width: var(--urd-icon, 16px);
   height: var(--urd-icon, 16px);
+  stroke-width: var(--urd-icon-line, 1.5);
 }
 
 /* Under reduced motion the chrome moves nothing: its transitions carry colour, light and fades alone (ADR-0038 decision 5) */
@@ -1922,6 +1923,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 
 .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule) {
   --urd-icon: 20px;
+  --urd-icon-line: 1.2;
 }
 
 /* A tool's button holds what is placed on it */
@@ -2596,20 +2598,6 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   padding: 6px 6px 4px;
 }
 
-.urd-preview .urd-preset-menu .urd-preset-search {
-  --urd-line-w: var(--urd-admin-field-line, 1px);
-  flex: 1;
-  min-width: 0;
-  border: 1px solid color-mix(in srgb, var(--urd-color-text) 18%, transparent);
-  border-radius: 7px;
-  background: transparent;
-  color: inherit;
-  font: 12px var(--urd-chrome-font);
-  padding: 5px 8px;
-  letter-spacing: 0.033em;
-  word-spacing: 0.117em;
-}
-
 .urd-preview .urd-preset-content {
   flex: 1;
   min-height: 0;
@@ -2796,7 +2784,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 }
 
 /* Block search in the + New block menu: a field at the top; a search hides the menu's content for a ranked list (urd-searching). */
-.urd-preview .urd-block-search {
+.urd-preview :is(.urd-block-search, .urd-preset-search) {
   flex: none;
   display: flex;
   align-items: center;
@@ -2807,12 +2795,17 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   padding: 5px 8px;
 }
 
-.urd-preview .urd-block-search svg {
+.urd-preview .urd-preset-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.urd-preview :is(.urd-block-search, .urd-preset-search) svg {
   flex: none;
   opacity: 0.55;
 }
 
-.urd-preview .urd-block-search input {
+.urd-preview :is(.urd-block-search, .urd-preset-search) input {
   border: 0;
   background: transparent;
   color: inherit;
@@ -2821,18 +2814,18 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   min-width: 0;
 }
 
-.urd-preview :is(.urd-block-search input, .urd-preset-search)::placeholder {
+.urd-preview :is(.urd-block-search, .urd-preset-search) input::placeholder {
   color: var(--urd-color-quiet);
   opacity: 1;
 }
 
 /* The field's frame takes the line in place of the bare field inside it */
-.urd-preview .urd-block-search:has(input:focus-visible) {
+.urd-preview :is(.urd-block-search, .urd-preset-search):has(input:focus-visible) {
   outline: var(--urd-admin-field-line, 1px) solid var(--urd-admin-focus, #e8e8e8);
   outline-offset: calc(var(--urd-admin-field-line, 1px) * -1);
 }
 
-.urd-preview .urd-add-block-menu .urd-block-search input:focus-visible {
+.urd-preview :is(.urd-add-block-menu .urd-block-search, .urd-preset-menu .urd-preset-search) input:focus-visible {
   outline: none !important;
 }
 

@@ -4,7 +4,7 @@
   import { menu } from '../menu/state.svelte.js';
   import ElementMenu from '../menu/ElementMenu.svelte';
   import SectionMenu from '../section/SectionMenu.svelte';
-  import SearchField from '../lib/rows/SearchField.svelte';
+  import MenuSearch from '../menu/MenuSearch.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import { ta } from '$engine/i18n.js';
   const ed = getContext('urd-editor');
@@ -20,11 +20,11 @@
     {:else}
       <p class="emenu-title">{ta('blocks.suffix', { label: ed.BLOCK_LABELS[selectedBlock.type] ?? selectedBlock.type })}</p>
     {/if}
-    <SearchField get={() => menu.propsQuery} set={(v) => (menu.propsQuery = v)} />
+    <MenuSearch get={() => menu.propsQuery} set={(v) => (menu.propsQuery = v)} />
     <ElementMenu layout={tabbed ? 'tabs' : 'narrow'} query={menu.propsQuery} />
   {:else if activeSectionId}
     <p class="emenu-title">{ta('lbl.section')}</p>
-    <SearchField get={() => menu.propsQuery} set={(v) => (menu.propsQuery = v)} />
+    <MenuSearch get={() => menu.propsQuery} set={(v) => (menu.propsQuery = v)} />
     <SectionMenu wide={false} query={menu.propsQuery} />
   {:else}
     <EmptyState text={ta('hint.props.empty')} />

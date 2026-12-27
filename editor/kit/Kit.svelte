@@ -3,8 +3,8 @@
   import { setContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { THEMES, THEME_IDS, deriveTokens, drawLook } from '../src/lib/admin-themes.js';
-  import Choice from '../src/lib/Choice.svelte';
-  import SelectRow from '../src/lib/rows/SelectRow.svelte';
+  import Dropdown from '../src/lib/kit/Dropdown.svelte';
+  import Segments from '../src/lib/kit/Segments.svelte';
   import { lookFrom, addressOf, SCHEMES, DENSITIES } from './look.js';
   import { standIn } from './stand-in.svelte.js';
   import Controls from './Controls.svelte';
@@ -39,9 +39,9 @@
 
 <header class="kit-head" bind:offsetHeight={headHeight}>
   <h1>UI kit</h1>
-  <SelectRow inline label={ta('settings.theme')} value={look.theme} options={THEME_IDS.map((id) => [id, ta(`adminTheme.${id}`)])} onchange={(id) => (look.theme = id)} />
-  <div class="kit-choice"><span aria-hidden="true">{ta('settings.scheme')}</span><Choice fill label={ta('settings.scheme')} value={look.scheme} options={SCHEMES.map((id) => [id, ta(`adminScheme.${id}`)])} onchange={(id) => (look.scheme = id)} /></div>
-  <div class="kit-choice"><span aria-hidden="true">{ta('settings.density')}</span><Choice fill label={ta('settings.density')} value={look.density} options={DENSITIES.map((id) => [id, ta(`density.${id}`)])} onchange={(id) => (look.density = id)} /></div>
+  <div class="kit-choice"><span id="kit-theme">{ta('settings.theme')}</span><Dropdown fit labelledby="kit-theme" value={look.theme} options={THEME_IDS.map((id) => [id, ta(`adminTheme.${id}`)])} onchange={(id) => (look.theme = id)} /></div>
+  <div class="kit-choice"><span aria-hidden="true">{ta('settings.scheme')}</span><Segments label={ta('settings.scheme')} value={look.scheme} options={SCHEMES.map((id) => [id, ta(`adminScheme.${id}`)])} onchange={(id) => (look.scheme = id)} /></div>
+  <div class="kit-choice"><span aria-hidden="true">{ta('settings.density')}</span><Segments label={ta('settings.density')} value={look.density} options={DENSITIES.map((id) => [id, ta(`density.${id}`)])} onchange={(id) => (look.density = id)} /></div>
 </header>
 
 <div class="kit-body" style:--kit-head="{headHeight}px">

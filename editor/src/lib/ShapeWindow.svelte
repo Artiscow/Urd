@@ -43,7 +43,6 @@
 
   const ARROW = 'M50 63.5 V36.5 M39 47.5 L50 36.5 L61 47.5';
   const clamp = (n, min, max) => Math.min(max, Math.max(min, n));
-  const signed = (v) => (v > 0 ? `+${v}` : v < 0 ? `−${-v}` : '0');
 
   /** The shipped shapes' outlines, drawn once. */
   const tiles = SHAPES.map(([id, values]) => {
@@ -58,9 +57,9 @@
       { key: 'square', label: 'shapeWin.square', show: (s) => !s.sides },
       { key: 'corners', label: 'shapeWin.corners', show: (s) => s.sides },
       { key: 'cornerStyle', label: 'shapeWin.cornerStyle', options: SHAPE_CORNERS.map((k) => [k, null, `shapeWin.corner.${k}`]), show: (s) => s.sides && s.corners },
-      { key: 'bulge', label: 'shapeWin.bulge', show: (s) => s.sides, fmt: signed },
-      { key: 'turn', label: 'shapeWin.turn', show: (s) => s.sides, fmt: (v) => `${v}°` },
-      { key: 'stretch', label: 'shapeWin.stretch', fmt: signed },
+      { key: 'bulge', label: 'shapeWin.bulge', show: (s) => s.sides },
+      { key: 'turn', label: 'shapeWin.turn', show: (s) => s.sides, unit: '°' },
+      { key: 'stretch', label: 'shapeWin.stretch' },
     ]],
     ['edge', 'shapeWin.edge', [
       { key: 'waves', label: 'shapeWin.depth' },
@@ -68,7 +67,7 @@
       { key: 'sharp', label: 'shapeWin.sharp', show: (s) => s.waves },
       { key: 'waveStyle', label: 'shapeWin.waveStyle', options: SHAPE_WAVES.map((k) => [k, null, `shapeWin.wave.${k}`]), show: (s) => s.waves },
       { key: 'alt', label: 'shapeWin.alt', show: (s) => s.waves },
-      { key: 'swirl', label: 'shapeWin.swirl', show: (s) => s.waves, fmt: signed },
+      { key: 'swirl', label: 'shapeWin.swirl', show: (s) => s.waves },
     ]],
     ['extra', 'shapeWin.extras', [
       { key: 'point', label: 'shapeWin.point' },
@@ -303,7 +302,7 @@
                           </div>
                         {:else}
                           <SliderRow inline label={ta(c.label)} value={shape[c.key]} min={SHAPE_RANGES[c.key][0]} max={maxOf(c.key)}
-                            shown={c.fmt ? c.fmt(shape[c.key]) : `${shape[c.key]}`} oninput={(v) => setValue(c.key, v, c.key)} />
+                            unit={c.unit} oninput={(v) => setValue(c.key, v, c.key)} />
                         {/if}
                       {/if}
                     {/each}
@@ -627,6 +626,13 @@
   /* A choice of many keeps to its column: its buttons give up their side room first */
   .sw-row :global(.choice-seg button) {
     padding-inline: 2px;
+  }
+
+  /* In a narrow window such a choice stands under its name, with room for each of its buttons */
+  @container urd-window (max-width: 480px) {
+    .sw-row:has(> :global(.choice-seg), > :global(.choice)) {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
 
   .sw-own {

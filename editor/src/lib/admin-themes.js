@@ -27,11 +27,11 @@ export const CUSTOM_OFFERED = true;
 const FIXED = {
   dark: {
     danger: '#5e1c22', onDanger: '#ffd4d4', dangerHover: '#7a222a', dangerArmed: '#c62828', onDangerArmed: '#ffffff',
-    dangerEdge: '#7d2a31', dangerEdgeHover: '#9a3a42', dangerArmedEdge: '#e04848', error: '#f8b2ad', mark: '#e2b84a', onMark: '#1a1508', ok: '#7ee2a8',
+    dangerEdge: '#7d2a31', dangerEdgeHover: '#9a3a42', error: '#f8b2ad', mark: '#e2b84a', onMark: '#1a1508', ok: '#7ee2a8',
   },
   light: {
     danger: '#a51d2d', onDanger: '#ffffff', dangerHover: '#b42536', dangerArmed: '#c0303f', onDangerArmed: '#ffffff',
-    dangerEdge: '#8a1623', dangerEdgeHover: '#7a1420', dangerArmedEdge: '#a01b2b', error: '#9a1c12', mark: '#734500', onMark: '#ffffff', ok: '#0c5a2e',
+    dangerEdge: '#8a1623', dangerEdgeHover: '#7a1420', error: '#9a1c12', mark: '#734500', onMark: '#ffffff', ok: '#0c5a2e',
   },
 };
 export const SELECTION_BLUE = '#3b6fd8';
@@ -55,10 +55,12 @@ const ON_STAGE = '#e8e8e8';
 /** Urd's own colours for the logo and the mark, the same in every theme. */
 const BRAND = { '--urd-brand': '#15b39a', '--urd-brand-bronze': '#c9a227', '--urd-brand-indigo': '#7c5cff', '--urd-brand-mono': '#eaf1ed' };
 
-/** Shades, the scrim behind a window and the two shadows (decision 5), lighter in the light versions. */
+/** Shades, the scrim behind a window, and the shadows, `raised` under what is pressed and `sunk` inside what is typed in (decision 5). */
 const DEPTH = {
-  dark: { shade: [15, 25, 40, 55], scrim: 55, menu: '0 8px 24px rgb(0 0 0 / 40%)', window: '0 16px 48px rgb(0 0 0 / 55%)' },
-  light: { shade: [6, 10, 16, 24], scrim: 35, menu: '0 8px 24px rgb(0 0 0 / 14%)', window: '0 16px 48px rgb(0 0 0 / 22%)' },
+  dark: { shade: [15, 25, 40, 55], scrim: 55, menu: '0 8px 24px rgb(0 0 0 / 40%)', window: '0 16px 48px rgb(0 0 0 / 55%)',
+    raised: '0 1px 1px rgb(0 0 0 / 25%)', sunk: 'inset 0 1px 2px rgb(0 0 0 / 55%)' },
+  light: { shade: [6, 10, 16, 24], scrim: 35, menu: '0 8px 24px rgb(0 0 0 / 14%)', window: '0 16px 48px rgb(0 0 0 / 22%)',
+    raised: '0 0 0 1px rgb(0 0 0 / 11%), 0 1px 1px rgb(0 0 0 / 20%)', sunk: 'inset 0 1px 2px rgb(0 0 0 / 12%)' },
 };
 
 /** The floors every theme's pairs reach (decision 3): text 4.5:1, quiet text 4.5:1 light and 7:1 dark, edges and the accent 3:1. */
@@ -122,16 +124,19 @@ function chosenStep(panel, text, need) {
   return t;
 }
 
-/** The grounds each step of quiet text stands on: the panel; the Background, a field, a tab strip and a row; what is chosen, and a row lit on the Background. */
-export const QUIET_GROUNDS = { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'fillHover'], quietChosen: ['chosen', 'bgHover'] };
+/** The grounds each step of quiet text stands on: the panel; the Background, a field, a row and what is raised; what is chosen, and a row or a raised control lit. */
+export const QUIET_GROUNDS = { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'raised', 'fillHover'], quietChosen: ['raisedHover', 'chosen', 'bgHover'] };
+
+/** The surfaces a field stands on, which its edge is told from: the panels, the Background and an open card's fill. */
+export const EDGE_GROUNDS = ['panel', 'bg', 'fill'];
 
 /** Whichever of pure white and black reads best on a colour. */
 const farthest = (ground) => (contrast(ground, '#ffffff') >= contrast(ground, '#000000') ? '#ffffff' : '#000000');
 
 /** The grounds the focus line stands on, by token. */
-export const FOCUS_GROUNDS = ['panel', 'bg', 'fill', 'fillHover', 'chosen', 'well'];
+export const FOCUS_GROUNDS = ['panel', 'bg', 'fill', 'fillHover', 'raised', 'raisedHover', 'chosen', 'well'];
 /** The edges at rest that the focus line is drawn over. Under more contrast they stand too bright for 3:1, and the line is 2 px on every control. */
-export const FOCUS_EDGES = ['edge', 'line'];
+export const FOCUS_EDGES = ['edge'];
 /** The focus line's floor (decision 3). */
 const FOCUS_FLOOR = 3;
 
@@ -167,7 +172,9 @@ export function deriveTokens(five, { more = false } = {}) {
   const chosen = mix(panel, text, step);
   const bgHover = mix(bg, text, 0.08);
   const well = mix(panel, '#000000', light ? 0.05 : 0.18);
-  const row = [panel, bg, fill, well, fillHover];
+  const raised = light ? '#ffffff' : mix(panel, text, 0.09);
+  const raisedHover = mix(raised, chosen, 0.5);
+  const row = [panel, bg, fill, well, raised, fillHover];
   const quietOn = (grounds) => toward(panel, text, quietFloor + 0.05, 0.55, grounds);
   const tokens = {
     scheme: light ? 'light' : 'dark',
@@ -176,15 +183,16 @@ export function deriveTokens(five, { more = false } = {}) {
     text,
     quiet: quietOn([panel]),
     quietField: quietOn(row),
-    quietChosen: quietOn([...row, chosen, bgHover]),
-    edge: toward(panel, text, floors.edge + 0.05, 0.3),
+    quietChosen: quietOn([...row, raisedHover, chosen, bgHover]),
+    edge: toward(panel, text, floors.edge + 0.05, 0.3, [panel, bg, fill]),
     thumb: toward(panel, text, floors.edge + 0.05, 0.3, [panel, bg]),
-    line: toward(panel, text, floors.edge + 0.05, 0.3, [panel, fill]),
     fill,
     well,
     stage: light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3),
     stageAccent: lifted(accent, light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3)),
     fillHover,
+    raised,
+    raisedHover,
     bgHover,
     chosen,
     accent,
@@ -219,7 +227,7 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
     { name: 'the scrollbar on the panels', fg: t.thumb, bg: t.panel, min: floors.edge },
     { name: 'the scrollbar on the Background', fg: t.thumb, bg: t.bg, min: floors.edge },
-    { name: 'a field\'s hairline on its fill', fg: t.line, bg: t.fill, min: floors.edge },
+    ...EDGE_GROUNDS.filter((ground) => ground !== 'panel').map((ground) => ({ name: `edges on ${ground}`, fg: t.edge, bg: t[ground], min: floors.edge })),
     ...[...FOCUS_GROUNDS.filter((ground) => ground !== 'chosen'), ...(more ? [] : FOCUS_EDGES)].map((ground) => ({ name: `the focus line on ${ground}`, fg: t.focus, bg: t[ground], min: FOCUS_FLOOR })),
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
 }
@@ -253,9 +261,10 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-quiet-chosen': t.quietChosen,
     '--urd-color-edge': t.edge,
     '--urd-color-thumb': t.thumb,
-    '--urd-color-line': t.line,
     '--urd-color-fill': t.fill,
     '--urd-color-fill-hover': t.fillHover,
+    '--urd-color-raised': t.raised,
+    '--urd-color-raised-hover': t.raisedHover,
     '--urd-color-chosen': t.chosen,
     '--urd-color-well': t.well,
     '--urd-color-stage': t.stage,
@@ -271,7 +280,6 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-on-danger-armed': t.onDangerArmed,
     '--urd-color-danger-edge': t.dangerEdge,
     '--urd-color-danger-edge-hover': t.dangerEdgeHover,
-    '--urd-color-danger-armed-edge': t.dangerArmedEdge,
     '--urd-color-error': t.error,
     '--urd-color-mark': t.mark,
     '--urd-color-on-mark': t.onMark,
@@ -284,6 +292,8 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-scrim': `rgb(0 0 0 / ${depth.scrim}%)`,
     '--urd-shadow-menu': depth.menu,
     '--urd-shadow-window': depth.window,
+    '--urd-shadow-raised': depth.raised,
+    '--urd-shadow-sunk': depth.sunk,
     ...BRAND,
   };
 }

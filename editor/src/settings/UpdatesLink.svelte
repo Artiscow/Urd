@@ -21,6 +21,9 @@
   .st-updates {
     justify-content: flex-start;
     gap: 8px;
+    min-height: var(--urd-row);
+    padding-inline: 0.6rem;
+    font-size: var(--urd-text-body);
   }
 
   .st-mark {

@@ -43,9 +43,9 @@ export function searchParts(parts, match, context = '', shown = new Set()) {
 }
 
 /** Inside a part, the text of these is a value or a control, not the setting's name. */
-const VALUE_TEXT = 'button, select, textarea, svg, [popover], .dd, .gridmenu-value, .menu-group-value';
-/** Tooltips that name a tool on many rows (a row's small icon buttons, a colour's bin), or a choice inside a picker, not the setting. */
-const TOOL_TITLE = '.icon-btn.sm, .cp-remove, [popover] *';
+const VALUE_TEXT = 'button, select, textarea, svg, [popover], .dd, .gridmenu-value, .menu-group-value, .fold-row .value, .step-field .unit';
+/** Tooltips that name a tool on many rows (a row's quiet icon buttons, a bin, a number's arrows), or a choice inside a picker, not the setting. */
+const TOOL_TITLE = '.btn-icon.quiet, .btn-icon.danger, .step-field button, .cp-remove, [popover] *';
 
 /**
  * The words a part is found by: its visible text without the values its controls show, and its tooltips.

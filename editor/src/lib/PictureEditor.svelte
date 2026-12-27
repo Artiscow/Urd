@@ -3,12 +3,11 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import ChosenTick from './ChosenTick.svelte';
-  import Slider from './rows/Slider.svelte';
+  import Slider from './kit/Slider.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { pictureFilter, pictureStyle, PICTURE_LOOKS, PICTURE_BOUNDS, LOOK_FILTERS, straightenScale, parseColor, duotoneFilterUrl } from '$engine/picture.js';
   import { cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
   import { ICONS } from './icons.js';
-  import StepField from './StepField.svelte';
   import ColorPicker from './ColorPicker.svelte';
   import { zoomOf } from './chrome-zoom.js';
 
@@ -191,11 +190,20 @@
   }
 
   let settleTimer = 0;
-  /** A change from the wheel or the keys: one step once they rest. */
-  function restingChange(patch) {
+  /** A change on its way, a slider's among them: part of the step before it until that one has rested. */
+  function movingChange(patch) {
+    clearTimeout(settleTimer);
     ed.changePicture(patch, { gesture: true });
+  }
+  /** Ends the step once nothing more comes: a slider let go, or a number's arrow or a key that rests. */
+  function rest() {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => ed.endPictureGesture(), 500);
+  }
+  /** A change from the wheel or the keys: one step once they rest. */
+  function restingChange(patch) {
+    movingChange(patch);
+    rest();
   }
   const nudge = (patch) => restingChange({ style: patch });
 
@@ -344,8 +352,8 @@
     grow: straightenScale(pic.style.straighten),
   }) : null);
 
-  /** A slider's value written as it moves, one step when it is let go. */
-  const slide = (key) => (e) => ed.changePicture({ style: { [key]: Number(e.target.value) } }, { gesture: true });
+  /** A slider's value written as it moves, or as its number is typed or stepped. */
+  const slide = (key) => (v) => movingChange({ style: { [key]: v } });
   const settle = () => ed.endPictureGesture();
 </script>
 
@@ -416,8 +424,7 @@
         {/if}
         {#if !tools.frameless && tools.zoom !== false}
           <label class="pe-slider" data-tip={ta('tip.pic.zoom')}><span>{ta('lbl.zoom')}</span>
-            <Slider min={1} max={PICTURE_BOUNDS.zoom.max} step={0.01} value={pic.style.zoom} oninput={slide('zoom')} onchange={settle} />
-            <StepField value={pic.style.zoom} min={1} max={PICTURE_BOUNDS.zoom.max} step={0.05} decimals={2} label={ta('lbl.zoom')} onchange={(v) => nudge({ zoom: v })} /></label>
+            <Slider min={1} max={PICTURE_BOUNDS.zoom.max} step={0.01} by={0.05} label={ta('lbl.zoom')} value={pic.style.zoom} oninput={slide('zoom')} onchange={rest} /></label>
         {/if}
       </div>
 
@@ -469,8 +476,7 @@
               <button type="button" class="ghost pe-icon" class:on={pic.style.flipY} aria-pressed={pic.style.flipY} data-tip={ta('pic.flipY')} aria-label={ta('pic.flipY')} onclick={() => ed.changePicture({ style: { flipY: !pic.style.flipY } })}>{@html ICONS.flipY}</button>
             </div>
             <label class="pe-slider" data-tip={ta('tip.pic.straighten')}><span>{ta('pic.straighten')}</span>
-              <Slider min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} value={pic.style.straighten} oninput={slide('straighten')} onchange={settle} />
-              <StepField value={pic.style.straighten} min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} decimals={1} unit="°" label={ta('pic.straighten')} onchange={(v) => nudge({ straighten: v })} /></label>
+              <Slider min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} unit="°" label={ta('pic.straighten')} value={pic.style.straighten} oninput={slide('straighten')} onchange={rest} /></label>
           </section>
         {/if}
 
@@ -479,12 +485,10 @@
             <div class="pe-sec-t"><span>{ta('pic.sec.adjust')}</span>{#if sectionChanged(pic.style, 'adjust')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('adjust')}>{ta('pic.reset')}</button>{/if}</div>
             {#each [['brightness', 'lbl.brightness'], ['contrast', 'lbl.contrast'], ['saturate', 'lbl.saturate']] as [key, label] (key)}
               <label class="pe-slider" data-tip={ta(`tip.image.${key}`)}><span>{ta(label)}</span>
-                <Slider min={0} max={2} step={0.01} value={pic.style[key]} oninput={slide(key)} onchange={settle} />
-                <StepField value={pic.style[key]} min={0} max={2} scale={100} unit="%" label={ta(label)} onchange={(v) => nudge({ [key]: v })} /></label>
+                <Slider min={0} max={2} step={0.01} scale={100} unit="%" label={ta(label)} value={pic.style[key]} oninput={slide(key)} onchange={rest} /></label>
             {/each}
             <label class="pe-slider" data-tip={ta('tip.pic.blur')}><span>{ta('lbl.blur')}</span>
-              <Slider min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} value={pic.style.blur} oninput={slide('blur')} onchange={settle} />
-              <StepField value={pic.style.blur} min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} decimals={1} unit="px" label={ta('lbl.blur')} onchange={(v) => nudge({ blur: v })} /></label>
+              <Slider min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} unit="px" label={ta('lbl.blur')} value={pic.style.blur} oninput={slide('blur')} onchange={rest} /></label>
           </section>
         {/if}
 
@@ -517,9 +521,8 @@
             </div>
             {#if pic.style.overlay}
               <label class="pe-slider" data-tip={ta('tip.pic.overlayStrength')}><span>{ta('lbl.strength')}</span>
-                <Slider min={0.05} max={1} step={0.01} value={pic.style.overlay.strength}
-                  oninput={(e) => ed.changePicture({ style: { overlay: { color: pic.style.overlay.color, strength: Number(e.target.value) } } }, { gesture: true })} onchange={settle} />
-                <StepField value={pic.style.overlay.strength} min={0.05} max={1} scale={100} unit="%" label={ta('lbl.strength')} onchange={(v) => nudge({ overlay: { color: pic.style.overlay.color, strength: v } })} /></label>
+                <Slider min={0.05} max={1} step={0.01} scale={100} unit="%" label={ta('lbl.strength')} value={pic.style.overlay.strength}
+                  oninput={(strength) => movingChange({ style: { overlay: { color: pic.style.overlay.color, strength } } })} onchange={rest} /></label>
             {/if}
           </section>
         {/if}
@@ -822,15 +825,20 @@
 
   .pe-slider {
     display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr) 5.2rem;
+    grid-template-columns: 6rem minmax(0, 1fr);
     align-items: center;
     gap: 0.6rem;
     font-size: 0.85rem;
     min-width: 14rem;
   }
 
+  /* The numbers stand at one width, so the sliders end in one line */
+  .pe-slider :global(.step-field) {
+    min-width: 92px;
+  }
+
   .pe-under .pe-slider {
-    grid-template-columns: auto minmax(8rem, 14rem) 5.2rem;
+    grid-template-columns: auto minmax(14rem, 20rem);
   }
 
   .pe-duo {
@@ -849,8 +857,9 @@
     box-sizing: border-box;
     font: inherit;
     color: inherit;
-    background: transparent;
+    background: var(--urd-color-well);
     border: 1px solid var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
     border-radius: 6px;
     padding: 0.3rem 0.45rem;
   }

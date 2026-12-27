@@ -96,7 +96,7 @@
       </Setting>
       <Setting key="thickness">
         <SliderRow label={ta('lbl.ribbonThickness')} title={ta('tip.ribbon.thickness')} value={selectedBlock.props.thickness ?? 8} min={2} max={40} step={1}
-          shown={`${selectedBlock.props.thickness ?? 8} px`} oninput={(v) => setBlockProp('thickness', v)} />
+          unit="px" oninput={(v) => setBlockProp('thickness', v)} />
       </Setting>
     {/if}
   {/snippet}
@@ -106,7 +106,7 @@
     </Setting>
     <Setting key="tilt">
       <SliderRow label={ta('lbl.ribbonTilt')} title={ta('tip.ribbon.tilt')} value={selectedBlock.props.tilt ?? 0} min={-10} max={10} step={1}
-        shown={`${selectedBlock.props.tilt ?? 0}°`} oninput={(v) => setBlockProp('tilt', v)} />
+        unit="°" oninput={(v) => setBlockProp('tilt', v)} />
     </Setting>
     <!-- The band's colour; the plain design has no band -->
     {#if !plain}
@@ -136,7 +136,7 @@
     </Setting>
     <Setting key="gap">
       <SliderRow label={ta('lbl.ribbonGap')} title={ta('tip.ribbon.gap')} value={selectedBlock.props.gap ?? 40} min={8} max={120} step={2}
-        shown={`${selectedBlock.props.gap ?? 40} px`} oninput={(v) => setBlockProp('gap', v)} />
+        unit="px" oninput={(v) => setBlockProp('gap', v)} />
     </Setting>
     <!-- What stands between the words: a drawn mark, nothing, or the owner's own text -->
     <Setting key="sep">

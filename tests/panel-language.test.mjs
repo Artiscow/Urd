@@ -5,7 +5,7 @@
  * is the kit's), a plain fold (`<details class="group">`, where lib/rows/Fold.svelte is), a raw slider, a checkbox in
  * a label (on and off, which lib/rows/SwitchRow.svelte draws), prose in a panel (`.panel-hint`, where the empty state
  * and the error line stand), the old sub-heading classes (`.group-sub`, `.panel-strong`), a square icon button
- * drawn by hand (`.row-tool`, `.coll-btn`, a setting's reset or pin, where lib/rows/IconButton.svelte gives every one the same sizes),
+ * drawn by hand (`.row-tool`, `.coll-btn`, a setting's reset or pin, where lib/kit/IconButton.svelte gives every one the same size),
  * and a row drag built by hand (`draggable` or a dragstart handler, where lib/rows/row-drag.svelte.js gives every list the same drag).
  * The files not yet moved stand on RATCHET with what each still holds. The list only shrinks: a file that no longer
  * holds a pattern fails the test until the pattern leaves its entry, and a new file is built from the kit.
@@ -90,7 +90,7 @@ function findings() {
   const out = {};
   for (const file of svelteFiles(ROOT)) {
     const rel = file.slice(ROOT.length);
-    if (rel.startsWith('lib/rows/')) continue;
+    if (/^lib\/(?:kit|rows)\//.test(rel)) continue;
     const allowed = new Set(ALLOWED[rel] ?? []);
     const held = patternsIn(readFileSync(file, 'utf8')).filter((p) => !allowed.has(p));
     if (held.length) out[rel] = held;
@@ -182,8 +182,11 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   assert.deepEqual(wrong, []);
   // A deletion stands on the removal's red, under the pointer as well, above the buttons' own hover.
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.icon-btn\.danger:not\([^{]*\{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/);
-  assert.match(css, /\.icon-btn\.danger:hover[^{]*\{\s*background: var\(--urd-color-danger-hover\);\s*border-color: var\(--urd-color-danger-edge-hover\);/);
+  const icon = readFileSync(new URL('../editor/src/lib/kit/IconButton.svelte', import.meta.url), 'utf8');
+  for (const [name, sheet, danger] of [['an icon button', icon, '\\.btn-icon\\.danger'], ['a button with a word', css, '\\.ghost\\.action\\.danger']]) {
+    assert.match(sheet, new RegExp(`${danger}(?::not\\([^{]*)? \\{[^}]*color: var\\(--urd-color-on-danger\\);\\s*background: var\\(--urd-color-danger\\);`), name);
+    assert.match(sheet, new RegExp(`${danger}:hover[^{]*\\{\\s*background: var\\(--urd-color-danger-hover\\);`), `${name} under the pointer`);
+  }
   // On the canvas: the block's, the section's, the selection's and a template's deletions draw the same bin.
   const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
   const edit = readFileSync(new URL(`../template/assets/engine/${ENGINE}/preview-edit.js`, import.meta.url), 'utf8');
@@ -236,7 +239,7 @@ test('a fold the owner opens, a «+ Add a setting» list and a card just added a
   assert.match(follow, /const by = Math\.min\(box\.bottom - \(view\.bottom - EDGE\), box\.top - \(view\.top \+ top\)\);/, 'as far as its foot needs, no further than its top allows');
   assert.match(follow, /const OWNER = \['wheel', 'touchstart', 'pointerdown', 'keydown'\];/, 'the owner\'s own scroll or press stops it');
   const fold = readFileSync(join(ROOT, 'lib/rows/Fold.svelte'), 'utf8');
-  assert.match(fold, /<summary data-tip=\{tip\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\}>/, 'a fold opened by its heading, not by a choice or a tool');
+  assert.match(fold, /<FoldRow data-tip=\{tip\} \{value\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\}>/, 'a fold opened by its heading, not by a choice or a tool');
   assert.equal((fold.match(/followOpen\(extraPop\?\.closest\('\.menu-group-foot'\)\)/g) ?? []).length, 2, 'the list opened by a press and by a resting mouse');
   const card = readFileSync(join(ROOT, 'lib/rows/Capability.svelte'), 'utf8');
   assert.match(card, /followOpen\(cardEl\);/, 'a card just added');
@@ -244,7 +247,7 @@ test('a fold the owner opens, a «+ Add a setting» list and a card just added a
 
 test('the guard that keeps a control\'s rule out of the lib components stands inside :not(:where()) wherever it stands, so it adds no specificity', () => {
   /** Each place a lib component's descendants are named, and the two functions it stands in. */
-  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice|step-field) \*/g;
+  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice|choice-seg|step-field|kit) \*/g;
   const wrong = [];
   let guards = 0;
   for (const path of [join(ROOT, 'app.css'), ...svelteFiles(ROOT)]) {

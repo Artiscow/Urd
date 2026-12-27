@@ -34,5 +34,5 @@
 </Setting>
 <Setting key="mobileMax">
   <SliderRow label={ta('lbl.launcherMobileMax')} title={ta('tip.nav.launcherMobileMax')} value={siteDraft.nav.launcher?.mobileMax ?? 6} min={1} max={24} step={1}
-    shown={`${siteDraft.nav.launcher?.mobileMax ?? 6}`} oninput={(v) => setLauncher('mobileMax', v === 6 ? undefined : v)} />
+    oninput={(v) => setLauncher('mobileMax', v === 6 ? undefined : v)} />
 </Setting>
