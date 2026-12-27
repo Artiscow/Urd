@@ -3,9 +3,11 @@
   import { getContext } from 'svelte';
   import { ta, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import IconButton from '../lib/kit/IconButton.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import Button from '../lib/kit/Button.svelte';
+  import CardList from '../lib/kit/CardList.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import TextRow from '../lib/kit/TextRow.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import ErrorLine from '../lib/rows/ErrorLine.svelte';
   const ed = getContext('urd-editor');
@@ -53,6 +55,30 @@
     newPluginId = '';
   }
 
+  /** The installed plugin whose card stands open. */
+  let openPlugin = $state(null);
+
+  const pluginName = (id) => pluginInfo[id]?.names?.[currentAdminLang()] ?? pluginInfo[id]?.name ?? id;
+  const versionOf = (id) => pluginInfo[id]?.version ?? '';
+
+  /** What keeps a plugin from working, in words: a manifest that cannot be read, an engine too old, or hosts the live headers leave out. */
+  function pluginNeeds(info) {
+    if (!info) return '';
+    if (info.errors?.length) return info.errors.join('; ');
+    if (!info.satisfied) return ta('plugin.engineMismatch', { required: info.requiresEngine, current: pluginEngine });
+    const hosts = info.csp ? cspMissing(info.csp) : [];
+    return hosts.length ? ta('plugin.cspNeeded', { list: hosts.join(', ') }) : '';
+  }
+
+  /** An installed plugin's card: its name, its version, what it needs, and its switch. */
+  function pluginCard(id) {
+    const on = (pluginsView?.enabled ?? []).includes(id);
+    return {
+      name: pluginName(id), tag: versionOf(id), needs: pluginNeeds(pluginInfo[id]),
+      on, off: Boolean(pluginInfo[id]?.errors?.length), switchTip: ta(on ? 'tip.plugins.on' : 'tip.plugins.off'),
+    };
+  }
+
   function addFoundPlugin(id) {
     ed.pluginsFound = ed.pluginsFound.filter((x) => x !== id);
     setPluginEnabled(id, true);
@@ -63,41 +89,29 @@
   {#if !knownPlugins().length}
     <EmptyState text={ta('plugins.none')} title={ta('hint.plugins.empty')} />
   {/if}
-  {#each knownPlugins() as id (id)}
-    {@const info = pluginInfo[id]}
-    {@const enabled = (pluginsView?.enabled ?? []).includes(id)}
-    <div class="plugin-row" class:plugin-broken={info?.errors?.length}>
-      <span class="plugin-head">
-        <span class="plugin-name">{info?.names?.[currentAdminLang()] ?? info?.name ?? id}</span>
-        {#if info?.version}<span class="plugin-meta">v{info.version}</span>{/if}
-        <IconButton icon={ICONS.bin} danger label={ta('tip.plugins.remove')} onclick={() => removePlugin(id)} />
-      </span>
-      <SwitchRow label={ta('lbl.pluginActive')} title={enabled ? ta('tip.plugins.on') : ta('tip.plugins.off')} checked={enabled}
-        disabled={Boolean(info?.errors?.length)} onchange={(on) => setPluginEnabled(id, on)} />
-      {#if info?.errors?.length}
-        <ErrorLine polite text={info.errors.join('; ')} />
-      {:else if info && !info.satisfied}
-        <ErrorLine polite text={ta('plugin.engineMismatch', { required: info.requiresEngine, current: pluginEngine })} />
-      {:else if info?.csp && cspMissing(info.csp).length}
-        <ErrorLine tone="warn" text={ta('plugin.cspNeeded', { list: cspMissing(info.csp).join(', ') })} />
-      {/if}
-      {#if info?.languages?.length}
-        <ErrorLine tone="note" text={ta('plugin.languages', { list: info.languages.map((l) => l.name).join(', ') })} />
-      {/if}
-    </div>
-  {/each}
+  {#if knownPlugins().length}
+    <!-- Each plugin a card with its version and its switch; open, what it brings, and its removal at the foot -->
+    <CardList items={knownPlugins()} label={ta('panel.plugins')} key={(id) => id} card={pluginCard}
+      isOpen={(i) => openPlugin === knownPlugins()[i]} ontoggle={(i) => (openPlugin = openPlugin === knownPlugins()[i] ? null : knownPlugins()[i])}
+      onswitch={(i, on) => setPluginEnabled(knownPlugins()[i], on)}
+      onremove={(i) => removePlugin(knownPlugins()[i])} removeTip={ta('tip.plugins.remove')}>
+      {#snippet body(id)}
+        {@const languages = pluginInfo[id]?.languages ?? []}
+        {#if languages.length}
+          <ErrorLine tone="note" text={ta('plugin.languages', { list: languages.map((l) => l.name).join(', ') })} />
+        {/if}
+      {/snippet}
+    </CardList>
+  {/if}
   {#if ed.pluginsFound.length}
-    <hr class="gridmenu-divider" />
     <SubHeading text={ta('lbl.pluginsFound')} title={ta('hint.plugins.autoDiscover')} />
-    {#each ed.pluginsFound as id (id)}
-      <div class="plugin-row">
-        <span class="plugin-head">
-          <span class="plugin-name">{pluginInfo[id]?.names?.[currentAdminLang()] ?? pluginInfo[id]?.name ?? id}</span>
-          {#if pluginInfo[id]?.version}<span class="plugin-meta">v{pluginInfo[id].version}</span>{/if}
-          <IconButton icon={ICONS.plus} label={ta('tip.plugins.addFound')} onclick={() => addFoundPlugin(id)} />
-        </span>
-      </div>
-    {/each}
+    <div class="found">
+      {#each ed.pluginsFound as id (id)}
+        <Row raised label={pluginName(id)} value={versionOf(id)}>
+          {#snippet end()}<Button icon={ICONS.plus} data-tip={ta('tip.plugins.addFound')} onclick={() => addFoundPlugin(id)}>{ta('shell.add')}</Button>{/snippet}
+        </Row>
+      {/each}
+    </div>
   {/if}
   {#if pluginDiscovery === 'ok'}
     {#if !ed.pluginsFound.length}
@@ -105,12 +119,20 @@
     {/if}
   {:else}
     <!-- Fallback when repo discovery is unavailable (local server / not logged in) -->
-    <hr class="gridmenu-divider" />
-    <input placeholder={ta('ph.plugins.folder')} bind:value={newPluginId}
+    <TextRow label={ta('lbl.pluginFolder')} placeholder={ta('ph.plugins.folder')} value={newPluginId} oninput={(e) => (newPluginId = e.target.value)} error={pluginError}
       onkeydown={(e) => e.key === 'Enter' && addPlugin()} />
     <button class="ghost action" onclick={addPlugin} disabled={!newPluginId.trim()}>{ta('ui.addPlugin')}</button>
-    {#if pluginError}
-      <ErrorLine text={pluginError} />
-    {/if}
   {/if}
 </div>
+
+<style>
+  .found {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  .found :global(.row-label) {
+    font-weight: 600;
+  }
+</style>

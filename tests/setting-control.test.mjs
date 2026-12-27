@@ -1,5 +1,5 @@
 /**
- * One Urd setting's control (editor/src/settings/SettingControl.svelte) rendered in node through tests/_svelte-loader.mjs: a setting of the `range` kind draws the row kit's slider with its bounds, its value in its unit and its name for a screen reader.
+ * One Urd setting's control (editor/src/settings/SettingControl.svelte) rendered in node through tests/_svelte-loader.mjs: a setting of the `range` kind draws the kit's slider with its bounds, its value in its unit and its name for a screen reader.
  * And where the phone order column stands (editor/src/App.svelte): through the phone view, on the desktop with the Phone panel, never under a table over the stage.
  */
 import { test } from 'node:test';
@@ -7,6 +7,10 @@ import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 import { readFileSync } from 'node:fs';
 
+// The browser globals the editor's state modules touch as they load.
+globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
+globalThis.window = globalThis;
+globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 const { render } = await import('svelte/server');
 const { default: SettingControl } = await import('../editor/src/settings/SettingControl.svelte');
 const { SETTINGS_GROUPS } = await import('../editor/src/lib/settings-model.js');

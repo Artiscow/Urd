@@ -2,7 +2,9 @@
   /* The background editor: the layers of a section, the nav or the footer, each with its settings; `bg` is the target (mutate, keyPrefix, keyId). */
   import { getContext } from 'svelte';
   import ColorPicker from '../lib/ColorPicker.svelte';
-  import Dropdown from '../lib/kit/Dropdown.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
+  import ColourRow from '../lib/kit/ColourRow.svelte';
   import { ta, tp, taApiError } from '$engine/i18n.js';
   import { BG_PATTERNS, PATTERN_SIZE, PATTERN_OPACITY, bgPattern } from '$engine/backgrounds/pattern.js';
   import { slideshowLayer } from '$engine/backgrounds/slideshow.js';
@@ -12,11 +14,15 @@
   import { GALLERY_STYLES, GALLERY_SHAPES, GALLERY_LOOKS, GALLERY_TONES, styleMotion, motionsFor, frameSize, roundable, colouredLook, frameColor } from '$engine/gallery-layout.js';
   import { loadFolderPhotos, parsePhotoSource } from '$engine/photo-source.js';
   import { ICONS } from '../lib/icons.js';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
+  import NumberField from '../lib/kit/NumberField.svelte';
+  import NumberRow from '../lib/kit/NumberRow.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import TextRow from '../lib/kit/TextRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import ListEditor from '../lib/rows/ListEditor.svelte';
-  import CardList from '../lib/rows/CardList.svelte';
+  import ListEditor from '../lib/kit/ListEditor.svelte';
+  import CardList from '../lib/kit/CardList.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const secBox = $derived(ed.secBox);
@@ -142,17 +148,8 @@
     pad.addEventListener('pointercancel', up);
   }
 
-  /* The custom size: the stepper writes `size` as a fraction, clamped to 10-400 %. */
+  /* A size worked out for a picture, a fraction held to 10-400 %. */
   const clampBgSize = (v) => Math.min(4, Math.max(0.1, v));
-
-  function stepBgSize(bg, i, cur, delta) {
-    setBgProp(bg, i, 'size', clampBgSize(Math.round((cur + delta) * 100) / 100));
-  }
-
-  function setBgSizePct(bg, i, pct) {
-    const n = Number(pct);
-    if (Number.isFinite(n)) setBgProp(bg, i, 'size', clampBgSize(n / 100));
-  }
 
   /* «Cover» and «Show all» set the size from the section's and the image's ratios, as a preset to fine-tune. */
   function setBgFillSize(bg, i, layer, mode) {
@@ -233,13 +230,12 @@
     if (!stopsInOrder(stops)) sortGradStops(bg, i);
   }
 
-  /** The stop's own opacity as a percentage, 100 stored as no field. */
-  function setGradAlpha(bg, i, si, percent) {
-    const v = Math.min(100, Math.max(0, Math.round(Number(percent) || 0)));
+  /** The stop's own opacity as a fraction, 1 stored as no field. */
+  function setGradAlpha(bg, i, si, alpha) {
     mutateGradient(bg, i, `edit:${bg.keyPrefix}-${bg.keyId}-${i}-stop${si}-alpha`, (p) => {
       const stop = { ...p.stops[si] };
-      if (v >= 100) delete stop.alpha;
-      else stop.alpha = v / 100;
+      if (alpha >= 1) delete stop.alpha;
+      else stop.alpha = alpha;
       p.stops[si] = stop;
     });
   }
@@ -422,7 +418,6 @@
     <ListEditor items={layer.props.images ?? []} label={ta('group.images')} key={(img, j) => j} card={(img) => ({ name: img.alt ?? '', src: img.src })}
       onmove={(from, to) => moveBgGalleryImage(bg, i, from, to)} onremove={(j) => removeBgGalleryImage(bg, i, j)}>
       {#snippet row(img, j)}
-      <div class="bg-slide">
       <span class="toolbar-row">
         <img class="site-icon-preview" src={img.src} alt="" />
         <IconButton icon={ICONS.pencil} label={ta('tip.bg.editSlide')} onclick={() => editBgPicture(bg, i, j)} />
@@ -431,7 +426,6 @@
         scale={100} unit="%" oninput={(v) => setBgGalleryImageProp(bg, i, j, 'x', v)} />
       <SliderRow label={ta('lbl.focusY')} title={ta('tip.image.focusY')} value={img.y ?? 0.5} min={0} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setBgGalleryImageProp(bg, i, j, 'y', v)} />
-      </div>
       {/snippet}
     </ListEditor>
   {/if}
@@ -439,27 +433,21 @@
 
 {#snippet bgFolderRows(bg, i, layer)}
   {@const fp = galleryView(layer)}
-  <label data-tip={ta('tip.bg.photoSource')}>{ta('lbl.photoSource')}
-    <Dropdown value={fp.source ?? 'upload'}
-      options={[['upload', ta('opt.photoSource.upload')], ['folder', ta('opt.photoSource.folder')]]}
-      onchange={(v) => setBgProp(bg, i, 'source', v)} /></label>
+  <DropdownRow label={ta('lbl.photoSource')} title={ta('tip.bg.photoSource')} value={fp.source ?? 'upload'}
+    options={[['upload', ta('opt.photoSource.upload')], ['folder', ta('opt.photoSource.folder')]]}
+    onchange={(v) => setBgProp(bg, i, 'source', v)} />
   {#if (fp.source ?? 'upload') === 'folder'}
     {@const parsed = parsePhotoSource(fp.folder ?? '')}
     <!-- A Google Photos album and a picture list come in their own order: there is no name or date to sort by -->
     {@const sortable = !parsed || parsed.provider === 'drive' || parsed.provider === 'nextcloud'}
-    <label data-tip={ta('tip.bg.photoFolder')}>{ta('lbl.photoFolder')}
-      <input type="text" class:bad-target={(fp.folder ?? '').trim() && !parsed}
-        value={fp.folder ?? ''} placeholder="https://drive.google.com/drive/folders/..."
-        onchange={(e) => setBgProp(bg, i, 'folder', e.target.value.trim())} /></label>
-    <label data-tip={ta('tip.bg.folderOrder')}>{ta('lbl.folderOrder')}
-      <Dropdown value={sortable || fp.order === 'random' ? (fp.order ?? 'name') : 'name'}
-        options={sortable
-          ? [['name', ta('opt.folderOrder.name')], ['newest', ta('opt.folderOrder.newest')], ['random', ta('opt.folderOrder.random')]]
-          : [['name', ta('opt.folderOrder.listed')], ['random', ta('opt.folderOrder.random')]]}
-        onchange={(v) => setBgProp(bg, i, 'order', v)} /></label>
-    <label data-tip={ta('tip.bg.folderMax')}>{ta('lbl.folderMax')}
-      <input type="number" min="1" max="60" value={fp.folderMax ?? 24}
-        onchange={(e) => setBgProp(bg, i, 'folderMax', Number(e.target.value))} /></label>
+    <TextRow label={ta('lbl.photoFolder')} title={ta('tip.bg.photoFolder')} value={fp.folder ?? ''} placeholder="https://drive.google.com/drive/folders/..." invalid={Boolean((fp.folder ?? '').trim() && !parsed)}
+      onchange={(e) => setBgProp(bg, i, 'folder', e.target.value.trim())} />
+    <DropdownRow label={ta('lbl.folderOrder')} title={ta('tip.bg.folderOrder')} value={sortable || fp.order === 'random' ? (fp.order ?? 'name') : 'name'}
+      options={sortable
+        ? [['name', ta('opt.folderOrder.name')], ['newest', ta('opt.folderOrder.newest')], ['random', ta('opt.folderOrder.random')]]
+        : [['name', ta('opt.folderOrder.listed')], ['random', ta('opt.folderOrder.random')]]}
+      onchange={(v) => setBgProp(bg, i, 'order', v)} />
+    <NumberRow label={ta('lbl.folderMax')} title={ta('tip.bg.folderMax')} value={fp.folderMax ?? 24} min={1} max={60} onchange={(n) => setBgProp(bg, i, 'folderMax', n)} />
     <button type="button" class="ghost action" disabled={!parsed} onclick={() => checkBgFolder(bg, i, layer)}>
       {@html ICONS.eye} {ta('ui.checkFolder')}
     </button>
@@ -470,10 +458,9 @@
 {/snippet}
 
 {#snippet bgMotionRows(bg, i, layer)}
-  <label data-tip={ta('tip.bg.imageMotion')}>{ta('lbl.motion')}
-    <Dropdown value={layer.props.motion ?? 'none'}
-      options={[['none', ta('common.none')], ['kenburns', ta('opt.bgMotion.kenburns')], ['drift', ta('opt.bgMotion.drift')]]}
-      onchange={(v) => setBgProp(bg, i, 'motion', v)} /></label>
+  <DropdownRow label={ta('lbl.motion')} title={ta('tip.bg.imageMotion')} value={layer.props.motion ?? 'none'}
+    options={[['none', ta('common.none')], ['kenburns', ta('opt.bgMotion.kenburns')], ['drift', ta('opt.bgMotion.drift')]]}
+    onchange={(v) => setBgProp(bg, i, 'motion', v)} />
   {#if (layer.props.motion ?? 'none') !== 'none'}
     <SliderRow label={ta('lbl.motionSpeed')} title={ta('tip.bg.motionSpeed')} value={layer.props.motionSpeed ?? 20} min={6} max={60} step={1}
       unit="s" oninput={(v) => setBgProp(bg, i, 'motionSpeed', v)} />
@@ -484,22 +471,19 @@
 <CardList items={layers} label={ta('lbl.background')} key={(layer, i) => i} card={layerCard} {isOpen} ontoggle={toggleLayer}
   onmove={(from, to) => moveBgLayer(bg, from, to)} onremove={(i) => removeBgLayer(bg, i)}>
   {#snippet body(layer, i)}
-    <label data-tip={ta('tip.bg.changeType')}>{ta('lbl.layerType')}
-      <Dropdown value={layer.type} title={ta('tip.bg.changeType')}
-        options={BG_TYPES.map(([id, def]) => [id, def.labelKey ? ta(def.labelKey) : def.label])}
-        onchange={(v) => changeBgLayerType(bg, i, v)} /></label>
+    <DropdownRow label={ta('lbl.layerType')} title={ta('tip.bg.changeType')} value={layer.type}
+      options={BG_TYPES.map(([id, def]) => [id, def.labelKey ? ta(def.labelKey) : def.label])}
+      onchange={(v) => changeBgLayerType(bg, i, v)} />
     {#if layer.type === 'color'}
-      <label data-tip={ta('tip.bg.layerColor')}>{ta('lbl.color')}
-        <ColorPicker value={layer.props.value} tokens={themeSwatches()}
-          label={ta('tip.bg.layerColor')} onchange={(hex) => setBgProp(bg, i, 'value', hex)} /></label>
+      <ColourRow label={ta('lbl.color')} title={ta('tip.bg.layerColor')} value={layer.props.value} tokens={themeSwatches()}
+        onchange={(hex) => setBgProp(bg, i, 'value', hex)} />
       <SliderRow label={ta('lbl.strength')} title={ta('tip.bg.strength')} value={layer.props.opacity ?? 1} min={0.05} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'opacity', v)} />
     {:else if layer.type === 'gradient'}
       {@const g = gradientProps(layer)}
-      <label data-tip={ta('tip.bg.gradKind')}>{ta('blocks.shape')}
-        <Dropdown value={g.kind ?? 'linear'}
-          options={[['linear', ta('opt.grad.linear')], ['radial', ta('opt.grad.radial')]]}
-          onchange={(v) => setGradKind(bg, i, v)} /></label>
+      <ChoiceRow label={ta('blocks.shape')} title={ta('tip.bg.gradKind')} value={g.kind ?? 'linear'}
+        options={[['linear', ta('opt.grad.linear')], ['radial', ta('opt.grad.radial')]]}
+        onchange={(v) => setGradKind(bg, i, v)} />
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="grad-preview" data-tip={ta('tip.bg.gradPreview')} style="background: {gradPreviewCss(g.stops)}"
         onpointerdown={(e) => addGradStopAtPointer(bg, i, e)}>
@@ -513,14 +497,12 @@
         {/each}
       </div>
       {#each g.stops as stop, si (si)}
-        <span class="nav-line grad-stop" onfocusout={(e) => leaveGradStop(e, bg, i, g.stops)}>
+        <span class="grad-stop" onfocusout={(e) => leaveGradStop(e, bg, i, g.stops)}>
           <ColorPicker value={stop.color} tokens={themeSwatches()}
             label={ta('tip.bg.stopColor')} onchange={(hex) => setGradStop(bg, i, si, { color: hex })} />
           <SliderRow compact label={ta('tip.bg.stopAt')} title={ta('tip.bg.stopAt')} value={stop.at ?? 0} min={0} max={100} step={1}
             unit="%" oninput={(v) => setGradAt(bg, i, si, v)} onchange={() => sortAtRest(bg, i)} />
-          <input type="number" class="grad-alpha" min="0" max="100" step="5" value={Math.round((stop.alpha ?? 1) * 100)}
-            data-tip={ta('tip.bg.stopAlpha')} aria-label={ta('tip.bg.stopAlpha')}
-            onchange={(e) => setGradAlpha(bg, i, si, e.target.value)} />
+          <NumberField label={ta('tip.bg.stopAlpha')} value={stop.alpha ?? 1} min={0} max={1} step={5} scale={100} unit="%" onchange={(n) => setGradAlpha(bg, i, si, n)} />
           {#if g.stops.length > 2}
             <IconButton icon={ICONS.bin} danger label={ta('tip.bg.removeStop')} onclick={() => removeGradStop(bg, i, si)} />
           {/if}
@@ -539,18 +521,16 @@
       {/if}
       <SliderRow label={ta('lbl.strength')} title={ta('tip.bg.strength')} value={g.opacity ?? 1} min={0.05} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setGradProp(bg, i, 'opacity', v)} />
-      <label data-tip={ta('tip.bg.motion')}>{ta('lbl.motion')}
-        <Dropdown value={g.animation ?? 'none'}
-          options={GRAD_ANIMATIONS[(g.kind ?? 'linear') === 'radial' ? 'radial' : 'linear']}
-          onchange={(v) => setGradProp(bg, i, 'animation', v)} /></label>
+      <DropdownRow label={ta('lbl.motion')} title={ta('tip.bg.motion')} value={g.animation ?? 'none'}
+        options={GRAD_ANIMATIONS[(g.kind ?? 'linear') === 'radial' ? 'radial' : 'linear']}
+        onchange={(v) => setGradProp(bg, i, 'animation', v)} />
       {#if (g.animation ?? 'none') !== 'none'}
         <SliderRow label={ta('lbl.motionSpeed')} title={ta('tip.bg.motionSpeed')} value={gradientSpeed(g, g.animation)} min={GRAD_SPEED_RANGE.min} max={GRAD_SPEED_RANGE.max} step={1}
           unit="s" oninput={(v) => setGradProp(bg, i, 'speed', v)} />
       {/if}
     {:else if layer.type === 'glow'}
-      <label data-tip={ta('tip.bg.glowColor')}>{ta('lbl.color')}
-        <ColorPicker value={layer.props.color} tokens={themeSwatches()}
-          label={ta('tip.bg.glowColor')} onchange={(hex) => setBgProp(bg, i, 'color', hex)} /></label>
+      <ColourRow label={ta('lbl.color')} title={ta('tip.bg.glowColor')} value={layer.props.color} tokens={themeSwatches()}
+        onchange={(hex) => setBgProp(bg, i, 'color', hex)} />
       <SliderRow label={ta('lbl.posX')} title={ta('tip.bg.glowX')} value={layer.props.x} min={0} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'x', v)} />
       <SliderRow label={ta('lbl.posY')} title={ta('tip.bg.glowY')} value={layer.props.y} min={0} max={1} step={0.01}
@@ -563,13 +543,11 @@
       <SliderRow label={ta('lbl.strength')} title={ta('tip.bg.strength')} value={layer.props.opacity} min={0} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'opacity', v)} />
     {:else if layer.type === 'pattern'}
-      <label data-tip={ta('tip.bg.pattern')}>{ta('lbl.bgPattern')}
-        <Dropdown value={bgPattern(layer.props.pattern)}
-          options={BG_PATTERNS.map((id) => [id, ta(`opt.bgPattern.${id}`)])}
-          onchange={(v) => setBgProp(bg, i, 'pattern', v)} /></label>
-      <label data-tip={ta('tip.bg.patternColor')}>{ta('lbl.color')}
-        <ColorPicker value={layer.props.color ?? 'text'} tokens={themeSwatches()}
-          label={ta('lbl.color')} onchange={(hex) => setBgProp(bg, i, 'color', hex)} /></label>
+      <DropdownRow label={ta('lbl.bgPattern')} title={ta('tip.bg.pattern')} value={bgPattern(layer.props.pattern)}
+        options={BG_PATTERNS.map((id) => [id, ta(`opt.bgPattern.${id}`)])}
+        onchange={(v) => setBgProp(bg, i, 'pattern', v)} />
+      <ColourRow label={ta('lbl.color')} title={ta('tip.bg.patternColor')} value={layer.props.color ?? 'text'} tokens={themeSwatches()}
+        onchange={(hex) => setBgProp(bg, i, 'color', hex)} />
       <SliderRow label={ta('lbl.size')} title={ta('tip.bg.patternSize')} value={layer.props.size ?? PATTERN_SIZE.dflt} min={PATTERN_SIZE.min} max={PATTERN_SIZE.max} step={2}
         unit="px" oninput={(v) => setBgProp(bg, i, 'size', v)} />
       <SliderRow label={ta('lbl.strength')} title={ta('tip.bg.strength')} value={layer.props.opacity ?? PATTERN_OPACITY} min={0} max={1} step={0.01}
@@ -588,28 +566,21 @@
         {/if}
       </span>
       {@const isTile = layer.props.fit === 'tile' || layer.props.fit === 'repeat'}
-      <label data-tip={ta('tip.bg.fit')}>{ta('lbl.imageFit')}
-        <Dropdown value={isTile ? 'tile' : 'plain'}
-          options={[['plain', ta('opt.img.plain')], ['tile', ta('opt.img.tile')]]}
-          onchange={(v) => setBgProp(bg, i, 'fit', v)} /></label>
-      <label data-tip={ta('tip.bg.size')}>{ta('lbl.size')}</label>
-      <div class="sizestep">
-        <button type="button" data-tip={ta('tip.smaller')} aria-label={ta('tip.smaller')} onclick={() => stepBgSize(bg, i, layer.props.size ?? 1, -0.05)}>{@html ICONS.minus}</button>
-        <input type="number" min="10" max="400" value={Math.round((layer.props.size ?? 1) * 100)}
-          onchange={(e) => setBgSizePct(bg, i, e.target.value)} />
-        <span class="sizeunit">%</span>
-        <button type="button" data-tip={ta('tip.larger')} aria-label={ta('tip.larger')} onclick={() => stepBgSize(bg, i, layer.props.size ?? 1, 0.05)}>{@html ICONS.plus}</button>
-      </div>
+      <ChoiceRow label={ta('lbl.imageFit')} title={ta('tip.bg.fit')} value={isTile ? 'tile' : 'plain'}
+        options={[['plain', ta('opt.img.plain')], ['tile', ta('opt.img.tile')]]}
+        onchange={(v) => setBgProp(bg, i, 'fit', v)} />
+      <NumberRow label={ta('lbl.size')} title={ta('tip.bg.size')} value={layer.props.size ?? 1} min={0.1} max={4} step={5} scale={100} unit="%" onchange={(n) => setBgProp(bg, i, 'size', n)} />
       {#if !isTile}
         <div class="sizefill">
           <button type="button" class="ghost" data-tip={ta('tip.bg.cover')} onclick={() => setBgFillSize(bg, i, layer, 'cover')}>{ta('ui.cover')}</button>
           <button type="button" class="ghost" data-tip={ta('opt.fitFrame.contain')} onclick={() => setBgFillSize(bg, i, layer, 'contain')}>{ta('opt.fit.contain')}</button>
         </div>
-        <label data-tip={ta('tip.bg.position')}>{ta('lbl.position')}</label>
-        <div class="focalpad" onpointerdown={(e) => startFocalDrag(e, bg, i, 'xy')}
-          style="--fx:{Math.max(0, Math.min(1, layer.props.x ?? 0.5)) * 100}%; --fy:{Math.max(0, Math.min(1, layer.props.y ?? 0.5)) * 100}%">
-          <span class="focaldot"></span>
-        </div>
+        <Row over label={ta('lbl.position')} title={ta('tip.bg.position')}>
+          <div class="focalpad" onpointerdown={(e) => startFocalDrag(e, bg, i, 'xy')}
+            style="--fx:{Math.max(0, Math.min(1, layer.props.x ?? 0.5)) * 100}%; --fy:{Math.max(0, Math.min(1, layer.props.y ?? 0.5)) * 100}%">
+            <span class="focaldot"></span>
+          </div>
+        </Row>
         <SliderRow label={ta('lbl.horizontal')} title={ta('tip.bg.position')} value={layer.props.x ?? 0.5} min={-0.5} max={1.5} step={0.01}
           scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'x', v)} />
         <SliderRow label={ta('lbl.vertical')} title={ta('tip.bg.position')} value={layer.props.y ?? 0.5} min={-0.5} max={1.5} step={0.01}
@@ -624,10 +595,9 @@
       {#if (layer.props.parallax ?? 0) > 0}
         <SliderRow label={ta('lbl.parallaxStrength')} title={ta('tip.bg.parallaxStrength')} value={layer.props.parallax ?? 0.3} min={0.1} max={1} step={0.01}
           scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'parallax', v)} />
-        <label data-tip={ta('tip.bg.bleed')}>{ta('lbl.bleed')}
-          <Dropdown value={layer.props.bleed ?? 'none'}
-            options={[['none', ta('common.none')], ['up', ta('opt.bleed.up')], ['down', ta('opt.bleed.down')], ['both', ta('opt.brand.both')]]}
-            onchange={(v) => setBgProp(bg, i, 'bleed', v)} /></label>
+        <ChoiceRow label={ta('lbl.bleed')} title={ta('tip.bg.bleed')} value={layer.props.bleed ?? 'none'}
+          options={[['none', ta('common.none')], ['up', ta('opt.bleed.up')], ['down', ta('opt.bleed.down')], ['both', ta('opt.brand.both')]]}
+          onchange={(v) => setBgProp(bg, i, 'bleed', v)} />
       {/if}
     {:else if layer.type === 'slideshow'}
       {@const gp = galleryView(layer)}
@@ -636,15 +606,13 @@
       {@const fixedSeed = (gp.seed ?? 0) > 0}
       {@render bgFolderRows(bg, i, layer)}
       {@render bgImageRows(bg, i, layer)}
-      <label data-tip={ta('tip.bg.galleryStyle')}>{ta('lbl.galleryStyle')}
-        <Dropdown value={gstyle}
-          options={GALLERY_STYLES.map((st) => [st, ta(`opt.galleryStyle.${st}`)])}
-          onchange={(v) => setBgProp(bg, i, 'style', v)} /></label>
+      <DropdownRow label={ta('lbl.galleryStyle')} title={ta('tip.bg.galleryStyle')} value={gstyle}
+        options={GALLERY_STYLES.map((st) => [st, ta(`opt.galleryStyle.${st}`)])}
+        onchange={(v) => setBgProp(bg, i, 'style', v)} />
       {#if gstyle === 'fill'}
-        <label data-tip={ta('tip.bg.slideFit')}>{ta('lbl.imageFit')}
-          <Dropdown value={gp.fit ?? 'cover'}
-            options={[['cover', ta('opt.fit.cover')], ['contain', ta('opt.fit.contain')]]}
-            onchange={(v) => setBgProp(bg, i, 'fit', v)} /></label>
+        <ChoiceRow label={ta('lbl.imageFit')} title={ta('tip.bg.slideFit')} value={gp.fit ?? 'cover'}
+          options={[['cover', ta('opt.fit.cover')], ['contain', ta('opt.fit.contain')]]}
+          onchange={(v) => setBgProp(bg, i, 'fit', v)} />
         <SliderRow label={ta('lbl.secondsPerImage')} title={ta('tip.gallery.interval')} value={gp.interval ?? 12} min={0.5} max={90} step={0.5}
           unit="s" oninput={(v) => setBgProp(bg, i, 'interval', v)} />
         <SliderRow label={ta('lbl.transition')} title={ta('tip.bg.fade')} value={gp.fade ?? 1.5} min={0} max={5} step={0.1}
@@ -653,26 +621,20 @@
           unit="px" oninput={(v) => setBgProp(bg, i, 'blur', v)} />
       {:else}
         {#if gstyle === 'band'}
-          <label data-tip={ta('tip.bg.rows')}>{ta('lbl.galleryRows')}
-            <Dropdown value={String(gp.rows ?? 2)} options={[['1', '1'], ['2', '2']]}
-              onchange={(v) => setBgProp(bg, i, 'rows', Number(v))} /></label>
-          <label data-tip={ta('tip.bg.direction')}>{ta('lbl.photoDirection')}
-            <Dropdown value={gp.direction ?? 'left'}
-              options={[['left', ta('opt.ribbonDir.left')], ['right', ta('opt.ribbonDir.right')]]}
-              onchange={(v) => setBgProp(bg, i, 'direction', v)} /></label>
+          <ChoiceRow label={ta('lbl.galleryRows')} title={ta('tip.bg.rows')} value={String(gp.rows ?? 2)} options={[['1', '1'], ['2', '2']]}
+            onchange={(v) => setBgProp(bg, i, 'rows', Number(v))} />
+          <ChoiceRow label={ta('lbl.photoDirection')} title={ta('tip.bg.direction')} value={gp.direction ?? 'left'}
+            options={[['left', ta('opt.ribbonDir.left')], ['right', ta('opt.ribbonDir.right')]]}
+            onchange={(v) => setBgProp(bg, i, 'direction', v)} />
         {:else}
-          <label data-tip={ta('tip.bg.photoCount')}>{ta('lbl.photoCount')}
-            <input type="number" min={gstyle === 'mosaic' ? 4 : 1} max="20"
-              value={gp.count ?? (gstyle === 'mosaic' ? 12 : 8)}
-              onchange={(e) => setBgProp(bg, i, 'count', Number(e.target.value))} /></label>
-          <label data-tip={ta('tip.bg.galleryRepeat')}>{ta('lbl.galleryRepeat')}
-            <Dropdown value={gp.repeat === true ? 'repeat' : 'once'}
-              options={[['once', ta('opt.galleryRepeat.once')], ['repeat', ta('opt.galleryRepeat.repeat')]]}
-              onchange={(v) => setBgProp(bg, i, 'repeat', v === 'repeat')} /></label>
-          <label data-tip={ta('tip.bg.galleryPlace')}>{ta('lbl.galleryPlace')}
-            <Dropdown value={fixedSeed ? 'fixed' : 'random'}
-              options={[['random', ta('opt.galleryPlace.random')], ['fixed', ta('opt.galleryPlace.fixed')]]}
-              onchange={(v) => setBgProp(bg, i, 'seed', v === 'fixed' ? newSeed() : 0)} /></label>
+          <NumberRow label={ta('lbl.photoCount')} title={ta('tip.bg.photoCount')} value={gp.count ?? (gstyle === 'mosaic' ? 12 : 8)} min={gstyle === 'mosaic' ? 4 : 1} max={20}
+            onchange={(n) => setBgProp(bg, i, 'count', n)} />
+          <DropdownRow label={ta('lbl.galleryRepeat')} title={ta('tip.bg.galleryRepeat')} value={gp.repeat === true ? 'repeat' : 'once'}
+            options={[['once', ta('opt.galleryRepeat.once')], ['repeat', ta('opt.galleryRepeat.repeat')]]}
+            onchange={(v) => setBgProp(bg, i, 'repeat', v === 'repeat')} />
+          <ChoiceRow label={ta('lbl.galleryPlace')} title={ta('tip.bg.galleryPlace')} value={fixedSeed ? 'fixed' : 'random'}
+            options={[['random', ta('opt.galleryPlace.random')], ['fixed', ta('opt.galleryPlace.fixed')]]}
+            onchange={(v) => setBgProp(bg, i, 'seed', v === 'fixed' ? newSeed() : 0)} />
           {#if fixedSeed}
             <button type="button" class="ghost action" data-tip={ta('tip.bg.photoSeed')}
               onclick={() => setBgProp(bg, i, 'seed', newSeed())}>
@@ -688,33 +650,28 @@
           <SliderRow label={ta('lbl.photoTilt')} title={ta('tip.bg.photoTilt')} value={gp.tilt ?? 5} min={0} max={15} step={1}
             unit="°" oninput={(v) => setBgProp(bg, i, 'tilt', v)} />
         {/if}
-        <label data-tip={ta('tip.bg.galleryShape')}>{ta('lbl.galleryShape')}
-          <Dropdown value={gp.shape ?? 'rect'}
-            options={GALLERY_SHAPES.map((sh) => [sh, ta(`opt.galleryShape.${sh}`)])}
-            onchange={(v) => setBgProp(bg, i, 'shape', v)} /></label>
-        <label data-tip={ta('tip.bg.galleryLook')}>{ta('lbl.galleryLook')}
-          <Dropdown value={gp.look ?? 'shadow'}
-            options={GALLERY_LOOKS.map((lk) => [lk, ta(`opt.galleryLook.${lk}`)])}
-            onchange={(v) => setBgProp(bg, i, 'look', v)} /></label>
+        <DropdownRow label={ta('lbl.galleryShape')} title={ta('tip.bg.galleryShape')} value={gp.shape ?? 'rect'}
+          options={GALLERY_SHAPES.map((sh) => [sh, ta(`opt.galleryShape.${sh}`)])}
+          onchange={(v) => setBgProp(bg, i, 'shape', v)} />
+        <DropdownRow label={ta('lbl.galleryLook')} title={ta('tip.bg.galleryLook')} value={gp.look ?? 'shadow'}
+          options={GALLERY_LOOKS.map((lk) => [lk, ta(`opt.galleryLook.${lk}`)])}
+          onchange={(v) => setBgProp(bg, i, 'look', v)} />
         {#if colouredLook(gp.look)}
-          <label data-tip={ta('tip.bg.frameColor')}>{ta('lbl.frameColor')}
-            <ColorPicker value={frameColor(gp.look, gp.frameColor)} tokens={themeSwatches()} allowClear
-              label={ta('tip.bg.frameColor')} onchange={(hex) => setBgProp(bg, i, 'frameColor', hex ?? '')} /></label>
+          <ColourRow label={ta('lbl.frameColor')} title={ta('tip.bg.frameColor')} value={frameColor(gp.look, gp.frameColor)} tokens={themeSwatches()} allowClear={Boolean(gp.frameColor)}
+            onchange={(hex) => setBgProp(bg, i, 'frameColor', hex ?? '')} />
         {/if}
         {#if roundable(gp.shape) && (gp.look ?? 'shadow') !== 'polaroid'}
           <SliderRow label={ta('lbl.rounding')} title={ta('tip.bg.photoRadius')} value={gp.radius ?? 5} min={0} max={48} step={1}
             unit="px" oninput={(v) => setBgProp(bg, i, 'radius', v)} />
         {/if}
       {/if}
-      <label data-tip={ta('tip.bg.galleryTone')}>{ta('lbl.galleryTone')}
-        <Dropdown value={gp.tone ?? 'natural'}
-          options={GALLERY_TONES.map((tn) => [tn, ta(`opt.galleryTone.${tn}`)])}
-          onchange={(v) => setBgProp(bg, i, 'tone', v)} /></label>
+      <DropdownRow label={ta('lbl.galleryTone')} title={ta('tip.bg.galleryTone')} value={gp.tone ?? 'natural'}
+        options={GALLERY_TONES.map((tn) => [tn, ta(`opt.galleryTone.${tn}`)])}
+        onchange={(v) => setBgProp(bg, i, 'tone', v)} />
       {#if motionsFor(gstyle).length > 1}
-        <label data-tip={ta('tip.bg.photoMotion')}>{ta('lbl.motion')}
-          <Dropdown value={gmotion}
-            options={motionsFor(gstyle).map((m) => [m, m === 'none' ? ta('common.none') : ta(`opt.galleryMotion.${m}`)])}
-            onchange={(v) => setBgProp(bg, i, 'motion', v)} /></label>
+        <DropdownRow label={ta('lbl.motion')} title={ta('tip.bg.photoMotion')} value={gmotion}
+          options={motionsFor(gstyle).map((m) => [m, m === 'none' ? ta('common.none') : ta(`opt.galleryMotion.${m}`)])}
+          onchange={(v) => setBgProp(bg, i, 'motion', v)} />
       {/if}
       {#if gmotion === 'crossfade' && gstyle !== 'fill'}
         <SliderRow label={ta('lbl.secondsPerImage')} title={ta('tip.gallery.interval')} value={gp.interval ?? 12} min={0.5} max={90} step={0.5}
@@ -741,10 +698,9 @@
         {layer.props.poster ? ta('ui.changeImage') : ta('ui.choosePoster')}
         <input type="file" accept="image/*" onchange={(e) => setBgPoster(bg, i, e)} />
       </label>
-      <label data-tip={ta('tip.bg.fit')}>{ta('lbl.imageFit')}
-        <Dropdown value={layer.props.fit ?? 'cover'}
-          options={[['cover', ta('opt.fit.cover')], ['contain', ta('opt.fit.contain')]]}
-          onchange={(v) => setBgProp(bg, i, 'fit', v)} /></label>
+      <ChoiceRow label={ta('lbl.imageFit')} title={ta('tip.bg.fit')} value={layer.props.fit ?? 'cover'}
+        options={[['cover', ta('opt.fit.cover')], ['contain', ta('opt.fit.contain')]]}
+        onchange={(v) => setBgProp(bg, i, 'fit', v)} />
       <SliderRow label={ta('lbl.horizontal')} title={ta('tip.bg.videoFocus')} value={layer.props.x ?? 0.5} min={0} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'x', v)} />
       <SliderRow label={ta('lbl.vertical')} title={ta('tip.bg.videoFocus')} value={layer.props.y ?? 0.5} min={0} max={1} step={0.01}
@@ -759,8 +715,7 @@
     {/if}
   {/snippet}
 </CardList>
-<label data-tip={ta('tip.bg.newLayer')}>{ta('lbl.newLayer')}
-  <Dropdown value={newBgType}
-    options={BG_TYPES.map(([id, def]) => [id, def.labelKey ? ta(def.labelKey) : def.label])}
-    onchange={(v) => (newBgType = v)} /></label>
+<DropdownRow label={ta('lbl.newLayer')} title={ta('tip.bg.newLayer')} value={newBgType}
+  options={BG_TYPES.map(([id, def]) => [id, def.labelKey ? ta(def.labelKey) : def.label])}
+  onchange={(v) => (newBgType = v)} />
 <button class="ghost action" onclick={() => addBgLayer(bg, newBgType)}>{ta('ui.addLayer')}</button>

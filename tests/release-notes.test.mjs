@@ -73,7 +73,7 @@ test('a link leads only to an http or https address, and no tag in the notes bec
   const notes = readFileSync(new URL('../editor/src/lib/ReleaseNotes.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(notes, /\{@html/, 'the panel draws the notes with its own elements, never as HTML');
   assert.match(notes, /<a href=\{n\.href\} target="_blank" rel="noopener noreferrer">/);
-  assert.match(notes, /<Fold id=\{`\$\{place\}-\$\{i\}`\} surface="update" title=\{plainText\(b\.summary\) \|\| /, 'a fold in the notes is the row kit\'s Fold');
+  assert.match(notes, /<Fold id=\{`\$\{place\}-\$\{i\}`\} surface="update" title=\{plainText\(b\.summary\) \|\| /, 'a fold in the notes is the kit\'s Fold');
   assert.equal(plainText(parseInline('<b>The phone</b> and `code`')), 'The phone and code');
 });
 

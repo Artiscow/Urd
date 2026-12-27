@@ -156,21 +156,20 @@ test('a small window names its tool with the bar\'s drawing and holds the way to
   assert.doesNotMatch(full, /menu-full|block-menu-icon/, 'the full menu has neither');
   const row = find(parseHtml(small), (n) => n.attrs['data-pin'] === 'design')[0];
   assert.ok(row && row.attrs['data-own'] !== undefined, 'the design row holds a design of its own');
-  assert.ok(!row.children.some((c) => hasClass(c, 'setting-reset')), 'its way back stands in the head, not over the pictures');
+  assert.ok(!wayBackIn(row), 'its way back stands in the head, not over the pictures');
 });
 
 test('«Settings in a group» stands in a fold\'s foot in the full menu, under the rows, and a small window shows the whole group', () => {
-  const fold = readFileSync(new URL('../editor/src/lib/rows/Fold.svelte', import.meta.url), 'utf8');
+  const fold = readFileSync(new URL('../editor/src/lib/kit/Fold.svelte', import.meta.url), 'utf8');
   assert.match(fold, /const menued = \$derived\([^\n]*&& !small\);/, 'a small window hides none of its group');
-  const markup = fold.slice(fold.indexOf('<div class="group-items"'));
-  assert.ok(markup.indexOf('{@render children()}') < markup.indexOf('class="menu-group-foot"'), 'the foot stands under the rows');
-  const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  const list = css.slice(css.indexOf('.menu-extra-list {'), css.indexOf('}', css.indexOf('.menu-extra-list {')));
+  const markup = fold.slice(fold.indexOf('<div class="fold-rows"'));
+  assert.ok(markup.indexOf('{@render children()}') < markup.indexOf('class="foot"'), 'the foot stands under the rows');
+  const list = fold.slice(fold.indexOf('  .extra {'), fold.indexOf('}', fold.indexOf('  .extra {')));
   assert.ok(list && !/position:\s*absolute/.test(list), 'the list opens in place, pushing what follows down');
   // The list takes an added row away again: the row's own way back first, asked for by an event the row answers, then hidden.
   assert.match(fold, /onclick=\{\(\) => takeAway\(name\)\}/, 'an added row is listed to take away');
   assert.match(fold, /dispatchEvent\(new CustomEvent\('setting-back'\)\)[\s\S]*folds\.hide\(surface, id, name\)/, 'taken away: back to the standard, then hidden');
-  assert.match(readFileSync(new URL('../editor/src/lib/rows/Setting.svelte', import.meta.url), 'utf8'), /addEventListener\('setting-back', back\)/, 'a setting row answers with its own way back');
+  assert.match(readFileSync(new URL('../editor/src/lib/kit/Setting.svelte', import.meta.url), 'utf8'), /const asked = \(\) => \{ if \(own\) back\(\); \};\s*node\.addEventListener\('setting-back', asked\);/, 'a setting row answers with its own way back');
   // A mouse resting on the chip opens the list; a touch does not (docs/CODE-RULES.md, hybrid devices).
   assert.match(fold, /function hoverIn\(event\) \{\s*if \(event\.pointerType !== 'mouse'\) return;/);
 });
@@ -187,12 +186,12 @@ test('the announcement is an extra: offered while it is off, a card of its setti
   }
 });
 
-test('a plugin block\'s link field draws the link field the core blocks have, with where it goes', () => {
+test('a plugin block\'s link field draws the link row the core blocks have, with where it goes', () => {
   const context = new Map([['urd-editor', handleFor(block('plugin-thing', { more: { page: 'hjem', target: 'kontakt' } }, {}))]]);
   const { body } = render(ElementMenu, { props: { wide: true, query: '' }, context });
-  assert.match(body, /class="link-field[^"]*"/);
+  assert.match(body, /class="kit link-line[ "]/);
   assert.match(body, /More/);
-  assert.match(body, /Hjem › #kontakt/);
+  assert.match(body, /value="Hjem › #kontakt"/);
 });
 
 test('Pinned shows a block type\'s own settings first, then the shared ones', () => {
@@ -242,6 +241,11 @@ function find(node, pick, out = []) {
 }
 /** The pin ids of the setting rows under `node`, in order. */
 const pinsIn = (node) => (node ? find(node, (n) => n.attrs['data-pin'] !== undefined).map((n) => n.attrs['data-pin']) : []);
+/** Whether a setting shows its way back: beside the name of the row in it, or beside what it holds where that is no row (Setting.svelte). */
+const wayBackIn = (setting) => find(setting, (n) => hasClass(n, 'row-back')).length > 0 || setting.children.some((n) => hasClass(n, 'btn-icon'));
+/** A fold's name, and its rows but its foot. */
+const foldName = (fold) => find(find(fold, (n) => hasClass(n, 'fold-row'))[0], (n) => hasClass(n, 'name'))[0]?.text.trim();
+const foldRows = (fold) => find(fold, (n) => hasClass(n, 'fold-rows'))[0].children.filter((n) => !hasClass(n, 'foot'));
 /** Whether a node holds anything a reader would see: words, a control, a picture. */
 const holdsSomething = (node) => node.text.trim() !== '' || ['input', 'img', 'svg', 'button', 'textarea', 'select'].includes(node.tag) || node.children.some(holdsSomething);
 
@@ -278,9 +282,7 @@ test('the menu frame: no fold left empty, no area holding an empty part, and no 
           assert.deepEqual(pins.filter((id, i) => pins.indexOf(id) !== i), [], `${where}: a setting drawn twice`);
           if (choice.pinned === all) assert.deepEqual(all.filter((id) => !pinsIn(pinned).includes(id)), [], `${where}: every pinned setting stands in Pinned`);
           for (const fold of find(tree, (n) => n.tag === 'details')) {
-            const items = find(fold, (n) => hasClass(n, 'group-items'))[0];
-            const inside = items.children.filter((n) => !hasClass(n, 'menu-group-foot'));
-            assert.ok(inside.some(holdsSomething), `${where}: the fold «${find(fold, (n) => hasClass(n, 'menu-group-title'))[0]?.text.trim()}» stands empty`);
+            assert.ok(foldRows(fold).some(holdsSomething), `${where}: the fold «${foldName(fold)}» stands empty`);
           }
           for (const area of areas) {
             for (const part of area.children.filter((n) => !hasClass(n, 'emenu-head'))) assert.ok(holdsSomething(part), `${where}: an empty ${part.tag}.${part.attrs.class} in an area`);
@@ -298,18 +300,17 @@ function controlOf(node) {
   const has = (pick) => all.some(pick);
   const cls = (n, c) => (n.attrs.class ?? '').split(/\s+/).includes(c);
   if (has((n) => cls(n, 'row-picture'))) return 'picture';
-  if (has((n) => cls(n, 'link-field'))) return 'link';
+  if (has((n) => cls(n, 'link-line'))) return 'link';
   if (has((n) => n.tag === 'input' && n.attrs.type === 'checkbox')) return 'switch';
-  if (has((n) => cls(n, 'choice'))) return 'segment';
+  if (has((n) => cls(n, 'choice-seg') || cls(n, 'tabs'))) return 'segment';
   if (has((n) => cls(n, 'dd'))) return 'dropdown';
   if (has((n) => n.tag === 'input' && n.attrs.type === 'range')) return 'slider';
   if (has((n) => cls(n, 'step-field'))) return 'stepper';
-  if (has((n) => n.tag === 'input' && n.attrs.type === 'number')) return 'number';
   if (has((n) => cls(n, 'cp'))) return 'colour';
   return 'other';
 }
 
-/** Every block type, core and plugin, its menu built from the row kit (0.7.30.4 and 0.7.30.5). */
+/** Every block type, core and plugin, its menu built from the kit (0.7.30.4 and 0.7.30.5). */
 const KIT_TYPES = Object.keys(BLOCKS);
 const PIN_IDS = ['fit', 'phone', 'size', 'design', 'phoneDesign', 'phoneView', 'card', 'limit', 'subscribe', 'align', 'textBox', 'goesTo', 'imgFit', 'radius', 'videoSource', 'iconSize', 'iconColor', 'shapeColor', 'thickness', 'columns', 'ribbonMotion', 'speed', 'tableLines', 'sendMode', 'vippsButton', 'paypalButton', 'seconds', 'loop', 'zoom'];
 
@@ -321,9 +322,9 @@ test('a setting draws the same control with the same words, and the same way bac
         setQuickChoice(type, choice);
         const { areas, pinned } = menuOf(type, props, true);
         const where = inPinned ? [pinned].filter(Boolean) : areas;
-        // A row's control and its words (its label, its options and its value), all but the dimmed default under a row in its area, and whether it shows its way back
-        const wordsOf = (n) => (hasClass(n, 'setting-source') ? '' : `${n.text} ${n.children.map(wordsOf).join(' ')}`);
-        const own = (n) => (n.children.some((c) => hasClass(c, 'setting-reset')) ? ' (own)' : '');
+        // A row's control and its words (its label, its options and its value), and whether it shows its way back
+        const wordsOf = (n) => `${n.text} ${n.children.map(wordsOf).join(' ')}`;
+        const own = (n) => (wayBackIn(n) ? ' (own)' : '');
         return Object.fromEntries(where.flatMap((n) => find(n, (x) => x.attrs['data-pin'] !== undefined))
           .map((n) => [n.attrs['data-pin'], `${controlOf(n)}${own(n)}: ${wordsOf(n).replace(/\s+/g, ' ').trim()}`]));
       };
@@ -348,13 +349,11 @@ test('no fold holds one setting alone, with nothing pinned or with the defaults 
           const context = new Map([['urd-editor', handleFor(block(type, props, {}), viewMode)]]);
           const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
           for (const fold of find(tree, (n) => n.tag === 'details' && !hasClass(n, 'bare'))) {
-            const items = find(fold, (n) => hasClass(n, 'group-items'))[0];
-            const rows = items.children.filter((n) => !hasClass(n, 'menu-group-foot'));
-            const list = find(items, (n) => hasClass(n, 'row-list')).length > 0;
-            const title = find(fold, (n) => hasClass(n, 'menu-group-title'))[0]?.text.trim();
-            // A setting with what belongs to it standing in its row (Setting.svelte) counts as each of the rows it holds, and the frame's grid as each of its numbers
-            const seen = (n) => (hasClass(n, 'setting') ? find(n, (x) => hasClass(x, 'setting-body'))[0]?.children.length ?? 1 : hasClass(n, 'frame-grid') ? n.children.length : 1);
-            if (!list && rows.reduce((sum, n) => sum + seen(n), 0) === 1) alone.push(`${type} ${JSON.stringify(props).slice(0, 40)} ${viewMode} ${choice === NO_CHOICE ? 'defaults' : 'none'} pinned: «${title}»`);
+            const rows = foldRows(fold);
+            const list = find(fold, (n) => n.attrs.role === 'list').length > 0;
+            // A setting with what belongs to it standing in its row (Setting.svelte) counts as each of the rows it holds, and the frame's numbers as each of them
+            const seen = (n) => (hasClass(n, 'setting') ? find(n, (x) => hasClass(x, 'body'))[0]?.children.length ?? 1 : hasClass(n, 'numbers') ? n.children.length : 1);
+            if (!list && rows.reduce((sum, n) => sum + seen(n), 0) === 1) alone.push(`${type} ${JSON.stringify(props).slice(0, 40)} ${viewMode} ${choice === NO_CHOICE ? 'defaults' : 'none'} pinned: «${foldName(fold)}»`);
           }
         }
       }
@@ -424,8 +423,7 @@ test('a block with designs has its design row first in Style, or in Pinned while
           continue;
         }
         if (inPinned) assert.ok(!pinsIn({ children: style }).includes('design'), `${type}: the design stands in Pinned, not again in Style`);
-        // The looks stand first in Style, side by side in their grid, the design first among them
-        const first = style[0] && hasClass(style[0], 'look-rows') ? style[0].children.find((n) => n.attrs?.['data-pin']) : style[0];
+        const first = style[0];
         if (!inPinned) assert.equal(first?.attrs['data-pin'], 'design', `${type} ${wide ? 'wide' : 'narrow'}: the design row first in Style`);
         assert.ok(inPinned || find({ children: [first] }, (n) => hasClass(n, 'row-picture')).length === 1, `${type}: the design row is a picture row`);
       }
@@ -496,16 +494,17 @@ test('the image\'s and the calendar\'s own capabilities stand as cards while the
   }
 });
 
-test('a one-switch capability is a card of one line whose chip is its switch', () => {
+test('a capability of one switch is drawn as its switch alone, with no name and bin over it', () => {
   keepCapability('b1', 'decor');
   setQuickChoice('text', { pinned: [], removed: PIN_IDS });
   const draw = (decor) => parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context: new Map([['urd-editor', handleFor(block('text', {}, { decor }))]]) }).body);
   for (const decor of [true, false]) {
-    const card = find(draw(decor), (n) => n.attrs['data-cap'] === 'decor')[0];
-    assert.ok(card && hasClass(card, 'cap-single'), 'the card stands, one line');
-    const chip = find(card, (n) => hasClass(n, 'cap-chip'))[0];
-    assert.equal(chip?.attrs['aria-checked'], String(decor), `the chip tells the switch, ${decor ? 'on' : 'off'}`);
-    assert.equal(find(card, (n) => hasClass(n, 'cap-body')).length, 0, 'no rows under its line');
+    const group = find(draw(decor), (n) => n.attrs['data-cap'] === 'decor')[0];
+    assert.ok(group, 'the group stands');
+    const row = find(group, (n) => hasClass(n, 'row-switch'));
+    assert.equal(row.length, 1, 'as one row');
+    assert.equal(find(row[0], (n) => n.attrs.role === 'switch')[0]?.attrs.checked !== undefined, decor, `its switch ${decor ? 'on' : 'off'}`);
+    assert.equal(find(group, (n) => hasClass(n, 'group-head') || hasClass(n, 'rows')).length, 0, 'and nothing over or under it');
   }
   setQuickChoice('text', NO_CHOICE);
   dropCapability('b1', 'decor');
@@ -536,10 +535,11 @@ test('what belongs to the size and the fit stands under their line, in Placement
     const context = new Map([['urd-editor', handleFor(block('text', {}, extra))]]);
     return parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
   };
-  const count = (node, name) => find(node, (n) => hasClass(n, name)).length;
+  /** How many rows under a node are named by a key: the size, its text's bounds, the fit and its smallest scale. */
+  const count = (node, key) => find(node, (n) => hasClass(n, 'row-label') && n.text.trim() === key).length;
   // In Placement, with the pins drawn: the size's text bounds and the fit's smallest scale stand in the row, under its line.
   const areas = draw({ pinned: [], removed: PIN_IDS });
-  for (const [pin, control, part] of [['size', 'row-slider', 'frame-grid'], ['fit', 'choice', 'row-slider']]) {
+  for (const [pin, control, part] of [['size', 'lbl.scale', 'lbl.scaleMin'], ['fit', 'lbl.fit', 'lbl.fitMin']]) {
     const row = find(areas, (n) => n.attrs['data-pin'] === pin)[0];
     assert.ok(row, `the ${pin} row is drawn`);
     const line = find(row, (n) => hasClass(n, 'pin-line'))[0];
@@ -551,9 +551,8 @@ test('what belongs to the size and the fit stands under their line, in Placement
   // In Pinned: the pinned size brings its bounds and the pinned fit its smallest scale, each in its own row as in Placement.
   const pinned = find(draw({ pinned: ['size', 'fit'], removed: [] }), (n) => hasClass(n, 'emenu-pinned'))[0];
   assert.ok(pinned, 'Pinned is drawn');
-  assert.equal(count(pinned, 'frame-grid'), 1, 'the size\'s bounds stand in Pinned');
-  assert.equal(count(pinned, 'row-slider'), 2, 'the size\'s slider and the fit\'s smallest scale stand in Pinned');
-  for (const [pin, part] of [['size', 'frame-grid'], ['fit', 'row-slider']]) {
+  for (const key of ['lbl.scale', 'lbl.scaleMin', 'lbl.scaleMax', 'lbl.fit', 'lbl.fitMin']) assert.equal(count(pinned, key), 1, `${key} stands in Pinned`);
+  for (const [pin, part] of [['size', 'lbl.scaleMin'], ['fit', 'lbl.fitMin']]) {
     const row = find(pinned, (x) => x.attrs['data-pin'] === pin)[0];
     assert.equal(count(row, part), 1, `what belongs to ${pin} stands in its row in Pinned`);
   }
@@ -565,10 +564,10 @@ test('what belongs to the size and the fit stands under their line, in Placement
  * The rows that stand as plain rows by rule, with no way back, by the block type (or any, `*`) and the key of their words or of their tooltip: the frame's numbers and sizes, a block's kind, the content a block shows, a picker of what the rows below it edit, and a swatch grid whose swatches clear themselves.
  */
 const PLAIN_ROWS = {
-  '* frame.x': 'the frame', '* frame.y': 'the frame', '* frame.w': 'the frame', '* frame.h': 'the frame', '* frame.z': 'the frame', '* frame.rot': 'the frame',
+  '* tip.frame.x': 'the frame', '* tip.frame.y': 'the frame', '* tip.frame.w': 'the frame', '* tip.frame.h': 'the frame', '* tip.frameZ': 'the frame', '* tip.frame.rot': 'the frame',
   'gallery lbl.ribbonHeight': 'the band\'s height is its frame\'s',
   'shape lbl.length': 'a line\'s length is its frame\'s width',
-  'shape lbl.sizePx': 'a shape\'s size is its frame',
+  'shape lbl.size': 'a shape\'s size is its frame',
   'calendar lbl.view': 'the calendar\'s kind',
   'calendar tip.calendar.fieldStyle': 'chooses the field the rows under it style',
   'calendar tip.calendar.useSource': 'the site\'s calendars this block shows, the content it shows',
@@ -581,25 +580,23 @@ test('every control in a block\'s menu stands in a setting row, but for a list a
   const wordsOf = (n) => `${n.text} ${n.children.map(wordsOf).join(' ')}`.replace(/\s+/g, ' ').trim();
   const kindOf = (n) => {
     if (n.tag === 'input' && n.attrs.type === 'checkbox') return 'switch';
-    if (hasClass(n, 'choice')) return 'segment';
+    if (hasClass(n, 'choice-seg') || hasClass(n, 'tabs')) return 'segment';
     if (hasClass(n, 'dd')) return 'dropdown';
     if (n.tag === 'input' && n.attrs.type === 'range') return 'slider';
     if (hasClass(n, 'step-field')) return 'stepper';
-    if (n.tag === 'input' && n.attrs.type === 'number') return 'number';
     if (hasClass(n, 'cp')) return 'colour';
     if (hasClass(n, 'row-picture') || hasClass(n, 'look-choice')) return 'picker';
     if (n.tag === 'button' && n.attrs['aria-pressed'] !== undefined) return 'toggle';
     if (n.attrs.role === 'switch') return 'switch';
     return null;
   };
-  const ROWS = ['row-switch', 'choice', 'row-select', 'row-slider', 'ctl-row', 'field-stack', 'cal-slot'];
   const loose = new Set();
   // A list's rows are what the owner writes and orders, so the walk leaves a list alone.
   const walk = (n, inside, row, type) => {
-    if (hasClass(n, 'row-list')) return;
-    // A one-switch capability's card is its setting row, with its way back (lib/rows/Capability.svelte).
-    const here = inside || hasClass(n, 'setting') || hasClass(n, 'cap-single');
-    const rowHere = n.tag === 'label' || ROWS.some((c) => hasClass(n, c)) ? n : row;
+    if (n.attrs.role === 'list') return;
+    // A capability of one switch is its setting row (AddedGroup.svelte).
+    const here = inside || hasClass(n, 'setting') || Boolean(capability(n.attrs['data-cap'])?.single);
+    const rowHere = hasClass(n, 'row') || hasClass(n, 'row-slider') ? n : row;
     const kind = kindOf(n);
     if (!kind) {
       for (const c of n.children) walk(c, here, rowHere, type);
@@ -649,8 +646,8 @@ test('a switch is its own way back: its row draws no reset, and still says it ho
   const switched = rows.filter((n) => find(n, (x) => hasClass(x, 'row-switch')).length);
   const others = rows.filter((n) => !find(n, (x) => hasClass(x, 'row-switch')).length);
   assert.ok(switched.length && others.length, 'the block holds a switch and a number of its own');
-  for (const row of switched) assert.ok(!row.children.some((c) => hasClass(c, 'setting-reset')), 'a switch\'s row draws no reset');
-  for (const row of others) assert.ok(row.children.some((c) => hasClass(c, 'setting-reset')), 'another row draws its reset');
+  for (const row of switched) assert.ok(!wayBackIn(row), 'a switch\'s row draws no reset');
+  for (const row of others) assert.ok(wayBackIn(row), 'another row draws its reset');
 });
 
 test('a capability\'s card stands while the block uses it or took it, in the search\'s copy and in its tool\'s panel, and nowhere else', () => {
@@ -660,22 +657,22 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
     const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '', ...menuProps }, context }).body);
     setQuickChoice('text', NO_CHOICE);
     const card = (id) => find(tree, (n) => n.attrs['data-cap'] === id)[0] ?? null;
-    return { card, takes: (id) => Boolean(card(id) && find(card(id), (n) => hasClass(n, 'cap-remove')).length) };
+    return { card, takes: (id) => Boolean(card(id) && find(card(id), (n) => hasClass(n, 'danger')).length) };
   };
   // Folded cards: the card's name folds it to one line saying its value, kept for the session; the search's copy never folds.
   setCapAddPref('folded');
   try {
     const motion = { animation: { type: 'fade-in', props: { duration: 600 } } };
     const openCard = draw({}, motion).card('motion');
-    assert.equal(find(openCard, (n) => hasClass(n, 'cap-fold'))[0].attrs['aria-expanded'], 'true', 'a card stands open until it is folded');
-    assert.ok(find(openCard, (n) => hasClass(n, 'cap-body')).length, 'with its settings');
+    assert.equal(find(openCard, (n) => hasClass(n, 'fold'))[0].attrs['aria-expanded'], 'true', 'a group stands open until it is folded');
+    assert.ok(find(openCard, (n) => hasClass(n, 'rows')).length, 'with its settings');
     folds.set('cap-folded', 'motion', true);
     const foldedCard = draw({}, motion).card('motion');
-    assert.equal(find(foldedCard, (n) => hasClass(n, 'cap-fold'))[0].attrs['aria-expanded'], 'false');
-    assert.equal(find(foldedCard, (n) => hasClass(n, 'cap-body')).length, 0, 'folded to its line');
-    assert.equal(find(foldedCard, (n) => hasClass(n, 'cap-value'))[0]?.text.trim(), 'Fade', 'saying its value, the entrance by its name');
+    assert.equal(find(foldedCard, (n) => hasClass(n, 'fold'))[0].attrs['aria-expanded'], 'false');
+    assert.equal(find(foldedCard, (n) => hasClass(n, 'rows')).length, 0, 'folded to its line');
+    assert.equal(find(foldedCard, (n) => hasClass(n, 'value'))[0]?.text.trim(), 'Fade', 'saying its value, the entrance by its name');
     const searched = draw({}, motion, { query: 'motion' }).card('motion');
-    assert.equal(find(searched, (n) => hasClass(n, 'cap-fold')).length, 0, 'the search\'s copy never folds');
+    assert.equal(find(searched, (n) => hasClass(n, 'fold')).length, 0, 'the search\'s copy never folds');
   } finally {
     folds.set('cap-folded', 'motion', false);
     setCapAddPref('head');
@@ -688,7 +685,8 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
   for (const id of ['motion', 'text-box', 'sticky', 'link-target', 'decor', 'phone']) assert.equal(bare.card(id), null, `${id}: no card on a block that does not use it`);
   // In use: its card, with the way back.
   const used = draw({ box: true }, { animation: { type: 'fade-in', props: { duration: 600 } }, sticky: { offset: 16, until: null }, anchor: 'priser', decor: true });
-  for (const id of ['motion', 'text-box', 'sticky', 'link-target', 'decor']) assert.ok(used.takes(id), `${id}: a card with its way back while in use`);
+  for (const id of ['motion', 'text-box', 'sticky', 'link-target']) assert.ok(used.takes(id), `${id}: a group with its bin while in use`);
+  assert.ok(used.card('decor') && !used.takes('decor'), 'a group of one switch is taken back by the switch, so it has no bin');
   // Taken this session but holding nothing yet: its card stays.
   keepCapability('b1', 'motion');
   assert.ok(draw({}).takes('motion'), 'a capability taken this session stands before it holds a value');
@@ -894,7 +892,7 @@ test('a place typed and left is looked up once, a slow reply never takes over fr
 });
 
 test('the fold\'s watch on its rows never watches an attribute its own pass sets, so the pass never calls itself', () => {
-  const fold = editorSource('lib/rows/Fold.svelte');
+  const fold = editorSource('lib/kit/Fold.svelte');
   const names = Object.fromEntries([...fold.matchAll(/const (\w+) = '([\w-]+)';/g)].map((m) => [m[1], m[2]]));
   const attribute = (arg) => (arg.startsWith("'") ? arg.slice(1, -1) : names[arg]);
   const set = [
@@ -916,10 +914,10 @@ test('the fold\'s watch on its rows never watches an attribute its own pass sets
 });
 
 test('a setting\'s way back is an undo step of its own wherever it is pressed, never joined to the change before it', () => {
-  const setting = editorSource('lib/rows/Setting.svelte');
+  const setting = editorSource('lib/kit/Setting.svelte');
   assert.match(setting, /const goBack = \(\) => \(reset \? reset\(\) : group\.resetKey\(key\)\);/, 'the way back is one function');
   const uses = [...setting.matchAll(/[^\n]*\bgoBack\b[^\n]*/g)].map((m) => m[0].trim()).filter((line) => !line.startsWith('const goBack ='));
-  assert.ok(uses.length >= 4, 'the reset, the fold\'s ask, the row kit\'s and the small window\'s head');
+  assert.ok(uses.length >= 2, 'the one step the rows and the fold ask for, and the small window\'s head');
   for (const line of uses) {
     // Run as a step of its own, or offered to the small window's head, which runs it so.
     const rest = line.replaceAll('historyState.asOwnStep(goBack)', '').replace('head.offer(headOwner, own ? goBack : null)', '');

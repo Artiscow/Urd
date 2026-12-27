@@ -1,5 +1,5 @@
 /**
- * Reordering a flat list by dragging a row (lib/rows/row-drag.svelte.js): where the dragged row lands, and the list in its new order.
+ * Reordering a flat list by dragging a row (lib/kit/row-drag.svelte.js): where the dragged row lands, and the list in its new order.
  */
 
 /**

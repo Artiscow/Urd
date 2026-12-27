@@ -12,7 +12,7 @@
   import FloatWindow from '../lib/FloatWindow.svelte';
   import SavedRows from '../lib/SavedRows.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
@@ -475,7 +475,7 @@
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
-  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -489,7 +489,7 @@
     cursor: pointer;
   }
 
-  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     color: var(--urd-color-text);
@@ -536,7 +536,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
     padding: 0.1rem 0.3rem;
     border: 0;
     background: none;
@@ -569,7 +569,7 @@
     flex: none;
   }
 
-  .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+  .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
@@ -691,7 +691,7 @@
   }
 
   /* Folded: a pill in the canvas's corner */
-  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
     position: fixed;
     right: 16px;
     bottom: 16px;

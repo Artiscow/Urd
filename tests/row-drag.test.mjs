@@ -1,5 +1,5 @@
 /**
- * Reordering a flat list by dragging (editor/src/lib/row-drag.js, every flat list of the row kit's drag): the landing place from the pointer, with one name for each place, and the list in its new order.
+ * Reordering a flat list by dragging (editor/src/lib/row-drag.js, every flat list of the kit's drag): the landing place from the pointer, with one name for each place, and the list in its new order.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';

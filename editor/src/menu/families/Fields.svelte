@@ -9,14 +9,15 @@
 
 <script>
   /* The field contract: the settings of a core block in CORE_FIELDS and of a plugin block with `fields`, or the button to a plugin block's own config panel. */
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import { getContext } from 'svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ErrorLine from '../../lib/rows/ErrorLine.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import LinkField from '../../lib/LinkField.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
   import { ta, taApiError } from '$engine/i18n.js';
   import { readPlace } from '../place.js';
   const ed = getContext('urd-editor');
@@ -112,12 +113,8 @@
     {#each pluginFields as f (f.key)}
       {#if f.type === 'place'}
         {@const k = `${selectedBlock.blockId}:${f.key}`}
-        <label data-tip={f.hint || f.label}>{f.label}
-          <input type="text" placeholder={f.placeholder}
-            value={placeDrafts[k] ?? selectedBlock.props[f.key] ?? ''}
-            oninput={(e) => { placeDrafts[k] = e.target.value; }}
-            onblur={() => leavePlace(f)}
-            onkeydown={(e) => { if (e.key === 'Enter') searchPlace(f); }} /></label>
+        <TextRow label={f.label} title={f.hint || f.label} placeholder={f.placeholder} value={placeDrafts[k] ?? selectedBlock.props[f.key] ?? ''}
+          oninput={(e) => { placeDrafts[k] = e.target.value; }} onblur={() => leavePlace(f)} onkeydown={(e) => { if (e.key === 'Enter') searchPlace(f); }} />
         <button class="ghost" disabled={placeBusy} onclick={() => searchPlace(f)}>{ta('props.place.search')}</button>
         {#if placeStatus[k]?.err}
           <ErrorLine text={placeStatus[k].text} />
@@ -137,17 +134,16 @@
         </Setting>
       {:else if f.type === 'link'}
         <!-- The link shape under the field's own key, set through the link editor; null when it is removed -->
-        <LinkField label={f.label} title={f.hint || f.label} value={selectedBlock.props[f.key] ?? null}
+        <LinkRow label={f.label} title={f.hint || f.label} value={selectedBlock.props[f.key] ?? null}
           onchange={(next) => setBlockProp(f.key, next)} />
       {:else if f.type === 'select'}
         <Setting own={ownOf(f)} reset={() => setBlockProp(f.key, standardOf(f))}>
-          <SelectRow label={f.label} title={f.hint || f.label} value={selectedBlock.props[f.key]} options={(f.options ?? []).map((o) => [o.value, o.label])}
+          <DropdownRow label={f.label} title={f.hint || f.label} value={selectedBlock.props[f.key]} options={(f.options ?? []).map((o) => [o.value, o.label])}
             onchange={(v) => setBlockProp(f.key, v)} />
         </Setting>
       {:else}
-        <label data-tip={f.hint || f.label}>{f.label}
-          <input type="text" placeholder={f.placeholder} value={selectedBlock.props[f.key] ?? ''}
-            onchange={(e) => setBlockProp(f.key, e.target.value)} /></label>
+        <TextRow label={f.label} title={f.hint || f.label} placeholder={f.placeholder} value={selectedBlock.props[f.key] ?? ''}
+          onchange={(e) => setBlockProp(f.key, e.target.value)} />
       {/if}
     {/each}
   {/snippet}

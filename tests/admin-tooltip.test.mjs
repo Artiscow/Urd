@@ -89,8 +89,8 @@ test('the admin and the canvas\'s editing layer install the tooltip, the admin w
   assert.match(readFileSync(join(ENGINE, 'preview-edit.js'), 'utf8'), /\ninstallTips\(document\);\n/);
 });
 
-test('the shared parts name their controls in a tooltip of a name\'s length: the row kit, the shell\'s frame and the canvas\'s bars', () => {
-  const shared = FILES.filter((f) => /^lib\/rows\/|^shell\/(?:TopBar|PanelTab|PageSwitcher|UndoButtons)\.svelte$/.test(f));
+test('the shared parts name their controls in a tooltip of a name\'s length: the kit, the shell\'s frame and the canvas\'s bars', () => {
+  const shared = FILES.filter((f) => /^lib\/(?:kit|rows)\/|^shell\/(?:TopBar|PanelTab|PageSwitcher|UndoButtons)\.svelte$/.test(f));
   const long = shared.flatMap((f) => [...readFileSync(SRC + f, 'utf8').matchAll(/ta\('([\w.-]+)'/g)].filter((m) => LEFT.has(m[1])).map((m) => `${f}: ${m[1]}`));
   assert.deepEqual(long, []);
   const bars = readFileSync(join(ENGINE, 'bar-tools.js'), 'utf8');

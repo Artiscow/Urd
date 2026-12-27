@@ -13,7 +13,7 @@
   const type = $derived(ed.selectedBlock.type);
   const on = $derived(isInRow(type, quickChoice(type), id));
 
-  /** A setting taken out of Pinned goes back to its area, or as its capability's card where the block does not use the capability. */
+  /** A setting taken out of Pinned goes back to its area, or to its capability's group where the block does not use the capability. */
   function toggle() {
     const cap = capabilityOfPin(id);
     if (on && cap && !cap.inUse(ed.selectedBlock, ed)) keepCapability(ed.selectedBlock.blockId, cap.id);

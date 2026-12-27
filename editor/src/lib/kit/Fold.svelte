@@ -205,7 +205,7 @@
 {#snippet resetRoom()}<span class="reset-room" aria-hidden="true">{ta('menu.reset')}</span>{/snippet}
 
 {#if rows !== 0}
-  <details class="menu-group fold" data-fold={id} data-fold-group={oneGroup} name={exclusive} class:bare={!folded} open={isOpen}
+  <details class="fold" data-fold={id} data-fold-group={oneGroup} name={exclusive} class:bare={!folded} open={isOpen}
     ontoggle={(e) => {
       if (e.currentTarget.closest('.emenu-search')) return;
       ontoggle?.(e.currentTarget.open);

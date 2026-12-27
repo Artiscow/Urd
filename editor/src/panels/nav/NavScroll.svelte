@@ -1,13 +1,15 @@
 <script>
   /* The Nav panel's «Scrolling and pages» fold: what the bar does as the page scrolls, the pages the menu shows on, and the pull tab's design. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import MarkPicker from '../../lib/MarkPicker.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { iconSvg } from '$engine/icons.js';
   import { SHRINK_TO, SHRINK_AT, SHRINK_MS, clampRange } from '../../lib/nav-size.js';
@@ -93,7 +95,7 @@
   </Setting>
   {#if siteDraft.nav.sticky !== false}
     <Setting key="scroll">
-      <Choice label={ta('lbl.navScroll')} title={ta('tip.nav.scroll')} value={siteDraft.nav.scroll ?? 'none'}
+      <ChoiceRow label={ta('lbl.navScroll')} title={ta('tip.nav.scroll')} value={siteDraft.nav.scroll ?? 'none'}
         options={[['none', ta('opt.scroll.none')], ['shrink', ta('opt.scroll.shrink')], ['hide', ta('opt.scroll.hide')]]}
         onchange={(v) => siteMutate('nav', () => {
           if (v === 'none') delete siteDraft.nav.scroll; else siteDraft.nav.scroll = v;
@@ -140,35 +142,33 @@
 <!-- How the menu is reached on the unticked pages, and the pull tab's design once a reveal is chosen -->
 {#if navHidesSome}
   <Setting key="hideMode">
-    <Choice label={ta('lbl.navHideMode')} title={ta('tip.nav.hideMode')} value={siteDraft.nav.hideMode ?? 'hidden'}
+    <ChoiceRow label={ta('lbl.navHideMode')} title={ta('tip.nav.hideMode')} value={siteDraft.nav.hideMode ?? 'hidden'}
       options={ed.NAV_HIDE_MODE_OPTIONS}
       onchange={setNavHideMode} />
   </Setting>
   {#if (siteDraft.nav.hideMode ?? 'hidden') !== 'hidden'}
-    <Choice label={ta('lbl.navTab')} title={ta('tip.nav.tabDesign')} value={tabOwn ? 'own' : 'default'}
+    <ChoiceRow label={ta('lbl.navTab')} title={ta('tip.nav.tabDesign')} value={tabOwn ? 'own' : 'default'}
       options={[['default', ta('opt.navTab.default')], ['own', ta('opt.navTab.own')]]}
       onchange={(v) => setTabOwn(v === 'own')} />
     {#if tabOwn}
-      <div class="lrow-fields">
-        <span class="lrow-actions">
-          <MarkPicker icon={siteDraft.nav.tab?.icon ?? ''} image={siteDraft.nav.tab?.image ?? ''} images={[...launcherImages(), siteDraft.nav.tab?.image].filter(Boolean)}
-            klass="linkish" label={ta('tip.nav.tabMark')}
-            onpick={setNavTabMark} onfile={uploadNavTabImage}>
-            {ta('mp.changeMark')}
-          </MarkPicker>
-          {#if siteDraft.nav.tab?.image}
-            <img class="tab-mark-preview" src={siteDraft.nav.tab.image} alt="" />
-          {:else if siteDraft.nav.tab?.icon}
-            <span class="tab-mark-preview">{@html iconSvg(siteDraft.nav.tab.icon) || ''}</span>
-          {/if}
-        </span>
-        <input class="field-filled" value={siteDraft.nav.tab?.label ?? ''} placeholder={ta('ph.nav.burgerLabel')} data-tip={ta('tip.nav.tabLabel')} aria-label={ta('tip.nav.tabLabel')}
-          onchange={(e) => setNavTab('label', e.target.value.trim())} />
-        <ColourRow label={ta('lbl.colour')} title={ta('tip.nav.tabColor')} value={siteDraft.nav.tab?.color ?? 'surface'} tokens={themeSwatches()}
-          onchange={(hex) => setNavTab('color', hex)} />
-        <ColourRow label={ta('lbl.textColor')} title={ta('tip.nav.tabTextColor')} value={siteDraft.nav.tab?.textColor ?? 'text'} tokens={themeSwatches()}
-          onchange={(hex) => setNavTab('textColor', hex)} />
-      </div>
+      <Row label={ta('blocks.icon')} title={ta('tip.nav.tabMark')}>
+        <MarkPicker icon={siteDraft.nav.tab?.icon ?? ''} image={siteDraft.nav.tab?.image ?? ''} images={[...launcherImages(), siteDraft.nav.tab?.image].filter(Boolean)}
+          klass="linkish" label={ta('tip.nav.tabMark')}
+          onpick={setNavTabMark} onfile={uploadNavTabImage}>
+          {ta('mp.changeMark')}
+        </MarkPicker>
+        {#if siteDraft.nav.tab?.image}
+          <img class="tab-mark-preview" src={siteDraft.nav.tab.image} alt="" />
+        {:else if siteDraft.nav.tab?.icon}
+          <span class="tab-mark-preview">{@html iconSvg(siteDraft.nav.tab.icon) || ''}</span>
+        {/if}
+      </Row>
+      <TextRow label={ta('lbl.text')} title={ta('tip.nav.tabLabel')} value={siteDraft.nav.tab?.label ?? ''} placeholder={ta('ph.nav.burgerLabel')}
+        onchange={(e) => setNavTab('label', e.target.value.trim())} />
+      <ColourRow label={ta('lbl.colour')} title={ta('tip.nav.tabColor')} value={siteDraft.nav.tab?.color ?? 'surface'} tokens={themeSwatches()}
+        onchange={(hex) => setNavTab('color', hex)} />
+      <ColourRow label={ta('lbl.textColor')} title={ta('tip.nav.tabTextColor')} value={siteDraft.nav.tab?.textColor ?? 'text'} tokens={themeSwatches()}
+        onchange={(hex) => setNavTab('textColor', hex)} />
     {/if}
   {/if}
 {/if}

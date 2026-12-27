@@ -4,12 +4,17 @@
   import { drawPicture } from '$engine/picture.js';
   import { ta } from '$engine/i18n.js';
   import DatePicker from '../../lib/DatePicker.svelte';
-  import LinkField from '../../lib/LinkField.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import RichLine from '../../lib/RichLine.svelte';
   import { linkOf } from '../../lib/link-edit.js';
   import { sameColorName } from '../../lib/collection-layout.js';
   import { ICONS } from '../../lib/icons.js';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
   import { collectionActions } from './actions.js';
   import SizePresets from './SizePresets.svelte';
@@ -48,12 +53,11 @@
     return { update: draw };
   }
 
-  /** The least or the most the buyer may order; an empty field leaves it open, and the other limit follows so the most is never under the least. */
-  function setLimit(which, raw) {
+  /** The least or the most the buyer may order; null leaves it open, and the other limit follows so the most is never under the least. */
+  function setLimit(which, n) {
     const q = { ...(current().quantity ?? {}) };
-    const n = Math.trunc(Number(raw));
-    if (raw === '' || !Number.isFinite(n)) delete q[which];
-    else q[which] = Math.min(99, Math.max(1, n));
+    if (n === null) delete q[which];
+    else q[which] = n;
     if (q.min != null && q.max != null && q.min > q.max) {
       if (which === 'min') q.max = q.min;
       else q.min = q.max;
@@ -74,26 +78,25 @@
 
 {#snippet holdSwitch()}
   <!-- How «Add to basket» waits for the required choices: greyed and unpressable until they are made, or (off) asking for them when pressed -->
-  <div class="entry-require entry-require-sub">
+  <div class="hold">
     <SwitchRow label={ta('lbl.disableUntilChosen')} title={ta('tip.entry.disableUntilChosen')} checked={entry.disableUntilChosen === true}
       onchange={(on) => act.setEntryField(id, entry.id, 'disableUntilChosen', on || '')} />
   </div>
 {/snippet}
 
 <div class="entry-body coll-entry" data-entry-id={entry.id} bind:this={root}>
-  <div class="entry-title-field"><span aria-hidden="true">{ta('lbl.title')}</span>
-    <RichLine value={entry.title} label={ta('lbl.title')} field="title" empty={ta('ui.untitled')} onchange={(html) => act.setEntryField(id, entry.id, 'title', html)} /></div>
+  <Row over label={ta('lbl.title')}>
+    <RichLine value={entry.title} label={ta('lbl.title')} field="title" empty={ta('ui.untitled')} onchange={(html) => act.setEntryField(id, entry.id, 'title', html)} />
+  </Row>
   {#if kind !== 'products'}
-    <div class="entry-fields">
-      <span class="nav-body-label">{ta('lbl.date')}</span>
+    <Row over label={ta('lbl.date')} title={ta('tip.entry.date')}>
       <DatePicker value={entry.date ?? ''} title={ta('tip.entry.date')} onchange={(v) => act.setEntryField(id, entry.id, 'date', v)} />
-    </div>
+    </Row>
   {/if}
-  <textarea rows="4" placeholder={ta('ph.collections.text')} data-tip={ta('lbl.text')} aria-label={ta('lbl.text')} data-field="text"
-    value={entry.text ?? ''}
-    onchange={(e) => act.setEntryField(id, entry.id, 'text', e.target.value)}></textarea>
+  <TextRow lines={4} label={ta('lbl.text')} placeholder={ta('ph.collections.text')} value={entry.text ?? ''} data-field="text"
+    onchange={(e) => act.setEntryField(id, entry.id, 'text', e.target.value)} />
   {#if kind !== 'products'}
-    <LinkField scope="site" label={ta('lbl.link')} value={linkOf(entry)} placeholder={ta('ph.collections.href')}
+    <LinkRow scope="site" label={ta('lbl.link')} value={linkOf(entry)} placeholder={ta('ph.collections.href')}
       onchange={(link) => act.setEntryLink(id, entry.id, link)} />
   {/if}
   <!-- The picture large enough to tell what it shows, drawn as the page draws it; it opens the image editor, and so does the button beside it -->
@@ -113,31 +116,20 @@
   </div>
   {#if entry.image}
     <!-- The picture's alt text, the same the image editor on the canvas shows -->
-    <label data-tip={ta('tip.image.alt')} class="field-stack">{ta('lbl.altText')}
-      <input value={entry.imageAlt ?? ''} placeholder={ta('ph.altText')}
-        onchange={(e) => act.setEntryField(id, entry.id, 'imageAlt', e.target.value.trim())} /></label>
+    <TextRow label={ta('lbl.altText')} title={ta('tip.image.alt')} value={entry.imageAlt ?? ''} placeholder={ta('ph.altText')}
+      onchange={(e) => act.setEntryField(id, entry.id, 'imageAlt', e.target.value.trim())} />
   {/if}
   {#if kind === 'products'}
-    <!-- The product fields (the shop) on one grid, the names in a column of their own: price, member price and badge, then the sizes and the colours -->
-    <div class="entry-fields">
-      <span class="nav-body-label" data-tip={ta('tip.entry.price')}>{ta('lbl.price')}</span>
-      <input type="number" min="0" step="0.01" value={entry.price ?? ''} data-field="price" data-tip={ta('tip.entry.price')} aria-label={ta('tip.entry.price')}
-        onchange={(e) => act.setEntryField(id, entry.id, 'price', e.target.value === '' ? '' : Number(e.target.value))} />
-      <span class="nav-body-label" data-tip={ta('tip.entry.memberPrice')}>{ta('lbl.memberPrice')}</span>
-      <input type="number" min="0" step="0.01" value={entry.memberPrice ?? ''} data-tip={ta('tip.entry.memberPrice')} aria-label={ta('tip.entry.memberPrice')}
-        onchange={(e) => act.setEntryField(id, entry.id, 'memberPrice', e.target.value === '' ? '' : Number(e.target.value))} />
-      <span class="nav-body-label" data-tip={ta('tip.entry.badge')}>{ta('lbl.productBadge')}</span>
-      <input value={entry.badge ?? ''} data-field="badge" data-tip={ta('tip.entry.badge')} aria-label={ta('tip.entry.badge')}
-        onchange={(e) => act.setEntryField(id, entry.id, 'badge', e.target.value)} />
-    </div>
+    <!-- The product fields (the shop): price, member price and badge, then the sizes and the colours -->
+    <NumberRow label={ta('lbl.price')} title={ta('tip.entry.price')} value={entry.price} empty="" min={0} decimals={2} field="price" onchange={(n) => act.setEntryField(id, entry.id, 'price', n ?? '')} />
+    <NumberRow label={ta('lbl.memberPrice')} title={ta('tip.entry.memberPrice')} value={entry.memberPrice} empty="" min={0} decimals={2} onchange={(n) => act.setEntryField(id, entry.id, 'memberPrice', n ?? '')} />
+    <TextRow label={ta('lbl.productBadge')} title={ta('tip.entry.badge')} value={entry.badge ?? ''} data-field="badge" onchange={(e) => act.setEntryField(id, entry.id, 'badge', e.target.value)} />
     <!-- The sizes as chips, each read whole and taken away on its own, and a field that adds one or several divided by commas -->
     <SizePresets {id} {entry} label={ta('lbl.sizes')} tip={ta('tip.entry.sizes')} />
     {#if entry.sizes?.length}
       <!-- This product's buyer must choose a size before «Add to basket» -->
-      <div class="entry-require">
-        <SwitchRow label={ta('lbl.requireSize')} title={ta('tip.entry.requireSize')} checked={entry.requireSize === true}
-          onchange={(on) => act.setEntryField(id, entry.id, 'requireSize', on || '')} />
-      </div>
+      <SwitchRow label={ta('lbl.requireSize')} title={ta('tip.entry.requireSize')} checked={entry.requireSize === true}
+        onchange={(on) => act.setEntryField(id, entry.id, 'requireSize', on || '')} />
       {#if entry.requireSize === true}{@render holdSwitch()}{/if}
     {/if}
     <div class="field-frame entry-chips">
@@ -150,13 +142,11 @@
         onchange={(e) => { act.addEntrySizes(id, entry.id, e.currentTarget.value); e.currentTarget.value = ''; }} />
     </div>
     <!-- The colours: the switch and «+ Colour» first, then the colours, a new one at the top; each with its name, its picture and its removal -->
-    <span class="nav-body-label entry-part" data-tip={ta('tip.entry.colors')}>{ta('lbl.colors')}</span>
+    <SubHeading text={ta('lbl.colors')} title={ta('tip.entry.colors')} />
     {#if entry.colors?.some((c) => c?.name)}
       <!-- This product's buyer must choose a colour before «Add to basket» -->
-      <div class="entry-require">
-        <SwitchRow label={ta('lbl.requireColor')} title={ta('tip.entry.requireColor')} checked={entry.requireColor === true}
-          onchange={(on) => act.setEntryField(id, entry.id, 'requireColor', on || '')} />
-      </div>
+      <SwitchRow label={ta('lbl.requireColor')} title={ta('tip.entry.requireColor')} checked={entry.requireColor === true}
+        onchange={(on) => act.setEntryField(id, entry.id, 'requireColor', on || '')} />
       <!-- The one grey-out switch stands under the first requirement that is on: here when the size asks for nothing -->
       {#if entry.requireColor === true && !(entry.sizes?.length && entry.requireSize === true)}{@render holdSwitch()}{/if}
     {/if}
@@ -164,9 +154,8 @@
     {#each entry.colors ?? [] as color, ci (ci)}
       {@const twice = sameColorName(entry.colors, ci)}
       <!-- A name another colour has too is marked: the page keeps the two apart, but a buyer reads the same words and the order names the colour by them -->
-      <span class="entry-color" class:twice>
-        <input value={color.name} placeholder={ta('ph.colorName')} data-tip={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')} aria-label={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')}
-          aria-invalid={twice || undefined}
+      <span class="entry-color">
+        <TextField value={color.name} missing={twice} placeholder={ta('ph.colorName')} data-tip={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')} aria-label={twice ? ta('tip.entry.colorTwice') : ta('tip.entry.colors')}
           onchange={(e) => act.setEntryColor(id, entry.id, ci, 'name', e.target.value)} />
         {#if twice}<span class="entry-color-warn" data-tip={ta('tip.entry.colorTwice')} role="img" aria-label={ta('tip.entry.colorTwice')}>{@html ICONS.warn}</span>{/if}
         <IconButton class="entry-color-pick" label={color.image ? ta('ui.changeImage') : ta('tip.entry.colorImage')} onclick={(e) => e.currentTarget.nextElementSibling.click()}>
@@ -177,25 +166,22 @@
       </span>
     {/each}
     <!-- The quantity the buyer types: off unless turned on; its least and most stand only while it is on, and each may stay empty -->
-    <span class="nav-body-label entry-part" data-tip={ta('tip.entry.quantity')}>{ta('lbl.quantity')}</span>
-    <div class="entry-require">
-      <SwitchRow label={ta('lbl.buyerQuantity')} title={ta('tip.entry.quantity')} field="quantity" checked={Boolean(entry.quantity)}
-        onchange={(on) => act.setEntryField(id, entry.id, 'quantity', on ? {} : '')} />
-    </div>
+    <SubHeading text={ta('lbl.quantity')} title={ta('tip.entry.quantity')} />
+    <SwitchRow label={ta('lbl.buyerQuantity')} title={ta('tip.entry.quantity')} field="quantity" checked={Boolean(entry.quantity)}
+      onchange={(on) => act.setEntryField(id, entry.id, 'quantity', on ? {} : '')} />
     {#if entry.quantity}
-      <div class="entry-fields entry-qty">
-        <span class="nav-body-label" data-tip={ta('tip.entry.qtyMin')}>{ta('lbl.qtyMin')}</span>
-        <input type="number" min="1" max="99" step="1" value={entry.quantity.min ?? ''} placeholder={ta('ph.qtyNoMin')} data-tip={ta('tip.entry.qtyMin')} aria-label={ta('tip.entry.qtyMin')}
-          onchange={(e) => setLimit('min', e.target.value)} />
-        <span class="nav-body-label" data-tip={ta('tip.entry.qtyMax')}>{ta('lbl.qtyMax')}</span>
-        <input type="number" min="1" max="99" step="1" value={entry.quantity.max ?? ''} placeholder={ta('ph.qtyNoMax')} data-tip={ta('tip.entry.qtyMax')} aria-label={ta('tip.entry.qtyMax')}
-          onchange={(e) => setLimit('max', e.target.value)} />
-      </div>
+      <NumberRow label={ta('lbl.qtyMin')} title={ta('tip.entry.qtyMin')} value={entry.quantity.min} empty={ta('ph.qtyNoMin')} min={1} max={99} onchange={(n) => setLimit('min', n)} />
+      <NumberRow label={ta('lbl.qtyMax')} title={ta('tip.entry.qtyMax')} value={entry.quantity.max} empty={ta('ph.qtyNoMax')} min={1} max={99} onchange={(n) => setLimit('max', n)} />
     {/if}
   {/if}
 </div>
 
 <style>
+  /* The grey-out switch belongs to the requirement over it, a step further in */
+  .hold {
+    padding-inline-start: 14px;
+  }
+
   /* The thumbnail's frame, which clips the picture as the page's frame does (picture.js draws the zoom and the turn inside it) */
   .entry-image-edit {
     display: block;
@@ -207,9 +193,5 @@
     background: none;
     border: 1px solid var(--urd-wash-3);
     border-radius: 6px;
-  }
-
-  .entry-qty {
-    padding-left: 0.9rem;
   }
 </style>

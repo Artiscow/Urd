@@ -1,13 +1,14 @@
 <script>
   /* The Nav panel's «Colours and frame» fold: the hover style and its colours, the text colours and blur, the bar's background, border and shadow. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import BackgroundEditor from '../../section/BackgroundEditor.svelte';
   import { ta } from '$engine/i18n.js';
   import { clampRange } from '../../lib/nav-size.js';
@@ -58,15 +59,14 @@
 
 <!-- The hover styles as samples of a menu word drawn with each style -->
 <Setting key="hover">
-  <div class="ctl-field">
-    <span class="mini-label">{ta('lbl.navHover')}</span>
+  <Row over label={ta('lbl.navHover')}>
     <div class="tile-grid cols-5" role="group" aria-label={ta('lbl.navHover')}>
       {#each [['standard', ta('opt.hover.standard')], ['underline', ta('opt.hover.underline')], ['pill', ta('opt.hover.pill')], ['lift-plain', ta('opt.hover.liftPlain')], ['lift', ta('opt.hover.lift')]] as [v, text] (v)}
         <button type="button" class="tile" class:on={(siteDraft.nav.style?.hover ?? 'standard') === v} aria-pressed={(siteDraft.nav.style?.hover ?? 'standard') === v}
           onclick={() => setNavHover(v)}><span class="hover-sample hover-{v}">{ta('seed.home')}</span><span>{text}</span></button>
       {/each}
     </div>
-  </div>
+  </Row>
 </Setting>
 {#if siteDraft.nav.style?.hover === 'lift'}
   <Setting key="hoverGlow">
@@ -100,15 +100,14 @@
   <SubHeading text={ta('group.navFrame')} />
   <!-- Border on the bar: the side as drawn tiles, then its width and colour once a side is chosen -->
   <Setting key="border">
-    <div class="ctl-field" data-tip={ta('tip.nav.border')}>
-      <span class="mini-label">{ta('lbl.navBorder')}</span>
+    <Row over label={ta('lbl.navBorder')} title={ta('tip.nav.border')}>
       <div class="tile-grid cols-5" role="group" aria-label={ta('lbl.navBorder')}>
         {#each [['', ta('common.none')], ['bottom', ta('opt.navBorder.bottom')], ['top', ta('opt.navBorder.top')], ['both', ta('opt.navBorder.both')], ['all', ta('opt.navBorder.all')]] as [v, text] (v)}
           <button type="button" class="tile" class:on={(siteDraft.nav.style?.border?.side ?? '') === v} aria-pressed={(siteDraft.nav.style?.border?.side ?? '') === v}
             onclick={() => setNavStyle('border', v ? { ...(siteDraft.nav.style?.border ?? {}), side: v } : undefined)}>{@html NAV_BORDER_ICONS[v]}<span>{text}</span></button>
         {/each}
       </div>
-    </div>
+    </Row>
   </Setting>
   {#if siteDraft.nav.style?.border?.side}
     <NumberRow label={ta('lbl.navBorderWidth')} title={ta('tip.nav.borderWidth')} value={siteDraft.nav.style.border.width ?? 1} min={1} max={8} unit="px"
@@ -119,7 +118,7 @@
 {/if}
 {#if !floatingVariant && !sideVariant}
   <Setting key="shadow">
-    <Choice label={ta('lbl.navShadow')} title={ta('tip.nav.shadow')} value={siteDraft.nav.style?.shadow ?? ''}
+    <ChoiceRow label={ta('lbl.navShadow')} title={ta('tip.nav.shadow')} value={siteDraft.nav.style?.shadow ?? ''}
       options={[['', ta('common.none')], ['soft', ta('opt.navShadow.soft')], ['strong', ta('opt.navShadow.strong')]]}
       onchange={(v) => setNavStyle('shadow', v || undefined)} />
   </Setting>

@@ -38,8 +38,6 @@ const SHARED = ':where(:focus-visible, [data-focus-shown]:focus):where(:not(svg 
 /** The parts that draw no line on themselves, each with the rule that shows their focus instead. */
 const HANDED = {
   'app.css .field-frame :is(input, textarea):focus-visible': '.field-frame:has(:is(input, textarea):focus-visible)',
-  "app.css label > input[type='checkbox']:focus-visible": "label:has(> input[type='checkbox']:focus-visible)",
-  "app.css .pin-line:has(> .menu-pin) > label:has(> input[type='checkbox']:focus-visible)": ".pin-line:has(> .menu-pin) > label > input[type='checkbox']:focus-visible",
   'app.css .pic:focus-visible, :is(button, a):has(.pic):focus-visible': '.pic:focus-visible::before, :is(button, a):focus-visible .pic::before',
   'app.css .frame-wrap .stage .stage-handle:focus-visible': '.stage .stage-handle:focus-visible::before',
   'lib/PictureEditor.svelte .pe-stage:focus-visible': '.pe-stage:focus-visible::after',
@@ -49,9 +47,6 @@ const HANDED = {
   'lib/kit/Slider.svelte .slider:focus-visible': '.slider:focus-visible::-webkit-slider-thumb',
   'panels/phone/PhoneOutline.svelte .pc-sec > .pc-name:focus-visible': '.pc-sec:has(> .pc-name:focus-visible)',
 };
-/** The only lines that stand outside a box: round a row that holds only a switch or a tick box, and round a box alone. */
-const OUTSIDE = ["app.css label:has(> input[type='checkbox']:focus-visible)"];
-
 test('the canvas is sent the focus line\'s colour and a field\'s line, so its bars and menus draw the admin\'s own', () => {
   const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
   assert.match(shell, /focus: t\.focus,\s*'field-line': adminMore \? '2px' : '1px',/);
@@ -97,7 +92,7 @@ test('there is no ring anywhere in the admin: a focused control has the line on 
     }
     if (!/var\(--urd-color-focus\)/.test(outline) && !/::before$/.test(sel)) wrong.push(`${where}: a line in ${outline}`);
     const offset = body.match(/outline-offset\s*:\s*([^;]+)/)?.[1].trim() ?? '';
-    if (/^\d/.test(offset) && offset !== '0' && !OUTSIDE.includes(where)) wrong.push(`${where}: a line ${offset} outside the edge`);
+    if (/^\d/.test(offset) && offset !== '0') wrong.push(`${where}: a line ${offset} outside the edge`);
   }
   assert.deepEqual(wrong, []);
   for (const where of Object.keys(HANDED)) assert.ok(FOCUSED.some(([f, sel]) => `${f} ${sel}` === where), `${where} has left the list`);
@@ -120,7 +115,7 @@ test('a field takes the line at 1 px, 2 px under more contrast, in the error\'s 
 });
 
 /** What is filled with the accent, the mark or the removal's red and takes no focus: marks, dots, badges, meters and the parts of a drawing. */
-const MARKS = ['chosen-tick', 'badge', 'rail-mark', 'update-dot', 'dest-mark', 'row-drag-line', 'po-btn', 'hover-pill', 'cw-fill', 'fp-btn', 'seg-count', 'legal-need-dot', 'legal-dot',
+const MARKS = ['chosen-tick', 'badge', 'rail-mark', 'update-dot', 'dest-mark', 'row-drag-line', 'po-btn', 'hover-pill', 'cw-fill', 'fp-btn', 'seg-count', 'need', 'dot', 'legal-dot',
   'dp-mark', 'pe-meter', 'saved-diff-line', 'hw-add', 'st-mark', 'page-dot', 'save-mark', 'unpub-band'];
 
 /** The kit's switch and tick box, whose line stands a gap outside the box (`input[type='checkbox']` in app.css). */
@@ -189,10 +184,11 @@ test('a control that shows by a class that it is chosen says so in a state too, 
   assert.deepEqual(silent.map(({ file, by, words }) => `${file}: ${words(by)}`), []);
 });
 
-test('a row that holds only a switch or a tick box is framed whole, and beside a pin the line hugs the box alone', () => {
-  assert.match(APP, /label:has\(> input\[type='checkbox'\]:focus-visible\) \{\s*border-radius: var\(--urd-radius-control\);\s*outline: 2px solid var\(--urd-color-focus\);/);
-  assert.match(APP, /\.pin-line:has\(> \.menu-pin\) > label:has\(> input\[type='checkbox'\]:focus-visible\) \{ outline: none; \}/);
-  assert.match(APP, /input\[type='checkbox'\] \{ --urd-line-in: 3px; \}/, 'a gap, so the line stands apart from the accent a box is filled with');
+test('a switch\'s row is framed whole, and beside a pin the line hugs the switch alone', () => {
+  const row = readFileSync(`${SRC}lib/kit/SwitchRow.svelte`, 'utf8');
+  assert.match(row, /:global\(\.row-switch:has\(input:focus-visible\)\) \{\s*outline: 2px solid var\(--urd-color-focus\);\s*outline-offset: -2px;/);
+  assert.match(row, /:global\(\.pin-line:has\(> \.menu-pin\) > \.row-switch:has\(input:focus-visible\)\) \{\s*outline: none;/);
+  assert.match(APP, /input\[type='checkbox'\] \{ --urd-line-in: 3px; \}/, 'round a box alone, a gap, so the line stands apart from the accent a box is filled with');
 });
 
 test('a slider\'s thumb grows while the keyboard is on it, which neither the pointer nor a drag makes it do', () => {
@@ -366,12 +362,9 @@ test('a handle over a picture or beside the page is near-black with a white line
   assert.match(picture, /onkeydown=\{corner \? \(e\) => onCornerKey\(e, handle\) : undefined\}/, 'and moved with the arrow keys');
 });
 
-test('in forced colours a field drawn by its fill keeps a border, and every part drawn with a shadow has a border of its own or gets one there', () => {
-  assert.match(APP, /@media \(forced-colors: active\) \{\s*\.panel-body \.field-filled,\s*\.nav-item\.open \{ border: 1px solid CanvasText; \}/);
-  const forced = APP.match(/@media \(forced-colors: active\) \{([^{]*)\{/)[1].split(',').map((sel) => sel.trim());
+test('every part drawn with a shadow has a border of its own, which forced colours draw', () => {
   const bare = ADMIN.filter(([, , body]) => /box-shadow:[^;]*var\(--urd-shadow-(?:menu|window)\)/.test(body))
     .filter(([, , body]) => !/(?:^|[;\s])border(?:-width)?\s*:\s*(?!0|none)\S/.test(body))
-    .filter(([f, sel]) => !(f === 'app.css' && forced.includes(sel)))
     .map(([f, sel]) => `${f} ${sel}`);
   assert.deepEqual(bare, []);
 });

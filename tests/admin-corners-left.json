@@ -23,7 +23,6 @@
   "panels/collections/CollectionMenu.svelte",
   "panels/collections/CollectionsTable.svelte",
   "panels/collections/EntryFields.svelte",
-  "panels/collections/EntryList.svelte",
   "panels/collections/ImportChoices.svelte",
   "panels/collections/ImportDialog.svelte",
   "panels/collections/ImportStep.svelte",

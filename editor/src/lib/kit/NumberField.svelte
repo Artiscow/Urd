@@ -1,20 +1,24 @@
 <script>
-  /* A sunk field for a number to type or step, a `letter` before it and its unit after it; an arrow held down keeps stepping. */
-  // `scale` shows the number in another unit, and `onchange` gets the value's own.
+  /* A sunk field for a number to type or step, a `letter` or an `icon` before it and its unit after it; an arrow held down keeps stepping. */
+  // `scale` shows the number in another unit, while `onchange` gets the value's own; `field` marks the input for what looks it up by name.
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { typedNumber } from '../typed-number.js';
 
-  let { value, min, max, step = 1, scale = 1, decimals = 0, unit = '', letter = '', label = '', disabled = false, wide = false, class: own = '', onchange = undefined } = $props();
+  let { value, min = -Infinity, max = Infinity, step = 1, scale = 1, decimals = 0, unit = '', letter = '', icon = '', empty = undefined, label = '', title = undefined, disabled = false, wide = false, field = undefined, class: own = '', onchange = undefined } = $props();
 
   let typing = $state(null);
 
+  /** Whether the number is left out, which `empty` allows: the word the field shows then, as «All». Emptied, it gives `onchange` null. */
+  const none = $derived(empty !== undefined && (value ?? '') === '');
+  /** Where the arrows start: at the number, and for one left out at the number the empty field shows, else at nothing. */
+  const from = $derived(Number(none ? empty : value) || 0);
   const round = (v) => Math.round(v * 10 ** decimals) / 10 ** decimals;
   /** The value as the field shows it, in its display unit. */
-  const shown = $derived(String(round((Number(value) || 0) * scale)));
+  const shown = $derived(none ? '' : String(round((Number(value) || 0) * scale)));
 
   /** The most characters the field holds, its unit's among them, so that every number is read whole. */
-  const chars = $derived(Math.max(...[min, max].map((n) => (Number.isFinite(n) ? `${round(n * scale)}`.length : 0))) + (decimals ? decimals + 1 : 0) + unit.length + (letter ? 2 : 0));
+  const chars = $derived(Math.max(Math.max(...[min, max].map((n) => (Number.isFinite(n) ? `${round(n * scale)}`.length : 0))) + (decimals ? decimals + 1 : 0) + unit.length + (letter || icon ? 2 : 0), empty?.length ?? 0));
 
   /** A value in the display unit, held within the bounds, out in the value's own unit. */
   function emit(display) {
@@ -24,14 +28,16 @@
   }
 
   function stepBy(times) {
-    emit(round((Number(value) || 0) * scale) + times * step);
+    emit(round(from * scale) + times * step);
   }
 
   function commitTyped() {
     if (typing === null) return;
-    const n = typedNumber(typing);
+    const words = typing;
+    const n = typedNumber(words);
     typing = null;
     if (n !== null) emit(n);
+    else if (empty !== undefined && !words.trim() && !none) onchange?.(null);
   }
 
   function onKey(event) {
@@ -68,10 +74,10 @@
 {/snippet}
 
 <span class="kit step-field field-frame {own}" class:wide class:off={disabled} style:--chars={chars}>
-  {#if letter}<span class="letter" aria-hidden="true">{letter}</span>{/if}
-  <input type="text" inputmode="decimal" value={typing ?? shown} aria-label={label} data-tip={label} {disabled}
+  {#if letter || icon}<span class="letter" aria-hidden="true">{#if icon}{@html icon}{:else}{letter}{/if}</span>{/if}
+  <input type="text" inputmode="decimal" value={typing ?? shown} placeholder={empty} aria-label={label} data-tip={title ?? label} data-field={field} {disabled}
     oninput={(e) => (typing = e.target.value)} onkeydown={onKey} onblur={commitTyped} />
-  {#if unit}<span class="unit" aria-hidden="true">{unit}</span>{/if}
+  {#if unit && !none}<span class="unit" aria-hidden="true">{unit}</span>{/if}
   <span class="arrows">
     {@render arrow(1, ICONS.chevronUp, ta('ui.increase'))}
     {@render arrow(-1, ICONS.chevronDown, ta('ui.decrease'))}
@@ -111,6 +117,10 @@
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
     color: var(--urd-color-quiet);
+  }
+
+  .letter {
+    display: grid;
   }
 
   .unit {

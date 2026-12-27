@@ -5,7 +5,7 @@
   import { ICONS, CAP_ICONS } from '../lib/icons.js';
   import { dismiss } from '../lib/dismiss.js';
   import { menuMotion, rowMotion } from '../lib/motion.svelte.js';
-  import Capability from '../lib/rows/Capability.svelte';
+  import AddedGroup from '../lib/kit/AddedGroup.svelte';
   import { quickIds } from '../lib/quick-row.js';
   import { historyState } from '../state/history.svelte.js';
   import { CAPABILITIES, carries } from './capabilities.js';
@@ -48,13 +48,13 @@
   const all = $derived(block && shown && form === 'icons'
     ? CAPABILITIES.filter((cap) => cap.area === area && carries(cap, block, ed) && !heldInPinned(cap)).map((cap) => [cap, cap.inUse(block, ed) || isAdded(block.blockId, cap.id)])
     : []);
-  /** A lit drawing's card, brought into view with the focus on its first setting (never its bin), at once under reduced motion. */
+  /** A lit drawing's card, brought into view with the focus on its first setting (never its way back or bin), at once under reduced motion. */
   function toCard(cap, event) {
     const home = event.currentTarget.closest('.block-menu, aside.panel') ?? document;
     const card = home.querySelector(`.emenu-area [data-cap="${cap.id}"]`);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
-    (card?.querySelector('.cap-body :is(input, button, select, textarea, [tabindex="0"])') ?? card?.querySelector('.cap-chip, .cap-fold'))?.focus({ preventScroll: true });
+    (card?.querySelector('.rows :is(input, button:not(.btn-icon), select, textarea, [tabindex="0"])') ?? card?.querySelector('[role="switch"], .fold'))?.focus({ preventScroll: true });
   }
   /** The words of an area's add button and list: «Add to Style». */
   const addWords = $derived(area ? ta('cap.addTo', { area: ta(AREA_WORDS[area]) }) : ta('cap.add'));
@@ -203,7 +203,7 @@
   <div class="cap-names">
     {#each column as [cap, card] (cap.id)}
       {#if card}
-        <div class="cap-placed" transition:rowMotion><Capability id={cap.id} group={card.group} children={card.children} atFoot /></div>
+        <div class="cap-placed" transition:rowMotion><AddedGroup id={cap.id} group={card.group} children={card.children} atFoot /></div>
       {:else}
         <button type="button" class="cap-add-name" data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
       {/if}

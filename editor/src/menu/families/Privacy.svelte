@@ -1,10 +1,10 @@
 <script>
   /* The privacy block in the element menu: whether it opens with the page's heading, and its design and look; its words come from the site. */
   import { getContext } from 'svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
   import DocLook from '../DocLook.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { privacyDesign } from '$engine/doc-designs.js';
   import { makeGroupHelpers } from '../groups.js';

@@ -1,12 +1,13 @@
 <script>
   /* The Nav panel's «Announcement» fold: the strip above the menu, with its words, its link, how it goes away, its colours and its pages. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import LinkField from '../../lib/LinkField.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import { ta } from '$engine/i18n.js';
   import { linkOf, setLinkOn } from '../../lib/link-edit.js';
   import { isSideNav, isFloatingNav } from './nav-actions.js';
@@ -33,13 +34,10 @@
 <SwitchRow label={ta('lbl.announceShow')} title={ta('tip.nav.announce')} checked={siteDraft.nav.announcement?.show === true}
   onchange={(on) => setNavAnnouncement('show', on ? true : undefined)} />
 {#if siteDraft.nav.announcement?.show}
-  <label class="field-stack" data-tip={ta('tip.nav.announce')}>
-    <span class="mini-label">{ta('lbl.text')}</span>
-    <input type="text" class="field-filled" value={siteDraft.nav.announcement?.text ?? ''}
-      onchange={(e) => setNavAnnouncement('text', e.target.value.trim() || undefined)} />
-  </label>
+  <TextRow label={ta('lbl.text')} title={ta('tip.nav.announce')} value={siteDraft.nav.announcement?.text ?? ''}
+    onchange={(e) => setNavAnnouncement('text', e.target.value.trim() || undefined)} />
   <!-- The strip's link, set in the link editor -->
-  <LinkField scope="site" label={ta('lbl.link')} title={ta('tip.nav.announceLink')} value={linkOf(siteDraft.nav.announcement)}
+  <LinkRow scope="site" label={ta('lbl.link')} title={ta('tip.nav.announceLink')} value={linkOf(siteDraft.nav.announcement)}
     onchange={(link) => siteMutate('nav-announce-link', () => {
       const next = { ...(siteDraft.nav.announcement ?? {}) };
       setLinkOn(next, link);
@@ -61,7 +59,7 @@
   {/if}
   {#if sideVariant}
     <Setting key="place">
-      <Choice label={ta('lbl.announcePlace')} title={ta('tip.nav.announcePlace')}
+      <ChoiceRow label={ta('lbl.announcePlace')} title={ta('tip.nav.announcePlace')}
         value={siteDraft.nav.announcement?.place ?? 'nav'}
         options={[['nav', ta('opt.announcePlace.nav')], ['page', ta('opt.announcePlace.page')], ['content', ta('opt.announcePlace.content')]]}
         onchange={(v) => setNavAnnouncement('place', v === 'nav' ? undefined : v)} />

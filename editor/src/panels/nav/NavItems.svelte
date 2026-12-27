@@ -1,16 +1,20 @@
 <script>
-  /* The Nav panel's menu items: a row per item at every level, one open at a time, moved by the row kit's tree drag (lib/nav-drop.js) or Alt and the arrows. */
-  import { getContext } from 'svelte';
-  import { cardFold } from '../../lib/motion.svelte.js';
-  import { RowDrag, slotOut } from '../../lib/rows/row-drag.svelte.js';
+  /* The Nav panel's menu items: a card per item at every level, one open at a time, moved by the kit's drag as a tree (lib/nav-drop.js) or Alt and the arrows. */
+  import { getContext, tick } from 'svelte';
+  import { pressThenHome } from '../../lib/focus-home.js';
+  import { RowDrag, slotOut } from '../../lib/kit/row-drag.svelte.js';
   import { navRowAt as rowAt, navKeyOf as keyOf, navDropAt, navDropOrNull, canonicalDrop, parentKey } from '../../lib/nav-drop.js';
-  import Choice from '../../lib/Choice.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import LinkField from '../../lib/LinkField.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import ListCard from '../../lib/kit/ListCard.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { navActions, isSideNav } from './nav-actions.js';
   import { ta } from '$engine/i18n.js';
   import { NAV_DEPTH } from '$engine/nav-model.js';
@@ -139,6 +143,28 @@
     });
   }
 
+  let listEl = $state();
+  const headAt = (key) => listEl?.querySelector(`:scope > [data-drag-id="${key}"] .head`);
+
+  /** Alt and an arrow on an item's head move it, the focus going with it. */
+  async function moveKeys(e, key) {
+    if (!e.altKey || (e.key !== 'ArrowUp' && e.key !== 'ArrowDown')) return;
+    e.preventDefault();
+    const node = navNode(key);
+    moveNavAt(key, e.key === 'ArrowUp' ? -1 : 1);
+    await tick();
+    headAt(keyOf(siteDraft.nav.items, node))?.focus();
+  }
+
+  /** An item goes, and the focus to the head of the item in its place, or of the last. */
+  function removeItem(key) {
+    const at = [...listEl.children].findIndex((el) => el.dataset.dragId === key);
+    pressThenHome(() => { navSel = ''; removeNavAt(key); }, () => {
+      const heads = listEl?.querySelectorAll('.head') ?? [];
+      return heads[Math.min(at, heads.length - 1)] ?? listEl;
+    });
+  }
+
   function addNavItem() {
     siteMutate('nav', () => {
       siteDraft.nav.items.push({ label: ta('seed.link'), page: siteDraft.pages[0].id });
@@ -187,72 +213,47 @@
   /** The marks on a closed row: the button look, a description and a submenu. */
   const PILL_ICON = adminIcon('pill');
   const DESC_ICON = adminIcon('lines');
-  const CHEV_ICON = adminIcon('chevronDown');
-  const GRIP_ICON = adminIcon('grip');
   const SUB_ICON = adminIcon('chevronDown');
 </script>
 
 <!-- The slot where a dragged row lands, set in to the level it would stand at -->
 {#snippet slot(level)}<div class="row-drag-slot" style:margin-left="{level * 1.3}rem" {@attach drag.slot} out:slotOut></div>{/snippet}
 
-<!-- One row per item at every level: closed it is one line, open a card with every field -->
+<!-- One card per item at every level, a step further in for each -->
 {#snippet navCard(node, key, level, index, count)}
-  {@const open = navSel === key}
-  <div class="nav-item" class:child={level === 1} class:grand={level === 2} class:great={level === 3} class:open
-    data-key={key} data-drag-id={key} data-row-level={level}
-    class:drop-target={drag.drop?.id === key && drag.drop.pos === 'into'}>
-    <!-- The head is the handle: the fields sit in the body, so a drag never fights a text selection -->
-    <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-    <div class="nav-head" data-tip={ta('tip.nav.dragItem')} {@attach drag.handle(key)}
-      onclick={(e) => { e.stopPropagation(); navSel = open ? '' : key; }}
-      onkeydown={(e) => { if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) { e.preventDefault(); moveNavAt(key, e.key === 'ArrowUp' ? -1 : 1); } }}>
-      <span class="nav-grip">{@html GRIP_ICON}</span>
-      <span class="nav-head-name">{node.label || ta('seed.link')}</span>
-      <span class="nav-head-link">{linkText(linkOf(node), { pages: siteDraft.pages }) || (node.children?.length ? ta('opt.noLink') : '')}</span>
-      {#if node.look === 'button'}<span class="nav-head-mark" data-tip={ta('opt.navLook.button')}>{@html PILL_ICON}</span>{/if}
-      {#if node.description}<span class="nav-head-mark" data-tip={node.description}>{@html DESC_ICON}</span>{/if}
-      {#if node.children?.length}<span class="nav-item-sub" data-tip={ta('tip.nav.hasSubmenu')}>{@html SUB_ICON}</span>{/if}
-      <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-      <span class="nav-head-tools" onclick={(e) => e.stopPropagation()}>
-        <button class="ghost nav-act" data-tip={ta('tip.moveUp')} aria-label={ta('tip.moveUp')} aria-keyshortcuts="Alt+ArrowUp" disabled={index === 0} onclick={() => moveNavAt(key, -1)}>{@html ICONS.up}</button>
-        <button class="ghost nav-act" data-tip={ta('tip.moveDown')} aria-label={ta('tip.moveDown')} aria-keyshortcuts="Alt+ArrowDown" disabled={index === count - 1} onclick={() => moveNavAt(key, 1)}>{@html ICONS.down}</button>
+  <ListCard card={{ name: node.label || ta('seed.link'), detail: linkText(linkOf(node), { pages: siteDraft.pages }) || (node.children?.length ? ta('opt.noLink') : '') }}
+    open={navSel === key} ontoggle={() => (navSel = navSel === key ? '' : key)} title={ta('tip.nav.dragItem')} handle={drag.handle(key)} onkeydown={(e) => moveKeys(e, key)}
+    onremove={() => removeItem(key)} removeTip={level === 0 ? ta('tip.nav.removeItem') : ta('tip.nav.removeChild')}
+    class={drag.drop?.id === key && drag.drop.pos === 'into' ? 'drop-target' : ''} style="margin-left: {level * 1.3}rem"
+    data-key={key} data-drag-id={key} data-row-level={level}>
+    {#snippet marks()}
+      {#if node.look === 'button'}<span class="mark" data-tip={ta('opt.navLook.button')}>{@html PILL_ICON}</span>{/if}
+      {#if node.description}<span class="mark" data-tip={node.description}>{@html DESC_ICON}</span>{/if}
+      {#if node.children?.length}<span class="mark" data-tip={ta('tip.nav.hasSubmenu')}>{@html SUB_ICON}</span>{/if}
+    {/snippet}
+    {#snippet foot()}
+      <span class="steps">
+        <IconButton icon={ICONS.up} label={ta('tip.moveUp')} disabled={index === 0} onclick={() => moveNavAt(key, -1)} />
+        <IconButton icon={ICONS.down} label={ta('tip.moveDown')} disabled={index === count - 1} onclick={() => moveNavAt(key, 1)} />
       </span>
-      <button class="ghost nav-act nav-chev" aria-expanded={open} data-tip={ta('tip.nav.openItem')} aria-label={ta('tip.nav.openItem')}>{@html CHEV_ICON}</button>
-    </div>
-    {#if open}
-      <!-- The fold grows from nothing as the card opens and shrinks back as it closes (cardFold) -->
-      <div class="nav-fold" transition:cardFold>
-      <div class="nav-body">
-        <span class="nav-body-label">{ta('lbl.name')}</span>
-        <input class="field-filled" value={node.label} data-tip={level === 0 ? ta('tip.nav.itemLabel') : ta('tip.nav.childLabel')} aria-label={level === 0 ? ta('tip.nav.itemLabel') : ta('tip.nav.childLabel')}
-          oninput={(e) => setNavLabel(key, e.target.value)} onblur={() => fillNavLabel(key)} />
-        <span class="nav-body-label">{ta('lbl.link')}</span>
-        <!-- An item with items under it may have no link and is then their opener -->
-        <LinkField scope="site" value={linkOf(node)} title={ta('tip.linkTarget')} removable={Boolean(node.children?.length)}
-          placeholder={node.children?.length ? ta('opt.noLink') : ''}
-          onchange={(link) => setNavLink(key, link)} />
-        <span class="nav-body-label">{ta('ph.nav.itemDescription')}</span>
-        <input class="field-filled" value={node.description ?? ''} placeholder={ta('ph.nav.itemDescription')} data-tip={ta('tip.nav.itemDescription')} aria-label={ta('tip.nav.itemDescription')}
-          oninput={(e) => setNavDescription(key, e.target.value)} />
-        {#if level === 0}
-          <div class="nav-body-wide">
-            <Choice label={ta('lbl.navItemLook')} title={ta('tip.nav.itemButton')} value={node.look === 'button' ? 'button' : 'plain'}
-              options={[['plain', ta('opt.navLook.plain')], ['button', ta('opt.navLook.button')]]}
-              onchange={(v) => setNavLook(Number(key), v)} />
-          </div>
-        {/if}
-        <div class="nav-body-actions">
-          {#if level < NAV_DEPTH}
-            <button class="ghost action" onclick={() => addNavChild(key)}>{level === 0 ? ta('ui.addMenuChild') : ta('ui.addMenuGrandchild')}</button>
-          {/if}
-          <span class="nav-body-spacer"></span>
-          <IconButton icon={ICONS.bin} danger label={level === 0 ? ta('tip.nav.removeItem') : ta('tip.nav.removeChild')}
-            onclick={() => { navSel = ''; removeNavAt(key); }} />
-        </div>
-      </div>
-      </div>
+    {/snippet}
+    <TextRow label={ta('lbl.name')} title={level === 0 ? ta('tip.nav.itemLabel') : ta('tip.nav.childLabel')} value={node.label}
+      oninput={(e) => setNavLabel(key, e.target.value)} onblur={() => fillNavLabel(key)} />
+    <!-- An item with items under it may have no link and is then their opener -->
+    <LinkRow scope="site" label={ta('lbl.link')} value={linkOf(node)} title={ta('tip.linkTarget')} removable={Boolean(node.children?.length)}
+      placeholder={node.children?.length ? ta('opt.noLink') : undefined}
+      onchange={(link) => setNavLink(key, link)} />
+    <TextRow label={ta('ph.nav.itemDescription')} title={ta('tip.nav.itemDescription')} value={node.description ?? ''}
+      oninput={(e) => setNavDescription(key, e.target.value)} />
+    {#if level === 0}
+      <ChoiceRow label={ta('lbl.navItemLook')} title={ta('tip.nav.itemButton')} value={node.look === 'button' ? 'button' : 'plain'}
+        options={[['plain', ta('opt.navLook.plain')], ['button', ta('opt.navLook.button')]]}
+        onchange={(v) => setNavLook(Number(key), v)} />
     {/if}
-  </div>
+    {#if level < NAV_DEPTH}
+      <button class="ghost action" onclick={() => addNavChild(key)}>{level === 0 ? ta('ui.addMenuChild') : ta('ui.addMenuGrandchild')}</button>
+    {/if}
+  </ListCard>
 {/snippet}
 
 <!-- The rows of one list, each with its submenu's rows under it, and one slot per place -->
@@ -266,14 +267,14 @@
   {/each}
 {/snippet}
 
-<div class="nav-list" role="list" aria-label={ta('group.menuItems')} {@attach drag.list}>
+<div class="items" role="list" aria-label={ta('group.menuItems')} bind:this={listEl} {@attach drag.list}>
   {@render navRows(siteDraft.nav.items, null, 0)}
 </div>
 <button class="ghost action" onclick={addNavItem}>{ta('ui.addMenuItem')}</button>
 <!-- A new blank page that goes straight into the menu -->
 <span class="toolbar-row" data-tip={ta('tip.nav.newPageAsItem')}>
-  <input class="tb-grow" placeholder={ta('ph.nav.newPageTitle')} bind:value={() => navNewPageTitle, (v) => { navNewPageTitle = v; navNewPageError = null; }}
-    data-tip={navNewPageError ?? undefined} aria-label={navNewPageError ?? undefined} aria-invalid={navNewPageError ? 'true' : undefined}
+  <TextField class="tb-grow" placeholder={ta('ph.nav.newPageTitle')} value={navNewPageTitle} oninput={(e) => { navNewPageTitle = e.target.value; navNewPageError = null; }}
+    data-tip={navNewPageError ?? undefined} aria-label={navNewPageError ?? ta('ph.nav.newPageTitle')} invalid={Boolean(navNewPageError)}
     onkeydown={(e) => { if (e.key === 'Enter') addPageAsNavItem(); }} />
   <button class="ghost action" disabled={!navNewPageTitle.trim()} onclick={addPageAsNavItem}>{ta('ui.newPageAsItem')}</button>
 </span>
@@ -282,20 +283,19 @@
   <SubHeading text={ta('group.submenu')} />
   <!-- The designs as small drawings of the submenu hanging under its item -->
   <Setting key="subStyle">
-    <div class="ctl-field">
-      <span class="mini-label">{ta('lbl.design')}</span>
+    <Row over label={ta('lbl.design')}>
       <div class="tile-grid" class:cols-5={!sideVariant} class:cols-3={sideVariant} role="group" aria-label={ta('lbl.design')}>
         {#each subStyleOptions as [v, text] (v)}
           <button type="button" class="tile" class:on={(siteDraft.nav.style?.subStyle ?? 'card') === v} aria-pressed={(siteDraft.nav.style?.subStyle ?? 'card') === v}
             onclick={() => setNavStyle('subStyle', v === 'card' ? undefined : v)}>{@html SUB_STYLE_ICONS[v]}<span>{text}</span></button>
         {/each}
       </div>
-    </div>
+    </Row>
   </Setting>
   {#if sideVariant}
     <!-- The column: accordions, or every submenu open from the start (then the arrow is a choice of its own, off by default) -->
     <Setting key="sideSubs">
-      <Choice label={ta('lbl.sideSubs')} title={ta('tip.nav.sideSubs')} value={siteDraft.nav.style?.sideSubs ?? 'collapsed'}
+      <ChoiceRow label={ta('lbl.sideSubs')} title={ta('tip.nav.sideSubs')} value={siteDraft.nav.style?.sideSubs ?? 'collapsed'}
         options={[['collapsed', ta('opt.mobileSubs.collapsed')], ['expanded', ta('opt.mobileSubs.expanded')]]}
         onchange={(v) => setNavStyle('sideSubs', v === 'collapsed' ? undefined : v)} />
     </Setting>
@@ -308,7 +308,7 @@
   {/if}
   {#if !sideVariant || siteDraft.nav.style?.sideSubs !== 'expanded'}
     <Setting key="subOpen">
-      <Choice label={ta('lbl.subOpen')} title={ta('tip.nav.subOpen')} value={siteDraft.nav.style?.subOpen ?? 'hover'}
+      <ChoiceRow label={ta('lbl.subOpen')} title={ta('tip.nav.subOpen')} value={siteDraft.nav.style?.subOpen ?? 'hover'}
         options={[['hover', ta('opt.subOpen.hover')], ['stay', ta('opt.subOpen.stay')], ['click', ta('opt.subOpen.click')]]}
         onchange={(v) => setNavStyle('subOpen', v === 'hover' ? undefined : v)} />
     </Setting>
@@ -320,8 +320,37 @@
     </Setting>
   {/if}
   <Setting key="subColumns">
-    <Choice label={ta('lbl.columns')} title={ta('tip.nav.subColumns')} value={String(siteDraft.nav.style?.subColumns ?? 1)}
+    <ChoiceRow label={ta('lbl.columns')} title={ta('tip.nav.subColumns')} value={String(siteDraft.nav.style?.subColumns ?? 1)}
       options={[['1', '1'], ['2', '2'], ['3', '3'], ['4', '4']]}
       onchange={(v) => setNavStyle('subColumns', Number(v) > 1 ? Number(v) : undefined)} />
   </Setting>
 {/if}
+
+<style>
+  .items {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-bottom: 14px;
+  }
+
+  /* An item the dragged row would land under */
+  .items > :global(.drop-target) {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    outline: 1px dashed var(--urd-color-accent);
+    outline-offset: -1px;
+  }
+
+  .mark {
+    flex: none;
+    display: grid;
+    color: var(--urd-color-quiet);
+  }
+
+  .steps {
+    display: flex;
+    gap: 6px;
+    margin-inline-start: auto;
+  }
+</style>

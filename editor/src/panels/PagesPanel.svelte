@@ -10,6 +10,7 @@
   import { pageFills } from '../lib/fill-in.js';
   import PageSettingsStep from './pages/PageSettingsStep.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
   const ed = getContext('urd-editor');
   const pageId = $derived(ed.pageId);
   const siteDraft = $derived(ed.siteDraft);
@@ -88,8 +89,8 @@
   </button>
   {/if}
   <hr class="gridmenu-divider" />
-  <input data-new-page placeholder={ta('ph.newPageName')} bind:value={() => ed.newPageTitle, (v) => { ed.newPageTitle = v; newPageError = null; }}
-    data-tip={newPageError ?? ''} aria-label={newPageError ?? ''} aria-invalid={newPageError ? 'true' : undefined}
+  <TextField data-new-page placeholder={ta('ph.newPageName')} value={ed.newPageTitle} oninput={(e) => { ed.newPageTitle = e.target.value; newPageError = null; }}
+    data-tip={newPageError ?? ''} aria-label={newPageError ?? ta('ph.newPageName')} invalid={Boolean(newPageError)}
     onkeydown={(e) => e.key === 'Enter' && createPage()} />
   <button class="ghost action" data-tip={ta('hint.pages.autoMenu')}
     onclick={createPage} disabled={!ed.newPageTitle.trim()}>{ta('ui.createPage')}</button>

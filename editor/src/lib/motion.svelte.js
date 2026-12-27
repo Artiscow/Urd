@@ -13,7 +13,7 @@ export const POP_OUT_MS = MOTION.open;
 
 const still = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/** A card's fold in a list (lib/rows/CardList.svelte): its height grows from nothing and shrinks back, its content clipped, so the cards under it move with it. */
+/** A card's fold in a list (lib/kit/CardList.svelte): its height grows from nothing and shrinks back, its content clipped, so the cards under it move with it. */
 export function cardFold(node) {
   const height = node.offsetHeight;
   return { duration: still() ? 0 : MOTION.open, easing: cubicOut, css: (t) => `height: ${t * height}px; overflow: clip;` };

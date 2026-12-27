@@ -1,8 +1,9 @@
 <script>
   /* The setup wizard: the site's name and two colours on the first visit of a fresh clone. */
   import { getContext } from 'svelte';
+  import TextRow from '../lib/kit/TextRow.svelte';
+  import ColourRow from '../lib/kit/ColourRow.svelte';
   import { ta } from '$engine/i18n.js';
-  import ColorPicker from '../lib/ColorPicker.svelte';
   import { ICONS } from '../lib/icons.js';
   const ed = getContext('urd-editor');
 </script>
@@ -13,13 +14,10 @@
     <div class="setup-card">
       <h2>{ta('setup.title')}</h2>
       <p class="dialog-line">{ta('setup.intro')}</p>
-      <label data-tip={ta('tip.site.name')}>{ta('setup.nameLabel')}
-        <input bind:value={ed.setupName} placeholder={ta('ph.setup.name')}
-          onkeydown={(e) => e.key === 'Enter' && ed.applySetup()} /></label>
-      <label data-tip={ta('tip.setup.accent')}>{ta('setup.accentLabel')}
-        <ColorPicker value={ed.setupAccent} label={ta('setup.accentPick')} onchange={(hex) => (ed.setupAccent = hex)} /></label>
-      <label data-tip={ta('tip.setup.bg')}>{ta('setup.bgLabel')}
-        <ColorPicker value={ed.setupBg} label={ta('setup.bgLabel')} onchange={(hex) => (ed.setupBg = hex)} /></label>
+      <TextRow label={ta('setup.nameLabel')} title={ta('tip.site.name')} value={ed.setupName} oninput={(e) => (ed.setupName = e.target.value)} placeholder={ta('ph.setup.name')}
+        onkeydown={(e) => e.key === 'Enter' && ed.applySetup()} />
+      <ColourRow label={ta('setup.accentLabel')} title={ta('tip.setup.accent')} value={ed.setupAccent} onchange={(hex) => (ed.setupAccent = hex)} />
+      <ColourRow label={ta('setup.bgLabel')} title={ta('tip.setup.bg')} value={ed.setupBg} onchange={(hex) => (ed.setupBg = hex)} />
       <p class="dialog-line">{ta('setup.outro')}</p>
       <span class="setup-actions">
         <!-- The editor's keys stand in the shortcut sheet, one press away -->

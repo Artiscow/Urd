@@ -1,8 +1,8 @@
 <script>
   /* The space between a section's blocks on the phone, for every section without its own: the same row in the Site panel and the Phone panel. */
   import { getContext } from 'svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { MOBILE_GAP, MOBILE_GAP_MAX, mobileGapOf } from '$engine/migrate.js';
   const ed = getContext('urd-editor');

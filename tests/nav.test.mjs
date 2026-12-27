@@ -1227,29 +1227,29 @@ test('each choice for the bar on a phone starts on «Same», which writes nothin
   const walk = (node) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) return node.forEach(walk);
-    if ((node.type === 'Component' && ['Choice', 'SelectRow'].includes(node.name)) || (node.type === 'RegularElement' && node.name === 'input')) {
+    if (node.type === 'Component' && ['ChoiceRow', 'DropdownRow', 'NumberRow'].includes(node.name)) {
       const attrs = Object.fromEntries(node.attributes.filter((a) => a.type === 'Attribute' && a.value?.type === 'ExpressionTag').map((a) => [a.name, text(a.value.expression)]));
-      if (attrs.onchange) controls.push({ input: node.name === 'input', ...attrs });
+      if (attrs.onchange) controls.push({ number: node.name === 'NumberRow', ...attrs });
     }
     for (const key of ['fragment', 'nodes', 'consequent', 'alternate']) walk(node[key]);
   };
   walk(bar.consequent);
-  const helpers = ['sameOnOff', 'phoneLayoutShown', 'navMobileFlag', 'setNavMobileFlag', 'setNavMobileBorder', 'onNavMobileField'].map(helper).join('\n');
-  const drawn = controls.map((c) => `{ about: ${JSON.stringify(c.onchange)}, input: ${c.input}, value: () => (${c.value}), options: () => (${c.options ?? 'null'}), placeholder: () => (${c.placeholder ?? 'null'}), change: ${c.onchange} }`);
+  const helpers = ['sameOnOff', 'phoneLayoutShown', 'navMobileFlag', 'setNavMobileFlag', 'setNavMobileBorder'].map(helper).join('\n');
+  const drawn = controls.map((c) => `{ about: ${JSON.stringify(c.onchange)}, number: ${c.number}, value: () => (${c.value}), options: () => (${c.options ?? 'null'}), empty: () => (${c.empty ?? 'null'}), change: ${c.onchange} }`);
   const site = { nav: { items: [], style: {} } };
   const calls = [];
   const draw = new Function('siteDraft', 'ta', 'setNavMobile', 'SIZE_IDS', 'PAD_Y', 'TEXT_SIZE', 'clampRange', `${helpers}\nreturn [${drawn.join(',\n')}];`);
   const SAME = 'lbl.navSameAsDesktop';
   const same = draw(site, (key) => key, (key, value) => calls.push([key, value]), SIZE_IDS, PAD_Y, TEXT_SIZE, clampRange)
-    .filter((c) => (c.input ? c.placeholder() === SAME : c.options()?.[0]?.join() === `,${SAME}`));
+    .filter((c) => (c.number ? c.empty() === SAME : c.options()?.[0]?.join() === `,${SAME}`));
   assert.ok(same.length >= 8, `the bar's choices with «Same» are read (${same.length})`);
   for (const c of same) {
-    assert.equal(c.value(), '', `${c.about}: starts on «Same»`);
+    assert.equal(c.value() ?? '', '', `${c.about}: starts on «Same»`);
     calls.length = 0;
-    c.change(c.input ? { target: { value: '' } } : '');
+    c.change(c.number ? null : '');
     assert.ok(calls.length > 0 && calls.every(([, value]) => value === undefined), `${c.about}: «Same» writes nothing`);
     calls.length = 0;
-    c.change(c.input ? { target: { value: '20' } } : c.options()[1][0]);
+    c.change(c.number ? 20 : c.options()[1][0]);
     assert.ok(calls.length > 0 && calls.every(([, value]) => value !== undefined), `${c.about}: a value set is written`);
   }
   // The phone's own settings leave the file once none is left.

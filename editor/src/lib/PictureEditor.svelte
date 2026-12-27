@@ -3,7 +3,8 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import ChosenTick from './ChosenTick.svelte';
-  import Slider from './kit/Slider.svelte';
+  import SliderRow from './kit/SliderRow.svelte';
+  import TextRow from './kit/TextRow.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { pictureFilter, pictureStyle, PICTURE_LOOKS, PICTURE_BOUNDS, LOOK_FILTERS, straightenScale, parseColor, duotoneFilterUrl } from '$engine/picture.js';
   import { cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
@@ -423,8 +424,7 @@
           </div>
         {/if}
         {#if !tools.frameless && tools.zoom !== false}
-          <label class="pe-slider" data-tip={ta('tip.pic.zoom')}><span>{ta('lbl.zoom')}</span>
-            <Slider min={1} max={PICTURE_BOUNDS.zoom.max} step={0.01} by={0.05} label={ta('lbl.zoom')} value={pic.style.zoom} oninput={slide('zoom')} onchange={rest} /></label>
+          <SliderRow inline label={ta('lbl.zoom')} title={ta('tip.pic.zoom')} min={1} max={PICTURE_BOUNDS.zoom.max} step={0.01} by={0.05} value={pic.style.zoom} oninput={slide('zoom')} onchange={rest} />
         {/if}
       </div>
 
@@ -475,8 +475,7 @@
               <button type="button" class="ghost pe-icon" class:on={pic.style.flipX} aria-pressed={pic.style.flipX} data-tip={ta('pic.flipX')} aria-label={ta('pic.flipX')} onclick={() => ed.changePicture({ style: { flipX: !pic.style.flipX } })}>{@html ICONS.flipX}</button>
               <button type="button" class="ghost pe-icon" class:on={pic.style.flipY} aria-pressed={pic.style.flipY} data-tip={ta('pic.flipY')} aria-label={ta('pic.flipY')} onclick={() => ed.changePicture({ style: { flipY: !pic.style.flipY } })}>{@html ICONS.flipY}</button>
             </div>
-            <label class="pe-slider" data-tip={ta('tip.pic.straighten')}><span>{ta('pic.straighten')}</span>
-              <Slider min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} unit="°" label={ta('pic.straighten')} value={pic.style.straighten} oninput={slide('straighten')} onchange={rest} /></label>
+            <SliderRow inline label={ta('pic.straighten')} title={ta('tip.pic.straighten')} min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} unit="°" value={pic.style.straighten} oninput={slide('straighten')} onchange={rest} />
           </section>
         {/if}
 
@@ -484,11 +483,9 @@
           <section class="pe-sec">
             <div class="pe-sec-t"><span>{ta('pic.sec.adjust')}</span>{#if sectionChanged(pic.style, 'adjust')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('adjust')}>{ta('pic.reset')}</button>{/if}</div>
             {#each [['brightness', 'lbl.brightness'], ['contrast', 'lbl.contrast'], ['saturate', 'lbl.saturate']] as [key, label] (key)}
-              <label class="pe-slider" data-tip={ta(`tip.image.${key}`)}><span>{ta(label)}</span>
-                <Slider min={0} max={2} step={0.01} scale={100} unit="%" label={ta(label)} value={pic.style[key]} oninput={slide(key)} onchange={rest} /></label>
+              <SliderRow inline label={ta(label)} title={ta(`tip.image.${key}`)} min={0} max={2} step={0.01} scale={100} unit="%" value={pic.style[key]} oninput={slide(key)} onchange={rest} />
             {/each}
-            <label class="pe-slider" data-tip={ta('tip.pic.blur')}><span>{ta('lbl.blur')}</span>
-              <Slider min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} unit="px" label={ta('lbl.blur')} value={pic.style.blur} oninput={slide('blur')} onchange={rest} /></label>
+            <SliderRow inline label={ta('lbl.blur')} title={ta('tip.pic.blur')} min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} unit="px" value={pic.style.blur} oninput={slide('blur')} onchange={rest} />
           </section>
         {/if}
 
@@ -520,9 +517,8 @@
               </span>
             </div>
             {#if pic.style.overlay}
-              <label class="pe-slider" data-tip={ta('tip.pic.overlayStrength')}><span>{ta('lbl.strength')}</span>
-                <Slider min={0.05} max={1} step={0.01} scale={100} unit="%" label={ta('lbl.strength')} value={pic.style.overlay.strength}
-                  oninput={(strength) => movingChange({ style: { overlay: { color: pic.style.overlay.color, strength } } })} onchange={rest} /></label>
+              <SliderRow inline label={ta('lbl.strength')} title={ta('tip.pic.overlayStrength')} min={0.05} max={1} step={0.01} scale={100} unit="%" value={pic.style.overlay.strength}
+                  oninput={(strength) => movingChange({ style: { overlay: { color: pic.style.overlay.color, strength } } })} onchange={rest} />
             {/if}
           </section>
         {/if}
@@ -530,9 +526,8 @@
         {#if tools.alt}
           <section class="pe-sec">
             <div class="pe-sec-t"><span>{ta('pic.sec.text')}</span></div>
-            <label class="pe-text" data-tip={ta('tip.image.alt')}><span>{ta('lbl.description')}</span>
-              <textarea rows="2" value={pic.alt} placeholder={ta('ph.altText')}
-                oninput={(e) => ed.changePicture({ alt: e.target.value }, { gesture: true })} onchange={settle}></textarea></label>
+            <TextRow lines={2} label={ta('lbl.description')} title={ta('tip.image.alt')} value={pic.alt} placeholder={ta('ph.altText')}
+              oninput={(e) => ed.changePicture({ alt: e.target.value }, { gesture: true })} onchange={settle} />
           </section>
         {/if}
 
@@ -823,21 +818,8 @@
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
   }
 
-  .pe-slider {
-    display: grid;
-    grid-template-columns: 6rem minmax(0, 1fr);
-    align-items: center;
-    gap: 0.6rem;
-    font-size: 0.85rem;
-    min-width: 14rem;
-  }
-
-  /* The numbers stand at one width, so the sliders end in one line */
-  .pe-slider :global(.step-field) {
-    min-width: 92px;
-  }
-
-  .pe-under .pe-slider {
+  /* The zoom stands under the picture, its name no wider than its words */
+  .pe-under :global(.row-slider) {
     grid-template-columns: auto minmax(14rem, 20rem);
   }
 
@@ -851,17 +833,6 @@
 
   .pe-duo-label {
     flex-basis: 100%;
-  }
-
-  .pe-text textarea {
-    box-sizing: border-box;
-    font: inherit;
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: 6px;
-    padding: 0.3rem 0.45rem;
   }
 
   .pe-tools {
@@ -976,16 +947,6 @@
   /* «None»: a ring with a stroke across */
   .pe-none {
     background: linear-gradient(135deg, transparent calc(50% - 1px), color-mix(in srgb, var(--urd-color-text) 60%, transparent) 0 calc(50% + 1px), transparent 0);
-  }
-
-  .pe-text {
-    display: grid;
-    gap: 0.35rem;
-    font-size: 0.85rem;
-  }
-
-  .pe-text textarea {
-    resize: vertical;
   }
 
   /* Size: the file's weight on a meter against its budget, red over it, and the sharpness with its mark */

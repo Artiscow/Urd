@@ -8,7 +8,7 @@
 
 {#snippet part([v, words, tip])}
   {@const on = key(v) === key(value)}
-  <button type="button" class:on aria-pressed={on} {disabled} data-tip={tip ?? ''} onclick={() => onchange(v)}>{words}{@render mark?.(v)}</button>
+  <button type="button" class:on aria-pressed={on} {disabled} data-tip={tip ?? ''} onclick={() => { if (!on) onchange(v); }}>{words}{@render mark?.(v)}</button>
 {/snippet}
 
 <div class="kit choice-seg" class:fill class:wrap class:vertical class:off={disabled} role="group" aria-label={label}>

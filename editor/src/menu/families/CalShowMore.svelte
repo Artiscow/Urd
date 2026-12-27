@@ -2,8 +2,8 @@
   /* Folds a calendar list's events beyond the max count under «Show all»; hidden in the regular-event design, which folds its own dates. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { calDesign, calView } from '$engine/calendar-designs.js';
   const ed = getContext('urd-editor');
   const props = $derived(ed.selectedBlock.props);

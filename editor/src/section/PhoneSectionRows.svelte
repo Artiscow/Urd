@@ -9,10 +9,12 @@
   import { makeId } from '$engine/sections/presets.js';
   import { rowMotion } from '../lib/motion.svelte.js';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
   import ChosenTick from '../lib/ChosenTick.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
   import { ICONS } from '../lib/icons.js';
   const ed = getContext('urd-editor');
   /** @type {{ part?: 'all'|'space'|'order'|'layout' }} */
@@ -121,7 +123,7 @@
 {#if shows('order')}
 <!-- The rule's words stand on its fold's heading where the part is drawn alone -->
 <Setting own={ed.sectionPhoneOrder !== 'top'} reset={() => ed.setSectionPhoneOrder('top')}>
-  <div class="field-stack" data-tip={ta('tip.phoneOrder')}>{#if part === 'all'}{ta('lbl.phoneOrder')}{/if}
+  <Row over bare={part !== 'all'} label={ta('lbl.phoneOrder')} title={ta('tip.phoneOrder')}>
     <div class="po-grid" role="radiogroup" aria-label={ta('lbl.phoneOrder')}>
       {#each phoneRules as [rule, marks] (rule)}
         <button type="button" class="po-card" class:on={ed.sectionPhoneOrder === rule} role="radio" aria-checked={ed.sectionPhoneOrder === rule}
@@ -131,13 +133,13 @@
         </button>
       {/each}
     </div>
-  </div>
+  </Row>
 </Setting>
 <SwitchRow label={ta('lbl.phoneFollows')} title={ta('tip.phoneFollows')} checked={ed.sectionPhoneFollows} onchange={(on) => ed.setSectionPhoneFollows(on)} />
 {/if}
 {#if shows('layout')}
 <!-- The presets: a press fills the cells, a starting point changed freely afterwards; one that does not fit stands greyed -->
-<div class="field-stack" data-tip={ta('tip.phoneLayout')}>{#if part === 'all'}{ta('lbl.phoneLayout')}{/if}
+<Row over bare={part !== 'all'} label={ta('lbl.phoneLayout')} title={ta('tip.phoneLayout')}>
   <div class="po-grid" role="group" aria-label={ta('lbl.phoneLayout')}>
     {#each presets as preset (preset.id)}
       {#if preset.own}
@@ -170,7 +172,7 @@
       <span class="po-name">{ta('phone.ownLayout.new')}</span>
     </button>
   </div>
-</div>
+</Row>
 {#if composing}
   <!-- The composer: the section's blocks in the layout as it is drawn, its rows, its name, and its use -->
   <div class="po-compose" transition:rowMotion>
@@ -193,7 +195,7 @@
       {/each}
       <button type="button" class="ghost action po-add-row" onclick={() => { composing.rows = [...composing.rows, 'two']; }}>{@html ICONS.plus}<span>{ta('phone.ownLayout.addRow')}</span></button>
     </div>
-    <input class="po-compose-name" placeholder={ta('phone.ownLayout.unnamed')} aria-label={ta('phone.ownLayout.name')} bind:value={composing.name} />
+    <TextField placeholder={ta('phone.ownLayout.unnamed')} aria-label={ta('phone.ownLayout.name')} value={composing.name} oninput={(e) => (composing.name = e.target.value)} />
     <div class="po-compose-act">
       <button type="button" class="po-use" disabled={!ownFits} onclick={() => finish(false)}>{ta('phone.ownLayout.use')}</button>
       <button type="button" class="po-save" disabled={!ownFits} onclick={() => finish(true)}>{ta('phone.ownLayout.keep')}</button>

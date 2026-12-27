@@ -1,14 +1,16 @@
 <script>
   /* The shape block in the element menu: its Content and Style areas, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
   import GlyphPicker from '../../lib/GlyphPicker.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
   import { pinnedNow } from '../pinned.js';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { colorTokens, lineStyles } from '../options.js';
   import { makeGroupHelpers } from '../groups.js';
@@ -26,6 +28,8 @@
     Object.assign(b.props, mark);
   });
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
+  /** One step of a size in px, never less than the half percent a frame's width is kept in. */
+  const sizeStep = $derived(Math.max(1, Math.ceil((designWidth() || 0) / 200)));
   let { area } = $props();
 </script>
 
@@ -33,16 +37,14 @@
   <!-- The words and the mark a line carries; the shape itself is the design, first in Style -->
   {#if selectedBlock.props.kind === 'line'}
     {@const marked = Boolean(iconSvg(selectedBlock.props.icon) || String(selectedBlock.props.glyph ?? '').trim())}
-    <label data-tip={ta('tip.shape.label')}>{ta('lbl.shapeLabel')}
-      <input value={selectedBlock.props.label ?? ''}
-        onchange={(e) => setBlockProp('label', e.target.value.trim() || undefined)} /></label>
-    <div class="ctl-row">
-      <span class="row-label" data-tip={ta('tip.shape.mark')}>{ta('lbl.shapeMark')}</span>
+    <TextRow label={ta('lbl.shapeLabel')} title={ta('tip.shape.label')} value={selectedBlock.props.label ?? ''}
+      onchange={(e) => setBlockProp('label', e.target.value.trim() || undefined)} />
+    <Row label={ta('lbl.shapeMark')} title={ta('tip.shape.mark')}>
       <GlyphPicker value={selectedBlock.props.glyph ?? ''} icon={selectedBlock.props.icon ?? null} blank={ICONS.plus} label={ta('lbl.shapeMark')}
         onpick={(glyph) => setMark({ glyph })}
         onicon={(id) => setMark({ icon: id })}
         onremove={marked ? () => setMark({}) : undefined} removeLabel={ta('ui.removeLineMark')} />
-    </div>
+    </Row>
   {/if}
 {:else if area === 'style'}
   {#snippet shapeStroke()}
@@ -52,12 +54,12 @@
     <!-- Thickness draws the line, the arrow and the stroke of an unfilled circle or rectangle; Filled fills a circle or a rectangle (a triangle is always filled) -->
     {#if ['line', 'arrow'].includes(selectedBlock.props.kind) || (['circle', 'rect'].includes(selectedBlock.props.kind) && !selectedBlock.props.fill)}
       <Setting key="thickness" pin="thickness">
-        <NumberRow label={ta('lbl.thickness')} title={ta('tip.shape.thickness')} value={selectedBlock.props.thickness ?? 2} min={1} max={40} onchange={(v) => setBlockProp('thickness', v)} />
+        <NumberRow label={ta('lbl.thickness')} title={ta('tip.shape.thickness')} value={selectedBlock.props.thickness ?? 2} min={1} max={40} unit="px" onchange={(v) => setBlockProp('thickness', v)} />
       </Setting>
     {/if}
     {#if ['line', 'arrow'].includes(selectedBlock.props.kind)}
       <Setting key="lineStyle">
-        <SelectRow label={ta('lbl.lineStyle')} title={ta('tip.shape.lineStyle')} value={selectedBlock.props.lineStyle ?? 'solid'} options={lineStyles()} onchange={(v) => setBlockProp('lineStyle', v)} />
+        <DropdownRow label={ta('lbl.lineStyle')} title={ta('tip.shape.lineStyle')} value={selectedBlock.props.lineStyle ?? 'solid'} options={lineStyles()} onchange={(v) => setBlockProp('lineStyle', v)} />
       </Setting>
     {/if}
     {#if ['circle', 'rect'].includes(selectedBlock.props.kind)}
@@ -72,19 +74,13 @@
   {#snippet shapeSize()}
     {#if (selectedBlock.props.kind === 'line' || selectedBlock.props.kind === 'arrow') && designWidth()}
       <!-- A line's length is its frame width, shown in px at the design width. -->
-      <label data-tip={ta('tip.shapeSize')}>{ta('lbl.length')}
-        <input type="number" min="4" max={shapePx(100 - selectedBlock.frame.x)} step="1" value={shapePx(selectedBlock.frame.w)}
-          onchange={(e) => setShapeSizePx(Number(e.target.value), false)} /></label>
+      <NumberRow label={ta('lbl.length')} title={ta('tip.shapeSize')} min={4} max={shapePx(100 - selectedBlock.frame.x)} step={sizeStep} unit="px" value={shapePx(selectedBlock.frame.w)} onchange={(px) => setShapeSizePx(px, false)} />
     {:else if selectedBlock.props.kind === 'line' || selectedBlock.props.kind === 'arrow'}
       <!-- Without a design width the length stays in percent of the content surface -->
-      <label data-tip={ta('tip.shape.length')}>{ta('lbl.length')}
-        <input type="number" min="1" max={Math.max(1, Math.round(100 - selectedBlock.frame.x))} step="0.5" value={selectedBlock.frame.w}
-          onchange={(e) => setBlockFrame('w', Math.max(1, Math.min(Number(e.target.value), 100 - selectedBlock.frame.x)))} /></label>
+      <NumberRow label={ta('lbl.length')} title={ta('tip.shape.length')} min={1} max={Math.max(1, 100 - selectedBlock.frame.x)} step={0.5} decimals={2} unit="%" value={selectedBlock.frame.w} onchange={(w) => setBlockFrame('w', w)} />
     {:else}
       <!-- A shape's size is its frame, shown in px at the design width; the height follows the shape's own ratio -->
-      <label data-tip={ta('tip.shapeSize')}>{ta('lbl.sizePx')}
-        <input type="number" min="4" max={shapePx(100 - selectedBlock.frame.x)} step="1" value={shapePx(selectedBlock.frame.w)}
-          onchange={(e) => setShapeSizePx(Number(e.target.value), true)} /></label>
+      <NumberRow label={ta('lbl.size')} title={ta('tip.shapeSize')} min={4} max={shapePx(100 - selectedBlock.frame.x)} step={sizeStep} unit="px" value={shapePx(selectedBlock.frame.w)} onchange={(px) => setShapeSizePx(px, true)} />
     {/if}
   {/snippet}
   {@const lineKind = selectedBlock.props.kind === 'line' || selectedBlock.props.kind === 'arrow'}

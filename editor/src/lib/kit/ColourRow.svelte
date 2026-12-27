@@ -8,7 +8,7 @@
   let { label, title = undefined, value, tokens = [], allowClear = false, none = ta('common.none'), newSets = true, opaque = false, onchange } = $props();
 </script>
 
-<ColorPicker {value} {tokens} {label} {allowClear} {newSets} {opaque} {onchange}>
+<ColorPicker {value} {tokens} {label} {newSets} {opaque} {onchange}>
   {#snippet trigger({ press, anchor, name, colour })}
     <Row {label} {title} value={colour ? name : none} {press} style={anchor} back={allowClear && value ? () => historyState.asOwnStep(() => onchange('')) : undefined}>
       {#snippet end()}<span class="swatch" class:empty={!colour} style:background={colour}></span>{/snippet}

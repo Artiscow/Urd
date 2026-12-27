@@ -1,12 +1,13 @@
 <script>
   /* The Nav panel's Tools fold: where the buttons beside the burger stand, then each tool as a card in the cluster's order, dragged to move it in the menu. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import CheckoutPageField from '../../lib/CheckoutPageField.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import CardList from '../../lib/rows/CardList.svelte';
-  import PanelLinkRow from '../../lib/rows/PanelLinkRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import CardList from '../../lib/kit/CardList.svelte';
+  import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
   import NavLauncher from './NavLauncher.svelte';
   import { ta } from '$engine/i18n.js';
   import { toolOrder, TOOL_IDS } from '$engine/nav-model.js';
@@ -58,18 +59,18 @@
 
 {#if sideVariant}
   <Setting key="side">
-    <Choice label={ta('lbl.toolsSide')} title={ta('tip.nav.toolsSideColumn')} value={siteDraft.nav.style?.tools?.side ?? 'end'}
+    <ChoiceRow label={ta('lbl.toolsSide')} title={ta('tip.nav.toolsSideColumn')} value={siteDraft.nav.style?.tools?.side ?? 'end'}
       options={[['start', ta('opt.toolsSide.top')], ['end', ta('opt.toolsSide.bottom')]]}
       onchange={(v) => setNavTools('side', v === 'start' ? 'start' : undefined)} />
   </Setting>
   <Setting key="align">
-    <Choice label={ta('lbl.toolsAlign')} title={ta('tip.nav.toolsAlign')} value={siteDraft.nav.style?.tools?.align ?? 'center'}
+    <ChoiceRow label={ta('lbl.toolsAlign')} title={ta('tip.nav.toolsAlign')} value={siteDraft.nav.style?.tools?.align ?? 'center'}
       options={[['start', ta('opt.toolsAlign.start')], ['center', ta('opt.toolsAlign.center')], ['end', ta('opt.toolsAlign.end')], ['spread', ta('opt.toolsAlign.spread')]]}
       onchange={(v) => setNavTools('align', v === 'center' ? undefined : v)} />
   </Setting>
 {:else}
   <Setting key="side">
-    <Choice label={ta('lbl.toolsSide')} title={ta('tip.nav.toolsSide')} value={siteDraft.nav.style?.tools?.side ?? 'end'}
+    <ChoiceRow label={ta('lbl.toolsSide')} title={ta('tip.nav.toolsSide')} value={siteDraft.nav.style?.tools?.side ?? 'end'}
       options={[['start', ta('opt.toolsSide.start')], ['end', ta('opt.toolsSide.end')]]}
       onchange={(v) => setNavTools('side', v === 'start' ? 'start' : undefined)} />
   </Setting>
@@ -99,9 +100,8 @@
         {#if siteDraft.nav.cart?.show}
           <CheckoutPageField scope="site" label={ta('lbl.checkoutPage')} from={siteDraft.nav.cart}
             onchange={(link) => siteMutate('nav', () => setLinkOn(siteDraft.nav.cart, link))} />
-          <label class="field-stack" data-tip={ta('tip.product.currency')}>{ta('lbl.currency')}
-            <input value={siteDraft.nav.cart.currency ?? 'kr'}
-              onchange={(e) => siteMutate('nav', () => { siteDraft.nav.cart.currency = e.target.value.trim() || 'kr'; })} /></label>
+          <TextRow label={ta('lbl.currency')} title={ta('tip.product.currency')} value={siteDraft.nav.cart.currency ?? 'kr'}
+            onchange={(e) => siteMutate('nav', () => { siteDraft.nav.cart.currency = e.target.value.trim() || 'kr'; })} />
         {/if}
       {:else}
         <NavLauncher />

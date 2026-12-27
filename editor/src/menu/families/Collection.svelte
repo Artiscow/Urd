@@ -1,10 +1,11 @@
 <script>
   /* The collection block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { blockSources } from '../../lib/collection-layout.js';
   import { makeGroupHelpers } from '../groups.js';
@@ -21,13 +22,11 @@
 
 {#if area === 'content'}
   {#snippet collectionSource()}
-    <SelectRow label={ta('blocks.collection')} title={ta('tip.collection.source')} value={selectedBlock.props.collection ?? ''}
+    <DropdownRow label={ta('blocks.collection')} title={ta('tip.collection.source')} value={selectedBlock.props.collection ?? ''}
       options={[['', ta('common.choose')], ...sources.map((id) => [id, collectionsView[id]?.name ?? id])]}
       onchange={(v) => setBlockProp('collection', v || null)} />
     <Setting key="limit" pin="limit">
-      <label data-tip={ta('tip.collection.limit')}>{ta('lbl.maxCount')}
-        <input type="number" min="0" max="100" value={(selectedBlock.props.limit ?? 6) || ''} placeholder={ta('common.all')}
-          onchange={(e) => { const n = Math.max(0, Math.min(100, Math.round(Number(e.target.value)) || 0)); setBlockProp('limit', n); e.target.value = n || ''; }} /></label>
+      <NumberRow label={ta('lbl.maxCount')} title={ta('tip.collection.limit')} min={0} max={100} value={(selectedBlock.props.limit ?? 6) || null} empty={ta('common.all')} onchange={(v) => setBlockProp('limit', v ?? 0)} />
     </Setting>
     <!-- An archive always stands with the newest year first -->
     {#if selectedBlock.props.view !== 'archive'}
@@ -41,14 +40,10 @@
   <!-- How many lines each entry's title and text show -->
   {#snippet collectionLines()}
     <Setting key="titleLines">
-      <label data-tip={ta('tip.cards.titleLines')}>{ta('lbl.titleLines')}
-        <input type="number" min="0" max="10" value={selectedBlock.props.titleLines || ''} placeholder={ta('common.all')}
-          onchange={(e) => { const n = Math.max(0, Math.min(10, Math.round(Number(e.target.value)) || 0)); setBlockProp('titleLines', n || null); e.target.value = n || ''; }} /></label>
+      <NumberRow label={ta('lbl.titleLines')} title={ta('tip.cards.titleLines')} min={0} max={10} value={selectedBlock.props.titleLines || null} empty={ta('common.all')} onchange={(v) => setBlockProp('titleLines', v || null)} />
     </Setting>
     <Setting key="textLines">
-      <label data-tip={ta('tip.cards.textLines')}>{ta('lbl.textLines')}
-        <input type="number" min="0" max="10" value={selectedBlock.props.textLines || ''} placeholder={ta('common.all')}
-          onchange={(e) => { const n = Math.max(0, Math.min(10, Math.round(Number(e.target.value)) || 0)); setBlockProp('textLines', n || null); e.target.value = n || ''; }} /></label>
+      <NumberRow label={ta('lbl.textLines')} title={ta('tip.cards.textLines')} min={0} max={10} value={selectedBlock.props.textLines || null} empty={ta('common.all')} onchange={(v) => setBlockProp('textLines', v || null)} />
     </Setting>
   {/snippet}
   <Fold id="collection-lines" title={ta('group.textLines')} value={`${selectedBlock.props.titleLines || ta('common.all')} · ${selectedBlock.props.textLines || ta('common.all')}`}

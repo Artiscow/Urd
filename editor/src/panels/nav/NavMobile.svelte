@@ -1,14 +1,16 @@
 <script>
   /* The Nav panel's Mobile fold in three parts (`part`): the bar on a phone, the logo on a phone, and the menu the burger opens. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { burgerModel, BURGER_ICONS, NAV_PRESSES, MOBILE_ALIGNS, phoneMenuModel } from '$engine/nav-model.js';
   import NavPhoneLogo from './NavPhoneLogo.svelte';
@@ -68,13 +70,6 @@
     setNavMobile('border', border);
   }
 
-  /** The number of a mobile size: empty restores the desktop value. */
-  function onNavMobileField(e, key, range) {
-    const raw = e.target.value;
-    setNavMobile(key, raw === '' ? undefined : clampRange(raw, range, undefined));
-    e.target.value = siteDraft.nav.style?.mobile?.[key] ?? '';
-  }
-
   /** The sheet's own surface (nav.style.sheet): an emptied object is removed. */
   function setNavSheet(key, value) {
     siteMutate(`edit:nav-sheet-${key}`, () => {
@@ -105,31 +100,19 @@
 
 {#if part === 'all' || part === 'bar'}
 {#if part === 'all'}<SubHeading text={ta('lbl.navPhoneBar')} />{/if}
-<div class="ctl-pair">
-  {#if !sideVariant}
-    <div class="ctl-field" data-tip={ta('tip.nav.thickness')}>
-      <span class="mini-label">{ta('lbl.navThickness')}</span>
-      <input type="number" class="tb-num" min={PAD_Y.min} max={PAD_Y.max}
-        placeholder={ta('lbl.navSameAsDesktop')}
-        value={siteDraft.nav.style?.mobile?.padY ?? ''}
-        onchange={(e) => onNavMobileField(e, 'padY', PAD_Y)} />
-    </div>
-  {/if}
-  <div class="ctl-field" data-tip={ta('tip.nav.menuTextSize')}>
-    <span class="mini-label">{ta('lbl.navTextSize')}</span>
-    <input type="number" class="tb-num" min={TEXT_SIZE.min} max={TEXT_SIZE.max}
-      placeholder={ta('lbl.navSameAsDesktop')}
-      value={siteDraft.nav.style?.mobile?.textSize ?? ''}
-      onchange={(e) => onNavMobileField(e, 'textSize', TEXT_SIZE)} />
-  </div>
-</div>
+{#if !sideVariant}
+  <NumberRow label={ta('lbl.navThickness')} title={ta('tip.nav.thickness')} value={siteDraft.nav.style?.mobile?.padY} min={PAD_Y.min} max={PAD_Y.max} unit="px" empty={ta('lbl.navSameAsDesktop')}
+    onchange={(n) => setNavMobile('padY', n ?? undefined)} />
+{/if}
+<NumberRow label={ta('lbl.navTextSize')} title={ta('tip.nav.menuTextSize')} value={siteDraft.nav.style?.mobile?.textSize} min={TEXT_SIZE.min} max={TEXT_SIZE.max} unit="px" empty={ta('lbl.navSameAsDesktop')}
+  onchange={(n) => setNavMobile('textSize', n ?? undefined)} />
 <Setting key="size">
-  <SelectRow label={ta('lbl.size')} title={ta('tip.nav.mobileSize')} value={siteDraft.nav.style?.mobile?.size ?? ''}
+  <ChoiceRow label={ta('lbl.size')} title={ta('tip.nav.mobileSize')} value={siteDraft.nav.style?.mobile?.size ?? ''}
     options={[['', ta('lbl.navSameAsDesktop')], ...SIZE_IDS.map((id) => [id, ta(`opt.size.${id}`)])]}
     onchange={(v) => setNavMobile('size', v || undefined)} />
 </Setting>
 <Setting key="border">
-  <SelectRow label={ta('lbl.navBorder')} title={ta('tip.nav.mobileBorder')} value={siteDraft.nav.style?.mobile?.border?.side ?? ''}
+  <DropdownRow label={ta('lbl.navBorder')} title={ta('tip.nav.mobileBorder')} value={siteDraft.nav.style?.mobile?.border?.side ?? ''}
     options={[['', ta('lbl.navSameAsDesktop')], ['none', ta('common.none')], ['bottom', ta('opt.navBorder.bottom')], ['top', ta('opt.navBorder.top')], ['both', ta('opt.navBorder.both')], ['all', ta('opt.navBorder.all')]]}
     onchange={(v) => setNavMobileBorder(v)} />
 </Setting>
@@ -143,24 +126,24 @@
 <!-- Where the burger and its buttons stand, while they stand after the logo; the middle only beside a logo at the start -->
 {#if phoneToolsSide !== 'start'}
   <Setting key="layout">
-    <Choice label={ta('lbl.navPlacement')} title={ta('tip.nav.mobileLayout')} value={phoneLayoutShown}
+    <ChoiceRow label={ta('lbl.navPlacement')} title={ta('tip.nav.mobileLayout')} value={phoneLayoutShown}
       options={[['', ta('lbl.navSameAsDesktop')], ['left', ta('common.left')], ...(siteDraft.nav.style?.mobile?.logo === 'center' ? [] : [['center', ta('common.center')]]), ['right', ta('common.right')]]}
       onchange={(v) => setNavMobile('layout', v || undefined)} />
   </Setting>
 {/if}
 <Setting key="tools">
-  <Choice label={ta('lbl.navToolButtons')} title={ta('tip.nav.mobileTools')} value={siteDraft.nav.style?.mobile?.tools?.side ?? ''}
+  <ChoiceRow label={ta('lbl.navToolButtons')} title={ta('tip.nav.mobileTools')} value={siteDraft.nav.style?.mobile?.tools?.side ?? ''}
     options={[['', ta('lbl.navSameAsDesktop')], ['start', ta('common.left')], ['end', ta('common.right')]]}
     onchange={(v) => setNavMobile('tools', v ? { side: v } : undefined)} />
 </Setting>
 <!-- Over the top section and the content width: the bar only, the floating forms and the column are out of the flow already -->
 {#if !floatingVariant && !sideVariant}
   <Setting key="overlay">
-    <Choice label={ta('lbl.navOverlay')} title={ta('tip.nav.mobileOverlay')} value={navMobileFlag('overlay')}
+    <ChoiceRow label={ta('lbl.navOverlay')} title={ta('tip.nav.mobileOverlay')} value={navMobileFlag('overlay')}
       options={sameOnOff} onchange={(v) => setNavMobileFlag('overlay', v)} />
   </Setting>
   <Setting key="inset">
-    <Choice label={ta('lbl.navInset')} title={ta('tip.nav.inset')} value={navMobileFlag('inset')}
+    <ChoiceRow label={ta('lbl.navInset')} title={ta('tip.nav.inset')} value={navMobileFlag('inset')}
       options={sameOnOff} onchange={(v) => setNavMobileFlag('inset', v)} />
   </Setting>
 {/if}
@@ -171,26 +154,26 @@
 {#if part === 'all' || part === 'menu'}
 {#if part === 'all'}<SubHeading text={ta('lbl.navPhoneMenu')} />{/if}
 <Setting key="mobileMenu">
-  <Choice label={ta('lbl.mobileMenu')} title={ta('tip.nav.mobileMenu')} value={siteDraft.nav.style?.mobileMenu ?? 'dropdown'}
+  <ChoiceRow label={ta('lbl.mobileMenu')} title={ta('tip.nav.mobileMenu')} value={siteDraft.nav.style?.mobileMenu ?? 'dropdown'}
     options={[['dropdown', ta('opt.mobileMenu.dropdown')], ['sheet', ta('opt.mobileMenu.sheet')]]}
     onchange={(v) => setNavStyle('mobileMenu', v === 'dropdown' ? undefined : v)} />
 </Setting>
 {#if siteDraft.nav.style?.mobileMenu === 'sheet'}
   <Setting key="sheetMotion">
-    <SelectRow label={ta('lbl.sheetMotion')} title={ta('tip.nav.sheetMotion')} value={siteDraft.nav.style?.sheetMotion ?? 'top'}
+    <DropdownRow label={ta('lbl.sheetMotion')} title={ta('tip.nav.sheetMotion')} value={siteDraft.nav.style?.sheetMotion ?? 'top'}
       options={['top', 'bottom', 'left', 'right', 'fade', 'none'].map((m) => [m, ta(`opt.sheetMotion.${m}`)])}
       onchange={(v) => setNavStyle('sheetMotion', v === 'top' ? undefined : v)} />
   </Setting>
 {/if}
 <!-- Where the items stand in both phone menus -->
 <Setting key="mobileAlign">
-  <Choice label={ta('lbl.textAlign')} title={ta('tip.nav.mobileAlign')} value={phoneMenu.align}
+  <ChoiceRow label={ta('lbl.textAlign')} title={ta('tip.nav.mobileAlign')} value={phoneMenu.align}
     options={MOBILE_ALIGNS.map((id) => [id, ta(`common.${id}`)])}
     onchange={(v) => setNavStyle('mobileAlign', v === 'left' ? undefined : v)} />
 </Setting>
 {#if siteDraft.nav.items?.some((item) => item.children?.length)}
   <Setting key="mobileSubs">
-    <Choice label={ta('lbl.mobileSubs')} title={ta('tip.nav.mobileSubs')} value={siteDraft.nav.style?.mobileSubs ?? 'collapsed'}
+    <ChoiceRow label={ta('lbl.mobileSubs')} title={ta('tip.nav.mobileSubs')} value={siteDraft.nav.style?.mobileSubs ?? 'collapsed'}
       options={[['collapsed', ta('opt.mobileSubs.collapsed')], ['expanded', ta('opt.mobileSubs.expanded')]]}
       onchange={(v) => setNavStyle('mobileSubs', v === 'collapsed' ? undefined : v)} />
   </Setting>
@@ -201,29 +184,27 @@
 {/if}
 <!-- How a link of the menu answers a touch on the phone -->
 <Setting key="press">
-  <Choice label={ta('lbl.navPress')} title={ta('tip.nav.press')} value={siteDraft.nav.style?.mobile?.press ?? ''}
+  <ChoiceRow label={ta('lbl.navPress')} title={ta('tip.nav.press')} value={siteDraft.nav.style?.mobile?.press ?? ''}
     options={[['', ta('opt.navPress.none')], ...NAV_PRESSES.map((id) => [id, ta(`opt.navPress.${id}`)])]}
     onchange={(v) => setNavMobile('press', v || undefined)} />
 </Setting>
 <!-- The burger's drawing and the word beside it; the bare tile only once the word is on -->
 <Setting key="icon">
-  <div class="ctl-field" data-tip={ta('tip.nav.burgerIcon')}>
-    <span class="mini-label">{ta('lbl.burgerIcon')}</span>
+  <Row over label={ta('lbl.burgerIcon')} title={ta('tip.nav.burgerIcon')}>
     <div class="tile-grid" class:cols-5={burgerLook.showLabel} class:cols-4={!burgerLook.showLabel} role="group" aria-label={ta('lbl.burgerIcon')}>
       {#each burgerOptions as [v, text] (v)}
         <button type="button" class="tile" class:on={burgerLook.icon === v} aria-pressed={burgerLook.icon === v}
           onclick={() => setNavBurger('icon', v === 'lines' ? undefined : v)}>{@html BURGER_TILE_ICONS[v]}<span>{text}</span></button>
       {/each}
     </div>
-  </div>
+  </Row>
 </Setting>
 <Setting key="showLabel">
   <SwitchRow label={ta('lbl.burgerLabel')} title={ta('tip.nav.burgerLabel')} checked={burgerLook.showLabel}
     onchange={(on) => setNavBurger('showLabel', on ? true : undefined)} />
 </Setting>
 {#if burgerLook.showLabel}
-  <input placeholder={ta('ph.nav.burgerLabel')} data-tip={ta('tip.nav.burgerText')} aria-label={ta('tip.nav.burgerText')}
-    value={siteDraft.nav.style?.burger?.label ?? ''}
+  <TextRow label={ta('lbl.text')} title={ta('tip.nav.burgerText')} placeholder={ta('ph.nav.burgerLabel')} value={siteDraft.nav.style?.burger?.label ?? ''}
     oninput={(e) => setNavBurger('label', e.target.value.trim() ? e.target.value : undefined)} />
 {/if}
 {#if siteDraft.nav.style?.mobileMenu === 'sheet'}

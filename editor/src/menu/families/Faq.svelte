@@ -2,11 +2,12 @@
   /* The FAQ block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import BoxStyle from '../BoxStyle.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
@@ -43,7 +44,7 @@
     <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.questions')} key={(item, i) => i}
       onmove={moveFaqItem} onremove={removeFaqItem} onadd={addFaqItem} addLabel={ta('ui.addQuestion')}>
       {#snippet row(item, i)}
-        <input value={item.q} data-tip={ta('tip.faq.question')} aria-label={ta('tip.faq.question')}
+        <TextField value={item.q} data-tip={ta('tip.faq.question')} aria-label={ta('tip.faq.question')}
           onchange={(e) => setFaqItem(i, { q: e.target.value })} />
       {/snippet}
     </ListEditor>

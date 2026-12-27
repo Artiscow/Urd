@@ -7,9 +7,9 @@
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { calDesignGroups } from '$engine/calendar-designs.js';
   import { PALETTE_KINDS, paletteGroupsFor } from '$engine/block-palette.js';
-  import Fold from '../lib/rows/Fold.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
   import MenuSearch from '../menu/MenuSearch.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   const ed = getContext('urd-editor');
   const activePanel = $derived(ed.activePanel);

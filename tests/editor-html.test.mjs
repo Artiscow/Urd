@@ -30,8 +30,7 @@ const DRAWN = [
   ['lib/kit/IconButton.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/MenuRow.svelte', 'icon', 'a drawing handed in by the menu'],
   ['lib/kit/NumberField.svelte', 'icon', 'the ICONS drawing of an arrow up or down'],
-  ['lib/rows/CardList.svelte', 'c.icon', 'a drawing handed in by the list\'s caller'],
-  ['lib/kit/CardList.svelte', 'c.icon', 'a drawing handed in by the list\'s caller'],
+  ['lib/kit/ListCard.svelte', 'card.icon', 'a drawing handed in by the list\'s caller'],
   ['menu/FloatingMenu.svelte', 'onlyIcon', 'the drawing of the group the menu shows alone, from the engine\'s bar tools (BAR_ICONS in bar-tools.js)'],
   ['menu/families/Calendar.svelte', "iconSvg(selectedBlock.props.emptyIcon ?? 'calendar') || iconSvg('calendar')", 'an icon of the engine\'s set by the id the calendar keeps'],
   ['menu/families/Share.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],
@@ -55,7 +54,7 @@ const DRAWN = [
 
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
-  'BACK', 'BURGER_TILE_ICONS', 'CAP_ICONS', 'CARET', 'CHECK', 'CHEV', 'CHEV_ICON', 'CLEAR', 'DESC_ICON', 'GLOBE', 'GLYPH', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS',
+  'BACK', 'BURGER_TILE_ICONS', 'CAP_ICONS', 'CARET', 'CHECK', 'CLEAR', 'DESC_ICON', 'GLOBE', 'GLYPH', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS',
   'HL_A', 'ICONS', 'INDENT', 'KEY_ICONS', 'KINDS', 'LAUNCHER_DOTS', 'LAUNCHER_VIEW_ICONS', 'LINK', 'LOCK', 'MINUS', 'NAV_BORDER_ICONS', 'NAV_VARIANT_ICONS', 'NEXT',
   'NEXT_ICON', 'OL', 'OUTDENT', 'PALETTE', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'QUOTE', 'RIBBON_SEP_ICONS', 'SPACING', 'SUB', 'SUB_ICON', 'SUB_STYLE_ICONS',
   'SUP', 'UL', 'UNLOCK', 'WAY_ICONS',

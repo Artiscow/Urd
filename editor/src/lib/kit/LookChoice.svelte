@@ -41,7 +41,7 @@
 
 {#if shown}
   <div class="kit look-choice" role="group" aria-label={label} data-tip={heading ? undefined : title}>
-    {#if heading}<GroupHead name={label} {title} />{/if}
+    {#if heading}<GroupHead name={label} {title} wayBack />{/if}
     <div class="grid" style:--across={across} {@attach intoView(current)}>
       {#each shown.all as d (d.id)}
         <button type="button" class="look" class:on={d.id === current} class:beyond={shown.more && !shown.inRun.has(d.id)} aria-pressed={d.id === current} data-tip={d.about || undefined}

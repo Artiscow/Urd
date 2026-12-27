@@ -12,7 +12,7 @@ export const FOLDS_MODES = ['left', 'one', 'all'];
 /** The first setting and the changed ones with the rest added from a menu, or every setting shown. */
 export const EXTRA_MODES = ['menu', 'shown'];
 
-/** How a look is chosen in the menus and the panels (lib/rows/LookChoice.svelte): a row that opens the design picker, or the designs' pictures in place. */
+/** How a look is chosen in the menus and the panels (lib/kit/LookChoice.svelte): a row that opens the design picker, or the designs' pictures in place. */
 export const DESIGN_CHOICES = ['row', 'inline'];
 
 /** The bar on a block and a section (preview-edit.js barForm): each menu group a tool, every action, tools that open small panels, or the block's acts and ⋮. */

@@ -7,18 +7,19 @@
   import SitePhoneGap from './site/SitePhoneGap.svelte';
   import SiteToTop from './site/SiteToTop.svelte';
   import { TOTOP_COUNT, TOTOP_ICON_SIZE } from '$engine/totop.js';
-  import Choice from '../lib/Choice.svelte';
-  import Fold from '../lib/rows/Fold.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import ColourRow from '../lib/rows/ColourRow.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
-  import ErrorLine from '../lib/rows/ErrorLine.svelte';
-  import PanelLinkRow from '../lib/rows/PanelLinkRow.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../lib/kit/TextRow.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import ColourRow from '../lib/kit/ColourRow.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import PanelLinkRow from '../lib/kit/PanelLinkRow.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import CardList from '../lib/rows/CardList.svelte';
+  import CardList from '../lib/kit/CardList.svelte';
   import { siteGroup } from '../lib/site-groups.js';
   import { ta } from '$engine/i18n.js';
   import { zoneValid } from '$engine/calendar-format.js';
@@ -215,22 +216,17 @@
 <div class="panel-body">
   <!-- The site itself: its name, how a tab's title is formed, the description search engines and shares show, and its icon -->
   <Fold id="identity" surface={S} title={ta('group.siteIdentity')} value={FOLD_VALUES.site.identity(ed)} group={identityGroup()}>
-    <label class="field-stack" data-tip={ta('tip.site.name')}>{ta('lbl.name')}
-      <input value={siteDraft.site.title ?? ''} placeholder={ta('ph.site.name')}
-        oninput={(e) => setSiteName(e.target.value)} />
-    </label>
+    <TextRow label={ta('lbl.name')} title={ta('tip.site.name')} value={siteDraft.site.title ?? ''} placeholder={ta('ph.site.name')}
+      oninput={(e) => setSiteName(e.target.value)} />
     <Setting key="titleFormat">
-      <Choice label={ta('lbl.titleFormat')} title={ta('tip.site.titleFormat')} value={siteDraft.site.titleFormat ?? 'page-site'}
+      <ChoiceRow label={ta('lbl.titleFormat')} title={ta('tip.site.titleFormat')} value={siteDraft.site.titleFormat ?? 'page-site'}
         options={ed.TITLE_FORMAT_OPTIONS} onchange={ed.setTitleFormat} />
     </Setting>
-    <label class="field-stack" data-tip={ta('tip.site.description')}>{ta('lbl.description')}
-      <!-- One paragraph that wraps and grows downwards as it is typed -->
-      <textarea class="field-grow" rows="1" value={siteDraft.site.description ?? ''} placeholder={ta('ph.site.description')}
-        onkeydown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
-        oninput={(e) => setSiteDescription(e.target.value)}></textarea>
-    </label>
-    <div class="site-icon-row" data-tip={ta('tip.site.icon')}>
-      <span>{ta('lbl.siteIcon')}</span>
+    <!-- One paragraph that wraps and grows downwards as it is typed -->
+    <TextRow lines={2} label={ta('lbl.description')} title={ta('tip.site.description')} value={siteDraft.site.description ?? ''} placeholder={ta('ph.site.description')}
+      onkeydown={(e) => { if (e.key === 'Enter') e.preventDefault(); }}
+      oninput={(e) => setSiteDescription(e.target.value)} />
+    <Row over label={ta('lbl.siteIcon')} title={ta('tip.site.icon')}>
       <span class="toolbar-row">
         {#if siteDraft.site.icon}
           <img class="site-icon-preview" src={siteDraft.site.icon} alt={ta('lbl.siteIcon')} />
@@ -244,7 +240,7 @@
           <IconButton icon={ICONS.bin} danger label={ta('tip.site.removeIcon')} onclick={() => ed.setSiteIcon('', null)} />
         {/if}
       </span>
-    </div>
+    </Row>
     <!-- The contact details live in the Legal panel: the legal name and what is still to fill in show here, and the row opens the panel at «Who you are» -->
     <PanelLinkRow label={ta('group.siteContact')} to={ta('panel.legal')} title={ta('tip.legal.goto')} onclick={() => ed.openPanel('legal', { fold: 'who' })}>
       {#snippet value()}
@@ -259,17 +255,15 @@
 
   <!-- The site's language, the clock its calendars show times on, and the map service a place links to -->
   <Fold id="region" surface={S} title={ta('group.siteRegion')} value={FOLD_VALUES.site.region(ed)} group={regionGroup()}>
-    <SelectRow label={ta('site.langLabel')} title={ta('site.langTitle')} value={siteLangValue()} options={siteLangOptions()}
+    <DropdownRow label={ta('site.langLabel')} title={ta('site.langTitle')} value={siteLangValue()} options={siteLangOptions()}
       onchange={(v) => setSiteLang(v)} />
     <Setting key="timeZone">
-      <label class="field-stack" data-tip={ta('tip.settings.timeZone')}>{ta('settings.timeZone')}
-        <input value={siteDraft.site.timeZone ?? ''} placeholder="Europe/Oslo" spellcheck="false" class:place-error={ed.siteZoneBad}
-          onchange={(e) => setSiteTimeZone(e.target.value)} /></label>
+      <TextRow label={ta('settings.timeZone')} title={ta('tip.settings.timeZone')} value={siteDraft.site.timeZone ?? ''} placeholder="Europe/Oslo" spellcheck="false" error={ed.siteZoneBad ? ta('settings.timeZoneBad') : ''}
+        onchange={(e) => setSiteTimeZone(e.target.value)} />
     </Setting>
-    {#if ed.siteZoneBad}<ErrorLine text={ta('settings.timeZoneBad')} />{/if}
     <!-- Each map service says who makes it, where they are from and what it does with a search -->
     <Setting key="mapService">
-      <SelectRow label={ta('settings.mapService')} title={ta('tip.settings.mapService')} value={mapService(siteDraft)}
+      <DropdownRow label={ta('settings.mapService')} title={ta('tip.settings.mapService')} value={mapService(siteDraft)}
         options={MAP_SERVICES.map((id) => [id, ta(`mapService.${id}`), ta(`mapService.${id}.note`)])}
         onchange={(v) => setSiteMapService(v)} />
     </Setting>
@@ -296,7 +290,7 @@
       {/if}
     </div>
     <Setting key="contentWidth">
-      <Choice label={ta('lbl.contentWidth')} title={ta('tip.site.contentWidth')} value={widthPreset}
+      <ChoiceRow label={ta('lbl.contentWidth')} title={ta('tip.site.contentWidth')} value={widthPreset}
         options={WIDTH_PRESETS.map((p) => [p.id, ta(`lbl.width.${p.id}`)])}
         onchange={(id) => setContentWidth(WIDTH_PRESETS.find((p) => p.id === id).width)} />
       {#if layoutWidth !== 'full'}
@@ -305,10 +299,10 @@
       {/if}
     </Setting>
     <Setting key="gutter">
-      <Choice label={ta('lbl.gutter')} title={ta('tip.site.gutter')} value={gutterPreset}
+      <ChoiceRow label={ta('lbl.gutter')} title={ta('tip.site.gutter')} value={gutterPreset}
         options={GUTTER_PRESETS.map((p) => [p.id, ta(`lbl.gutter.${p.id}`)])}
         onchange={(id) => setContentGutter(GUTTER_PRESETS.find((p) => p.id === id).gutter)} />
-      <SliderRow label={ta('lbl.gutterVw')} title={ta('tip.site.gutterVw')} value={layoutGutter} min={GUTTER_MIN} max={GUTTER_MAX} step={GUTTER_STEP}
+      <SliderRow label={ta('lbl.gutterFree')} title={ta('tip.site.gutterVw')} value={layoutGutter} min={GUTTER_MIN} max={GUTTER_MAX} step={GUTTER_STEP}
         unit="vw" oninput={(v) => setContentGutter(v)} />
     </Setting>
     <!-- The space between the blocks on the phone, for every section that has none of its own -->
@@ -327,34 +321,28 @@
       <CardList items={siteCalendars()} label={ta('group.siteCalendars')} key={(cal) => cal.id} card={calendarCard}
         isOpen={(i) => ed.openSiteCalendar === siteCalendars()[i]?.id}
         ontoggle={(i) => { const id = siteCalendars()[i]?.id; ed.openSiteCalendar = ed.openSiteCalendar === id ? null : id; calLinkBad = null; }}
-        onmove={moveSiteCalendar} onremove={removeSiteCalendar} removeLabel={ta('tip.site.removeCalendar')}>
+        onmove={moveSiteCalendar} onremove={removeSiteCalendar} removeTip={ta('tip.site.removeCalendar')}>
         {#snippet body(cal, ci)}
           <SubHeading text={ta('group.siteCalBasics')} />
-          <label data-tip={ta('tip.calendar.sourceName')} class="field-stack">{ta('lbl.name')}
-            <input value={cal.name ?? ''} placeholder={ta('calendar.sourceName')} data-cal-name={cal.id}
-              onchange={(e) => setSiteCalendar(ci, 'name', e.target.value)} /></label>
-          <label data-tip={ta('tip.siteCal.url')} class="field-stack">{ta('calendar.sourceUrl')}
-            <input value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
-              onchange={(e) => setSiteCalendar(ci, 'url', e.target.value, true)} /></label>
-          <label class="field-stack" data-tip={ta('tip.siteCal.description')}>{ta('siteCal.description')}
-            <input value={cal.description ?? ''}
-              onchange={(e) => setSiteCalendar(ci, 'description', e.target.value)} /></label>
+          <TextRow label={ta('lbl.name')} title={ta('tip.calendar.sourceName')} value={cal.name ?? ''} placeholder={ta('calendar.sourceName')} data-cal-name={cal.id}
+            onchange={(e) => setSiteCalendar(ci, 'name', e.target.value)} />
+          <TextRow label={ta('calendar.sourceUrl')} title={ta('tip.siteCal.url')} value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
+            onchange={(e) => setSiteCalendar(ci, 'url', e.target.value, true)} />
+          <TextRow label={ta('siteCal.description')} title={ta('tip.siteCal.description')} value={cal.description ?? ''}
+            onchange={(e) => setSiteCalendar(ci, 'description', e.target.value)} />
           <SubHeading text={ta('group.siteCalColors')} />
           <!-- The main colour, and the three that replace what it derives (empty = derived) -->
           <ColourRow label={ta('siteCal.colorMain')} title={ta('tip.calendar.sourceColor')} value={cal.color || 'accent'} tokens={themeSwatches()}
             onchange={(hex) => setSiteCalendar(ci, 'color', hex ?? '')} />
           {#each [['colorText', 'siteCal.colorText'], ['colorBox', 'siteCal.colorBox'], ['colorChip', 'siteCal.colorChip']] as [key, labelKey] (key)}
-            <ColourRow label={ta(labelKey)} title={ta(`tip.${labelKey}`)} value={cal[key] || ''} tokens={themeSwatches()} allowClear
+            <ColourRow label={ta(labelKey)} title={ta(`tip.${labelKey}`)} value={cal[key] || ''} tokens={themeSwatches()} allowClear none={ta('common.auto')}
               onchange={(hex) => setSiteCalendar(ci, key, hex ?? '')} />
           {/each}
           <SubHeading text={ta('group.siteCalVisitors')} />
-          <label class="field-stack" data-tip={ta('tip.siteCal.link')}>{ta('siteCal.link')}
-            <input value={cal.link ?? ''} placeholder="https://" spellcheck="false" class:place-error={calLinkBad === cal.id}
-              onchange={(e) => setSiteCalendarLink(ci, e.target)} /></label>
-          {#if calLinkBad === cal.id}<ErrorLine text={ta('siteCal.linkBad')} />{/if}
-          <label class="field-stack" data-tip={ta('tip.siteCal.organizer')}>{ta('siteCal.organizer')}
-            <input value={cal.organizer ?? ''}
-              onchange={(e) => setSiteCalendar(ci, 'organizer', e.target.value)} /></label>
+          <TextRow label={ta('siteCal.link')} title={ta('tip.siteCal.link')} value={cal.link ?? ''} placeholder="https://" spellcheck="false" error={calLinkBad === cal.id ? ta('siteCal.linkBad') : ''}
+            onchange={(e) => setSiteCalendarLink(ci, e.target)} />
+          <TextRow label={ta('siteCal.organizer')} title={ta('tip.siteCal.organizer')} value={cal.organizer ?? ''}
+            onchange={(e) => setSiteCalendar(ci, 'organizer', e.target.value)} />
           <SwitchRow label={ta('siteCal.subscribable')} title={ta('tip.siteCal.subscribable')} checked={cal.subscribable !== false}
             onchange={(on) => setSiteCalendarFlag(ci, 'subscribable', on)} />
           <SwitchRow label={ta('siteCal.inFilter')} title={ta('tip.siteCal.inFilter')} checked={cal.inFilter !== false}
@@ -363,9 +351,8 @@
       </CardList>
     {/if}
     <!-- The site's own video meeting servers: a link to one of them in a calendar event is a meeting link -->
-    <label class="field-stack" data-tip={ta('tip.settings.meetingHosts')}>{ta('settings.meetingHosts')}
-      <input value={(siteDraft.site.meetingHosts ?? []).join(', ')} placeholder="meet.example.org" spellcheck="false"
-        onchange={(e) => setSiteMeetingHosts(e.target.value)} /></label>
+    <TextRow label={ta('settings.meetingHosts')} title={ta('tip.settings.meetingHosts')} value={(siteDraft.site.meetingHosts ?? []).join(', ')} placeholder="meet.example.org" spellcheck="false"
+      onchange={(e) => setSiteMeetingHosts(e.target.value)} />
   </Fold>
 
   <!-- The site's links (site.links): the owner's addresses with an icon, drawn by the footer, the menu's tools and the share block -->
@@ -379,15 +366,14 @@
   <Fold id="shop" surface={S} title={ta('group.siteShop')} tip={ta('tip.site.shop')} value={FOLD_VALUES.site.shop(ed)} group={shopGroup()}>
     <!-- The shop's blocks in the block lists (block-palette.js shopOn): Shown or Hidden, else shown while a product catalogue exists -->
     <Setting key="shop">
-      <Choice label={ta('settings.shopOn')} title={ta('tip.settings.shopOn')} value={ed.shopBlocksOn() ? 'shown' : 'hidden'}
+      <ChoiceRow label={ta('settings.shopOn')} title={ta('tip.settings.shopOn')} value={ed.shopBlocksOn() ? 'shown' : 'hidden'}
         options={[['shown', ta('opt.shopBlocks.shown')], ['hidden', ta('opt.shopBlocks.hidden')]]}
         onchange={(v) => siteMutate('site', () => { siteDraft.site.commerce = { ...(siteDraft.site.commerce ?? {}), shop: v === 'shown' }; })} />
     </Setting>
     <!-- The shop's currency: the ISO code the payment layer charges in, and the word the checkout shows with a provider on -->
     <Setting key="currency">
-      <label class="field-stack" data-tip={ta('tip.settings.currency')}>{ta('settings.currency')}
-        <input value={siteDraft.site.commerce?.currency ?? ''} placeholder="NOK" maxlength="3" spellcheck="false" class:place-error={ed.siteCurrencyBad} data-field="shop-currency"
-          onchange={(e) => setSiteCurrency(e.target.value)} /></label>
+      <TextRow label={ta('settings.currency')} title={ta('tip.settings.currency')} value={siteDraft.site.commerce?.currency ?? ''} placeholder="NOK" maxlength="3" spellcheck="false" error={ed.siteCurrencyBad ? ta('settings.currencyBad') : ''} data-field="shop-currency"
+        onchange={(e) => setSiteCurrency(e.target.value)} />
     </Setting>
     <!-- The terms of sale the checkout links to, shown while the Legal panel shows them; the row opens that panel there -->
     {#if ed.legal?.terms.shown}

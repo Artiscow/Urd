@@ -2,10 +2,12 @@
   /* The countdown block's Content and Style areas in the element menu. */
   import DatePicker from '../../lib/DatePicker.svelte';
   import { getContext } from 'svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import { pinnedNow } from '../pinned.js';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
@@ -19,14 +21,11 @@
 
 {#if area === 'content'}
   {#snippet countdownTarget()}
-    <!-- A span beside the picker: the calendar's surface is not part of the field's label -->
-    <div class="field-stack" data-tip={ta('tip.countdown.target')}>
-      <span class="nav-body-label">{ta('lbl.countdownTarget')}</span>
+    <Row over label={ta('lbl.countdownTarget')} title={ta('tip.countdown.target')}>
       <DatePicker value={selectedBlock.props.target ?? ''} time onchange={(v) => setBlockProp('target', v)} title={ta('tip.countdown.target')} />
-    </div>
-    <label data-tip={ta('tip.countdown.done')}>{ta('lbl.countdownDone')}
-      <input value={selectedBlock.props.doneText ?? ''}
-        onchange={(e) => setBlockProp('doneText', e.target.value)} /></label>
+    </Row>
+    <TextRow label={ta('lbl.countdownDone')} title={ta('tip.countdown.done')} value={selectedBlock.props.doneText ?? ''}
+      onchange={(e) => setBlockProp('doneText', e.target.value)} />
   {/snippet}
   <Fold id="countdown-target" defaultOpen title={ta('group.target')} value={selectedBlock.props.target ? selectedBlock.props.target.replace('T', ' ') : ta('common.none')}>{@render countdownTarget()}</Fold>
 {:else if area === 'style'}

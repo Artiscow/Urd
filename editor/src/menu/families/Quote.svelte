@@ -1,10 +1,11 @@
 <script>
   /* The quote block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   import { ICONS } from '../../lib/icons.js';
@@ -42,15 +43,12 @@
 
 {#if area === 'content'}
   {#snippet quoteWords()}
-    <label data-tip={ta('tip.quote.text')}>{ta('lbl.quoteText')}
-      <input value={selectedBlock.props.text ?? ''}
-        onchange={(e) => setBlockProp('text', e.target.value)} /></label>
-    <label data-tip={ta('tip.quote.name')}>{ta('lbl.quoteName')}
-      <input value={selectedBlock.props.attribution ?? ''}
-        onchange={(e) => setBlockProp('attribution', e.target.value)} /></label>
-    <label data-tip={ta('tip.quote.role')}>{ta('lbl.quoteRole')}
-      <input value={selectedBlock.props.role ?? ''}
-        onchange={(e) => setBlockProp('role', e.target.value)} /></label>
+    <TextRow label={ta('lbl.quoteText')} title={ta('tip.quote.text')} value={selectedBlock.props.text ?? ''}
+      onchange={(e) => setBlockProp('text', e.target.value)} />
+    <TextRow label={ta('lbl.quoteName')} title={ta('tip.quote.name')} value={selectedBlock.props.attribution ?? ''}
+      onchange={(e) => setBlockProp('attribution', e.target.value)} />
+    <TextRow label={ta('lbl.quoteRole')} title={ta('tip.quote.role')} value={selectedBlock.props.role ?? ''}
+      onchange={(e) => setBlockProp('role', e.target.value)} />
     <!-- The short quote's portrait, framed in its circle in the image editor -->
     {#if selectedBlock.props.variant === 'short'}
       <label data-tip={ta('tip.quote.portrait')} class="ghost filepick">

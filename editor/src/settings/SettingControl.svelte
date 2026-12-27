@@ -3,10 +3,11 @@
   import { ta } from '$engine/i18n.js';
   import Dropdown from '../lib/kit/Dropdown.svelte';
   import ChosenTick from '../lib/ChosenTick.svelte';
-  import Choice from '../lib/Choice.svelte';
+  import Segments from '../lib/kit/Segments.svelte';
   import { pictured } from '../lib/settings-model.js';
   import { settingPicture } from '../lib/settings-pictures.js';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
   import CustomTheme from './CustomTheme.svelte';
 
   let { setting, c, pictures = 'pictures', compact = false, nameId, label = '' } = $props();
@@ -28,15 +29,14 @@
 {:else if setting.kind === 'choice'}
   <Dropdown {value} {options} labelledby={nameId} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'seg'}
-  <Choice fill {label} {value} {options} onchange={(v) => setting.set(c, v)} />
+  <Segments fill {label} {value} {options} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'range'}
   <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} unit={setting.unit}
     oninput={setting.onRelease ? undefined : (v) => setting.set(c, v)} onchange={setting.onRelease ? (v) => setting.set(c, v) : undefined} /></div>
 {:else if setting.kind === 'custom'}
   <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => setting.set(c, [index, hex])} />
 {:else if setting.kind === 'text'}
-  <input type="text" class="st-text" spellcheck="false" placeholder={setting.placeholderKey ? ta(setting.placeholderKey) : ''}
-    aria-labelledby={nameId} value={value} onchange={(e) => setting.set(c, e.target.value)} />
+  <TextField spellcheck="false" placeholder={setting.placeholderKey ? ta(setting.placeholderKey) : ''} aria-labelledby={nameId} {value} onchange={(e) => setting.set(c, e.target.value)} />
 {/if}
 
 <style>
@@ -120,21 +120,4 @@
     width: 100%;
     min-width: 10rem;
   }
-
-  /* A text field */
-  .st-text {
-    box-sizing: border-box;
-    width: 100%;
-    height: var(--urd-control);
-    min-width: 0;
-    padding: 0 0.7rem;
-    font: inherit;
-    font-size: 0.88rem;
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: var(--urd-radius-control);
-  }
-
 </style>

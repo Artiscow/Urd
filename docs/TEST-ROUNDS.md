@@ -2,6 +2,28 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.18): the panels on the kit's rows
+
+In the admin, once with a light «Colour theme» and once with a dark one:
+
+- [ ] Open each panel (Pages, Add, Design with its four tabs, Content, Site with its three), every group in it, and the settings of some blocks and a section: every row looks as on the kit's page, and nothing is cut or falls outside the panel. The theme's colours and a gradient's colours stand side by side, as before
+- [ ] The same in a window as narrow as a phone
+- [ ] Short choices are buttons side by side, and each changes the page as before: Design › Footer («Alignment», «Show brand as», «Alignment of split column», and «Type» in «Call to action» once it is on), a block's «Shadow» and «Height», a section's «Card effect», a gradient's «Shape», a picture layer's «Fit», its «Direction» with «Rolling bands» chosen, and «Months» and «Years» in Site › Legal once «For a set time» is chosen. A form's «Send mode» is small tabs
+- [ ] Give a block «Own height», set «Content in the box» to the middle, and press «Own height» again: the text stays in the middle
+- [ ] Design › Footer: press the «?» beside «Alignment of split column»: a card says what the setting does
+- [ ] A number's unit stands in its field, as «ms» at «Duration» in a block's motion and «px» at the size of an icon. Type a number and step it with the arrows: the unit stays
+- [ ] Give a colour, a slider, a dropdown and a design a value of their own in a block's settings: each gets the arrow ↶, which takes back that one alone, and Ctrl+Z brings the value back
+- [ ] Design › Footer, «Columns»: open a column, change its heading, drag a link to another place, and move one with Alt and the arrow keys. Remove a link and a column: the right one goes
+- [ ] Design › Menu: open an item, move it with the buttons at the foot of its card, drag one onto the middle of another, and give one a link by typing a page's name in its field
+- [ ] Site › Site, «Back to top» button: change each colour and take it back with its arrow. Site › Site, «Shop currency»: write «kr»: a line under the field says what is wrong
+- [ ] Site › Legal: add a contact point, fill it in, move it and remove it. An empty field the law asks for has a yellow edge and a dot by its name
+- [ ] Site › Plugins: switch the Swedish language pack off and on by the switch in its card, and open the card
+- [ ] Content: open a news entry and a product, change the title, the price, a size and a colour, and go to the next entry with the arrows at the top
+- [ ] A block's settings: add «Pin while scrolling» and «Shows at once». The first is its name with a bin over its rows, the second a switch alone. The bin takes the first away
+- [ ] «Urd settings», «Top of the menu»: try «Pinned settings» and «Pinned as tiles», with some settings pinned: the pins stand beside their names, and unpinning puts the setting back in its place
+- [ ] With «Ring» chosen as the design of «Back to top», search the admin for «ring colour», and for a setting in a panel: the panel opens with its group open, and the row is marked
+- [ ] Walk a panel with Tab: every row that is pressed, typed in or switched is reached in the order it stands, and the focus is not lost when a row, a card or an arrow goes away
+
 ### Test batch (0.7.43.5.17): the UI kit's rows
 
 On the kit's page (`npm run kit` in `editor/`), under «Rows»:

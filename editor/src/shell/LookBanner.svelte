@@ -3,7 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
-  import Choice from '../lib/Choice.svelte';
+  import Tabs from '../lib/kit/Tabs.svelte';
   const ed = getContext('urd-editor');
   const look = $derived(ed.looking);
   const row = $derived(ed.savedList.find((r) => r.part === look?.part));
@@ -21,9 +21,9 @@
     <span class="look-eye" aria-hidden="true">{@html ICONS.eye}</span>
     <span class="look-words"><b>{look.name}</b>{#if look.from || look.when}<small>{[look.from, look.when].filter(Boolean).join(' · ')}</small>{/if}</span>
     {#if look.both}
-      <span class="look-choice"><Choice tabs fill label={ta('drafts.lookBoth')} value={look.showing} options={[['saved', ta('look.saved')], ['mine', ta('look.mine')]]} onchange={(v) => ed.showLooked(v)} /></span>
+      <span class="look-choice"><Tabs small label={ta('drafts.lookBoth')} value={look.showing} tabs={[['saved', ta('look.saved')], ['mine', ta('look.mine')]]} onpick={(v) => ed.showLooked(v)} /></span>
     {/if}
-    <span class="look-choice"><Choice tabs fill label={ta('look.view')} value={ed.deviceId === 'mobile' ? 'mobile' : 'desktop'} options={[['desktop', ta('look.screen')], ['mobile', ta('look.phone')]]} onchange={(v) => { ed.deviceId = v; }} /></span>
+    <span class="look-choice"><Tabs small label={ta('look.view')} value={ed.deviceId === 'mobile' ? 'mobile' : 'desktop'} tabs={[['desktop', ta('look.screen')], ['mobile', ta('look.phone')]]} onpick={(v) => { ed.deviceId = v; }} /></span>
     {#if look.part.startsWith('page-')}<button type="button" class="ghost look-act" onclick={() => ed.openSavedInTab(look.part)}>{ta('drafts.newTab')}</button>{/if}
     <button type="button" class="ghost look-act" onclick={() => ed.endLook()}>{ta('look.back')}</button>
     {#if row && row.here !== 'same'}<button type="button" class="primary look-act" onclick={openHere}>{ta('saved.open')}</button>{/if}
@@ -74,7 +74,7 @@
     width: 9.5rem;
   }
 
-  .look-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *, .kit, .kit *)) {
+  .look-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
     flex: none;
     min-height: 1.9rem;
     padding: 0 0.7rem;

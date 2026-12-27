@@ -2,9 +2,10 @@
   /* The audio block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import { WARN_BYTES } from '$engine/imageTools.js';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   import { ICONS } from '../../lib/icons.js';
@@ -41,9 +42,8 @@
     {#if selectedBlock.props.src}
       <button class="ghost action danger" onclick={() => setBlockProp('src', '')}>{@html ICONS.bin} {ta('ui.removeAudio')}</button>
     {/if}
-    <label data-tip={ta('tip.audio.title')}>{ta('lbl.audioTitle')}
-      <input value={selectedBlock.props.title ?? ''}
-        onchange={(e) => setBlockProp('title', e.target.value)} /></label>
+    <TextRow label={ta('lbl.audioTitle')} title={ta('tip.audio.title')} value={selectedBlock.props.title ?? ''}
+      onchange={(e) => setBlockProp('title', e.target.value)} />
     <Setting key="loop" pin="loop">
       <SwitchRow label={ta('lbl.audioLoop')} title={ta('tip.audio.loop')} checked={Boolean(selectedBlock.props.loop)} onchange={(on) => setBlockProp('loop', on)} />
     </Setting>

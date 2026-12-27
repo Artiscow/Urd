@@ -9,7 +9,7 @@
 {#snippet line()}<Slider {label} fromMiddle={inline && slider.min < 0} {...slider} />{/snippet}
 
 {#if inline || compact}
-  <div class="kit row-slider" class:inline={inline && !compact} class:off={slider.disabled} data-tip={title}>{#if !compact}<span class="row-label">{label}</span>{/if}{@render line()}</div>
+  <div class="kit row-slider" class:inline={inline && !compact} class:compact class:off={slider.disabled} data-tip={title}>{#if !compact}<span class="row-label">{label}</span>{/if}{@render line()}</div>
 {:else}
   <Row over {label} {title} off={slider.disabled}>{@render line()}</Row>
 {/if}
@@ -27,6 +27,11 @@
     display: grid;
     grid-template-columns: var(--row-name, 6.4em) minmax(0, 1fr);
     gap: 10px;
+  }
+
+  /* A slider in another row's line ends at that row's edge */
+  .row-slider.compact {
+    padding-inline: 0;
   }
 
   .row-slider.off {

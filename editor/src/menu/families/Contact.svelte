@@ -1,9 +1,9 @@
 <script>
   /* The contact block in the element menu: which of the Legal panel's contact details it shows, its design, the save button and the phone bar. */
   import { getContext } from 'svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { CONTACT_PARTS, contactDesign } from '$engine/contact-model.js';
   import { makeGroupHelpers } from '../groups.js';

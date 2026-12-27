@@ -1,18 +1,21 @@
 <script>
-  /* The launcher's row in the Nav panel's Tools fold: its switch, design, sizes, title and mark, and its shortcuts as cards in the row kit's card list. */
+  /* The launcher's row in the Nav panel's Tools fold: its switch, design, sizes, title and mark, and its shortcuts as cards in the kit's card list. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
   import MarkPicker from '../../lib/MarkPicker.svelte';
-  import LinkField from '../../lib/LinkField.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
-  import CardList from '../../lib/rows/CardList.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
+  import CardList from '../../lib/kit/CardList.svelte';
   import { ta } from '$engine/i18n.js';
   import { resolveLink, LAUNCHER_BOUNDS } from '$engine/nav-model.js';
   import { iconSvg, ICON_LIBRARY } from '$engine/icons.js';
-  import { ICONS } from '../../lib/icons.js';
-  import { SIZE_IDS, clampRange } from '../../lib/nav-size.js';
+  import { SIZE_IDS } from '../../lib/nav-size.js';
   import { linkOf, setLinkOn } from '../../lib/link-edit.js';
   import { navActions } from './nav-actions.js';
   import NavLauncherPhone from './NavLauncherPhone.svelte';
@@ -63,13 +66,6 @@
       if (value === undefined) delete siteDraft.nav.launcher[key];
       else siteDraft.nav.launcher[key] = value;
     });
-  }
-
-  /** One of the launcher's own px values, within its bounds; an empty field gives the part back to the size. */
-  function setLauncherPx(event, key) {
-    const raw = event.target.value;
-    setLauncher(key, raw === '' ? undefined : clampRange(raw, LAUNCHER_BOUNDS[key], undefined));
-    event.target.value = siteDraft.nav.launcher?.[key] ?? '';
   }
 
   function addLauncherLink() {
@@ -124,8 +120,7 @@
 {#if siteDraft.nav.launcher?.show === true}
   <!-- The design as small drawings of the panel each one gives -->
   <Setting key="view">
-    <div class="ctl-field">
-      <span class="mini-label">{ta('lbl.design')}</span>
+    <Row over label={ta('lbl.design')}>
       <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.design')}>
         {#each launcherViewOptions as [v, text] (v)}
           <button type="button" class="tile" class:on={(siteDraft.nav.launcher?.view ?? 'grid') === v}
@@ -133,28 +128,22 @@
             onclick={() => setLauncher('view', v === 'grid' ? undefined : v)}>{@html LAUNCHER_VIEW_ICONS[v]}<span>{text}</span></button>
         {/each}
       </div>
-    </div>
+    </Row>
   </Setting>
   <!-- The size: one choice for the panel, the marks and the names together, then each on its own (empty = follows the size) -->
   <Setting key="size">
-    <Choice rows label={ta('lbl.launcherSize')} title={ta('tip.nav.launcherSize')} value={siteDraft.nav.launcher?.size ?? 'md'}
+    <ChoiceRow vertical label={ta('lbl.launcherSize')} title={ta('tip.nav.launcherSize')} value={siteDraft.nav.launcher?.size ?? 'md'}
       options={SIZE_IDS.map((id) => [id, ta(`opt.size.${id}`)])}
       onchange={(v) => setLauncher('size', v === 'md' ? undefined : v)} />
   </Setting>
-  <div class="ctl-triple">
-    {#each [['width', 'lbl.launcherWidth', 'tip.nav.launcherWidth'], ['iconSize', 'lbl.launcherIconSize', 'tip.nav.launcherIconSize'], ['textSize', 'lbl.launcherTextSize', 'tip.nav.launcherTextSize']] as [key, label, tip] (key)}
-      <div class="ctl-field" data-tip={ta(tip)}>
-        <span class="mini-label">{ta(label)}</span>
-        <input type="number" class="tb-num" min={LAUNCHER_BOUNDS[key].min} max={LAUNCHER_BOUNDS[key].max} placeholder={ta('common.auto')}
-          value={siteDraft.nav.launcher?.[key] ?? ''}
-          onchange={(e) => setLauncherPx(e, key)} />
-      </div>
-    {/each}
-  </div>
+  {#each [['width', 'lbl.launcherWidth', 'tip.nav.launcherWidth'], ['iconSize', 'lbl.launcherIconSize', 'tip.nav.launcherIconSize'], ['textSize', 'lbl.launcherTextSize', 'tip.nav.launcherTextSize']] as [key, label, tip] (key)}
+    <NumberRow label={ta(label)} title={ta(tip)} value={siteDraft.nav.launcher?.[key]} min={LAUNCHER_BOUNDS[key].min} max={LAUNCHER_BOUNDS[key].max} unit="px" empty={ta('common.auto')}
+      onchange={(n) => setLauncher(key, n ?? undefined)} />
+  {/each}
   <!-- The launcher on the phone: its design and how many shortcuts it shows there -->
   <NavLauncherPhone />
   <Setting key="longNames">
-    <Choice label={ta('lbl.launcherLongNames')} title={ta('tip.nav.launcherLongNames')}
+    <ChoiceRow label={ta('lbl.launcherLongNames')} title={ta('tip.nav.launcherLongNames')}
       value={siteDraft.nav.launcher?.longNames ?? 'cut'}
       options={[['cut', ta('opt.launcherLongNames.cut')], ['wrap', ta('opt.launcherLongNames.wrap')]]}
       onchange={(v) => setLauncher('longNames', v === 'cut' ? undefined : v)} />
@@ -164,12 +153,8 @@
       onchange={(on) => setLauncher('showTitle', on ? undefined : false)} />
   </Setting>
   {#if siteDraft.nav.launcher?.showTitle !== false}
-    <label class="field-stack" data-tip={ta('tip.nav.launcherTitleText')}>
-      <span class="mini-label">{ta('lbl.launcherTitle')}</span>
-      <input type="text" class="field-filled" placeholder={ta('ph.launcherTitle')}
-        value={siteDraft.nav.launcher?.title ?? ''}
-        onchange={(e) => setLauncher('title', e.target.value.trim() || undefined)} />
-    </label>
+    <TextRow label={ta('lbl.launcherTitle')} title={ta('tip.nav.launcherTitleText')} placeholder={ta('ph.launcherTitle')} value={siteDraft.nav.launcher?.title ?? ''}
+      onchange={(e) => setLauncher('title', e.target.value.trim() || undefined)} />
   {/if}
   <!-- The button itself: the same picker as the shortcuts, where no mark at all means the nine drawn dots -->
   <SubHeading text={ta('lbl.launcherButton')} />
@@ -195,7 +180,8 @@
   <!-- Cards like the menu's items: closed, a shortcut's mark and name, with a warning where its link leads nowhere; open, its tile as the menu draws it and its fields -->
   <CardList items={siteDraft.nav.launcher?.links ?? []} label={ta('group.launcher')} key={(link) => link} card={linkCard}
     isOpen={(i) => launcherOpen !== null && launcherOpen === siteDraft.nav.launcher?.links?.[i]} ontoggle={(i) => toggleLink(siteDraft.nav.launcher.links[i])}
-    onmove={moveLauncherLink} onremove={(i) => removeLauncherLink(i)} removeLabel={ta('tip.removeLink')}>
+    onmove={moveLauncherLink} onremove={(i) => removeLauncherLink(i)}
+    onadd={() => { addLauncherLink(); launcherOpen = siteDraft.nav.launcher?.links?.at(-1) ?? null; }} addLabel={ta('ui.addLauncherLink')}>
     {#snippet body(link, i)}
       <div class="lrow-body">
         <!-- The tile as the menu draws it, and the way to change the mark -->
@@ -208,10 +194,9 @@
           <span class="lrow-tile-name">{link.label || ta('seed.link')}</span>
         </MarkPicker>
         <div class="lrow-fields">
-          <input class="field-filled" value={link.label} data-tip={ta('tip.nav.launcherLabel')} aria-label={ta('tip.nav.launcherLabel')}
-            placeholder={ta('lbl.text')}
+          <TextField value={link.label} data-tip={ta('tip.nav.launcherLabel')} aria-label={ta('tip.nav.launcherLabel')} placeholder={ta('lbl.text')}
             onchange={(e) => setLauncherLink(i, 'label', e.target.value)} />
-          <LinkField scope="site" value={linkOf(link)} title={ta('tip.link.field')} removable={false}
+          <LinkRow bare scope="site" value={linkOf(link)} label={ta('tip.linkTarget')} title={ta('tip.link.field')} removable={false}
             onchange={(next) => siteMutate(`nav-launcher-link-${i}`, () => setLinkOn(siteDraft.nav.launcher.links[i], next))} />
           <span class="lrow-actions">
             <MarkPicker icon={link.icon ?? ''} image={link.image ?? ''} images={launcherImages()}
@@ -224,5 +209,4 @@
       </div>
     {/snippet}
   </CardList>
-  <button type="button" class="ghost action" onclick={() => { addLauncherLink(); launcherOpen = siteDraft.nav.launcher?.links?.at(-1) ?? null; }}>{@html ICONS.plus}{ta('ui.addLauncherLink').replace(/^\+\s*/, '')}</button>
 {/if}

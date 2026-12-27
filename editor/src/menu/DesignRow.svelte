@@ -1,8 +1,8 @@
 <script>
   /* The selected block's design as «Choosing a design» asks: a row opening the design picker, or the pictures in place; `phone` gives the phone design's row. */
   import { getContext } from 'svelte';
-  import PictureRow from '../lib/rows/PictureRow.svelte';
-  import LookChoice from '../lib/rows/LookChoice.svelte';
+  import PictureRow from '../lib/kit/PictureRow.svelte';
+  import LookChoice from '../lib/kit/LookChoice.svelte';
   import { ta } from '$engine/i18n.js';
   import { blockDesigns, phoneDesignName, phoneDesignOf, pictureList, SAME_DESIGN } from '../lib/design-sources.js';
   const ed = getContext('urd-editor');

@@ -15,7 +15,7 @@ export function pinnedNow() {
     all: (...ids) => ids.every(has),
     /** Whether the pins stand beside the settings: not where the menu draws no Pinned rows. */
     pins: () => (pinsShown ? pinsShown() : true),
-    /** How many of these settings stand in their area now, not in Pinned: a fold's count of rows (lib/rows/Fold.svelte). */
+    /** How many of these settings stand in their area now, not in Pinned: a fold's count of rows (lib/kit/Fold.svelte). */
     left: (...ids) => ids.filter((id) => !has(id)).length,
   };
 }

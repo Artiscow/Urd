@@ -5,7 +5,7 @@
   import { makeId, registerSectionPresets } from '$engine/sections/presets.js';
   import { presetThumb } from '$engine/preset-thumb.js';
   import { cloneSectionForInsert } from '$engine/templates-model.js';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   const ed = getContext('urd-editor');
 
   /** Urd's templates by id, read once from the engine's own list, each with its picture. */

@@ -1,11 +1,12 @@
 <script>
   /* The timeline block in the element menu: its Content and Style areas, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
@@ -44,14 +45,12 @@
   <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.timelineItems')} key={(item, i) => i}
     onmove={moveTlItem} onremove={removeTlItem} onadd={addTlItem} addLabel={ta('ui.addTlItem')}>
     {#snippet row(item, i)}
-      <div class="tl-row">
-        <input value={item.year} placeholder={ta('ph.tlYear')} data-tip={ta('tip.timeline.year')} aria-label={ta('tip.timeline.year')}
-          onchange={(e) => setTlItem(i, { year: e.target.value })} />
-        <input value={item.title} data-tip={ta('tip.timeline.title')} aria-label={ta('tip.timeline.title')}
-          onchange={(e) => setTlItem(i, { title: e.target.value })} />
-        <input value={item.text} placeholder={ta('ph.tlText')} data-tip={ta('tip.timeline.text')} aria-label={ta('tip.timeline.text')}
-          onchange={(e) => setTlItem(i, { text: e.target.value })} />
-      </div>
+      <TextField value={item.year} placeholder={ta('ph.tlYear')} data-tip={ta('tip.timeline.year')} aria-label={ta('tip.timeline.year')}
+        onchange={(e) => setTlItem(i, { year: e.target.value })} />
+      <TextField value={item.title} data-tip={ta('tip.timeline.title')} aria-label={ta('tip.timeline.title')}
+        onchange={(e) => setTlItem(i, { title: e.target.value })} />
+      <TextField value={item.text} placeholder={ta('ph.tlText')} data-tip={ta('tip.timeline.text')} aria-label={ta('tip.timeline.text')}
+        onchange={(e) => setTlItem(i, { text: e.target.value })} />
     {/snippet}
   </ListEditor>
   {/snippet}
@@ -59,7 +58,7 @@
 {:else if area === 'style'}
   {#snippet tlLook()}
     <Setting key="marker">
-      <Choice stack label={ta('lbl.timelineMarker')} title={ta('tip.timeline.marker')} value={selectedBlock.props.marker ?? 'filled'}
+      <ChoiceRow label={ta('lbl.timelineMarker')} title={ta('tip.timeline.marker')} value={selectedBlock.props.marker ?? 'filled'}
         options={[['filled', ta('opt.timeline.filled')], ['ring', ta('opt.timeline.ring')]]}
         onchange={(v) => setBlockProp('marker', v)} />
     </Setting>
@@ -70,10 +69,3 @@
   {/snippet}
   <Fold id="tl-look" defaultOpen title={ta('group.appearance')} value={(selectedBlock.props.marker ?? 'filled') === 'ring' ? ta('opt.timeline.ring') : ta('opt.timeline.filled')} group={groupOf('tl-look', { marker: 'filled', accent: null })}>{@render tlLook()}</Fold>
 {/if}
-
-<style>
-  .tl-row {
-    display: grid;
-    gap: 4px;
-  }
-</style>

@@ -10,7 +10,7 @@
   import { movable, entryMatches, entryPosition, afterRemoval, tableColumns, cellText } from '../../lib/collection-layout.js';
   import { liveTicks, tickRun, withTicks } from '../../lib/collection-bulk.js';
   import { reorderRows } from '../../lib/row-drag.js';
-  import { RowDrag, slotOut } from '../../lib/rows/row-drag.svelte.js';
+  import { RowDrag, slotOut } from '../../lib/kit/row-drag.svelte.js';
   import CollectionMenu from './CollectionMenu.svelte';
   import SelectionBar from './SelectionBar.svelte';
   import EntryFields from './EntryFields.svelte';

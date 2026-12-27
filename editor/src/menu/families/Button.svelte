@@ -2,11 +2,12 @@
   /* The button block in the element menu: its Content and Style areas.
      Its colours are a capability (ADR-0031), each empty while it follows the design. */
   import { getContext } from 'svelte';
-  import LinkField from '../../lib/LinkField.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import Capability from '../../lib/rows/Capability.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import AddedGroup from '../../lib/kit/AddedGroup.svelte';
   import { makeGroupHelpers } from '../groups.js';
   import { ta } from '$engine/i18n.js';
   import { pinnedNow } from '../pinned.js';
@@ -28,11 +29,10 @@
 
 {#if area === 'content'}
   {#snippet btnLink()}
-    <label data-tip={ta('tip.button.text')}>{ta('blocks.text')}
-      <input value={selectedBlock.props.label}
-        onchange={(e) => setBlockProp('label', e.target.value)} /></label>
+    <TextRow label={ta('blocks.text')} title={ta('tip.button.text')} value={selectedBlock.props.label}
+      onchange={(e) => setBlockProp('label', e.target.value)} />
     <Setting pin="goesTo">
-      <LinkField label={ta('lbl.goesTo')} value={linkOf(selectedBlock.props)} onchange={setBlockLink} />
+      <LinkRow label={ta('lbl.goesTo')} value={linkOf(selectedBlock.props)} onchange={setBlockLink} />
     </Setting>
   {/snippet}
   <Fold id="btn-link" defaultOpen title={ta('group.textLink')} value={linkText(linkOf(selectedBlock.props), { pages: ed.siteDraft?.pages ?? [], here: ed.pageId }) || ta('link.none')}
@@ -46,5 +46,5 @@
       </Setting>
     {/each}
   {/snippet}
-  <Capability id="btn-colours" group={groupOf('btn-colours', COLOURS)}>{@render btnColours()}</Capability>
+  <AddedGroup id="btn-colours" group={groupOf('btn-colours', COLOURS)}>{@render btnColours()}</AddedGroup>
 {/if}

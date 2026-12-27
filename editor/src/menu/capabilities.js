@@ -1,5 +1,5 @@
 /**
- * The capabilities a block can carry (ADR-0031): groups of settings that stand as a card in the element menu (lib/rows/Capability.svelte) once added or in use.
+ * The capabilities a block can carry (ADR-0031): groups of settings that stand in the element menu (lib/kit/AddedGroup.svelte) once added or in use.
  */
 import { spotLinks } from '$engine/anchor-model.js';
 import { calDesign, calView, CAL_SWITCH_VIEWS } from '$engine/calendar-designs.js';

@@ -1,6 +1,8 @@
 <script>
   /* The Sizes label with «Presets» beside it, and the card it opens, which adds a set of sizes in one press and one undo step, each size once (lib/size-presets.js). */
   import { lingering, menuMotion } from '../../lib/motion.svelte.js';
+  import Row from '../../lib/kit/Row.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
@@ -107,10 +109,8 @@
   <!-- The numbered set: the numbers and the owner's own wording, «#» standing for each number -->
   <span class="sp-head">{ta('collections.presetsNumbered')}</span>
   <span class="sp-fields">
-    <label data-tip={ta('tip.entry.presetNumbers')}>{ta('lbl.presetNumbers')}
-      <input type="text" bind:value={numbers} inputmode="decimal" /></label>
-    <label data-tip={ta('tip.entry.presetWording')}>{ta('lbl.presetWording')}
-      <input type="text" bind:value={wording} /></label>
+    <TextRow label={ta('lbl.presetNumbers')} title={ta('tip.entry.presetNumbers')} value={numbers} oninput={(e) => (numbers = e.target.value)} inputmode="decimal" />
+    <TextRow label={ta('lbl.presetWording')} title={ta('tip.entry.presetWording')} value={wording} oninput={(e) => (wording = e.target.value)} />
   </span>
   {#if numbered.length}
     <span class="sp-preview" aria-live="polite">{#each numbered as size (size)}<span class="sp-chip">{size}</span>{/each}</span>
@@ -118,14 +118,13 @@
   <button type="button" class="sp-add" disabled={!numbered.length} onclick={() => apply(numbered)}>{ta('ui.addSizes', { n: String(numbered.length) })}</button>
 {/snippet}
 
-<span class="sp-row">
-  <span class="nav-body-label" data-tip={tip}>{label}</span>
+<Row {label} title={tip}>
   {#if native}
     <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} data-tip={ta('tip.entry.sizePresets')} popovertarget={popId} style="anchor-name: {anchor}">{ta('ui.presets')}{@html CARET}</button>
   {:else}
     <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} data-tip={ta('tip.entry.sizePresets')} onclick={toggle}>{ta('ui.presets')}{@html CARET}</button>
   {/if}
-</span>
+</Row>
 {#if native}
   <!-- The popover's light dismiss closes it on Escape and a press outside -->
   <!-- Escape closes it with the focus back on the button, as the measured card's dismiss does; a press outside is the popover's own light dismiss -->
@@ -143,14 +142,6 @@
 {/if}
 
 <style>
-  .sp-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 4px;
-  }
-
   .sp-btn {
     display: inline-flex;
     align-items: center;
@@ -267,31 +258,6 @@
   .sp-fields {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 0.4rem;
-    padding: 0 0.3rem;
-  }
-
-  .sp-fields label {
-    display: grid;
-    gap: 0.2rem;
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .sp-fields input {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    height: 1.9rem;
-    padding: 0 0.45rem;
-    font: inherit;
-    font-size: 0.85rem;
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    box-shadow: var(--urd-shadow-sunk);
   }
 
   .sp-preview {

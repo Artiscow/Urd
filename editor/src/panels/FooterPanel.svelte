@@ -1,26 +1,30 @@
 <script>
-  /* Design's Footer tab: each part of the footer a fold of the row kit. */
+  /* Design's Footer tab: each part of the footer a fold of the kit. */
   import { getContext } from 'svelte';
   import { FOLD_VALUES, footerAlignDefault, footerSharedParts } from '../lib/fold-values.js';
-  import Fold from '../lib/rows/Fold.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
-  import LookChoice from '../lib/rows/LookChoice.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import TextRow from '../lib/kit/TextRow.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
+  import LookChoice from '../lib/kit/LookChoice.svelte';
   import { pictureList, footerPresetSource } from '../lib/design-sources.js';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import ListEditor from '../lib/rows/ListEditor.svelte';
-  import CardList from '../lib/rows/CardList.svelte';
-  import PanelLinkRow from '../lib/rows/PanelLinkRow.svelte';
+  import ListEditor from '../lib/kit/ListEditor.svelte';
+  import CardList from '../lib/kit/CardList.svelte';
+  import PanelLinkRow from '../lib/kit/PanelLinkRow.svelte';
   import { siteGroup } from '../lib/site-groups.js';
   import { squareBeside } from '../lib/square-beside.js';
   import { ta } from '$engine/i18n.js';
   import { siteContact, contactParts, legalParts } from '$engine/contact-model.js';
   import { ICONS } from '../lib/icons.js';
+  import { adminIcon } from '$engine/admin-icons.js';
+  import { toggleHintCard } from '$engine/hint.js';
   import BackgroundEditor from '../section/BackgroundEditor.svelte';
-  import LinkField from '../lib/LinkField.svelte';
+  import LinkRow from '../lib/kit/LinkRow.svelte';
   import { linkOf, setLinkOn } from '../lib/link-edit.js';
   const ed = getContext('urd-editor');
   const pageId = $derived(ed.pageId);
@@ -222,7 +226,7 @@
   <Fold id="appearance" surface={F} title={ta('group.appearance')} value={FOLD_VALUES.footer.appearance(ed)} group={lookGroup()}>
     {#if siteDraft.footer?.cta?.big !== true}
       <Setting key="align">
-        <SelectRow label={ta('lbl.align')} title={ta('tip.footer.align')} value={siteDraft.footer?.align ?? alignDefault()}
+        <ChoiceRow label={ta('lbl.align')} title={ta('tip.footer.align')} value={siteDraft.footer?.align ?? alignDefault()}
           options={[['left', ta('common.left')], ['center', ta('common.center')], ['right', ta('common.right')]]}
           onchange={(v) => footerMutate('footer', (f) => { f.align = v; })} />
       </Setting>
@@ -232,14 +236,12 @@
   </Fold>
 
   <Fold id="brand" surface={F} title={ta('group.brand')} value={FOLD_VALUES.footer.brand(ed)} group={brandGroup()}>
-    <label class="field-stack" data-tip={ta('tip.footer.brandTitle')}>{ta('lbl.title')}
-      <input value={siteDraft.footer?.brand?.title ?? ''} placeholder={ta('ph.footer.brandTitle')}
-        oninput={(e) => setFooterBrand('title', e.target.value)} /></label>
-    <label class="field-stack" data-tip={ta('tip.footer.tagline')}>{ta('lbl.tagline')}
-      <input value={siteDraft.footer?.brand?.tagline ?? ''}
-        oninput={(e) => setFooterBrand('tagline', e.target.value)} /></label>
+    <TextRow label={ta('lbl.title')} title={ta('tip.footer.brandTitle')} value={siteDraft.footer?.brand?.title ?? ''} placeholder={ta('ph.footer.brandTitle')}
+      oninput={(e) => setFooterBrand('title', e.target.value)} />
+    <TextRow label={ta('lbl.tagline')} title={ta('tip.footer.tagline')} value={siteDraft.footer?.brand?.tagline ?? ''}
+      oninput={(e) => setFooterBrand('tagline', e.target.value)} />
     <Setting key="mode">
-      <SelectRow label={ta('lbl.brandMode')} title={ta('tip.footer.brandMode')} value={siteDraft.footer?.brand?.mode ?? 'text'}
+      <ChoiceRow label={ta('lbl.brandMode')} title={ta('tip.footer.brandMode')} value={siteDraft.footer?.brand?.mode ?? 'text'}
         options={[['text', ta('blocks.text')], ['image', ta('opt.brand.image')], ['both', ta('opt.brand.both')]]}
         onchange={(v) => setFooterBrandMode(v)} />
     </Setting>
@@ -278,10 +280,11 @@
     <CardList items={siteDraft.footer?.columns ?? []} label={ta('group.columns')} key={(col) => col}
       card={(col) => ({ name: col.title || ta('seed.column'), detail: `${(col.links ?? []).length}` })}
       isOpen={(ci) => columnAt(ci) !== undefined && openColumn === columnAt(ci)} ontoggle={(ci) => (openColumn = openColumn === columnAt(ci) ? null : columnAt(ci))}
-      onmove={moveFooterColumn} onremove={removeFooterColumn} removeLabel={ta('tip.footer.removeColumn')}>
+      onmove={moveFooterColumn} onremove={removeFooterColumn} removeLabel={ta('tip.footer.removeColumn')}
+      onadd={() => { addFooterColumn(); openColumn = siteDraft.footer?.columns?.at(-1) ?? null; }} addLabel={ta('ui.addColumn')}>
       {#snippet body(col, ci)}
-        <label class="field-stack" data-tip={ta('tip.footer.columnTitle')}>{ta('lbl.heading')}
-          <input value={col.title} oninput={(e) => setFooterColumnTitle(ci, e.target.value)} /></label>
+        <TextRow label={ta('lbl.heading')} title={ta('tip.footer.columnTitle')} value={col.title}
+          oninput={(e) => setFooterColumnTitle(ci, e.target.value)} />
         <ListEditor items={col.links ?? []} label={col.title || ta('group.columns')} key={(link, li) => li}
           card={(link) => ({ name: link.label ?? '' })}
           onmove={(from, to) => moveFooterLink(ci, from, to)} onremove={(li) => removeFooterLink(ci, li)} removeLabel={ta('tip.removeLink')}
@@ -292,9 +295,13 @@
         </ListEditor>
       {/snippet}
     </CardList>
-    <button type="button" class="ghost action" onclick={() => { addFooterColumn(); openColumn = siteDraft.footer?.columns?.at(-1) ?? null; }}>{@html ICONS.plus}{ta('ui.addColumn').replace(/^\+\s*/, '')}</button>
     <Setting key="columnsAlign">
-      <SelectRow label={ta('lbl.splitColumnAlign')} title={ta('tip.footer.columnsAlign')} value={siteDraft.footer?.columnsAlign ?? 'left'}
+      {#snippet splitHelp()}
+        {@const how = ta('hint.how', { title: `«${ta('lbl.splitColumnAlign')}»` })}
+        <button type="button" class="help-chip" data-tip={how} aria-label={how}
+          onclick={(e) => toggleHintCard(e.currentTarget, { title: ta('lbl.splitColumnAlign'), lines: [ta('hint.splitColumn')] })}>{@html adminIcon('help')}</button>
+      {/snippet}
+      <ChoiceRow label={ta('lbl.splitColumnAlign')} aside={splitHelp} value={siteDraft.footer?.columnsAlign ?? 'left'}
         options={[['left', ta('common.left')], ['center', ta('common.center')]]}
         onchange={(v) => setFooterColumnsAlign(v)} />
     </Setting>
@@ -331,31 +338,25 @@
     <SwitchRow label={ta('lbl.showCta')} title={ta('tip.footer.cta')} checked={Boolean(siteDraft.footer?.cta)} onchange={(on) => enableFooterCta(on)} />
     {#if siteDraft.footer?.cta}
       {@const cta = siteDraft.footer.cta}
-      <SelectRow label={ta('common.type')} title={ta('tip.footer.ctaKind')} value={cta.kind ?? 'button'}
+      <ChoiceRow label={ta('common.type')} title={ta('tip.footer.ctaKind')} value={cta.kind ?? 'button'}
         options={[['button', ta('opt.cta.button')], ['newsletter', ta('opt.cta.newsletter')]]}
         onchange={(v) => setFooterCtaField('kind', v)} />
       <SwitchRow label={ta('lbl.bigCentered')} title={ta('tip.footer.ctaBig')} checked={cta.big === true} onchange={(on) => setFooterCtaField('big', on)} />
-      <label class="field-stack" data-tip={ta('tip.footer.ctaHeading')}>{ta('lbl.heading')}
-        <input value={cta.heading ?? ''} placeholder={ta('ph.footer.ctaHeading')}
-          oninput={(e) => setFooterCtaField('heading', e.target.value)} /></label>
-      <label class="field-stack" data-tip={ta('tip.footer.ctaSub')}>{ta('lbl.subText')}
-        <input value={cta.sub ?? ''}
-          oninput={(e) => setFooterCtaField('sub', e.target.value)} /></label>
-      <label class="field-stack" data-tip={ta('tip.footer.ctaLabel')}>{ta('lbl.buttonText')}
-        <input value={cta.label ?? ''} placeholder={ta('ph.footer.ctaLabel')}
-          oninput={(e) => setFooterCtaField('label', e.target.value)} /></label>
+      <TextRow label={ta('lbl.heading')} title={ta('tip.footer.ctaHeading')} value={cta.heading ?? ''} placeholder={ta('ph.footer.ctaHeading')}
+        oninput={(e) => setFooterCtaField('heading', e.target.value)} />
+      <TextRow label={ta('lbl.subText')} title={ta('tip.footer.ctaSub')} value={cta.sub ?? ''}
+        oninput={(e) => setFooterCtaField('sub', e.target.value)} />
+      <TextRow label={ta('lbl.buttonText')} title={ta('tip.footer.ctaLabel')} value={cta.label ?? ''} placeholder={ta('ph.footer.ctaLabel')}
+        oninput={(e) => setFooterCtaField('label', e.target.value)} />
       {#if (cta.kind ?? 'button') === 'button'}
-        <LinkField scope="site" removable={false} label={ta('lbl.buttonTarget')} title={ta('tip.footer.ctaTarget')} value={linkOf(cta)} onchange={setFooterCtaLink} />
+        <LinkRow scope="site" removable={false} label={ta('lbl.buttonTarget')} title={ta('tip.footer.ctaTarget')} value={linkOf(cta)} onchange={setFooterCtaLink} />
       {:else}
-        <label class="field-stack" data-tip={ta('tip.footer.ctaEndpoint')}>{ta('lbl.newsletterEndpoint')}
-          <input value={cta.endpoint ?? ''} placeholder={ta('ph.endpoint')}
-            onchange={(e) => setFooterCtaField('endpoint', e.target.value)} /></label>
-        <label class="field-stack" data-tip={ta('tip.footer.ctaRecipient')}>{ta('lbl.recipientFallback')}
-          <input value={cta.recipient ?? ''} placeholder={ta('ph.email')}
-            onchange={(e) => setFooterCtaField('recipient', e.target.value)} /></label>
-        <label class="field-stack" data-tip={ta('tip.footer.ctaSuccess')}>{ta('lbl.confirmation')}
-          <input value={cta.success ?? ''} placeholder={ta('ph.footer.ctaSuccess')}
-            oninput={(e) => setFooterCtaField('success', e.target.value)} /></label>
+        <TextRow label={ta('lbl.newsletterEndpoint')} title={ta('tip.footer.ctaEndpoint')} value={cta.endpoint ?? ''} placeholder={ta('ph.endpoint')}
+          onchange={(e) => setFooterCtaField('endpoint', e.target.value)} />
+        <TextRow label={ta('lbl.recipientFallback')} title={ta('tip.footer.ctaRecipient')} value={cta.recipient ?? ''} placeholder={ta('ph.email')}
+          onchange={(e) => setFooterCtaField('recipient', e.target.value)} />
+        <TextRow label={ta('lbl.confirmation')} title={ta('tip.footer.ctaSuccess')} value={cta.success ?? ''} placeholder={ta('ph.footer.ctaSuccess')}
+          oninput={(e) => setFooterCtaField('success', e.target.value)} />
       {/if}
     {/if}
   </Fold>
@@ -365,18 +366,15 @@
     <SubHeading text={ta('group.linkRow')} />
     {@render footerLinkList('linkRow', siteDraft.footer?.linkRow ?? [], ta('ui.addRowLink'))}
     <SubHeading text={ta('group.baseline')} />
-    <label class="field-stack" data-tip={ta('tip.footer.copyright')}>{ta('lbl.copyright')}
-      <input value={siteDraft.footer?.copyright ?? ''} placeholder={ta('ph.footer.copyright')}
-        oninput={(e) => setFooterCopyright(e.target.value)} /></label>
+    <TextRow label={ta('lbl.copyright')} title={ta('tip.footer.copyright')} value={siteDraft.footer?.copyright ?? ''} placeholder={ta('ph.footer.copyright')}
+      oninput={(e) => setFooterCopyright(e.target.value)} />
     {@render footerLinkList('baseline', siteDraft.footer?.baseline ?? [], ta('ui.addBaselineLink'))}
   </Fold>
 </div>
 
 {#snippet linkFields(link, setLabel, setLink)}
-  <div class="footer-link">
-    <input value={link.label} data-tip={ta('tip.linkLabel')} aria-label={ta('tip.linkLabel')} oninput={(e) => setLabel(e.target.value)} />
-    <LinkField scope="site" removable={false} value={linkOf(link)} title={ta('tip.linkTarget')} onchange={setLink} />
-  </div>
+  <TextField value={link.label} data-tip={ta('tip.linkLabel')} aria-label={ta('tip.linkLabel')} oninput={(e) => setLabel(e.target.value)} />
+  <LinkRow bare scope="site" removable={false} value={linkOf(link)} label={ta('tip.linkTarget')} title={ta('tip.linkTarget')} onchange={setLink} />
 {/snippet}
 
 {#snippet footerLinkList(field, links, addLabel)}

@@ -2,7 +2,7 @@
   /* A release's notes in the Updates panel: Markdown read into blocks (release-notes.js) and drawn with the panel's own elements, never as HTML. */
   import { ta } from '$engine/i18n.js';
   import { parseNotes, plainText } from './release-notes.js';
-  import Fold from './rows/Fold.svelte';
+  import Fold from './kit/Fold.svelte';
 
   let { text = '', large = false } = $props();
   const blocks = $derived(parseNotes(text));

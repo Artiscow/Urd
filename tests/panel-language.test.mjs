@@ -1,12 +1,12 @@
 /**
- * The row language (ADR-0016, the row kit of 0.7.30.2): every row in the admin comes from the shared parts in
- * editor/src/lib/rows/, so the same kind of setting looks and behaves the same in every panel.
- * Outside the kit this test finds the hand-made rows the kit replaces: a raw segment (`.seg`, where lib/Choice.svelte
- * is the kit's), a plain fold (`<details class="group">`, where lib/rows/Fold.svelte is), a raw slider, a checkbox in
- * a label (on and off, which lib/rows/SwitchRow.svelte draws), prose in a panel (`.panel-hint`, where the empty state
+ * The row language (ADR-0016): every row in the admin comes from the UI kit in editor/src/lib/kit/ (ADR-0039),
+ * so the same kind of setting looks and behaves the same in every panel.
+ * Outside the kit this test finds the hand-made rows the kit replaces: a raw segment (`.seg`, where Segments.svelte
+ * is the kit's), a plain fold (`<details>`, where Fold.svelte is), a raw slider, a checkbox in
+ * a label (on and off, which SwitchRow.svelte draws), prose in a panel (`.panel-hint`, where the empty state
  * and the error line stand), the old sub-heading classes (`.group-sub`, `.panel-strong`), a square icon button
- * drawn by hand (`.row-tool`, `.coll-btn`, a setting's reset or pin, where lib/kit/IconButton.svelte gives every one the same size),
- * and a row drag built by hand (`draggable` or a dragstart handler, where lib/rows/row-drag.svelte.js gives every list the same drag).
+ * drawn by hand (`.row-tool`, `.coll-btn`, a setting's reset or pin, where IconButton.svelte gives every one the same size),
+ * and a row drag built by hand (`draggable` or a dragstart handler, where row-drag.svelte.js gives every list the same drag).
  * The files not yet moved stand on RATCHET with what each still holds. The list only shrinks: a file that no longer
  * holds a pattern fails the test until the pattern leaves its entry, and a new file is built from the kit.
  * The files are read through Svelte's own parser, so the markup is walked as a tree, never scanned as text.
@@ -59,7 +59,7 @@ function patternsIn(source) {
     if (node.type === 'RegularElement') {
       const cls = classesOf(node);
       if (cls.has('seg')) found.add('segment');
-      if (node.name === 'details' && cls.has('group')) found.add('fold');
+      if (node.name === 'details') found.add('fold');
       if (node.name === 'input' && attr(node, 'type') === 'range') found.add('slider');
       if (node.name === 'input' && attr(node, 'type') === 'checkbox' && parent?.name === 'label') found.add('switch');
       if (cls.has('panel-hint')) found.add('hint');
@@ -98,7 +98,7 @@ function findings() {
   return out;
 }
 
-/** The files not yet moved to the row kit, with the patterns each still holds: none since 0.7.33.5, so only a new file holding one can fail the test. */
+/** The files not yet moved to the kit, with the patterns each still holds: none since 0.7.33.5, so only a new file holding one can fail the test. */
 const RATCHET = {};
 
 test('patternsIn: each hand-made row is found, and the kit and its look-alikes are not', () => {
@@ -117,7 +117,6 @@ test('patternsIn: each hand-made row is found, and the kit and its look-alikes a
     '<SwitchRow label="On" checked={true} onchange={f} />',
     '<input type="checkbox" class="tick-box" aria-label="Pick" />',
     '<td><input type="checkbox" aria-label="Shown" /></td>',
-    '<details class="frame-group"><summary>S</summary></details>',
     '<div class="choice-seg"></div>',
     '<img src="a.png" alt="" draggable="false" />',
     '<span class="row-list-grip" {@attach drag.handle(i)}></span>',
@@ -125,13 +124,17 @@ test('patternsIn: each hand-made row is found, and the kit and its look-alikes a
   assert.deepEqual(clean, []);
 });
 
-test('every file outside the row kit holds only what its entry on the list names, and a moved file has left the list', () => {
+test('every file outside the kit holds only what its entry on the list names, and a moved file has left the list', () => {
   const found = findings();
   const drift = Object.entries(found)
     .filter(([file, held]) => JSON.stringify(held) !== JSON.stringify(RATCHET[file] ?? []))
-    .map(([file, held]) => `${file} holds ${held.join(', ')}; the list names ${(RATCHET[file] ?? []).join(', ') || 'nothing'}: build it from the kit (editor/src/lib/rows/), or bring its entry to what it still holds`);
+    .map(([file, held]) => `${file} holds ${held.join(', ')}; the list names ${(RATCHET[file] ?? []).join(', ') || 'nothing'}: build it from the kit (editor/src/lib/kit/), or bring its entry to what it still holds`);
   const moved = Object.keys(RATCHET).filter((file) => !found[file]).map((file) => `${file} holds none of ${RATCHET[file].join(', ')}; take it off the list`);
   assert.deepEqual([...drift, ...moved], []);
+});
+
+test('the older folder of rows holds only the empty state and the error line', () => {
+  assert.deepEqual(readdirSync(join(ROOT, 'lib/rows')).sort(), ['EmptyState.svelte', 'ErrorLine.svelte']);
 });
 
 test('each widget allowed its own inner controls still has them', () => {
@@ -165,6 +168,13 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
         const deletes = keysIn(textOf(node.attributes.find((a) => a.name === 'label'))).some(names);
         if ((danger || deletes) && !(icon === 'ICONS.bin' && danger)) wrong.push(`${where}: ${icon || 'no icon'}${danger ? '' : ', not marked as a deletion'}`);
       }
+      if (node.type === 'Component' && node.name === 'Button') {
+        const kind = node.attributes.find((a) => a.name === 'kind');
+        const danger = /danger/.test(kind ? source.slice(kind.start, kind.end) : '');
+        const icon = textOf(node.attributes.find((a) => a.name === 'icon'));
+        const deletes = keysIn(source.slice(node.start, node.end)).some(names);
+        if ((danger || deletes) && !(icon === 'ICONS.bin' && danger)) wrong.push(`${where}: a button with ${icon || 'no icon'}${danger ? '' : ', not marked as a deletion'}`);
+      }
       if (node.type === 'RegularElement' && node.name === 'button') {
         const whole = source.slice(node.start, node.end);
         if (keysIn(whole).some(names)) {
@@ -183,7 +193,8 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   // A deletion stands on the removal's red, under the pointer as well, above the buttons' own hover.
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   const icon = readFileSync(new URL('../editor/src/lib/kit/IconButton.svelte', import.meta.url), 'utf8');
-  for (const [name, sheet, danger] of [['an icon button', icon, '\\.btn-icon\\.danger'], ['a button with a word', css, '\\.ghost\\.action\\.danger']]) {
+  const worded = readFileSync(new URL('../editor/src/lib/kit/Button.svelte', import.meta.url), 'utf8');
+  for (const [name, sheet, danger] of [['an icon button', icon, '\\.btn-icon\\.danger'], ['the kit\'s button', worded, '\\.btn-danger'], ['a button with a word', css, '\\.ghost\\.action\\.danger']]) {
     assert.match(sheet, new RegExp(`${danger}(?::not\\([^{]*)? \\{[^}]*color: var\\(--urd-color-on-danger\\);\\s*background: var\\(--urd-color-danger\\);`), name);
     assert.match(sheet, new RegExp(`${danger}:hover[^{]*\\{\\s*background: var\\(--urd-color-danger-hover\\);`), `${name} under the pointer`);
   }
@@ -220,34 +231,32 @@ test('a menu\'s rows answer the pointer at once, a submenu\'s row included, and 
   assert.match(square, /new ResizeObserver\(fit\);\s*watch\.observe\(column\);/);
 });
 
-test('a colour is taken away by the bin on its swatch\'s corner, never by a reset beside it', () => {
-  const setting = readFileSync(join(ROOT, 'lib/rows/Setting.svelte'), 'utf8');
-  assert.match(setting, /coloured: \(\) => \{ row\.colour = true; \},/);
-  assert.match(setting, /\{#if own && !row\.switch && !row\.colour && !inHead\}/, 'no reset beside a colour');
-  const row = readFileSync(join(ROOT, 'lib/rows/ColourRow.svelte'), 'utf8');
-  assert.match(row, /const row = ownsRow \? getContext\('setting-row'\) : null;\s*row\?\.coloured\(\);/, 'a colour that is its row\'s only control');
-  // The box's border row holds the border's kind, colour and thickness: its colour leaves the row the reset for the whole border.
-  assert.match(readFileSync(join(ROOT, 'menu/BoxStyle.svelte'), 'utf8'), /<ColourRow label=\{ta\('lbl\.borderColor'\)\}[^\n]*ownsRow=\{false\}/);
-  assert.match(row, /onremove=\{row\?\.own\(\) \? row\.back : undefined\}/, 'a colour of the block\'s own goes back to the standard by its bin');
-  const picker = readFileSync(join(ROOT, 'lib/ColorPicker.svelte'), 'utf8');
-  assert.match(picker, /const remove = \$derived\(onremove \?\? \(allowClear && value \? \(\) => onchange\?\.\(''\) : null\)\);/, 'or empties a colour that may be empty');
-  assert.match(picker, /\.cp-remove \{[^}]*position: absolute;\s*top: -6px;\s*right: -6px;/, 'on the swatch\'s top right corner');
+test('a value of its own is taken back by the arrow in its row: a setting\'s first row holds it, and a colour that may be empty has one of its own', () => {
+  const setting = readFileSync(join(ROOT, 'lib/kit/Setting.svelte'), 'utf8');
+  assert.match(setting, /first: \(\) => rows\[0\] === row, own: \(\) => own && !inHead, back, tip,/, 'the first row in a setting');
+  const row = readFileSync(join(ROOT, 'lib/kit/Row.svelte'), 'utf8');
+  assert.match(row, /const goBack = \$derived\(!wayBack \? null : setting\?\.first\(\) \? \(setting\.own\(\) \? setting\.back : null\) : back\);/, 'and a row outside one its own');
+  assert.match(row, /\{#if goBack\}<IconButton quiet class="row-back" icon=\{ICONS\.undo\}/);
+  const colour = readFileSync(join(ROOT, 'lib/kit/ColourRow.svelte'), 'utf8');
+  assert.match(colour, /back=\{allowClear && value \? \(\) => historyState\.asOwnStep\(\(\) => onchange\(''\)\) : undefined\}/);
+  const number = readFileSync(join(ROOT, 'lib/kit/NumberRow.svelte'), 'utf8');
+  assert.match(number, /const back = \$derived\(field\.empty && [^\n]*historyState\.asOwnStep\(\(\) => field\.onchange\(null\)\)/, 'and a number that may be left out');
 });
 
-test('a fold the owner opens, a «+ Add a setting» list and a card just added are followed into view as they open', () => {
+test('a fold the owner opens, a «+ Add a setting» list and a group just added are followed into view as they open', () => {
   const follow = readFileSync(join(ROOT, 'lib/follow-open.js'), 'utf8');
   assert.match(follow, /const by = Math\.min\(box\.bottom - \(view\.bottom - EDGE\), box\.top - \(view\.top \+ top\)\);/, 'as far as its foot needs, no further than its top allows');
   assert.match(follow, /const OWNER = \['wheel', 'touchstart', 'pointerdown', 'keydown'\];/, 'the owner\'s own scroll or press stops it');
-  const fold = readFileSync(join(ROOT, 'lib/rows/Fold.svelte'), 'utf8');
-  assert.match(fold, /<FoldRow data-tip=\{tip\} \{value\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\}>/, 'a fold opened by its heading, not by a choice or a tool');
-  assert.equal((fold.match(/followOpen\(extraPop\?\.closest\('\.menu-group-foot'\)\)/g) ?? []).length, 2, 'the list opened by a press and by a resting mouse');
-  const card = readFileSync(join(ROOT, 'lib/rows/Capability.svelte'), 'utf8');
-  assert.match(card, /followOpen\(cardEl\);/, 'a card just added');
+  const fold = readFileSync(join(ROOT, 'lib/kit/Fold.svelte'), 'utf8');
+  assert.match(fold, /<FoldRow data-tip=\{tip\} value=\{isOpen \? '' : value\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\} /, 'a fold opened by its heading, not by a choice or a tool');
+  assert.equal((fold.match(/followOpen\(extraPop\?\.closest\('\.foot'\)\)/g) ?? []).length, 2, 'the list opened by a press and by a resting mouse');
+  const group = readFileSync(join(ROOT, 'lib/kit/AddedGroup.svelte'), 'utf8');
+  assert.match(group, /followOpen\(groupEl\);/, 'a group just added');
 });
 
 test('the guard that keeps a control\'s rule out of the lib components stands inside :not(:where()) wherever it stands, so it adds no specificity', () => {
   /** Each place a lib component's descendants are named, and the two functions it stands in. */
-  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice|choice-seg|step-field|kit) \*/g;
+  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice-seg|step-field|kit) \*/g;
   const wrong = [];
   let guards = 0;
   for (const path of [join(ROOT, 'app.css'), ...svelteFiles(ROOT)]) {
@@ -268,4 +277,31 @@ test('the guard that keeps a control\'s rule out of the lib components stands in
   }
   assert.ok(guards > 1000, `the guard is found (${guards})`);
   assert.deepEqual([...new Set(wrong)], []);
+});
+
+/** The short choices that stand as a dropdown, by their file and the key of their name: the design canvas draws them so, and the calendar's five kinds are too wide for one row. */
+const DROPDOWNS = new Set([
+  'menu/BoxStyle.svelte lbl.border', 'menu/Placement.svelte lbl.stickyMode', 'menu/families/Calendar.svelte lbl.view', 'section/BackgroundEditor.svelte lbl.photoSource',
+  'section/BackgroundEditor.svelte lbl.folderOrder', 'section/BackgroundEditor.svelte lbl.motion', 'section/BackgroundEditor.svelte lbl.galleryRepeat', 'section/SectionMenu.svelte lbl.pattern',
+]);
+
+test('a row whose two to five choices are written where it stands is buttons side by side (ADR-0016), but for the dropdowns named here', () => {
+  const short = [];
+  for (const file of svelteFiles(ROOT)) {
+    const rel = file.slice(ROOT.length);
+    if (rel.startsWith('lib/kit/')) continue;
+    const visit = (node) => {
+      if (!node || typeof node !== 'object') return;
+      if (Array.isArray(node)) { node.forEach(visit); return; }
+      if (node.type === 'Component' && node.name === 'DropdownRow') {
+        const given = (name) => node.attributes.find((a) => a.name === name)?.value?.expression;
+        const key = given('label')?.arguments?.[0]?.value;
+        const lists = [given('options')].flatMap((e) => (e?.type === 'ConditionalExpression' ? [e.consequent, e.alternate] : [e]));
+        if (key && lists.every((l) => l?.type === 'ArrayExpression' && l.elements.length <= 5 && l.elements.every((o) => o.type === 'ArrayExpression'))) short.push(`${rel} ${key}`);
+      }
+      for (const [name, value] of Object.entries(node)) if (name !== 'metadata' && name !== 'loc') visit(value);
+    };
+    visit(parse(readFileSync(file, 'utf8'), { modern: true }).fragment);
+  }
+  assert.deepEqual(short.sort(), [...DROPDOWNS].sort());
 });

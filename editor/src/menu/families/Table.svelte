@@ -1,11 +1,11 @@
 <script>
   /* The table block's Content and Style areas in the element menu. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { pinnedNow } from '../pinned.js';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   import { ICONS } from '../../lib/icons.js';
@@ -60,7 +60,7 @@
 {:else if area === 'style'}
   {#snippet tableLines()}
     <Setting key="lines" pin="tableLines">
-      <Choice stack label={ta('lbl.tableLines')} title={ta('tip.table.lines')} value={selectedBlock.props.lines ?? 'rows'} options={lineOptions()}
+      <ChoiceRow label={ta('lbl.tableLines')} title={ta('tip.table.lines')} value={selectedBlock.props.lines ?? 'rows'} options={lineOptions()}
         onchange={(v) => setBlockProp('lines', v)} />
     </Setting>
     <Setting key="striped">

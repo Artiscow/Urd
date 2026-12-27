@@ -1,14 +1,15 @@
 <script>
   /* The video block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Capability from '../../lib/rows/Capability.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import AddedGroup from '../../lib/kit/AddedGroup.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
   import { pictureStyle } from '$engine/picture.js';
   import { pickedColour } from '../../lib/picture-edit.js';
   import { ta } from '$engine/i18n.js';
@@ -57,15 +58,14 @@
   {@const askFirst = selectedBlock.props.askFirst !== false}
   <!-- The source is what the video is, a link or a file of its own, so it has no way back -->
   <Setting pin="videoSource">
-    <Choice tabs stack label={ta('lbl.videoSource')} value={vsource}
+    <ChoiceRow tabs label={ta('lbl.videoSource')} value={vsource}
       options={[['embed', ta('opt.videoSource.embed')], ['file', ta('opt.videoSource.file')]]}
       onchange={(v) => setBlockProp('source', v)} />
   </Setting>
   {#snippet videoWhat()}
     {#if vsource === 'embed'}
-      <label data-tip={ta('hint.video')}>{ta('lbl.videoUrl')}
-        <input value={selectedBlock.props.url ?? ''} placeholder={ta('ph.videoUrl')}
-          onchange={(e) => setBlockProp('url', e.target.value)} /></label>
+      <TextRow label={ta('lbl.videoUrl')} title={ta('hint.video')} value={selectedBlock.props.url ?? ''} placeholder={ta('ph.videoUrl')}
+        onchange={(e) => setBlockProp('url', e.target.value)} />
     {:else}
       <label class="ghost action filepick" data-tip={ta('tip.video.file')}>
         {selectedBlock.props.src ? ta('ui.changeVideo') : ta('ui.chooseVideo')}
@@ -76,9 +76,8 @@
         <input type="file" accept="image/*" onchange={setBlockVideoPoster} />
       </label>
     {/if}
-    <label data-tip={ta('tip.video.title')}>{ta('lbl.videoTitle')}
-      <input value={selectedBlock.props.title ?? ''}
-        onchange={(e) => setBlockProp('title', e.target.value)} /></label>
+    <TextRow label={ta('lbl.videoTitle')} title={ta('tip.video.title')} value={selectedBlock.props.title ?? ''}
+      onchange={(e) => setBlockProp('title', e.target.value)} />
   {/snippet}
   {#snippet videoPlay()}
     {#if vsource === 'embed'}
@@ -127,11 +126,11 @@
       rows={askFirst ? 2 : 1} group={groupOf('video-play', playDefaults)}>{@render videoPlay()}</Fold>
   {:else}
     <!-- An uploaded film's playback starts off: an extra, added from the list or standing while a switch is on -->
-    <Capability id="video-play" group={groupOf('video-play', playDefaults)}>{@render videoPlay()}</Capability>
+    <AddedGroup id="video-play" group={groupOf('video-play', playDefaults)}>{@render videoPlay()}</AddedGroup>
   {/if}
 {:else if area === 'style'}
   <Setting own={aspectValue !== 'free'} reset={() => setAspect('free')}>
-    <SelectRow label={ta('lbl.videoAspect')} title={ta('tip.video.aspect')} value={aspectValue} options={aspectOptions} onchange={setAspect} />
+    <DropdownRow label={ta('lbl.videoAspect')} title={ta('tip.video.aspect')} value={aspectValue} options={aspectOptions} onchange={setAspect} />
   </Setting>
   <!-- A colour over an uploaded film, with its strength under it once a colour is chosen; an embed's cover takes its overlay in the image editor -->
   {#snippet filmOverlayStrength()}
@@ -145,5 +144,5 @@
       <ColourRow label={ta('lbl.color')} value={overlay?.color ?? ''} tokens={themeSwatches()} onchange={setOverlayColour} />
     </Setting>
   {/snippet}
-  <Capability id="video-overlay" group={groupOf('video-overlay', { overlay: undefined })}>{@render filmOverlay()}</Capability>
+  <AddedGroup id="video-overlay" group={groupOf('video-overlay', { overlay: undefined })}>{@render filmOverlay()}</AddedGroup>
 {/if}

@@ -8,6 +8,42 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.18 - Every panel on the kit's rows, and the older rows taken away - 28 December 2026
+
+- Every panel, window and menu of the admin drew its rows from an older set, and the approved ones stood on the kit's page alone. They all take them from `editor/src/lib/kit/`. Of `lib/rows/`, only the empty state and the error line are left, and `lib/Choice.svelte` and `lib/LinkField.svelte` are gone.
+- The older rows' looks stood in `app.css`. They are gone from it, and the file is 1,250 lines shorter.
+- 24 settings with a few short choices were dropdowns where the boards draw buttons side by side, as «Alignment» in the footer, «Shadow», «Height» and a background's «Fit». They are buttons side by side, and a form's «Send mode» is small tabs. The dropdowns the boards draw stay.
+- «Alignment of split column» was explained by a tooltip only. It has a «?» beside its name, with a help card.
+- A number's unit stood in its name, as in «Thickness (px)». It stands in the field, after the number.
+- A contact point was a block of fields, and a plugin a block with its switch, both always open. They are cards that open in place (`ListCard.svelte`), with «Remove» at the foot, and a plugin's switch stands in its card's head.
+- The colours of a calendar and of «Back to top» stood side by side. Each has a row of its own, with its own way back.
+- A link in a panel was a button that opened the link window. It is typed in its field, and the chain there opens the window.
+- Bold and italic of the menu's logo were two small buttons beside each other. Each is a switch on a row of its own.
+- The bin on a colour's corner is gone: the arrow ↶ beside the colour takes it back.
+- A menu item's buttons for up and down stood in its head. They stand at the foot of its open card, and Alt with the arrow keys moves it as before.
+- A text field over several lines grows with its words.
+- A «Shop currency» that is not three letters was marked with a colour alone. A line under the field says what is wrong.
+- A group of one switch, as «Shows at once», was a card with an On/Off chip. It is its switch alone.
+- The admin's search lacked most fields that are typed in, as «Time zone» and «Shop currency», and the colours of «Back to top». It finds them, and its index is written from the kit's rows (`scripts/search-index.mjs`).
+- ADR-0016 decision 1 names the kit's folder, and ADR-0031 decision 3 says how a group that was added is drawn. `editor/ADMIN-RULES.md` names the kit's parts for a fold, a drag and a removal. The guides in English and Norwegian say how a value is taken back and that a link is typed in its field, and the Turkish one too says that each colour of «Back to top» has a row.
+- `tests/panel-language.test.mjs` holds that `lib/rows/` has nothing but those two, that a row whose two to five choices are written where it stands is buttons, but for the dropdowns it lists, and that the kit's red button is a removal's.
+- BACKLOG: the step is delivered. No step built «Search settings» and «Changed» in the head of Design's tabs, or that the «Colours» of a button always stands; their steps do.
+
+The independent review before the commit found these:
+
+1. Words just typed in a field went back to the stored ones when the block was refreshed meanwhile, and an organisation number that failed its check left its field. What is typed stays until the stored value itself changes.
+2. The arrows of a shape's size and a line's length stepped to a value that was stored as the one before it, so nothing moved. A step is large enough to be stored.
+3. A calendar's own colour could not be taken away. The arrow beside it does so.
+4. An unset colour said «None» where it follows the theme or has a standard of its own. It says which.
+5. The frame colour of a picture background always had an arrow, also where it had no value of its own. It has one only then.
+6. The keys 1, 2 and 3 in a block's settings, and a lit icon in an area's heading («Adding extras» on «Icons in the headings»), put the focus on an arrow ↶ or a bin, so that Enter undid a setting. The focus goes to the first setting.
+7. A search in a block's settings for «reset» or «group» found every open group with something changed, by words that are not shown. They are left out.
+8. The admin's search listed rows with their placeholders, «On the map: {lat}, {lon}» and «Dark {name}», and did not mark a row whose name has a yellow dot. The first are out of the index, and the second is found.
+9. The error of a name for links interrupted a screen reader at every letter. It is read at a pause.
+10. A press on the button already chosen wrote its standard again: «Own height» lost where the content stands in the box, and the «Placement» of an image gallery behind a section got another arrangement on «Fixed». Such a press changes nothing.
+11. `tests/admin-tooltip.test.mjs` read only the two files left of the older rows, and `tests/search-index.test.mjs` looked for the words of a row where none stood. Both read what they are to hold.
+12. Three steps in BACKLOG described the older rows, as «Reset group» at a group's foot and fifty-four number fields without the kit's arrows. They say what is there.
+
 ### 0.7.43.5.17 - The admin's rows built again as the boards draw them, on the kit's page - 27 December 2026
 
 - The admin's rows, a name beside or over a control, had the look from before the agreed boards. Twenty of them stand in `editor/src/lib/kit/`, one component each with its own look, and the kit's page draws them. The panels keep the older ones until the next step.

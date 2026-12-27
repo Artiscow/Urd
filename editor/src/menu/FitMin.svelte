@@ -2,7 +2,7 @@
   /* How far a block may shrink below the design width, shown while it shrinks at all, under the narrow-screen choice it belongs to. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
   const ed = getContext('urd-editor');
   const block = $derived(ed.selectedBlock);
   const percent = $derived(Math.round((block.fitMin ?? 0.6) * 100));

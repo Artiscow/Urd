@@ -3,13 +3,13 @@
   import { getContext } from 'svelte';
   import { FOLD_VALUES } from '../lib/fold-values.js';
   import ColorPicker from '../lib/ColorPicker.svelte';
-  import Choice from '../lib/Choice.svelte';
-  import Fold from '../lib/rows/Fold.svelte';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
   import ChosenTick from '../lib/ChosenTick.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { FONT_STACKS, fontChoices } from '$engine/fonts.js';
   const ed = getContext('urd-editor');
@@ -155,9 +155,9 @@
   <Fold id="colours" surface={T} title={ta('lbl.colors')} value={FOLD_VALUES.theme.colours(ed)}>
     <SwitchRow label={ta('lbl.dualMode')} title={ta('tip.theme.dualMode')} checked={dualMode} onchange={(on) => setDualMode(on)} />
     {#if dualMode}
-      <Choice label={ta('lbl.darkColors')} title={ta('hint.theme.autoDark')} value={altAuto ? 'auto' : 'custom'}
+      <ChoiceRow label={ta('lbl.darkColors')} title={ta('hint.theme.autoDark')} value={altAuto ? 'auto' : 'custom'}
         options={[['auto', ta('opt.auto')], ['custom', ta('opt.custom')]]} onchange={(v) => setAltAuto(v === 'auto')} />
-      <Choice label={ta('lbl.shownFirst')} title={ta('tip.theme.defaultScheme')} value={stdMode}
+      <ChoiceRow label={ta('lbl.shownFirst')} title={ta('tip.theme.defaultScheme')} value={stdMode}
         options={[['light', ta('lbl.light')], ['dark', ta('lbl.dark')]]} onchange={(v) => setThemeScheme(v)} />
     {/if}
     {#if dualMode}<span class="mini-label">{ta('lbl.light')}</span>{/if}
@@ -193,13 +193,13 @@
   </Fold>
 
   <Fold id="typography" surface={T} title={ta('group.typography')} value={FOLD_VALUES.theme.typography(ed)}>
-    <SelectRow label={ta('lbl.headings')} title={ta('tip.theme.headingFont')} value={siteDraft.theme.tokens.font.heading} options={fontOptions('heading')}
+    <DropdownRow label={ta('lbl.headings')} title={ta('tip.theme.headingFont')} value={siteDraft.theme.tokens.font.heading} options={fontOptions('heading')}
       onchange={(v) => setFontToken('heading', v)} />
-    <SelectRow label={ta('lbl.bodyText')} title={ta('tip.theme.bodyFont')} value={siteDraft.theme.tokens.font.body} options={fontOptions('body')}
+    <DropdownRow label={ta('lbl.bodyText')} title={ta('tip.theme.bodyFont')} value={siteDraft.theme.tokens.font.body} options={fontOptions('body')}
       onchange={(v) => setFontToken('body', v)} />
     <!-- Long words in the site's texts: kept whole, the standard, or hyphenated (ADR-0034); a text block can have its own -->
     <Setting own={siteDraft.theme.words === 'hyphenate'} reset={() => setWords('whole')}>
-      <Choice label={ta('lbl.longWords')} title={ta('tip.theme.longWords')} value={siteDraft.theme.words === 'hyphenate' ? 'hyphenate' : 'whole'}
+      <ChoiceRow label={ta('lbl.longWords')} title={ta('tip.theme.longWords')} value={siteDraft.theme.words === 'hyphenate' ? 'hyphenate' : 'whole'}
         options={[['whole', ta('opt.longWords.whole')], ['hyphenate', ta('opt.longWords.hyphenate')]]}
         onchange={(v) => setWords(v)} />
     </Setting>

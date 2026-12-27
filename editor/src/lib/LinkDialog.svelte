@@ -8,8 +8,9 @@
   import { searchLangs } from './search-langs.svelte.js';
   import { pageSpots } from '$engine/anchor-model.js';
   import { LINK_RELS } from '$engine/nav-model.js';
-  import Choice from './Choice.svelte';
-  import SwitchRow from './rows/SwitchRow.svelte';
+  import ChoiceRow from './kit/ChoiceRow.svelte';
+  import TextRow from './kit/TextRow.svelte';
+  import SwitchRow from './kit/SwitchRow.svelte';
   import { PDF_MAX_BYTES, PDF_WARN_BYTES } from '$engine/imageTools.js';
   import { LINK_KINDS, readLink, writeLink, linkReady, webHref, hasLink } from './link-edit.js';
   import { siteFiles, heldPdf, heldName, fileLabel } from './file-links.js';
@@ -278,16 +279,12 @@
 
 {#snippet otherKinds()}
   {#if link.kind === 'web'}
-    <label class="field-stack" data-tip={ta('tip.link.web')}>{ta('link.url')}
-      <input class="ld-address" bind:value={link.url} placeholder="https://" spellcheck="false" autocomplete="off" /></label>
+    <TextRow label={ta('link.url')} title={ta('tip.link.web')} class="ld-address" value={link.url} oninput={(e) => (link.url = e.target.value)} placeholder="https://" spellcheck="false" autocomplete="off" />
   {:else if link.kind === 'email'}
-    <label data-tip={ta('tip.link.email')} class="field-stack">{ta('link.email')}
-      <input class="ld-address" type="email" bind:value={link.email} spellcheck="false" autocomplete="off" /></label>
-    <label class="field-stack" data-tip={ta('tip.link.subject')}>{ta('link.subject')}
-      <input bind:value={link.subject} /></label>
+    <TextRow label={ta('link.email')} title={ta('tip.link.email')} class="ld-address" type="email" value={link.email} oninput={(e) => (link.email = e.target.value)} spellcheck="false" autocomplete="off" />
+    <TextRow label={ta('link.subject')} title={ta('tip.link.subject')} value={link.subject} oninput={(e) => (link.subject = e.target.value)} />
   {:else if link.kind === 'phone'}
-    <label data-tip={ta('tip.link.phone')} class="field-stack">{ta('link.phone')}
-      <input type="tel" bind:value={link.phone} spellcheck="false" autocomplete="off" /></label>
+    <TextRow label={ta('link.phone')} title={ta('tip.link.phone')} type="tel" value={link.phone} oninput={(e) => (link.phone = e.target.value)} spellcheck="false" autocomplete="off" />
   {:else if link.kind === 'file'}
     <SearchField bind:value={fileQuery} label={ta('link.searchFiles')} />
     <div class="ld-list" role="group" aria-label={ta('link.kind.file')}>
@@ -313,7 +310,7 @@
         <input type="file" accept="application/pdf,.pdf" onchange={takePdf} />
       </label>
       {#if fileNote}
-        <p class="ld-note" class:place-error={fileNote.error} role={fileNote.error ? 'alert' : 'status'}>{fileNote.text}</p>
+        <p class="ld-note" class:error={fileNote.error} role={fileNote.error ? 'alert' : 'status'}>{fileNote.text}</p>
       {/if}
     {/if}
     {#if shape === 'link'}
@@ -333,7 +330,7 @@
   <dialog class="ld-pop dx" bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-label={ta('link.title')} style="top: {pos.top}px; left: {pos.left}px; width: {POP_WIDTH}px" onclose={() => onclose()}>
     <form class="ld-card ld-card-pop" onsubmit={(e) => { e.preventDefault(); use(); }}>
       {#if !request.pagesOnly}
-        <Choice tabs label={ta('lbl.goesTo')} title={ta('tip.link.field')} value={link.kind} options={LINK_KINDS.map((kind) => [kind, ta(KIND_KEYS[kind])])} onchange={(v) => (link.kind = v)} idOf={(kind) => `ld-tab-${uid}-${kind}`} controls="ld-pane-{uid}" />
+        <ChoiceRow tabs label={ta('lbl.goesTo')} title={ta('tip.link.field')} value={link.kind} options={LINK_KINDS.map((kind) => [kind, ta(KIND_KEYS[kind])])} onchange={(v) => (link.kind = v)} idOf={(kind) => `ld-tab-${uid}-${kind}`} controls="ld-pane-{uid}" />
       {/if}
       <div class="ld-body panel-body" id="ld-pane-{uid}" role={request.pagesOnly ? undefined : 'tabpanel'} aria-labelledby={request.pagesOnly ? undefined : `ld-tab-${uid}-${link.kind}`}>
         {#if link.kind === 'page'}
@@ -700,7 +697,7 @@
     font-size: 0.85rem;
   }
 
-  .ld-note.place-error {
+  .ld-note.error {
     color: var(--urd-color-error);
   }
 
@@ -722,7 +719,7 @@
   }
 
   /* A web or email address stands in the fixed-width font */
-  .ld-address {
+  .ld-body :global(.ld-address) {
     font-family: var(--urd-font-mono);
   }
 </style>

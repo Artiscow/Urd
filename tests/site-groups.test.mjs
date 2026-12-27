@@ -1,5 +1,5 @@
 /**
- * A group of the site's settings for the row kit's fold (editor/src/lib/site-groups.js): a field at its default or absent is no value of its own,
+ * A group of the site's settings for the kit's fold (editor/src/lib/site-groups.js): a field at its default or absent is no value of its own,
  * the group's reset and a setting's reset take the fields away as one undo step each, and a group with nothing of its own has no reset.
  * A fold whose settings stand in several objects merges their groups into one (mergeGroups).
  */

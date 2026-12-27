@@ -10,8 +10,8 @@ export function onlyGroup(only) {
     const keeps = (child, area) => {
       if (child.matches('.emenu-head, .emenu-title')) return false;
       if (kind === 'fold') return child.matches(`[data-fold="${id}"]`) || Boolean(child.querySelector(`[data-fold="${id}"]`));
-      if (kind === 'look') return child.matches(`[data-pin="${id}"]`) || (child.matches('.look-rows') && Boolean(child.querySelector(`:scope > [data-pin="${id}"]`)));
-      if (kind === 'loose') return area === id && !child.matches('details.menu-group, .cap-card, .cap-placed');
+      if (kind === 'look') return child.matches(`[data-pin="${id}"]`);
+      if (kind === 'loose') return area === id && !child.matches('details.fold, .added, .cap-placed');
       return area === id;
     };
     const apply = () => {
@@ -20,8 +20,6 @@ export function onlyGroup(only) {
         for (const child of col.children) {
           const keep = keeps(child, col.dataset.area);
           child.toggleAttribute(HIDE, !keep);
-          // The looks' grid kept for one of its settings keeps that setting alone, and every other pass shows the whole grid
-          if (child.matches('.look-rows')) for (const row of child.children) row.toggleAttribute(HIDE, kind === 'look' && keep && !row.matches(`[data-pin="${id}"]`));
           any ||= keep;
         }
         col.toggleAttribute(HIDE, !any);

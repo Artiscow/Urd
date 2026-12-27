@@ -1,7 +1,7 @@
 <script>
   /* The terms of sale in the element menu: the words are written on the page; Style holds the look of its design (DocLook) and the whole text's font and size. */
   import { getContext } from 'svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
   import DocLook from '../DocLook.svelte';
   import WholeText from '../WholeText.svelte';
   import { termsDesign } from '$engine/doc-designs.js';

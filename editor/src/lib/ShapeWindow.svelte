@@ -6,10 +6,10 @@
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
   import ChosenTick from './ChosenTick.svelte';
-  import SliderRow from './rows/SliderRow.svelte';
-  import SwitchRow from './rows/SwitchRow.svelte';
-  import SubHeading from './rows/SubHeading.svelte';
-  import Choice from './Choice.svelte';
+  import SliderRow from './kit/SliderRow.svelte';
+  import SwitchRow from './kit/SwitchRow.svelte';
+  import SubHeading from './kit/SubHeading.svelte';
+  import Segments from './kit/Segments.svelte';
 
   /** `sizes` are the sizes in px the shape is shown at under the preview; `step` names the undo steps (`edit:<step>-…` for a run). */
   let { shape, sizes = [], step = 'shape', onchange, onclose } = $props();
@@ -272,7 +272,7 @@
               <SwitchRow label={ta('shapeWin.allAlike')} checked={all} onchange={(on) => { all = on; if (on) setCorner({ size: point.size, style: point.style }); }} />
               <SliderRow inline label={ta('shapeWin.cornerSize')} value={point.size} min={0} max={100} oninput={(v) => setCorner({ size: v }, all ? 'corner-all' : `corner-${sel}`)} />
               <div class="sw-row"><span>{ta('shapeWin.cornerStyle')}</span>
-                <Choice fill label={ta('shapeWin.cornerStyle')} value={point.style} options={SHAPE_CORNERS.map((k) => [k, ta(`shapeWin.corner.${k}`)])} onchange={(k) => setCorner({ style: k })} />
+                <Segments fill label={ta('shapeWin.cornerStyle')} value={point.style} options={SHAPE_CORNERS.map((k) => [k, ta(`shapeWin.corner.${k}`)])} onchange={(k) => setCorner({ style: k })} />
               </div>
             </div>
           {/if}
@@ -298,7 +298,7 @@
                       {#if !c.show || c.show(shape)}
                         {#if c.options}
                           <div class="sw-row"><span>{ta(c.label)}</span>
-                            <Choice fill label={ta(c.label)} value={shape[c.key]} options={choices(c.options)} onchange={(v) => setValue(c.key, valueOf(c.options, v))} />
+                            <Segments fill label={ta(c.label)} value={shape[c.key]} options={choices(c.options)} onchange={(v) => setValue(c.key, valueOf(c.options, v))} />
                           </div>
                         {:else}
                           <SliderRow inline label={ta(c.label)} value={shape[c.key]} min={SHAPE_RANGES[c.key][0]} max={maxOf(c.key)}
@@ -621,6 +621,7 @@
     gap: 10px;
     align-items: center;
     min-height: 26px;
+    padding-inline: 8px;
   }
 
   /* A choice of many keeps to its column: its buttons give up their side room first */
@@ -630,7 +631,7 @@
 
   /* In a narrow window such a choice stands under its name, with room for each of its buttons */
   @container urd-window (max-width: 480px) {
-    .sw-row:has(> :global(.choice-seg), > :global(.choice)) {
+    .sw-row:has(> :global(.choice-seg)) {
       grid-template-columns: minmax(0, 1fr);
     }
   }

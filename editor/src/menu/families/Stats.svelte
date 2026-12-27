@@ -1,9 +1,10 @@
 <script>
   /* The statistic block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
@@ -15,18 +16,14 @@
 
 {#if area === 'content'}
   {#snippet statNumber()}
-    <label data-tip={ta('tip.stat.value')}>{ta('lbl.statValue')}
-      <input value={selectedBlock.props.value ?? ''}
-        onchange={(e) => setBlockProp('value', e.target.value)} /></label>
-    <label data-tip={ta('tip.stat.prefix')}>{ta('lbl.statPrefix')}
-      <input value={selectedBlock.props.prefix ?? ''}
-        onchange={(e) => setBlockProp('prefix', e.target.value)} /></label>
-    <label data-tip={ta('tip.stat.suffix')}>{ta('lbl.statSuffix')}
-      <input value={selectedBlock.props.suffix ?? ''}
-        onchange={(e) => setBlockProp('suffix', e.target.value)} /></label>
-    <label data-tip={ta('tip.stat.label')}>{ta('lbl.statLabel')}
-      <input value={selectedBlock.props.label ?? ''}
-        onchange={(e) => setBlockProp('label', e.target.value)} /></label>
+    <TextRow label={ta('lbl.statValue')} title={ta('tip.stat.value')} value={selectedBlock.props.value ?? ''}
+      onchange={(e) => setBlockProp('value', e.target.value)} />
+    <TextRow label={ta('lbl.statPrefix')} title={ta('tip.stat.prefix')} value={selectedBlock.props.prefix ?? ''}
+      onchange={(e) => setBlockProp('prefix', e.target.value)} />
+    <TextRow label={ta('lbl.statSuffix')} title={ta('tip.stat.suffix')} value={selectedBlock.props.suffix ?? ''}
+      onchange={(e) => setBlockProp('suffix', e.target.value)} />
+    <TextRow label={ta('lbl.statLabel')} title={ta('tip.stat.label')} value={selectedBlock.props.label ?? ''}
+      onchange={(e) => setBlockProp('label', e.target.value)} />
   {/snippet}
   <Fold id="stat-number" defaultOpen title={ta('group.number')} value={`${selectedBlock.props.prefix ?? ''}${selectedBlock.props.value ?? ''}${selectedBlock.props.suffix ?? ''}`.trim()}>{@render statNumber()}</Fold>
 {:else if area === 'style'}

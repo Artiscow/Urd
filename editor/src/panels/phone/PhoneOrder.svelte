@@ -1,5 +1,5 @@
 <script>
-  /* A section's blocks in the order they read on the phone, as rows moved by the row kit's drag, then the pinned blocks and, dimmed, the hidden ones. */
+  /* A section's blocks in the order they read on the phone, as rows moved by the kit's drag, then the pinned blocks and, dimmed, the hidden ones. */
   import { getContext, onDestroy, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { blockWords } from '$engine/anchor-model.js';
@@ -8,7 +8,7 @@
   import { phoneCells } from '$engine/migrate.js';
   import { phoneWordsOf } from '$engine/push-model.js';
   import { navDropAt, navDropOrNull, canonicalDrop } from '../../lib/nav-drop.js';
-  import { RowDrag, slotOut } from '../../lib/rows/row-drag.svelte.js';
+  import { RowDrag, slotOut } from '../../lib/kit/row-drag.svelte.js';
   import { dismiss } from '../../lib/dismiss.js';
   import { menuMotion } from '../../lib/motion.svelte.js';
   import { phoneMark } from '$engine/phone-layouts.js';

@@ -253,10 +253,10 @@ const plain = (selector) => selector.replace(/:not\(:where\([^)]*\)\)/g, '');
 test('words are made quiet by their colour, never by opacity: a rule that fades is a sign\'s, a picture\'s, a disabled control\'s or a drag\'s', () => {
   const SIGN = /(?:-(?:grip|chev|caret|mark|icon|ico|sign|dot|arrow|handle|gear)|\bsvg\)?)(?::hover)?$/;
   /** What fades with no such name: icon buttons and icons, pictures, a line, a wash, a drag, what cannot be used, and the button left on the page while the tools are hidden. */
-  const FADES = new Set(['.chrome-restore', '.toast-x', '.phone-dock-tab', '.pc-away', '.pp-flag', '.nav-item-sub',
-    '.ip-d-missing', '.ip-d-same', '.row-list-grip:hover', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button', '.look-all .look-pic',
+  const FADES = new Set(['.chrome-restore', '.toast-x', '.phone-dock-tab', '.pc-away', '.pp-flag',
+    '.ip-d-missing', '.ip-d-same', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button',
     '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '.palcells.autopal .palcol > :not(.palcap, .palhex)', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
-    '.gridmenu-snap.muted', '.step-field.off', '.search-field.off', '.row.off', '.row-slider.off', '.emenu-head .cap-icon-btn', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', '.nav-item:hover .nav-grip, .nav-item.selected .nav-grip', 'from']);
+    '.step-field.off', '.search-field.off', '.row.off', '.row-slider.off', '.emenu-head .cap-icon-btn', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', 'from']);
   const wrong = [];
   for (const { file, selector, body } of adminRules()) {
     const faded = /(?<![-\w])opacity:\s*(?:0?\.\d+|[1-9]\d?%)/.test(body);
@@ -274,7 +274,7 @@ test('a ground in one of the theme\'s fills names its step of quiet text beside 
   assert.match(CSS, /(?:^|\s)::placeholder \{ color: var\(--urd-color-quiet\); opacity: 1; \}/);
   const STEPS = { chosen: 'chosen', bg: 'field', fill: 'field', well: 'field', raised: 'field', 'raised-hover': 'chosen', 'fill-hover': '(?:field|chosen)' };
   /** A field typed in has the shared rule's step. */
-  const FIELD = /(?:^|\s)(?:input|textarea|\.field-filled|\.st-text|\.cp-hex|\.cp-set-name|\.sm-(?:field|text)|\.tb-num|\.cm-input|\.pt-cell)(?=$|[:[])/;
+  const FIELD = /(?:^|\s)(?:input|textarea|\.cp-hex|\.cp-set-name|\.sm-(?:field|text)|\.tb-num|\.cm-input|\.pt-cell)(?=$|[:[])/;
   /** Pictures, a switch and a tick box, and grounds that hold only words at full strength. */
   const NO_QUIET = ['.row-picture', '.look-picture', '.row-drag-line::before', '.saved-pic.drawn', '.dw-pic.drawn', '.section-tile', '.section-tile:hover', '.rich-line', '.switch', '.tick-box'];
   const wrong = [];

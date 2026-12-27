@@ -371,7 +371,7 @@
     }
   }
 
-  /* A group's name over its sections, as the row kit's sub-headings stand */
+  /* A group's name over its sections, as the kit's sub-headings stand */
   .st-nav-band {
     padding: 0.7rem 0.6rem 0.25rem;
     font-size: var(--urd-text-small);

@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0031](../0031-capabilities-in-the-element-menu.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-27
+
+Decision 3 amended 27 December 2026 (a card drawn as its name over its settings, and a capability of one switch as that switch; decided 27 December 2026).
+
+3. **A card holds every setting of its capability and a way back; what the capability does is told where it is added.** A capability that is one switch is a card of one line, with an On/Off chip for the switch. The way back takes every setting to the standard in one undo step, and the capability back to where it is added from. The name for links is taken away only while no link on the page, in the menu or in the footer reaches the block by it.
+
 ## Until 2026-12-26
 
 Decision 6 amended 26 December 2026 (the count of the folded settings in the group's last row; decided 25 and 26 December 2026 in the check of the whole canvas).

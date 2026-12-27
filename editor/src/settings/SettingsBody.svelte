@@ -6,7 +6,6 @@
   import { visibleGroups, inBands, pictured } from '../lib/settings-model.js';
   import { settingsContext, partNote, partBack } from '../state/admin-design.svelte.js';
   import { ICONS } from '../lib/icons.js';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
   import SettingControl from './SettingControl.svelte';
   import AdminDesignRow from './AdminDesignRow.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -28,7 +27,7 @@
   const GLOBE = adminIcon('globe');</script>
 
 {#each bands as band (band.id)}
-  {#if only !== 'plain' && band.labelKey !== band.groups[0].labelKey}<SubHeading text={ta(band.labelKey)} title={ta(band.tipKey)} />{/if}
+  {#if only !== 'plain' && band.labelKey !== band.groups[0].labelKey}<h4 class="mini-label st-band" data-tip={ta(band.tipKey)}>{ta(band.labelKey)}</h4>{/if}
   {#each band.groups as group (group.id)}
     <section class="st-section" class:compact id="{idPrefix}-{group.id}">
       <h3 class="st-head" id="{idPrefix}-h-{group.id}" data-tip={group.tipKey ? ta(group.tipKey) : undefined}>
@@ -64,6 +63,10 @@
 {/each}
 
 <style>
+  .st-band {
+    margin: 0;
+  }
+
   .st-section {
     display: grid;
     gap: 0;

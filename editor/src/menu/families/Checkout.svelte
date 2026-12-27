@@ -2,12 +2,14 @@
   /* The checkout block in the element menu: its Content and Style areas.
      The payment settings (ADR-0028) are one object, written whole through paymentsOf. */
   import { getContext } from 'svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { ta } from '$engine/i18n.js';
   import { paymentsOf, standardPayments, anyProvider, currencyWord, CARD_PROVIDERS } from '$engine/shop.js';
   import { makeGroupHelpers } from '../groups.js';
@@ -49,17 +51,14 @@
 
 {#if area === 'content'}
   {#snippet checkoutOrder()}
-    <label data-tip={ta('tip.checkout.recipient')}>{ta('lbl.recipientEmail')}
-      <input type="email" value={selectedBlock.props.recipient ?? ''}
-        onchange={(e) => setBlockProp('recipient', e.target.value.trim())} /></label>
-    <label data-tip={ta('tip.checkout.endpoint')}>{ta('lbl.endpointUrl')}
-      <input type="url" value={selectedBlock.props.endpoint ?? ''}
-        onchange={(e) => setBlockProp('endpoint', e.target.value.trim())} /></label>
+    <TextRow label={ta('lbl.recipientEmail')} title={ta('tip.checkout.recipient')} type="email" value={selectedBlock.props.recipient ?? ''}
+      onchange={(e) => setBlockProp('recipient', e.target.value.trim())} />
+    <TextRow label={ta('lbl.endpointUrl')} title={ta('tip.checkout.endpoint')} type="url" value={selectedBlock.props.endpoint ?? ''}
+      onchange={(e) => setBlockProp('endpoint', e.target.value.trim())} />
     <!-- With a provider on the prices are charged in the site's currency, so the word follows it and cannot be changed -->
     <Setting key="currency">
-      <label data-tip={ta(providerOn ? 'tip.checkout.currencyVipps' : 'tip.product.currency')}>{ta('lbl.currency')}
-        <input value={providerOn ? siteCurrency : (selectedBlock.props.currency ?? 'kr')} disabled={providerOn}
-          onchange={(e) => setBlockProp('currency', e.target.value)} /></label>
+      <TextRow label={ta('lbl.currency')} title={ta(providerOn ? 'tip.checkout.currencyVipps' : 'tip.product.currency')} value={providerOn ? siteCurrency : (selectedBlock.props.currency ?? 'kr')} disabled={providerOn}
+        onchange={(e) => setBlockProp('currency', e.target.value)} />
     </Setting>
     <!-- The shop's own settings stand in its panel -->
     <ShopLinks from="checkout" />
@@ -70,12 +69,12 @@
       <SwitchRow label={ta('lbl.vippsCheckout')} title={ta('tip.checkout.vippsCheckout')} checked={pays.vipps} onchange={(on) => setPay({ vipps: on })} />
     </Setting>
     <Setting own={pays.card !== 'none'} reset={() => setPay({ card: 'none', capture: 'ship' })}>
-      <Choice label={ta('lbl.payCard')} value={pays.card} title={ta('tip.checkout.payCard')}
+      <ChoiceRow label={ta('lbl.payCard')} value={pays.card} title={ta('tip.checkout.payCard')}
         options={cardOptions} onchange={(v) => setPay({ card: v })} />
       {#snippet more()}
         {#if captureShown}
           <Setting own={pays.capture !== 'ship'} reset={() => setPay({ capture: 'ship' })}>
-            <Choice label={ta('lbl.payCapture')} value={pays.capture} title={ta('tip.checkout.payCapture')}
+            <ChoiceRow label={ta('lbl.payCapture')} value={pays.capture} title={ta('tip.checkout.payCapture')}
               options={[['ship', ta('opt.payCapture.ship')], ['now', ta('opt.payCapture.now')]]} onchange={(v) => setPay({ capture: v })} />
           </Setting>
         {/if}
@@ -92,12 +91,10 @@
     <ListEditor items={pays.manual} label={ta('lbl.payInstructions')} key={(method) => method.id}
       onmove={moveInstruction} onremove={removeInstruction} onadd={addInstruction} addLabel={ta('ui.addInstruction')}>
       {#snippet row(method, i)}
-        <div class="pay-instruction" data-tip={ta('tip.checkout.instructions')}>
-          <input value={method.label} placeholder={ta('ph.instructionLabel')} aria-label={ta('lbl.name')}
-            onchange={(e) => setInstruction(i, { label: e.target.value.trim() })} />
-          <input value={method.text} placeholder={ta('ph.instructionText')} aria-label={ta('lbl.instructionText')}
-            onchange={(e) => setInstruction(i, { text: e.target.value.trim() })} />
-        </div>
+        <TextField value={method.label} placeholder={ta('ph.instructionLabel')} aria-label={ta('lbl.name')} data-tip={ta('tip.checkout.instructions')}
+          onchange={(e) => setInstruction(i, { label: e.target.value.trim() })} />
+        <TextField value={method.text} placeholder={ta('ph.instructionText')} aria-label={ta('lbl.instructionText')} data-tip={ta('tip.checkout.instructions')}
+          onchange={(e) => setInstruction(i, { text: e.target.value.trim() })} />
       {/snippet}
     </ListEditor>
   {/snippet}

@@ -1,12 +1,14 @@
 <script>
   /* The site's contact details (site.contact), the Legal panel's «Who you are»: the country, the names and numbers, the address and its point, and the contacts. */
   import { getContext } from 'svelte';
-  import Dropdown from '../../lib/kit/Dropdown.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import ErrorLine from '../../lib/rows/ErrorLine.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
+  import CardList from '../../lib/kit/CardList.svelte';
+  import Row from '../../lib/kit/Row.svelte';
   import { ta, taApiError, adminLang } from '$engine/i18n.js';
   import { normaliseId, validateId, formatId } from '$engine/contact-model.js';
   import { COUNTRY_CODES, profileOf, countryForLanguage } from '$engine/contact-profiles.js';
@@ -17,7 +19,7 @@
 
   /** The details the law asks for that are still empty (lib/legal-model.js whoMissing), each marked at its field. */
   let { missing = [] } = $props();
-  const need = $derived(Object.fromEntries(['legalName', 'email', 'street', 'city'].map((key) => [key, missing.includes(key)])));
+  const need = $derived(Object.fromEntries(['legalName', 'email', 'street', 'city'].map((key) => [key, missing.includes(key) ? ta('tip.legal.needed') : ''])));
 
   /** The contact details' country: the stored one, else the site language's suggestion, else «Other». */
   const contactCountry = $derived(siteDraft.site.contact?.country ?? countryForLanguage(siteDraft.site.lang) ?? 'XX');
@@ -172,6 +174,26 @@
   /** The contact points by role, as stored. */
   const contactPoints = $derived(Array.isArray(siteDraft.site.contact?.points) ? siteDraft.site.contact.points : []);
 
+  /** The contact point whose card stands open, by its place in the list; the place follows a card that is moved. */
+  let openPoint = $state(-1);
+
+  function movePoint(from, to) {
+    pointsMutate('legal', (points) => points.splice(to, 0, ...points.splice(from, 1)));
+    if (openPoint === from) openPoint = to;
+    else if (openPoint > from && openPoint <= to) openPoint -= 1;
+    else if (openPoint < from && openPoint >= to) openPoint += 1;
+  }
+
+  function removePoint(i) {
+    pointsMutate('legal', (points) => points.splice(i, 1));
+    openPoint = -1;
+  }
+
+  function addPoint() {
+    pointsMutate('legal', (points) => points.push({}));
+    openPoint = contactPoints.length - 1;
+  }
+
   /** Writes the contact points through fn; an empty list removes the field. */
   function pointsMutate(key, fn) {
     contactMutate(key, (contact) => {
@@ -211,6 +233,13 @@
     });
   }
 
+  /** What a number's field says of its check: refused in red, or kept and to be looked at, in the mark's colour. */
+  function checkedAs(state = 'ok') {
+    if (state === 'form') return { error: ta('site.formBad') };
+    if (state === 'bad') return { error: ta('site.checkBad') };
+    return state === 'warn' ? { missing: ta('site.checkWarn') } : {};
+  }
+
   function setContactVatNumber(value) {
     const def = contactProfile.vat;
     const clean = normaliseId(def, value);
@@ -221,43 +250,29 @@
   }
 </script>
 
-{#snippet needDot(on)}
-  {#if on}<span class="legal-need-dot" data-tip={ta('tip.legal.needed')} aria-hidden="true"></span>{/if}
-{/snippet}
-
-  <label class="field-stack" data-tip={ta('tip.site.country')}>{ta('lbl.country')}
-    <Dropdown value={contactCountry} options={countryOptions} onchange={(v) => setContactCountry(v)} /></label>
-  <label class="field-stack" data-tip={ta('tip.site.legalName')}><span>{ta('lbl.legalName')}{@render needDot(need.legalName)}</span>
-    <input value={siteDraft.site.contact?.legalName ?? ''} aria-required="true" class:legal-need={need.legalName}
-      oninput={(e) => setContact('legalName', e.target.value)} /></label>
+  <DropdownRow label={ta('lbl.country')} title={ta('tip.site.country')} value={contactCountry} options={countryOptions} onchange={(v) => setContactCountry(v)} />
+  <TextRow label={ta('lbl.legalName')} title={ta('tip.site.legalName')} value={siteDraft.site.contact?.legalName ?? ''} need={need.legalName} aria-required="true"
+    oninput={(e) => setContact('legalName', e.target.value)} />
   {#snippet idField(def)}
     {#if def.status}
       <SwitchRow label={def.label} title={ta('tip.site.idStatus')} checked={siteDraft.site.contact?.ids?.[def.key] === true}
         onchange={(on) => setContactMap('ids', def.key, on)} />
     {:else}
       {#if def.ownLabel}
-        <label data-tip={ta('tip.site.ownLabel')} class="field-stack">{ta('lbl.ownLabel')}
-          <input value={siteDraft.site.contact?.label ?? ''} oninput={(e) => setContact('label', e.target.value)} /></label>
+        <TextRow label={ta('lbl.ownLabel')} title={ta('tip.site.ownLabel')} value={siteDraft.site.contact?.label ?? ''}
+          oninput={(e) => setContact('label', e.target.value)} />
       {/if}
-      {@const state = idState[def.key] ?? 'ok'}
-      <label data-tip={ta('tip.site.idNumber')} class="field-stack">{def.ownLabel ? ta('lbl.idNumber') : def.label}
-        <input value={formatId(def, siteDraft.site.contact?.ids?.[def.key] ?? '')} spellcheck="false" class:place-error={state === 'bad' || state === 'form'}
-          aria-invalid={state === 'bad' || state === 'form'} aria-describedby={state === 'ok' ? undefined : `contact-note-${def.key}`}
-          onchange={(e) => setContactId(def, e.target.value)} /></label>
-      {#if state !== 'ok'}
-        <ErrorLine id={`contact-note-${def.key}`} tone={state === 'warn' ? 'warn' : 'error'} text={ta(state === 'form' ? 'site.formBad' : state === 'bad' ? 'site.checkBad' : 'site.checkWarn')} />
-      {/if}
+      <TextRow label={def.ownLabel ? ta('lbl.idNumber') : def.label} title={ta('tip.site.idNumber')} value={formatId(def, siteDraft.site.contact?.ids?.[def.key] ?? '')} spellcheck="false" {...checkedAs(idState[def.key])}
+        onchange={(e) => setContactId(def, e.target.value)} />
       <!-- What the number is written with, and the register it stands in, only once the number is there -->
       {#if siteDraft.site.contact?.ids?.[def.key]}
         {#if def.extra}
-          <label data-tip={ta('tip.site.idExtra')} class="field-stack">{ta(`lbl.extra.${def.extra}`)}
-            <input value={siteDraft.site.contact?.extras?.[def.key] ?? ''}
-              oninput={(e) => setContactMap('extras', def.key, e.target.value.trim())} /></label>
+          <TextRow label={ta(`lbl.extra.${def.extra}`)} title={ta('tip.site.idExtra')} value={siteDraft.site.contact?.extras?.[def.key] ?? ''}
+            oninput={(e) => setContactMap('extras', def.key, e.target.value.trim())} />
         {/if}
         {#if def.registers}
-          <label class="field-stack" data-tip={ta('tip.site.register')}>{ta('lbl.register')}
-            <Dropdown value={siteDraft.site.contact?.registers?.[def.key] ?? ''} options={[['', ta('site.registerNone')], ...def.registers.map((r) => [r, r])]}
-              onchange={(v) => setContactMap('registers', def.key, v)} /></label>
+          <DropdownRow label={ta('lbl.register')} title={ta('tip.site.register')} value={siteDraft.site.contact?.registers?.[def.key] ?? ''} options={[['', ta('site.registerNone')], ...def.registers.map((r) => [r, r])]}
+            onchange={(v) => setContactMap('registers', def.key, v)} />
         {/if}
       {/if}
     {/if}
@@ -266,8 +281,7 @@
     {#if row.choice}
       {@const def = chosen(row)}
       <!-- Alternatives an organisation holds one of: the kind is picked, and only its field shows -->
-      <label data-tip={ta('tip.site.idKind')} class="field-stack">{ta('lbl.idKind')}
-        <Dropdown value={def.key} options={row.members.map((d) => [d.key, d.label])} onchange={(v) => pickChoice(row, v)} /></label>
+      <DropdownRow label={ta('lbl.idKind')} title={ta('tip.site.idKind')} value={def.key} options={row.members.map((d) => [d.key, d.label])} onchange={(v) => pickChoice(row, v)} />
       {@render idField(def)}
     {:else}
       {@render idField(row.def)}
@@ -277,36 +291,27 @@
     <SwitchRow label={contactProfile.vat.kind === 'status' ? contactProfile.vat.label : ta('lbl.vatRegistered')} title={ta('tip.site.vat')}
       checked={siteDraft.site.contact?.vat?.registered === true} onchange={(on) => setContactVat({ registered: on })} />
     {#if contactProfile.vat.kind === 'separate' && siteDraft.site.contact?.vat?.registered}
-      {@const vatState = idState.vat ?? 'ok'}
-      <label data-tip={ta('tip.site.vatNumber')} class="field-stack">{contactProfile.vat.label ?? ta('lbl.vatNumber')}
-        <input value={siteDraft.site.contact?.vat?.number ?? ''} spellcheck="false" class:place-error={vatState === 'bad' || vatState === 'form'}
-          aria-invalid={vatState === 'bad' || vatState === 'form'} aria-describedby={vatState === 'ok' ? undefined : 'contact-note-vat'}
-          onchange={(e) => setContactVatNumber(e.target.value)} /></label>
-      {#if vatState !== 'ok'}
-        <ErrorLine id="contact-note-vat" tone={vatState === 'warn' ? 'warn' : 'error'} text={ta(vatState === 'form' ? 'site.formBad' : vatState === 'bad' ? 'site.checkBad' : 'site.checkWarn')} />
-      {/if}
+      <TextRow label={contactProfile.vat.label ?? ta('lbl.vatNumber')} title={ta('tip.site.vatNumber')} value={siteDraft.site.contact?.vat?.number ?? ''} spellcheck="false" {...checkedAs(idState.vat)}
+        onchange={(e) => setContactVatNumber(e.target.value)} />
     {/if}
   {/if}
-  <label class="field-stack" data-tip={ta('tip.site.representative')}>{ta('lbl.representative')}
-    <input value={siteDraft.site.contact?.representative ?? ''}
-      oninput={(e) => setContact('representative', e.target.value)} /></label>
-  <label data-tip={ta('tip.site.street')} class="field-stack"><span>{ta('lbl.street')}{@render needDot(need.street)}</span>
-    <input value={siteDraft.site.contact?.address?.street ?? ''} autocomplete="off" aria-required="true" class:legal-need={need.street}
-      oninput={(e) => setContactAddress('street', e.target.value.trim())} /></label>
-  <div class="field-pair">
-    <label data-tip={ta('tip.site.postalCode')} class="field-stack">{ta('lbl.postalCode')}
-      <input value={siteDraft.site.contact?.address?.postalCode ?? ''} autocomplete="off"
-        oninput={(e) => setContactAddress('postalCode', e.target.value.trim())} /></label>
-    <label data-tip={ta('tip.site.city')} class="field-stack"><span>{ta('lbl.city')}{@render needDot(need.city)}</span>
-      <input value={siteDraft.site.contact?.address?.city ?? ''} autocomplete="off" aria-required="true" class:legal-need={need.city}
-        oninput={(e) => setContactAddress('city', e.target.value.trim())} /></label>
+  <TextRow label={ta('lbl.representative')} title={ta('tip.site.representative')} value={siteDraft.site.contact?.representative ?? ''}
+    oninput={(e) => setContact('representative', e.target.value)} />
+  <TextRow label={ta('lbl.street')} title={ta('tip.site.street')} value={siteDraft.site.contact?.address?.street ?? ''} need={need.street} autocomplete="off" aria-required="true"
+    oninput={(e) => setContactAddress('street', e.target.value.trim())} />
+  <div class="pair">
+    <TextRow label={ta('lbl.postalCode')} title={ta('tip.site.postalCode')} value={siteDraft.site.contact?.address?.postalCode ?? ''} autocomplete="off"
+      oninput={(e) => setContactAddress('postalCode', e.target.value.trim())} />
+    <TextRow label={ta('lbl.city')} title={ta('tip.site.city')} value={siteDraft.site.contact?.address?.city ?? ''} need={need.city} autocomplete="off" aria-required="true"
+      oninput={(e) => setContactAddress('city', e.target.value.trim())} />
   </div>
   {#if contactAddressText}
     <!-- The address's point on the map, which the contact block's map design shows -->
     {#if siteDraft.site.contact?.geo}
-      <div class="pin-line">
-        <span class="mini-label">{ta('site.onMap', { lat: siteDraft.site.contact.geo.lat, lon: siteDraft.site.contact.geo.lon })}</span>
-        <IconButton icon={ICONS.bin} danger label={ta('tip.clearGeo')} onclick={clearContactGeo} />
+      <div class="point">
+        <Row label={ta('site.onMap', { lat: siteDraft.site.contact.geo.lat, lon: siteDraft.site.contact.geo.lon })}>
+          <IconButton icon={ICONS.bin} danger label={ta('tip.clearGeo')} onclick={clearContactGeo} />
+        </Row>
       </div>
     {:else}
       <button class="ghost action" data-tip={ta('tip.site.findOnMap')} disabled={geoBusy} onclick={findContactOnMap}>{ta('ui.findOnMap')}</button>
@@ -315,32 +320,40 @@
       <ErrorLine tone={geoStatus.err ? 'error' : 'note'} text={geoStatus.text} />
     {/if}
   {/if}
-  <label data-tip={ta('tip.site.phone')} class="field-stack">{ta('lbl.phone')}
-    <input type="tel" value={siteDraft.site.contact?.phone ?? ''} autocomplete="off"
-      oninput={(e) => setContact('phone', e.target.value)} /></label>
-  <label data-tip={ta('tip.site.email')} class="field-stack"><span>{ta('lbl.email')}{@render needDot(need.email)}</span>
-    <input type="email" value={siteDraft.site.contact?.email ?? ''} autocomplete="off" spellcheck="false" aria-required="true" class:legal-need={need.email}
-      oninput={(e) => setContact('email', e.target.value)} /></label>
+  <TextRow label={ta('lbl.phone')} title={ta('tip.site.phone')} type="tel" value={siteDraft.site.contact?.phone ?? ''} autocomplete="off"
+    oninput={(e) => setContact('phone', e.target.value)} />
+  <TextRow label={ta('lbl.email')} title={ta('tip.site.email')} type="email" value={siteDraft.site.contact?.email ?? ''} need={need.email} autocomplete="off" spellcheck="false" aria-required="true"
+    oninput={(e) => setContact('email', e.target.value)} />
   <!-- The contact points by role (site.contact.points): the contact block's By role design and the JSON-LD's ContactPoint entries -->
   <SubHeading text={ta('lbl.contactPoints')} title={ta('tip.site.contactPoints')} />
-  <ListEditor items={contactPoints} label={ta('lbl.contactPoints')} key={(point, i) => i} card={(point) => ({ name: point.role ?? '', detail: point.email ?? point.phone ?? '' })}
-    onmove={(from, to) => pointsMutate('legal', (points) => points.splice(to, 0, ...points.splice(from, 1)))}
-    onremove={(i) => pointsMutate('legal', (points) => points.splice(i, 1))} removeLabel={ta('tip.removeContactPoint')}
-    onadd={() => pointsMutate('legal', (points) => points.push({}))} addLabel={ta('ui.addContactPoint')}>
-    {#snippet row(point, i)}
-      <div class="contact-point">
-        <label data-tip={ta('tip.contact.role')} class="field-stack">{ta('lbl.contactRole')}
-          <input value={point.role ?? ''} placeholder={ta('ph.contactRole')} autocomplete="off"
-            oninput={(e) => setPointField(i, 'role', e.target.value)} /></label>
-        <label data-tip={ta('tip.contact.email')} class="field-stack">{ta('lbl.email')}
-          <input type="email" value={point.email ?? ''} autocomplete="off" spellcheck="false"
-            oninput={(e) => setPointField(i, 'email', e.target.value)} /></label>
-        <label data-tip={ta('tip.contact.phone')} class="field-stack">{ta('lbl.phone')}
-          <input type="tel" value={point.phone ?? ''} autocomplete="off"
-            oninput={(e) => setPointField(i, 'phone', e.target.value)} /></label>
-        <label data-tip={ta('tip.contact.note')} class="field-stack">{ta('lbl.contactNote')}
-          <input value={point.note ?? ''} placeholder={ta('ph.contactNote')} autocomplete="off"
-            oninput={(e) => setPointField(i, 'note', e.target.value)} /></label>
-      </div>
+  <CardList items={contactPoints} label={ta('lbl.contactPoints')} key={(point, i) => i} card={(point) => ({ name: point.role || ta('lbl.contactRole'), detail: point.email ?? point.phone ?? '' })}
+    isOpen={(i) => openPoint === i} ontoggle={(i) => (openPoint = openPoint === i ? -1 : i)}
+    onmove={movePoint} onremove={removePoint} onadd={addPoint} addLabel={ta('ui.addContactPoint')}>
+    {#snippet body(point, i)}
+      <TextRow label={ta('lbl.contactRole')} title={ta('tip.contact.role')} value={point.role ?? ''} placeholder={ta('ph.contactRole')} autocomplete="off"
+        oninput={(e) => setPointField(i, 'role', e.target.value)} />
+      <TextRow label={ta('lbl.email')} title={ta('tip.contact.email')} type="email" value={point.email ?? ''} autocomplete="off" spellcheck="false"
+        oninput={(e) => setPointField(i, 'email', e.target.value)} />
+      <TextRow label={ta('lbl.phone')} title={ta('tip.contact.phone')} type="tel" value={point.phone ?? ''} autocomplete="off"
+        oninput={(e) => setPointField(i, 'phone', e.target.value)} />
+      <TextRow label={ta('lbl.contactNote')} title={ta('tip.contact.note')} value={point.note ?? ''} placeholder={ta('ph.contactNote')} autocomplete="off"
+        oninput={(e) => setPointField(i, 'note', e.target.value)} />
     {/snippet}
-  </ListEditor>
+  </CardList>
+
+<style>
+  /* The postcode beside the town, one space between the two fields */
+  .pair {
+    display: grid;
+    grid-template-columns: calc(6rem + 16px) minmax(0, 1fr);
+  }
+
+  .pair > :global(.row + .row) {
+    padding-inline-start: 0;
+  }
+
+  /* The point found is said, not set: its words are quiet */
+  .point {
+    --urd-color-text: var(--urd-color-quiet);
+  }
+</style>

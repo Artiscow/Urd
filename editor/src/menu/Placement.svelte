@@ -1,16 +1,18 @@
 <script>
   /* Placement: how the block sits on the page, its frame, its size and fit, and its name for links; the pinning and the decor are capabilities (ADR-0031). */
   import { getContext } from 'svelte';
-  import Capability from '../lib/rows/Capability.svelte';
-  import Dropdown from '../lib/kit/Dropdown.svelte';
-  import Fold from '../lib/rows/Fold.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import Choice from '../lib/Choice.svelte';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
+  import AddedGroup from '../lib/kit/AddedGroup.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import NumberRow from '../lib/rows/NumberRow.svelte';
+  import NumberRow from '../lib/kit/NumberRow.svelte';
+  import NumberField from '../lib/kit/NumberField.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import FitMin from './FitMin.svelte';
   import SizeBounds from './SizeBounds.svelte';
   import { ta } from '$engine/i18n.js';
@@ -26,7 +28,15 @@
   const selectedBlock = $derived(ed.selectedBlock);
   const sections = $derived(ed.sections);
   const { setBlockAnchor, mutateBlock, setBlockFrame, setBlockFit, setBlockSize, setBlockPhoneSize, setBlockHeightMode, setBlockHeightAlign, canStretch, designWidth, setStickyPhone, setBlockPhonePlace, setBlockPhoneCells, setBlockPhoneHeight, resetPhoneWords, handlePhoneUnpin } = ed;
-  const RESET_ICON = adminIcon('reset');
+  /** The frame's numbers as their fields show them. */
+  const FRAME_NUMBERS = [
+    { key: 'x', letter: 'X', unit: '%', step: 0.5, decimals: 2, tip: 'tip.frame.x' },
+    { key: 'y', letter: 'Y', unit: 'px', tip: 'tip.frame.y' },
+    { key: 'w', letter: ta('lbl.screen.w'), unit: '%', step: 0.5, decimals: 2, min: 1, tip: 'tip.frame.w' },
+    { key: 'h', letter: ta('lbl.screen.h'), unit: 'px', min: 1, tip: 'tip.frame.h' },
+    { key: 'rot', icon: ICONS.rotateRight, unit: '°', tip: 'tip.frame.rot' },
+    { key: 'z', icon: adminIcon('stack'), none: 1, tip: 'tip.frameZ' },
+  ];
 
   /** Sets the pinning's own settings; a setting given as undefined goes back to the standard and is removed. */
   function setSticky(patch) {
@@ -106,7 +116,7 @@
   </Setting>
   <!-- Its own size on the phone (ADR-0019): as on the desktop, or its own, starting at the desktop's size -->
   <Setting own={selectedBlock.phoneSize !== undefined} reset={() => setBlockPhoneSize(undefined)}>
-    <Choice label={ta('lbl.phoneSize')} title={ta('tip.phoneSize')} value={selectedBlock.phoneSize === undefined ? 'desktop' : 'own'}
+    <ChoiceRow label={ta('lbl.phoneSize')} title={ta('tip.phoneSize')} value={selectedBlock.phoneSize === undefined ? 'desktop' : 'own'}
       options={[['desktop', ta('opt.phoneSize.desktop')], ['own', ta('opt.phoneSize.own')]]}
       onchange={(v) => setBlockPhoneSize(v === 'own' ? blockSize(selectedBlock) : undefined)} />
     {#if selectedBlock.phoneSize !== undefined}
@@ -120,7 +130,7 @@
   <!-- Below the design width (ADR-0024): the content wraps, shrinks in proportion, or shrinks as little as it can and wraps, or the frame keeps a floor -->
   <!-- What belongs to the narrow-screen choice stands under it in its row; in Pinned the row brings it along as its `more` (ElementMenu.svelte) -->
   <Setting pin="fit" own={selectedBlock.fit === 'shrink' || selectedBlock.fit === 'both'} reset={() => setBlockFit('wrap')}>
-    <Choice stack label={ta('lbl.fit')} title={ta('tip.fit')} value={selectedBlock.fit === 'shrink' || selectedBlock.fit === 'both' ? selectedBlock.fit : 'wrap'}
+    <ChoiceRow label={ta('lbl.fit')} title={ta('tip.fit')} value={selectedBlock.fit === 'shrink' || selectedBlock.fit === 'both' ? selectedBlock.fit : 'wrap'}
       options={FIT_BY_WIDTH.has(selectedBlock.type)
         ? [['wrap', ta('quick.fit.fluid'), ta('tip.fit.fluid')], ['shrink', ta('quick.fit.floor'), ta('tip.fit.floor')]]
         : [['wrap', ta('quick.fit.wrap'), ta('tip.fit.wrap')], ...(designWidth() || selectedBlock.fit === 'shrink' ? [['shrink', ta('quick.fit.shrink'), ta('tip.fit.shrink')]] : []), ['both', ta('quick.fit.both'), ta('tip.fit.both')]]}
@@ -129,7 +139,7 @@
   </Setting>
 {/snippet}
 {#snippet menuSticky()}
-  <Capability id="sticky">
+  <AddedGroup id="sticky">
     <!-- The pinning and its settings, one setting row whose switch is its own way back -->
     <Setting own={Boolean(selectedBlock.sticky)} reset={() => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.sticky = null; })}>
       <SwitchRow label={ta('lbl.sticky')} title={ta('tip.sticky')} checked={Boolean(selectedBlock.sticky)}
@@ -138,10 +148,9 @@
         })} />
       {#if selectedBlock.sticky}
         <Setting own={(selectedBlock.sticky.mode ?? 'scroll') !== 'scroll'} reset={() => setSticky({ mode: undefined })}>
-          <label data-tip={ta('tip.stickyMode')}>{ta('lbl.stickyMode')}
-            <Dropdown value={selectedBlock.sticky.mode ?? 'scroll'}
-              options={[['scroll', ta('opt.sticky.modeScroll')], ['screen', ta('opt.sticky.modeScreen')]]}
-              onchange={(v) => setSticky({ mode: v })} /></label>
+          <DropdownRow label={ta('lbl.stickyMode')} title={ta('tip.stickyMode')} value={selectedBlock.sticky.mode ?? 'scroll'}
+            options={[['scroll', ta('opt.sticky.modeScroll')], ['screen', ta('opt.sticky.modeScreen')]]}
+            onchange={(v) => setSticky({ mode: v })} />
         </Setting>
         <!-- Pinning while scrolling on the phone too, directly under the choice it belongs to; a block docked to the screen docks on every screen -->
         {#if (selectedBlock.sticky.mode ?? 'scroll') === 'scroll'}
@@ -150,88 +159,63 @@
         <!-- The offset applies only to the edges the block is docked to, so with both axes centred it has no effect and is hidden. -->
         {#if selectedBlock.sticky.mode !== 'screen' || (selectedBlock.sticky.dock ?? 'bottom-right') !== 'middle-center'}
           <Setting own={(selectedBlock.sticky.offset ?? 16) !== 16} reset={() => setSticky({ offset: 16 })}>
-            <label data-tip={selectedBlock.sticky.mode === 'screen' ? ta('tip.stickyEdge') : ta('tip.stickyOffset')}>
-              {selectedBlock.sticky.mode === 'screen' ? ta('lbl.stickyEdge') : ta('lbl.stickyOffset')}
-              <input type="number" min="0" max="400" value={selectedBlock.sticky.offset ?? 16}
-                onchange={(e) => setSticky({ offset: Math.max(0, Number(e.target.value) || 0) })} /></label>
+            <NumberRow label={ta(selectedBlock.sticky.mode === 'screen' ? 'lbl.stickyEdge' : 'lbl.stickyOffset')} title={ta(selectedBlock.sticky.mode === 'screen' ? 'tip.stickyEdge' : 'tip.stickyOffset')}
+              value={selectedBlock.sticky.offset ?? 16} min={0} max={400} unit="px" onchange={(offset) => setSticky({ offset })} />
           </Setting>
         {/if}
         {#if selectedBlock.sticky.mode === 'screen'}
           <Setting own={(selectedBlock.sticky.dock ?? 'bottom-right') !== 'bottom-right'} reset={() => setSticky({ dock: undefined })}>
-            <label data-tip={ta('tip.stickyDock')}>{ta('lbl.stickyDock')}
-              <Dropdown value={selectedBlock.sticky.dock ?? 'bottom-right'}
-                options={DOCK_OPTIONS.map(([v, key]) => [v, ta(key)])}
-                onchange={(v) => setSticky({ dock: v })} /></label>
+            <DropdownRow label={ta('lbl.stickyDock')} title={ta('tip.stickyDock')} value={selectedBlock.sticky.dock ?? 'bottom-right'}
+              options={DOCK_OPTIONS.map(([v, key]) => [v, ta(key)])}
+              onchange={(v) => setSticky({ dock: v })} />
           </Setting>
         {:else}
           <Setting own={selectedBlock.sticky.until != null} reset={() => setSticky({ until: null })}>
-            <label data-tip={ta('tip.stickyUntil')}>{ta('lbl.stickyUntil')}
-              <Dropdown value={selectedBlock.sticky.until ?? ''}
-                options={stickyUntilOptions()}
-                onchange={(v) => setSticky({ until: v || null })} /></label>
+            <DropdownRow label={ta('lbl.stickyUntil')} title={ta('tip.stickyUntil')} value={selectedBlock.sticky.until ?? ''}
+              options={stickyUntilOptions()}
+              onchange={(v) => setSticky({ until: v || null })} />
           </Setting>
         {/if}
       {/if}
     </Setting>
-  </Capability>
+  </AddedGroup>
 {/snippet}
 {#snippet menuFrame()}
-  <span class="mini-label">{ta('lbl.desktopPlacement')}</span>
-  <div class="frame-grid">
-    <label data-tip={ta('tip.frame.x')}>{ta('frame.x')}<input type="number" step="0.5" value={selectedBlock.frame.x}
-      onchange={(e) => setBlockFrame('x', Number(e.target.value))} /></label>
-    <label data-tip={ta('tip.frame.y')}>{ta('frame.y')}<input type="number" step="1" value={selectedBlock.frame.y}
-      onchange={(e) => setBlockFrame('y', Number(e.target.value))} /></label>
-    <label data-tip={ta('tip.frame.w')}>{ta('frame.w')}<input type="number" step="0.5" min="1" value={selectedBlock.frame.w}
-      onchange={(e) => setBlockFrame('w', Number(e.target.value))} /></label>
-    <label data-tip={ta('tip.frame.h')}>{ta('frame.h')}<input type="number" step="1" min="1" value={selectedBlock.frame.h}
-      onchange={(e) => setBlockFrame('h', Number(e.target.value))} /></label>
-    <label data-tip={ta('tip.frameZ')}>
-      {ta('frame.z')}<input type="number" step="1" value={selectedBlock.frame.z ?? 1}
-      onchange={(e) => setBlockFrame('z', Number(e.target.value))} /></label>
-    <label data-tip={ta('tip.frame.rot')}>{ta('frame.rot')}<input type="number" step="1" value={selectedBlock.frame.rot ?? 0}
-      onchange={(e) => setBlockFrame('rot', Number(e.target.value))} /></label>
+  <SubHeading text={ta('lbl.desktopPlacement')} />
+  <!-- The frame's six numbers, two on a line, each told by its letter or its mark -->
+  <div class="numbers">
+    {#each FRAME_NUMBERS as { key, letter, icon, unit, step = 1, decimals = 0, min, none = 0, tip } (key)}
+      <NumberField wide {letter} {icon} {unit} {step} {decimals} {min} label={ta(`frame.${key}`)} title={ta(tip)} value={selectedBlock.frame[key] ?? none} onchange={(v) => setBlockFrame(key, v)} />
+    {/each}
   </div>
   <!-- The phone: a block flows in the reading order as on desktop, or is pinned to its own place in the row grid (ADR-0019), which the crossed pin unpins -->
   {@const held = selectedBlock.mobileRow !== null}
-  <div class="setting">
-    <div class="setting-body">
-      <span class="mini-label">{ta('lbl.phonePlacement')}</span>
-      <span class="setting-source">{held ? ta('menu.phoneRow', { n: selectedBlock.mobileRow + 1 }) : ta('menu.followsDesktop', { v: ta('menu.phoneFlow') })}</span>
-    </div>
-    {#if held}
-      <IconButton quiet class="setting-reset" icon={ICONS.unpin} label={ta('phone.unpin')}
-        onclick={() => handlePhoneUnpin({ sectionId: selectedBlock.sectionId, blockId: selectedBlock.blockId })} />
-    {/if}
-  </div>
+  <Setting>
+    <Row label={ta('lbl.phonePlacement')} strong={held} value={held ? ta('menu.phoneRow', { n: selectedBlock.mobileRow + 1 }) : ta('menu.followsDesktop', { v: ta('menu.phoneFlow') })}>
+      {#snippet end()}{#if held}<IconButton quiet icon={ICONS.unpin} label={ta('phone.unpin')} onclick={() => handlePhoneUnpin({ sectionId: selectedBlock.sectionId, blockId: selectedBlock.blockId })} />{/if}{/snippet}
+    </Row>
+  </Setting>
   <!-- Its words on the phone: the desktop's, or its own, written in the phone view (ADR-0033), with the way back to the desktop's -->
   {#if selectedBlock.phoneWordsAble}
-    <div class="setting" data-tip={ta('tip.phoneWords')}>
-      <div class="setting-body">
-        <span class="mini-label">{ta('lbl.phoneWords')}</span>
-        <span class="setting-source">{ta(selectedBlock.phoneWords ? 'opt.phoneWords.own' : 'opt.phoneWords.desktop')}</span>
-      </div>
-      {#if selectedBlock.phoneWords}
-        <IconButton quiet class="setting-reset" icon={RESET_ICON} label={ta('tip.phoneWordsReset')}
-          onclick={() => resetPhoneWords(selectedBlock.sectionId, selectedBlock.blockId)} />
-      {/if}
-    </div>
+    <Setting own={Boolean(selectedBlock.phoneWords)} reset={() => resetPhoneWords(selectedBlock.sectionId, selectedBlock.blockId)}>
+      <Row label={ta('lbl.phoneWords')} title={ta('tip.phoneWords')} value={ta(selectedBlock.phoneWords ? 'opt.phoneWords.own' : 'opt.phoneWords.desktop')} backLabel={ta('tip.phoneWordsReset')} />
+    </Setting>
   {/if}
   <!-- Its width on the phone: the whole row, or cells beside the blocks before it (migrate.js phoneCells), and where in the row it stands -->
   {#if !selectedBlock.hideMobile && selectedBlock.mobileRow === null}
     <Setting own={Boolean(selectedBlock.phoneCells)} reset={() => setBlockPhoneCells(null)}>
-      <Choice label={ta('lbl.phoneWidth')} title={ta('tip.phoneWidth')} value={String(selectedBlock.phoneCells?.cols ?? 8)}
+      <ChoiceRow label={ta('lbl.phoneWidth')} title={ta('tip.phoneWidth')} value={String(selectedBlock.phoneCells?.cols ?? 8)}
         options={[8, 6, 4, 2].map((n) => [String(n), ta(`opt.phoneWidth.${n}`)])}
         onchange={(v) => setBlockPhoneCells(phoneCellsFor(Number(v), phoneSideOf(selectedBlock.phoneCells) || 'left'))} />
       {#if selectedBlock.phoneCells}
-        <Choice label={ta('lbl.phoneSide')} title={ta('tip.phoneSide')} value={phoneSideOf(selectedBlock.phoneCells)}
+        <ChoiceRow label={ta('lbl.phoneSide')} title={ta('tip.phoneSide')} value={phoneSideOf(selectedBlock.phoneCells)}
           options={[['left', ta('opt.phoneSide.left')], ...(phoneHasMiddle(selectedBlock.phoneCells.cols) ? [['middle', ta('opt.phoneSide.middle')]] : []), ['right', ta('opt.phoneSide.right')]]}
           onchange={(v) => setBlockPhoneCells(phoneCellsFor(selectedBlock.phoneCells.cols, v))} />
       {/if}
     </Setting>
     <!-- Its own height on the phone: its words' or its desktop height, or one of its own that words still grow past -->
     <Setting own={selectedBlock.phoneHeight !== null} reset={() => setBlockPhoneHeight(null)}>
-      <Choice label={ta('lbl.phoneHeight')} title={ta('tip.phoneHeight')} value={selectedBlock.phoneHeight === null ? 'auto' : 'own'}
+      <ChoiceRow label={ta('lbl.phoneHeight')} title={ta('tip.phoneHeight')} value={selectedBlock.phoneHeight === null ? 'auto' : 'own'}
         options={[['auto', ta('opt.phoneHeight.auto')], ['own', ta('opt.phoneHeight.own')]]}
         onchange={(v) => setBlockPhoneHeight(v === 'own' ? Math.max(24, Math.round((selectedBlock.frame?.h ?? 120) / 8) * 8) : null)} />
       {#if selectedBlock.phoneHeight !== null}
@@ -243,11 +227,11 @@
   <!-- Its place in the phone's order: as the section's rule puts it, or directly before or after a block it names -->
   {#if !selectedBlock.hideMobile && selectedBlock.mobileRow === null && phonePlaceCounts && phoneNeighbours.length}
     <Setting own={Boolean(phoneSide)} reset={() => setBlockPhonePlace(null)}>
-      <Choice stack label={ta('lbl.phoneOrder')} title={ta('tip.phonePlace')} value={phoneSide}
+      <ChoiceRow label={ta('lbl.phoneOrder')} title={ta('tip.phonePlace')} value={phoneSide}
         options={[['', ta('opt.phonePlace.rule')], ['before', ta('opt.phonePlace.before')], ['after', ta('opt.phonePlace.after')]]}
         onchange={(v) => pickPhoneSide(v)} />
       {#if phoneSide}
-        <SelectRow label={ta('lbl.phonePlaceOf')} value={selectedBlock.phonePlace[phoneSide]} options={phoneNeighbours}
+        <DropdownRow label={ta('lbl.phonePlaceOf')} value={selectedBlock.phonePlace[phoneSide]} options={phoneNeighbours}
           onchange={(id) => setBlockPhonePlace({ [phoneSide]: id })} />
       {/if}
     </Setting>
@@ -258,17 +242,15 @@
 {#if FOLLOWS_CONTENT.has(selectedBlock.type)}
   <!-- The height (ADR-0025 decision 3): the box is the content's, or the block's own with the content placed in it, which stands in the height's row -->
   <Setting own={selectedBlock.height?.mode === 'own'} reset={() => setBlockHeightMode('content')}>
-    <label data-tip={ta('tip.height')}>{ta('lbl.height')}
-      <Dropdown value={selectedBlock.height?.mode === 'own' ? 'own' : 'content'}
-        options={[['content', ta('opt.height.content')], ['own', ta('opt.height.own')]]}
-        onchange={(v) => setBlockHeightMode(v)} /></label>
+    <ChoiceRow label={ta('lbl.height')} title={ta('tip.height')} value={selectedBlock.height?.mode === 'own' ? 'own' : 'content'}
+      options={[['content', ta('opt.height.content')], ['own', ta('opt.height.own')]]}
+      onchange={(v) => setBlockHeightMode(v)} />
     {#if selectedBlock.height?.mode === 'own'}
       {@const align = ['middle', 'bottom', 'stretch'].includes(selectedBlock.height.align) ? selectedBlock.height.align : 'top'}
-      <label data-tip={ta('tip.heightAlign')}>{ta('lbl.heightAlign')}
-        <Dropdown value={align}
-          options={[['top', ta('opt.heightAlign.top')], ['middle', ta('opt.heightAlign.middle')], ['bottom', ta('opt.heightAlign.bottom')],
-            ...(canStretch() || align === 'stretch' ? [['stretch', ta('opt.heightAlign.stretch')]] : [])]}
-          onchange={(v) => setBlockHeightAlign(v)} /></label>
+      <ChoiceRow label={ta('lbl.heightAlign')} title={ta('tip.heightAlign')} value={align}
+        options={[['top', ta('opt.heightAlign.top')], ['middle', ta('opt.heightAlign.middle')], ['bottom', ta('opt.heightAlign.bottom')],
+          ...(canStretch() || align === 'stretch' ? [['stretch', ta('opt.heightAlign.stretch')]] : [])]}
+        onchange={(v) => setBlockHeightAlign(v)} />
     {/if}
   </Setting>
 {/if}
@@ -291,9 +273,18 @@
 <!-- The frame's numbers on the desktop and the line of the phone's placement, a group of their own -->
 <Fold id="frame" title={ta('group.placement')} value={`${selectedBlock.frame.w} % × ${selectedBlock.frame.h}`}>{@render menuFrame()}</Fold>
 <!-- The capabilities of Placement, after its core rows -->
-<!-- Hiding on phones and showing at once are one switch each, a card of one line with its chip (menu/capabilities.js `single`) -->
-<Capability id="phone" />
-<Capability id="phoneOnly" />
+<!-- Hiding on phones and showing at once are one switch each (menu/capabilities.js `single`) -->
+<AddedGroup id="phone" />
+<AddedGroup id="phoneOnly" />
 {@render menuSticky()}
-<Capability id="link-target">{@render menuTarget()}</Capability>
-<Capability id="decor" />
+<AddedGroup id="link-target">{@render menuTarget()}</AddedGroup>
+<AddedGroup id="decor" />
+
+<style>
+  .numbers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 2px 8px;
+  }
+</style>

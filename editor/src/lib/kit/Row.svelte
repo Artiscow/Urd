@@ -12,11 +12,13 @@
     lead = undefined, hint = '', end = undefined,
     /* A value is quiet while it follows another place's, and in the text's colour where it is the setting's own: with a way back, or with `strong`. */
     value = undefined, strong = false,
-    /* What the row still needs, or what is wrong with it: in the value's place, or on a line under a control that stands under its name. */
-    missing = '', error = '', noteId = undefined,
+    /* Why the site needs the row filled in, behind a dot in the mark's colour after its name, and what else stands right after the name, as a «?». */
+    need = '', aside = undefined,
+    /* What the row still needs, or what is wrong: in the value's place, or on a line under a control under its name. `polite` lets it wait its turn to be read. */
+    missing = '', error = '', noteId = undefined, polite = false,
     onpress = undefined, press = undefined, expanded = undefined, arrow = false,
     /* The row holds the way back of the setting it stands in (Setting.svelte), and outside a setting its own. */
-    back = undefined, wayBack = true,
+    back = undefined, backLabel = undefined, wayBack = true,
     class: own = '', children = undefined, ...rest
   } = $props();
   const id = $props.id();
@@ -31,19 +33,21 @@
   const takeBack = () => pressThenHome(goBack, () => rowEl?.querySelector(FOCUSABLE) ?? rowEl);
 </script>
 
-{#snippet way()}{#if goBack}<IconButton quiet class="row-back" icon={ICONS.undo} label={setting?.tip() ?? ta('menu.resetSetting')} onclick={takeBack} />{/if}{/snippet}
+{#snippet beside()}{#if aside}<span class="aside">{@render aside()}</span>{/if}{/snippet}
+{#snippet way()}{#if goBack}<IconButton quiet class="row-back" icon={ICONS.undo} label={backLabel ?? setting?.tip() ?? ta('menu.resetSetting')} onclick={takeBack} />{/if}{/snippet}
 {#snippet words()}{#if value}<span class="value" class:strong={strong || goBack} id="{id}-value" aria-hidden={pressed || undefined}>{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span>{/if}{/snippet}
-{#snippet note()}<span class="note" class:error id={noteId} role={error ? 'alert' : undefined}>{@html ICONS.warn}<span>{error || missing}</span></span>{/snippet}
+{#snippet note()}<span class="note" class:error id={noteId} role={error ? (polite ? 'status' : 'alert') : undefined}>{@html ICONS.warn}<span>{error || missing}</span></span>{/snippet}
 
-<svelte:element this={as} bind:this={rowEl} class="kit row {own}" class:over class:raised class:pressed class:off data-tip={title} {...rest}>
+<!-- A row over its control is no `.kit` part itself, so a control the kit has not taken over yet keeps its look in it -->
+<svelte:element this={as} bind:this={rowEl} class="{over ? '' : 'kit '}row {own}" class:over class:raised class:pressed class:off data-tip={title} {...rest}>
   {#if pressed}<button type="button" class="press" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" aria-expanded={expanded} onclick={onpress} {...press}></button>{/if}
   {#if lead}<span class="lead" aria-hidden="true">{@render lead()}</span>{/if}
   {#if over}
-    {#if !bare}<span class="line"><span class="row-label" id={nameId}>{label}</span>{@render words()}{@render way()}</span>{/if}
+    {#if !bare}<span class="line"><span class="row-label" id={nameId}>{label}{#if need}<span class="need" data-tip={need} role="img" aria-label={need}></span>{/if}</span>{@render beside()}{@render words()}{@render way()}</span>{/if}
     {@render children?.()}
     {#if missing || error}{@render note()}{/if}
   {:else}
-    <span class="names" class:waits={missing}><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{label}</span>{#if hint}<span class="hint">{hint}</span>{/if}</span>
+    <span class="names" class:waits={missing}><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{label}</span>{#if hint}<span class="hint">{hint}</span>{/if}</span>{@render beside()}
     <span class="at-end">
       {#if children || pressed}{@render way()}{/if}
       {#if missing}{@render note()}{:else}{@render words()}{/if}
@@ -86,9 +90,34 @@
     display: block;
   }
 
+  .names:has(+ .aside),
+  .line > .row-label:has(+ .aside) {
+    flex: 0 1 auto;
+  }
+
+  .aside {
+    flex: none;
+    display: inline-flex;
+    margin-inline-end: auto;
+  }
+
+  .aside > :global(.help-chip) {
+    width: 16px;
+    height: 16px;
+  }
+
   /* The name is quiet while the row waits for what it lacks */
   .waits {
     color: var(--urd-color-quiet);
+  }
+
+  .need {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-inline-start: 7px;
+    border-radius: 50%;
+    background: var(--urd-color-mark);
   }
 
   .hint {

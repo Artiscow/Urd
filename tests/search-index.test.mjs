@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './_svelte-loader.mjs';
+import { engineImport } from './_engine.mjs';
 import { allFolds, moduleText } from '../scripts/search-index.mjs';
 
 const { SEARCH_FOLDS } = await import('../editor/src/lib/search-index.js');
@@ -29,6 +30,13 @@ test('the phone\'s folds hold only their own rows, and an icon button\'s name is
   const bar = SEARCH_FOLDS.find((f) => f.panel === 'phone' && f.fold === 'nav-phone-bar');
   assert.ok(!bar.rows.includes('lbl.mobileMenu'), 'the menu\'s rows stand in the menu\'s fold');
   assert.ok(SEARCH_FOLDS.every((f) => f.rows.every((key) => !/^(?:tip|format|hint)\./.test(key))));
+});
+
+test('a row whose name waits for a value, as «On the map: {lat}, {lon}», is not in the index', async () => {
+  const en = (await engineImport('locales/admin/en-GB.js')).default.strings;
+  assert.ok(SEARCH_FOLDS.every((f) => f.rows.every((key) => en[key])), 'every row has its words');
+  const waiting = SEARCH_FOLDS.flatMap((f) => f.rows).filter((key) => /\{\w+\}/.test(en[key] ?? ''));
+  assert.deepEqual(waiting, []);
 });
 
 test('a fold a panel draws only under a condition is found only while it is drawn: each {#if} around a fold has its condition in the search', () => {

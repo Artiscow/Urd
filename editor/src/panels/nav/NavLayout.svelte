@@ -1,11 +1,12 @@
 <script>
   /* The Nav panel's Layout and size fold: the menu's form, the floating form's look, where the items stand, the column, and the size step with its own values. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { PAD_Y, TEXT_SIZE, PAD_X, GAP, PILL_WIDTH, COL_WIDTH, RADIUS, SIZE_IDS, clampRange, effectivePadY, effectiveTextSize, sizePresetOf } from '../../lib/nav-size.js';
   import { navActions, isSideNav, isFloatingNav } from './nav-actions.js';
@@ -45,13 +46,6 @@
     });
   }
 
-  /** A number field for a nav size value: empty (or garbage) removes the field, anything else is clamped; the field then shows what was stored. */
-  function onNavSizeInput(e, key, range) {
-    const raw = e.target.value;
-    setNavStyle(key, raw === '' ? undefined : clampRange(raw, range, undefined));
-    e.target.value = siteDraft.nav.style?.[key] ?? '';
-  }
-
   function setNavLayout(value) {
     siteMutate('nav', () => { siteDraft.nav.layout = value; });
   }
@@ -87,52 +81,40 @@
 
 <!-- The six menu forms as drawn tiles -->
 <Setting key="variant">
-  <div class="ctl-field" data-tip={ta('tip.nav.variant')}>
-    <span class="mini-label">{ta('lbl.navVariant')}</span>
+  <Row over label={ta('lbl.navVariant')} title={ta('tip.nav.variant')}>
     <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.navVariant')}>
       {#each [['bar', ta('opt.navVariant.bar')], ['floating', ta('opt.navVariant.floating')], ['floating-square', ta('opt.navVariant.floatingSquare')], ['floating-tab', ta('opt.navVariant.floatingTab')], ['side-left', ta('opt.navVariant.sideLeft')], ['side-right', ta('opt.navVariant.sideRight')]] as [v, text] (v)}
         <button type="button" class="tile" class:on={(siteDraft.nav.variant ?? 'bar') === v} aria-pressed={(siteDraft.nav.variant ?? 'bar') === v}
           onclick={() => setNavVariant(v)}>{@html NAV_VARIANT_ICONS[v]}<span>{text}</span></button>
       {/each}
     </div>
-  </div>
+  </Row>
 </Setting>
 {#if floatingVariant}
   <!-- The floating menu's maximum width: the content width, or a px value (empty = 1100) -->
   <Setting key="pillWidth">
-    <Choice label={ta('lbl.navPillWidth')} title={ta('tip.nav.pillWidth')} value={siteDraft.nav.style?.pillWidth === 'content' ? 'content' : 'custom'}
+    <ChoiceRow label={ta('lbl.navPillWidth')} title={ta('tip.nav.pillWidth')} value={siteDraft.nav.style?.pillWidth === 'content' ? 'content' : 'custom'}
       options={[['content', ta('opt.pillWidth.content')], ['custom', ta('opt.pillWidth.custom')]]}
       onchange={(v) => setNavStyle('pillWidth', v === 'content' ? 'content' : undefined)} />
   </Setting>
   {#if siteDraft.nav.style?.pillWidth !== 'content'}
-    <span class="toolbar-row" data-tip={ta('tip.nav.pillWidthPx')}>
-      <span class="mini-label tb-grow">{ta('lbl.navPillWidthPx')}</span>
-      <input type="number" class="tb-num" min={PILL_WIDTH.min} max={PILL_WIDTH.max} step={PILL_WIDTH.step} placeholder="1100"
-        value={typeof siteDraft.nav.style?.pillWidth === 'number' ? siteDraft.nav.style.pillWidth : ''}
-        onchange={(e) => onNavSizeInput(e, 'pillWidth', PILL_WIDTH)} />
-    </span>
+    {@render number('lbl.navPillWidthPx', 'tip.nav.pillWidthPx', 'pillWidth', PILL_WIDTH, '1100')}
   {/if}
   <!-- The corner rounding as a value; empty = the variant's preset -->
   <Setting key="radius">
-    <span class="toolbar-row" data-tip={ta('tip.nav.radius')}>
-      <span class="mini-label tb-grow">{ta('lbl.navRadius')}</span>
-      <input type="number" class="tb-num" min={RADIUS.min} max={RADIUS.max} step={RADIUS.step}
-        placeholder={siteDraft.nav.variant === 'floating-square' ? '0' : ''}
-        value={typeof siteDraft.nav.style?.radius === 'number' ? siteDraft.nav.style.radius : ''}
-        onchange={(e) => onNavSizeInput(e, 'radius', RADIUS)} />
-    </span>
+    {@render number('lbl.rounding', 'tip.nav.radius', 'radius', RADIUS, siteDraft.nav.variant === 'floating-square' ? '0' : ta('common.auto'))}
   </Setting>
 {/if}
 {#if sideVariant}
   <Setting key="sidePlacement">
-    <Choice label={ta('lbl.navPlacement')} value={siteDraft.nav.style?.sidePlacement ?? 'top'}
+    <ChoiceRow label={ta('lbl.navPlacement')} value={siteDraft.nav.style?.sidePlacement ?? 'top'}
       options={[['top', ta('opt.place.top')], ['middle', ta('opt.place.middle')], ['bottom', ta('opt.place.bottom')]]}
       onchange={(v) => setNavStyle('sidePlacement', v === 'top' ? undefined : v)} />
   </Setting>
 {:else}
   <!-- Left means after the logo (the tip says so); the short words keep the segment on one row -->
   <Setting key="layout">
-    <Choice label={ta('lbl.navPlacement')} title={ta('opt.layout.leftAfterLogo')} value={siteDraft.nav.layout ?? 'right'}
+    <ChoiceRow label={ta('lbl.navPlacement')} title={ta('opt.layout.leftAfterLogo')} value={siteDraft.nav.layout ?? 'right'}
       options={[['left', ta('common.left')], ['center', ta('common.center')], ['right', ta('common.right')]]}
       onchange={(v) => setNavLayout(v)} />
   </Setting>
@@ -157,7 +139,7 @@
 {/if}
 {#if sideVariant}
   <Setting key="sideAlign">
-    <Choice label={ta('lbl.textAlign')} title={ta('tip.nav.sideAlign')} value={siteDraft.nav.style?.sideAlign ?? 'left'}
+    <ChoiceRow label={ta('lbl.textAlign')} title={ta('tip.nav.sideAlign')} value={siteDraft.nav.style?.sideAlign ?? 'left'}
       options={[['left', ta('common.left')], ['center', ta('common.center')], ['right', ta('common.right')]]}
       onchange={(v) => setNavStyle('sideAlign', v === 'left' ? undefined : v)} />
   </Setting>
@@ -173,7 +155,7 @@
 <!-- The four steps, then the free values that replace the step's parts, each slider starting where the bar renders.
      The phone's own values stand in the Mobile fold. -->
 <Setting key="size">
-  <Choice stack label={ta('lbl.size')} title={ta('tip.nav.sizePreset')} value={navSizePreset}
+  <ChoiceRow label={ta('lbl.size')} title={ta('tip.nav.sizePreset')} value={navSizePreset}
     options={SIZE_IDS.map((id) => [id, ta(`opt.size.${id}`)])}
     onchange={(id) => setNavSizePreset(id)} />
 </Setting>
@@ -186,21 +168,16 @@
   {@render exact(ta('lbl.navTextSize'), ta('tip.nav.menuTextSize'), navTextSize, TEXT_SIZE, 'textSize')}
 </Setting>
 {#if !sideVariant}
-  <div class="ctl-pair">
-    <div class="ctl-field" data-tip={ta('tip.nav.padX')}>
-      <span class="mini-label">{ta('lbl.navPadX')}</span>
-      <input type="number" class="tb-num" min={PAD_X.min} max={PAD_X.max} placeholder={ta('common.auto')}
-        value={siteDraft.nav.style?.padX ?? ''}
-        onchange={(e) => onNavSizeInput(e, 'padX', PAD_X)} />
-    </div>
-    <div class="ctl-field" data-tip={ta('tip.nav.gap')}>
-      <span class="mini-label">{ta('lbl.navGap')}</span>
-      <input type="number" class="tb-num" min={GAP.min} max={GAP.max} placeholder={ta('common.auto')}
-        value={siteDraft.nav.style?.gap ?? ''}
-        onchange={(e) => onNavSizeInput(e, 'gap', GAP)} />
-    </div>
-  </div>
+  {@render number('lbl.navPadX', 'tip.nav.padX', 'padX', PAD_X, ta('common.auto'))}
+  {@render number('lbl.navGap', 'tip.nav.gap', 'gap', GAP, ta('common.auto'))}
 {/if}
+
+<!-- A size of the menu's own as a number; left empty, it follows what `empty` says -->
+{#snippet number(label, tip, key, range, empty)}
+  {@const own = siteDraft.nav.style?.[key]}
+  <NumberRow label={ta(label)} title={ta(tip)} value={typeof own === 'number' ? own : undefined} min={range.min} max={range.max} step={range.step} unit="px" {empty}
+    onchange={(n) => setNavStyle(key, n ?? undefined)} />
+{/snippet}
 
 {#snippet exact(label, tip, value, range, key)}
   <SliderRow {label} title={tip} {value} min={range.min} max={range.max} step={range.step} unit="px" oninput={(v) => setNavStyle(key, v)} />

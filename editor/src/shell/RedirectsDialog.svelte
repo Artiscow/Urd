@@ -8,7 +8,7 @@
   import { pageSpots } from '$engine/anchor-model.js';
   import PlaceField from './PlaceField.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import Choice from '../lib/Choice.svelte';
+  import Segments from '../lib/kit/Segments.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
@@ -220,7 +220,7 @@
                 invalid={toBad} warn={issue?.level === 'warn' && issue.field === 'to'}
                 title={typed[`${i}:to`] !== undefined ? ta('redirect.issue.badTo') : issue?.field === 'to' ? issueText(issue) : ta('tip.redirects.to')}
                 onchange={(text) => setField(i, 'to', text)} onpick={(path) => setField(i, 'to', path)} />
-              <Choice fill label={ta('redirects.col.kind')} value={kindOf(rule.status)} options={kindOptions()} onchange={(kind) => setKind(i, kind)} />
+              <Segments fill label={ta('redirects.col.kind')} value={kindOf(rule.status)} options={kindOptions()} onchange={(kind) => setKind(i, kind)} />
               <IconButton icon={ICONS.bin} danger label={ta('tip.redirects.remove')} onclick={() => removeRule(i)} />
             </div>
           {/each}
@@ -237,7 +237,7 @@
               invalid={fresh.error === 'to'} title={fresh.error === 'to' ? ta('redirect.issue.badTo') : ta('tip.redirects.to')}
               oninput={(text) => { fresh.to = text; fresh.error = null; }} onkeydown={onFreshKey} onchange={addFresh}
               onpick={(path) => { fresh.to = path; fresh.error = null; addFresh(); }} />
-            <Choice fill label={ta('redirects.col.kind')} value={fresh.status} options={kindOptions()} onchange={(kind) => (fresh.status = kind)} />
+            <Segments fill label={ta('redirects.col.kind')} value={fresh.status} options={kindOptions()} onchange={(kind) => (fresh.status = kind)} />
             <IconButton icon={ICONS.plus} label={ta('tip.redirects.add')} onclick={addFresh} />
           </div>
         </div>

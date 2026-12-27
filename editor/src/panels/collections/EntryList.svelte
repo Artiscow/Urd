@@ -1,10 +1,10 @@
 <script>
-  /* A collection's entries as rows in the page's order, moved by the row kit's drag or Alt and the arrows; `onticks` gives each row a tick box. */
+  /* A collection's entries as rows in the page's order, moved by the kit's drag or Alt and the arrows; `onticks` gives each row a tick box. */
   import { getContext, tick } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';
   import { reorderRows } from '../../lib/row-drag.js';
-  import { RowDrag, slotOut } from '../../lib/rows/row-drag.svelte.js';
+  import { RowDrag, slotOut } from '../../lib/kit/row-drag.svelte.js';
   import { movable, entryMatches } from '../../lib/collection-layout.js';
   import { tickRun, withTicks } from '../../lib/collection-bulk.js';
   import { ICONS } from '../../lib/icons.js';
@@ -88,25 +88,25 @@
 {#snippet slot()}<div class="row-drag-slot" {@attach drag.slot} out:slotOut></div>{/snippet}
 
 <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-<div class="nav-list entries-list cl-list" class:cl-ticking={ticking} role="list" bind:this={listEl} {@attach drag.list} onkeydown={onListKey}>
+<div class="cl-list" class:cl-ticking={ticking} role="list" bind:this={listEl} {@attach drag.list} onkeydown={onListKey}>
   {#each rows as entry (entry.id)}
     {@const canMove = !searching && movable(view.kind, entry)}
     {@const at = movables.indexOf(entry)}
     {#if drag.at(entry.id, 'before')}{@render slot()}{/if}
     {@const ticked = ticks.includes(entry.id)}
-    <div class="nav-item cl-row" class:selected={selected === entry.id} class:ticked
+    <div class="cl-row" class:selected={selected === entry.id} class:ticked
       data-entry-id={entry.id} data-drag-id={canMove ? entry.id : undefined} role="listitem">
       <!-- The line is the drag handle; the head opens the entry and the tick stands beside it, so no control sits inside another. -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <div class="cl-line" {@attach drag.handle(entry.id, canMove)}>
       <span class="cl-slot">
-        <span class="nav-grip" class:nav-grip-off={!canMove}>{@html GRIP_ICON}</span>
+        <span class="cl-grip" class:stays={!canMove}>{@html GRIP_ICON}</span>
         {#if onticks}
           <input type="checkbox" class="cl-tick tick-box" checked={ticked} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })}
             data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })} onclick={(e) => tickRow(entry.id, e)} />
         {/if}
       </span>
-      <div class="nav-head cl-head" role="button" tabindex="0" aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
+      <div class="kit cl-head" role="button" tabindex="0" aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
         data-tip={ticking && onticks ? ta('tip.collections.tickRow') : canMove ? ta('tip.collections.dragEntry') : searching ? ta('tip.collections.openEntry') : ta('tip.collections.datedOrder')} aria-current={selected === entry.id ? 'true' : undefined}
         onclick={(e) => (ticking && onticks ? tickRow(entry.id, e) : onselect?.(entry.id))}
         onkeydown={(e) => {
@@ -117,7 +117,7 @@
         }}>
         {@render thumb(entry)}
         <span class="cl-words">
-          <span class="nav-head-name">{ed.plainTitle(entry.title)}</span>
+          <span class="cl-name">{ed.plainTitle(entry.title)}</span>
           {#if meta(entry)}<span class="cl-meta">{meta(entry)}</span>{/if}
         </span>
         {#if chevron}<span class="cl-next" aria-hidden="true">{@html NEXT_ICON}</span>{/if}
@@ -134,17 +134,64 @@
 {/if}
 
 <style>
+  .cl-list {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
+  /* An entry looks as a closed card of a list does (ListCard.svelte) */
+  .cl-row {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    min-width: 0;
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
+    border-radius: min(var(--urd-radius-control), 12px);
+    box-shadow: var(--urd-shadow-raised);
+  }
+
+  .cl-row:hover {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
+  }
+
   .cl-line {
     display: flex;
     align-items: center;
+    padding-inline-start: 4px;
   }
 
   .cl-head {
+    display: flex;
     flex: 1 1 auto;
-    gap: 0.5rem;
+    align-items: center;
+    gap: 8px;
     min-width: 0;
-    padding-left: 0.1rem;
-    border-radius: var(--urd-radius-control);
+    min-height: calc(var(--urd-row) - 2px);
+    box-sizing: border-box;
+    padding: calc(var(--urd-row-pad) - 1px) 8px calc(var(--urd-row-pad) - 1px) 2px;
+    font-size: var(--urd-text-body);
+    line-height: 1.3;
+    border-radius: inherit;
+    cursor: pointer;
+  }
+
+  .cl-name {
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cl-grip {
+    display: grid;
+    color: var(--urd-color-quiet);
+    cursor: grab;
+  }
+
+  /* An entry that keeps its place keeps the grip's room, so the names line up */
+  .cl-grip.stays {
+    visibility: hidden;
   }
 
   /* The slot before the picture: the drag grip at rest, the tick box in its place under the pointer, with the focus, and on every row once one is ticked */
@@ -170,32 +217,27 @@
     opacity: 1;
   }
 
-  .cl-row:focus-within .cl-slot .nav-grip,
-  .cl-ticking .cl-slot .nav-grip {
+  .cl-row:focus-within .cl-grip,
+  .cl-ticking .cl-grip {
     opacity: 0;
   }
 
   @media (hover: hover) {
     .cl-row:hover .cl-tick { opacity: 1; }
-    .cl-row:hover .cl-slot .nav-grip { opacity: 0; }
-  }
-
-  /* A ticked row: a faint accent surface, the chosen one keeping its frame */
-  .cl-row.ticked {
-    background: color-mix(in srgb, var(--urd-color-accent) 9%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-field);
+    .cl-row:hover .cl-grip { opacity: 0; }
   }
 
   /* The entry's picture, small and square, or the image mark where it has none */
   .cl-thumb {
+    --urd-color-quiet: var(--urd-color-quiet-field);
     flex: none;
     display: grid;
     place-items: center;
     width: var(--urd-control);
     height: var(--urd-control);
     overflow: hidden;
-    border-radius: 6px;
-    background: color-mix(in srgb, currentColor 6%, transparent);
+    border-radius: min(var(--urd-radius-control), 6px);
+    background: var(--urd-color-fill);
   }
 
   .cl-thumb.empty {
@@ -233,10 +275,10 @@
     opacity: 0.6;
   }
 
-  /* The chosen entry: a faint accent surface and border, never a line at the edge */
-  .cl-row.selected {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+  /* The chosen entry and the ticked ones: the accent's ground, no frame */
+  .cl-row.selected,
+  .cl-row.ticked {
+    background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 </style>

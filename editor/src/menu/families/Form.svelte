@@ -2,12 +2,14 @@
   /* The form block's Content and Style areas in the element menu. */
   import { getContext } from 'svelte';
   import Dropdown from '../../lib/kit/Dropdown.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { makeGroupHelpers } from '../groups.js';
   import { OPTION_TYPES, changedField, optionsFrom, optionsText } from '../form-fields.js';
   import { pinnedNow } from '../pinned.js';
@@ -50,19 +52,16 @@
 {#if area === 'content'}
   {#snippet formSending()}
     <Setting key="mode" pin="sendMode">
-      <SelectRow label={ta('form.mode')} title={ta('form.modeTitle')} value={mode} options={modeOptions()} onchange={(v) => setBlockProp('mode', v)} />
+      <ChoiceRow tabs label={ta('form.mode')} title={ta('form.modeTitle')} value={mode} options={modeOptions()} onchange={(v) => setBlockProp('mode', v)} />
     </Setting>
     {#if mode === 'endpoint'}
-      <label data-tip={ta('form.endpointNote')}>{ta('form.endpoint')}
-        <input value={selectedBlock.props.endpoint ?? ''} placeholder={ta('form.endpointPh')}
-          onchange={(e) => setBlockProp('endpoint', e.target.value.trim())} /></label>
+      <TextRow label={ta('form.endpoint')} title={ta('form.endpointNote')} value={selectedBlock.props.endpoint ?? ''} placeholder={ta('form.endpointPh')}
+        onchange={(e) => setBlockProp('endpoint', e.target.value.trim())} />
     {:else}
-      <label data-tip={ta('tip.form.recipient')}>{ta('form.recipient')}
-        <input value={selectedBlock.props.recipient ?? ''} placeholder={ta('form.recipientPh')}
-          onchange={(e) => setBlockProp('recipient', e.target.value.trim())} /></label>
-      <label data-tip={ta('tip.form.subject')}>{ta('form.subject')}
-        <input value={selectedBlock.props.subject ?? ''} placeholder={ta('form.subjectPh')}
-          onchange={(e) => setBlockProp('subject', e.target.value.trim())} /></label>
+      <TextRow label={ta('form.recipient')} title={ta('tip.form.recipient')} value={selectedBlock.props.recipient ?? ''} placeholder={ta('form.recipientPh')}
+        onchange={(e) => setBlockProp('recipient', e.target.value.trim())} />
+      <TextRow label={ta('form.subject')} title={ta('tip.form.subject')} value={selectedBlock.props.subject ?? ''} placeholder={ta('form.subjectPh')}
+        onchange={(e) => setBlockProp('subject', e.target.value.trim())} />
     {/if}
   {/snippet}
   {#snippet formFields()}
@@ -71,32 +70,28 @@
       card={(field) => ({ name: field.label ?? '', detail: ta(`form.type${(field.type ?? 'text')[0].toUpperCase()}${(field.type ?? 'text').slice(1)}`) })}
       onmove={moveFormField} onremove={removeFormField} onadd={addFormField} addLabel={ta('form.addField')}>
       {#snippet row(field, i)}
-        <div class="form-field-row">
-          <span class="nav-line">
-            <input value={field.label} placeholder={ta('form.fieldNamePh')} aria-label={ta('form.fieldNamePh')}
-              onchange={(e) => setFormField(i, { label: e.target.value.trim() || ta('form.fieldFallback') })} />
-            <Dropdown value={field.type ?? 'text'}
-              options={FORM_FIELD_TYPES.map((t) => [t, ta(`form.type${t[0].toUpperCase()}${t.slice(1)}`)])}
-              onchange={(v) => setFormField(i, { type: v })} />
-          </span>
-          <SwitchRow label={ta('form.required')} title={ta('tip.form.required')} checked={field.required === true} onchange={(on) => setFormField(i, { required: on })} />
-          {#if OPTION_TYPES.has(field.type)}
-            <textarea rows={Math.max(2, (field.options ?? []).length)} value={optionsText(field.options)} placeholder={ta('form.optionsPh')} aria-label={ta('form.optionsPh')}
-              onchange={(e) => setFormField(i, { options: optionsFrom(e.target.value) })}></textarea>
-          {/if}
-        </div>
+        <span class="named">
+          <TextField value={field.label} placeholder={ta('form.fieldNamePh')} aria-label={ta('form.fieldNamePh')}
+            onchange={(e) => setFormField(i, { label: e.target.value.trim() || ta('form.fieldFallback') })} />
+          <Dropdown value={field.type ?? 'text'}
+            options={FORM_FIELD_TYPES.map((t) => [t, ta(`form.type${t[0].toUpperCase()}${t.slice(1)}`)])}
+            onchange={(v) => setFormField(i, { type: v })} />
+        </span>
+        <SwitchRow label={ta('form.required')} title={ta('tip.form.required')} checked={field.required === true} onchange={(on) => setFormField(i, { required: on })} />
+        {#if OPTION_TYPES.has(field.type)}
+          <TextField lines={Math.max(2, (field.options ?? []).length)} value={optionsText(field.options)} placeholder={ta('form.optionsPh')} aria-label={ta('form.optionsPh')}
+            onchange={(e) => setFormField(i, { options: optionsFrom(e.target.value) })} />
+        {/if}
       {/snippet}
     </ListEditor>
   {/snippet}
   {#snippet formReceipt()}
-    <label data-tip={ta('tip.form.buttonText')}>{ta('lbl.buttonText')}
-      <input value={selectedBlock.props.submitLabel ?? ''} placeholder={ta('form.sendDefault')}
-        onchange={(e) => setBlockProp('submitLabel', e.target.value.trim() || ta('form.sendDefault'))} /></label>
+    <TextRow label={ta('lbl.buttonText')} title={ta('tip.form.buttonText')} value={selectedBlock.props.submitLabel ?? ''} placeholder={ta('form.sendDefault')}
+      onchange={(e) => setBlockProp('submitLabel', e.target.value.trim() || ta('form.sendDefault'))} />
     <!-- The receipt text shows after an endpoint send only; mailto mode says that the mail program has the message -->
     {#if mode === 'endpoint'}
-      <label data-tip={ta('tip.form.receipt')}>{ta('form.receipt')}
-        <input value={selectedBlock.props.successText ?? ''} placeholder={ta('form.thanksDefault')}
-          onchange={(e) => setBlockProp('successText', e.target.value.trim() || ta('form.thanksDefault'))} /></label>
+      <TextRow label={ta('form.receipt')} title={ta('tip.form.receipt')} value={selectedBlock.props.successText ?? ''} placeholder={ta('form.thanksDefault')}
+        onchange={(e) => setBlockProp('successText', e.target.value.trim() || ta('form.thanksDefault'))} />
     {/if}
   {/snippet}
   <Fold id="form-sending" title={ta('group.sending')} value={mode === 'endpoint' ? (selectedBlock.props.endpoint || ta('form.modeEndpoint')) : (selectedBlock.props.recipient || ta('form.modeMailto'))} rows={pinned.left('sendMode') + (mode === 'endpoint' ? 1 : 2)} group={groupOf('form-sending', { mode: 'mailto' })}>{@render formSending()}</Fold>
@@ -106,9 +101,10 @@
 {/if}
 
 <style>
-  .form-field-row {
+  /* A field's name with its kind beside it */
+  .named {
     display: grid;
-    gap: 4px;
-    min-width: 0;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem);
+    gap: 6px;
   }
 </style>

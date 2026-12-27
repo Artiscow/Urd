@@ -1,17 +1,16 @@
 <script>
   /* The element menu (ADR-0016): Pinned, Content, Style and Placement in two columns, stacked or as tabs; a pinned setting stands in Pinned alone. */
   import { getContext, setContext } from 'svelte';
-  import Choice from '../lib/Choice.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import Tabs from '../lib/kit/Tabs.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
-  import LookChoice from '../lib/rows/LookChoice.svelte';
-  import LookRows from '../lib/rows/LookRows.svelte';
-  import NumberRow from '../lib/rows/NumberRow.svelte';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
-  import ColourRow from '../lib/rows/ColourRow.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
-  import LinkField from '../lib/LinkField.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
+  import LookChoice from '../lib/kit/LookChoice.svelte';
+  import NumberRow from '../lib/kit/NumberRow.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
+  import ColourRow from '../lib/kit/ColourRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import LinkRow from '../lib/kit/LinkRow.svelte';
   import PinScope from './PinScope.svelte';
   import CapScope from './CapScope.svelte';
   import DesignRow from './DesignRow.svelte';
@@ -154,7 +153,7 @@
       items.push({ id: 'videoSource', label: ta('lbl.videoSource'), kind: 'choice', tabs: true, value: p.source === 'file' ? 'file' : 'embed',
         options: [['embed', ta('opt.videoSource.embed')], ['file', ta('opt.videoSource.file')]], set: (v) => setBlockProp('source', v) });
     } else if (b.type === 'icon') {
-      items.push({ id: 'iconSize', label: ta('lbl.sizePx'), tip: ta('tip.icon.size'), kind: 'number', min: 8, max: 400, value: p.size ?? 48, set: (v) => setBlockProp('size', Math.max(8, Math.min(400, Number(v) || 48))), ...standard('size', 48) });
+      items.push({ id: 'iconSize', label: ta('lbl.size'), tip: ta('tip.icon.size'), kind: 'number', unit: 'px', min: 8, max: 400, value: p.size ?? 48, set: (v) => setBlockProp('size', Math.max(8, Math.min(400, Number(v) || 48))), ...standard('size', 48) });
       items.push({ id: 'iconColor', label: ta('lbl.color'), tip: ta('hint.icon.color'), kind: 'color', value: p.color ?? 'accent', set: (v) => setBlockProp('color', v), ...standard('color', 'accent') });
     } else if (b.type === 'gallery') {
       const gview = blockGalleryView(p.view);
@@ -170,17 +169,17 @@
     } else if (b.type === 'shape') {
       items.push({ id: 'shapeColor', label: ta('lbl.color'), tip: ta('tip.shape.color'), kind: 'color', value: p.color ?? 'accent', set: (v) => setBlockProp('color', v), ...standard('color', 'accent') });
       // The thickness only where the shape draws a stroke, as in Style.
-      if (['line', 'arrow'].includes(p.kind) || (['circle', 'rect'].includes(p.kind) && !p.fill)) items.push({ id: 'thickness', label: ta('lbl.thickness'), tip: ta('tip.shape.thickness'), kind: 'number', min: 1, max: 40, value: p.thickness ?? 2, set: (v) => setBlockProp('thickness', Math.max(1, Math.min(40, Number(v) || 2))), ...standard('thickness', 2) });
+      if (['line', 'arrow'].includes(p.kind) || (['circle', 'rect'].includes(p.kind) && !p.fill)) items.push({ id: 'thickness', label: ta('lbl.thickness'), tip: ta('tip.shape.thickness'), kind: 'number', unit: 'px', min: 1, max: 40, value: p.thickness ?? 2, set: (v) => setBlockProp('thickness', Math.max(1, Math.min(40, Number(v) || 2))), ...standard('thickness', 2) });
     } else if (b.type === 'table') {
       items.push({ id: 'tableLines', label: ta('lbl.tableLines'), tip: ta('tip.table.lines'), kind: 'choice', value: p.lines ?? 'rows',
         options: [['rows', ta('opt.table.rows')], ['grid', ta('opt.table.grid')], ['none', ta('common.none')]], set: (v) => setBlockProp('lines', v), ...standard('lines', 'rows') });
     } else if (b.type === 'form') {
-      items.push({ id: 'sendMode', label: ta('form.mode'), tip: ta('form.modeTitle'), kind: 'select', value: p.mode === 'endpoint' ? 'endpoint' : 'mailto',
+      items.push({ id: 'sendMode', label: ta('form.mode'), tip: ta('form.modeTitle'), kind: 'choice', tabs: true, value: p.mode === 'endpoint' ? 'endpoint' : 'mailto',
         options: [['mailto', ta('form.modeMailto')], ['endpoint', ta('form.modeEndpoint')]], set: (v) => setBlockProp('mode', v), ...standard('mode', 'mailto') });
     } else if (b.type === 'collection') {
-      items.push({ id: 'limit', label: ta('lbl.maxCount'), tip: ta('tip.collection.limit'), kind: 'number', min: 0, max: 100, value: p.limit ?? 6, zero: ta('common.all'), set: (v) => { const n = Math.max(0, Math.min(100, Math.round(Number(v)) || 0)); setBlockProp('limit', n); return n; }, ...standard('limit', 6) });
+      items.push({ id: 'limit', label: ta('lbl.maxCount'), tip: ta('tip.collection.limit'), kind: 'number', min: 0, max: 100, value: p.limit ?? 6, zero: ta('common.all'), set: (v) => setBlockProp('limit', v), ...standard('limit', 6) });
     } else if (b.type === 'product') {
-      items.push({ id: 'columns', label: ta('lbl.columns'), tip: ta('tip.product.columns'), kind: 'number', min: 0, max: 6, value: p.columns ?? 0, zero: ta('common.auto'), set: (v) => { const n = Math.max(0, Math.min(6, Math.round(Number(v)) || 0)); setBlockProp('columns', n); return n; }, ...standard('columns', 0) });
+      items.push({ id: 'columns', label: ta('lbl.columns'), tip: ta('tip.product.columns'), kind: 'number', min: 0, max: 6, value: p.columns ?? 0, zero: ta('common.auto'), set: (v) => setBlockProp('columns', v), ...standard('columns', 0) });
     } else if (b.type === 'checkout') {
       items.push({ id: 'vippsButton', label: ta('lbl.vippsCheckout'), tip: ta('tip.checkout.vippsCheckout'), kind: 'switch', value: Boolean(paymentsOf(p).vipps), set: (on) => setBlockProp('payments', { ...paymentsOf(p), vipps: on }),
         own: Boolean(paymentsOf(p).vipps), reset: () => setBlockProp('payments', { ...paymentsOf(p), vipps: false }) });
@@ -293,11 +292,9 @@
 {/snippet}
 {#snippet menuStyle()}
   {#if designs}
-    <!-- The block's looks side by side, each a button that opens its picker; a design other than the block's first, or a phone design, is its own -->
-    <LookRows pins={designs.phone ? ['design', 'phoneDesign'] : ['design']}>
-      <Setting pin="design" own={designs.read(selectedBlock.props) !== designs.read({})} reset={() => setBlockProp(designs.prop, undefined)}><DesignRow /></Setting>
-      {#if designs.phone}<Setting pin="phoneDesign" own={selectedBlock.props.phoneDesign !== undefined} reset={() => setBlockProp('phoneDesign', undefined)}><DesignRow phone /></Setting>{/if}
-    </LookRows>
+    <!-- The block's looks, each a row that opens its picker; a design other than the block's first, or a phone design, is its own -->
+    <Setting pin="design" own={designs.read(selectedBlock.props) !== designs.read({})} reset={() => setBlockProp(designs.prop, undefined)}><DesignRow /></Setting>
+    {#if designs.phone}<Setting pin="phoneDesign" own={selectedBlock.props.phoneDesign !== undefined} reset={() => setBlockProp('phoneDesign', undefined)}><DesignRow phone /></Setting>{/if}
   {/if}
   <Family area="style" />
   <MotionFold />
@@ -325,25 +322,21 @@
                 <!-- A look is chosen as «Choosing a design» asks, and as a row among the tiles, which stand two to a line -->
                 <LookChoice label={item.label} title={item.tip} value={item.value} picture={item.picture ?? ''} current={item.current ?? null}
                   designs={shortcuts === 'tiles' ? null : (item.designs ?? null)} onpick={item.pick ?? null} onopen={item.run} />
-              {:else if item.kind === 'number' && item.zero}
-                <!-- A number whose zero means «all» or «automatic» shows that word in an empty field; the field shows the stored value the set returns -->
-                <label data-tip={item.tip}>{item.label}
-                  <input type="number" min={item.min} max={item.max} step={item.step ?? 1} value={item.value || ''} placeholder={item.zero}
-                    onchange={(e) => { const stored = item.set(e.target.value); if (stored !== undefined) e.target.value = stored || ''; }} /></label>
               {:else if item.kind === 'slider'}
                 <SliderRow label={item.label} title={item.tip} value={item.value} min={item.min} max={item.max} step={item.step ?? 1} unit={item.unit} oninput={(v) => item.input(v)} onchange={() => item.done?.()} />
               {:else if item.kind === 'link'}
-                <LinkField label={item.label} value={item.value} onchange={(link) => item.set(link)} />
+                <LinkRow label={item.label} value={item.value} onchange={(link) => item.set(link)} />
               {:else if item.kind === 'number'}
-                <NumberRow label={item.label} title={item.tip} value={item.value} min={item.min} max={item.max} step={item.step ?? 1} onchange={(v) => item.set(v)} />
+                <!-- A number whose zero means «all» or «automatic» shows that word in an empty field -->
+                <NumberRow label={item.label} title={item.tip} value={item.zero ? item.value || null : item.value} empty={item.zero} min={item.min} max={item.max} step={item.step ?? 1} unit={item.unit} onchange={(v) => item.set(v ?? 0)} />
               {:else if item.kind === 'select'}
-                <SelectRow label={item.label} title={item.tip} value={item.value} options={item.options} onchange={(v) => item.set(v)} />
+                <DropdownRow label={item.label} title={item.tip} value={item.value} options={item.options} onchange={(v) => item.set(v)} />
               {:else if item.kind === 'color'}
                 <ColourRow label={item.label} title={item.tip} value={item.value} tokens={themeSwatches()} onchange={(v) => item.set(v)} />
               {:else if item.kind === 'switch'}
                 <SwitchRow label={item.label} title={item.tip} checked={item.value} onchange={(on) => item.set(on)} />
               {:else}
-                <Choice tabs={item.tabs} label={item.label} title={item.tip} value={item.value} options={item.options} stack onchange={(v) => item.set(v)} />
+                <ChoiceRow tabs={item.tabs} label={item.label} title={item.tip} value={item.value} options={item.options} onchange={(v) => item.set(v)} />
               {/if}
               <!-- What belongs to the setting and shows with some of its values stands in its row, under its line, as in its area -->
               {#snippet more()}

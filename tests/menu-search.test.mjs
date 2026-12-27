@@ -101,5 +101,5 @@ test('the tools and the values the search leaves out are named by the classes th
   for (const selector of ['.fold-row .value', '.step-field .unit']) assert.ok(values.split(', ').includes(selector), selector);
   assert.match(kit('IconButton'), /class="kit btn-icon \{own\}" class:quiet class:danger/);
   assert.match(kit('NumberField'), /class="kit step-field [^]*<span class="unit"/);
-  assert.match(kit('FoldRow'), /class="kit fold-row [^]*<span class="value">/);
+  assert.match(kit('FoldRow'), /class="kit fold-row [^]*<span class="value"[ >]/);
 });

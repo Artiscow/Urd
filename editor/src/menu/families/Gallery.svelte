@@ -1,20 +1,21 @@
 <script>
   /* The gallery block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { GRID_VIEWS, MOSAIC_ROW, POLAROID_TILT, galleryView as blockGalleryView } from '$engine/gallery-model.js';
   import { ta } from '$engine/i18n.js';
   import { ribbonReaches, ribbonReach } from '../options.js';
   import { ICONS } from '../../lib/icons.js';
-  import LinkField from '../../lib/LinkField.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
   import { linkOf } from '../../lib/link-edit.js';
   import { menu } from '../state.svelte.js';
   import { makeGroupHelpers } from '../groups.js';
@@ -43,10 +44,9 @@
             <img class="site-icon-preview" src={img.src} alt="" />
             <IconButton icon={ICONS.pencil} label={ta('tip.gallery.editPicture')} onclick={() => editGalleryPicture(i)} />
           </span>
-          <label data-tip={ta('tip.gallery.alt')}>{ta('lbl.description')}
-            <input value={img.alt ?? ''} placeholder={ta('ph.altShort')}
-              onchange={(e) => setGalleryImageField(i, 'alt', e.target.value)} /></label>
-          <LinkField label={ta('lbl.link')} value={linkOf(img)} placeholder={ta('ph.galleryHref')} onchange={(link) => setGalleryImageLink(i, link)} />
+          <TextRow label={ta('lbl.description')} title={ta('tip.gallery.alt')} value={img.alt ?? ''} placeholder={ta('ph.altShort')}
+            onchange={(e) => setGalleryImageField(i, 'alt', e.target.value)} />
+          <LinkRow label={ta('lbl.link')} value={linkOf(img)} placeholder={ta('ph.galleryHref')} onchange={(link) => setGalleryImageLink(i, link)} />
         </div>
       {/snippet}
     </ListEditor>
@@ -67,16 +67,16 @@
   {#snippet galleryLook()}
     {#if gview === 'ribbon'}
       <Setting key="width">
-        <Choice stack label={ta('lbl.ribbonWidth')} value={ribbonReach(selectedBlock.props.width)} options={ribbonReaches()} onchange={(v) => setBlockProp('width', v)} />
+        <ChoiceRow label={ta('lbl.ribbonWidth')} value={ribbonReach(selectedBlock.props.width)} options={ribbonReaches()} onchange={(v) => setBlockProp('width', v)} />
       </Setting>
       <!-- The band: one row, or a second one running the other way -->
       <Setting key="rows">
-        <Choice stack label={ta('lbl.ribbonRows')} value={String(selectedBlock.props.rows ?? 1)}
+        <ChoiceRow label={ta('lbl.ribbonRows')} value={String(selectedBlock.props.rows ?? 1)}
           options={[['1', ta('opt.ribbonRows.one')], ['2', ta('opt.ribbonRows.two')]]}
           onchange={(v) => setBlockProp('rows', Number(v))} />
       </Setting>
       <Setting key="direction">
-        <Choice stack label={ta('lbl.ribbonDirection')} value={selectedBlock.props.direction ?? 'left'}
+        <ChoiceRow label={ta('lbl.ribbonDirection')} value={selectedBlock.props.direction ?? 'left'}
           options={[['left', ta('opt.ribbonDir.left')], ['right', ta('opt.ribbonDir.right')]]}
           onchange={(v) => setBlockProp('direction', v)} />
       </Setting>
@@ -105,7 +105,7 @@
         <SwitchRow label={ta('lbl.ribbonPause')} title={ta('tip.ribbon.pause')} checked={selectedBlock.props.pauseOnHover !== false} onchange={(on) => setBlockProp('pauseOnHover', on)} />
       </Setting>
       <Setting key="pause">
-        <Choice stack label={ta('lbl.bandPause')} title={ta('tip.ribbon.pauseMode')} value={selectedBlock.props.pause ?? 'button'}
+        <ChoiceRow label={ta('lbl.bandPause')} title={ta('tip.ribbon.pauseMode')} value={selectedBlock.props.pause ?? 'button'}
           options={[['button', ta('opt.bandPause.button')], ['touch', ta('opt.bandPause.touch')]]}
           onchange={(v) => setBlockProp('pause', v)} />
       </Setting>
@@ -149,7 +149,7 @@
       </Setting>
     {/if}
     <Setting key="radius">
-      <Choice stack label={ta('lbl.radius')} title={ta('tip.gallery.radius')} value={selectedBlock.props.radius ?? ''}
+      <ChoiceRow label={ta('lbl.radius')} title={ta('tip.gallery.radius')} value={selectedBlock.props.radius ?? ''}
         options={[['', ta('common.none')], ['sm', ta('opt.size.sm')], ['md', ta('opt.radius.md')]]}
         onchange={(v) => setBlockProp('radius', v || null)} />
     </Setting>

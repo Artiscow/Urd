@@ -1,7 +1,7 @@
 <script>
   /* Design's Menu tab: a fold per part of the menu, each with its controls in a part of its own under panels/nav/. */
   import { getContext } from 'svelte';
-  import Fold from '../lib/rows/Fold.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
   import NavItems from './nav/NavItems.svelte';
   import NavLogo from './nav/NavLogo.svelte';
   import NavLayout from './nav/NavLayout.svelte';

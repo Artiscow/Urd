@@ -6,8 +6,8 @@
   import { cancelWaitingDrafts } from '../lib/draftStore.js';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import ErrorLine from '../lib/rows/ErrorLine.svelte';
-  import Fold from '../lib/rows/Fold.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import UnpublishedRows from '../lib/UnpublishedRows.svelte';
   const ed = getContext('urd-editor');
   const activePanel = $derived(ed.activePanel);

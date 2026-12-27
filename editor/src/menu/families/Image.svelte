@@ -1,20 +1,21 @@
 <script>
   /* The image block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Capability from '../../lib/rows/Capability.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import AddedGroup from '../../lib/kit/AddedGroup.svelte';
   import { pinnedNow } from '../pinned.js';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { slugify } from '$engine/imageTools.js';
   import { PICTURE_BLENDS, pictureBlend, blendStrength } from '$engine/picture.js';
   import { ta } from '$engine/i18n.js';
   import { menu } from '../state.svelte.js';
   import { makeGroupHelpers } from '../groups.js';
-  import LinkField from '../../lib/LinkField.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
   import { linkOf } from '../../lib/link-edit.js';
   import { ICONS } from '../../lib/icons.js';
   const ed = getContext('urd-editor');
@@ -61,13 +62,12 @@
       {ta('ui.changeImage')}
       <input type="file" accept="image/*" onchange={replaceImage} />
     </label>
-    <label data-tip={ta('tip.image.alt')}>{ta('lbl.description')}
-      <input value={selectedBlock.props.alt ?? ''} placeholder={ta('ph.altText')}
-        onchange={(e) => setBlockProp('alt', e.target.value)} /></label>
+    <TextRow label={ta('lbl.description')} title={ta('tip.image.alt')} value={selectedBlock.props.alt ?? ''} placeholder={ta('ph.altText')}
+      onchange={(e) => setBlockProp('alt', e.target.value)} />
   {/snippet}
   {#snippet imgLink()}
     <Setting key="href" own={imageLinked} reset={() => setBlockLink(null)}>
-      <LinkField label={ta('lbl.link')} value={linkOf(selectedBlock.props)} placeholder={ta('ph.optionalImageLink')} onchange={setBlockLink} />
+      <LinkRow label={ta('lbl.link')} value={linkOf(selectedBlock.props)} placeholder={ta('ph.optionalImageLink')} onchange={setBlockLink} />
     </Setting>
     <!-- The lightbox only for a picture without a link: a link wins the click -->
     {#if !imageLinked}
@@ -77,17 +77,17 @@
     {/if}
   {/snippet}
   <Fold id="img-image" title={ta('blocks.image')} value={selectedBlock.props.alt || ta('menu.noAlt')}>{@render imgImage()}</Fold>
-  <Capability id="img-link" group={groupOf('img-link', { href: null, page: undefined, target: undefined, newTab: undefined, rel: undefined, download: undefined, lightbox: false })}>{@render imgLink()}</Capability>
+  <AddedGroup id="img-link" group={groupOf('img-link', { href: null, page: undefined, target: undefined, newTab: undefined, rel: undefined, download: undefined, lightbox: false })}>{@render imgLink()}</AddedGroup>
 {:else if area === 'style'}
   <!-- The two one-press choices, each with its pin, and how the block blends with what lies behind it; the rest are the image editor's -->
   {#snippet imgLook()}
     <Setting key="fit" pin="imgFit">
-      <Choice stack label={ta('lbl.imageFit')} title={ta('tip.image.fit')} value={selectedBlock.props.fit ?? 'cover'}
+      <ChoiceRow label={ta('lbl.imageFit')} title={ta('tip.image.fit')} value={selectedBlock.props.fit ?? 'cover'}
         options={[['cover', ta('opt.fitFrame.cover')], ['contain', ta('opt.fitFrame.contain')]]}
         onchange={(v) => setBlockProp('fit', v)} />
     </Setting>
     <Setting key="radius" pin="radius">
-      <Choice stack label={ta('lbl.radius')} title={ta('tip.image.radius')} value={selectedBlock.props.radius ?? ''}
+      <ChoiceRow label={ta('lbl.radius')} title={ta('tip.image.radius')} value={selectedBlock.props.radius ?? ''}
         options={[['', ta('common.none')], ['sm', ta('opt.size.sm')], ['md', ta('opt.radius.md')]]}
         onchange={(v) => setBlockProp('radius', v || null)} />
     </Setting>
@@ -99,7 +99,7 @@
       {/if}
     {/snippet}
     <Setting key="blend" more={blendStrengthRow} reset={() => setBlockProps('blend', { blend: undefined, blendStrength: undefined })}>
-      <SelectRow stay label={ta('lbl.blend')} title={ta('tip.image.blend')} value={blend} options={blendOptions}
+      <DropdownRow stay label={ta('lbl.blend')} title={ta('tip.image.blend')} value={blend} options={blendOptions}
         onchange={(v) => (v === 'normal' ? setBlockProps('blend', { blend: undefined, blendStrength: undefined }) : setBlockProp('blend', v))} />
     </Setting>
   {/snippet}

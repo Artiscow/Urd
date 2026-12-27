@@ -1,9 +1,9 @@
 <script>
   /* The launcher's settings for the phone: its design and how many shortcuts it shows; the same rows in the Nav panel's Tools fold and in the Phone panel. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
   import { ta } from '$engine/i18n.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
@@ -27,7 +27,7 @@
 
 <!-- The menu on the phone can carry another design than the desktop panel -->
 <Setting key="mobileView">
-  <Choice label={ta('lbl.launcherMobileView')} title={ta('tip.nav.launcherMobileView')}
+  <ChoiceRow label={ta('lbl.launcherMobileView')} title={ta('tip.nav.launcherMobileView')}
     value={siteDraft.nav.launcher?.mobileView ?? ''}
     options={[['', ta('lbl.navSameAsDesktop')], ...viewOptions]}
     onchange={(v) => setLauncher('mobileView', v || undefined)} />

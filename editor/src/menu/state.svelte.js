@@ -19,7 +19,7 @@ const FOLDS_KEY = 'urd-folds';
 /** Whether every setting in a fold is shown, or the first and the changed ones with the rest added from a menu («Settings in a group»). */
 const EXTRA_KEY = 'urd-extra-settings';
 
-/** How a look is chosen («Choosing a design»): a row that opens the design picker, or the designs' pictures in place (lib/rows/LookChoice.svelte). */
+/** How a look is chosen («Choosing a design»): a row that opens the design picker, or the designs' pictures in place (lib/kit/LookChoice.svelte). */
 const DESIGN_CHOICE_KEY = 'urd-design-choice';
 
 /** What stands first in the menu («Top of the menu»): the search field alone, the Pinned rows, the same rows as tiles, or chips that jump to each area. */
@@ -151,7 +151,7 @@ export function chooseArea(area, root = null) {
     const col = root?.querySelector(`.emenu-cols [data-area="${area}"]`);
     if (!col) return;
     col.scrollIntoView({ block: 'start' });
-    if (!document.activeElement?.closest('.menu-search')) col.querySelector('summary, button:not(.help-chip, .cap-remove, [data-cap-add])')?.focus();
+    if (!document.activeElement?.closest('.menu-search')) col.querySelector('summary, button:not(.help-chip, .btn-icon, .head-reset, [data-cap-add])')?.focus();
   });
 }
 

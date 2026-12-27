@@ -4,7 +4,7 @@
   import { SvelteMap } from 'svelte/reactivity';
   import { ta } from '$engine/i18n.js';
   import CapabilityAdd from './CapabilityAdd.svelte';
-  import Capability from '../lib/rows/Capability.svelte';
+  import AddedGroup from '../lib/kit/AddedGroup.svelte';
   import { rowMotion } from '../lib/motion.svelte.js';
   import { menu } from './state.svelte.js';
   /** `area` names the area ('content', 'style' or 'placement') for the keys that reach it and the split of the wide menu. */
@@ -45,7 +45,7 @@
   {#if !inColumn}
     {#each placedCards as [id, card] (id)}
       <!-- The card slides in as it is added and out as it is taken away -->
-      <div class="cap-placed" transition:rowMotion><Capability {id} group={card.group} children={card.children} atFoot /></div>
+      <div class="cap-placed" transition:rowMotion><AddedGroup {id} group={card.group} children={card.children} atFoot /></div>
     {/each}
   {/if}
   {#each [...feet.values()] as foot}{@render foot()}{/each}

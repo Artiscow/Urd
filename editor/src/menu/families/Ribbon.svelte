@@ -1,15 +1,18 @@
 <script>
   /* The ribbon block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import SelectRow from '../../lib/rows/SelectRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import Capability from '../../lib/rows/Capability.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import AddedGroup from '../../lib/kit/AddedGroup.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { ta } from '$engine/i18n.js';
   import { ribbonMotions, ribbonReaches, ribbonReach, ribbonSepOptions, ribbonMainOptions, ribbonStripeOptions, RIBBON_SEP_ICONS, ribbonInk, RIBBON_MOTION_STANDARD } from '../options.js';
   import { menu } from '../state.svelte.js';
@@ -50,7 +53,7 @@
     <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.ribbonItems')} key={(item, i) => i}
       onmove={moveRibbonItem} onremove={removeRibbonItem} onadd={addRibbonItem} addLabel={ta('ui.addRibbonItem')}>
       {#snippet row(item, i)}
-        <input value={item} data-tip={ta('tip.ribbon.item')} aria-label={ta('tip.ribbon.item')}
+        <TextField value={item} data-tip={ta('tip.ribbon.item')} aria-label={ta('tip.ribbon.item')}
           onchange={(e) => setRibbonItem(i, e.target.value)} />
       {/snippet}
     </ListEditor>
@@ -62,13 +65,13 @@
   {@const stripesOn = [selectedBlock.props.above ?? 'none', selectedBlock.props.below ?? 'none'].filter((v) => v !== 'none').length}
   {#snippet ribbonMotion()}
     <Setting key="motion" pin="ribbonMotion">
-      <SelectRow label={ta('group.motion')} title={ta('tip.ribbon.motion')} value={motion} options={ribbonMotions()} onchange={(v) => setBlockProp('motion', v)} />
+      <DropdownRow label={ta('group.motion')} title={ta('tip.ribbon.motion')} value={motion} options={ribbonMotions()} onchange={(v) => setBlockProp('motion', v)} />
     </Setting>
     <RibbonMotion />
   {/snippet}
   {#snippet ribbonStripes()}
     <Setting key="above">
-      <SelectRow label={ta('lbl.ribbonAbove')} title={ta('tip.ribbon.above')} value={selectedBlock.props.above ?? 'none'} options={ribbonStripeOptions()} onchange={(v) => setBlockProp('above', v)} />
+      <DropdownRow label={ta('lbl.ribbonAbove')} title={ta('tip.ribbon.above')} value={selectedBlock.props.above ?? 'none'} options={ribbonStripeOptions()} onchange={(v) => setBlockProp('above', v)} />
     </Setting>
     {#if (selectedBlock.props.above ?? 'none') !== 'none'}
       <Setting key="aboveColor" source="theme">
@@ -77,10 +80,10 @@
       </Setting>
     {/if}
     <Setting key="main">
-      <SelectRow label={ta('lbl.ribbonMain')} title={ta('tip.ribbon.main')} value={selectedBlock.props.main ?? 'text'} options={ribbonMainOptions()} onchange={(v) => setBlockProp('main', v)} />
+      <DropdownRow label={ta('lbl.ribbonMain')} title={ta('tip.ribbon.main')} value={selectedBlock.props.main ?? 'text'} options={ribbonMainOptions()} onchange={(v) => setBlockProp('main', v)} />
     </Setting>
     <Setting key="below">
-      <SelectRow label={ta('lbl.ribbonBelow')} title={ta('tip.ribbon.below')} value={selectedBlock.props.below ?? 'none'} options={ribbonStripeOptions()} onchange={(v) => setBlockProp('below', v)} />
+      <DropdownRow label={ta('lbl.ribbonBelow')} title={ta('tip.ribbon.below')} value={selectedBlock.props.below ?? 'none'} options={ribbonStripeOptions()} onchange={(v) => setBlockProp('below', v)} />
     </Setting>
     {#if (selectedBlock.props.below ?? 'none') !== 'none'}
       <Setting key="belowColor" source="theme">
@@ -90,7 +93,7 @@
     {/if}
     {#if stripesOn}
       <Setting key="stripePlace">
-        <Choice stack label={ta('lbl.ribbonStripePlace')} title={ta('tip.ribbon.stripePlace')} value={selectedBlock.props.stripePlace ?? 'stack'}
+        <ChoiceRow label={ta('lbl.ribbonStripePlace')} title={ta('tip.ribbon.stripePlace')} value={selectedBlock.props.stripePlace ?? 'stack'}
           options={[['stack', ta('opt.ribbonPlace.stack')], ['edge', ta('opt.ribbonPlace.edge')]]}
           onchange={(v) => setBlockProp('stripePlace', v)} />
       </Setting>
@@ -102,7 +105,7 @@
   {/snippet}
   {#snippet ribbonShape()}
     <Setting key="width">
-      <Choice stack label={ta('lbl.ribbonWidth')} value={ribbonReach(selectedBlock.props.width)} options={ribbonReaches()} onchange={(v) => setBlockProp('width', v)} />
+      <ChoiceRow label={ta('lbl.ribbonWidth')} value={ribbonReach(selectedBlock.props.width)} options={ribbonReaches()} onchange={(v) => setBlockProp('width', v)} />
     </Setting>
     <Setting key="tilt">
       <SliderRow label={ta('lbl.ribbonTilt')} title={ta('tip.ribbon.tilt')} value={selectedBlock.props.tilt ?? 0} min={-10} max={10} step={1}
@@ -117,7 +120,7 @@
   {/snippet}
   {#snippet ribbonText()}
     <Setting key="size">
-      <SelectRow label={ta('lbl.size')} title={ta('tip.ribbon.size')} value={selectedBlock.props.size ?? 'md'}
+      <ChoiceRow label={ta('lbl.size')} title={ta('tip.ribbon.size')} value={selectedBlock.props.size ?? 'md'}
         options={[['sm', ta('opt.size.sm')], ['md', ta('opt.size.md')], ['lg', ta('opt.size.lg')], ['xl', ta('opt.size.xl')]]}
         onchange={(v) => setBlockProp('size', v)} />
     </Setting>
@@ -140,8 +143,7 @@
     </Setting>
     <!-- What stands between the words: a drawn mark, nothing, or the owner's own text -->
     <Setting key="sep">
-      <div class="ctl-field">
-        <span class="mini-label">{ta('lbl.ribbonSep')}</span>
+      <Row over label={ta('lbl.ribbonSep')}>
         <div class="tile-grid cols-6" role="group" aria-label={ta('lbl.ribbonSep')}>
           {#each ribbonSepOptions() as [v, text] (v)}
             <button type="button" class="tile" class:on={(selectedBlock.props.sep ?? 'dot') === v}
@@ -149,15 +151,12 @@
               onclick={() => setBlockProp('sep', v)}>{@html RIBBON_SEP_ICONS[v]}</button>
           {/each}
         </div>
-      </div>
+      </Row>
     </Setting>
     {#if selectedBlock.props.sep === 'custom'}
       <Setting key="sepText">
-        <label class="field-stack" data-tip={ta('tip.ribbon.sepText')}>
-          <span class="mini-label">{ta('lbl.ribbonSepText')}</span>
-          <input class="field-filled" value={selectedBlock.props.sepText ?? ''}
-            onchange={(e) => setBlockProp('sepText', e.target.value)} />
-        </label>
+        <TextRow label={ta('lbl.ribbonSepText')} title={ta('tip.ribbon.sepText')} value={selectedBlock.props.sepText ?? ''}
+          onchange={(e) => setBlockProp('sepText', e.target.value)} />
       </Setting>
     {/if}
   {/snippet}
@@ -165,8 +164,8 @@
   <Fold id="ribbon-motion" title={ta('lbl.ribbonMotion')} value={ribbonMotions().find(([v]) => v === motion)?.[1] ?? ''}
     rows={pinned.has('ribbonMotion') ? 0 : motion === 'none' ? 1 : undefined}
     group={groupOf('ribbon-motion', RIBBON_MOTION_STANDARD)}>{@render ribbonMotion()}</Fold>
-  <!-- The stripes, a capability (ADR-0031): a card while the ribbon draws one or they were added -->
-  <Capability id="ribbon-stripes" group={groupOf('ribbon-stripes', { above: 'none', below: 'none', main: 'text', aboveColor: undefined, belowColor: undefined, stripePlace: 'stack', thickness: 8 })}>{@render ribbonStripes()}</Capability>
+  <!-- The stripes, a capability (ADR-0031): drawn while the ribbon draws one or they were added -->
+  <AddedGroup id="ribbon-stripes" group={groupOf('ribbon-stripes', { above: 'none', below: 'none', main: 'text', aboveColor: undefined, belowColor: undefined, stripePlace: 'stack', thickness: 8 })}>{@render ribbonStripes()}</AddedGroup>
   <Fold id="ribbon-shape" title={ta('lbl.ribbonShape')} value={ribbonReaches().find(([v]) => v === ribbonReach(selectedBlock.props.width))?.[1] ?? ''} group={groupOf('ribbon-shape', { width: 'canvas', tilt: 0, bg: undefined })}>{@render ribbonShape()}</Fold>
   <Fold id="ribbon-text" title={ta('lbl.ribbonText')} value={{ sm: ta('opt.size.sm'), md: ta('opt.size.md'), lg: ta('opt.size.lg'), xl: ta('opt.size.xl') }[selectedBlock.props.size ?? 'md']} group={groupOf('ribbon-text', { size: 'md', color: undefined, caps: false, weight: 'normal', outline: false, gap: 40, sep: 'dot', sepText: undefined })}>{@render ribbonText()}</Fold>
 {/if}

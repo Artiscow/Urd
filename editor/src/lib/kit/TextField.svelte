@@ -1,12 +1,13 @@
 <script>
   /* A sunk field to type words in, of one line, or of several with `lines`; `missing` marks one that waits to be filled in. The rest it is given goes to the field. */
-  let { value = $bindable(''), lines = 1, invalid = false, missing = false, type = 'text', class: own = '', el = $bindable(null), ...rest } = $props();
+  // The words typed stand until another `value` is given; `oninput` and `onchange` give them out.
+  let { value = '', lines = 1, invalid = false, missing = false, type = 'text', class: own = '', el = $bindable(null), ...rest } = $props();
 </script>
 
 {#if lines > 1}
-  <textarea bind:this={el} bind:value rows={lines} class="kit text-field several {own}" class:missing aria-invalid={invalid || undefined} {...rest}></textarea>
+  <textarea bind:this={el} {value} rows={lines} style:--lines={lines} class="kit text-field several {own}" class:missing aria-invalid={invalid || undefined} {...rest}></textarea>
 {:else}
-  <input {type} bind:this={el} bind:value class="kit text-field {own}" class:missing aria-invalid={invalid || undefined} {...rest} />
+  <input {type} bind:this={el} {value} class="kit text-field {own}" class:missing aria-invalid={invalid || undefined} {...rest} />
 {/if}
 
 <style>
@@ -29,9 +30,11 @@
 
   .text-field.several {
     height: auto;
-    min-height: var(--urd-control);
+    min-height: calc(var(--lines) * 1.4em + 14px);
     padding-block: 6px;
     line-height: 1.4;
+    /* It grows downwards with its words */
+    field-sizing: content;
     border-radius: min(var(--urd-radius-control), 12px);
     resize: vertical;
   }

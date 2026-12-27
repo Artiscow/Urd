@@ -1,37 +1,38 @@
 <script module>
-  import { adminIcon } from '$engine/admin-icons.js';
   /* The event field picked for styling, kept across blocks and copies of the menu. */
   let calField = $state('title');
 </script>
 
 <script>
   /* The calendar block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
   import AreaFoot from '../AreaFoot.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import ListEditor from '../../lib/rows/ListEditor.svelte';
-  import PictureRow from '../../lib/rows/PictureRow.svelte';
-  import LookChoice from '../../lib/rows/LookChoice.svelte';
-  import LookRows from '../../lib/rows/LookRows.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import PictureRow from '../../lib/kit/PictureRow.svelte';
+  import LookChoice from '../../lib/kit/LookChoice.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import CalShowMore from './CalShowMore.svelte';
   import { pictureList, calendarDesignSource } from '../../lib/design-sources.js';
   import { getContext } from 'svelte';
-  import Dropdown from '../../lib/kit/Dropdown.svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import ColorPicker from '../../lib/ColorPicker.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import MarkPicker from '../../lib/MarkPicker.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Capability from '../../lib/rows/Capability.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import AddedGroup from '../../lib/kit/AddedGroup.svelte';
   import { CAL_GRID_VIEWS, calShowsWeek } from '../capabilities.js';
   import { calDesign, calView, calOptionDefs, calOptions, calOptionShown, calStripe, calHasExcerpt, calDescription, calSwitcherViews, CAL_SWITCH_VIEWS, CAL_SWITCH_WEEKS, CAL_SWITCH_MONTHS, CAL_FIELDS, CAL_SIZE, calHasTextOverrides, calResetTexts, calPhoneView, calPhoneDesignDef, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
   import { iconSvg } from '$engine/icons.js';
   import { fontChoices } from '$engine/fonts.js';
   import { ta, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { swatchCss } from '../../lib/swatch.js';
-  import LinkField from '../../lib/LinkField.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { linkOf, setLinkOn } from '../../lib/link-edit.js';
   import { menu } from '../state.svelte.js';
   const ed = getContext('urd-editor');
@@ -198,28 +199,25 @@
           <span class="tb-grow cal-ref-name" class:muted={!reg}>{reg ? (reg.name || reg.url) : ta('calendar.refMissing')}</span>
         </span>
       {:else}
-        <div class="cal-source">
-          <input value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
-            data-tip={ta('calendar.sourceUrl')} aria-label={ta('calendar.sourceUrl')} onchange={(e) => setCalendarSource(i, { url: e.target.value.trim() })} />
-          <span class="toolbar-row">
-            <input class="tb-grow" value={cal.name} placeholder={ta('calendar.sourceName')} data-tip={ta('tip.calendar.sourceName')} aria-label={ta('tip.calendar.sourceName')}
-              onchange={(e) => setCalendarSource(i, { name: e.target.value.trim() })} />
-            <ColorPicker value={cal.color || 'accent'} tokens={themeSwatches()} allowClear
-              label={ta('tip.calendar.sourceColor')} onchange={(hex) => setCalendarSource(i, { color: hex ?? '' })} />
-          </span>
-          <button type="button" class="ghost action" data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()}
-            onclick={() => saveCalendarToSite(i)}>{ta('calendar.saveToSite')}</button>
-        </div>
+        <TextField value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
+          data-tip={ta('calendar.sourceUrl')} aria-label={ta('calendar.sourceUrl')} onchange={(e) => setCalendarSource(i, { url: e.target.value.trim() })} />
+        <TextField value={cal.name} placeholder={ta('calendar.sourceName')} data-tip={ta('tip.calendar.sourceName')} aria-label={ta('tip.calendar.sourceName')}
+          onchange={(e) => setCalendarSource(i, { name: e.target.value.trim() })} />
+        <Setting own={Boolean(cal.color)} reset={() => setCalendarSource(i, { color: '' })}>
+          <ColourRow label={ta('lbl.color')} title={ta('tip.calendar.sourceColor')} value={cal.color || 'accent'} tokens={themeSwatches()} onchange={(hex) => setCalendarSource(i, { color: hex ?? '' })} />
+        </Setting>
+        <button type="button" class="ghost action" data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()}
+          onclick={() => saveCalendarToSite(i)}>{ta('calendar.saveToSite')}</button>
       {/if}
     {/snippet}
   </ListEditor>
   <!-- The site's calendars: the ticked ones are shown by this block -->
-  <span class="mini-label" data-tip={ta('tip.calendar.siteSources')}>{ta('calendar.siteSources')}</span>
+  <SubHeading text={ta('calendar.siteSources')} title={ta('tip.calendar.siteSources')} />
   {#each siteCalendars() as reg (reg.id)}
     <SwitchRow label={reg.name || reg.url} title={`${ta('tip.calendar.useSource')}${reg.url ? `\n${reg.url}` : ''}`} checked={calRefs().has(reg.id)} onchange={(on) => toggleCalendarRef(reg.id, on)} />
   {/each}
   {#if !siteCalendars().length}
-    <span class="gridmenu-value">{ta('calendar.siteSourcesNone')}</span>
+    <span class="field-note">{ta('calendar.siteSourcesNone')}</span>
   {/if}
   <button type="button" class="linkish" onclick={() => ed.openPanel('site', { calendars: true })}>{ta('calendar.editSiteCalendars')}</button>
   {/snippet}
@@ -227,15 +225,14 @@
   <!-- A design with a view of its own (Style) fixes the view -->
   {#if !calDesign(selectedBlock.props.design).view}
     <!-- The view is the calendar's kind, which a new calendar starts with from its place in Blocks, so it stands as a plain row -->
-    <label data-tip={ta('tip.calendar.view')}>{ta('lbl.view')}
-      <Dropdown value={selectedBlock.props.view ?? 'list'}
-        options={[['list', ta('calendar.viewList')], ['cards', ta('calendar.viewCards')], ['month', ta('calendar.viewMonth')], ['agenda', ta('calendar.viewAgenda')], ['next', ta('calendar.viewNext')]]}
-        onchange={(v) => setBlockProp('view', v)} /></label>
+    <DropdownRow label={ta('lbl.view')} title={ta('tip.calendar.view')} value={selectedBlock.props.view ?? 'list'}
+      options={[['list', ta('calendar.viewList')], ['cards', ta('calendar.viewCards')], ['month', ta('calendar.viewMonth')], ['agenda', ta('calendar.viewAgenda')], ['next', ta('calendar.viewNext')]]}
+      onchange={(v) => setBlockProp('view', v)} />
   {/if}
   <!-- The size of the tools over the events, for the views that list what is coming -->
   {#if CAL_SWITCH_VIEWS.includes(calView(selectedBlock.props))}
     <Setting own={['s', 'l'].includes(selectedBlock.props.toolsSize)} reset={() => setBlockProp('toolsSize', undefined)}>
-      <Choice label={ta('calendar.toolsSize')} title={ta('tip.calendar.toolsSize')} value={['s', 'l'].includes(selectedBlock.props.toolsSize) ? selectedBlock.props.toolsSize : 'm'}
+      <ChoiceRow label={ta('calendar.toolsSize')} title={ta('tip.calendar.toolsSize')} value={['s', 'l'].includes(selectedBlock.props.toolsSize) ? selectedBlock.props.toolsSize : 'm'}
         options={[['s', ta('calendar.toolsSize.s')], ['m', ta('calendar.toolsSize.m')], ['l', ta('calendar.toolsSize.l')]]}
         onchange={(v) => setBlockProp('toolsSize', v === 'm' ? undefined : v)} />
     </Setting>
@@ -243,7 +240,7 @@
   <!-- Where the description stands, on the designs with room for it in their rows -->
   {#if calHasExcerpt(selectedBlock.props)}
     <Setting own={selectedBlock.props.description != null} reset={() => setBlockProp('description', undefined)}>
-      <Choice label={ta('calendar.opt.description')} title={ta('tip.calendar.opt.description')} value={calDescription(selectedBlock.props)}
+      <ChoiceRow label={ta('calendar.opt.description')} title={ta('tip.calendar.opt.description')} value={calDescription(selectedBlock.props)}
         options={[['rows', ta('calendar.descriptionRows')], ['card', ta('calendar.descriptionCard')]]}
         onchange={(v) => setBlockProp('description', v === 'rows' ? undefined : v)} />
     </Setting>
@@ -265,7 +262,7 @@
   {#if selectedBlock.props.view === 'next'}
     <!-- The card: how many events in full, and how many more as lines under «Later»; a «Coming up» design starts with three and three (setCalendarDesign) -->
     <Setting own={Number(selectedBlock.props.nextCount) !== 3} reset={() => setBlockProp('nextCount', 3)}>
-      <Choice label={ta('calendar.nextCount')} title={ta('tip.calendar.nextCount')} value={String(Math.min(3, Math.max(1, Number(selectedBlock.props.nextCount) || 1)))}
+      <ChoiceRow label={ta('calendar.nextCount')} title={ta('tip.calendar.nextCount')} value={String(Math.min(3, Math.max(1, Number(selectedBlock.props.nextCount) || 1)))}
         options={[['1', '1'], ['2', '2'], ['3', '3']]}
         onchange={(v) => setBlockProp('nextCount', Number(v))} />
     </Setting>
@@ -286,9 +283,8 @@
     <SwitchRow label={ta('calendar.showRecurring')} title={ta('tip.calendar.showRecurring')} checked={selectedBlock.props.showRecurring === true} onchange={(on) => setBlockProp('showRecurring', on ? true : undefined)} />
   </Setting>
   {#if calDesign(selectedBlock.props.design).program}
-    <label data-tip={ta('tip.calendar.programHref')}>{ta('calendar.programHref')}
-      <input value={selectedBlock.props.programHref ?? ''} placeholder="/program" spellcheck="false"
-        onchange={(e) => setBlockProp('programHref', e.target.value.trim() || undefined)} /></label>
+    <TextRow label={ta('calendar.programHref')} title={ta('tip.calendar.programHref')} value={selectedBlock.props.programHref ?? ''} placeholder="/program" spellcheck="false"
+      onchange={(e) => setBlockProp('programHref', e.target.value.trim() || undefined)} />
   {/if}
   {/snippet}
   {#snippet calSwitcher()}
@@ -299,18 +295,14 @@
       <!-- The designs behind the switcher's Week and Month buttons, directly under the switch they belong to -->
       {@const sw = calSwitcherViews(selectedBlock.props)}
       <Setting own={selectedBlock.props.switcherViews?.week != null} reset={() => setSwitcherView('week', undefined)}>
-        <div class="ctl-row" data-tip={ta('tip.calendar.switchWeek')}>
-          <span class="mini-label ctl-name">{ta('calendar.switchWeek')}</span>
-          <Dropdown value={sw.week} options={CAL_SWITCH_WEEKS.map((id) => [id, ta(`calendar.design.${id}`)])}
-            onchange={(v) => setSwitcherView('week', v)} />
-        </div>
+        <DropdownRow label={ta('calendar.switchWeek')} title={ta('tip.calendar.switchWeek')} value={sw.week}
+          options={CAL_SWITCH_WEEKS.map((id) => [id, ta(`calendar.design.${id}`)])}
+          onchange={(v) => setSwitcherView('week', v)} />
       </Setting>
       <Setting own={selectedBlock.props.switcherViews?.month != null} reset={() => setSwitcherView('month', undefined)}>
-        <div class="ctl-row" data-tip={ta('tip.calendar.switchMonth')}>
-          <span class="mini-label ctl-name">{ta('calendar.switchMonth')}</span>
-          <Dropdown value={sw.month} options={CAL_SWITCH_MONTHS.map((id) => [id, id === 'month' ? ta('calendar.viewMonth') : ta(`calendar.design.${id}`)])}
-            onchange={(v) => setSwitcherView('month', v)} />
-        </div>
+        <DropdownRow label={ta('calendar.switchMonth')} title={ta('tip.calendar.switchMonth')} value={sw.month}
+          options={CAL_SWITCH_MONTHS.map((id) => [id, id === 'month' ? ta('calendar.viewMonth') : ta(`calendar.design.${id}`)])}
+          onchange={(v) => setSwitcherView('month', v)} />
       </Setting>
     {/if}
   </Setting>
@@ -318,13 +310,13 @@
   {#snippet calTime()}
   <!-- The clock (24 hours unless set to 12) and the week (the site language's unless set here) -->
   <Setting own={selectedBlock.props.clock === '12'} reset={() => setBlockProp('clock', undefined)}>
-    <Choice label={ta('calendar.clock')} title={ta('tip.calendar.clock')} value={selectedBlock.props.clock === '12' ? '12' : '24'}
+    <ChoiceRow label={ta('calendar.clock')} title={ta('tip.calendar.clock')} value={selectedBlock.props.clock === '12' ? '12' : '24'}
       options={[['24', ta('calendar.clock.24')], ['12', ta('calendar.clock.12')]]}
       onchange={(v) => setBlockProp('clock', v === '12' ? '12' : undefined)} />
   </Setting>
   {#if calShowsWeek(selectedBlock.props)}
     <Setting own={['mon', 'sun'].includes(selectedBlock.props.weekStart)} reset={() => setBlockProp('weekStart', undefined)}>
-      <Choice label={ta('calendar.weekStart')} title={ta('tip.calendar.weekStart')} value={['mon', 'sun'].includes(selectedBlock.props.weekStart) ? selectedBlock.props.weekStart : 'auto'}
+      <ChoiceRow label={ta('calendar.weekStart')} title={ta('tip.calendar.weekStart')} value={['mon', 'sun'].includes(selectedBlock.props.weekStart) ? selectedBlock.props.weekStart : 'auto'}
         options={[['auto', ta('calendar.weekStart.auto')], ['mon', ta('calendar.weekStart.mon')], ['sun', ta('calendar.weekStart.sun')]]}
         onchange={(v) => setBlockProp('weekStart', v === 'auto' ? undefined : v)} />
     </Setting>
@@ -349,19 +341,17 @@
   {/snippet}
   {#snippet calEmpty()}
   <!-- The empty state: the owner's own words and icon; empty and unset give the defaults -->
-  <label data-tip={ta('tip.calendar.emptyText')}>{ta('calendar.emptyText')}
-    <input value={selectedBlock.props.emptyText ?? ''} placeholder={ta('calendar.emptyPh')}
-      onchange={(e) => setBlockProp('emptyText', e.target.value.trim() || undefined)} /></label>
+  <TextRow label={ta('calendar.emptyText')} title={ta('tip.calendar.emptyText')} value={selectedBlock.props.emptyText ?? ''} placeholder={ta('calendar.emptyPh')}
+    onchange={(e) => setBlockProp('emptyText', e.target.value.trim() || undefined)} />
   <!-- The icon: its words and its button on one line, the button alone opening the picker -->
   <Setting own={selectedBlock.props.emptyIcon != null && selectedBlock.props.emptyIcon !== 'calendar'} reset={() => setBlockProp('emptyIcon', undefined)}>
-    <div class="ctl-row">
-      <span class="row-label">{ta('calendar.emptyIcon')}</span>
+    <Row label={ta('calendar.emptyIcon')}>
       <MarkPicker iconsOnly icon={selectedBlock.props.emptyIcon === 'none' ? '' : (selectedBlock.props.emptyIcon ?? 'calendar')}
         klass="lbtn-mark" label={ta('tip.calendar.emptyIcon')}
         onpick={(mark) => setBlockProp('emptyIcon', mark.icon || 'none')}>
         {#if selectedBlock.props.emptyIcon !== 'none'}{@html iconSvg(selectedBlock.props.emptyIcon ?? 'calendar') || iconSvg('calendar')}{/if}
       </MarkPicker>
-    </div>
+    </Row>
   </Setting>
   {/snippet}
   {#snippet calNotice()}
@@ -372,21 +362,19 @@
       <!-- A design that can draw the announcement as an alert band offers the choice -->
       {#if calDesign(selectedBlock.props.design).noticeBand}
         <Setting own={selectedBlock.props.notice?.as === 'band'} reset={() => setBlockProp('notice', { ...(selectedBlock.props.notice ?? {}), as: undefined })}>
-          <Choice label={ta('calendar.noticeAs')} title={ta('tip.calendar.noticeAs')} value={selectedBlock.props.notice?.as === 'band' ? 'band' : 'note'}
+          <ChoiceRow label={ta('calendar.noticeAs')} title={ta('tip.calendar.noticeAs')} value={selectedBlock.props.notice?.as === 'band' ? 'band' : 'note'}
             options={[['note', ta('calendar.noticeAsNote')], ['band', ta('calendar.noticeAsBand')]]}
             onchange={(v) => setBlockProp('notice', { ...(selectedBlock.props.notice ?? {}), as: v === 'band' ? 'band' : undefined })} />
         </Setting>
       {/if}
       <!-- The announcement's own words, also written by clicking them in the preview; the band shows the heading alone -->
-      <label data-tip={ta('tip.calendar.noticeHeading')}>{ta('calendar.noticeHeading')}
-        <input value={calNoticeWords('noticeTitle')} placeholder={ta('calendar.noticeTitleHint')}
-          onchange={(e) => setCalNoticeWords('noticeTitle', e.target.value)} /></label>
+      <TextRow label={ta('calendar.noticeHeading')} title={ta('tip.calendar.noticeHeading')} value={calNoticeWords('noticeTitle')} placeholder={ta('calendar.noticeTitleHint')}
+        onchange={(e) => setCalNoticeWords('noticeTitle', e.target.value)} />
       {#if selectedBlock.props.notice?.as !== 'band' || !calDesign(selectedBlock.props.design).noticeBand}
-        <label class="field-stack" data-tip={ta('tip.calendar.noticeBody')}>{ta('calendar.noticeBody')}
-          <textarea rows="3" value={calNoticeWords('noticeText')}
-            onchange={(e) => setCalNoticeWords('noticeText', e.target.value)}></textarea></label>
+        <TextRow label={ta('calendar.noticeBody')} title={ta('tip.calendar.noticeBody')} lines={3} value={calNoticeWords('noticeText')}
+          onchange={(e) => setCalNoticeWords('noticeText', e.target.value)} />
       {/if}
-      <LinkField label={ta('calendar.noticeHref')} title={ta('tip.calendar.noticeHref')} value={linkOf(selectedBlock.props.notice)}
+      <LinkRow label={ta('calendar.noticeHref')} title={ta('tip.calendar.noticeHref')} value={linkOf(selectedBlock.props.notice)}
         onchange={(link) => ed.mutateBlock(`link:${selectedBlock.blockId}:notice`, (b) => {
           b.props.notice = { ...(b.props.notice ?? {}) };
           setLinkOn(b.props.notice, link);
@@ -397,38 +385,36 @@
   <Fold id="cal-sources" title={ta('calendar.sources')} value={cm.sources}>{@render calSources()}</Fold>
   <Fold id="cal-view" title={ta('calendar.group.view')} value={cm.view} reset={cm.viewReset}>{@render calViewGroup()}</Fold>
   <!-- What the calendar can show beside its events, each a capability (ADR-0031): a card while the block uses it or was given it this session -->
-  <Capability id="cal-switcher">{@render calSwitcher()}</Capability>
-  <Capability id="cal-time">{@render calTime()}</Capability>
-  <Capability id="cal-buttons">{@render calButtons()}</Capability>
-  <Capability id="cal-filter">{@render calFilter()}</Capability>
-  <Capability id="cal-signup" />
+  <AddedGroup id="cal-switcher">{@render calSwitcher()}</AddedGroup>
+  <AddedGroup id="cal-time">{@render calTime()}</AddedGroup>
+  <AddedGroup id="cal-buttons">{@render calButtons()}</AddedGroup>
+  <AddedGroup id="cal-filter">{@render calFilter()}</AddedGroup>
+  <AddedGroup id="cal-signup" />
   <Fold id="cal-empty" title={ta('calendar.group.empty')} value={cm.empty} reset={cm.emptyReset}>{@render calEmpty()}</Fold>
   <!-- The announcement, on the designs that draw one: added from the list, which turns it on, its way back hiding it and keeping its words -->
-  <Capability id="cal-notice">{@render calNotice()}</Capability>
+  <AddedGroup id="cal-notice">{@render calNotice()}</AddedGroup>
   <!-- The design's words are rewritten by clicking them in the preview; this puts the defaults back and the removed lines too, keeping the announcement's own words -->
   {#if calHasTextOverrides(calDesign(selectedBlock.props.design), selectedBlock.props.texts)}
     <AreaFoot><button type="button" class="ghost action" data-tip={ta('tip.calendar.resetTexts')} onclick={() => setBlockProp('texts', calResetTexts(selectedBlock.props.texts))}>{ta('calendar.resetTexts')}</button></AreaFoot>
   {/if}
 {:else if area === 'style'}
   {@const calDef = calDesign(selectedBlock.props.design)}
-  <!-- The calendar's three looks, side by side as the buttons that open their pickers, first in Style as every block's design -->
-  <LookRows pins={['design', 'phoneView', 'card']}>
-    <!-- The design: a button naming it that opens the picker over the whole menu, or its pictures in place, as «Choosing a design» asks -->
-    <Setting pin="design" own={calDef.id !== 'plain'} reset={() => ed.setCalendarDesign('plain')}>
-      <LookChoice label={ta('calendar.design')} value={ta(calDef.labelKey)} picture={calendarDesignSource({}).picture(calDef.id)} title={ta('tip.calendar.design')} current={calDef.id}
-        designs={() => pictureList(calendarDesignSource({}))} onpick={(id) => ed.setCalendarDesign(id)} onopen={ed.openDesignPicker} />
-    </Setting>
-    <!-- The phone design: what the calendar draws on a phone, the design's own default until the owner picks another -->
-    <Setting pin="phoneView" own={selectedBlock.props.phoneView != null || selectedBlock.props.phoneDesign != null} reset={() => setBlockProps('phoneView', { phoneView: undefined, phoneDesign: undefined })}>
-      <PictureRow label={ta('calendar.phoneView')} value={ta(calPhoneDesignDef(calPhoneView(selectedBlock.props), selectedBlock.props).labelKey)}
-        picture={calendarDesignSource({ mode: 'phone' }).picture(calPhoneView(selectedBlock.props))} title={ta('tip.calendar.phoneView')} onclick={ed.openPhonePicker} />
-    </Setting>
-    <!-- The card design: how the card that opens at a press looks, the design's own default until the owner picks another -->
-    <Setting pin="card" own={selectedBlock.props.card != null} reset={() => setBlockProp('card', undefined)}>
-      <PictureRow label={ta('calendar.card')} value={ta(calCardDesignDef(calCardDesign(selectedBlock.props)).labelKey)}
-        picture={calendarDesignSource({ mode: 'card' }).picture(calCardDesign(selectedBlock.props))} title={ta('tip.calendar.card')} onclick={ed.openCardPicker} />
-    </Setting>
-  </LookRows>
+  <!-- The calendar's three looks, each a row that opens its picker, first in Style as every block's design -->
+  <!-- The design: a row naming it that opens the picker over the whole menu, or its pictures in place, as «Choosing a design» asks -->
+  <Setting pin="design" own={calDef.id !== 'plain'} reset={() => ed.setCalendarDesign('plain')}>
+    <LookChoice label={ta('calendar.design')} value={ta(calDef.labelKey)} picture={calendarDesignSource({}).picture(calDef.id)} title={ta('tip.calendar.design')} current={calDef.id}
+      designs={() => pictureList(calendarDesignSource({}))} onpick={(id) => ed.setCalendarDesign(id)} onopen={ed.openDesignPicker} />
+  </Setting>
+  <!-- The phone design: what the calendar draws on a phone, the design's own default until the owner picks another -->
+  <Setting pin="phoneView" own={selectedBlock.props.phoneView != null || selectedBlock.props.phoneDesign != null} reset={() => setBlockProps('phoneView', { phoneView: undefined, phoneDesign: undefined })}>
+    <PictureRow label={ta('calendar.phoneView')} value={ta(calPhoneDesignDef(calPhoneView(selectedBlock.props), selectedBlock.props).labelKey)}
+      picture={calendarDesignSource({ mode: 'phone' }).picture(calPhoneView(selectedBlock.props))} title={ta('tip.calendar.phoneView')} onclick={ed.openPhonePicker} />
+  </Setting>
+  <!-- The card design: how the card that opens at a press looks, the design's own default until the owner picks another -->
+  <Setting pin="card" own={selectedBlock.props.card != null} reset={() => setBlockProp('card', undefined)}>
+    <PictureRow label={ta('calendar.card')} value={ta(calCardDesignDef(calCardDesign(selectedBlock.props)).labelKey)}
+      picture={calendarDesignSource({ mode: 'card' }).picture(calCardDesign(selectedBlock.props))} title={ta('tip.calendar.card')} onclick={ed.openCardPicker} />
+  </Setting>
   {@const cm = calMenu()}
   {#snippet calOpts()}
   <!-- The design's own settings, directly under the design they belong to -->
@@ -439,16 +425,11 @@
       {#if def.kind === 'switch'}
         <SwitchRow label={ta(def.labelKey)} title={def.tipKey ? ta(def.tipKey) : undefined} checked={calOpt[def.key]} onchange={(on) => setCalOption(def, on)} />
       {:else if def.kind === 'hour'}
-        <label data-tip={ta('tip.calendar.opt.hours')}>{ta(def.labelKey)}
-          <input type="number" min="0" max="24" value={calOpt[def.key] ?? ''} placeholder={ta('calendar.opt.columns.auto')}
-            onchange={(e) => setCalOption(def, e.target.value === '' ? null : Math.max(0, Math.min(24, Math.round(Number(e.target.value)) || 0)))} /></label>
+        <NumberRow label={ta(def.labelKey)} title={ta('tip.calendar.opt.hours')} min={0} max={24} value={calOpt[def.key]} empty={ta('calendar.opt.columns.auto')} onchange={(v) => setCalOption(def, v)} />
       {:else if def.values.length > 4}
-        <div class="ctl-row">
-          <span class="mini-label ctl-name">{ta(def.labelKey)}</span>
-          <Dropdown value={calOpt[def.key]} options={def.values.map((v) => [v, calOptionLabel(def, v)])} onchange={(v) => setCalOption(def, v)} />
-        </div>
+        <DropdownRow label={ta(def.labelKey)} value={calOpt[def.key]} options={def.values.map((v) => [v, calOptionLabel(def, v)])} onchange={(v) => setCalOption(def, v)} />
       {:else}
-        <Choice label={ta(def.labelKey)} title={def.tipKey ? ta(def.tipKey) : undefined} value={calOpt[def.key]} options={def.values.map((v) => [v, calOptionLabel(def, v)])} onchange={(v) => setCalOption(def, v)} />
+        <ChoiceRow label={ta(def.labelKey)} title={def.tipKey ? ta(def.tipKey) : undefined} value={calOpt[def.key]} options={def.values.map((v) => [v, calOptionLabel(def, v)])} onchange={(v) => setCalOption(def, v)} />
       {/if}
       </Setting>
     {/each}
@@ -458,18 +439,12 @@
   <!-- The design's colour slots: empty follows the theme -->
   {#each calSlotGroups(calDef) as group, gi (group.section)}
     {#if gi > 0}
-      <span class="mini-label cal-slot-head">{ta(`calendar.section.${group.section}`)}</span>
+      <SubHeading text={ta(`calendar.section.${group.section}`)} />
     {/if}
-    <!-- The swatches in rows, each with its name under it -->
-    <div class="cal-slots">
-      {#each group.slots as slot (slot.key)}
-        <div class="cal-slot" data-tip={ta('tip.calendar.slot')}>
-          <ColorPicker value={selectedBlock.props.colors?.[slot.key] ?? ''} tokens={themeSwatches()} allowClear
-            label={ta(slot.labelKey)} onchange={(v) => setCalColor(slot.key, v || '')} />
-          <span class="mini-label">{ta(slot.labelKey)}</span>
-        </div>
-      {/each}
-    </div>
+    {#each group.slots as slot (slot.key)}
+      <ColourRow label={ta(slot.labelKey)} title={ta('tip.calendar.slot')} value={selectedBlock.props.colors?.[slot.key] ?? ''} tokens={themeSwatches()} allowClear none={ta('common.inherit')}
+        onchange={(v) => setCalColor(slot.key, v || '')} />
+    {/each}
   {/each}
   {/snippet}
   {#snippet calStripeGroup()}
@@ -478,7 +453,7 @@
     <SwitchRow label={ta('calendar.stripe')} title={ta('tip.calendar.stripe')} checked={calStripe(calDef, selectedBlock.props.stripe).show} onchange={(on) => setCalStripe({ show: on })} />
     {#if calStripe(calDef, selectedBlock.props.stripe).show}
       <Setting own={selectedBlock.props.stripe?.color != null} reset={() => setCalStripe({ color: undefined })}>
-        <ColourRow label={ta('calendar.stripeColor')} title={ta('tip.calendar.stripeColor')} value={selectedBlock.props.stripe?.color ?? ''} tokens={themeSwatches()} allowClear
+        <ColourRow label={ta('calendar.stripeColor')} title={ta('tip.calendar.stripeColor')} value={selectedBlock.props.stripe?.color ?? ''} tokens={themeSwatches()} allowClear none={ta('common.inherit')}
           onchange={(v) => setCalStripe({ color: v || undefined })} />
       </Setting>
     {/if}
@@ -486,49 +461,36 @@
   {/snippet}
   {#snippet calFields()}
   <!-- A style per event field: pick the field, then its font, size, weight, italic, underline and colour; the field picker is no setting of its own -->
-  <label data-tip={ta('tip.calendar.fieldStyle')}>{ta('calendar.whichField')}
-    <Dropdown value={calField} options={CAL_FIELDS.map((f) => [f, ta(`calendar.field.${f}`)])} onchange={(v) => (calField = v)} /></label>
+  <DropdownRow label={ta('calendar.whichField')} title={ta('tip.calendar.fieldStyle')} value={calField} options={CAL_FIELDS.map((f) => [f, ta(`calendar.field.${f}`)])} onchange={(v) => (calField = v)} />
   <Setting own={calFieldStyleOf().font != null} reset={() => setCalField({ font: undefined })}>
-    <label data-tip={ta('tip.calendar.fieldFont')}>{ta('calendar.fieldFont')}
-      <Dropdown value={calFieldStyleOf().font ?? ''}
-        options={fontChoices(ta, [['', ta('common.inherit')]])}
-        onchange={(v) => setCalField({ font: v || undefined })} /></label>
+    <DropdownRow label={ta('calendar.fieldFont')} title={ta('tip.calendar.fieldFont')} value={calFieldStyleOf().font ?? ''}
+      options={fontChoices(ta, [['', ta('common.inherit')]])}
+      onchange={(v) => setCalField({ font: v || undefined })} />
   </Setting>
   <Setting own={calFieldStyleOf().size != null} reset={() => setCalField({ size: undefined })}>
-    <label data-tip={ta('tip.calendar.fieldSize')}>{ta('calendar.fieldSize')}
-      <input type="number" min={CAL_SIZE.min} max={CAL_SIZE.max} value={calFieldStyleOf().size ?? ''} placeholder={ta('common.inherit')}
-        onchange={(e) => setCalField({ size: e.target.value === '' ? undefined : Math.max(CAL_SIZE.min, Math.min(CAL_SIZE.max, Number(e.target.value) || CAL_SIZE.min)) })} /></label>
+    <NumberRow label={ta('lbl.size')} title={ta('tip.calendar.fieldSize')} min={CAL_SIZE.min} max={CAL_SIZE.max} unit="px" value={calFieldStyleOf().size} empty={ta('common.inherit')}
+      onchange={(v) => setCalField({ size: v ?? undefined })} />
   </Setting>
   <Setting own={calFieldStyleOf().bold != null} reset={() => setCalField({ bold: undefined })}>
-    <Choice label={ta('calendar.fieldWeight')} value={calFieldStyleOf().bold === true ? 'bold' : calFieldStyleOf().bold === false ? 'normal' : ''}
+    <ChoiceRow label={ta('calendar.fieldWeight')} value={calFieldStyleOf().bold === true ? 'bold' : calFieldStyleOf().bold === false ? 'normal' : ''}
       options={[['', ta('common.inherit')], ['bold', ta('format.bold')], ['normal', ta('calendar.fieldNormal')]]}
       onchange={(v) => setCalField({ bold: v === 'bold' ? true : v === 'normal' ? false : undefined })} />
   </Setting>
-  <!-- The field's italic, underline and colour in one row, whose way back takes all three back to the design's -->
-  <Setting own={calFieldStyleOf().italic === true || calFieldStyleOf().underline === true || calFieldStyleOf().color != null} reset={() => setCalField({ italic: undefined, underline: undefined, color: undefined })}>
-    <span class="toolbar-row">
-      <button type="button" class="tbtn" data-tip={ta('format.italic')} aria-label={ta('format.italic')} class:active={calFieldStyleOf().italic === true} aria-pressed={calFieldStyleOf().italic === true}
-        onclick={() => setCalField({ italic: calFieldStyleOf().italic ? undefined : true })}>{@html adminIcon('italic')}</button>
-      <button type="button" class="tbtn" data-tip={ta('calendar.fieldUnderline')} aria-label={ta('calendar.fieldUnderline')} class:active={calFieldStyleOf().underline === true} aria-pressed={calFieldStyleOf().underline === true}
-        onclick={() => setCalField({ underline: calFieldStyleOf().underline ? undefined : true })}>{@html adminIcon('underline')}</button>
-      <ColorPicker value={calFieldStyleOf().color ?? ''} tokens={themeSwatches()} allowClear
-        label={ta('calendar.fieldColor')} onchange={(v) => setCalField({ color: v || undefined })} />
-    </span>
+  <Setting own={calFieldStyleOf().italic === true} reset={() => setCalField({ italic: undefined })}>
+    <SwitchRow label={ta('format.italic')} checked={calFieldStyleOf().italic === true} onchange={(on) => setCalField({ italic: on || undefined })} />
+  </Setting>
+  <Setting own={calFieldStyleOf().underline === true} reset={() => setCalField({ underline: undefined })}>
+    <SwitchRow label={ta('calendar.fieldUnderline')} checked={calFieldStyleOf().underline === true} onchange={(on) => setCalField({ underline: on || undefined })} />
+  </Setting>
+  <Setting own={calFieldStyleOf().color != null} reset={() => setCalField({ color: undefined })}>
+    <ColourRow label={ta('calendar.fieldColor')} value={calFieldStyleOf().color ?? ''} tokens={themeSwatches()} allowClear none={ta('common.inherit')} onchange={(v) => setCalField({ color: v || undefined })} />
   </Setting>
   {/snippet}
   {#if calOptionDefs(selectedBlock.props.design).some((def) => calOptionShown(def, calOptions(selectedBlock.props)))}
     <Fold id="cal-opts" title={ta('calendar.section.options')} value={cm.opts} reset={cm.optsReset}>{@render calOpts()}</Fold>
   {/if}
-  <!-- The design's colours and the edge stripe on its boxes, the calendar's colours as a capability (ADR-0031), whose card a tool of the bar opens -->
-  <Capability id="cal-colors">{@render calColours()}{@render calStripeGroup()}</Capability>
-  <!-- A font, size and weight per text field, a capability (ADR-0031): a card while a field has its own or it was added -->
-  <Capability id="cal-fields">{@render calFields()}</Capability>
+  <!-- The design's colours and the edge stripe on its boxes, the calendar's colours as a capability (ADR-0031), which a tool of the bar opens -->
+  <AddedGroup id="cal-colors">{@render calColours()}{@render calStripeGroup()}</AddedGroup>
+  <!-- A font, size and weight per text field, a capability (ADR-0031): drawn while a field has its own or it was added -->
+  <AddedGroup id="cal-fields">{@render calFields()}</AddedGroup>
 {/if}
-
-<style>
-  .cal-source {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
-  }
-</style>

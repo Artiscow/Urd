@@ -1,5 +1,6 @@
 <script>
   /* The name over a group of rows, flat, with «Reset group» at its right while something in it holds a value of its own, or the bin of a group that was added. */
+  import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { pressThenHome } from '../focus-home.js';
@@ -11,7 +12,11 @@
     onfold = undefined, open = true, value = '',
     /* `locked` keeps the bin from acting, and its tooltip says why. */
     reset = null, onremove = undefined, removeLabel = ta('ui.remove'), locked = false,
+    /* The name holds the way back of the setting it stands in (Setting.svelte). */
+    wayBack = false,
   } = $props();
+  const setting = untrack(() => wayBack) ? getContext('setting-row')?.take() : undefined;
+  $effect(() => () => setting?.leave());
   let nameEl = $state(null);
 </script>
 
@@ -23,6 +28,7 @@
   {:else}
     <h3 class="name" bind:this={nameEl}>{name}</h3>
   {/if}
+  {#if setting?.first() && setting.own()}<IconButton quiet class="row-back" icon={ICONS.undo} label={setting.tip()} onclick={() => pressThenHome(setting.back, () => nameEl)} />{/if}
   {#if reset}<Link plain class="head-reset" onclick={() => pressThenHome(reset, () => nameEl)}>{ta('menu.reset')}</Link>{/if}
   {#if onremove}<IconButton danger icon={ICONS.bin} label={removeLabel} aria-disabled={locked ? 'true' : undefined} onclick={() => { if (!locked) onremove(); }} />{/if}
 </header>
@@ -49,6 +55,15 @@
     line-height: inherit;
     text-align: start;
     overflow-wrap: break-word;
+  }
+
+  .group-head > :global(.row-back) {
+    margin-inline: -6px;
+    color: var(--urd-color-quiet);
+  }
+
+  .group-head > :global(.row-back:hover) {
+    color: var(--urd-color-text);
   }
 
   .group-head > :global(.head-reset) {

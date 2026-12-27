@@ -1,6 +1,6 @@
 /**
- * The admin's sizes and shadows (ADR-0038 decisions 1 and 5): text on the three sizes, the row kit's rows on «Density», the touch targets, and two shadows.
- * The row kit and the shell's frame stand on the tokens; the files still setting text sizes of their own stand on LEFT, a list that only shrinks.
+ * The admin's sizes and shadows (ADR-0038 decisions 1 and 5): text on the three sizes, the kit's rows on «Density», the touch targets, and two shadows.
+ * The kit and the shell's frame stand on the tokens; the files still setting text sizes of their own stand on LEFT, a list that only shrinks.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -56,8 +56,8 @@ test('text stands on three sizes: 16 px for titles, 14 px for labels, values and
   assert.match(APP, /--urd-text-title: 1rem;\s*--urd-text-body: 0\.875rem;\s*--urd-text-small: 0\.75rem;/);
 });
 
-test('the row kit and the shared windows set no text size of their own', () => {
-  const shared = FILES.filter((f) => f.startsWith('lib/rows/') || ['lib/Choice.svelte', 'lib/CommandPalette.svelte', 'shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/SaveState.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
+test('the kit and the shared windows set no text size of their own', () => {
+  const shared = FILES.filter((f) => f.startsWith('lib/kit/') || f.startsWith('lib/rows/') || ['lib/CommandPalette.svelte', 'shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/SaveState.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
   assert.deepEqual(shared.flatMap((f) => sizesIn(f).map((hit) => `${f} ${hit}`)), []);
 });
 
@@ -76,11 +76,10 @@ test('the list of files still to move only shrinks, and names only files that st
   assert.deepEqual([...LEFT].filter((f) => !FILES.includes(f) || sizesIn(f).length === 0), [], 'a file moved to the tokens comes off the list');
 });
 
-test('the row kit\'s single-line rows take «Density»: a fold\'s head, a link row, a switch row and the control rows', () => {
+test('the kit\'s single-line rows take «Density»: a fold\'s head, a row and a card\'s head', () => {
   assert.match(rule('lib/kit/FoldRow.svelte', '.fold-row'), /min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 8px var\(--urd-row-pad\) 12px;/);
-  assert.match(rule('app.css', '.gridmenu-snap'), /min-height: var\(--urd-row\);/);
-  assert.match(rule('app.css', '.ctl-row'), /min-height: var\(--urd-row\);/);
-  assert.match(rule('lib/rows/PanelLinkRow.svelte', '.row-link'), /min-height: var\(--urd-row\);\s*padding: var\(--urd-row-pad\) 0\.7rem;/);
+  assert.match(rule('lib/kit/Row.svelte', '.row'), /min-height: var\(--urd-row\);[^}]*padding: calc\(var\(--urd-row-pad\) - 2px\) 8px;/);
+  assert.match(rule('lib/kit/ListCard.svelte', '.head'), /min-height: calc\(var\(--urd-row\) - 2px\);/);
 });
 
 test('an icon button is a square of the controls\' height, 32 px, and 44 px on touch', () => {

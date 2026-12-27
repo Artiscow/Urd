@@ -1,6 +1,7 @@
 <script>
   /* The kit's second level: a label beside a control, and the lists of rows and cards. */
   import { setContext } from 'svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
   import { ICONS } from '../src/lib/icons.js';
   import ActionRow from '../src/lib/kit/ActionRow.svelte';
   import AddedGroup from '../src/lib/kit/AddedGroup.svelte';
@@ -11,6 +12,7 @@
   import Fold from '../src/lib/kit/Fold.svelte';
   import GroupHead from '../src/lib/kit/GroupHead.svelte';
   import LinkRow from '../src/lib/kit/LinkRow.svelte';
+  import ListCard from '../src/lib/kit/ListCard.svelte';
   import ListEditor from '../src/lib/kit/ListEditor.svelte';
   import LookChoice from '../src/lib/kit/LookChoice.svelte';
   import NumberRow from '../src/lib/kit/NumberRow.svelte';
@@ -57,6 +59,7 @@
 </script>
 
 {#snippet space(n, set)}<Setting key="kit" own={n !== 24} reset={() => set(24)}><SliderRow label="Space" value={n} min={0} max={100} unit="px" oninput={set} /></Setting>{/snippet}
+{#snippet help()}<button type="button" class="help-chip" aria-label="How this works">{@html adminIcon('help')}</button>{/snippet}
 {#snippet columns(n, set)}<Setting key="kit" own={n !== 3} reset={() => set(3)}><NumberRow label="Columns" value={n} min={1} max={12} onchange={set} /></Setting>{/snippet}
 {#snippet roleField(person)}<TextField aria-label="Role" value={person.name} />{/snippet}
 {#snippet holder(person)}<TextRow label="Name" value={person.who} placeholder="Kari Dahl" missing={person.who ? '' : 'Nobody has this role'} /><TextRow label="Email" value="" placeholder="name@example.no" />{/snippet}
@@ -70,6 +73,7 @@
     <Row label="Kakeklubben" onpress={() => {}} arrow>{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
     <Row label="Website" onpress={() => {}} arrow missing="No address">{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
   </State>
+  <State name="With a «?» after its name"><Row label="Cloudflare" value="Told on the page" aside={help} /></State>
 </Piece>
 
 <Piece name="Setting" from="lib/kit/Setting.svelte">
@@ -99,6 +103,8 @@
 <Piece name="Number row" from="lib/kit/NumberRow.svelte">
   <State name="With a value" value={4}>{#snippet children(n, set)}<NumberRow label="Rows" value={n} min={1} max={12} onchange={set} />{/snippet}</State>
   <State name="With a unit" value={16}>{#snippet children(n, set)}<NumberRow label="Distance from the top" value={n} min={0} max={200} unit="px" onchange={set} />{/snippet}</State>
+  <State name="Left out, with the word for it" value={null}>{#snippet children(n, set)}<NumberRow label="Highest number" value={n} min={1} max={100} empty="All" onchange={set} />{/snippet}</State>
+  <State name="Set, where it may be left out" value={12}>{#snippet children(n, set)}<NumberRow label="Highest number" value={n} min={1} max={100} empty="All" onchange={set} />{/snippet}</State>
   <State name="With a long name" value={24}>{#snippet children(n, set)}<NumberRow label="Space between the columns on a wide screen" value={n} min={0} max={200} unit="px" onchange={set} />{/snippet}</State>
 </Piece>
 
@@ -111,6 +117,8 @@
 <Piece name="Text row" from="lib/kit/TextRow.svelte">
   <State name="With words"><TextRow label="Heading" value="Tabellen" /></State>
   <State name="Waiting to be filled in"><TextRow label="Email" placeholder="name@example.no" missing="Not shown without an address" /></State>
+  <State name="That the site needs, with a dot by its name"><TextRow label="Organisation number" need="The law asks for it on the page" /></State>
+  <State name="With several lines"><TextRow lines={3} label="Text" value="Kakeklubben meets every Thursday at six, in the hall by the harbour." /></State>
   <State name="With an error"><TextRow label="Email" value="kari@" error="An email address has a name, @ and a place" /></State>
 </Piece>
 
@@ -142,6 +150,11 @@
   <State name="As pictures in place, one chosen" value="card">
     {#snippet children(v, set)}
       <LookChoice label="Design" current={v} designs={() => DESIGNS} onpick={set} onopen={() => {}} />
+    {/snippet}
+  </State>
+  <State name="With a design of its own, in a setting" value="card">
+    {#snippet children(v, set)}
+      <Setting key="kit" own={v !== 'list'} reset={() => set('list')}><LookChoice label="Design" current={v} designs={() => DESIGNS} onpick={set} onopen={() => {}} /></Setting>
     {/snippet}
   </State>
   <State name="Three side by side, with «See all»" value="card">
@@ -215,11 +228,23 @@
   </State>
 </Piece>
 
+<Piece name="Card of a list" from="lib/kit/ListCard.svelte">
+  <State name="With a switch and a tag" value={{ on: true, open: false }}>{#snippet children(v, set)}{@render plugin(v, set, '')}{/snippet}</State>
+  <State name="That needs something" value={{ on: true, open: false }}>{#snippet children(v, set)}{@render plugin(v, set, 'Needs a host in the site file')}{/snippet}</State>
+  <State name="Open" value={{ on: true, open: true }}>{#snippet children(v, set)}{@render plugin(v, set, '')}{/snippet}</State>
+</Piece>
+
 <Piece name="List of cards" from="lib/kit/CardList.svelte">
   <State name="Closed, one with a warning" value={{ list: PEOPLE, open: null }}>{#snippet children(v, set)}{@render cards(v, set, true)}{/snippet}</State>
   <State name="One open" value={{ list: PEOPLE, open: 'b' }}>{#snippet children(v, set)}{@render cards(v, set, true)}{/snippet}</State>
   <State name="That keep their places" value={{ list: PEOPLE, open: 'b' }}>{#snippet children(v, set)}{@render cards(v, set, false)}{/snippet}</State>
 </Piece>
+
+{#snippet plugin(v, set, needs)}
+  <ListCard card={{ name: 'Svenska', tag: '1.0.0', on: v.on, needs }} open={v.open} ontoggle={() => set({ ...v, open: !v.open })} onswitch={(on) => set({ ...v, on })} onremove={() => {}}>
+    <Row label="Folder" value="lang-sv" />
+  </ListCard>
+{/snippet}
 
 {#snippet inFold()}<SliderRow label="Blur" value={12} min={0} max={40} unit="px" /><ColourRow label="Colour" value="text" tokens={SWATCHES} />{/snippet}
 

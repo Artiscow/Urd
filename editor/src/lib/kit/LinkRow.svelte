@@ -99,7 +99,7 @@
 
 <Row over {bare} {label} {title} labelId="{id}-label" missing={unread ? '' : missing} error={unread ? ta(pagesOnly ? 'link.unreadPage' : 'link.unread') : ''} noteId="{id}-note">
   <span class="kit link-line">
-    <TextField class="with-link" bind:value={() => typed ?? summary, (words) => { typed = words; unread = false; }} placeholder={placeholder ?? ta(pagesOnly ? 'link.typePage' : 'link.type')}
+    <TextField class="with-link" value={typed ?? summary} oninput={(e) => { typed = e.target.value; unread = false; }} placeholder={placeholder ?? ta(pagesOnly ? 'link.typePage' : 'link.type')}
       missing={Boolean(missing)} invalid={unread} aria-label={bare ? label : undefined} aria-labelledby={bare ? undefined : `${id}-label`} aria-describedby={missing || unread ? `${id}-note` : undefined} autocomplete="off" spellcheck="false" onblur={commit} onkeydown={keys} />
     <IconButton quiet icon={adminIcon('link')} label={ta('link.open')} onclick={open} />
   </span>

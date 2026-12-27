@@ -2,7 +2,7 @@
   /* «Custom»'s five colours (ADR-0038 decision 2), each a colour row, and under them the row «Contrast», which says how the pairs stand and opens on each of them. */
   import { ta } from '$engine/i18n.js';
   import { rowMotion } from '../lib/motion.svelte.js';
-  import ColourRow from '../lib/rows/ColourRow.svelte';
+  import ColourRow from '../lib/kit/ColourRow.svelte';
   import { ICONS } from '../lib/icons.js';
   import { tokenPairs, weakestStatus } from '../lib/admin-themes.js';
 
@@ -21,7 +21,7 @@
 
 <div class="ct" role="group" aria-labelledby={nameId}>
   {#each NAMES as key, i (key)}
-    <ColourRow label={ta(key)} value={five[i]} ownsRow={false} newSets={false} opaque onchange={(hex) => onchange(i, hex)} />
+    <ColourRow label={ta(key)} value={five[i]} newSets={false} opaque onchange={(hex) => onchange(i, hex)} />
   {/each}
   <div class="ct-contrast">
     <button type="button" class="ct-row" aria-expanded={open} aria-controls={open ? `ct-pairs-${uid}` : undefined} data-tip={ta('customPair.heading')} onclick={() => (open = !open)}>

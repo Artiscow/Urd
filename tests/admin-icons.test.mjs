@@ -215,7 +215,7 @@ test('a search\'s glass is one drawing with a thick handle, and «not in search�
   assert.ok(on.includes(handle) && off.includes(handle));
 });
 
-test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s tiles, a large tile\'s mark, a look\'s «All», the large bars on the canvas, and the kit\'s icon button on touch', () => {
+test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s tiles, a large tile\'s mark, the large bars on the canvas, and the kit\'s icon button on touch', () => {
   const at20 = SHEETS.flatMap((where) => rulesOf(where).filter(([, body]) => /--urd-icon:\s*20px;/.test(body)).map(([sel]) => `${where} ${sel}`));
   assert.deepEqual(at20.sort(), [
     'app.css .lrow-tile-mark',
@@ -223,7 +223,6 @@ test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s
     'app.css .tile',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
     'lib/kit/IconButton.svelte .btn-icon',
-    'lib/rows/LookChoice.svelte .look-all .look-pic',
   ]);
 });
 
@@ -233,5 +232,5 @@ test('the help chip «?» is the set\'s drawn mark, in the admin and on the canv
   assert.doesNotMatch(hint, /textContent = '\?'/);
   const typed = FILES.filter((f) => f.endsWith('.svelte')).filter((f) => /<button\b[^>]*>\s*\?\s*<\/button>/.test(readFileSync(SRC + f, 'utf8')));
   assert.deepEqual(typed, [], 'a chip draws the set\'s «?»; a key\'s «?» stands in <kbd>');
-  assert.equal([...readFileSync(SRC + 'panels/LegalPanel.svelte', 'utf8').matchAll(/\{@html adminIcon\('help'\)\}<\/button>/g)].length, 2, 'the Legal panel\'s two chips');
+  assert.equal([...readFileSync(SRC + 'panels/LegalPanel.svelte', 'utf8').matchAll(/\{@html adminIcon\('help'\)\}<\/button>/g)].length, 1, 'the Legal panel\'s chips, drawn by one snippet');
 });

@@ -67,7 +67,7 @@
     box-sizing: border-box;
     min-width: 0;
     min-height: var(--urd-control);
-    padding: calc((var(--urd-control) - 1.3em) / 2 - 1px) 0.5em;
+    padding: calc((var(--urd-control) - 1.3em) / 2 - 1px) 10px;
     font-size: var(--urd-text-body);
     line-height: 1.3;
     white-space: pre-wrap;

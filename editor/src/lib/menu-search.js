@@ -43,9 +43,9 @@ export function searchParts(parts, match, context = '', shown = new Set()) {
 }
 
 /** Inside a part, the text of these is a value or a control, not the setting's name. */
-const VALUE_TEXT = 'button, select, textarea, svg, [popover], .dd, .gridmenu-value, .menu-group-value, .fold-row .value, .step-field .unit';
+const VALUE_TEXT = 'button, select, textarea, svg, [popover], .dd, .gridmenu-value, .fold-row .value, .row .value, .step-field .unit, .reset-room';
 /** Tooltips that name a tool on many rows (a row's quiet icon buttons, a bin, a number's arrows), or a choice inside a picker, not the setting. */
-const TOOL_TITLE = '.btn-icon.quiet, .btn-icon.danger, .step-field button, .cp-remove, [popover] *';
+const TOOL_TITLE = '.btn-icon.quiet, .btn-icon.danger, .step-field button, [popover] *';
 
 /**
  * The words a part is found by: its visible text without the values its controls show, and its tooltips.
@@ -81,20 +81,19 @@ export function readParts(container, skip = '') {
   const parts = [];
   for (const el of container.children) {
     if (skip && el.matches(skip)) continue;
-    // A card at its area's foot and the looks' buttons stand in wrappers of their own, which are no parts.
-    if (el.matches('.cap-placed, .look-rows')) {
+    // An added group at its area's foot stands in a wrapper of its own, which is no part.
+    if (el.matches('.cap-placed')) {
       parts.push(...readParts(el));
       continue;
     }
     if (el.tagName === 'DETAILS') {
       const summary = el.querySelector(':scope > summary');
-      const body = el.querySelector(':scope > .group-items') ?? el;
+      const body = el.querySelector(':scope > .fold-rows') ?? el;
       parts.push({ kind: 'group', el, text: summary ? partText(summary) : '', children: readParts(body, 'summary') });
-    } else if (el.matches('.cap-card')) {
-      // A capability's card is a group: its head names it, and its settings are its rows (lib/rows/Capability.svelte).
-      const head = el.querySelector(':scope > .cap-head');
-      const body = el.querySelector(':scope > .cap-body') ?? el;
-      parts.push({ kind: 'group', el, text: head ? partText(head) : '', children: readParts(body) });
+    } else if (el.matches('.added') && el.querySelector(':scope > .group-head')) {
+      // An added group is named by its head, and its settings are its rows; one of a single switch is a row (lib/kit/AddedGroup.svelte).
+      const body = el.querySelector(':scope > .rows');
+      parts.push({ kind: 'group', el, text: partText(el.querySelector(':scope > .group-head')), children: body ? readParts(body) : [] });
     } else if (el.tagName === 'HR') {
       parts.push({ kind: 'rule', el, text: '' });
     } else if (el.matches('.row-sub, .mini-label')) {

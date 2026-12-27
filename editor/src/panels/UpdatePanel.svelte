@@ -3,13 +3,14 @@
   import { getContext } from 'svelte';
   import { ta, taApiError } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
-  import Fold from '../lib/rows/Fold.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import EmptyState from '../lib/rows/EmptyState.svelte';
   import ErrorLine from '../lib/rows/ErrorLine.svelte';
   import ReleaseNotes from '../lib/ReleaseNotes.svelte';
   import ReadingWindow from '../lib/ReadingWindow.svelte';
-  import Choice from '../lib/Choice.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import { TEST_CASES } from '../lib/test-update.js';
   import HeadersWindow from './update/HeadersWindow.svelte';
   import { releaseLabel, parseNotes, plainText } from '../lib/release-notes.js';
@@ -209,7 +210,7 @@
   {:else if updateInfo}
     {#if updateInfo.test}
       <!-- The test update on the local server, and the case it shows -->
-      <Choice label={ta('update.test.case')} title={ta('update.test.tip')} value={ed.updateTestCase}
+      <ChoiceRow label={ta('update.test.case')} title={ta('update.test.tip')} value={ed.updateTestCase}
         options={TEST_CASES.map((kind) => [kind, ta(`update.test.case.${kind}`)])} onchange={(kind) => ed.setUpdateTestCase(kind)} />
     {/if}
     <div class="update-versions">
@@ -318,7 +319,7 @@
         {ta('update.run', { target: updateInfo.target })}
       </button>
       {#if headersWritten || updateInfo.changes.some((c) => !c.atom)}
-        <div class="ctl-row update-opt-head">
+        <div class="update-opt-head">
           <SubHeading text={ta('update.optionalTitle')} />
           <span class="mini-label">{ta('update.keepMine')}</span>
         </div>
@@ -364,10 +365,7 @@
   <!-- The media files at the root of media/, and the tidy that moves them into the folders of their kind, while there is something to tidy -->
   {#if ed.mediaRootCount}
   <Fold id="media" surface="update" title={ta('group.siteMedia')} tip={ta('tip.site.media')} value={ta('site.mediaRootShort', { n: ed.mediaRootCount })}>
-    <div class="ctl-row" data-tip={ta('tip.site.mediaRoot')}>
-      <span>{ta('lbl.mediaRoot')}</span>
-      <span class="gridmenu-value">{ed.mediaRootCount}</span>
-    </div>
+    <Row label={ta('lbl.mediaRoot')} title={ta('tip.site.mediaRoot')} value={`${ed.mediaRootCount}`} />
     <button class="ghost action tidy-media" class:armed={tidyArmed} disabled={ed.mediaBusy || ed.updateBusy || !ed.auth?.allowed}
       data-tip={ed.dirty ? ta('tip.media.tidyDirty') : ta('tip.media.tidy')} onclick={pressTidy}
       onpointerleave={(e) => { if (e.pointerType === 'mouse') disarmTidy(); }} onblur={disarmTidy}

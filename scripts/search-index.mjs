@@ -47,7 +47,17 @@ function tagEnd(text, at) {
 }
 
 /** The row names a stretch of markup draws: each `label={ta('…')}`, in order, an icon button's name or a help text's left out. */
-const labelsIn = (text) => [...text.matchAll(/\blabel=\{ta\('([\w.-]+)'/g)].map((m) => m[1]).filter((key) => !/^(?:tip|format|hint)\./.test(key));
+const labelsIn = (text) => [...text.matchAll(/\blabel=\{ta\('([\w.-]+)'\)/g)].map((m) => m[1]).filter((key) => !/^(?:tip|format|hint)\./.test(key));
+
+/** The row names a component draws from a list of its script, `{#each items as item}` with `label={item.label}`: the names the list holds. */
+function listLabels(markup, src) {
+  return [...markup.matchAll(/\{#each (\w+) as (\w+)/g)]
+    .filter(([, , item]) => markup.includes(`label={${item}.label}`))
+    .flatMap(([, list]) => {
+      const at = src.search(new RegExp(`\\bconst ${list} = `));
+      return at < 0 ? [] : [...src.slice(at, src.indexOf(';\n', at)).matchAll(/\blabel: ta\('([\w.-]+)'\)/g)].map((m) => m[1]);
+    });
+}
 
 /** The panel parts a stretch of markup draws, by their file and the `part` each is drawn with. */
 function partsIn(text, imports) {
@@ -90,7 +100,7 @@ function partLabels(file, part, seen) {
   seen.add(key);
   const src = read(file);
   const markup = partMarkup(markupOf(src), part);
-  const rows = labelsIn(markup);
+  const rows = [...labelsIn(markup), ...listLabels(markup, src)];
   for (const inner of partsIn(markup, importsOf(src, file))) rows.push(...partLabels(inner.file, inner.part, seen));
   return rows;
 }

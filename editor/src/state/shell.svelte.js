@@ -1159,7 +1159,7 @@ const shown = (d) => d.checkVisibility?.() ?? d.getClientRects().length > 0;
 function spreadDone() {
   if (panelSubject() !== spreadSubject) return true;
   const open = new Set();
-  for (const d of panelEl?.querySelectorAll('details.group[data-fold-group]') ?? []) {
+  for (const d of panelEl?.querySelectorAll('details.fold[data-fold-group]') ?? []) {
     if (!d.open || !shown(d)) continue;
     if (open.has(d.dataset.foldGroup)) return false;
     open.add(d.dataset.foldGroup);
@@ -1168,7 +1168,7 @@ function spreadDone() {
 }
 
 function syncPanelFolds() {
-  const groups = panelEl?.querySelectorAll('details.group') ?? [];
+  const groups = panelEl?.querySelectorAll('details.fold') ?? [];
   panelHasGroups = groups.length > 0;
   panelAllOpen = allOpen(groups);
   if (folds.spread) settleSpread();
@@ -1185,22 +1185,22 @@ function settleSpread() {
 async function togglePanelGroups() {
   const open = !panelAllOpen;
   // Folds that open one at a time share a name, and the browser closes the others as each opens: their names go first.
-  if (open && panelEl?.querySelector('details.group[data-fold-group]')) {
+  if (open && panelEl?.querySelector('details.fold[data-fold-group]')) {
     spreadSubject = panelSubject();
     folds.spread = true;
     await tick();
   }
   // A bare fold has no heading to open it again, so it stands open.
-  panelEl?.querySelectorAll('details.group:not(.bare)').forEach((d) => { d.open = open; });
+  panelEl?.querySelectorAll('details.fold:not(.bare)').forEach((d) => { d.open = open; });
   syncPanelFolds();
 }
 
 // A group that holds sub-folds gets a fold-all button of its own in its summary row, kept up by an observer as groups come and go.
 function decorateSubFolds(root) {
-  for (const group of root.querySelectorAll('details.group')) {
+  for (const group of root.querySelectorAll('details.fold')) {
     const summary = group.querySelector(':scope > summary');
     if (!summary || summary.querySelector('.fold-sub')) continue;
-    const subs = () => group.querySelectorAll(':scope > .group-items details.group');
+    const subs = () => group.querySelectorAll(':scope > .fold-rows details.fold');
     if (!subs().length) continue;
     const button = document.createElement('button');
     button.type = 'button';
@@ -1236,14 +1236,14 @@ export function effects() {
     tick().then(() => {
       if (foldFocus !== want) return;
       foldFocus = null;
-      const fold = panelEl?.querySelector(`details.group[data-fold="${CSS.escape(want.fold)}"]`);
+      const fold = panelEl?.querySelector(`details.fold[data-fold="${CSS.escape(want.fold)}"]`);
       if (!fold) return;
       if (want.press) {
-        fold.querySelector(':scope > .group-items > button')?.click();
+        fold.querySelector(':scope > .fold-rows > button')?.click();
         return;
       }
-      for (const other of panelEl.querySelectorAll('details.group[open]')) {
-        const topLevel = !other.parentElement?.closest('details.group');
+      for (const other of panelEl.querySelectorAll('details.fold[open]')) {
+        const topLevel = !other.parentElement?.closest('details.fold');
         if (topLevel && other !== fold && !other.contains(fold)) other.open = false;
       }
       // A panel opened by the menu is drawn in this same frame; the fold's closed style and size are read first, so its opening grows from the fold as it stands closed.
@@ -1251,17 +1251,17 @@ export function effects() {
       void fold.offsetHeight;
       fold.open = true;
       const part = want.part ? fold.querySelector(`[data-part="${CSS.escape(want.part)}"]`) : null;
-      part?.querySelector(':scope > [aria-expanded="false"]')?.click();
+      part?.querySelector(':scope > .top > [aria-expanded="false"]')?.click();
       // A row asked for by its name: the setting that holds the words, or the fold's own row around them, marked as the fold is.
-      const found = want.row ? [...fold.querySelectorAll('.group-items *')].filter((el) => !el.children.length && el.textContent.trim() === want.row) : [];
-      const named = found.find((el) => el.closest('.row-label, .choice-label, .st-name, label, legend')) ?? found[0] ?? null;
+      const found = want.row ? [...fold.querySelectorAll('.fold-rows *')].filter((el) => (!el.children.length || el.matches('.row-label')) && el.textContent.trim() === want.row) : [];
+      const named = found.find((el) => el.closest('.row-label, .st-name, label, legend')) ?? found[0] ?? null;
       let row = named?.closest('.setting') ?? named;
-      while (row && !row.classList.contains('setting') && row.parentElement && !row.parentElement.classList.contains('group-items')) row = row.parentElement;
+      while (row && !row.classList.contains('setting') && row.parentElement && !row.parentElement.classList.contains('fold-rows')) row = row.parentElement;
       const target = part ?? row ?? fold;
       const bring = () => target.scrollIntoView({ block: row ? 'center' : 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
       if (reducedMotion) bring();
       else setTimeout(bring, 260);
-      (part?.querySelector(':scope > [aria-expanded]') ?? fold.querySelector(':scope > summary'))?.focus({ preventScroll: true });
+      (part?.querySelector(':scope > .top > [aria-expanded]') ?? fold.querySelector(':scope > summary'))?.focus({ preventScroll: true });
       fold.classList.add('fold-lit');
       setTimeout(() => fold.classList.remove('fold-lit'), 1400);
       if (row) {
@@ -1291,7 +1291,7 @@ export function effects() {
     }
   });
 
-  // The drag mark on the root, where the row kit's drag reads it as a drag starts.
+  // The drag mark on the root, where the kit's drag reads it as a drag starts.
   $effect(() => {
     if (dragMark === 'line') document.documentElement.dataset.dragMark = 'line';
     else delete document.documentElement.dataset.dragMark;

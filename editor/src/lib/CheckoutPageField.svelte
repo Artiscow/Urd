@@ -3,7 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { holdsCheckout } from '$engine/shop.js';
-  import LinkField from './LinkField.svelte';
+  import LinkRow from './kit/LinkRow.svelte';
   import { linkOf, linkText } from './link-edit.js';
   import { checkoutChosen } from './basket-check.js';
   const ed = getContext('urd-editor');
@@ -35,5 +35,5 @@
   });
 </script>
 
-<LinkField {scope} {label} title={ta('tip.cart.checkout')} pagesOnly value={linkOf(from)}
-  placeholder={menuText || own || ''} lack={!chosen && own === '' ? ta('status.noShownCheckout') : ''} {onchange} />
+<LinkRow {scope} {label} title={ta('tip.cart.checkout')} pagesOnly value={linkOf(from)}
+  placeholder={menuText || own || undefined} lack={!chosen && own === '' ? ta('status.noShownCheckout') : ''} {onchange} />

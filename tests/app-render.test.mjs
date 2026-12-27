@@ -150,7 +150,7 @@ test('the Collections panel steps in, widens to two columns, or opens a table ov
   assert.match(render(App).body, /class="cl-collection/, 'the collections stand as rows');
   collectionsState.panelCollection = 'kaker';
   let body = render(App).body;
-  assert.match(body, /class="nav-item cl-row/, 'stepping in: the entries');
+  assert.match(body, /class="cl-row/, 'stepping in: the entries');
   assert.doesNotMatch(body, /coll-entry/, 'no entry yet');
   assert.match(body, /class="cl-tick tick-box/, 'each row has its tick box');
   assert.doesNotMatch(body, /class="sb[ "]/, 'no bar while nothing is ticked');
@@ -168,7 +168,7 @@ test('the Collections panel steps in, widens to two columns, or opens a table ov
   shellState.setCollectionsLayout('columns');
   body = render(App).body;
   assert.match(body, /panel-wide/, 'two columns widen the panel');
-  assert.match(body, /class="nav-item cl-row/, 'with the entries');
+  assert.match(body, /class="cl-row/, 'with the entries');
   assert.match(body, /coll-entry/, 'beside the chosen entry');
 
   shellState.setCollectionsLayout('table');

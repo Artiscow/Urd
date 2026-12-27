@@ -156,7 +156,7 @@ test('a component that draws emphasis draws it by weight, never in italics', () 
 
 test('slugs, colour codes, addresses and shortcuts stand in the fixed-width font, and figures are of even width', () => {
   const body = (name, sel) => rulesOf(name, readFileSync(SRC + name, 'utf8')).filter(([s]) => s === sel).map(([, b]) => b).join('\n');
-  for (const [name, sel] of [['lib/ColorPicker.svelte', '.cp-hex'], ['shell/PageSwitcher.svelte', '.page-path'], ['shell/PlaceField.svelte', '.pf-path'], ['lib/LinkDialog.svelte', '.ld-address']]) {
+  for (const [name, sel] of [['lib/ColorPicker.svelte', '.cp-hex'], ['shell/PageSwitcher.svelte', '.page-path'], ['shell/PlaceField.svelte', '.pf-path'], ['lib/LinkDialog.svelte', '.ld-body :global(.ld-address)']]) {
     assert.match(body(name, sel), /var\(--urd-font-mono\)/, `${name} ${sel}`);
   }
   const kbd = ADMIN.filter(([, sel]) => sel.split(',').some((s) => /(?:^|\s)kbd\b|\.kp-esc\b/.test(s.trim())))

@@ -2,7 +2,7 @@
   /* The waiting import's choices for matching rows and for unnamed entries, each shown only where it applies, then Cancel and Import. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import Choice from '../../lib/Choice.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
 
   const ed = getContext('urd-editor');
   /** inline: the table's bar, where the choices and the buttons stand in one row. */
@@ -17,12 +17,12 @@
 {#if plan}
   <div class="ic" class:ic-inline={inline}>
     {#if matches}
-      <Choice label={ta('csv.matched')} title={ta('tip.csv.matched')} value={session.matched}
+      <ChoiceRow label={ta('csv.matched')} title={ta('tip.csv.matched')} value={session.matched}
         options={['update', 'skip'].map((v) => [v, ta(`csv.matched.${v}`), ta(`tip.csv.matched.${v}`)])}
         onchange={(v) => ed.setCsvImport({ matched: v })} />
     {/if}
     {#if plan.counts.missing}
-      <Choice label={ta('csv.missing')} title={ta('tip.csv.missing')} value={session.missing}
+      <ChoiceRow label={ta('csv.missing')} title={ta('tip.csv.missing')} value={session.missing}
         options={['keep', 'remove'].map((v) => [v, ta(`csv.missing.${v}`), ta(`tip.csv.missing.${v}`)])}
         onchange={(v) => ed.setCsvImport({ missing: v })} />
     {/if}

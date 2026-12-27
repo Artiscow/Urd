@@ -257,7 +257,7 @@ test('the Nav and Footer panels draw the background editor', () => {
     draft.nav.style = { ...(draft.nav.style ?? {}), background: { version: 1, layers: allLayers() } };
     draft.footer = { ...(draft.footer ?? { version: 1, show: true, text: '', align: 'center' }), background: { version: 1, layers: allLayers() } };
     const body = draw(panels[name], name.toLowerCase(), draft);
-    assert.match(body, /card-list-item/, `${name}: the layers are drawn`);
+    assert.match(body, /<div class="card [^"]*" role="listitem"/, `${name}: the layers are drawn`);
   }
 });
 
@@ -304,7 +304,7 @@ test('the Properties panel renders a section with every setting on, and a select
   };
   let body = draw(panels.Properties, 'properties', structuredClone(site), section);
   assert.match(body, /panel-body/);
-  assert.match(body, /card-list-item/, 'the background layers are drawn');
+  assert.match(body, /<div class="card [^"]*" role="listitem"/, 'the background layers are drawn');
   assert.match(body, /900 px/, 'the section\'s own width stands in its group and beside its slider');
   assert.match(body, /type="range" min="320" max="1920" step="10" value="900"/, 'the own width has its slider');
   // On a full-width site «Full width» is the site's own, and is not offered; the content width stands in the phone view as well, since every setting shows in both views.
@@ -345,7 +345,7 @@ test('the dropdown\'s list opens with the chosen option in its middle, takes no 
   assert.equal((source.match(/<div class="dd-pop[^"]*"[^>]* data-tip=""/g) ?? []).length, 2, 'an empty title on the list in both branches: the row\'s tooltip names the setting, not each choice');
   assert.match(source, /function pick\(v\) \{\s*if \(!stay\) \{\s*if \(native\) popEl\?\.hidePopover\(\);\s*open = false;\s*\}\s*onchange\?\.\(v\);/);
   const image = readFileSync(new URL('../editor/src/menu/families/Image.svelte', import.meta.url), 'utf8');
-  assert.match(image, /<SelectRow stay label=\{ta\('lbl\.blend'\)\}/, 'the blends are tried one after another against the canvas');
+  assert.match(image, /<DropdownRow stay label=\{ta\('lbl\.blend'\)\}/, 'the blends are tried one after another against the canvas');
 });
 
 test('the section Properties draws its link name, with a suggestion from its first heading while it has none', () => {
@@ -374,7 +374,7 @@ test('the background editor renders a layer of every type, with the sizes, the s
     props: { bg: { mutate: noop, keyPrefix: 'bg', keyId: 'sec-1' }, layers },
     context: new Map([['urd-editor', handleFor('properties', structuredClone(site), { sectionBg: layers })]]),
   }).body;
-  assert.equal([...body.matchAll(/class="nav-item card-list-item/g)].length, layers.length, 'one card per layer');
+  assert.equal([...body.matchAll(/<div class="card [^"]*" role="listitem"/g)].length, layers.length, 'one card per layer');
 });
 
 test('the Collections, Plugins, History and Update panels render with content', () => {
@@ -411,10 +411,9 @@ test('Escape closes a list or a colour picker open inside the floating menu firs
   assert.match(shell, /if \(openInMenu\(\)\) return;\s*pageState\.blockMenu = null;/);
 });
 
-test('the element menu\'s rule for a label\'s parts leaves the colour picker\'s own fields alone, and the live phone\'s toggle shows when it is on', () => {
+test('no rule of the panels reaches the parts of a label, so a number field in the colour picker keeps its own look, and the live phone\'s toggle shows when it is on', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.panel-body :is\(\.emenu-col, \.emenu-pinned\) label:not\(\.gridmenu-snap\):not\(:where\(\.dd \*, \.cp \*, \.gp \*, \.mp \*, \.dp-overlay \*, \.choice \*, \.step-field \*, \.kit, \.kit \*\)\) > \* \{\s*flex: none;/, 'a number field in the picker shrinks beside its unit, so the per cent sign stays in its box');
-  assert.doesNotMatch(css, /label:not\(\.gridmenu-snap\) > \* \{/);
+  assert.doesNotMatch(css, /\.panel-body[^{,]*\blabel\b[^{,]*[>{]/);
   const phone = readFileSync(new URL('../editor/src/shell/LivePhone.svelte', import.meta.url), 'utf8');
   const icon = readFileSync(new URL('../editor/src/lib/kit/IconButton.svelte', import.meta.url), 'utf8');
   assert.match(icon, /\.btn-icon\.btn-icon:is\(\[aria-pressed='true'\], \[aria-expanded='true'\]\) \{[^}]*background: var\(--urd-color-chosen\);/, 'a toggle that is on stands on the fill of what is chosen');

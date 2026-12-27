@@ -1,17 +1,19 @@
 <script>
   /* The Nav panel's «Logo» fold: whether the bar shows the logo, as words, a picture or both, with the words' font and the picture's heights. */
   import { getContext } from 'svelte';
-  import Choice from '../../lib/Choice.svelte';
-  import Dropdown from '../../lib/kit/Dropdown.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { fontChoices } from '$engine/fonts.js';
   import { ICONS } from '../../lib/icons.js';
   import { squareBeside } from '../../lib/square-beside.js';
   import NavLogoPhone from './NavLogoPhone.svelte';
-  import { adminIcon } from '$engine/admin-icons.js';
+  import { LOGO_SIZE, LOGO_TEXT_SIZE } from '../../lib/nav-size.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
   const { compressOrTrim, imageErrorText, setStatus, siteMutate } = ed;
@@ -83,31 +85,21 @@
 <SwitchRow label={ta('lbl.logoShow')} title={ta('tip.nav.logoShow')} checked={siteDraft.nav.logo?.show !== false}
   onchange={(on) => setLogoShown(on)} />
 {#if siteDraft.nav.logo?.show !== false}
-  <Choice label={ta('common.type')} value={siteDraft.nav.logo?.type ?? 'text'}
+  <ChoiceRow label={ta('common.type')} value={siteDraft.nav.logo?.type ?? 'text'}
     options={[['text', ta('blocks.text')], ['image', ta('blocks.image')], ['both', ta('opt.logo.both')]]}
     onchange={(v) => setLogoType(v)} />
   {#if (siteDraft.nav.logo?.type ?? 'text') !== 'image'}
-    <input value={siteDraft.nav.logo?.value ?? ''} placeholder={ta('ph.nav.logoName')}
-      oninput={(e) => setLogo({ value: e.target.value })} />
-    <!-- Style row like a word processor: font | px | B I -->
-    <span class="toolbar-row">
-      <Dropdown title={ta('tip.nav.logoFont')}
-        value={siteDraft.nav.logo?.font ?? ''}
-        options={fontChoices(ta, [['', ta('common.inherit')]])}
-        onchange={(v) => setLogo({ font: v || undefined })} />
-      <input type="number" class="tb-num" min="8" max="96" placeholder="px"
-        data-tip={ta('tip.nav.textSize')} aria-label={ta('tip.nav.textSize')}
-        value={siteDraft.nav.logo?.textSize ?? ''}
-        onchange={(e) => setLogo({ textSize: e.target.value ? Number(e.target.value) : undefined })} />
-      <button class="tbtn" data-tip={ta('format.bold')} aria-label={ta('format.bold')} class:active={siteDraft.nav.logo?.bold !== false} aria-pressed={siteDraft.nav.logo?.bold !== false}
-        onclick={() => setLogo({ bold: siteDraft.nav.logo?.bold === false })}>{@html adminIcon('bold')}</button>
-      <button class="tbtn" data-tip={ta('format.italic')} aria-label={ta('format.italic')} class:active={Boolean(siteDraft.nav.logo?.italic)} aria-pressed={Boolean(siteDraft.nav.logo?.italic)}
-        onclick={() => setLogo({ italic: !siteDraft.nav.logo?.italic })}>{@html adminIcon('italic')}</button>
-    </span>
+    <TextRow label={ta('ph.nav.logoName')} value={siteDraft.nav.logo?.value ?? ''} oninput={(e) => setLogo({ value: e.target.value })} />
+    <DropdownRow label={ta('calendar.fieldFont')} title={ta('tip.nav.logoFont')} value={siteDraft.nav.logo?.font ?? ''} options={fontChoices(ta, [['', ta('common.inherit')]])}
+      onchange={(v) => setLogo({ font: v || undefined })} />
+    <NumberRow label={ta('lbl.navPhoneLogoText')} title={ta('tip.nav.textSize')} value={siteDraft.nav.logo?.textSize} min={LOGO_TEXT_SIZE.min} max={LOGO_TEXT_SIZE.max} unit="px" empty={ta('common.inherit')}
+      onchange={(n) => setLogo({ textSize: n ?? undefined })} />
+    <SwitchRow label={ta('format.bold')} checked={siteDraft.nav.logo?.bold !== false} onchange={(on) => setLogo({ bold: on })} />
+    <SwitchRow label={ta('format.italic')} checked={Boolean(siteDraft.nav.logo?.italic)} onchange={(on) => setLogo({ italic: on })} />
   {/if}
   {#if (siteDraft.nav.logo?.type ?? 'text') !== 'text'}
     {@const logoSrc = siteDraft.nav.logo?.type === 'image' ? siteDraft.nav.logo?.value : siteDraft.nav.logo?.image}
-    <!-- The image as a thumbnail as tall as its picker and the file's row beside it, then the three sizes on one row -->
+    <!-- The image as a thumbnail as tall as its picker and the file's row beside it, then its heights and its rounding -->
     <div class="logo-pick">
       <span class="logo-thumb" {@attach squareBeside}>
         {#if logoSrc}<img src={logoSrc} alt="" />{/if}
@@ -125,25 +117,15 @@
         {/if}
       </span>
     </div>
-    <div class="ctl-triple">
-      <div class="ctl-field" data-tip={ta('tip.nav.logoHeight')}>
-        <span class="mini-label">{ta('lbl.height')}</span>
-        <input type="number" class="tb-num" min="12" max="128"
-          value={siteDraft.nav.logo?.size ?? 32}
-          onchange={(e) => setLogo({ size: Number(e.target.value) })} />
-      </div>
-      <NavLogoPhone />
-      <div class="ctl-field" data-tip={ta('tip.nav.logoRadius')}>
-        <span class="mini-label">{ta('lbl.rounding')}</span>
-        <input type="number" class="tb-num" min="0" max="64"
-          value={siteDraft.nav.logo?.radius ?? 0}
-          onchange={(e) => setLogo({ radius: Number(e.target.value) })} />
-      </div>
-    </div>
+    <NumberRow label={ta('lbl.height')} title={ta('tip.nav.logoHeight')} value={siteDraft.nav.logo?.size ?? 32} min={LOGO_SIZE.min} max={LOGO_SIZE.max} unit="px"
+      onchange={(n) => setLogo({ size: n })} />
+    <NavLogoPhone />
+    <NumberRow label={ta('lbl.rounding')} title={ta('tip.nav.logoRadius')} value={siteDraft.nav.logo?.radius ?? 0} min={0} max={64} unit="px"
+      onchange={(n) => setLogo({ radius: n })} />
   {/if}
   {#if siteDraft.nav.logo?.type === 'both'}
     <Setting key="order">
-      <Choice label={ta('lbl.order')} value={siteDraft.nav.logo?.order ?? 'image-first'}
+      <ChoiceRow label={ta('lbl.order')} value={siteDraft.nav.logo?.order ?? 'image-first'}
         options={[['image-first', ta('opt.logo.imageFirst')], ['text-first', ta('opt.logo.textFirst')]]}
         onchange={(v) => setLogo({ order: v })} />
     </Setting>

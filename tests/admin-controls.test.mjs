@@ -23,16 +23,15 @@ const ruleOf = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((o
 
 /** What is typed in, everywhere in the admin outside the kit: the panels' fields, and the pickers' and the windows' own. */
 const FIELDS = [
-  ['app.css', ".panel-body input[type='text']"], ['app.css', '.panel-body textarea'], ['app.css', '.panel-body .field-filled'],
-  ['app.css', ".setup-card input:not([type='color'])"], ['app.css', '.sizestep input'], ['app.css', '.device-own-fields .tb-num'], ['app.css', '.entry-chips'],
+  ['app.css', '.panel-body input:not([type])'], ['app.css', '.drafts-window input:not([type])'],
+  ['app.css', ".setup-card input:not([type='color'])"], ['app.css', '.device-own-fields .tb-num'], ['app.css', '.entry-chips'],
   ['lib/ColorPicker.svelte', '.cp-num'], ['lib/ColorPicker.svelte', '.cp-hex'], ['lib/ColorPicker.svelte', '.cp-set-name'],
   ['lib/ColourSetMaker.svelte', '.sm-field'], ['lib/ColourSetMaker.svelte', '.sm-text'], ['lib/DatePicker.svelte', '.dp-time input'],
-  ['lib/PictureEditor.svelte', '.pe-text textarea'], ['lib/RichLine.svelte', '.rich-line'], ['lib/TextToolbar.svelte', '.tb-num'],
-  ['panels/collections/CollectionMenu.svelte', '.cm-input'], ['panels/collections/SizePresets.svelte', '.sp-fields input'], ['shell/RedirectsDialog.svelte', '.rd-paste textarea'], ['panels/pages/PageSettingsTable.svelte', '.pt-cell'],
-  ['settings/SettingControl.svelte', '.st-text'],
+  ['lib/RichLine.svelte', '.rich-line'], ['lib/TextToolbar.svelte', '.tb-num'],
+  ['panels/collections/CollectionMenu.svelte', '.cm-input'], ['shell/RedirectsDialog.svelte', '.rd-paste textarea'], ['panels/pages/PageSettingsTable.svelte', '.pt-cell'],
 ];
 /** What the kit does not draw yet and is pressed, with a fill of its own. */
-const PRESSED = [['app.css', '.ghost'], ['app.css', '.menu-row'], ['app.css', '.nav-item'], ['lib/LinkField.svelte', '.link-field'], ['lib/DatePicker.svelte', '.dp-btn'], ['lib/rows/PanelLinkRow.svelte', '.row-link'], ['lib/GlyphPicker.svelte', '.gp-swatch'], ['app.css', '.fold-all'], ['app.css', '.cap-chip'], ['app.css', '.mp-trigger.lbtn-mark'], ['app.css', '.mp-trigger.lrow-tile']];
+const PRESSED = [['app.css', '.ghost'], ['panels/collections/EntryList.svelte', '.cl-row'], ['lib/DatePicker.svelte', '.dp-btn'], ['lib/GlyphPicker.svelte', '.gp-swatch'], ['app.css', '.fold-all'], ['app.css', '.mp-trigger.lbtn-mark'], ['app.css', '.mp-trigger.lrow-tile']];
 
 test('outside the kit too, what is typed in stands sunk with an edge on all four sides, and a button and a row that opens something stand raised', () => {
   for (const [name, sel] of FIELDS) {
@@ -111,15 +110,15 @@ test('an open tab that swaps the rows under it stands on the fill of what is cho
   assert.deepEqual(files.filter((f) => rulesOf(f).some(([s]) => s.includes('data-admin-small-tabs')) && !known.includes(f)), [], 'the setting reaches small tabs alone');
   for (const [name, words] of DRAWN_SMALL) {
     const text = readFileSync(SRC + name, 'utf8');
-    const drawn = [...text.matchAll(/<(Choice|Tabs|Segments)\b[^\n]*/g)].filter(([line]) => line.includes(words));
+    const drawn = [...text.matchAll(/<(ChoiceRow|Tabs|Segments)\b[^\n]*/g)].filter(([line]) => line.includes(words));
     assert.equal(drawn.length, 1, `${name} draws ${words} once`);
-    assert.match(drawn[0][0], /^<(?:Choice tabs|Tabs small) /, `${name} ${words}`);
+    assert.match(drawn[0][0], /^<(?:ChoiceRow tabs|Tabs small) /, `${name} ${words}`);
   }
   const menu = readFileSync(`${SRC}menu/ElementMenu.svelte`, 'utf8');
   const own = menu.match(/<Tabs class="emenu-tabs"[^\n]*/)?.[0] ?? '';
   assert.ok(own && !/\bsmall\b/.test(own), 'a block\'s own tabs are no small tabs');
   assert.match(menu, /id: 'videoSource',[^\n]* tabs: true,/, 'a video\'s source is small tabs in Pinned too');
-  assert.match(menu, /<Choice tabs=\{item\.tabs\} /, 'and Pinned draws it so');
+  assert.match(menu, /<ChoiceRow tabs=\{item\.tabs\} /, 'and Pinned draws it so');
   const radio = swapped('lib/LinkDialog.svelte', '.ld-kind.on input');
   assert.match(radio, /color: inherit;\s*accent-color: currentColor;/, 'the chosen kind\'s mark has the colour of its words');
   assert.match(radio, /--urd-line-in: 2px;/, 'and its focus line stands outside it');
@@ -186,5 +185,17 @@ test('an icon button that cannot be used, a bin among them, shows its icon in ev
       const ratio = contrast(mix(fill, t.text, words), fill);
       assert.ok(ratio >= 2.6 && ratio < inUse, `${id} ${v} on ${ground}: ${ratio.toFixed(2)}:1`);
     }
+  }
+});
+
+test('a press on the chosen part of a segmented choice writes nothing', () => {
+  assert.match(readFileSync(`${SRC}lib/kit/Segments.svelte`, 'utf8'), /onclick=\{\(\) => \{ if \(!on\) onchange\(v\); \}\}/);
+});
+
+test('a text field of the kit takes its value and never binds it', () => {
+  for (const name of ['TextField', 'TextRow']) {
+    const src = readFileSync(`${SRC}lib/kit/${name}.svelte`, 'utf8');
+    assert.match(src, /\bvalue = ''/, name);
+    assert.doesNotMatch(src, /bind:value/, name);
   }
 });

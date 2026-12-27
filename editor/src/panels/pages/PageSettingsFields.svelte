@@ -3,12 +3,16 @@
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../../lib/icons.js';
-  import Choice from '../../lib/Choice.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
 
   const ed = getContext('urd-editor');
+  const uid = $props.id();
   /** id: the page; grouped: each part a fold-out group, not a heading; wide: the pairs side by side; actions: the page's own actions at the end. */
   let { id, grouped = false, wide = false, actions = true } = $props();
 
@@ -73,20 +77,15 @@
 
 {#snippet nameAndAddress()}
   <div class="ps-pair">
-    <label class="field-stack" data-tip={nameError ?? ta('tip.pages.title')}>{ta('lbl.pageName')}
-      <input value={ed.pageFieldValue(entry, 'title')} aria-invalid={nameError ? 'true' : undefined}
-        oninput={(e) => ed.typePageField(id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(entry, 'title', e.target.value)} />
-    </label>
+    <TextRow label={ta('lbl.pageName')} title={nameError ?? ta('tip.pages.title')} value={ed.pageFieldValue(entry, 'title')} invalid={Boolean(nameError)}
+      oninput={(e) => ed.typePageField(id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(entry, 'title', e.target.value)} />
     {#if front}
-      <div class="ps-field" data-tip={ta('tip.pages.homeLocked')}>
-        <span class="ps-name">{ta('lbl.pageAddress')}</span>
-        <span class="ps-address ps-locked"><span class="ps-slash">/</span></span>
-      </div>
+      <Row over label={ta('lbl.pageAddress')} title={ta('tip.pages.homeLocked')}><span class="ps-address ps-locked"><span class="ps-slash">/</span></span></Row>
     {:else}
-      <label class="field-stack" data-tip={addressError ?? ta('tip.pages.slug')}>{ta('lbl.pageAddress')}
-        <span class="ps-address"><span class="ps-slash" aria-hidden="true">/</span><input value={ed.pageFieldValue(entry, 'slug')} aria-invalid={addressError ? 'true' : undefined}
+      <Row over label={ta('lbl.pageAddress')} labelId="{uid}-address" title={addressError ?? ta('tip.pages.slug')}>
+        <span class="ps-address"><span class="ps-slash" aria-hidden="true">/</span><TextField value={ed.pageFieldValue(entry, 'slug')} aria-labelledby="{uid}-address" invalid={Boolean(addressError)}
           oninput={(e) => ed.typePageField(id, 'slug', e.target.value)} onchange={(e) => ed.commitPageField(entry, 'slug', e.target.value)} /></span>
-      </label>
+      </Row>
     {/if}
   </div>
   {#if oldAddress}
@@ -111,35 +110,28 @@
   </div>
   {#if !navOn}
     <!-- How the menu is reached on this page: the site's one choice, shown where it applies -->
-    <Choice label={ta('lbl.navReachedBy')} title={ta('tip.nav.hideMode')} value={siteDraft.nav.hideMode ?? 'hidden'}
+    <ChoiceRow label={ta('lbl.navReachedBy')} title={ta('tip.nav.hideMode')} value={siteDraft.nav.hideMode ?? 'hidden'}
       options={ed.NAV_HIDE_MODE_OPTIONS} onchange={ed.setNavHideMode} />
   {/if}
 {/snippet}
 
 {#snippet search()}
   <div class="ps-pair">
-    <label class="field-stack" data-tip={ta('tip.seo.searchTitle')}>{ta('lbl.searchTitle')}
-      <input value={meta.searchTitle} placeholder={entry?.title ?? ''} onchange={(e) => ed.setPageMeta(id, 'searchTitle', e.target.value)} />
-    </label>
-    <div class="ps-field" data-tip={ta('tip.site.titleFormat')}>
-      <span class="ps-name">{ta('lbl.titleResult')}</span>
-      <output class="ps-result">{ed.pageTitleOf(id)}</output>
-    </div>
+    <TextRow label={ta('lbl.searchTitle')} title={ta('tip.seo.searchTitle')} value={meta.searchTitle} placeholder={entry?.title ?? ''}
+      onchange={(e) => ed.setPageMeta(id, 'searchTitle', e.target.value)} />
+    <Row over label={ta('lbl.titleResult')} title={ta('tip.site.titleFormat')}><output class="ps-result">{ed.pageTitleOf(id)}</output></Row>
   </div>
-  <label class="field-stack" data-tip={ta('tip.seo.description')}>{ta('lbl.seoDescription')}
-    <!-- An empty field says in grey what the description is and where it shows -->
-    <textarea rows="2" value={meta.description} placeholder={ta('ph.seo.description')} onchange={(e) => ed.setPageMeta(id, 'description', e.target.value)}></textarea>
-  </label>
+  <!-- An empty field says in grey what the description is and where it shows -->
+  <TextRow lines={2} label={ta('lbl.seoDescription')} title={ta('tip.seo.description')} value={meta.description} placeholder={ta('ph.seo.description')}
+    onchange={(e) => ed.setPageMeta(id, 'description', e.target.value)} />
   <SwitchRow label={ta('lbl.hideFromSearch')} title={ta('tip.seo.hideFromSearch')} checked={entry?.noindex === true} onchange={(on) => ed.setPageNoindex(on, id)} />
 {/snippet}
 
 {#snippet sharing()}
   <div class="ps-pair">
-    <label class="field-stack" data-tip={ta('tip.seo.ogTitle')}>{ta('lbl.ogTitle')}
-      <input value={meta.ogTitle} placeholder={meta.searchTitle || entry?.title || ''} onchange={(e) => ed.setPageMeta(id, 'ogTitle', e.target.value)} />
-    </label>
-    <div class="ps-field" data-tip={ta('tip.seo.ogImage')}>
-      <span class="ps-name">{ta('lbl.ogImage')}</span>
+    <TextRow label={ta('lbl.ogTitle')} title={ta('tip.seo.ogTitle')} value={meta.ogTitle} placeholder={meta.searchTitle || entry?.title || ''}
+      onchange={(e) => ed.setPageMeta(id, 'ogTitle', e.target.value)} />
+    <Row over label={ta('lbl.ogImage')} title={ta('tip.seo.ogImage')}>
       <span class="ps-image">
         {#if meta.ogImage}<img class="ps-thumb" src={meta.ogImage} alt={ta('lbl.ogImage')} />{/if}
         <label class="ghost filepick ps-pick" data-tip={ta('tip.seo.ogImage')}>
@@ -151,12 +143,11 @@
           <IconButton icon={ICONS.bin} danger label={ta('tip.seo.removeOgImage')} onclick={() => ed.setPageShareImage(id, '', null)} />
         {/if}
       </span>
-    </div>
+    </Row>
   </div>
-  <label class="field-stack" data-tip={ta('tip.seo.ogDescription')}>{ta('lbl.ogDescription')}
-    <!-- An empty field shows in grey the description it falls back to, or with none to fall back to, what the field is for -->
-    <textarea rows="2" value={meta.ogDescription} placeholder={meta.description || ta('ph.seo.ogDescription')} onchange={(e) => ed.setPageMeta(id, 'ogDescription', e.target.value)}></textarea>
-  </label>
+  <!-- An empty field shows in grey the description it falls back to, or with none to fall back to, what the field is for -->
+  <TextRow lines={2} label={ta('lbl.ogDescription')} title={ta('tip.seo.ogDescription')} value={meta.ogDescription} placeholder={meta.description || ta('ph.seo.ogDescription')}
+    onchange={(e) => ed.setPageMeta(id, 'ogDescription', e.target.value)} />
 {/snippet}
 
 {#snippet thePage()}
@@ -202,8 +193,10 @@
     align-content: start;
   }
 
+  /* The heading stands over its rows' names */
   .ps-head {
     margin: 0;
+    padding-inline: 8px;
   }
 
   /* Each part but the first stands under a rule, so the three read as three */
@@ -232,30 +225,11 @@
     align-items: stretch;
   }
 
-  /* A switch's name on one line, so the tiles in the row stand the same height */
-  .ps-wide .ps-switches :global(.gridmenu-snap) {
+  /* Side by side, each switch stands on a faint tile with its name, on one line, so a switch is never read as the next one's */
+  .ps-wide .ps-switches :global(.row-switch) {
     white-space: nowrap;
-  }
-
-  /* In the dialog's width every switch stands on its own faint tile with its name, so a switch is never read as the next one's */
-  .ps-wide :global(.gridmenu-snap) {
-    padding: 0.55rem 0.75rem;
     background: var(--urd-wash-1);
     --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid var(--urd-wash-3);
-    border-radius: 8px;
-  }
-
-  /* A field that is not a text field, laid out as the labelled fields are: its name, then the thing itself */
-  .ps-field {
-    display: grid;
-    gap: 5px;
-    min-width: 0;
-    font-size: 0.85rem;
-  }
-
-  .ps-name {
-    min-width: 0;
   }
 
   /* The title the format gives, at a field's height on a faint surface */
@@ -290,9 +264,7 @@
     pointer-events: none;
   }
 
-  .ps-fields .ps-address > input {
-    flex: 1;
-    min-width: 0;
+  .ps-address > :global(input) {
     padding-left: 1.35rem;
     font-family: inherit;
   }

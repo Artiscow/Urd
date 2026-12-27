@@ -1,5 +1,5 @@
 /**
- * A group of the site's settings for the row kit's fold: its defaults, its reset, and each setting's mark and own reset.
+ * A group of the site's settings for the kit's fold: its defaults, its reset, and each setting's mark and own reset.
  * A reset takes the fields away.
  */
 

@@ -21,7 +21,7 @@ function scrollerOf(node) {
 
 /**
  * Follows `node` into view as it opens.
- * @param {Element | null | undefined} node What opened: a fold (details.group), the foot of one with its list, or a capability's card just added
+ * @param {Element | null | undefined} node What opened: a fold, the foot of one with its list, or a group just added
  */
 export function followOpen(node) {
   if (!node) return;

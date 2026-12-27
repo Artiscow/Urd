@@ -2,9 +2,12 @@
   /* The Legal panel: who runs the site (site.contact), the privacy page and the terms of sale, a fold each with its state. */
   import { getContext, tick } from 'svelte';
   import Dropdown from '../lib/kit/Dropdown.svelte';
-  import Fold from '../lib/rows/Fold.svelte';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
-  import SubHeading from '../lib/rows/SubHeading.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
+  import NumberField from '../lib/kit/NumberField.svelte';
+  import Segments from '../lib/kit/Segments.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import ContactFields from './legal/ContactFields.svelte';
   import { ta } from '$engine/i18n.js';
@@ -128,13 +131,19 @@
   {/if}
 {/snippet}
 
-{#snippet pageChoice(label, tip, value, onchange, page)}
-  <div class="legal-page-row">
-    <SelectRow {label} title={tip} {value} options={pageOptions(value)} {onchange} />
-    {#if page}
-      <IconButton icon={ICONS.pencil} label={ta('tip.legal.openPage')} onclick={() => ed.selectPage(page)} />
-    {/if}
-  </div>
+{#snippet help(title, open)}
+  <button type="button" class="help-chip" data-tip={ta('hint.how', { title: ta(title) })} aria-label={ta('hint.how', { title: ta(title) })} onclick={(e) => open(e.currentTarget)}>{@html adminIcon('help')}</button>
+{/snippet}
+
+{#snippet pageChoice(id, label, tip, value, onchange, page)}
+  <Row over {label} title={tip} labelId="legal-page-{id}">
+    <span class="page-choice">
+      <Dropdown {value} options={pageOptions(value)} {onchange} labelledby="legal-page-{id}" />
+      {#if page}
+        <IconButton icon={ICONS.pencil} label={ta('tip.legal.openPage')} onclick={() => ed.selectPage(page)} />
+      {/if}
+    </span>
+  </Row>
 {/snippet}
 
 <div class="panel-body">
@@ -145,13 +154,15 @@
     <ContactFields missing={legal?.who.missing ?? []} />
   </Fold>
   <Fold id="privacy" surface="legal" title={ta('legal.group.privacy')} tip={ta('tip.legal.privacy')} value={privacyChip}>
-    {@render pageChoice(ta('lbl.footerPrivacy'), ta('tip.footer.privacy'), siteDraft.footer?.privacyPage ?? '', setPrivacyPage, legal?.privacy.page)}
+    {@render pageChoice('privacy', ta('lbl.footerPrivacy'), ta('tip.footer.privacy'), siteDraft.footer?.privacyPage ?? '', setPrivacyPage, legal?.privacy.page)}
     {#if legal && !legal.privacy.page}
       <button type="button" class="ghost action" data-tip={ta('tip.legal.makePage')} onclick={() => makePage('privacy')}>{@html ICONS.plus} {ta('ui.makePrivacyPage')}</button>
     {/if}
     {#if legal?.privacy.cloudflare}
       <!-- Cloudflare counts the visits by itself: the privacy page tells it, and the «?» says how it is turned off -->
-      <div class="legal-cf" data-tip={ta('tip.legal.cloudflare')}><span>{ta('legal.cloudflare')}</span><button type="button" class="help-chip legal-help" data-tip={ta('hint.how', { title: ta('hint.cloudflare.title') })} aria-label={ta('hint.how', { title: ta('hint.cloudflare.title') })} onclick={(e) => cloudflareHelp(e.currentTarget)}>{@html adminIcon('help')}</button></div>
+      <Row label={ta('legal.cloudflare')} title={ta('tip.legal.cloudflare')}>
+        {#snippet aside()}{@render help('hint.cloudflare.title', cloudflareHelp)}{/snippet}
+      </Row>
     {/if}
     <!-- How long the association keeps each kind the site has; one not decided is marked, as the privacy page says it is not decided -->
     {#if legal?.privacy.kinds.length}
@@ -159,14 +170,13 @@
       {#each legal.privacy.kinds as kind (kind)}
         {@const kept = retentionOf(siteDraft, kind)}
         {@const shown = keepShown(kind)}
-        <!-- The name labels the dropdown by id, so the «?» beside it (orders) stays a button of its own, outside what a press on the name reaches -->
-        <div class="legal-keep" data-tip={ta(`tip.legal.keep.${kind}`)}><span><span id={`legal-keep-${kind}`}>{ta(`legal.keep.${kind}`)}</span>{#if !kept}<span class="legal-need-dot" data-tip={ta('tip.legal.undecided')} aria-hidden="true"></span>{/if}{#if kind === 'orders'}<button type="button" class="help-chip legal-help" data-tip={ta('hint.how', { title: ta('hint.orders.title') })} aria-label={ta('hint.how', { title: ta('hint.orders.title') })} onclick={(e) => ordersHelp(e.currentTarget)}>{@html adminIcon('help')}</button>{/if}</span>
-          <Dropdown value={shown?.until ?? ''} labelledby={`legal-keep-${kind}`} options={keepOptions(kind).map(([v, key]) => [v, ta(key)])} onchange={(v) => setKeepChoice(kind, v)} /></div>
+        {#snippet ordersAside()}{@render help('hint.orders.title', ordersHelp)}{/snippet}
+        <DropdownRow label={ta(`legal.keep.${kind}`)} title={ta(`tip.legal.keep.${kind}`)} need={kept ? '' : ta('tip.legal.undecided')} aside={kind === 'orders' ? ordersAside : undefined}
+          value={shown?.until ?? ''} options={keepOptions(kind).map(([v, key]) => [v, ta(key)])} onchange={(v) => setKeepChoice(kind, v)} />
         {#if shown?.until === 'period'}
-          <div class="field-pair">
-            <input type="number" min="1" max={RETENTION_MAX} step="1" value={shown.count ?? ''} aria-label={ta('lbl.keepCount')} data-tip={ta('tip.legal.keepCount')}
-              onchange={(e) => { e.currentTarget.value = String(setKeepPeriod(kind, { count: e.currentTarget.value }) ?? ''); }} />
-            <Dropdown value={shown.unit} title={ta('tip.legal.keepUnit')} options={[['months', ta('opt.keep.months')], ['years', ta('opt.keep.years')]]}
+          <div class="period">
+            <NumberField label={ta('lbl.keepCount')} title={ta('tip.legal.keepCount')} value={shown.count} empty="" min={1} max={RETENTION_MAX} onchange={(count) => setKeepPeriod(kind, { count })} />
+            <Segments fill label={ta('tip.legal.keepUnit')} value={shown.unit} options={[['months', ta('opt.keep.months')], ['years', ta('opt.keep.years')]]}
               onchange={(v) => setKeepPeriod(kind, { unit: v })} />
           </div>
         {/if}
@@ -175,10 +185,30 @@
   </Fold>
   {#if legal?.terms.shown}
     <Fold id="terms" surface="legal" title={ta('legal.group.terms')} tip={ta('tip.legal.terms')} value={termsChip}>
-      {@render pageChoice(ta('settings.termsPage'), ta('tip.settings.termsPage'), siteDraft.site.commerce?.termsPage ?? '', setTermsPage, legal.terms.page)}
+      {@render pageChoice('terms', ta('settings.termsPage'), ta('tip.settings.termsPage'), siteDraft.site.commerce?.termsPage ?? '', setTermsPage, legal.terms.page)}
       {#if !legal.terms.page}
         <button type="button" class="ghost action" data-tip={ta('tip.legal.makePage')} onclick={() => makePage('terms')}>{@html ICONS.plus} {ta('ui.makeTermsPage')}</button>
       {/if}
     </Fold>
   {/if}
 </div>
+
+<style>
+  .page-choice {
+    display: flex;
+    gap: 6px;
+  }
+
+  .page-choice > :global(.dd) {
+    flex: 1;
+    min-width: 0;
+  }
+
+  /* A keeping period's number beside its unit, under the choice they belong to */
+  .period {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px;
+    padding-inline: 8px;
+  }
+</style>

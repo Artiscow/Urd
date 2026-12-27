@@ -3,10 +3,10 @@
   import { getContext, setContext } from 'svelte';
   import { makeGroupHelpers } from '../groups.js';
   import { RIBBON_MOTION_STANDARD } from '../options.js';
-  import Choice from '../../lib/Choice.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
-  import SliderRow from '../../lib/rows/SliderRow.svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
+  import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import SliderRow from '../../lib/kit/SliderRow.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
@@ -20,7 +20,7 @@
   <button class="ghost action" data-tip={ta('tip.ribbon.play')}
     onclick={() => ed.bridge?.sendDemoMotion()}>{ta('ui.ribbonPlay')}</button>
   <Setting key="direction">
-    <Choice stack label={ta('lbl.ribbonDirection')} value={selectedBlock.props.direction ?? 'left'}
+    <ChoiceRow label={ta('lbl.ribbonDirection')} value={selectedBlock.props.direction ?? 'left'}
       options={[['left', ta('opt.ribbonDir.left')], ['right', ta('opt.ribbonDir.right')]]}
       onchange={(v) => setBlockProp('direction', v)} />
   </Setting>
@@ -40,7 +40,7 @@
     <SwitchRow label={ta('lbl.ribbonPause')} title={ta('tip.ribbon.pause')} checked={selectedBlock.props.pauseOnHover !== false} onchange={(on) => setBlockProp('pauseOnHover', on)} />
   </Setting>
   <Setting key="pause">
-    <Choice stack label={ta('lbl.bandPause')} value={selectedBlock.props.pause ?? 'button'} title={ta('tip.ribbon.pauseMode')}
+    <ChoiceRow label={ta('lbl.bandPause')} value={selectedBlock.props.pause ?? 'button'} title={ta('tip.ribbon.pauseMode')}
       options={[['button', ta('opt.bandPause.button')], ['touch', ta('opt.bandPause.touch')]]}
       onchange={(v) => setBlockProp('pause', v)} />
   </Setting>

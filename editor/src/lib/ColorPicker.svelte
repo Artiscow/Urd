@@ -18,7 +18,7 @@
 
   /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
   // `trigger` draws what opens the picker in the swatch's place, from the press, the anchor's style, and the colour with its name.
-  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true, opaque = false, trigger = undefined } = $props();
+  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, newSets = true, opaque = false, trigger = undefined } = $props();
   const ed = getContext('urd-editor');
 
   /** The site's sets, the live set gathered at each opening, the set open under the grid (LIVE, a key no set's id can be), and whether it is being changed. */
@@ -82,8 +82,6 @@
     await tick();
     pencil?.focus();
   }
-  /** The bin on the swatch's corner: the caller's removal, else emptying a colour that may be empty. */
-  const remove = $derived(onremove ?? (allowClear && value ? () => onchange?.('') : null));
 
   const RECENT_KEY = 'urd-recent-colors';
   const SAVED_KEY = 'urd-saved-colors';
@@ -524,14 +522,10 @@
       colour: value ? displayHex() : '',
     })}
   {:else}
-    <button type="button" class="cp-swatch pic" class:linked={linkedToken()} class:cp-empty={allowClear && !value}
+    <button type="button" class="cp-swatch pic" class:linked={linkedToken()}
       style="background: {value ? displayHex() : 'transparent'}{native ? `; anchor-name: ${anchor}` : ''}" data-tip={linkedToken() ? ta('cp.linkedTitle', { label, token: linkedToken() }) : label}
       popovertarget={native ? popId : undefined}
       aria-label={label} onclick={native ? undefined : () => (open ? close() : openPicker())}></button>
-    {#if remove}
-      <button type="button" class="cp-remove danger" data-tip={ta('cp.clearTitle')}
-        aria-label={ta('cp.clear')} onclick={() => remove()}>{@html ICONS.bin}</button>
-    {/if}
   {/if}
   <!-- keepClick cancels a click on the card outside its controls, which a surrounding <label> would pass on to the swatch. -->
   {#if native}
@@ -742,42 +736,6 @@
     border-radius: 6px;
     cursor: pointer;
   }
-
-  /* Empty (no color chosen): checkerboard + slash, reading as "none". */
-  .cp-swatch.cp-empty {
-    background:
-      linear-gradient(to top right, transparent 46%, var(--urd-wash-7) 46% 54%, transparent 54%),
-      repeating-conic-gradient(var(--urd-wash-3) 0 25%, transparent 0 50%) 0 0 / 12px 12px !important;
-  }
-
-  /* The colour's removal: the bin on the removal's red every removal draws, small on the swatch's top right corner */
-  .cp-remove {
-    --urd-line: currentColor;
-    --urd-line-in: -3px;
-    position: absolute;
-    top: -6px;
-    right: -6px;
-    z-index: 1;
-    width: 18px;
-    height: 18px;
-    min-height: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    line-height: 1;
-    color: var(--urd-color-on-danger);
-    background: var(--urd-color-danger);
-    border: 1px solid var(--urd-color-danger-edge);
-    border-radius: 50%;
-    cursor: pointer;
-  }
-
-  .cp-remove:hover {
-    background: var(--urd-color-danger-hover);
-    border-color: var(--urd-color-danger-edge-hover);
-  }
-
 
   .cp-pop {
     position: fixed;

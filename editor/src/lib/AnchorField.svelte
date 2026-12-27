@@ -6,11 +6,13 @@
   import { slugText } from '$engine/imageTools.js';
   import { ICONS } from './icons.js';
   import IconButton from './kit/IconButton.svelte';
-  import ErrorLine from './rows/ErrorLine.svelte';
+  import Row from './kit/Row.svelte';
+  import SubHeading from './kit/SubHeading.svelte';
+  import TextField from './kit/TextField.svelte';
   const ed = getContext('urd-editor');
   /** value: the stored name; own: the spot's id; taken: () => the other ids in use on the page; words: the suggestion's source; path: the page's address. */
   let { value = '', own, taken, words = '', path = '/', onchange } = $props();
-  const uid = Math.random().toString(36).slice(2, 8);
+  const uid = $props.id();
   /** What each reason anchorError gives says to the owner. */
   const ERROR_KEYS = { form: 'error.anchorForm', reserved: 'error.anchorReserved', taken: 'error.anchorTaken' };
 
@@ -66,28 +68,26 @@
   }
 </script>
 
-<div class="anchor-row">
-  <label class="field-stack" data-tip={ta('tip.anchorName')}>{ta('lbl.anchorName')}
-    <input value={typed ?? value} spellcheck="false" autocomplete="off" placeholder={suggestion}
-      class:anchor-error={error} aria-invalid={Boolean(error)} aria-describedby={error ? `anchor-note-${uid}` : undefined}
+<Row over label={ta('lbl.anchorName')} title={ta('tip.anchorName')} labelId="{uid}-label" noteId="{uid}-note" polite error={error ? ta(ERROR_KEYS[error]) : ''}>
+  <span class="line">
+    <TextField value={typed ?? value} spellcheck="false" autocomplete="off" placeholder={suggestion}
+      invalid={Boolean(error)} aria-labelledby="{uid}-label" aria-describedby={error ? `${uid}-note` : undefined}
       oninput={(e) => (typed = e.target.value)} onchange={commit}
       onkeydown={(e) => {
         if (e.key === 'Escape' && typed !== null) {
           e.stopPropagation();
           typed = null;
         }
-      }} /></label>
-  <IconButton icon={ICONS.copy} label={ta('tip.copyLink')} onclick={copyLink} />
-</div>
+      }} />
+    <IconButton icon={ICONS.copy} label={ta('tip.copyLink')} onclick={copyLink} />
+  </span>
+</Row>
 {#if suggestion}
   <button type="button" class="linkish anchor-suggest" data-tip={ta('tip.anchorSuggest')} onclick={useSuggestion}>{ta('ui.useName', { name: suggestion })}</button>
 {/if}
-{#if error}
-  <ErrorLine id="anchor-note-{uid}" polite text={ta(ERROR_KEYS[error])} />
-{/if}
 {#if uses.length}
+  <SubHeading text={ta('link.usedBy')} />
   <div class="anchor-uses">
-    <span class="mini-label">{ta('link.usedBy')}</span>
     {#each uses as use, i (i)}
       <button type="button" class="linkish anchor-use" data-tip={ta('tip.link.use')} onclick={() => goToUse(use)}>{useText(use)}</button>
     {/each}
@@ -95,25 +95,21 @@
 {/if}
 
 <style>
-  .anchor-row {
+  .line {
     display: flex;
     gap: 6px;
-    align-items: flex-end;
-  }
-
-  .anchor-row label {
-    flex: 1;
-    min-width: 0;
   }
 
   /* The suggestion keeps its own width at the row's start, in a grid or a column alike */
   .anchor-suggest {
+    margin-inline-start: 3px;
     justify-self: start;
     align-self: flex-start;
     text-align: left;
   }
 
   .anchor-uses {
+    padding-inline: 8px;
     display: grid;
     justify-items: start;
     gap: 2px;
@@ -126,9 +122,5 @@
     text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .anchor-error {
-    border-color: var(--urd-color-error);
   }
 </style>

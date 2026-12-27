@@ -11,16 +11,17 @@
   import BackgroundEditor from './BackgroundEditor.svelte';
   import PhoneSectionRows from './PhoneSectionRows.svelte';
   import AnchorField from '../lib/AnchorField.svelte';
-  import Choice from '../lib/Choice.svelte';
-  import Fold from '../lib/rows/Fold.svelte';
-  import SliderRow from '../lib/rows/SliderRow.svelte';
+  import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
   import ChosenTick from '../lib/ChosenTick.svelte';
-  import SwitchRow from '../lib/rows/SwitchRow.svelte';
-  import Setting from '../lib/rows/Setting.svelte';
-  import SelectRow from '../lib/rows/SelectRow.svelte';
-  import ColourRow from '../lib/rows/ColourRow.svelte';
-  import NumberRow from '../lib/rows/NumberRow.svelte';
-  import ActionRow from '../lib/rows/ActionRow.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import Setting from '../lib/kit/Setting.svelte';
+  import DropdownRow from '../lib/kit/DropdownRow.svelte';
+  import ColourRow from '../lib/kit/ColourRow.svelte';
+  import NumberRow from '../lib/kit/NumberRow.svelte';
+  import TextRow from '../lib/kit/TextRow.svelte';
+  import ActionRow from '../lib/kit/ActionRow.svelte';
   import MenuArea from '../menu/MenuArea.svelte';
   import { onlyGroup } from '../lib/only-group.js';
   import { ICONS } from '../lib/icons.js';
@@ -157,30 +158,30 @@
 
 {#snippet sectionMotion()}
   <Fold id="sec-motion" title={ta('group.motion')} value={motionValue()}>
-    <SelectRow label={ta('lbl.animIn')} title={ta('tip.props.sectionAnim')} value={isEntrance(sectionAnim) ? sectionAnim.type : ''}
+    <DropdownRow label={ta('lbl.animIn')} title={ta('tip.props.sectionAnim')} value={isEntrance(sectionAnim) ? sectionAnim.type : ''}
       options={ENTRANCE_OPTIONS} onchange={(v) => setSectionAnimation(v || null)} />
     {#if isEntrance(sectionAnim)}
       <!-- Plays the entrance once on the canvas -->
       <button type="button" class="ghost action" onclick={() => ed.bridge?.sendDemoAnim(activeSectionId)}>{ta('ui.playEntrance')}</button>
-      <NumberRow label={ta('lbl.durationMs')} title={ta('tip.anim.duration')} value={sectionAnim.props.duration} min={100} max={4000} step={100}
+      <NumberRow label={ta('lbl.duration')} title={ta('tip.anim.duration')} value={sectionAnim.props.duration} min={100} max={4000} step={100} unit="ms"
         onchange={(v) => setSectionAnimProp('duration', v)} />
-      <NumberRow label={ta('lbl.delayMs')} title={ta('tip.anim.delay')} value={sectionAnim.props.delay ?? 0} min={0} max={4000} step={100}
+      <NumberRow label={ta('lbl.delay')} title={ta('tip.anim.delay')} value={sectionAnim.props.delay ?? 0} min={0} max={4000} step={100} unit="ms"
         onchange={(v) => setSectionAnimProp('delay', v)} />
       {#if sectionAnim.type === 'stagger'}
-        <SelectRow label={ta('lbl.staggerEffect')} title={ta('tip.props.staggerEffect')} value={sectionAnim.props.effect ?? 'slide-up'}
+        <ChoiceRow label={ta('lbl.staggerEffect')} title={ta('tip.props.staggerEffect')} value={sectionAnim.props.effect ?? 'slide-up'}
           options={[['fade-in', ta('anim.fadeIn')], ['slide-up', ta('anim.slideUp')], ['zoom-in', ta('anim.zoomIn')]]}
           onchange={(v) => setSectionAnimStr('effect', v)} />
-        <NumberRow label={ta('lbl.stepMs')} title={ta('tip.props.staggerStep')} value={sectionAnim.props.step ?? 90} min={0} max={1000} step={10}
+        <NumberRow label={ta('lbl.step')} title={ta('tip.props.staggerStep')} value={sectionAnim.props.step ?? 90} min={0} max={1000} step={10} unit="ms"
           onchange={(v) => setSectionAnimProp('step', v)} />
-        <SelectRow label={ta('lbl.pattern')} title={ta('tip.props.staggerPattern')} value={sectionAnim.props.pattern ?? 'sequence'}
+        <DropdownRow label={ta('lbl.pattern')} title={ta('tip.props.staggerPattern')} value={sectionAnim.props.pattern ?? 'sequence'}
           options={[['sequence', ta('opt.stagger.sequence')], ['columns', ta('opt.stagger.columns')], ['rows', ta('opt.stagger.rows')], ['center', ta('opt.stagger.center')]]}
           onchange={(v) => setSectionAnimStr('pattern', v)} />
       {/if}
     {/if}
     <!-- Two effects under the pointer: every element in the section, each as the pointer is over it, and the section itself with its background -->
-    <SelectRow label={ta('lbl.blocksOnHover')} title={ta('tip.props.blocksHover')} value={sectionBlocksHover?.type ?? ''}
+    <ChoiceRow label={ta('lbl.blocksOnHover')} title={ta('tip.props.blocksHover')} value={sectionBlocksHover?.type ?? ''}
       options={HOVER_OPTIONS} onchange={(v) => setBlocksHover(v || null)} />
-    <SelectRow label={ta('lbl.sectionOnHover')} title={ta('tip.props.sectionHover')} value={sectionHover?.type ?? (sectionAnim && !isEntrance(sectionAnim) ? sectionAnim.type : '')}
+    <ChoiceRow label={ta('lbl.sectionOnHover')} title={ta('tip.props.sectionHover')} value={sectionHover?.type ?? (sectionAnim && !isEntrance(sectionAnim) ? sectionAnim.type : '')}
       options={HOVER_OPTIONS} onchange={(v) => setSectionHover(v || null)} />
   </Fold>
 {/snippet}
@@ -209,7 +210,7 @@
   <Fold id="sec-edges" title={ta('lbl.sectionDividers')} value={edgesValue()}>
     {#each [['top', 'lbl.dividerTop'], ['bottom', 'lbl.dividerBottom']] as [edge, key] (edge)}
       {@const own = sectionDivider[edge]}
-      <SelectRow label={ta(key)} title={ta('tip.props.dividers')} value={own?.shape ?? ''}
+      <DropdownRow label={ta(key)} title={ta('tip.props.dividers')} value={own?.shape ?? ''}
         options={[['', ta('common.none')], ...DIVIDER_SHAPES.map((id) => [id, ta(`opt.divider.${id}`)])]}
         onchange={(v) => setSectionDivider(edge, 'shape', v)} />
       <!-- The edge's own settings, only while it has a shape -->
@@ -229,7 +230,7 @@
 {#snippet sectionPlacement()}
   <Fold id="sec-size" title={ta('group.sectionSize')} value={[sectionWidthWord, sectionMinHeight || ta('common.auto'), sectionGrid ? `${ta('group.grid')} ${sectionGrid.size} px` : '', ed.sectionMobileGap !== null ? ta('lbl.mobileGapValue', { n: phoneGap }) : ''].filter(Boolean).join(' · ')}>
     <!-- The content width binds on the desktop: on a phone the content fills the screen whatever is set -->
-    <Choice label={ta('lbl.sectionContentWidth')} title={ta('tip.props.sectionWidth')} value={sectionWidth.mode}
+    <ChoiceRow label={ta('lbl.sectionContentWidth')} title={ta('tip.props.sectionWidth')} value={sectionWidth.mode}
       options={sectionWidthOptions}
       onchange={(mode) => { if (mode !== sectionWidth.mode) ed.setSectionWidth(sectionWidthValue(mode, sectionWidth.px)); }} />
     {#if sectionWidth.mode === 'own'}
@@ -242,9 +243,7 @@
     </Setting>
     <!-- The section's own settings for the phone, as the Phone panel draws them -->
     <PhoneSectionRows />
-    <label data-tip={ta('hint.props.minHeight')}>{ta('lbl.minHeight')}
-      <input class="token-input" value={sectionMinHeight} placeholder={ta('ph.minHeight')}
-        onchange={(e) => setSectionHeight(e.target.value)} /></label>
+    <TextRow label={ta('lbl.minHeight')} title={ta('hint.props.minHeight')} value={sectionMinHeight} placeholder={ta('ph.minHeight')} onchange={(e) => setSectionHeight(e.target.value)} />
     <SwitchRow label={ta('lbl.sectionGrid')} title={ta('tip.sectionGrid')} checked={sectionGrid !== null} onchange={(on) => toggleSectionGrid(on)} />
     {#if sectionGrid}
       <SliderRow label={ta('lbl.gridSize')} title={ta('tip.gridSize')} value={sectionGrid.size} min={4} max={96} step={2}

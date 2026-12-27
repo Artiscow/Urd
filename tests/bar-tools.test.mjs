@@ -56,7 +56,7 @@ test('every group on a block\'s bar is a fold its family draws, under the same t
     const source = family(type);
     const folds = foldsIn(source);
     // A capability's card carries its id as a fold does, and its title is the capability's own (menu/capabilities.js, ADR-0031).
-    const cards = new Set([...source.matchAll(/<Capability id="([^"]+)"/g)].map((m) => m[1]));
+    const cards = new Set([...source.matchAll(/<AddedGroup id="([^"]+)"/g)].map((m) => m[1]));
     for (const tool of tools.filter((t) => t.only.startsWith('fold:'))) {
       const id = tool.only.slice(5);
       if (cards.has(id)) {
@@ -75,7 +75,7 @@ test('every group on a block\'s bar is a fold its family draws, under the same t
 test('a group the menu draws in some states only is a tool in those states only', () => {
   for (const [type, tools] of Object.entries(BAR_GROUPS)) {
     const source = family(type);
-    const cards = new Set([...source.matchAll(/<Capability id="([^"]+)"/g)].map((m) => m[1]));
+    const cards = new Set([...source.matchAll(/<AddedGroup id="([^"]+)"/g)].map((m) => m[1]));
     for (const [id, cond] of conditionalFolds(source)) {
       // A family shared by several types draws a type's own groups for that type alone, which its bar already is.
       if (cond === `selectedBlock.type === '${type}'`) continue;
@@ -143,14 +143,14 @@ test('the design button opens the small window or the picker as «Design button 
   assert.match(open, /!phone && barChoice\(BAR_CHOICES\.design\) === 'small'/);
   assert.match(open, /openBlockTool\(el, section, block, 'look:design'/);
   assert.match(open, /type: 'urd-block-design'/);
-  // lib/only-group.js keeps `look:design` among the Style area's own children: the design row stands first in the area, in no group, first in the looks' grid (lib/rows/LookRows.svelte).
-  const looksFirst = /^<LookRows pins=\{[^}]*\}>\s*(?:<!--[\s\S]*?-->\s*)?<Setting pin="design"[\s>]/;
+  // lib/only-group.js keeps `look:design` among the Style area's own children: the design row stands first in the area, in no group.
+  const designFirst = /^<Setting pin="design"[\s>]/;
   const menuStyle = firstAfter(read('../editor/src/menu/ElementMenu.svelte'), '{#snippet menuStyle()}');
   assert.ok(menuStyle.startsWith('{#if designs}'), 'the Style area opens on the block\'s designs');
-  assert.match(firstAfter(menuStyle, '{#if designs}'), looksFirst, 'the design row stands first in the Style area');
-  assert.match(firstAfter(read('../editor/src/menu/families/Calendar.svelte'), "{:else if area === 'style'}"), looksFirst, 'the calendar\'s design row stands first in its Style area');
+  assert.match(firstAfter(menuStyle, '{#if designs}'), designFirst, 'the design row stands first in the Style area');
+  assert.match(firstAfter(read('../editor/src/menu/families/Calendar.svelte'), "{:else if area === 'style'}"), designFirst, 'the calendar\'s design row stands first in its Style area');
   const only = read('../editor/src/lib/only-group.js');
-  assert.match(only, /child\.matches\('\.look-rows'\) && Boolean\(child\.querySelector\(`:scope > \[data-pin="\$\{id\}"\]`\)\)/, 'the small window keeps the looks\' grid that holds the design');
+  assert.match(only, /if \(kind === 'look'\) return child\.matches\(`\[data-pin="\$\{id\}"\]`\);/, 'the small window keeps the design\'s row');
 });
 
 test('every group on a section\'s bar is a fold of the section\'s menu, and every fold is a tool', () => {

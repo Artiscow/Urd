@@ -1,5 +1,5 @@
 <script>
-  /* An empty list or panel in the row kit: what will stand here, and the button that adds the first (`action`, `onaction`). */
+  /* An empty list or panel in the kit: what will stand here, and the button that adds the first (`action`, `onaction`). */
   let { text, title = undefined, action = undefined, onaction = undefined, children = undefined } = $props();
 </script>
 

@@ -1,12 +1,14 @@
 <script>
   /* The icon block in the element menu: its Content and Style areas, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
   import GlyphPicker from '../../lib/GlyphPicker.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
   import { pinnedNow } from '../pinned.js';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { ta } from '$engine/i18n.js';
   import { menu } from '../state.svelte.js';
   import { makeGroupHelpers } from '../groups.js';
@@ -22,7 +24,7 @@
 
 {#if area === 'content'}
   {#snippet iconIcon()}
-    <label data-tip={ta('tip.icon.pick')}>{ta('blocks.icon')}
+    <Row over label={ta('blocks.icon')} title={ta('tip.icon.pick')}>
       <span class="toolbar-row">
         <GlyphPicker value={selectedBlock.props.glyph ?? '★'}
           icon={selectedBlock.props.icon ?? null}
@@ -38,14 +40,14 @@
           })}
           onimage={(dataUrl) => setBlockProp('image', dataUrl)} />
         {#if !selectedBlock.props.icon}
-          <input class="token-input" value={selectedBlock.props.glyph ?? ''} maxlength="4"
-            data-tip={ta('tip.icon.typeGlyph')}
+          <TextField value={selectedBlock.props.glyph ?? ''} maxlength="4" data-tip={ta('tip.icon.typeGlyph')} aria-label={ta('tip.icon.typeGlyph')}
             onchange={(e) => setBlockProp('glyph', e.target.value || '★')} />
         {:else}
           <button class="ghost action danger" data-tip={ta('tip.icon.backToGlyph')}
             onclick={() => setBlockProp('icon', null)}>{@html ICONS.bin} {ta('ui.removeDrawnIcon')}</button>
         {/if}
-      </span></label>
+      </span>
+    </Row>
     {#if selectedBlock.props.image}
       <span class="toolbar-row" data-tip={ta('hint.icon.ownImage')}>
         <img class="site-icon-preview" src={selectedBlock.props.image} alt={ta('gp.ownIcon')} />
@@ -57,7 +59,7 @@
 {:else if area === 'style'}
   {#snippet iconLook()}
     <Setting key="size" pin="iconSize">
-      <NumberRow label={ta('lbl.sizePx')} title={ta('tip.icon.size')} value={selectedBlock.props.size ?? 48} min={8} max={400} onchange={(v) => setBlockProp('size', v)} />
+      <NumberRow label={ta('lbl.size')} title={ta('tip.icon.size')} value={selectedBlock.props.size ?? 48} min={8} max={400} unit="px" onchange={(v) => setBlockProp('size', v)} />
     </Setting>
     <Setting key="color" pin="iconColor">
       <ColourRow label={ta('lbl.color')} title={ta('hint.icon.color')} value={selectedBlock.props.color ?? 'accent'} tokens={themeSwatches()} onchange={(v) => setBlockProp('color', v)} />

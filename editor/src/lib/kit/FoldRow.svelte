@@ -8,7 +8,7 @@
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <summary bind:this={el} class="kit fold-row {own}" class:first={arrow === 'start'} {...rest}>
   <span class="name" class:alone={!value} class:shares={end}>{@render children?.()}</span>
-  {#if value}<span class="value"><span class="words">{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span></span>{/if}
+  {#if value}<span class="value" class:drawn={typeof value === 'function'}><span class="words">{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span></span>{/if}
   {@render end?.()}
   <span class="turn" aria-hidden="true">{@html ICONS.chevronRight}</span>
 </summary>
@@ -91,6 +91,23 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  /* A drawn value, as a chip, stands whole in the head */
+  .value.drawn {
+    height: auto;
+    overflow: visible;
+  }
+
+  .value.drawn::before {
+    content: none;
+  }
+
+  .drawn .words {
+    display: flex;
+    justify-content: flex-end;
+    max-width: none;
+    overflow: visible;
   }
 
   .turn {

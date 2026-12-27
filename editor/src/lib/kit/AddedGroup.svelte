@@ -68,7 +68,7 @@
     const blockId = freshOn;
     tick().then(() => {
       groupEl?.scrollIntoView({ block: 'nearest' });
-      groupEl?.querySelector('.rows :is(input, button, select, textarea, [tabindex="0"]), [role="switch"]')?.focus({ preventScroll: true });
+      groupEl?.querySelector('.rows :is(input, button:not(.btn-icon), select, textarea, [tabindex="0"]), [role="switch"]')?.focus({ preventScroll: true });
       followOpen(groupEl);
     });
     const timer = setTimeout(() => {

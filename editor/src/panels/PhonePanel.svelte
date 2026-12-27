@@ -4,7 +4,7 @@
   import { FOLD_VALUES } from '../lib/fold-values.js';
   import { ta } from '$engine/i18n.js';
   import { MOBILE_GAP } from '$engine/migrate.js';
-  import Fold from '../lib/rows/Fold.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
   import NavMobile from './nav/NavMobile.svelte';
   import NavLauncherPhone from './nav/NavLauncherPhone.svelte';
   import SitePhoneGap from './site/SitePhoneGap.svelte';

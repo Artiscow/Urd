@@ -29,9 +29,8 @@
 </Piece>
 
 <Piece name="Colour picker" from="lib/ColorPicker.svelte">
-  <State name="With no colour" value="">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" allowClear onchange={set} /></span>{/snippet}</State>
-  <State name="With a colour from the theme" value="accent">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" allowClear onchange={set} /></span>{/snippet}</State>
-  <State name="With a colour of its own" value="#c81d25">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" allowClear onchange={set} /></span>{/snippet}</State>
+  <State name="With a colour from the theme" value="accent">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
+  <State name="With a colour of its own" value="#c81d25">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
 </Piece>
 
 <Piece name="Icon and character picker" from="lib/GlyphPicker.svelte">

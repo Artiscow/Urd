@@ -8,7 +8,7 @@
   import Button from './Button.svelte';
   import IconButton from './IconButton.svelte';
   import { reorderRows } from '../row-drag.js';
-  import { RowDrag, slotOut } from '../rows/row-drag.svelte.js';
+  import { RowDrag, slotOut } from './row-drag.svelte.js';
   import { adminIcon } from '$engine/admin-icons.js';
   let { items, row, label, key = (item, i) => item?.id ?? i, card = null, onmove, onremove = undefined, removeLabel = '', onadd = undefined, addLabel = '' } = $props();
 
@@ -102,10 +102,15 @@
 
   .body {
     flex: 1;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
     min-width: 0;
   }
 
-  .body > :global(input) {
-    width: 100%;
+  /* The list holds the space at the sides, so every row in it stands at the fields' own edges */
+  .body > :global(.row),
+  .body > :global(.cp:not(.cp-pop *) > .row) {
+    padding-inline: 0;
   }
 </style>

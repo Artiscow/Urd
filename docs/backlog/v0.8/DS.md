@@ -85,7 +85,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: a block's style made the site default applies to every block of its type without a style of its own.
     - [ ] A hover preview of fonts and colours: while the pointer rests on a font or a colour in its list, the canvas shows it in place before the owner chooses.
-      Exists today: the design picker's preview of the design under the pointer (`lib/DesignPicker.svelte`; 0.7.0.76); the font lists (`lib/rows/SelectRow.svelte`) and the colour picker change nothing on the canvas before a choice.
+      Exists today: the design picker's preview of the design under the pointer (`lib/DesignPicker.svelte`; 0.7.0.76); the font lists (`lib/kit/DropdownRow.svelte`) and the colour picker change nothing on the canvas before a choice.
       Needs: nothing first.
       Done when: a font or colour under the pointer shows on the canvas until the pointer leaves.
     - [ ] The style book: a page in the editor that shows every token in use on the site.

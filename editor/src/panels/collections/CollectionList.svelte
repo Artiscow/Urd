@@ -2,8 +2,9 @@
   /* The site's collections as rows, each with its name, its kind and its count, the open one marked; and the form that makes a new collection under them. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import Dropdown from '../../lib/kit/Dropdown.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import ErrorLine from '../../lib/rows/ErrorLine.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
 
@@ -46,11 +47,9 @@
 {#if !ed.collectionsUnavailable}
   {#if ed.collectionIds.length}<hr class="gridmenu-divider" />{/if}
   <SubHeading text={ta('ui.newCollection')} />
-  <label data-tip={ta('tip.collections.newName')}>{ta('lbl.newCollectionName')}
-    <input data-new-collection bind:value={() => ed.newCollectionName, (v) => (ed.newCollectionName = v)} placeholder={ta('ph.collections.name')}
-      onkeydown={(e) => e.key === 'Enter' && create()} /></label>
-  <label data-tip={ta('tip.collections.kind')}>{ta('common.type')}
-    <Dropdown value={ed.newCollectionKind} options={KINDS} onchange={(v) => (ed.newCollectionKind = v)} /></label>
+  <TextRow label={ta('lbl.newCollectionName')} title={ta('tip.collections.newName')} data-new-collection value={ed.newCollectionName} oninput={(e) => (ed.newCollectionName = e.target.value)} placeholder={ta('ph.collections.name')}
+    onkeydown={(e) => e.key === 'Enter' && create()} />
+  <DropdownRow label={ta('common.type')} title={ta('tip.collections.kind')} value={ed.newCollectionKind} options={KINDS} onchange={(v) => (ed.newCollectionKind = v)} />
   <button class="ghost action" onclick={create} disabled={!ed.newCollectionName.trim()}>{ta('ui.createCollection')}</button>
 {/if}
 

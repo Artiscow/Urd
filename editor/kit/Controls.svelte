@@ -86,12 +86,14 @@
   <State name="With a unit" value={24}>{#snippet children(n, set)}<NumberField value={n} min={0} max={200} unit="px" label="Space" onchange={set} />{/snippet}</State>
   <State name="With decimals" value={1.45}>{#snippet children(n, set)}<NumberField value={n} min={1} max={2} step={0.05} decimals={2} label="Line height" onchange={set} />{/snippet}</State>
   <State name="Two side by side, a letter before each" value={{ w: 320, h: 180 }}>{#snippet children(box, set)}<div class="side"><NumberField wide letter="W" value={box.w} min={1} max={1180} unit="px" label="Width" onchange={(w) => set({ ...box, w })} /><NumberField wide letter="H" value={box.h} min={1} max={2000} unit="px" label="Height" onchange={(h) => set({ ...box, h })} /></div>{/snippet}</State>
+  <State name="A mark before it" value={12}>{#snippet children(n, set)}<NumberField icon={ICONS.rotateRight} value={n} min={-180} max={180} unit="°" label="Rotation" onchange={set} />{/snippet}</State>
+  <State name="Left out, with the word for it" value={null}>{#snippet children(n, set)}<NumberField value={n} min={1} max={100} empty="All" label="Highest number" onchange={set} />{/snippet}</State>
   <State name="Disabled"><NumberField value={24} min={0} max={200} unit="px" label="Space" disabled /></State>
 </Piece>
 
 <Piece name="Dropdown" from="lib/kit/Dropdown.svelte">
   <State name="With a choice" value="normal">{#snippet children(v, set)}<Dropdown value={v} options={WIDTHS} onchange={set} />{/snippet}</State>
-  <State name="With nothing chosen">{#snippet children(v, set)}<div class="field-stack"><span class="mini-label" id="kit-width">Width</span><Dropdown labelledby="kit-width" value={v} options={WIDTHS} onchange={set} /></div>{/snippet}</State>
+  <State name="With nothing chosen">{#snippet children(v, set)}<div style="display: grid; gap: 6px"><span class="mini-label" id="kit-width">Width</span><Dropdown labelledby="kit-width" value={v} options={WIDTHS} onchange={set} /></div>{/snippet}</State>
   <State name="Disabled"><Dropdown value="normal" options={WIDTHS} disabled /></State>
   <State name="Choices with a line under them" value="all">{#snippet children(v, set)}<Dropdown value={v} options={WITH_NOTES} onchange={set} />{/snippet}</State>
   <State name="Fonts, each in its own letters" value="georgia">{#snippet children(v, set)}<Dropdown value={v} options={FONTS} onchange={set} />{/snippet}</State>

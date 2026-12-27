@@ -1,13 +1,13 @@
 <script>
   /* The links block's (type id share) Content and Style areas in the element menu. */
   import { getContext } from 'svelte';
-  import SwitchRow from '../../lib/rows/SwitchRow.svelte';
-  import NumberRow from '../../lib/rows/NumberRow.svelte';
-  import ColourRow from '../../lib/rows/ColourRow.svelte';
-  import SubHeading from '../../lib/rows/SubHeading.svelte';
+  import SwitchRow from '../../lib/kit/SwitchRow.svelte';
+  import NumberRow from '../../lib/kit/NumberRow.svelte';
+  import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import SubHeading from '../../lib/kit/SubHeading.svelte';
   import LinkList from '../../lib/LinkList.svelte';
-  import Fold from '../../lib/rows/Fold.svelte';
-  import Setting from '../../lib/rows/Setting.svelte';
+  import Fold from '../../lib/kit/Fold.svelte';
+  import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeId } from '$engine/sections/presets.js';
   import { iconSvg } from '$engine/icons.js';
