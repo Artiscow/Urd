@@ -2,25 +2,29 @@
   /* The kit's second level: a label beside a control, and the lists of rows and cards. */
   import { setContext } from 'svelte';
   import { ICONS } from '../src/lib/icons.js';
-  import ActionRow from '../src/lib/rows/ActionRow.svelte';
-  import Capability from '../src/lib/rows/Capability.svelte';
-  import CardList from '../src/lib/rows/CardList.svelte';
-  import ColourRow from '../src/lib/rows/ColourRow.svelte';
-  import ColoursRow from '../src/lib/rows/ColoursRow.svelte';
-  import Fold from '../src/lib/rows/Fold.svelte';
-  import LinkField from '../src/lib/LinkField.svelte';
-  import ListEditor from '../src/lib/rows/ListEditor.svelte';
-  import LookChoice from '../src/lib/rows/LookChoice.svelte';
-  import LookRows from '../src/lib/rows/LookRows.svelte';
-  import NumberRow from '../src/lib/rows/NumberRow.svelte';
-  import PanelLinkRow from '../src/lib/rows/PanelLinkRow.svelte';
-  import PictureRow from '../src/lib/rows/PictureRow.svelte';
-  import SelectRow from '../src/lib/rows/SelectRow.svelte';
-  import Setting from '../src/lib/rows/Setting.svelte';
-  import SliderRow from '../src/lib/rows/SliderRow.svelte';
-  import SubHeading from '../src/lib/rows/SubHeading.svelte';
-  import SwitchRow from '../src/lib/rows/SwitchRow.svelte';
+  import ActionRow from '../src/lib/kit/ActionRow.svelte';
+  import AddedGroup from '../src/lib/kit/AddedGroup.svelte';
+  import CardList from '../src/lib/kit/CardList.svelte';
+  import ChoiceRow from '../src/lib/kit/ChoiceRow.svelte';
+  import ColourRow from '../src/lib/kit/ColourRow.svelte';
+  import DropdownRow from '../src/lib/kit/DropdownRow.svelte';
+  import Fold from '../src/lib/kit/Fold.svelte';
+  import GroupHead from '../src/lib/kit/GroupHead.svelte';
+  import LinkRow from '../src/lib/kit/LinkRow.svelte';
+  import ListEditor from '../src/lib/kit/ListEditor.svelte';
+  import LookChoice from '../src/lib/kit/LookChoice.svelte';
+  import NumberRow from '../src/lib/kit/NumberRow.svelte';
+  import PanelLinkRow from '../src/lib/kit/PanelLinkRow.svelte';
+  import PictureRow from '../src/lib/kit/PictureRow.svelte';
+  import Row from '../src/lib/kit/Row.svelte';
+  import Setting from '../src/lib/kit/Setting.svelte';
+  import SliderRow from '../src/lib/kit/SliderRow.svelte';
+  import SubHeading from '../src/lib/kit/SubHeading.svelte';
+  import SwitchRow from '../src/lib/kit/SwitchRow.svelte';
+  import TextField from '../src/lib/kit/TextField.svelte';
+  import TextRow from '../src/lib/kit/TextRow.svelte';
   import { folds } from '../src/lib/folds.svelte.js';
+  import { menu } from '../src/menu/state.svelte.js';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
   import Within from './Within.svelte';
@@ -38,120 +42,156 @@
   const designPicture = (id) => `/admin/designs/block-contact-${id}.webp`;
   const DESIGN = designPicture('card');
   const DESIGNS = [['card', 'Card'], ['lines', 'Lines'], ['tiles', 'Tiles'], ['strip', 'Strip']].map(([id, name]) => ({ id, name, picture: designPicture(id) }));
+  /** More designs than stand in place, so the last tile leads to them all. */
+  const MANY = Array.from({ length: 13 }, (_, i) => ({ ...DESIGNS[i % 4], id: i ? `${DESIGNS[i % 4].id}${i}` : 'card' }));
 
-  /** The place a group's card stands in: the settings of a block that uses it. */
+  /** The place an added group stands in: the settings of a block that uses it. */
   const settingsOf = (block, page) => ({ 'urd-editor': standInBlock(block, page) });
   const LINKED = { sections: [{ id: 's', blocks: [{ id: 'link', type: 'button', props: { text: 'Opening hours', target: 'hours' } }] }] };
-  // A card is folded by its group's name, so the page draws each group once, and each starts as its state is named.
-  for (const id of ['text-box', 'link-target', 'sticky']) folds.set('cap-folded', id, id === 'sticky');
+  // A group is folded by its name, so the page draws each group once, and each starts as its state is named.
+  for (const id of ['text-box', 'link-target', 'sticky']) folds.set('cap-folded', id, id === 'text-box');
+  // «Choosing a design» stands on «Pictures in place» here, kept for no other page.
+  menu.designsPref = 'inline';
   // The browser keeps which folds stand open, so each starts as its state is named.
-  for (const id of ['closed', 'open', 'reset']) folds.set('kit', id, id !== 'closed');
+  for (const id of ['closed', 'open', 'reset', 'long']) folds.set('kit', id, id !== 'closed');
 </script>
 
 {#snippet space(n, set)}<Setting key="kit" own={n !== 24} reset={() => set(24)}><SliderRow label="Space" value={n} min={0} max={100} unit="px" oninput={set} /></Setting>{/snippet}
-{#snippet roleField(person)}<input type="text" style="width: 100%" value={person.name} aria-label="Role" />{/snippet}
-{#snippet holder(person)}<input type="text" value={person.who} placeholder="Name" aria-label="Who is {person.name}" />{/snippet}
+{#snippet columns(n, set)}<Setting key="kit" own={n !== 3} reset={() => set(3)}><NumberRow label="Columns" value={n} min={1} max={12} onchange={set} /></Setting>{/snippet}
+{#snippet roleField(person)}<TextField aria-label="Role" value={person.name} />{/snippet}
+{#snippet holder(person)}<TextRow label="Name" value={person.who} placeholder="Kari Dahl" missing={person.who ? '' : 'Nobody has this role'} /><TextRow label="Email" value="" placeholder="name@example.no" />{/snippet}
 
-<Piece name="Setting" from="lib/rows/Setting.svelte">
+<Piece name="Row" from="lib/kit/Row.svelte">
+  <State name="With a value, and a line under its name">
+    <Row label="Words on the phone" value="Same" /><Row label="Place on the phone" value="Same" hint="Drag the block to its place" />
+  </State>
+  <State name="With a value of its own" value="Row 4">{#snippet children(v, set)}<Row label="Place on the phone" value={v} back={v === 'Same' ? undefined : () => set('Same')} />{/snippet}</State>
+  <State name="That opens, with a mark before it">
+    <Row label="Kakeklubben" onpress={() => {}} arrow>{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
+    <Row label="Website" onpress={() => {}} arrow missing="No address">{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
+  </State>
+</Piece>
+
+<Piece name="Setting" from="lib/kit/Setting.svelte">
   <State name="At its default" value={24}>{#snippet children(n, set)}{@render space(n, set)}{/snippet}</State>
   <State name="With a value of its own" value={64}>{#snippet children(n, set)}{@render space(n, set)}{/snippet}</State>
+  <State name="On one line, with a value of its own" value={4}>{#snippet children(n, set)}{@render columns(n, set)}{/snippet}</State>
 </Piece>
 
-<Piece name="Switch row" from="lib/rows/SwitchRow.svelte">
-  <State name="Off" value={false}>{#snippet children(on, set)}<SwitchRow label="Show in menu" checked={on} onchange={set} />{/snippet}</State>
-  <State name="On" value={true}>{#snippet children(on, set)}<SwitchRow label="Show in menu" checked={on} onchange={set} />{/snippet}</State>
-  <State name="Disabled"><SwitchRow label="Show in menu" checked={false} disabled onchange={() => {}} /></State>
+<Piece name="Switch row" from="lib/kit/SwitchRow.svelte">
+  <State name="Off" value={false}>{#snippet children(on, set)}<SwitchRow label="Hide on phones" checked={on} onchange={set} />{/snippet}</State>
+  <State name="On" value={true}>{#snippet children(on, set)}<SwitchRow label="Hide on phones" checked={on} onchange={set} />{/snippet}</State>
+  <State name="Disabled"><SwitchRow label="Hide on phones" checked={false} disabled onchange={() => {}} /></State>
 </Piece>
 
-<Piece name="Slider row" from="lib/rows/SliderRow.svelte">
-  <State name="Its label over it" value={70}>{#snippet children(n, set)}<SliderRow label="Opacity" value={n} min={0} max={100} unit="%" oninput={set} />{/snippet}</State>
+<Piece name="Choice row" from="lib/kit/ChoiceRow.svelte">
+  <State name="Two parts" value="content">{#snippet children(v, set)}<ChoiceRow label="Height" value={v} options={[['content', 'Follows the content'], ['own', 'Own height']]} onchange={set} />{/snippet}</State>
+  <State name="Four parts" value="75">{#snippet children(v, set)}<ChoiceRow label="Width on the phone" value={v} options={[['100', 'Full'], ['75', '¾'], ['50', '½'], ['25', '¼']]} onchange={set} />{/snippet}</State>
+  <State name="Long parts, under each other" value="section">{#snippet children(v, set)}<ChoiceRow label="Release" value={v} options={[['section', 'Bottom of own section'], ['next', 'Bottom of the next section']]} onchange={set} />{/snippet}</State>
+</Piece>
+
+<Piece name="Slider row" from="lib/kit/SliderRow.svelte">
+  <State name="Its label over it" value={130}>{#snippet children(n, set)}<SliderRow label="Size" value={n} min={50} max={200} unit="%" oninput={set} />{/snippet}</State>
   <State name="On one line" value={12}>{#snippet children(n, set)}<SliderRow inline label="Corner size" value={n} min={0} max={100} oninput={set} />{/snippet}</State>
   <State name="On one line, from the middle" value={-15}>{#snippet children(n, set)}<SliderRow inline label="Warmth" value={n} min={-100} max={100} oninput={set} />{/snippet}</State>
 </Piece>
 
-<Piece name="Number row" from="lib/rows/NumberRow.svelte">
-  <State name="With a value" value={3}>{#snippet children(n, set)}<NumberRow label="Columns" value={n} min={1} max={12} onchange={set} />{/snippet}</State>
-  <State name="With a unit" value={24}>{#snippet children(n, set)}<NumberRow label="Space between columns" value={n} min={0} max={200} unit="px" onchange={set} />{/snippet}</State>
+<Piece name="Number row" from="lib/kit/NumberRow.svelte">
+  <State name="With a value" value={4}>{#snippet children(n, set)}<NumberRow label="Rows" value={n} min={1} max={12} onchange={set} />{/snippet}</State>
+  <State name="With a unit" value={16}>{#snippet children(n, set)}<NumberRow label="Distance from the top" value={n} min={0} max={200} unit="px" onchange={set} />{/snippet}</State>
+  <State name="With a long name" value={24}>{#snippet children(n, set)}<NumberRow label="Space between the columns on a wide screen" value={n} min={0} max={200} unit="px" onchange={set} />{/snippet}</State>
 </Piece>
 
-<Piece name="Dropdown row" from="lib/rows/SelectRow.svelte">
-  <State name="Its label over it" value="">{#snippet children(v, set)}<SelectRow label="Font" value={v} options={FONTS} onchange={set} />{/snippet}</State>
-  <State name="On one line" value="georgia">{#snippet children(v, set)}<SelectRow inline label="Font" value={v} options={FONTS} onchange={set} />{/snippet}</State>
-  <State name="Disabled"><SelectRow label="Font" value="georgia" options={FONTS} disabled /></State>
+<Piece name="Dropdown row" from="lib/kit/DropdownRow.svelte">
+  <State name="Its label over it" value="georgia">{#snippet children(v, set)}<DropdownRow label="Font" value={v} options={FONTS} onchange={set} />{/snippet}</State>
+  <State name="On one line" value="georgia">{#snippet children(v, set)}<DropdownRow inline label="Font" value={v} options={FONTS} onchange={set} />{/snippet}</State>
+  <State name="Disabled"><DropdownRow label="Font" value="georgia" options={FONTS} disabled /></State>
 </Piece>
 
-<Piece name="Colour row" from="lib/rows/ColourRow.svelte">
-  <State name="With no colour" value="">{#snippet children(v, set)}<ColourRow label="Background" value={v} tokens={SWATCHES} allowClear onchange={set} />{/snippet}</State>
-  <State name="With a colour from the theme" value="accent">{#snippet children(v, set)}<ColourRow label="Background" value={v} tokens={SWATCHES} allowClear onchange={set} />{/snippet}</State>
-  <State name="With a colour of its own" value="#c81d25">{#snippet children(v, set)}<ColourRow label="Background" value={v} tokens={SWATCHES} allowClear onchange={set} />{/snippet}</State>
+<Piece name="Text row" from="lib/kit/TextRow.svelte">
+  <State name="With words"><TextRow label="Heading" value="Tabellen" /></State>
+  <State name="Waiting to be filled in"><TextRow label="Email" placeholder="name@example.no" missing="Not shown without an address" /></State>
+  <State name="With an error"><TextRow label="Email" value="kari@" error="An email address has a name, @ and a place" /></State>
 </Piece>
 
-<Piece name="Colours row" from="lib/rows/ColoursRow.svelte">
-  <State name="Several colours of one thing" value={{ text: 'text', line: '#ff6663' }}>
+<Piece name="Link row" from="lib/kit/LinkRow.svelte">
+  <State name="With a page" value={{ page: 'contact' }}>{#snippet children(v, set)}<LinkRow label="Link" value={v} onchange={set} />{/snippet}</State>
+  <State name="With no link" value={null}>{#snippet children(v, set)}<LinkRow label="Link to the whole table" value={v} onchange={set} />{/snippet}</State>
+  <State name="Waiting for a link" value={null}>{#snippet children(v, set)}<LinkRow label="Link" value={v} lack="Not shown without an address" onchange={set} />{/snippet}</State>
+  <State name="Without its name" value={{ page: 'contact' }}>{#snippet children(v, set)}<LinkRow bare label="Link" value={v} onchange={set} />{/snippet}</State>
+  <State name="To a page that is gone" value={{ page: 'stalls' }}>{#snippet children(v, set)}<LinkRow label="Link" value={v} onchange={set} />{/snippet}</State>
+</Piece>
+
+<Piece name="Colour row" from="lib/kit/ColourRow.svelte">
+  <State name="Colours from the theme" value={{ fill: 'accent', words: 'accent-text' }}>
     {#snippet children(v, set)}
-      <ColoursRow label="Colours" tokens={SWATCHES} items={[
-        { key: 'text', name: 'Text colour', caption: 'Text', value: v.text, onchange: (c) => set({ ...v, text: c }) },
-        { key: 'line', name: 'Line colour', caption: 'Line', value: v.line, onchange: (c) => set({ ...v, line: c }) },
-      ]} />
+      <ColourRow label="Fill" value={v.fill} tokens={SWATCHES} onchange={(c) => set({ ...v, fill: c })} />
+      <ColourRow label="Text colour" value={v.words} tokens={SWATCHES} onchange={(c) => set({ ...v, words: c })} />
     {/snippet}
   </State>
+  <State name="With no colour" value="">{#snippet children(v, set)}<ColourRow label="Outline" value={v} tokens={SWATCHES} allowClear onchange={set} />{/snippet}</State>
+  <State name="With a colour of its own" value="#0f8f7c">{#snippet children(v, set)}<ColourRow label="Fill under the pointer" value={v} tokens={SWATCHES} allowClear onchange={set} />{/snippet}</State>
 </Piece>
 
-<Piece name="Link row" from="lib/LinkField.svelte">
-  <State name="With a page"><LinkField label="Link" value={{ page: 'contact' }} /></State>
-  <State name="With no link"><LinkField label="Link" /></State>
-  <State name="To a page that is gone"><LinkField label="Link" value={{ page: 'stalls' }} /></State>
+<Piece name="Picture row" from="lib/kit/PictureRow.svelte">
+  <State name="With the picture of the design in use"><PictureRow label="Phone design" value="Card with portrait" strong picture={DESIGN} /></State>
+  <State name="With no picture"><PictureRow label="Phone design" value="Same" /></State>
 </Piece>
 
-<Piece name="Picture row" from="lib/rows/PictureRow.svelte">
-  <State name="With the picture of the design in use"><PictureRow label="Design" value="Card" picture={DESIGN} /></State>
-  <State name="With no picture"><PictureRow label="Design" value="Card" /></State>
-</Piece>
-
-<Piece name="Look choice" from="lib/rows/LookChoice.svelte">
-  <State name="As a row that opens the picker"><LookChoice label="Design" value="Card" picture={DESIGN} /></State>
+<Piece name="Look choice" from="lib/kit/LookChoice.svelte">
   <State name="As pictures in place, one chosen" value="card">
     {#snippet children(v, set)}
-      <Within is={{ 'menu-only': { only: 'look:design' } }}><LookChoice label="Design" current={v} designs={() => DESIGNS} onpick={set} onopen={() => {}} /></Within>
+      <LookChoice label="Design" current={v} designs={() => DESIGNS} onpick={set} onopen={() => {}} />
     {/snippet}
   </State>
-</Piece>
-
-<Piece name="Look choices together" from="lib/rows/LookRows.svelte">
-  <State name="Two side by side">
-    <LookRows pins={['design']}><LookChoice label="Design" value="Card" picture={DESIGN} /><LookChoice label="On a phone" value="Lines" picture={designPicture('lines-phone')} /></LookRows>
+  <State name="Three side by side, with «See all»" value="card">
+    {#snippet children(v, set)}
+      <LookChoice label="Design" across={3} current={v} designs={() => MANY} onpick={set} onopen={() => {}} />
+    {/snippet}
   </State>
+  <State name="As a row that opens the picker"><LookChoice label="Design" value="Card" picture={DESIGN} /></State>
 </Piece>
 
-<Piece name="Fold" from="lib/rows/Fold.svelte">
-  <State name="Closed, with its value"><Fold surface="kit" id="closed" title="Shadow" value="Soft">Its settings</Fold></State>
-  <State name="Open"><Fold surface="kit" id="open" title="Shadow" value="Soft">Its settings</Fold></State>
-  <State name="Open, with «Reset this group» at its foot"><Fold surface="kit" id="reset" title="Shadow" value="Soft" reset={() => {}}>Its settings</Fold></State>
+<Piece name="Fold" from="lib/kit/Fold.svelte">
+  <State name="Closed, with its value"><Fold surface="kit" id="closed" title="Shadow" value="Soft">{@render inFold()}</Fold></State>
+  <State name="Open"><Fold surface="kit" id="open" title="Shadow" value="Soft">{@render inFold()}</Fold></State>
+  <State name="Open, with something changed"><Fold surface="kit" id="reset" title="Shadow" value="Soft" reset={() => {}}>{@render inFold()}</Fold></State>
+  <State name="Open, with a long name"><Fold surface="kit" id="long" title="Placement, layer and rotation on the phone" reset={() => {}}>{@render inFold()}</Fold></State>
 </Piece>
 
-<Piece name="Card of a group" from="lib/rows/Capability.svelte">
-  <State name="Open">
-    <Within is={settingsOf({ props: { box: true } })}><Capability id="text-box"><SwitchRow label="Shadow" checked={true} onchange={() => {}} /></Capability></Within>
+<Piece name="Head of a group" from="lib/kit/GroupHead.svelte">
+  <State name="At rest"><GroupHead name="Colours" /></State>
+  <State name="With something changed"><GroupHead name="Colours" reset={() => {}} /></State>
+</Piece>
+
+<Piece name="Group that was added" from="lib/kit/AddedGroup.svelte">
+  <State name="With its rows">
+    <Within is={settingsOf({ sticky: { offset: 16, until: null } })}><AddedGroup id="sticky"><SwitchRow label="On phones too" checked={false} onchange={() => {}} /><NumberRow label="Distance from the top" value={16} min={0} max={200} unit="px" /></AddedGroup></Within>
   </State>
   <State name="Folded, with its value">
-    <Within is={settingsOf({ sticky: { offset: 16, until: null } })}><Capability id="sticky"><NumberRow label="Space above" value={16} min={0} max={200} unit="px" /></Capability></Within>
+    <Within is={settingsOf({ props: { box: true } })}><AddedGroup id="text-box"><SwitchRow label="Shadow" checked={true} onchange={() => {}} /></AddedGroup></Within>
   </State>
-  <State name="With one switch">
-    <Within is={settingsOf({ decor: true })}><Capability id="decor" /></Within>
+  <State name="Of one switch">
+    <Within is={settingsOf({ decor: true })}><AddedGroup id="decor" /></Within>
   </State>
   <State name="One that cannot be removed">
-    <Within is={settingsOf({ anchor: 'hours' }, LINKED)}><Capability id="link-target"><input type="text" value="hours" aria-label="Link name" /></Capability></Within>
+    <Within is={settingsOf({ anchor: 'hours' }, LINKED)}><AddedGroup id="link-target"><TextRow label="Name" value="hours" /></AddedGroup></Within>
   </State>
 </Piece>
 
-<Piece name="Row to another panel" from="lib/rows/PanelLinkRow.svelte">
-  <State name="At rest"><PanelLinkRow label="Site links" to="Site" /></State>
+<Piece name="Row to another panel" from="lib/kit/PanelLinkRow.svelte">
+  <State name="Among settings"><PanelLinkRow label="Site links" to="Site › Site" /></State>
+  <State name="Among cards"><PanelLinkRow raised label="Find plugins" to="GitHub and the guide" /></State>
   <State name="With a value">
-    <PanelLinkRow label="Site links" to="Site">{#snippet value()}<span>4 links</span>{/snippet}</PanelLinkRow>
+    <PanelLinkRow label="Privacy page" to="Site › Legal">{#snippet value()}Personvern{/snippet}</PanelLinkRow>
   </State>
 </Piece>
 
-<Piece name="Row of actions" from="lib/rows/ActionRow.svelte">
+<Piece name="Heading over rows" from="lib/kit/SubHeading.svelte">
+  <State name="At rest"><SubHeading text="This block's own" /><Row label="Kakeklubben" onpress={() => {}} arrow /></State>
+</Piece>
+
+<Piece name="Row of actions" from="lib/kit/ActionRow.svelte">
   <State name="With one that cannot be used, and a removal in two presses">
     <ActionRow label="Section" actions={[
       { id: 'copy', icon: ICONS.copy, label: 'Duplicate', run() {} },
@@ -162,11 +202,7 @@
   </State>
 </Piece>
 
-<Piece name="Heading over rows" from="lib/rows/SubHeading.svelte">
-  <State name="At rest"><SubHeading text="On a phone" /><SwitchRow label="Show in menu" checked={true} onchange={() => {}} /></State>
-</Piece>
-
-<Piece name="List of rows" from="lib/rows/ListEditor.svelte">
+<Piece name="List of rows" from="lib/kit/ListEditor.svelte">
   <State name="With rows" value={PEOPLE}>
     {#snippet children(list, set)}
       <ListEditor items={list} label="Roles" {card} row={roleField} onmove={(from, to) => set(moved(list, from, to))} onremove={(i) => set(without(list, i))} onadd={() => set(added(list))} addLabel="Add role" />
@@ -179,12 +215,16 @@
   </State>
 </Piece>
 
-<Piece name="List of cards" from="lib/rows/CardList.svelte">
-  <State name="Closed, one with a warning" value={{ list: PEOPLE, open: null }}>{#snippet children(v, set)}{@render cards(v, set)}{/snippet}</State>
-  <State name="One open" value={{ list: PEOPLE, open: 'b' }}>{#snippet children(v, set)}{@render cards(v, set)}{/snippet}</State>
+<Piece name="List of cards" from="lib/kit/CardList.svelte">
+  <State name="Closed, one with a warning" value={{ list: PEOPLE, open: null }}>{#snippet children(v, set)}{@render cards(v, set, true)}{/snippet}</State>
+  <State name="One open" value={{ list: PEOPLE, open: 'b' }}>{#snippet children(v, set)}{@render cards(v, set, true)}{/snippet}</State>
+  <State name="That keep their places" value={{ list: PEOPLE, open: 'b' }}>{#snippet children(v, set)}{@render cards(v, set, false)}{/snippet}</State>
 </Piece>
 
-{#snippet cards(v, set)}
+{#snippet inFold()}<SliderRow label="Blur" value={12} min={0} max={40} unit="px" /><ColourRow label="Colour" value="text" tokens={SWATCHES} />{/snippet}
+
+{#snippet cards(v, set, moves)}
   <CardList items={v.list} label="Roles" {card} body={holder} isOpen={(i) => v.list[i]?.id === v.open} ontoggle={(i) => set({ ...v, open: v.list[i].id === v.open ? null : v.list[i].id })}
-    onmove={(from, to) => set({ ...v, list: moved(v.list, from, to) })} onremove={(i) => set({ ...v, list: without(v.list, i) })} removeLabel="Delete role" />
+    onmove={moves ? (from, to) => set({ ...v, list: moved(v.list, from, to) }) : undefined} onremove={(i) => set({ ...v, list: without(v.list, i) })} removeLabel="Remove role"
+    onadd={() => set({ ...v, list: added(v.list) })} addLabel="Add role" />
 {/snippet}

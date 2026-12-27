@@ -113,6 +113,40 @@ export function readLink(value, { pages = [], here = null } = {}) {
   return { ...base, kind: 'web', url: href };
 }
 
+/** A file's name alone, which looks as a web address does; the endings that are web domains too (.zip, .mov, .md) are left out. */
+const FILE_NAME = /^[^/:]+\.(?:pdf|docx?|xlsx?|pptx?|od[tsp]|rtf|txt|csv|html?|json|xml|ics|vcf|png|jpe?g|gif|webp|avif|svg|mp[34]|webm|wav)$/i;
+
+/** The host of a full web address, '' for any other. */
+const hostOf = (href) => /^https?:\/\/([^/?#]+)/i.exec(href)?.[1].toLowerCase() ?? '';
+
+/** Digits enough for a phone number, and no date; a shorter one is written with tel: before it. */
+const PHONE = /^(?!\d{4}-\d\d-\d\d$)(?=(?:\D*\d){5})\+?[\d\s()-]+$/;
+
+/**
+ * Words typed in a link field, read as the editor works on a link: a page's title or path, an email address, a phone number or a web address.
+ * @param {string} text
+ * @param {{pages?: Array<{id: string, title: string, path: string}>, here?: string|null, was?: ReturnType<typeof readLink>|null}} [context] The register, the page, and the link the field showed, whose subject or http is kept
+ * @returns {ReturnType<typeof readLink>|null} null where the words are none of these
+ */
+export function typedLink(text, { pages = [], here = null, was = null } = {}) {
+  const typed = String(text ?? '').trim();
+  const none = readLink(null);
+  if (!typed) return none;
+  const same = (words) => String(words ?? '').trim().toLowerCase() === typed.toLowerCase();
+  const page = pages.find((p) => same(p.title));
+  if (page) return { ...none, page: page.id };
+  const email = typed.replace(/^mailto:/i, '');
+  // An @ stands in web addresses too, after a slash.
+  if (!/[/:]/.test(email) && emailLike(email)) return { ...none, kind: 'email', email, subject: was?.kind === 'email' ? was.subject : '' };
+  const phone = typed.replace(/^tel:/i, '');
+  if (phone !== typed || PHONE.test(typed)) return telHref(phone) ? { ...none, kind: 'phone', phone } : null;
+  if (FILE_NAME.test(typed)) return null;
+  const href = webHref(typed);
+  if (!href) return null;
+  const http = was?.kind === 'web' && /^http:/i.test(was.url) && !/^https?:/i.test(typed) && hostOf(was.url) === hostOf(href);
+  return readLink(http ? href.replace(/^https:/i, 'http:') : href, { pages, here });
+}
+
 /**
  * Whether the editor's link is complete enough to use: a page chosen, or an address that passes its check.
  * @param {ReturnType<typeof readLink>} state

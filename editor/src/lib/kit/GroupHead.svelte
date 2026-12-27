@@ -1,0 +1,105 @@
+<script>
+  /* The name over a group of rows, flat, with «Reset group» at its right while something in it holds a value of its own, or the bin of a group that was added. */
+  import { ta } from '$engine/i18n.js';
+  import { ICONS } from '../icons.js';
+  import { pressThenHome } from '../focus-home.js';
+  import IconButton from './IconButton.svelte';
+  import Link from './Link.svelte';
+  let {
+    name, title = undefined,
+    /* With `onfold` the name closes and opens the group, an arrow before it, and `value` says what a closed one is set to. */
+    onfold = undefined, open = true, value = '',
+    /* `locked` keeps the bin from acting, and its tooltip says why. */
+    reset = null, onremove = undefined, removeLabel = ta('ui.remove'), locked = false,
+  } = $props();
+  let nameEl = $state(null);
+</script>
+
+<header class="kit group-head" class:folds={onfold} data-tip={title}>
+  {#if onfold}
+    <button type="button" class="fold" aria-expanded={open} onclick={onfold} bind:this={nameEl}>
+      <span class="turn" aria-hidden="true">{@html ICONS.chevronRight}</span><span class="name">{name}</span>{#if !open && value}<span class="value">{value}</span>{/if}
+    </button>
+  {:else}
+    <h3 class="name" bind:this={nameEl}>{name}</h3>
+  {/if}
+  {#if reset}<Link plain class="head-reset" onclick={() => pressThenHome(reset, () => nameEl)}>{ta('menu.reset')}</Link>{/if}
+  {#if onremove}<IconButton danger icon={ICONS.bin} label={removeLabel} aria-disabled={locked ? 'true' : undefined} onclick={() => { if (!locked) onremove(); }} />{/if}
+</header>
+
+<style>
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: var(--urd-control);
+    box-sizing: content-box;
+    padding: 6px 8px 0;
+    font-size: var(--urd-text-body);
+    line-height: 1.3;
+    color: var(--urd-color-text);
+  }
+
+  .name {
+    flex: 1 1 0;
+    min-width: 0;
+    margin: 0;
+    font-size: inherit;
+    font-weight: 600;
+    line-height: inherit;
+    text-align: start;
+    overflow-wrap: break-word;
+  }
+
+  .group-head > :global(.head-reset) {
+    flex: none;
+    min-height: var(--urd-part);
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+  }
+
+  .fold {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    min-height: var(--urd-control);
+    margin-inline-start: -8px;
+    padding: 4px 8px;
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    border-radius: min(var(--urd-radius-control), 12px);
+    cursor: pointer;
+  }
+
+  .fold:hover {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-fill-hover);
+  }
+
+  .turn {
+    flex: none;
+    display: grid;
+    color: var(--urd-color-quiet);
+    transition: transform var(--urd-motion-state) ease;
+  }
+
+  .fold[aria-expanded='true'] .turn {
+    transform: rotate(90deg);
+  }
+
+  .value {
+    min-width: 0;
+    overflow: hidden;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--urd-color-quiet);
+  }
+</style>

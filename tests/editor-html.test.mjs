@@ -31,6 +31,7 @@ const DRAWN = [
   ['lib/kit/MenuRow.svelte', 'icon', 'a drawing handed in by the menu'],
   ['lib/kit/NumberField.svelte', 'icon', 'the ICONS drawing of an arrow up or down'],
   ['lib/rows/CardList.svelte', 'c.icon', 'a drawing handed in by the list\'s caller'],
+  ['lib/kit/CardList.svelte', 'c.icon', 'a drawing handed in by the list\'s caller'],
   ['menu/FloatingMenu.svelte', 'onlyIcon', 'the drawing of the group the menu shows alone, from the engine\'s bar tools (BAR_ICONS in bar-tools.js)'],
   ['menu/families/Calendar.svelte', "iconSvg(selectedBlock.props.emptyIcon ?? 'calendar') || iconSvg('calendar')", 'an icon of the engine\'s set by the id the calendar keeps'],
   ['menu/families/Share.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],

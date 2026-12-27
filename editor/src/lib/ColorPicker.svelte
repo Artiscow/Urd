@@ -17,7 +17,8 @@
   import { adminIcon } from '$engine/admin-icons.js';
 
   /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
-  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true, opaque = false } = $props();
+  // `trigger` draws what opens the picker in the swatch's place, from the press, the anchor's style, and the colour with its name.
+  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, allowClear = false, onremove = undefined, newSets = true, opaque = false, trigger = undefined } = $props();
   const ed = getContext('urd-editor');
 
   /** The site's sets, the live set gathered at each opening, the set open under the grid (LIVE, a key no set's id can be), and whether it is being changed. */
@@ -514,14 +515,23 @@
   });
 </script>
 
-<span class="cp" bind:this={rootEl}>
-  <button type="button" class="cp-swatch pic" class:linked={linkedToken()} class:cp-empty={allowClear && !value}
-    style="background: {value ? displayHex() : 'transparent'}{native ? `; anchor-name: ${anchor}` : ''}" data-tip={linkedToken() ? ta('cp.linkedTitle', { label, token: linkedToken() }) : label}
-    popovertarget={native ? popId : undefined}
-    aria-label={label} onclick={native ? undefined : () => (open ? close() : openPicker())}></button>
-  {#if remove}
-    <button type="button" class="cp-remove danger" data-tip={ta('cp.clearTitle')}
-      aria-label={ta('cp.clear')} onclick={() => remove()}>{@html ICONS.bin}</button>
+<span class="cp" class:in-row={trigger} bind:this={rootEl}>
+  {#if trigger}
+    {@render trigger({
+      press: { 'aria-expanded': open, ...(native ? { popovertarget: popId } : { onclick: () => (open ? close() : openPicker()) }) },
+      anchor: native ? `anchor-name: ${anchor}` : undefined,
+      name: linkedToken() ? tokenName(linkedToken()) : ta('cp.tab.custom'),
+      colour: value ? displayHex() : '',
+    })}
+  {:else}
+    <button type="button" class="cp-swatch pic" class:linked={linkedToken()} class:cp-empty={allowClear && !value}
+      style="background: {value ? displayHex() : 'transparent'}{native ? `; anchor-name: ${anchor}` : ''}" data-tip={linkedToken() ? ta('cp.linkedTitle', { label, token: linkedToken() }) : label}
+      popovertarget={native ? popId : undefined}
+      aria-label={label} onclick={native ? undefined : () => (open ? close() : openPicker())}></button>
+    {#if remove}
+      <button type="button" class="cp-remove danger" data-tip={ta('cp.clearTitle')}
+        aria-label={ta('cp.clear')} onclick={() => remove()}>{@html ICONS.bin}</button>
+    {/if}
   {/if}
   <!-- keepClick cancels a click on the card outside its controls, which a surrounding <label> would pass on to the swatch. -->
   {#if native}
@@ -711,6 +721,10 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+
+  .cp.in-row {
+    display: block;
   }
 
   .cp-swatch,

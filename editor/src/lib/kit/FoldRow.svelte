@@ -7,7 +7,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <summary bind:this={el} class="kit fold-row {own}" class:first={arrow === 'start'} {...rest}>
-  <span class="name" class:alone={!value}>{@render children?.()}</span>
+  <span class="name" class:alone={!value} class:shares={end}>{@render children?.()}</span>
   {#if value}<span class="value"><span class="words">{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span></span>{/if}
   {@render end?.()}
   <span class="turn" aria-hidden="true">{@html ICONS.chevronRight}</span>
@@ -55,6 +55,13 @@
     flex-grow: 1;
   }
 
+  /* A name that shares its line with what stands at the right breaks its words */
+  .name.alone.shares {
+    flex: 1 1 0;
+    min-width: 0;
+    overflow-wrap: break-word;
+  }
+
   /* The value has the room the name leaves: cut with an ellipsis, and on a line out of sight where not even four letters fit */
   .value {
     flex: 1 1 0;
@@ -89,6 +96,7 @@
   .turn {
     flex: none;
     display: grid;
+    color: var(--urd-color-quiet);
     transition: transform var(--urd-motion-state) ease;
   }
 

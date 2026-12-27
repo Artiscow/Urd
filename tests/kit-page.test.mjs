@@ -1,5 +1,5 @@
 /**
- * The UI kit's page (editor/kit/, ADR-0039): the look its address asks for, the pieces it draws by level and name with their states, the row kit whole among them, that the admin never reads the folder, and that its server gives out nothing of the site but what the pieces ask for.
+ * The UI kit's page (editor/kit/, ADR-0039): the look its address asks for, the pieces it draws by level and name with their states, every piece of the kit among them, that the admin never reads the folder, and that its server gives out nothing of the site but what the pieces ask for.
  * The page is compiled for the server through tests/_svelte-loader.mjs, so no effect and no startup runs.
  */
 import { test } from 'node:test';
@@ -66,12 +66,11 @@ test('the page draws the kit\'s three levels, each piece with a name of its own,
   }
 });
 
-test('every control of the kit and every row of the row kit stands on the page, and a piece names a component the page draws', async () => {
+test('every piece of the kit stands on the page, and a piece names a component the page draws', async () => {
   const drawn = new Set((await drawnLevels()).flatMap((level) => level.pieces.map(({ from }) => from)));
   const piecesIn = (folder) => readdirSync(at(`editor/src/lib/${folder}/`)).filter((name) => name.endsWith('.svelte'));
-  assert.ok(piecesIn('kit').length >= 15 && piecesIn('rows').length > 15);
+  assert.ok(piecesIn('kit').length >= 35);
   assert.deepEqual(piecesIn('kit').filter((name) => !drawn.has(`lib/kit/${name}`)), []);
-  assert.deepEqual(piecesIn('rows').filter((name) => !drawn.has(`lib/rows/${name}`)), []);
   const page = readdirSync(at('editor/kit/')).filter((name) => name.endsWith('.svelte')).map((name) => text(`editor/kit/${name}`)).join('\n');
   for (const from of [...drawn].filter((file) => file.endsWith('.svelte'))) {
     const name = page.match(new RegExp(`import (\\w+) from '\\.\\./src/${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}';`))?.[1];

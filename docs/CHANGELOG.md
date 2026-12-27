@@ -8,6 +8,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.17 - The admin's rows built again as the boards draw them, on the kit's page - 27 December 2026
+
+- The admin's rows, a name beside or over a control, had the look from before the agreed boards. Twenty of them stand in `editor/src/lib/kit/`, one component each with its own look, and the kit's page draws them. The panels keep the older ones until the next step.
+- A colour was a large swatch with a bin on its corner. Its row says the colour's name beside a small swatch, and the whole row opens the colours.
+- A link was a button that opened the link window. It is typed in its field, as a page's name, an address, an email address or a phone number (`typedLink` in `lib/link-edit.js`), and the chain in the field opens the window.
+- A design in use was a raised button with its picture at the left. It is a flat row with the picture at the right.
+- An open card had a frame and a small bin. It stands a step darker than the closed ones, with a «Remove» button that has words.
+- An open group kept its value and had its reset at its foot. It says its value only while closed, and «Reset group» stands in its head.
+- A group that was added was a framed card with an icon. It is its name, with the bin, over its rows.
+- A value of its own stands in the text's colour, and is taken back with the arrow ↶ beside it.
+- In the admin, «Reset this group» is «Reset group» and «All designs» is «See all», in all three languages and in the guides, and the arrow of a group is quiet as the value beside it.
+- ADR-0038 decision 5 put every value at 14 px, while a group's row says its value at 12. It says which values are 12 px.
+- `tests/link-edit.test.mjs` holds what the link field reads, and `tests/kit-page.test.mjs` that every piece of the kit stands on the page.
+- BACKLOG: the step is delivered, and moving the panels over is a step of its own after it. What was chosen where the boards differ stands in `docs/backlog/0.7.43-admin-redesign.md`.
+
+The independent review before the commit found these:
+
+1. The link field took a web address with an @ in it for an email address, a file's name for a web address, and a date for a phone number. An email address lost its subject, and an address already stored lost its `http`. Each is read as what it is, and `tel:` and `mailto:` are read too.
+2. Words typed in the link field followed along when another block was selected. They go when the link they stand for changes.
+3. The link field, where it takes pages only, said that the words are no address. It says that no page has the name. It can also be drawn without its name.
+4. The arrow beside a colour emptied it where a default should come back. It takes back the setting's default.
+5. A setting whose row was exchanged for another while it was open lost its arrow. The row that stands holds it.
+6. A row grew by some pixels when its arrow came, and a slider moved. Both stay as they are.
+7. The keyboard's focus was lost when what was pressed went away: an arrow, «Reset group», a card or a list's row. It goes to the row, the group's head or what stands next (`lib/focus-home.js`).
+8. «Reset group» lay over a long name in a group's head, and was 20 px high where a group cannot be folded. The name breaks before it, and it has the height of a small button.
+9. The line that shows keyboard focus stood round a switch alone. It stands round its whole row, and beside a pin round the switch.
+10. From seven to twelve designs there was no way to the design picker. «Full window» stands after them from seven on, and up to six stand by themselves (ADR-0016 decision 3).
+11. A design whose picture could not be loaded showed the browser's sign for it. It shows an empty frame.
+12. The bins in a list all had the same name for a screen reader. Each says what it removes.
+13. A group of one switch had lost its pin, and raised rows had no edge with the system's high contrast on. Both are there.
+14. `tests/link-edit.test.mjs` left out these addresses, and holds them.
+
 ### 0.7.0.120 - The design canvas's boards as pictures, and what is built shown beside its board - 27 December 2026
 
 - No condition in a step asked whether what was built looked as its board, and the UI kit's controls were drawn once in the old look, with their boards opened, before 0.7.43.5.15 had them in the agreed one. A step with a «Drawing:» line has as a condition under «Done when» that what is built is shown beside its boards in one picture, and approved (`docs/DOCUMENT-RULES.md`).

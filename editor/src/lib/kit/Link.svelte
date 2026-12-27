@@ -1,12 +1,12 @@
 <script>
-  /* Quiet underlined words: a link where it has an `href`, else a button that does what it says. */
-  let { href = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  /* Quiet underlined words: a link where it has an `href`, else a button that does what it says; `plain` underlines them under the pointer only. */
+  let { href = undefined, plain = false, class: own = '', el = $bindable(null), children, ...rest } = $props();
 </script>
 
 {#if href}
-  <a {href} bind:this={el} class="kit text-link {own}" {...rest}>{@render children?.()}</a>
+  <a {href} bind:this={el} class="kit text-link {own}" class:plain {...rest}>{@render children?.()}</a>
 {:else}
-  <button type="button" bind:this={el} class="kit text-link {own}" {...rest}>{@render children?.()}</button>
+  <button type="button" bind:this={el} class="kit text-link {own}" class:plain {...rest}>{@render children?.()}</button>
 {/if}
 
 <style>
@@ -27,6 +27,10 @@
 
   .text-link:hover {
     color: var(--urd-color-text);
+  }
+
+  .text-link.plain:not(:hover) {
+    text-decoration-line: none;
   }
 
   .text-link:disabled,

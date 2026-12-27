@@ -2,6 +2,9 @@
  * The designs drawn in place when «Choosing a design» shows pictures: a few whole, or a run around the one in use beside a tile that opens the picker.
  */
 
+/** A choice of up to this many designs stands in place with no way to the picker beside it (ADR-0016 decision 3). */
+export const LOOKS_FEW = 6;
+
 /** A choice of up to this many designs stands in place whole. */
 export const LOOKS_WHOLE = 12;
 

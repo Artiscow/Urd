@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 
-const { setLinkOn, linkOf, hasLink, readLink, writeLink, linkReady, linkSummary, linkText, linkProblem, webHref, calendarLink, emailHref, emailLike } = await import('../editor/src/lib/link-edit.js');
+const { setLinkOn, linkOf, hasLink, readLink, writeLink, linkReady, linkSummary, linkText, linkProblem, typedLink, webHref, calendarLink, emailHref, emailLike } = await import('../editor/src/lib/link-edit.js');
 const { heldPdf, heldName, isFileHref, fileLabel, siteFiles, publishHeldFiles } = await import('../editor/src/lib/file-links.js');
 
 // Deliberately Norwegian page titles and slugs: user data stays Norwegian (ADR-0021).
@@ -43,6 +43,37 @@ test('readLink: every stored shape opens as the kind it is, an old path with its
   assert.deepEqual([read({ href: '/media/plan-1a2b3c4d.pdf', download: true }).kind, read({ href: '/media/plan-1a2b3c4d.pdf', download: true }).file, read({ href: '/media/plan-1a2b3c4d.pdf', download: true }).download], ['file', '/media/plan-1a2b3c4d.pdf', true], 'a file in media/');
   assert.deepEqual([read(null).kind, read(null).page], ['page', '']);
   assert.deepEqual([read({ href: '#' }).kind, read({ href: '#' }).page], ['page', ''], 'the seed «#» is no link');
+});
+
+test('typedLink: a page by its title or path, an email address, a phone number and a web address, and nothing for other words', () => {
+  const read = (text) => typedLink(text, { pages: PAGES, here: 'hjem' });
+  assert.equal(read(' om oss ').page, 'om-oss', 'a title, whatever its letters and the space round it');
+  assert.equal(read('/kaker').page, 'kaker', 'a path within the site');
+  assert.deepEqual([read('post@example.no').kind, read('post@example.no').email], ['email', 'post@example.no']);
+  assert.deepEqual([read('+47 22 12 34 50').kind, read('+47 22 12 34 50').phone], ['phone', '+47 22 12 34 50']);
+  assert.deepEqual([read('example.no/kart').kind, read('example.no/kart').url], ['web', 'https://example.no/kart']);
+  assert.equal(read('https://example.no/vedtekter.pdf').url, 'https://example.no/vedtekter.pdf', 'a file on another site has an address');
+  assert.equal(writeLink(read(''), { shape: 'address' }), null, 'an empty field is no link');
+  for (const words of ['kakene våre', 'vedtekter.pdf', 'kontakt.html', 'data.csv', 'film.mp4', '12', '2025', '2026-12-27', 'tel:abc']) assert.equal(read(words), null, `«${words}» is none of them`);
+  assert.equal(read('tel:113').phone, '113', 'a short number is written with tel: before it');
+  assert.deepEqual([read('mailto:post@example.no').email, writeLink(read('mailto:post@example.no'), { shape: 'address' })], ['post@example.no', 'mailto:post@example.no']);
+  assert.equal(read('mailto:post@example.no?subject=Hei').subject, 'Hei');
+});
+
+test('typedLink: a web address with an @ in it is no email address', () => {
+  for (const address of ['https://www.google.com/maps/place/Oslo/@59.8937,10.6450,11z/data=!3m1', 'https://www.tiktok.com/@nrk.no', 'https://medium.com/@user/a.html', 'https://www.youtube.com/@NRK.offisiell']) {
+    assert.deepEqual([typedLink(address).kind, typedLink(address).url], ['web', address]);
+  }
+  assert.equal(typedLink('example.no/kari@example.no').url, 'https://example.no/kari@example.no');
+});
+
+test('typedLink: what the shown words leave out follows from the link they were, an email\'s subject and a host\'s http', () => {
+  const mail = readLink('mailto:post@example.no?subject=Hei');
+  assert.equal(writeLink(typedLink('kasserer@example.no', { was: mail }), { shape: 'address' }), 'mailto:kasserer@example.no?subject=Hei');
+  const web = readLink('http://example.no/a');
+  assert.equal(typedLink('example.no/b', { was: web }).url, 'http://example.no/b');
+  assert.equal(typedLink('https://example.no/b', { was: web }).url, 'https://example.no/b', 'a scheme that is typed stands');
+  assert.equal(typedLink('example.com/b', { was: web }).url, 'https://example.com/b', 'another host gets https');
 });
 
 test('writeLink: the link in the host\'s shape, the new tab and rel words only where they count', () => {

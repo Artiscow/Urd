@@ -2,6 +2,26 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.17): the UI kit's rows
+
+On the kit's page (`npm run kit` in `editor/`), under «Rows»:
+
+- [ ] Go through the rows in some themes, light and dark, at both densities: every name and value can be read, and nothing falls outside its frame. Make the window as narrow as a phone: the same
+- [ ] «Setting», «With a value of its own»: press the arrow ↶. The value goes back, the arrow goes away, and the slider and its field stay where they were
+- [ ] «Link row»: write «contact» and press Enter: the field says «Contact». Write an email address, a phone number and a web address: each stands, also a web address with an @ in it. Write some nonsense: a line under the field says that no page has this name, and that it is no address. Empty the field: the link is gone
+- [ ] «Colour row»: press anywhere on a row, on its name too: the colours open under it, and the row says the new colour's name. Press ↶ beside «Custom»: the row says «None»
+- [ ] «Look choice»: press another picture: it takes the frame and the tick
+- [ ] «Fold»: open and close one with the mouse and with Enter. It says its value only while closed, and «Reset group» stands in its open head while something in it is changed. In «Open, with a long name» the name breaks before «Reset group»
+- [ ] «Group that was added»: fold it by its name, and hold the mouse over the faint bin of «Link name»: it says why it cannot be used
+- [ ] «List of cards»: open a card: it is a step darker than the closed ones, and the fields and «Remove role» show clearly in it. Drag a card by its head, and move one with Alt and the arrow keys
+- [ ] Walk the rows with Tab: the line that shows the focus stands round the whole of a row that is pressed, a row with a switch too. Press an arrow ↶ and a bin with Enter: the focus stays in the row, or goes to the next one
+
+In the admin, whose panels still have the older rows (where an older point below says «Reset this group» or «All designs», the button says «Reset group» or «See all»):
+
+- [ ] Change something in a group of a block's settings: the button at the group's foot says «Reset group», and works as before
+- [ ] In «Urd settings», set «Choosing a design» to «Pictures in place», and open the settings of a calendar: the last of its designs says «See all», and opens the design picker
+- [ ] The arrows of the groups in the panels and in a block's settings are grey, like the values beside them
+
 ### Test batch (0.7.43.5.16): small tabs, grey or on the accent
 
 In the admin, once with a light «Colour theme» and once with a dark one:
