@@ -571,8 +571,7 @@
     user-select: none;
   }
 
-  .lp-edge:hover,
-  .lp-edge:focus-visible {
+  .lp-edge:hover {
     background: color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
   }
 

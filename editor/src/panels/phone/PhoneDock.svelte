@@ -52,8 +52,7 @@
     opacity: 0.7;
   }
 
-  .phone-dock-tab:hover,
-  .phone-dock-tab:focus-visible {
+  .phone-dock-tab:hover {
     opacity: 1;
   }
 </style>

@@ -99,6 +99,8 @@
 
   /* The chosen button's pill is a layer under every button's words, which a new choice slides across (lib/seg-slide.js) */
   .choice-seg button.on {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-accent-text);
   }
 
@@ -109,10 +111,5 @@
     z-index: -1;
     border-radius: inherit;
     background: var(--urd-color-accent);
-  }
-
-  .choice-seg button:focus-visible {
-    --urd-ring-offset: -2px;
-    --urd-ring-shadow: var(--urd-ring-in);
   }
 </style>

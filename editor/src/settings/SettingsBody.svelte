@@ -177,10 +177,8 @@
     word-spacing: var(--urd-small-word);
   }
 
-
-  .st-note:hover,
-  .st-note:focus-visible {
-    border-color: var(--urd-color-accent);
+  .st-note:hover {
+    background: var(--urd-wash-2);
     opacity: 1;
   }
 

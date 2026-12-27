@@ -6,8 +6,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { ENGINE_DIR } from './_engine.mjs';
-import { THEMES, THEME_IDS, deriveTokens, tokenPairs, fiveFor, cssVars, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
+import { ENGINE_DIR, engineImport } from './_engine.mjs';
+import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, deriveTokens, tokenPairs, fiveFor, cssVars, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -76,15 +76,36 @@ const FILLS_ACCENT = /background(?:-color)?:\s*var\(--urd-(?:color|admin)-accent
 const COLOUR = /(?<![-\w])color:\s*([^;]+);/;
 const ACCENT_TEXT = /^var\(--urd-(?:color|admin)-accent-text(?:,[^)]*)?\)$/;
 
-test('a button filled with the accent keeps its fill under the pointer, where the plain buttons\' hover would lay its light ground under dark words', () => {
+test('a button filled with the accent moves its fill one step under the pointer, away from its words, and stays on the accent', () => {
   const keep = adminRules().find((rule) => rule.file === 'app.css' && /^:is\([^)]*\):hover:not\(:disabled\)/.test(rule.selector));
   assert.ok(keep, 'the rule stands in app.css');
-  for (const cls of ['.primary', '.emenu-chip.on', '.chrome-restore', '.cm-primary', '.ic-primary', '.sp-add', '.cap-add-head']) assert.ok(keep.selector.includes(cls), `${cls} keeps its fill`);
-  assert.match(keep.body, /background: var\(--urd-color-accent\);/);
+  for (const cls of ['.primary', '.emenu-chip.on', '.chrome-restore', '.cm-primary', '.ic-primary', '.sp-add', '.cap-add-head']) assert.ok(keep.selector.includes(cls), `${cls} keeps to the accent`);
+  assert.match(keep.body, /background: var\(--urd-color-accent-hover\);/);
+  assert.doesNotMatch(keep.body, /box-shadow|outline/, 'the step is the fill\'s, with no line drawn');
+  for (const id of THEME_IDS) for (const v of ['dark', 'light']) {
+    const t = deriveTokens(THEMES[id][v]);
+    assert.ok(contrast(t.accentHover, t.accent) >= 1.24, `${id} ${v}: the step is seen, ${contrast(t.accentHover, t.accent).toFixed(2)}:1`);
+    assert.ok(contrast(t.onAccent, t.accentHover) >= contrast(t.onAccent, t.accent), `${id} ${v}: the words read no worse`);
+  }
   const count = adminRules().find((rule) => rule.file === 'app.css' && rule.selector === '.publish-count');
   assert.doesNotMatch(count.body, /background/, 'the count stands on the accent itself, ringed in the words\' colour');
   assert.match(count.body, /box-shadow: inset 0 0 0 1\.5px currentColor;/);
   assert.match(readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8'), /background: var\(--urd-admin-accent, #5f6a75\);\s*color: var\(--urd-admin-accent-text, #fff\);/, 'the canvas\'s pin badge draws its pin in the accent\'s text colour');
+});
+
+test('the focus line stands at 3:1 or more on every surface it stands on, in every theme: the text\'s colour, or pure white or black where the text\'s falls short', () => {
+  assert.deepEqual(FOCUS_GROUNDS, ['panel', 'bg', 'fill', 'fillHover', 'chosen', 'well']);
+  for (const id of THEME_IDS) for (const v of ['dark', 'light']) for (const more of [false, true]) {
+    const t = deriveTokens(THEMES[id][v], { more });
+    assert.ok([t.text, '#ffffff', '#000000'].includes(t.focus), `${id} ${v}: ${t.focus}`);
+    for (const ground of more ? FOCUS_GROUNDS : [...FOCUS_GROUNDS, ...FOCUS_EDGES]) {
+      assert.ok(contrast(t.focus, t[ground]) >= 3, `${id} ${v}${more ? ' more' : ''}: ${contrast(t.focus, t[ground]).toFixed(2)}:1 on ${ground}`);
+    }
+    assert.equal(cssVars(t)['--urd-color-focus'], t.focus);
+  }
+  // A «Custom» whose own text is faint on its panels still gets a line that is seen.
+  assert.equal(deriveTokens(['#101010', '#1c1c1c', '#7a7a7a', '#7aa2f7', '#000000']).focus, '#ffffff');
+  assert.equal(deriveTokens(['#ffffff', '#f4f4f4', '#8a8a8a', '#1a4fc4', '#ffffff']).focus, '#000000');
 });
 
 test('every admin rule that writes on the accent takes the accent\'s text colour, the pill drawn under a chosen button\'s words too', () => {
@@ -106,14 +127,28 @@ test('every admin rule that writes on the accent takes the accent\'s text colour
 });
 
 
-test('«Custom»\'s chips: the first five pairs are the five colours\' own, and the weakest status colour stands for them all', async () => {
+test('«Custom»\'s pairs: the five colours\' own, then the focus line on the fill of what is chosen, and the weakest status colour for them all', async () => {
   const { weakestStatus } = await import('../editor/src/lib/admin-themes.js');
-  assert.deepEqual(tokenPairs(deriveTokens(THEMES.grey.dark)).slice(0, 5).map((p) => p.name), ['text', 'quiet text', 'edges', 'accent', 'text on accent']);
-  // A light Background with dark Panels: the five pass, while the status colours, set by the Background, fail on the Panels.
+  assert.deepEqual(tokenPairs(deriveTokens(THEMES.grey.dark)).slice(0, 6).map((p) => p.name), ['text', 'quiet text', 'edges', 'accent', 'text on accent', 'the focus line']);
+  const grey = deriveTokens(THEMES.grey.dark);
+  assert.equal(tokenPairs(grey)[5].bg, grey.chosen);
+  // A light Background with dark Panels: the six pass, while the status colours, set by the Background, fail on the Panels.
   const mixed = deriveTokens(['#f0f0f0', '#1a1a1a', '#eeeeee', '#7aa2f7', '#000000']);
-  assert.ok(tokenPairs(mixed).slice(0, 5).every((p) => p.ratio >= p.min), 'the five pass');
+  assert.ok(tokenPairs(mixed).slice(0, 6).every((p) => p.ratio >= p.min), 'the six pass');
   const weak = weakestStatus(tokenPairs(mixed));
   assert.ok(weak.ratio < weak.min, `the status colours are flagged: ${weak.name} at ${weak.ratio.toFixed(2)}:1`);
+});
+
+test('«Custom» tells how its pairs stand on one row, «Contrast», closed at first: «All pass» with a tick, or how many fail with the warning mark', async () => {
+  const custom = readFileSync(new URL('../editor/src/settings/CustomTheme.svelte', import.meta.url), 'utf8');
+  assert.match(custom, /const PAIRS = \['customPair\.text', 'customPair\.quiet', 'customPair\.edge', 'customPair\.accent', 'customPair\.onAccent', 'customPair\.focus'\];/);
+  assert.match(custom, /\[\.\.\.all\.slice\(0, 6\)\.map\([^\n]*, \{ \.\.\.weakestStatus\(all\), name: ta\('customPair\.status'\) \}\]/, 'the status colours last');
+  assert.match(custom, /let open = \$state\(false\);/);
+  assert.match(custom, /aria-expanded=\{open\}/);
+  assert.match(custom, /\{@html failing \? ICONS\.warn : ICONS\.check\}/);
+  assert.match(custom, /failing \? ta\(`customPair\.failing\$\{failing === 1 \? '\.one' : ''\}`, \{ n: failing \}\) : ta\('customPair\.allPass'\)/);
+  const en = (await engineImport('locales/admin/en-GB.js')).default.strings;
+  assert.deepEqual(['row', 'allPass', 'failing.one', 'failing', 'focus'].map((k) => en[`customPair.${k}`]), ['Contrast', 'All pass', '{n} fails', '{n} fail', 'Focus line']);
 });
 
 test('«Custom» takes a colour without its opacity, and the chips weigh more contrast when it is in force', () => {

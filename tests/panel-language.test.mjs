@@ -80,10 +80,9 @@ function patternsIn(source) {
   return [...found].sort();
 }
 
-/** Widgets whose own inner controls are not rows: the colour picker's hue and alpha sliders, and the image editor's tool rows, each a slider beside its number. */
+/** Widgets whose own inner controls are not rows: the colour picker's hue and alpha sliders. */
 const ALLOWED = {
   'lib/ColorPicker.svelte': ['slider'],
-  'lib/PictureEditor.svelte': ['slider'],
 };
 
 /** Every file outside the kit with the patterns it holds. */
@@ -184,7 +183,7 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   // A deletion stands on the removal's red, under the pointer as well, above the buttons' own hover.
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   assert.match(css, /\.icon-btn\.danger:not\([^{]*\{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/);
-  assert.match(css, /\.icon-btn\.danger:is\(:hover, :focus-visible\)[^{]*\{\s*background: var\(--urd-color-danger-hover\);\s*border-color: var\(--urd-color-danger-edge-hover\);/);
+  assert.match(css, /\.icon-btn\.danger:hover[^{]*\{\s*background: var\(--urd-color-danger-hover\);\s*border-color: var\(--urd-color-danger-edge-hover\);/);
   // On the canvas: the block's, the section's, the selection's and a template's deletions draw the same bin.
   const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
   const edit = readFileSync(new URL(`../template/assets/engine/${ENGINE}/preview-edit.js`, import.meta.url), 'utf8');
@@ -198,8 +197,8 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   assert.match(base, /\.urd-preview \.urd-ctx-danger \{\s*color: var\(--urd-admin-on-danger, #ffd4d4\);\s*background: var\(--urd-admin-danger, #5e1c22\);/);
   // The phone view's bar and menus the editor draws for the canvas (CanvasBar.svelte): the block's bin and a menu's removal on the removal's red, the menu's drawing the bin.
   const canvasBar = readFileSync(new URL('../editor/src/lib/CanvasBar.svelte', import.meta.url), 'utf8');
-  assert.match(canvasBar, /\.cb-tool\.danger \{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'the bin on the bar beside the phone');
-  assert.match(canvasBar, /\.cm-row\.danger \{\s*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'a removal in the menu beside the phone');
+  assert.match(canvasBar, /\.cb-tool\.danger \{[^}]*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'the bin on the bar beside the phone');
+  assert.match(canvasBar, /\.cm-row\.danger \{[^}]*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'a removal in the menu beside the phone');
   assert.match(canvasBar, /\{#if row\.danger\}\{@html ICONS\.bin\}\{\/if\}/, 'the menu\'s removal draws the bin');
   assert.match(base, /\.urd-cp-del \{[^}]*background: var\(--urd-admin-danger, #5e1c22\);/);
 });
@@ -229,7 +228,7 @@ test('a colour is taken away by the bin on its swatch\'s corner, never by a rese
   assert.match(row, /onremove=\{row\?\.own\(\) \? row\.back : undefined\}/, 'a colour of the block\'s own goes back to the standard by its bin');
   const picker = readFileSync(join(ROOT, 'lib/ColorPicker.svelte'), 'utf8');
   assert.match(picker, /const remove = \$derived\(onremove \?\? \(allowClear && value \? \(\) => onchange\?\.\(''\) : null\)\);/, 'or empties a colour that may be empty');
-  assert.match(picker, /\.cp-remove \{\s*position: absolute;\s*top: -6px;\s*right: -6px;/, 'on the swatch\'s top right corner');
+  assert.match(picker, /\.cp-remove \{[^}]*position: absolute;\s*top: -6px;\s*right: -6px;/, 'on the swatch\'s top right corner');
 });
 
 test('a fold the owner opens, a «+ Add a setting» list and a card just added are followed into view as they open', () => {

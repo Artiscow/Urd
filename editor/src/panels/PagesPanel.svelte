@@ -4,6 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { pageThumb } from '$engine/preset-thumb.js';
   import { PAGE_PRESETS, buildPagePreset } from '$engine/page-presets.js';
+  import ChosenTick from '../lib/ChosenTick.svelte';
   import { thumbThemeStyle as themeStyleOf } from '../lib/thumb-theme.js';
   import { ICONS } from '../lib/icons.js';
   import { pageFills } from '../lib/fill-in.js';
@@ -93,19 +94,19 @@
   <button class="ghost action" data-tip={ta('hint.pages.autoMenu')}
     onclick={createPage} disabled={!ed.newPageTitle.trim()}>{ta('ui.createPage')}</button>
   <span class="mini-label">{ta('canvas.tabPresets')}</span>
-  <div class="page-template-grid" style={thumbThemeStyle}>
+  <div class="page-template-grid">
     <div class="page-template-card" class:picked={ed.newPageTemplate === null}>
-      <button class="page-template-pick" data-tip={ta('tip.pages.blankPick')}
+      <button class="page-template-pick" aria-pressed={ed.newPageTemplate === null} data-tip={ta('tip.pages.blankPick')}
         onclick={() => (ed.newPageTemplate = null)}>
-        <span class="page-template-thumb">{@html pageThumb({ sections: [] })}</span>
+        <span class="page-template-thumb pic"><span class="page-template-art" style={thumbThemeStyle}>{@html pageThumb({ sections: [] })}</span>{#if ed.newPageTemplate === null}<ChosenTick />{/if}</span>
         <span class="page-template-name">{ta('ui.blankPage')}</span>
       </button>
     </div>
     {#each PAGE_PRESETS as p (p.id)}
       <div class="page-template-card" class:picked={ed.newPageTemplate === `preset:${p.id}`}>
-        <button class="page-template-pick" data-tip={ta('tip.pages.templatePick', { name: ta(p.labelKey) })}
+        <button class="page-template-pick" aria-pressed={ed.newPageTemplate === `preset:${p.id}`} data-tip={ta('tip.pages.templatePick', { name: ta(p.labelKey) })}
           onclick={() => (ed.newPageTemplate = ed.newPageTemplate === `preset:${p.id}` ? null : `preset:${p.id}`)}>
-          <span class="page-template-thumb">{@html builtinPageThumbs[p.id]}</span>
+          <span class="page-template-thumb pic"><span class="page-template-art" style={thumbThemeStyle}>{@html builtinPageThumbs[p.id]}</span>{#if ed.newPageTemplate === `preset:${p.id}`}<ChosenTick />{/if}</span>
           <span class="page-template-name">{ta(p.labelKey)}</span>
         </button>
       </div>
@@ -113,12 +114,12 @@
   </div>
   {#if templateIds.some((id) => templateStores[id]?.data?.mal?.kind === 'page')}
     <span class="mini-label">{ta('canvas.tabMyTemplates')}</span>
-    <div class="page-template-grid" style={thumbThemeStyle}>
+    <div class="page-template-grid">
       {#each templateIds.filter((id) => templateStores[id]?.data?.mal?.kind === 'page') as id (id)}
         <div class="page-template-card" class:picked={ed.newPageTemplate === id}>
-          <button class="page-template-pick" data-tip={ta('tip.pages.templatePick', { name: templateStores[id].data.mal.name })}
+          <button class="page-template-pick" aria-pressed={ed.newPageTemplate === id} data-tip={ta('tip.pages.templatePick', { name: templateStores[id].data.mal.name })}
             onclick={() => (ed.newPageTemplate = ed.newPageTemplate === id ? null : id)}>
-            <span class="page-template-thumb">{@html pageThumb(templateStores[id].data.page)}</span>
+            <span class="page-template-thumb pic"><span class="page-template-art" style={thumbThemeStyle}>{@html pageThumb(templateStores[id].data.page)}</span>{#if ed.newPageTemplate === id}<ChosenTick />{/if}</span>
             <span class="page-template-name">{templateStores[id].data.mal.name}</span>
           </button>
           <button class="page-template-del danger" data-tip={ta('canvas.deleteTemplate')} aria-label={ta('canvas.deleteTemplate')}

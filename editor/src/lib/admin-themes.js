@@ -43,7 +43,7 @@ export const CORNERS = {
   large: { control: '12px', float: '18px' },
   full: { control: '999px', float: '24px' },
 };
-/** The focus ring's two bands (decision 4), near-black inside and white outside, the same in every theme. */
+/** The two bands of the ring the canvas draws round its own controls, near-black inside and white outside, the same in every theme. */
 export const FOCUS = { inner: '#151515', outer: '#ffffff' };
 /** The strongest wash a status colour stands on behind its own words. */
 export const STATUS_WASH = 0.14;
@@ -122,6 +122,29 @@ function towardBoth(panel, bg, text, need, from) {
   return mix(panel, text, t);
 }
 
+/** Whichever of pure white and black reads best on a colour. */
+const farthest = (ground) => (contrast(ground, '#ffffff') >= contrast(ground, '#000000') ? '#ffffff' : '#000000');
+
+/** The grounds the focus line stands on, by token. */
+export const FOCUS_GROUNDS = ['panel', 'bg', 'fill', 'fillHover', 'chosen', 'well'];
+/** The edges at rest that the focus line is drawn over. Under more contrast they stand too bright for 3:1, and the line is 2 px on every control. */
+export const FOCUS_EDGES = ['edge', 'line'];
+/** The focus line's floor (decision 3). */
+const FOCUS_FLOOR = 3;
+
+/** The focus line's colour (decision 3): the text's, or pure white or black where the text's is under the floor on one of its grounds. */
+function focusLine(t) {
+  return [...FOCUS_GROUNDS, ...FOCUS_EDGES].every((ground) => contrast(t.text, t[ground]) >= FOCUS_FLOOR) ? t.text : farthest(t.panel);
+}
+
+/** The accent under the pointer: moved away from its words' colour until it stands 1.25:1 from itself at rest. */
+function accentUnderPointer(accent, onAccent) {
+  const far = farthest(onAccent);
+  let t = 0;
+  while (contrast(mix(accent, far, t), accent) < 1.25 && t < 1) t = Math.round((t + 0.01) * 100) / 100;
+  return mix(accent, far, t);
+}
+
 /**
  * The tokens a theme's five colours give: the five, the quiet text and the edges at their floors, the fills, and the fixed colours.
  * @param {string[]} five Background, Panels, Text, Accent and Text on accent
@@ -131,11 +154,11 @@ export function deriveTokens(five, { more = false } = {}) {
   const light = isLight(five);
   const [bg0, panel, text0, accent, onAccent] = five;
   const floors = more ? FLOORS.more : FLOORS.normal;
-  const text = more ? (contrast(panel, '#ffffff') >= contrast(panel, '#000000') ? '#ffffff' : '#000000') : text0;
+  const text = more ? farthest(panel) : text0;
   const bg = more ? mix(bg0, '#000000', light ? 0.08 : 0.5) : bg0;
   const fixed = FIXED[light ? 'light' : 'dark'];
   const fill = mix(panel, text, 0.06);
-  return {
+  const tokens = {
     scheme: light ? 'light' : 'dark',
     bg,
     panel,
@@ -151,12 +174,14 @@ export function deriveTokens(five, { more = false } = {}) {
     fillHover: mix(panel, text, 0.1),
     chosen: mix(panel, text, 0.16),
     accent,
+    accentHover: accentUnderPointer(accent, onAccent),
     onAccent,
     ...fixed,
   };
+  return { ...tokens, focus: focusLine(tokens) };
 }
 
-/** The pairs a theme is held to, each with its floor: text, quiet text and edges on the panels, the accent, the words on the accent and the red, the hairline. */
+/** The pairs a theme is held to, each with its floor. The first six are the ones «Custom» shows, in its order. */
 export function tokenPairs(t, { more = false } = {}) {
   const floors = more ? FLOORS.more : FLOORS.normal;
   return [
@@ -165,6 +190,8 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'edges', fg: t.edge, bg: t.panel, min: floors.edge },
     { name: 'accent', fg: t.accent, bg: t.panel, min: 3 },
     { name: 'text on accent', fg: t.onAccent, bg: t.accent, min: 4.5 },
+    { name: 'the focus line', fg: t.focus, bg: t.chosen, min: FOCUS_FLOOR },
+    { name: 'text on the accent under the pointer', fg: t.onAccent, bg: t.accentHover, min: 4.5 },
     { name: 'text on the removal\'s red', fg: t.onDanger, bg: t.danger, min: 4.5 },
     { name: 'text on the armed removal', fg: t.onDangerArmed, bg: t.dangerArmed, min: 4.5 },
     ...[['an error', t.error], ['a done state', t.ok], ['the mark', t.mark]].flatMap(([name, c]) => [
@@ -177,6 +204,7 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'the scrollbar on the panels', fg: t.thumb, bg: t.panel, min: floors.edge },
     { name: 'the scrollbar on the Background', fg: t.thumb, bg: t.bg, min: floors.edge },
     { name: 'a field\'s hairline on its fill', fg: t.line, bg: t.fill, min: floors.edge },
+    ...[...FOCUS_GROUNDS.filter((ground) => ground !== 'chosen'), ...(more ? [] : FOCUS_EDGES)].map((ground) => ({ name: `the focus line on ${ground}`, fg: t.focus, bg: t[ground], min: FOCUS_FLOOR })),
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
 }
 
@@ -216,6 +244,7 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-on-stage': ON_STAGE,
     '--urd-color-stage-accent': t.stageAccent,
     '--urd-color-accent': t.accent,
+    '--urd-color-accent-hover': t.accentHover,
     '--urd-color-accent-text': t.onAccent,
     '--urd-color-danger': t.danger,
     '--urd-color-on-danger': t.onDanger,
@@ -229,9 +258,8 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-mark': t.mark,
     '--urd-color-on-mark': t.onMark,
     '--urd-color-ok': t.ok,
+    '--urd-color-focus': t.focus,
     '--urd-color-select': selection === 'accent' ? t.accent : SELECTION_BLUE,
-    '--urd-focus-inner': FOCUS.inner,
-    '--urd-focus-outer': FOCUS.outer,
     ...Object.fromEntries(depth.shade.map((a, i) => [`--urd-shade-${i + 1}`, `rgb(0 0 0 / ${a}%)`])),
     '--urd-scrim': `rgb(0 0 0 / ${depth.scrim}%)`,
     '--urd-shadow-menu': depth.menu,

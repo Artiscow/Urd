@@ -1,10 +1,11 @@
 <script>
-  /* How a look is chosen, as «Choosing a design» asks: a picture row that opens the design picker, or the designs' pictures in place, the one in use ringed. */
+  /* How a look is chosen, as «Choosing a design» asks: a picture row that opens the design picker, or the designs' pictures in place, the one in use with a tick. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { menu } from '../../menu/state.svelte.js';
   import { ICONS } from '../icons.js';
   import { looksInPlace } from '../look-choice.js';
+  import ChosenTick from '../ChosenTick.svelte';
   import PictureRow from './PictureRow.svelte';
   import SubHeading from './SubHeading.svelte';
   import { zoomOf } from '../chrome-zoom.js';
@@ -45,13 +46,13 @@
       {#each shown.all as d (d.id)}
         <button type="button" class="look-tile" class:on={d.id === current} class:beyond={shown.more && !shown.inRun.has(d.id)} aria-pressed={d.id === current} data-tip={d.about || d.name}
           onclick={() => { if (d.id !== current) onpick(d.id); }}>
-          <span class="look-pic">{#if d.picture}<img src={d.picture} alt="" loading="lazy" onerror={(e) => (e.currentTarget.hidden = true)} />{/if}</span>
+          <span class="look-pic pic">{#if d.picture}<img src={d.picture} alt="" loading="lazy" onerror={(e) => (e.currentTarget.hidden = true)} />{/if}{#if d.id === current}<ChosenTick />{/if}</span>
           <span class="look-name">{d.name}</span>
         </button>
       {/each}
       {#if onopen}
         <button type="button" class="look-tile look-all" onclick={onopen}>
-          <span class="look-pic">{@html ICONS.designs}</span>
+          <span class="look-pic pic">{@html ICONS.designs}</span>
           <span class="look-name">{ta(shown.more && !ownPanel ? 'lookChoice.all' : 'lookChoice.full')}</span>
         </button>
       {/if}
@@ -90,8 +91,8 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
-    background: color-mix(in srgb, currentColor 5%, transparent);
-    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-float);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
@@ -106,7 +107,7 @@
     display: flex;
   }
 
-  /* There the pictures scroll in a box about three lines high, in Pinned one line high with the next showing, with room for a tile's focus ring at its edges */
+  /* There the pictures scroll in a box about three lines high, in Pinned one line high with the next showing, with room for a tick at its edges */
   :global(.emenu-pinned) .look-grid {
     grid-auto-rows: max-content;
     align-content: start;
@@ -130,14 +131,12 @@
   }
 
   .look-tile:hover {
-    border-color: color-mix(in srgb, currentColor 32%, transparent);
+    background: var(--urd-wash-2);
   }
 
-  /* The design in use: ringed in the accent, as the settings' own tiles mark their choice */
-  .look-tile.on {
-    border-color: var(--urd-color-accent);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
+  /* The design in use: its picture framed in the accent with a tick (.pic in app.css), and its name in bold */
+  .look-tile.on .look-name {
+    font-weight: 600;
   }
 
   /* Each picture whole and centred on a dark surface, as the design picker shows them */
@@ -146,7 +145,6 @@
     place-items: center;
     width: 100%;
     aspect-ratio: 16 / 10;
-    overflow: hidden;
     background: color-mix(in srgb, currentColor 8%, transparent);
     border-radius: min(var(--urd-radius-control), 6px);
   }
@@ -155,6 +153,7 @@
     display: block;
     width: 100%;
     height: 100%;
+    border-radius: inherit;
     object-fit: contain;
   }
 

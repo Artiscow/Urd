@@ -330,19 +330,23 @@
   }
 
   .dp-day.outside {
-    opacity: 0.4;
+    color: var(--urd-color-quiet);
   }
 
+  /* Today: its number in bold over a short line */
   .dp-day.today {
-    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
+    font-weight: 700;
+    text-decoration: underline 2px;
+    text-underline-offset: 3px;
   }
 
-  .dp-day:hover,
-  .dp-day.cursor:focus-visible {
+  .dp-day:hover {
     background: color-mix(in srgb, currentColor 10%, transparent);
   }
 
   .dp-day.selected {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-accent-text);
     background: var(--urd-color-accent);
   }

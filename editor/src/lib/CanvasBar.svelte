@@ -404,15 +404,13 @@
     cursor: pointer;
   }
 
-  .cb-tool:hover,
-  .cb-tool:focus-visible {
+  .cb-tool:hover {
     background: color-mix(in srgb, currentColor 12%, transparent);
   }
 
-  /* A tool that stands pressed (a calendar's example events): the admin's accent rings it */
+  /* A tool that stands pressed (a calendar's example events), on the fill of what is chosen */
   .cb-tool.on {
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-accent) 75%, currentColor);
+    background: var(--urd-color-chosen);
   }
 
   /* The section's link name, as its bar on the page shows it */
@@ -499,11 +497,13 @@
 
   /* The block's bin: on the removal's red of every removal, lighter under the pointer */
   .cb-tool.danger {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
   }
 
-  .cb-tool.danger:is(:hover, :focus-visible) {
+  .cb-tool.danger:hover {
     background: var(--urd-color-danger-hover);
   }
 
@@ -552,8 +552,9 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .cm-row:hover,
-  .cm-row:focus-visible {
+  .cm-row:not([aria-disabled='true']):hover {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
   }
@@ -562,23 +563,22 @@
     font-weight: 700;
   }
 
+  /* What cannot be done now still takes focus, so its words are faint and its focus line is not */
   .cm-row[aria-disabled='true'] {
-    opacity: 0.45;
-    cursor: default;
-  }
-
-  .cm-row[aria-disabled='true']:hover {
     background: transparent;
-    color: inherit;
+    color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
+    cursor: default;
   }
 
   /* A removal: the bin and its words on the removal's red, lighter under the pointer, brightest while a second press waits */
   .cm-row.danger {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
   }
 
-  .cm-row.danger:is(:hover, :focus-visible) {
+  .cm-row.danger:hover {
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger-hover);
   }

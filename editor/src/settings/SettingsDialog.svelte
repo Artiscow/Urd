@@ -362,8 +362,7 @@
     padding-left: 1.2rem;
   }
 
-  .st-nav-subitem:hover,
-  .st-nav-subitem:focus-visible {
+  .st-nav-subitem:hover {
     background: var(--urd-wash-1);
     opacity: 1;
   }
@@ -372,12 +371,6 @@
   .st-nav-subitem[aria-current='true'] {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     opacity: 1;
-  }
-
-  .st-nav-subitem:focus-visible,
-  .st-nav-item:focus-visible {
-    --urd-ring-offset: -2px;
-    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   @media (prefers-reduced-motion: reduce) {

@@ -7,6 +7,7 @@
   import Fold from '../lib/rows/Fold.svelte';
   import SelectRow from '../lib/rows/SelectRow.svelte';
   import SliderRow from '../lib/rows/SliderRow.svelte';
+  import ChosenTick from '../lib/ChosenTick.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import { ta } from '$engine/i18n.js';
@@ -138,10 +139,11 @@
   <Fold id="presets" surface={T} title={ta('lbl.themePresets')} value={FOLD_VALUES.theme.presets(ed)}>
     <div class="theme-presets">
       {#each THEME_PRESETS as pr (pr.id)}
-        <button type="button" class="theme-preset" class:sel={activeThemePreset === pr.id}
+        <button type="button" class="theme-preset" class:sel={activeThemePreset === pr.id} aria-pressed={activeThemePreset === pr.id}
           data-tip={`${pr.name} - ${pr.note}`} onclick={() => applyThemePreset(pr)}>
-          <span class="tp-band">
+          <span class="tp-band pic">
             <i style="background:{pr.light.bg}"></i><i style="background:{pr.light.surface}"></i><i style="background:{pr.light.accent}"></i><i style="background:{pr.light.text}"></i>
+            {#if activeThemePreset === pr.id}<ChosenTick />{/if}
           </span>
           <small>{pr.name}</small>
         </button>

@@ -38,8 +38,10 @@ const PICTURES = {
   'engine/preview-edit.js': 1, // the drag's measures on the page
 };
 
-/** The badges whose mark is smaller than an icon, by the size each sets: a swatch's bin, and a block's pin, phone words and pinning on the canvas. */
+/** The badges whose mark is smaller than an icon, by the size each sets: the tick of what is chosen, a swatch's bin, and a block's pin, phone words and pinning on the canvas. */
 const BADGES = {
+  'app.css .chosen-tick': '12px',
+  'app.css .chosen-tick.small': '9px',
   'lib/ColorPicker.svelte .cp-cell-del': '7px',
   'lib/ColorPicker.svelte .cp-del': '9px',
   'engine/preview.css .urd-cp-del': '9px',
@@ -54,13 +56,13 @@ const PICTURE_RULES = [
   'app.css .page-template-thumb svg',
   'app.css .frame-wrap.mobile .phone-status svg',
   'lib/CanvasCover.svelte .cc-art :global(svg)',
-  'lib/DesignPicker.svelte .dp-pic img, .dp-pic :global(svg)',
+  'lib/DesignPicker.svelte .dp-pic > img, .dp-pic > :global(svg)',
   'lib/GlyphPicker.svelte .gp-svg :global(svg)',
   'lib/MarkPicker.svelte .mp-svg :global(svg)',
   'lib/MarkPicker.svelte .mp-cell svg:not(.urd-i)',
   'lib/SavedRows.svelte .saved-pic :global(svg)',
   'panels/SectionsPanel.svelte .section-pic :global(svg)',
-  'settings/SettingControl.svelte .st-pic :global(svg)',
+  'settings/SettingControl.svelte .st-pic > :global(svg)',
   'shell/DraftsWindow.svelte .dw-pic :global(svg)',
   'engine/preview.css .urd-preview .urd-layout-thumb svg',
   'engine/preview.css .urd-preview .urd-template-thumb svg',

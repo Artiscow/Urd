@@ -400,8 +400,7 @@
     border-radius: 6px;
   }
 
-  .pp-menu > button:hover:not(:disabled),
-  .pp-menu > button:focus-visible {
+  .pp-menu > button:hover:not(:disabled) {
     background: var(--urd-wash-2);
   }
 

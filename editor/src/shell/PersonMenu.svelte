@@ -114,6 +114,8 @@
   }
 
   .person-out {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     display: inline-flex;
     align-items: center;
     justify-content: center;

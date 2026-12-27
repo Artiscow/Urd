@@ -228,8 +228,7 @@
     border-radius: 6px;
   }
 
-  .sp-card > .sp-item:hover,
-  .sp-card > .sp-item:focus-visible {
+  .sp-card > .sp-item:hover {
     background: var(--urd-wash-2);
   }
 
@@ -291,10 +290,6 @@
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
-  }
-
-  .sp-fields input:focus {
-    border-color: var(--urd-color-accent);
   }
 
   .sp-preview {

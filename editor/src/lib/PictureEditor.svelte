@@ -2,6 +2,8 @@
   /* The image editor: a modal dialog with the picture large at its true shape, its crop window and focus point, and the tools in a column at the right. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
+  import ChosenTick from './ChosenTick.svelte';
+  import Slider from './rows/Slider.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { pictureFilter, pictureStyle, PICTURE_LOOKS, PICTURE_BOUNDS, LOOK_FILTERS, straightenScale, parseColor, duotoneFilterUrl } from '$engine/picture.js';
   import { cropWindow, pointOnPicture, croppedWindow, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
@@ -375,7 +377,7 @@
         {/if}
         {#if !tools.frameless && tools.zoom !== false}
           <label class="pe-slider" data-tip={ta('tip.pic.zoom')}><span>{ta('lbl.zoom')}</span>
-            <input type="range" min="1" max={PICTURE_BOUNDS.zoom.max} step="0.01" value={pic.style.zoom} oninput={slide('zoom')} onchange={settle} />
+            <Slider min={1} max={PICTURE_BOUNDS.zoom.max} step={0.01} value={pic.style.zoom} oninput={slide('zoom')} onchange={settle} />
             <StepField value={pic.style.zoom} min={1} max={PICTURE_BOUNDS.zoom.max} step={0.05} decimals={2} label={ta('lbl.zoom')} onchange={(v) => nudge({ zoom: v })} /></label>
         {/if}
       </div>
@@ -384,12 +386,13 @@
         {#if tools.look !== false}
           <section class="pe-sec">
             <div class="pe-sec-t"><span>{ta('pic.sec.look')}</span>{#if sectionChanged(pic.style, 'look')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('look')}>{ta('pic.reset')}</button>{/if}</div>
-            <div class="pe-looks" role="radiogroup" aria-label={ta('pic.sec.look')} style:--urd-color-accent={siteColor('accent')}>
+            <div class="pe-looks" role="radiogroup" aria-label={ta('pic.sec.look')}>
               {#each tools.looks ?? PICTURE_LOOKS as look (look)}
                 <button type="button" class="pe-look" class:on={pic.style.look === look} role="radio" aria-checked={pic.style.look === look} onclick={() => ed.changePicture({ style: { look } })}>
-                  <span class="pe-look-pic">
+                  <span class="pe-look-pic pic">
                     {#if pic.src}<img src={pic.src} alt="" draggable="false" style:filter={look === 'duotone' ? duotoneUrl(pic.style.duotone) || LOOK_FILTERS.duotone : LOOK_FILTERS[look]} />{/if}
-                    {#if look === 'vintage'}<span class="pe-layer urd-pic-look-vintage"></span>{/if}
+                    {#if look === 'vintage'}<span class="pe-layer urd-pic-look-vintage" style:--urd-color-accent={siteColor('accent')}></span>{/if}
+                    {#if pic.style.look === look}<ChosenTick />{/if}
                   </span>
                   <span class="pe-look-name">{ta(`opt.galleryTone.${look}`)}</span>
                 </button>
@@ -401,12 +404,13 @@
                 <div class="pe-duo" role="radiogroup" aria-label={ta(label)} data-tip={ta(tip)}>
                   <span class="pe-duo-label">{ta(label)}</span>
                   {#each DUO_COLORS as [color, name] (color)}
-                    <button type="button" class="pe-swatch" class:on={pic.style.duotone[end] === color} role="radio" aria-checked={pic.style.duotone[end] === color}
+                    <button type="button" class="pe-swatch pic" class:on={pic.style.duotone[end] === color} role="radio" aria-checked={pic.style.duotone[end] === color}
                       style:background={siteColor(color)} data-tip={ta(name)} aria-label={ta(name)}
-                      onclick={() => ed.changePicture({ style: { duotone: { ...pic.style.duotone, [end]: color } } })}></button>
+                      onclick={() => ed.changePicture({ style: { duotone: { ...pic.style.duotone, [end]: color } } })}>{#if pic.style.duotone[end] === color}<ChosenTick small />{/if}</button>
                   {/each}
-                  <!-- Any colour: the picker, ringed while the colour chosen is none of the swatches -->
-                  <span class="pe-own" class:on={!DUO_COLORS.some(([c]) => c === pic.style.duotone[end])} data-tip={ta('pic.ownColour')}>
+                  <!-- Any colour: the picker, marked as chosen while the colour is none of the swatches -->
+                  <span class="pe-own pic" class:on={!DUO_COLORS.some(([c]) => c === pic.style.duotone[end])} data-tip={ta('pic.ownColour')}>
+                    {#if !DUO_COLORS.some(([c]) => c === pic.style.duotone[end])}<ChosenTick small />{/if}
                     <ColorPicker value={pic.style.duotone[end]} tokens={ed.themeSwatches()} label={ta('pic.ownColour')}
                       onchange={(v) => { const c = pickedColour(v); if (c) ed.changePicture({ style: { duotone: { ...pic.style.duotone, [end]: c } } }); }} />
                   </span>
@@ -426,7 +430,7 @@
               <button type="button" class="ghost pe-icon" class:on={pic.style.flipY} aria-pressed={pic.style.flipY} data-tip={ta('pic.flipY')} aria-label={ta('pic.flipY')} onclick={() => ed.changePicture({ style: { flipY: !pic.style.flipY } })}>{@html ICONS.flipY}</button>
             </div>
             <label class="pe-slider" data-tip={ta('tip.pic.straighten')}><span>{ta('pic.straighten')}</span>
-              <input type="range" min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step="0.5" value={pic.style.straighten} oninput={slide('straighten')} onchange={settle} />
+              <Slider min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} value={pic.style.straighten} oninput={slide('straighten')} onchange={settle} />
               <StepField value={pic.style.straighten} min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} decimals={1} unit="°" label={ta('pic.straighten')} onchange={(v) => nudge({ straighten: v })} /></label>
           </section>
         {/if}
@@ -436,11 +440,11 @@
             <div class="pe-sec-t"><span>{ta('pic.sec.adjust')}</span>{#if sectionChanged(pic.style, 'adjust')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('adjust')}>{ta('pic.reset')}</button>{/if}</div>
             {#each [['brightness', 'lbl.brightness'], ['contrast', 'lbl.contrast'], ['saturate', 'lbl.saturate']] as [key, label] (key)}
               <label class="pe-slider" data-tip={ta(`tip.image.${key}`)}><span>{ta(label)}</span>
-                <input type="range" min="0" max="2" step="0.01" value={pic.style[key]} oninput={slide(key)} onchange={settle} />
+                <Slider min={0} max={2} step={0.01} value={pic.style[key]} oninput={slide(key)} onchange={settle} />
                 <StepField value={pic.style[key]} min={0} max={2} scale={100} unit="%" label={ta(label)} onchange={(v) => nudge({ [key]: v })} /></label>
             {/each}
             <label class="pe-slider" data-tip={ta('tip.pic.blur')}><span>{ta('lbl.blur')}</span>
-              <input type="range" min="0" max={PICTURE_BOUNDS.blur.max} step="0.5" value={pic.style.blur} oninput={slide('blur')} onchange={settle} />
+              <Slider min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} value={pic.style.blur} oninput={slide('blur')} onchange={settle} />
               <StepField value={pic.style.blur} min={0} max={PICTURE_BOUNDS.blur.max} step={0.5} decimals={1} unit="px" label={ta('lbl.blur')} onchange={(v) => nudge({ blur: v })} /></label>
           </section>
         {/if}
@@ -460,20 +464,21 @@
           <section class="pe-sec">
             <div class="pe-sec-t"><span>{ta('pic.sec.overlay')}</span>{#if sectionChanged(pic.style, 'overlay')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('overlay')}>{ta('pic.reset')}</button>{/if}</div>
             <div class="pe-row" role="radiogroup" aria-label={ta('pic.sec.overlay')}>
-              <button type="button" class="pe-swatch pe-none" class:on={!pic.style.overlay} role="radio" aria-checked={!pic.style.overlay} data-tip={ta('common.none')} aria-label={ta('common.none')} onclick={() => ed.changePicture({ style: { overlay: null } })}></button>
+              <button type="button" class="pe-swatch pe-none pic" class:on={!pic.style.overlay} role="radio" aria-checked={!pic.style.overlay} data-tip={ta('common.none')} aria-label={ta('common.none')} onclick={() => ed.changePicture({ style: { overlay: null } })}>{#if !pic.style.overlay}<ChosenTick small />{/if}</button>
               {#each OVERLAY_COLORS as color (color)}
-                <button type="button" class="pe-swatch" class:on={pic.style.overlay?.color === color} role="radio" aria-checked={pic.style.overlay?.color === color}
+                <button type="button" class="pe-swatch pic" class:on={pic.style.overlay?.color === color} role="radio" aria-checked={pic.style.overlay?.color === color}
                   style:background={siteColor(color)} data-tip={ta(`color.${color}`)} aria-label={ta(`color.${color}`)}
-                  onclick={() => ed.changePicture({ style: { overlay: { color, strength: pic.style.overlay?.strength ?? 0.35 } } })}></button>
+                  onclick={() => ed.changePicture({ style: { overlay: { color, strength: pic.style.overlay?.strength ?? 0.35 } } })}>{#if pic.style.overlay?.color === color}<ChosenTick small />{/if}</button>
               {/each}
-              <span class="pe-own" class:on={Boolean(pic.style.overlay) && !OVERLAY_COLORS.includes(pic.style.overlay.color)} data-tip={ta('pic.ownColour')}>
+              <span class="pe-own pic" class:on={Boolean(pic.style.overlay) && !OVERLAY_COLORS.includes(pic.style.overlay.color)} data-tip={ta('pic.ownColour')}>
+                {#if pic.style.overlay && !OVERLAY_COLORS.includes(pic.style.overlay.color)}<ChosenTick small />{/if}
                 <ColorPicker value={pic.style.overlay?.color ?? '#000000'} tokens={ed.themeSwatches()} label={ta('pic.ownColour')}
                   onchange={(v) => { const c = pickedColour(v); if (c) ed.changePicture({ style: { overlay: { color: c, strength: pic.style.overlay?.strength ?? 0.35 } } }); }} />
               </span>
             </div>
             {#if pic.style.overlay}
               <label class="pe-slider" data-tip={ta('tip.pic.overlayStrength')}><span>{ta('lbl.strength')}</span>
-                <input type="range" min="0.05" max="1" step="0.01" value={pic.style.overlay.strength}
+                <Slider min={0.05} max={1} step={0.01} value={pic.style.overlay.strength}
                   oninput={(e) => ed.changePicture({ style: { overlay: { color: pic.style.overlay.color, strength: Number(e.target.value) } } }, { gesture: true })} onchange={settle} />
                 <StepField value={pic.style.overlay.strength} min={0.05} max={1} scale={100} unit="%" label={ta('lbl.strength')} onchange={(v) => nudge({ overlay: { color: pic.style.overlay.color, strength: v } })} /></label>
             {/if}
@@ -512,7 +517,7 @@
 
       <footer class="pe-foot">
         {#if pic.src && !tools.handed && tools.removable !== false && !(tools.bake && target.fresh)}
-          <button type="button" class="ghost pe-remove action danger" onclick={() => ed.removePicture()}>{@html ICONS.bin} {ta('ui.remove')}</button>
+          <button type="button" class="ghost action danger" onclick={() => ed.removePicture()}>{@html ICONS.bin} {ta('ui.remove')}</button>
         {/if}
         {#if target.kind === 'gallery' && ed.pictureGalleryCount > 1}
           <button type="button" class="ghost" data-tip={ta('tip.pic.applyAll')} onclick={() => ed.applyPictureToAll()}>{ta('pic.applyAll')}</button>
@@ -605,7 +610,7 @@
   }
 
   .pe-hold[aria-pressed='true'] {
-    border-color: var(--urd-color-accent);
+    background: var(--urd-color-chosen);
   }
 
   /* The stage: a checked ground the picture stands on, the picture as large as it allows */
@@ -618,11 +623,6 @@
     cursor: move;
     touch-action: none;
     background: conic-gradient(rgb(255 255 255 / 5%) 25%, transparent 0 50%, rgb(255 255 255 / 5%) 0 75%, transparent 0) 0 0 / 20px 20px;
-  }
-
-  .pe-stage:focus-visible {
-    --urd-ring-offset: -2px;
-    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   .pe-box {
@@ -755,11 +755,6 @@
     grid-template-columns: auto minmax(8rem, 14rem) 5.2rem;
   }
 
-  .pe-slider input {
-    width: 100%;
-    accent-color: var(--urd-color-accent);
-  }
-
   .pe-duo {
     display: flex;
     flex-wrap: wrap;
@@ -828,44 +823,37 @@
   .pe-looks {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.45rem;
+    gap: 0.75rem;
   }
 
   .pe-look {
     display: grid;
-    gap: 0.25rem;
+    gap: 0.4rem;
     padding: 0;
     font-size: var(--urd-text-small);
     text-align: center;
     background: none;
     border: 0;
-    opacity: 0.85;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
-  .pe-look.on {
-    opacity: 1;
+  .pe-look.on .pe-look-name {
+    font-weight: 600;
   }
 
   .pe-look-pic {
-    position: relative;
     display: block;
     aspect-ratio: 1;
-    overflow: hidden;
     isolation: isolate;
-    border: 2px solid transparent;
     border-radius: 6px;
-  }
-
-  .pe-look.on .pe-look-pic {
-    border-color: var(--urd-color-accent);
   }
 
   .pe-look-pic img {
     display: block;
     width: 100%;
     height: 100%;
+    border-radius: inherit;
     object-fit: cover;
   }
 
@@ -873,7 +861,7 @@
     width: 1.9rem;
     height: 1.9rem;
     padding: 0;
-    border: 2px solid var(--urd-color-edge);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 50%;
   }
 
@@ -883,28 +871,19 @@
     flex: none;
     width: 1.9rem;
     height: 1.9rem;
+    border-radius: 50%;
   }
 
-  /* Round like the swatches beside it, and ringed as a chosen one is */
+  /* Round like the swatches beside it */
   .pe-own :global(.cp-swatch:not(.cp-pop *)) {
     width: 1.9rem;
     height: 1.9rem;
     border-radius: 50%;
   }
 
-  .pe-own.on :global(.cp-swatch:not(.cp-pop *)) {
-    border-color: #fff;
-    box-shadow: 0 0 0 2px var(--urd-color-accent);
-  }
-
   /* Until an own colour is chosen the picker shows the colour wheel, not a swatch that is already beside it */
   .pe-own:not(.on) :global(.cp-swatch:not(.cp-pop *)) {
     background: conic-gradient(#f44, #fd3, #4d4, #3dd, #44f, #d4d, #f44) !important;
-  }
-
-  .pe-swatch.on {
-    border-color: #fff;
-    box-shadow: 0 0 0 2px var(--urd-color-accent);
   }
 
   /* «None»: a ring with a stroke across */
@@ -985,12 +964,6 @@
 
   .pe-foot > :first-child {
     margin-right: auto;
-  }
-
-  .pe-remove {
-    border-color: var(--urd-color-danger-edge);
-    background: var(--urd-color-danger);
-    color: var(--urd-color-on-danger);
   }
 
   .pe-upload {

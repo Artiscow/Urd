@@ -2,6 +2,26 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.11): keyboard focus as a line, and a tick on what is chosen
+
+In the admin on a computer, with the Tab key and the arrow keys:
+
+- [ ] Walk the top bar and a panel with Tab: one line moves from control to control, on each control's own edge and never outside it, and no ring stands around anything. The control keeps its fill and its shadow
+- [ ] Walk to «Publish» and to a removal, such as «Delete the page»: the line stands a little inside the button, in the colour of its words. With the mouse over it the button changes its fill and has no line
+- [ ] Press in a text field, a number and a search field: the edge turns to a thin line. With «More contrast» on in «Urd settings» it is thicker. A field that holds an error keeps the error's colour while it is typed in
+- [ ] Walk to a row that holds only a switch: the whole row is framed. With a pin or a «?» in the row, the line stands round the switch alone
+- [ ] Walk to a slider: its thumb grows, and the arrow keys move it. In the image editor, «Brightness» and the other sliders do the same, and the picture follows
+- [ ] Open a group in a panel: its head stands on a fill of its own while it is open
+- [ ] Under «Theme suggestions» in Design, choose a theme, and in an element's settings another design: the chosen picture has a frame in the accent colour and a tick in its corner. Walk to the picture beside it with Tab: it has the line, and the two are easy to tell apart
+- [ ] The same in the shape window, the icon grid, the colours in the colour picker, the templates for a new page in Pages and «Section theme» in a section's settings
+- [ ] Write in a text on the page, open the colours in the text bar and walk to the two round ones: the line is seen on both. The same on the handles of a gradient in a section's background, and on the picture in a collection's entry, light or dark
+- [ ] Press «Discard drafts» with the mouse: the question «Discard the drafts?» opens with the line on the button Enter would press
+- [ ] Search in the top bar and go down with the arrow keys: the row you come to is framed. Move the mouse over another: that row is lit, and the frame is gone. The same in the page menu
+- [ ] In «Urd settings», choose «Custom» in «Colour theme»: the row «Contrast» is closed and says «All pass» with a tick. Give the accent and its text two colours close to each other: the row says «1 fails», or more, with a warning mark, and opened it lists «Focus line» after «Text on accent»
+- [ ] Try the eight themes, dark and light: the line is easy to see on every surface it comes to
+- [ ] With the computer set to forced colours (Windows: «Contrast themes»): the focus shows as a line in the system's colour, what is chosen has a thicker border, with a tick before its words or in a picture's corner, and what is open has the thicker border
+- [ ] On a phone: what is chosen has its frame and tick, and a field you type in has its line
+
 ### Test batch (0.7.0.118): the bug round before the admin is built again
 
 What a visitor sees, on the published site:

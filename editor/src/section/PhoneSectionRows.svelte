@@ -11,6 +11,7 @@
   import IconButton from '../lib/rows/IconButton.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import SliderRow from '../lib/rows/SliderRow.svelte';
+  import ChosenTick from '../lib/ChosenTick.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import { ICONS } from '../lib/icons.js';
   const ed = getContext('urd-editor');
@@ -125,7 +126,7 @@
       {#each phoneRules as [rule, marks] (rule)}
         <button type="button" class="po-card" class:on={ed.sectionPhoneOrder === rule} role="radio" aria-checked={ed.sectionPhoneOrder === rule}
           onclick={() => ed.setSectionPhoneOrder(rule)}>
-          <span class="po-strip" aria-hidden="true">{#each marks as mark, i (i)}<i class="po-{mark}"></i>{/each}</span>
+          <span class="po-strip pic" aria-hidden="true">{#each marks as mark, i (i)}<i class="po-{mark}"></i>{/each}{#if ed.sectionPhoneOrder === rule}<ChosenTick />{/if}</span>
           <span class="po-name">{ta(`opt.phoneOrder.${rule}`)}</span>
         </button>
       {/each}

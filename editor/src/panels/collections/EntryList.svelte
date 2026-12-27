@@ -144,6 +144,7 @@
     gap: 0.5rem;
     min-width: 0;
     padding-left: 0.1rem;
+    border-radius: var(--urd-radius-control);
   }
 
   /* The slot before the picture: the drag grip at rest, the tick box in its place under the pointer, with the focus, and on every row once one is ticked */
@@ -235,9 +236,5 @@
   .cl-row.selected {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
-  }
-
-  .cl-head:focus-visible {
-    border-radius: 7px; --urd-ring-offset: -2px; --urd-ring-shadow: var(--urd-ring-in);
   }
 </style>

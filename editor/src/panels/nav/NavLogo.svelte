@@ -99,9 +99,9 @@
         data-tip={ta('tip.nav.textSize')} aria-label={ta('tip.nav.textSize')}
         value={siteDraft.nav.logo?.textSize ?? ''}
         onchange={(e) => setLogo({ textSize: e.target.value ? Number(e.target.value) : undefined })} />
-      <button class="tbtn" data-tip={ta('format.bold')} aria-label={ta('format.bold')} class:active={siteDraft.nav.logo?.bold !== false}
+      <button class="tbtn" data-tip={ta('format.bold')} aria-label={ta('format.bold')} class:active={siteDraft.nav.logo?.bold !== false} aria-pressed={siteDraft.nav.logo?.bold !== false}
         onclick={() => setLogo({ bold: siteDraft.nav.logo?.bold === false })}>{@html adminIcon('bold')}</button>
-      <button class="tbtn" data-tip={ta('format.italic')} aria-label={ta('format.italic')} class:active={Boolean(siteDraft.nav.logo?.italic)}
+      <button class="tbtn" data-tip={ta('format.italic')} aria-label={ta('format.italic')} class:active={Boolean(siteDraft.nav.logo?.italic)} aria-pressed={Boolean(siteDraft.nav.logo?.italic)}
         onclick={() => setLogo({ italic: !siteDraft.nav.logo?.italic })}>{@html adminIcon('italic')}</button>
     </span>
   {/if}

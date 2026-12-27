@@ -79,12 +79,14 @@
 
   /* The deletion of the ticked entries, in the admin's bin on the removal's red */
   .sb-danger {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
     border-color: var(--urd-color-danger-edge);
   }
 
-  .sb-danger:is(:hover, :focus-visible) {
+  .sb-danger:hover {
     background: var(--urd-color-danger-hover);
     border-color: var(--urd-color-danger-edge-hover);
   }

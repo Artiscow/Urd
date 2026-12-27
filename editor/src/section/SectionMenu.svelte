@@ -14,6 +14,7 @@
   import Choice from '../lib/Choice.svelte';
   import Fold from '../lib/rows/Fold.svelte';
   import SliderRow from '../lib/rows/SliderRow.svelte';
+  import ChosenTick from '../lib/ChosenTick.svelte';
   import SwitchRow from '../lib/rows/SwitchRow.svelte';
   import Setting from '../lib/rows/Setting.svelte';
   import SelectRow from '../lib/rows/SelectRow.svelte';
@@ -189,12 +190,13 @@
     <div class="rs-grid">
       {#each [['', 'common.standard'], ...Object.entries(SECTION_THEME_LABELS)] as [id, key] (id)}
         {@const c = sectionThemeSample(id)}
-        <button class="rs-card" class:on={sectionTheme === id}
+        <button class="rs-card" class:on={sectionTheme === id} aria-pressed={sectionTheme === id}
           data-tip={ta('tip.props.sectionTheme')} onclick={() => setSectionTheme(id)}>
-          <span class="rs-sample" style="background: {c.bg}">
+          <span class="rs-sample pic" style="background: {c.bg}">
             <i class="rs-line" style="background: {c.text}"></i>
             <i class="rs-chip" style="background: {c.surface}"></i>
             <i class="rs-dot" style="background: {c.accent}"></i>
+            {#if sectionTheme === id}<ChosenTick />{/if}
           </span>
           <span class="rs-name">{ta(key)}</span>
         </button>

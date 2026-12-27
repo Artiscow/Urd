@@ -5,6 +5,7 @@
   import { shapeOf, shapeOutline, outlinePath, outlineMiddle, shapeToPoints, shapeLimits, shapeId, SHAPES, SHAPE_BLANK, SHAPE_SIDES, SHAPE_CORNERS, SHAPE_WAVES, SHAPE_RANGES, SHAPE_POINTS } from '$engine/shape-model.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
+  import ChosenTick from './ChosenTick.svelte';
   import SliderRow from './rows/SliderRow.svelte';
   import SwitchRow from './rows/SwitchRow.svelte';
   import SubHeading from './rows/SubHeading.svelte';
@@ -280,7 +281,8 @@
           <div class="sw-tiles">
             {#each tiles as tile (tile.id)}
               <button type="button" class="sw-tile" class:on={chosen === tile.id} aria-pressed={chosen === tile.id} onclick={() => pick(tile.values)}>
-                {@render button(tile.d, tile.mark, 34)}{ta(`outlineShape.${tile.id}`)}
+                <span class="sw-pic pic">{@render button(tile.d, tile.mark, 34)}{#if chosen === tile.id}<ChosenTick />{/if}</span>
+                <span class="sw-name">{ta(`outlineShape.${tile.id}`)}</span>
               </button>
             {/each}
           </div>
@@ -504,36 +506,45 @@
   .sw-tiles {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
-    gap: 5px;
+    gap: 8px;
+    padding: 4px;
   }
 
   .sw-tile {
     display: grid;
-    justify-items: center;
-    gap: 3px;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+    gap: 7px;
     min-height: 0;
-    padding: 7px 2px 5px;
+    padding: 0;
     color: inherit;
     font: inherit;
     font-size: var(--urd-text-small);
-    font-weight: 600;
     line-height: 1.15;
     text-align: center;
-    background: var(--urd-wash-1);
-    border: 1px solid transparent;
+    background: transparent;
+    border: 0;
     border-radius: 8px;
     cursor: pointer;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
-  .sw-tile.on {
-    border-color: var(--urd-color-accent);
+  .sw-pic {
+    display: grid;
+    place-items: center;
+    padding: 6px 2px;
+    background: var(--urd-wash-1);
+    border-radius: 8px;
+  }
+
+  .sw-tile.on .sw-name {
+    font-weight: 600;
   }
 
   @media (hover: hover) {
-    .sw-tile:hover {
-      border-color: var(--urd-wash-5);
+    .sw-tile:hover .sw-pic {
+      background: var(--urd-wash-3);
     }
   }
 

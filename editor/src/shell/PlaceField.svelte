@@ -175,8 +175,7 @@
     border-radius: 6px;
   }
 
-  .pf-place:hover,
-  .pf-place:focus-visible {
+  .pf-place:hover {
     background: var(--urd-wash-2);
   }
 

@@ -115,7 +115,7 @@
       style="position-anchor: {anchor}" ontoggle={(e) => { open = e.newState === 'open'; }}>
       {#if drawn.shown}
         {#each options as [v, label, note, face] (`${v ?? ''}`)}
-          <button type="button" class="dd-opt" class:selected={`${v ?? ''}` === `${value ?? ''}`} data-value={`${v ?? ''}`} {@attach centred}
+          <button type="button" class="dd-opt" class:selected={`${v ?? ''}` === `${value ?? ''}`} aria-current={`${v ?? ''}` === `${value ?? ''}` ? 'true' : undefined} data-value={`${v ?? ''}`} {@attach centred}
             onclick={() => pick(v)}>{@render named(label, face)}{#if note}<span class="dd-note">{note}</span>{/if}</button>
         {/each}
       {/if}
@@ -128,7 +128,7 @@
     {#if open}
       <div class="dd-pop" data-tip="" style="top: {pos.top}px; left: {pos.left}px; min-width: {pos.width}px" transition:menuMotion>
         {#each options as [v, label, note, face] (`${v ?? ''}`)}
-          <button type="button" class="dd-opt" class:selected={`${v ?? ''}` === `${value ?? ''}`} data-value={`${v ?? ''}`} {@attach centred}
+          <button type="button" class="dd-opt" class:selected={`${v ?? ''}` === `${value ?? ''}`} aria-current={`${v ?? ''}` === `${value ?? ''}` ? 'true' : undefined} data-value={`${v ?? ''}`} {@attach centred}
             onclick={() => pick(v)}>{@render named(label, face)}{#if note}<span class="dd-note">{note}</span>{/if}</button>
         {/each}
       </div>
@@ -182,8 +182,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .dd-btn.dd-compact:hover,
-  .dd-btn.dd-compact:focus-visible {
+  .dd-btn.dd-compact:hover {
     opacity: 1;
   }
 

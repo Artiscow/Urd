@@ -319,8 +319,10 @@
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
   }
 
+  /* The name's button reaches past its words, which stand where the column starts, so its focus line stands clear of them */
   .ct-open {
-    padding: 0;
+    margin: -3px -6px;
+    padding: 3px 6px;
     font: inherit;
     font-weight: 500;
     color: inherit;
@@ -328,10 +330,6 @@
     cursor: pointer;
     background: none;
     border: 0;
-  }
-
-  .ct-open:focus-visible {
-    border-radius: 3px;
   }
 
   .ct-table .num {

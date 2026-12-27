@@ -221,32 +221,32 @@
     </div>
     <div class="tb-row">
       <span class="tb-group">
-        <button type="button" class:on={pressed('bold')} data-tip={ta('tt.bold')} aria-label={ta('tt.bold')} onclick={() => bar.run('mark', 'bold', true)}>{@html adminIcon('bold')}</button>
-        <button type="button" class:on={pressed('italic')} data-tip={ta('tt.italic')} aria-label={ta('tt.italic')} onclick={() => bar.run('mark', 'italic', true)}>{@html adminIcon('italic')}</button>
-        <button type="button" class:on={pressed('underline')} data-tip={ta('tt.underline')} aria-label={ta('tt.underline')} onclick={() => bar.run('mark', 'underline', true)}>{@html adminIcon('underline')}</button>
-        <button type="button" class:on={pressed('strikeThrough')} data-tip={ta('tt.strike')} aria-label={ta('tt.strike')} onclick={() => bar.run('mark', 'strikeThrough', true)}>{@html adminIcon('strike')}</button>
-        <button type="button" class:on={pressed('superscript')} data-tip={ta('tt.superscript')} aria-label={ta('tt.superscript')} onclick={() => bar.run('mark', 'superscript', true)}>{@html SUP}</button>
-        <button type="button" class:on={pressed('subscript')} data-tip={ta('tt.subscript')} aria-label={ta('tt.subscript')} onclick={() => bar.run('mark', 'subscript', true)}>{@html SUB}</button>
+        <button type="button" class:on={pressed('bold')} aria-pressed={pressed('bold')} data-tip={ta('tt.bold')} aria-label={ta('tt.bold')} onclick={() => bar.run('mark', 'bold', true)}>{@html adminIcon('bold')}</button>
+        <button type="button" class:on={pressed('italic')} aria-pressed={pressed('italic')} data-tip={ta('tt.italic')} aria-label={ta('tt.italic')} onclick={() => bar.run('mark', 'italic', true)}>{@html adminIcon('italic')}</button>
+        <button type="button" class:on={pressed('underline')} aria-pressed={pressed('underline')} data-tip={ta('tt.underline')} aria-label={ta('tt.underline')} onclick={() => bar.run('mark', 'underline', true)}>{@html adminIcon('underline')}</button>
+        <button type="button" class:on={pressed('strikeThrough')} aria-pressed={pressed('strikeThrough')} data-tip={ta('tt.strike')} aria-label={ta('tt.strike')} onclick={() => bar.run('mark', 'strikeThrough', true)}>{@html adminIcon('strike')}</button>
+        <button type="button" class:on={pressed('superscript')} aria-pressed={pressed('superscript')} data-tip={ta('tt.superscript')} aria-label={ta('tt.superscript')} onclick={() => bar.run('mark', 'superscript', true)}>{@html SUP}</button>
+        <button type="button" class:on={pressed('subscript')} aria-pressed={pressed('subscript')} data-tip={ta('tt.subscript')} aria-label={ta('tt.subscript')} onclick={() => bar.run('mark', 'subscript', true)}>{@html SUB}</button>
       </span>
       <span class="tb-group">
         <button type="button" class:on={sub === 'colour'} data-tip={ta('tt.colors')} aria-label={ta('tt.colors')} aria-expanded={sub === 'colour'} onclick={() => toggle('colour')}>{@html PALETTE}</button>
       </span>
       <span class="tb-group">
         {#each ALIGNS as [cmd, key, icon] (cmd)}
-          <button type="button" class:on={pressed(cmd)} data-tip={ta(key)} aria-label={ta(key)} onclick={() => bar.run('mark', cmd, true)}>{@html icon}</button>
+          <button type="button" class:on={pressed(cmd)} aria-pressed={pressed(cmd)} data-tip={ta(key)} aria-label={ta(key)} onclick={() => bar.run('mark', cmd, true)}>{@html icon}</button>
         {/each}
         <button type="button" class:on={sub === 'spacing'} data-tip={ta('tt.spacing')} aria-label={ta('tt.spacing')} aria-expanded={sub === 'spacing'} onclick={() => toggle('spacing')}>{@html SPACING}</button>
       </span>
     </div>
     <div class="tb-row">
       <span class="tb-group">
-        <button type="button" class:on={pressed('insertUnorderedList')} data-tip={ta('tt.ul')} aria-label={ta('tt.ul')} onclick={() => bar.run('mark', 'insertUnorderedList', true)}>{@html UL}</button>
-        <button type="button" class:on={pressed('insertOrderedList')} data-tip={ta('tt.ol')} aria-label={ta('tt.ol')} onclick={() => bar.run('mark', 'insertOrderedList', true)}>{@html OL}</button>
+        <button type="button" class:on={pressed('insertUnorderedList')} aria-pressed={pressed('insertUnorderedList')} data-tip={ta('tt.ul')} aria-label={ta('tt.ul')} onclick={() => bar.run('mark', 'insertUnorderedList', true)}>{@html UL}</button>
+        <button type="button" class:on={pressed('insertOrderedList')} aria-pressed={pressed('insertOrderedList')} data-tip={ta('tt.ol')} aria-label={ta('tt.ol')} onclick={() => bar.run('mark', 'insertOrderedList', true)}>{@html OL}</button>
         <button type="button" data-tip={ta('tt.outdent')} aria-label={ta('tt.outdent')} onclick={() => bar.run('indent', -1, true)}>{@html OUTDENT}</button>
         <button type="button" data-tip={ta('tt.indent')} aria-label={ta('tt.indent')} onclick={() => bar.run('indent', 1, true)}>{@html INDENT}</button>
       </span>
       <span class="tb-group">
-        <button type="button" class:on={sel.quote} data-tip={ta('tt.quote')} aria-label={ta('tt.quote')} onclick={() => bar.run('quote', null, true)}>{@html QUOTE}</button>
+        <button type="button" class:on={sel.quote} aria-pressed={Boolean(sel.quote)} data-tip={ta('tt.quote')} aria-label={ta('tt.quote')} onclick={() => bar.run('quote', null, true)}>{@html QUOTE}</button>
         <button type="button" class:on={sub === 'glyph'} data-tip={ta('tt.glyphs')} aria-label={ta('tt.glyphs')} aria-expanded={sub === 'glyph'} onclick={() => toggle('glyph')}>{@html GLYPH}</button>
       </span>
       <span class="tb-group">
@@ -258,8 +258,8 @@
     {#if sub === 'colour'}
       <!-- The theme's text and accent colours keep following the theme in the words; a colour of its own is a fixed one -->
       <div class="tb-sub tb-colours" transition:rowMotion>
-        <button type="button" class="tb-swatch" style="background: {swatch('text')}" data-tip={ta('tt.textColorTheme')} aria-label={ta('tt.textColorTheme')} onclick={() => bar.run('colour', 'text', true)}></button>
-        <button type="button" class="tb-swatch" style="background: {swatch('accent')}" data-tip={ta('tt.accentColorTheme')} aria-label={ta('tt.accentColorTheme')} onclick={() => bar.run('colour', 'accent', true)}></button>
+        <button type="button" class="tb-swatch pic" style="background: {swatch('text')}" data-tip={ta('tt.textColorTheme')} aria-label={ta('tt.textColorTheme')} onclick={() => bar.run('colour', 'text', true)}></button>
+        <button type="button" class="tb-swatch pic" style="background: {swatch('accent')}" data-tip={ta('tt.accentColorTheme')} aria-label={ta('tt.accentColorTheme')} onclick={() => bar.run('colour', 'accent', true)}></button>
         <ColorPicker value={sel.colour || ownColour} tokens={ed.themeSwatches()} label={ta('tt.customTextColor')} onchange={(v) => { ownColour = v; bar.run('colour', v); }} />
         <span class="tb-sep" aria-hidden="true"></span>
         <button type="button" data-tip={ta('tt.hlAccent')} aria-label={ta('tt.hlAccent')} onclick={() => bar.run('highlight', 'accent', true)}><span class="tb-hl" style="background: {swatch('accent')}; color: {accentInk()}">{@html HL_A}</span></button>
@@ -440,6 +440,7 @@
     padding: 0;
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+    --pic-edge: 1px;
   }
 
   .tb-hl {

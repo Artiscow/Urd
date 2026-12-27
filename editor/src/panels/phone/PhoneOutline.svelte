@@ -160,8 +160,7 @@
     opacity: 0.7;
   }
 
-  .pc-away:hover,
-  .pc-away:focus-visible {
+  .pc-away:hover {
     background: var(--urd-wash-2);
     opacity: 1;
   }
@@ -230,7 +229,7 @@
     border-radius: 5px;
   }
 
-  /* The name draws no box of its own: the pointer and the keyboard's focus light the whole heading (the ::before below). */
+  /* The name draws no box of its own: the pointer lights the whole heading (the ::before below), and the focus line stands on the heading's edge. */
   .pc-sec > .pc-name:not(:disabled),
   .pc-sec > .pc-name:hover:not(:disabled) {
     align-self: stretch;
@@ -256,16 +255,13 @@
     opacity: 0.06;
   }
 
-  /* The section's row carries the ring of its name, drawn inward */
   .pc-sec:has(> .pc-name:focus-visible) {
-    outline: 2px solid var(--urd-focus-outer);
+    outline: 2px solid var(--urd-color-focus);
     outline-offset: -2px;
-    box-shadow: var(--urd-ring-in);
   }
 
   .pc-sec > .pc-name:focus-visible {
     outline: none !important;
-    box-shadow: none !important;
   }
 
   .pc-n,

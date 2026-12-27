@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS, CAP_ICONS } from './icons.js';
+  import ChosenTick from './ChosenTick.svelte';
   import ColorPicker from './ColorPicker.svelte';
   import { shades, matches, blend, readable, mainColours, codesIn, shuffle, nameFromPicture, READY_SETS, SHADE_KINDS, SHADE_COUNTS, MATCH_KINDS, READ_LEVELS, PICTURE_COUNTS } from './colour-ways.js';
   import { colourCode } from './colour-sets.js';
@@ -186,7 +187,7 @@
         {#each READ_LEVELS as [id, value] (id)}<button type="button" aria-pressed={level === value} onclick={() => (level = value)}>{ta(`cp.read.${id}`)}</button>{/each}
       </div>
     {:else if way === 'picture'}
-      <label class="sm-file" data-tip={ta('cp.maker.pictureHint')}>{ta('cp.maker.choosePicture')}<input type="file" accept="image/*" onchange={onFile} /></label>
+      <label class="field-frame sm-file" data-tip={ta('cp.maker.pictureHint')}>{ta('cp.maker.choosePicture')}<input type="file" accept="image/*" onchange={onFile} /></label>
       <div class="sm-seg" role="group" aria-label={ta('cp.maker.count')}>
         {#each PICTURE_COUNTS as n (n)}<button type="button" aria-pressed={pictureCount === n} onclick={() => (pictureCount = n)}>{n}</button>{/each}
       </div>
@@ -194,7 +195,7 @@
       {#if sitePics.length}
         <div class="sm-pics">
           {#each sitePics as src (src)}
-            <button type="button" class="sm-pic" aria-pressed={sitePic === src} aria-label={nameFromPicture(src) ? ta('cp.maker.usePicture', { name: nameFromPicture(src) }) : ta('cp.maker.sitePicture')} onclick={() => pickSitePicture(src)}><img {src} alt="" /></button>
+            <button type="button" class="sm-pic pic" aria-pressed={sitePic === src} aria-label={nameFromPicture(src) ? ta('cp.maker.usePicture', { name: nameFromPicture(src) }) : ta('cp.maker.sitePicture')} onclick={() => pickSitePicture(src)}><img {src} alt="" />{#if sitePic === src}<ChosenTick small />{/if}</button>
           {/each}
         </div>
         <div class="sm-seg" role="group" aria-label={ta('cp.maker.count')}>
@@ -395,6 +396,8 @@
 
   .sm-seg button[aria-pressed='true'],
   .sm-lock[aria-pressed='true'] {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
@@ -449,9 +452,15 @@
   }
 
   .sm-make {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     background: var(--urd-color-accent);
     border-color: transparent;
     color: var(--urd-color-accent-text);
+  }
+
+  .sm-make:hover:not(:disabled) {
+    background: var(--urd-color-accent-hover);
   }
 
   .sm-btn:disabled {
@@ -459,7 +468,9 @@
     cursor: default;
   }
 
+  /* The file field is drawn by its label, which takes the hidden field's focus line as a button does */
   .sm-file {
+    --frame-line: 2px;
     position: relative;
     display: grid;
     place-items: center;
@@ -479,13 +490,6 @@
     cursor: pointer;
   }
 
-  /* The file field is drawn by its label, so the label carries the focus ring of the hidden field */
-  .sm-file:has(input:focus-visible) {
-    outline: 2px solid var(--urd-focus-outer);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--urd-focus-inner);
-  }
-
   .sm-hint {
     font-size: var(--urd-text-small);
     line-height: 1.35;
@@ -497,13 +501,13 @@
   .sm-pics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 4px;
+    gap: 8px;
+    padding: 4px;
   }
 
   .sm-pic {
     padding: 0;
     aspect-ratio: 4 / 3;
-    overflow: hidden;
     border: 1px solid var(--urd-wash-4);
     border-radius: 5px;
     background: var(--urd-shade-2);
@@ -514,12 +518,8 @@
     display: block;
     width: 100%;
     height: 100%;
+    border-radius: inherit;
     object-fit: cover;
-  }
-
-  .sm-pic[aria-pressed='true'] {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 1px;
   }
 
   .sm-slots {

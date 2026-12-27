@@ -5,6 +5,7 @@
    */
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
+  import ChosenTick from './ChosenTick.svelte';
   import { matchAny } from '$engine/search-langs.js';
   import { searchLangs } from './search-langs.svelte.js';
   import { keepScroll } from './scroll-place.js';
@@ -263,12 +264,13 @@
                 <button type="button" class="dp-tile" class:on={d.id === chosen} class:current={source.current !== null && d.id === source.current} aria-pressed={d.id === chosen}
                   data-id={d.id} data-tip={source.name(d)} onclick={() => (chosen = d.id)} ondblclick={() => pick(d.id)}
                   onpointermove={(e) => hoverSoon(d.id, e)} onkeydown={(e) => tileKeys(e, d.id)}>
-                  <span class="dp-pic">
+                  <span class="dp-pic pic">
                     {#if broken.has(d.id) || !source.picture(d.id)}
                       {@html source.thumb(d.id)}
                     {:else}
                       <img src={source.picture(d.id)} alt="" loading="lazy" decoding="async" onerror={() => pictureFailed(d.id)} />
                     {/if}
+                    {#if d.id === chosen}<ChosenTick />{/if}
                   </span>
                   <span class="dp-name">{source.name(d)}</span>
                   {#if source.current !== null && d.id === source.current}
@@ -427,6 +429,8 @@
   }
 
   .dp-views button.on {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-accent-text);
     background: var(--urd-color-accent);
     border-color: var(--urd-color-accent);
@@ -473,33 +477,28 @@
     text-align: center;
     cursor: pointer;
     background: transparent;
-    border: 1.5px solid var(--urd-wash-3);
+    border: 0;
     border-radius: 0.6rem;
   }
 
-  .dp-tile:hover,
-  .dp-tile.on {
-    border-color: var(--urd-color-accent);
-  }
-
-  .dp-tile.on {
-    box-shadow: 0 0 0 2px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
+  .dp-tile:hover {
+    background: var(--urd-wash-2);
   }
 
   .dp-pic {
     display: block;
     aspect-ratio: 16 / 9;
-    overflow: hidden;
     background: var(--urd-color-stage);
     border: 1px solid var(--urd-wash-3);
     border-radius: 0.4rem;
   }
 
-  .dp-pic img,
-  .dp-pic :global(svg) {
+  .dp-pic > img,
+  .dp-pic > :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
+    border-radius: inherit;
   }
 
   /* The picture is the design's own box: shown whole, in its proportions, centred on the dark surface */
@@ -509,22 +508,27 @@
   }
 
   /* The schematic thumbnail is drawn to the tile */
-  .dp-pic :global(svg) {
+  .dp-pic > :global(svg) {
     object-fit: cover;
     object-position: top;
   }
 
   .dp-name {
+    padding-top: 0.1rem;
     font-size: var(--urd-text-small);
-    font-weight: 600;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
+  .dp-tile.on .dp-name {
+    font-weight: 600;
+  }
+
+  /* «In use» at the picture's left, clear of the tick in its right corner */
   .dp-mark {
     position: absolute;
-    top: 0.5rem;
-    right: 0.5rem;
+    top: 0.6rem;
+    left: 0.6rem;
     padding: 0.1rem 0.45rem;
     font-size: var(--urd-text-small);
     font-weight: 700;
@@ -637,6 +641,8 @@
   }
 
   .dp-use {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     padding: 0.6rem 1rem;
     font: inherit;
     font-weight: 700;
@@ -645,6 +651,10 @@
     background: var(--urd-color-accent);
     border: 0;
     border-radius: 999px;
+  }
+
+  .dp-use:hover {
+    background: var(--urd-color-accent-hover);
   }
 
   @container urd-window (width <= 820px) {

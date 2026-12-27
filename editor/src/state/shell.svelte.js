@@ -113,6 +113,7 @@ function applyAdminTokens(tokens) {
   root.dataset.adminScheme = tokens.scheme;
   root.dataset.adminDensity = adminDensity;
   root.dataset.adminCorners = adminCorners;
+  root.dataset.adminContrast = adminMore ? 'more' : 'normal';
   root.style.setProperty('--urd-text-size', String(adminTextSize / 100));
   // A help card on the body takes «Text size» as its scale where the browser draws the zoom the chrome takes it by.
   root.style.setProperty('--urd-chrome-scale', String(typeof CSS !== 'undefined' && CSS.supports?.('zoom', '2') ? adminTextSize / 100 : 1));

@@ -99,7 +99,7 @@
   <!-- The picture large enough to tell what it shows, drawn as the page draws it; it opens the image editor, and so does the button beside it -->
   <div class="entry-image" class:empty={!entry.image}>
     {#if entry.image}
-      <button type="button" class="entry-image-edit" data-tip={ta('tip.entry.editPicture')} aria-label={ta('tip.entry.editPicture')} onclick={editPicture}>
+      <button type="button" class="entry-image-edit pic" data-tip={ta('tip.entry.editPicture')} aria-label={ta('tip.entry.editPicture')} onclick={editPicture}>
         <img class="entry-image-thumb" src={entry.image} alt="" use:drawThumb={entry.imageStyle} /></button>
       <span class="entry-image-actions">
         <button type="button" class="ghost" data-tip={ta('tip.entry.editPicture')} onclick={editPicture}>{ta('ui.editPicture')}</button>
@@ -140,7 +140,7 @@
       </div>
       {#if entry.requireSize === true}{@render holdSwitch()}{/if}
     {/if}
-    <div class="entry-chips">
+    <div class="field-frame entry-chips">
       {#each entry.sizes ?? [] as size, si (si)}
         <span class="entry-chip">{size}<button type="button" class="entry-chip-x danger" data-tip={ta('tip.entry.removeSize')} aria-label={ta('tip.entry.removeSize')}
           onclick={() => act.removeEntrySize(id, entry.id, si)}>{@html ICONS.bin}</button></span>

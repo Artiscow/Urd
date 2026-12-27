@@ -250,6 +250,8 @@
 
   /* «Discard drafts» takes every unpublished change, so it stands on the removal's red */
   .step-row.step-start:not(:disabled) {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     background: var(--urd-color-danger);
     color: var(--urd-color-on-danger);
   }

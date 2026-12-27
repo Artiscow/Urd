@@ -471,7 +471,7 @@
   .dw-tabs {
     display: flex;
     gap: 2px;
-    padding: 0 0.5rem;
+    padding: 0 0.5rem 0.4rem;
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
@@ -479,9 +479,9 @@
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
-    padding: 0.5rem 0.55rem;
+    padding: 0.4rem 0.55rem;
     border: 0;
-    border-radius: 0;
+    border-radius: var(--urd-radius-control);
     background: none;
     color: inherit;
     font: inherit;
@@ -490,9 +490,9 @@
     cursor: pointer;
   }
 
-  .dw-tab.on {
+  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    background: var(--urd-color-chosen);
     opacity: 1;
-    box-shadow: inset 0 -2px 0 var(--urd-color-accent);
   }
 
   .dw-tab i,

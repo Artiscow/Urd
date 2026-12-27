@@ -175,16 +175,8 @@
   }
 
   .unpub-go:hover,
-  .unpub-go:focus-visible,
-  .unpub-chev:hover,
-  .unpub-chev:focus-visible {
+  .unpub-chev:hover {
     background: var(--urd-wash-2);
-  }
-
-  .unpub-go:focus-visible,
-  .unpub-chev:focus-visible {
-    --urd-ring-offset: -2px;
-    --urd-ring-shadow: var(--urd-ring-in);
   }
 
   .unpub-sign {

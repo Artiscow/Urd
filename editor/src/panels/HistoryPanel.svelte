@@ -147,6 +147,8 @@
 <style>
   /* Undoing a publish takes the live site back, so it stands on the removal's red */
   .panel-body .ghost.revert-last {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     gap: 0.45rem;
     border-color: var(--urd-color-danger-edge);
     background: var(--urd-color-danger);
@@ -160,6 +162,8 @@
 
   /* Discarding the drafts takes every unpublished change, so it stands under the rows on the removal's red, the revert's look */
   .panel-body .ghost.discard-drafts {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     margin-top: 0.3rem;
     gap: 0.4rem;
     border-color: var(--urd-color-danger-edge);

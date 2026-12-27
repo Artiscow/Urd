@@ -14,6 +14,8 @@
   let boxEl = $state(null);
   let fieldEl = $state(null);
   let marked = $state(0);
+  /** Whether the pointer set the mark: its row is lit then, and drawn as the focused one while the keys set it. */
+  let byPointer = $state(false);
 
   const open = $derived(ed.searchOpen);
   const query = $derived(ed.searchQuery);
@@ -39,6 +41,7 @@
     void query;
     void tab;
     marked = 0;
+    byPointer = false;
   });
 
   // Ctrl+K and Ctrl+Shift+P give the field the focus and open its list.
@@ -72,12 +75,15 @@
 
   /** The pointer moving over a row marks it; a row scrolled under a still pointer by the keys does not take the mark. */
   function pointAt(event, i) {
-    if ((event.movementX || event.movementY) && marked !== i) marked = i;
+    if (!event.movementX && !event.movementY) return;
+    if (marked !== i) marked = i;
+    byPointer = true;
   }
 
   /** Moves the mark and keeps its row in sight. */
   function mark(i) {
     marked = i;
+    byPointer = false;
     tick().then(() => boxEl?.querySelector(`[data-index="${i}"]`)?.scrollIntoView({ block: 'nearest' }));
   }
 
@@ -111,7 +117,7 @@
 
 <!-- The slot in the bar holds one box: the field, and the list it grows to hold while open, one edge around both -->
 <div class="ss" bind:this={boxEl} class:left={ed.searchPlace === 'left'}>
-  <div class="ss-box" class:open>
+  <div class="field-frame ss-box" class:open>
     <div class="ss-field">
       <input type="text" bind:this={fieldEl} value={query} placeholder={ta('search.field')} aria-label={ta('search.field')} role="combobox" aria-autocomplete="list"
         aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined} autocomplete="off" spellcheck="false"
@@ -142,7 +148,7 @@
               {@const i = rows.findIndex((r) => r.item === item)}
               {@const parts = matchParts(item.label, query)}
               {@const isPinned = pinned.includes(item.id)}
-              <div class="ss-line" class:marked={i === marked}>
+              <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
                 <button type="button" class="ss-row" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
                   <span class="ss-name">
                     <span class="ss-label">{parts[0]}<b>{parts[1]}</b>{parts[2]}{#if item.via}<span class="ss-via"> ({item.via})</span>{/if}</span>
@@ -160,7 +166,7 @@
             {/each}
             {#if g.more}
               {@const i = rows.findIndex((r) => r.more === g.kind)}
-              <div class="ss-line" class:marked={i === marked}>
+              <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
                 <button type="button" class="ss-row ss-more" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
                   {moreWords()}</button>
               </div>
@@ -219,16 +225,6 @@
     border-end-start-radius: var(--urd-radius-float);
     border-end-end-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-menu);
-  }
-
-  /* The search shows its focus by the box's lighter edge, with no ring */
-  .ss-box:has(input:focus) {
-    border-color: var(--urd-color-quiet);
-  }
-
-  .ss-field input:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
   }
 
   /* Where the words are typed: darker than the list, as a field stands in the admin */
@@ -321,8 +317,7 @@
   }
 
   .ss-tab:not(.on):hover:not(:disabled) {
-    background: transparent;
-    box-shadow: inset 0 0 0 1px var(--urd-wash-4);
+    background: var(--urd-wash-2);
     color: var(--urd-color-text);
   }
 
@@ -366,7 +361,7 @@
     border-radius: var(--urd-radius-control);
   }
 
-  /* One mark in the list, moved by the pointer and the keys alike; a row draws no hover fill of its own */
+  /* The row the pointer marks; one the keys mark is framed as the focused one (.key-marked in app.css). A row draws no hover fill of its own. */
   .ss-line.marked {
     background: var(--urd-color-chosen);
   }
@@ -450,7 +445,7 @@
   }
 
   /* The pin shows on the marked row and on what is pinned; the pointer at rest chooses nothing */
-  .ss-line.marked .ss-pin,
+  .ss-line:is(.marked, .key-marked) .ss-pin,
   .ss-pin.on {
     opacity: 1;
   }

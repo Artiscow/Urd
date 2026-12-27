@@ -7,6 +7,7 @@
   import { lingering, menuMotion, rowMotion } from './motion.svelte.js';
   import { nativeAnchoring, anchorName, namePane } from '$engine/anchored.js';
   import { ta } from '$engine/i18n.js';
+  import ChosenTick from './ChosenTick.svelte';
   import { ICONS } from './icons.js';
   import { colourGrid, GRID_HUES, GRID_STRENGTHS, pickerStart } from './colour-grid.js';
   import { setsOf, newSetId, colourCode, SET_LIMITS } from './colour-sets.js';
@@ -522,7 +523,7 @@
 </script>
 
 <span class="cp" bind:this={rootEl}>
-  <button type="button" class="cp-swatch" class:linked={linkedToken()} class:cp-empty={allowClear && !value}
+  <button type="button" class="cp-swatch pic" class:linked={linkedToken()} class:cp-empty={allowClear && !value}
     style="background: {value ? displayHex() : 'transparent'}{native ? `; anchor-name: ${anchor}` : ''}" data-tip={linkedToken() ? ta('cp.linkedTitle', { label, token: linkedToken() }) : label}
     popovertarget={native ? popId : undefined}
     aria-label={label} onclick={native ? undefined : () => (open ? close() : openPicker())}></button>
@@ -561,7 +562,7 @@
             {#each tokens as [name, hex] (name)}
               <button type="button" class="cp-tile" class:active={value === name} aria-pressed={value === name}
                 data-tip={ta('cp.tokenTitle', { name: tokenName(name) })} onclick={() => pickToken(name, hex)}>
-                <span class="cp-tile-colour" style="background: {hex}"></span>
+                <span class="cp-tile-colour pic" style="background: {hex}">{#if value === name}<ChosenTick />{/if}</span>
                 <span class="cp-tile-name">{tokenName(name)}</span>
               </button>
             {/each}
@@ -600,12 +601,12 @@
               {@const letters = ta(`cp.channels.${format}`).split(' ')}
               {@const names = ta(`cp.channelNames.${format}`).split(', ')}
               {#each channels() as n, i (i)}
-                <label class="cp-num" data-tip={names[i]}><span aria-hidden="true">{letters[i]}</span>
+                <label class="field-frame cp-num" data-tip={names[i]}><span aria-hidden="true">{letters[i]}</span>
                   <input type="number" min="0" max={CHANNEL_MAX[format][i]} value={n} aria-label={names[i]} onchange={(e) => onChannel(i, e.currentTarget)} /></label>
               {/each}
             {/if}
             {#if !opaque}
-            <label class="cp-num cp-opacity" data-tip={ta('cp.opacity')}>
+            <label class="field-frame cp-num cp-opacity" data-tip={ta('cp.opacity')}>
               <input type="number" min="0" max="100" value={Math.round(a * 100)} aria-label={ta('cp.opacity')} onchange={(e) => onOpacity(e.currentTarget)} /><span aria-hidden="true">%</span></label>
             {/if}
           </span>
@@ -626,9 +627,9 @@
               {#each row as cell, col (cell.hue)}
                 {@const name = ta('cp.cell', { hue: ta(`cp.hues.${cell.hue}`), step: cell.step, code: cell.code })}
                 {@const at = step * row.length + col}
-                <button type="button" class="cp-cell" class:active={hexText.toLowerCase() === cell.code} style="background: {cell.code}"
+                <button type="button" class="cp-cell pic" class:active={hexText.toLowerCase() === cell.code} style="background: {cell.code}"
                   data-tip={name} aria-label={name} aria-pressed={hexText.toLowerCase() === cell.code} tabindex={at === gridAt ? 0 : -1}
-                  onfocus={() => (gridAt = at)} onclick={() => { setStrength(strength); pick(cell.code); }}></button>
+                  onfocus={() => (gridAt = at)} onclick={() => { setStrength(strength); pick(cell.code); }}>{#if hexText.toLowerCase() === cell.code}<ChosenTick small />{/if}</button>
               {/each}
             {/each}
           </div>
@@ -648,8 +649,8 @@
                 {#if onSite.length}
                   <div class="cp-set-row">
                     {#each onSite as c (c.code)}
-                      <button type="button" class="cp-cell" class:active={hexText.toLowerCase() === c.code} style="background: {c.code}"
-                        data-tip={c.code} aria-label={c.code} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}></button>
+                      <button type="button" class="cp-cell pic" class:active={hexText.toLowerCase() === c.code} style="background: {c.code}"
+                        data-tip={c.code} aria-label={c.code} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}>{#if hexText.toLowerCase() === c.code}<ChosenTick small />{/if}</button>
                     {/each}
                   </div>
                 {:else}
@@ -674,8 +675,8 @@
                   {#each opened.colors as c, i (i)}
                     {@const name = c.name ? `${c.name}: ${c.code}` : c.code}
                     <span class="cp-set-cell">
-                      <button type="button" class="cp-cell" class:active={hexText.toLowerCase() === c.code} style="background: {c.code}"
-                        data-tip={name} aria-label={name} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}></button>
+                      <button type="button" class="cp-cell pic" class:active={hexText.toLowerCase() === c.code} style="background: {c.code}"
+                        data-tip={name} aria-label={name} aria-pressed={hexText.toLowerCase() === c.code} onclick={() => pick(c.code)}>{#if hexText.toLowerCase() === c.code}<ChosenTick small />{/if}</button>
                       {#if changing}
                         <button type="button" class="cp-cell-del danger" data-tip={ta('cp.takeOut', { name: c.name || c.code })} aria-label={ta('cp.takeOut', { name: c.name || c.code })}
                           onclick={() => takeOut(opened, i)}>{@html ICONS.bin}</button>
@@ -697,7 +698,7 @@
         <span class="cp-tokens">
           {#each saved as hex (hex)}
             <span class="cp-saved">
-              <button type="button" class="cp-token" style="background: {hex}"
+              <button type="button" class="cp-token pic" style="background: {hex}"
                 data-tip={hex} aria-label={hex} onclick={() => pick(hex)}></button>
               <button type="button" class="cp-del danger" data-tip={ta('cp.removeSaved')} aria-label={ta('cp.removeSaved')}
                 onclick={() => removeSaved(hex)}>{@html ICONS.bin}</button>
@@ -709,7 +710,7 @@
         <span class="cp-label">{ta('common.recent')}</span>
         <span class="cp-tokens">
           {#each recent as hex (hex)}
-            <button type="button" class="cp-token" style="background: {hex}"
+            <button type="button" class="cp-token pic" style="background: {hex}"
               data-tip={hex} aria-label={hex} onclick={() => pick(hex)}></button>
           {/each}
         </span>
@@ -722,6 +723,13 @@
     display: inline-flex;
     align-items: center;
     gap: 4px;
+  }
+
+  .cp-swatch,
+  .cp-tile-colour,
+  .cp-cell,
+  .cp-token {
+    --pic-edge: 1px;
   }
 
   .cp-swatch {
@@ -742,6 +750,8 @@
 
   /* The colour's removal: the bin on the removal's red every removal draws (app.css .icon-btn.danger), small on the swatch's top right corner */
   .cp-remove {
+    --urd-line: currentColor;
+    --urd-line-in: -3px;
     position: absolute;
     top: -6px;
     right: -6px;
@@ -761,7 +771,7 @@
     cursor: pointer;
   }
 
-  .cp-remove:is(:hover, :focus-visible) {
+  .cp-remove:hover {
     background: var(--urd-color-danger-hover);
     border-color: var(--urd-color-danger-edge-hover);
   }
@@ -867,6 +877,19 @@
     border: 1px solid rgb(0 0 0 / 40%);
   }
 
+  /* The keyboard's focus: the thumb of either slider grows, which neither the pointer nor a drag makes it do */
+  :is(.cp-hue, .cp-alpha):focus-visible {
+    outline: none !important;
+  }
+
+  :is(.cp-hue, .cp-alpha):focus-visible::-webkit-slider-thumb {
+    transform: scale(1.55);
+  }
+
+  :is(.cp-hue, .cp-alpha):focus-visible::-moz-range-thumb {
+    transform: scale(1.55);
+  }
+
   /* The alpha slider: checkerboard + color gradient are set inline (they follow the color) */
   .cp-alpha {
     appearance: none;
@@ -949,6 +972,8 @@
 
   .cp-tabs button[aria-selected='true'],
   .cp-formats button[aria-pressed='true'] {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
@@ -960,7 +985,7 @@
     gap: 8px;
   }
 
-  /* Theme: the theme's colours as named tiles, two to a row, the one in use outlined in the accent */
+  /* Theme: the theme's colours as named tiles, two to a row, the one in use framed in the accent with a tick */
   .cp-theme {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -977,7 +1002,7 @@
     font-size: var(--urd-text-small);
     line-height: 1.25;
     background: transparent;
-    border: 1px solid var(--urd-wash-4);
+    border: 0;
     border-radius: 8px;
     cursor: pointer;
     letter-spacing: var(--urd-small-track);
@@ -985,12 +1010,11 @@
   }
 
   .cp-tile:hover {
-    border-color: var(--urd-color-quiet);
+    background: var(--urd-wash-2);
   }
 
-  .cp-tile.active {
-    border-color: var(--urd-color-accent);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
+  .cp-tile.active .cp-tile-name {
+    font-weight: 600;
   }
 
   .cp-tile-colour {
@@ -1048,18 +1072,6 @@
     box-shadow: inset 0 -1px 0 var(--urd-color-line);
   }
 
-  /* A number field is drawn by its frame, so the frame carries the input's focus ring */
-  .cp-num:has(input:focus-visible) {
-    outline: 2px solid var(--urd-focus-outer);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--urd-focus-inner);
-  }
-
-  .cp-num input:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
-  }
-
   .cp-num span {
     flex: none;
     font-family: inherit;
@@ -1102,7 +1114,7 @@
     text-align: right;
   }
 
-  /* Palette: the strengths in two rows of three, then the grey and twelve hues across, light to dark down, the colour in use outlined */
+  /* Palette: the strengths in two rows of three, then the grey and twelve hues across, light to dark down, the colour in use framed with a tick */
   .cp-strengths {
     display: flex;
     flex-wrap: wrap;
@@ -1137,6 +1149,8 @@
   }
 
   .cp-strengths button[aria-pressed='true'] {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
@@ -1161,9 +1175,9 @@
     border-color: var(--urd-color-quiet);
   }
 
+  /* The colour in use stands over its neighbours, its frame wider than the gap between them */
   .cp-cell.active {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: 1px;
+    z-index: 1;
   }
 
   /* The site's sets under the grid: a row of chips, the open set's head with its tools, and its colours in the grid's columns */
@@ -1265,16 +1279,18 @@
   }
 
   .cp-tool[aria-pressed='true'] {
-    border-color: var(--urd-color-accent);
+    background: var(--urd-color-chosen);
   }
 
   .cp-tool.danger {
+    --urd-line: currentColor;
+    --urd-line-in: -3px;
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
     border-color: var(--urd-color-danger-edge);
   }
 
-  .cp-tool.danger:is(:hover, :focus-visible) {
+  .cp-tool.danger:hover {
     background: var(--urd-color-danger-hover);
   }
 
@@ -1292,6 +1308,8 @@
 
   /* A colour of a set being changed: the bin on the removal's red of every removal, on its corner */
   .cp-cell-del {
+    --urd-line: currentColor;
+    --urd-line-in: -3px;
     --urd-icon: 7px;
     position: absolute;
     top: -5px;
@@ -1309,7 +1327,7 @@
     cursor: pointer;
   }
 
-  .cp-cell-del:is(:hover, :focus-visible) {
+  .cp-cell-del:hover {
     background: var(--urd-color-danger-hover);
   }
 
@@ -1393,6 +1411,8 @@
 
   /* A saved colour's deletion: the bin on the removal's red every deletion draws (app.css .icon-btn.danger), small on the swatch's corner */
   .cp-del {
+    --urd-line: currentColor;
+    --urd-line-in: -3px;
     --urd-icon: 9px;
     position: absolute;
     top: -6px;
@@ -1415,13 +1435,13 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .cp-del:is(:hover, :focus-visible) {
+  .cp-del:hover {
     background: var(--urd-color-danger-hover);
     border-color: var(--urd-color-danger-edge-hover);
   }
 
 
-  .cp-saved:hover .cp-del {
+  .cp-saved:is(:hover, :focus-within) .cp-del {
     display: flex;
   }
 </style>

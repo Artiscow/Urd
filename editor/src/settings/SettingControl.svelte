@@ -2,6 +2,7 @@
   /* One Urd setting's control, from pictures to Custom's colours; `c` is the context it writes through, `compact` the narrow column. */
   import { ta } from '$engine/i18n.js';
   import Dropdown from '../lib/Dropdown.svelte';
+  import ChosenTick from '../lib/ChosenTick.svelte';
   import Choice from '../lib/Choice.svelte';
   import { pictured } from '../lib/settings-model.js';
   import { settingPicture } from '../lib/settings-pictures.js';
@@ -19,7 +20,7 @@
   <div class="st-tiles" class:compact style="--st-cols: {cols}" role="group" aria-labelledby={nameId}>
     {#each options as [id, word, tip] (id)}
       <button type="button" class="st-tile" class:on={value === id} aria-pressed={value === id} data-tip={tip ?? word} onclick={() => setting.set(c, id)}>
-        <span class="st-pic">{@html settingPicture(setting.look, id, setting.pictureState?.(c))}</span>
+        <span class="st-pic pic">{@html settingPicture(setting.look, id, setting.pictureState?.(c))}{#if value === id}<ChosenTick />{/if}</span>
         <span class="st-tile-name">{word}</span>
       </button>
     {/each}
@@ -39,7 +40,7 @@
 {/if}
 
 <style>
-  /* The tiles: a row of tiles of one width, wrapping where the row is full, each a picture with its name under it, the chosen one ringed in the accent */
+  /* The tiles: a row of tiles of one width, wrapping where the row is full, each a picture with its name under it */
   .st-tiles {
     display: flex;
     flex-wrap: wrap;
@@ -63,30 +64,30 @@
     color: inherit;
     text-align: left;
     cursor: pointer;
-    background: color-mix(in srgb, currentColor 5%, transparent);
-    border: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+    background: transparent;
+    border: 1px solid transparent;
     border-radius: var(--urd-radius-float);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .st-tile:hover {
-    border-color: color-mix(in srgb, currentColor 32%, transparent);
+    background: var(--urd-wash-2);
   }
 
-  .st-tile.on {
-    border-color: var(--urd-color-accent);
-    box-shadow: inset 0 0 0 1px var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
+  .st-tile.on .st-tile-name {
+    font-weight: 600;
   }
 
   .st-pic {
     display: block;
     width: 100%;
     aspect-ratio: 64 / 40;
+    border-radius: min(var(--urd-radius-control), 6px);
+    background: var(--urd-wash-1);
   }
 
-  .st-pic :global(svg) {
+  .st-pic > :global(svg) {
     display: block;
     width: 100%;
     height: 100%;
@@ -120,13 +121,7 @@
     min-width: 10rem;
   }
 
-  /* In the accent, as a panel's sliders are (app.css .panel-body) */
-  .st-range :global(input[type='range']) {
-    width: 100%;
-    accent-color: var(--urd-color-accent);
-  }
-
-  /* A text field in the admin's own box: the darker ground, a faint border that turns to the accent while it has the focus */
+  /* A text field in the admin's own box: the darker ground, a faint border */
   .st-text {
     box-sizing: border-box;
     width: 100%;
@@ -146,7 +141,4 @@
     opacity: 0.5;
   }
 
-  .st-text:focus {
-    border-color: var(--urd-color-accent);
-  }
 </style>

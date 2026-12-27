@@ -491,7 +491,7 @@
       <div class="grad-preview" data-tip={ta('tip.bg.gradPreview')} style="background: {gradPreviewCss(g.stops)}"
         onpointerdown={(e) => addGradStopAtPointer(bg, i, e)}>
         {#each g.stops as stop, si (si)}
-          <button type="button" class="grad-handle" class:dragging={handleDrag?.layer === i && handleDrag.index === si}
+          <button type="button" class="grad-handle pic" class:dragging={handleDrag?.layer === i && handleDrag.index === si}
             style="left: {stop.at ?? 0}%; background: {stopSwatch(stop.color)}"
             data-tip={ta('tip.bg.gradHandle')} aria-label={`${ta('tip.bg.stopColor')} ${si + 1}: ${stop.at ?? 0}%`}
             onpointerdown={(e) => startHandleDrag(bg, e, i, si)}

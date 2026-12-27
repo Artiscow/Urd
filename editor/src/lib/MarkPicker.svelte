@@ -6,6 +6,7 @@
   import { nativeAnchoring, anchorName, namePane } from '$engine/anchored.js';
   import { ICON_CATEGORIES, ICON_LIBRARY, iconSvg } from '$engine/icons.js';
   import { ICONS } from './icons.js';
+  import ChosenTick from './ChosenTick.svelte';
   import { cellWalker } from './cell-walk.js';
   import { tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
@@ -177,12 +178,12 @@
     <input class="mp-search" type="search" placeholder={ta('mp.search')} aria-label={ta('mp.search')} bind:value={query} bind:this={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
     <div class="mp-scroll">
       <div class="mp-grid">
-        <button type="button" class="mp-cell mp-none" class:active={!icon && !image} data-tip={noneLabel}
+        <button type="button" class="mp-cell mp-none" class:active={!icon && !image} aria-pressed={!icon && !image} data-tip={noneLabel}
           aria-label={noneLabel} onclick={clearMark}>
           {@html adminIcon('none')}
         </button>
         {#each hits as { id } (id)}
-          <button type="button" class="mp-cell" class:active={id === icon && !image}
+          <button type="button" class="mp-cell" class:active={id === icon && !image} aria-pressed={id === icon && !image}
             data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
             onclick={() => pickIcon(id)}><span class="mp-svg">{@html iconSvg(id)}</span></button>
         {/each}
@@ -197,8 +198,8 @@
           <span>{ta('mp.upload')}</span>
         </button>
         {#each ownImages as src (src)}
-          <button type="button" class="mp-cell mp-img" class:active={src === image} data-tip={src.split('/').pop()} aria-label={src.split('/').pop()}
-            onclick={() => pickImage(src)}><img src={src} alt="" /></button>
+          <button type="button" class="mp-cell mp-img pic" class:active={src === image} aria-pressed={src === image} data-tip={src.split('/').pop()} aria-label={src.split('/').pop()}
+            onclick={() => pickImage(src)}><img src={src} alt="" />{#if src === image}<ChosenTick small />{/if}</button>
         {/each}
       </div>
       <p class="mp-hint">{ta('mp.imagesHint')}</p>
@@ -301,6 +302,8 @@
   }
 
   .mp-tab.on {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     background: var(--urd-admin-accent);
     color: var(--urd-admin-accent-text);
     opacity: 1;
@@ -352,23 +355,15 @@
     background: var(--urd-wash-2);
     color: inherit;
     cursor: pointer;
-    overflow: hidden;
   }
 
-  .mp-cell:hover,
-  .mp-cell:focus-visible {
-    border-color: var(--urd-admin-accent);
+  .mp-cell:hover {
+    background: var(--urd-wash-4);
   }
 
   .mp-cell.active {
     border-color: var(--urd-admin-accent);
     background: color-mix(in srgb, var(--urd-admin-accent) 30%, transparent);
-  }
-
-  /* The cell the keyboard walk has marked (cell-walk.js) */
-  .mp-cell:global(.picked) {
-    outline: 2px solid var(--urd-admin-accent);
-    outline-offset: -2px;
   }
 
   .mp-cell .mp-svg {
@@ -384,6 +379,7 @@
   .mp-img img {
     width: 100%;
     height: 100%;
+    border-radius: inherit;
     object-fit: cover;
   }
 

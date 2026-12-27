@@ -183,11 +183,11 @@
         <div class="gp-grid">
           {#each hits.icons as id (id)}
             <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
-              class:active={id === icon}
+              class:active={id === icon} aria-pressed={id === icon}
               onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
           {/each}
           {#each hits.glyphs as glyph (glyph)}
-            <button type="button" class="gp-cell" class:active={glyph === value} onclick={() => pick(glyph)}>{glyph}</button>
+            <button type="button" class="gp-cell" class:active={glyph === value} aria-pressed={glyph === value} onclick={() => pick(glyph)}>{glyph}</button>
           {/each}
         </div>
       {:else}
@@ -196,7 +196,7 @@
         <div class="gp-grid">
           {#each recentIcons as id (id)}
             <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
-              class:active={id === icon}
+              class:active={id === icon} aria-pressed={id === icon}
               onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
           {/each}
           {#if !iconsOnly}
@@ -212,7 +212,7 @@
           <div class="gp-grid">
             {#each ids as id (id)}
               <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
-                class:active={id === icon}
+                class:active={id === icon} aria-pressed={id === icon}
                 onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
             {/each}
           </div>
@@ -223,7 +223,7 @@
           <div class="gp-group">{ta(name)}</div>
           <div class="gp-grid">
             {#each glyphs.split(' ') as glyph (glyph)}
-              <button type="button" class="gp-cell" class:active={glyph === value}
+              <button type="button" class="gp-cell" class:active={glyph === value} aria-pressed={glyph === value}
                 onclick={() => pick(glyph)}>{glyph}</button>
             {/each}
           </div>
@@ -255,6 +255,8 @@
 
   /* The mark's removal: the bin on the removal's red every removal draws (app.css .icon-btn.danger), small on the button's top right corner */
   .gp-remove {
+    --urd-line: currentColor;
+    --urd-line-in: -3px;
     position: absolute;
     top: -6px;
     right: -6px;
@@ -274,7 +276,7 @@
     cursor: pointer;
   }
 
-  .gp-remove:is(:hover, :focus-visible) {
+  .gp-remove:hover {
     background: var(--urd-color-danger-hover);
     border-color: var(--urd-color-danger-edge-hover);
   }
@@ -366,12 +368,6 @@
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
   }
 
-  /* The cell the keyboard walk has marked (cell-walk.js) */
-  .gp-cell:global(.picked) {
-    outline: 2px solid var(--urd-color-accent);
-    outline-offset: -2px;
-  }
-
   /* Drawn SVG icons from the engine's library: fixed cell size, colored by the text */
   .gp-cell-icon {
     display: inline-flex;
@@ -422,7 +418,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .gp-upload:is(:hover, :focus-visible) {
+  .gp-upload:hover {
     background: var(--urd-wash-4);
     border-color: var(--urd-color-quiet);
   }

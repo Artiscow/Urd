@@ -3,13 +3,16 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
+  import { showFocus } from '../lib/shown-focus.js';
   import Dropdown from '../lib/Dropdown.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
 
   $effect(() => {
-    if (ed.confirmBox && dialogEl && !dialogEl.open) dialogEl.showModal();
+    if (!ed.confirmBox || !dialogEl || dialogEl.open) return;
+    dialogEl.showModal();
+    showFocus(document.activeElement);
   });
 
   /** Escape cancels, as the Cancel button does. */

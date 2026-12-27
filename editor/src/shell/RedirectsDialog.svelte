@@ -319,7 +319,7 @@
   }
 
   .rd-tool.on {
-    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
+    background: var(--urd-color-chosen);
   }
 
   /* The host's limits, counted in the lines publishing writes; amber past them */
@@ -362,11 +362,6 @@
     background: var(--urd-shade-1);
     border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
-    outline: none;
-  }
-
-  .rd-paste textarea:focus {
-    border-color: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
   }
 
   .rd-paste textarea::placeholder {

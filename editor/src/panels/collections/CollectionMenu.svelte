@@ -560,11 +560,9 @@
   }
 
   .cm-card > button:hover:not(:disabled),
-  .cm-card > button:focus-visible,
   .cm-card > .cm-sub-on,
   .cm-sub > .cm-sub-on,
-  .cm-sub > button:hover:not(:disabled),
-  .cm-sub > button:focus-visible {
+  .cm-sub > button:hover:not(:disabled) {
     background: var(--urd-wash-2);
   }
 
@@ -604,6 +602,8 @@
 
   /* The deletions on the removal's red (app.css .icon-btn.danger), lighter under the pointer; what needs a selection is greyed without one */
   .cm-card > .cm-danger {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
   }
@@ -612,8 +612,7 @@
     margin-top: 2px;
   }
 
-  .cm-card > .cm-danger:hover:not(:disabled),
-  .cm-card > .cm-danger:focus-visible {
+  .cm-card > .cm-danger:hover:not(:disabled) {
     background: var(--urd-color-danger-hover);
   }
 
@@ -659,8 +658,9 @@
     padding: 0.3rem 0.6rem;
   }
 
+  /* What does not fit still takes focus, so its words are faint and its focus line is not */
   .cm-off {
-    opacity: 0.5;
+    color: color-mix(in srgb, currentColor 50%, transparent) !important;
     cursor: default !important;
   }
 
@@ -747,10 +747,6 @@
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
-  }
-
-  .cm-input:focus {
-    border-color: var(--urd-color-accent);
   }
 
   .cm-card > .cm-input,

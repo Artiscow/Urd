@@ -8,6 +8,8 @@
   const ed = getContext('urd-editor');
   let query = $state('');
   let marked = $state(0);
+  /** Whether the pointer set the mark: its row is lit then, and drawn as the focused one while the keys set it. */
+  let byPointer = $state(false);
   let buttonEl = $state(null);
   let searchEl = $state(null);
   let listEl = $state(null);
@@ -28,6 +30,7 @@
   async function openMenu(focus) {
     query = '';
     marked = Math.max(0, pages.findIndex((p) => p.id === ed.pageId));
+    byPointer = !focus;
     ed.toolMenu = 'page';
     if (!focus) return;
     await tick();
@@ -97,6 +100,7 @@
       e.preventDefault();
       if (!shown.length) return;
       marked = (marked + (e.key === 'ArrowDown' ? 1 : shown.length - 1)) % shown.length;
+      byPointer = false;
       listEl?.querySelector(`[data-index="${marked}"]`)?.scrollIntoView({ block: 'nearest' });
     } else if (e.key === 'Enter') {
       e.preventDefault();
@@ -116,14 +120,14 @@
     onclick={toggle}><span class="page-btn-name">{current?.title ?? ''}</span>{@html ICONS.caret}</button>
   {#if open}
     <div class="tool-pop page-pop" transition:menuMotion role="dialog" aria-label={ta('tip.switchPage')}>
-      <label class="page-find" data-tip={ta('ph.findPage')}>
+      <label class="field-frame page-find" data-tip={ta('ph.findPage')}>
         {@html ICONS.search}
-        <input type="text" bind:this={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; }} placeholder={ta('ph.findPage')} aria-label={ta('ph.findPage')} onkeydown={onSearchKey} />
+        <input type="text" bind:this={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; byPointer = false; }} placeholder={ta('ph.findPage')} aria-label={ta('ph.findPage')} onkeydown={onSearchKey} />
       </label>
       <div class="page-list" bind:this={listEl}>
         {#each shown as p, i (p.id)}
-          <!-- The row carries the one highlight, marked by the pointer moving over it and by the arrow keys alike -->
-          <div class="page-row-sw" class:current={p.id === ed.pageId} class:marked={i === marked} data-index={i} onpointermove={() => { if (marked !== i) marked = i; }}>
+          <!-- One row is marked: lit where the pointer moves over it, framed as the focused one where the arrow keys moved the mark -->
+          <div class="page-row-sw" class:current={p.id === ed.pageId} class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer} data-index={i} onpointermove={() => { if (marked !== i || !byPointer) { marked = i; byPointer = true; } }}>
             <button type="button" class="ghost page-open" data-tip={ta('tip.openPage', { page: p.title || p.id })} onclick={() => openPage(p)}>
               <span class="page-name">{p.title || p.id}</span>
               {#if p.path === '/'}<span class="page-mark" data-tip={ta('tip.pages.isFront')}>{@html ICONS.home}</span>{/if}
@@ -193,18 +197,6 @@
     border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
     opacity: 0.95;
-  }
-
-  /* The find field is drawn by its frame, so the frame carries the input's focus ring */
-  .page-find:has(input:focus-visible) {
-    outline: 2px solid var(--urd-focus-outer);
-    outline-offset: 2px;
-    box-shadow: 0 0 0 2px var(--urd-focus-inner);
-  }
-
-  .page-find input:focus-visible {
-    outline: none !important;
-    box-shadow: none !important;
   }
 
   .page-find input {
