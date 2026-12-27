@@ -235,6 +235,7 @@
     align-items: center;
     height: 30px;
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ss-box.open .ss-field {
@@ -300,6 +301,7 @@
     border: 1px solid var(--urd-wash-3);
     border-radius: var(--urd-radius-float);
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ss-tab {
@@ -324,6 +326,7 @@
   .ss-tab.on {
     border-color: var(--urd-wash-4);
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     color: var(--urd-color-text);
   }
 
@@ -364,6 +367,7 @@
   /* The row the pointer marks; one the keys mark is framed as the focused one (.key-marked in app.css). A row draws no hover fill of its own. */
   .ss-line.marked {
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .ss-row:hover:not(:disabled) {

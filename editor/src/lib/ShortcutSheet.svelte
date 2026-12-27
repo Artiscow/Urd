@@ -170,7 +170,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -243,7 +243,7 @@
   .sk-plus,
   .sk-or {
     font-size: var(--urd-text-small);
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

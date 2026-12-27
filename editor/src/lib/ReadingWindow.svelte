@@ -126,7 +126,7 @@
     flex-wrap: wrap;
     gap: 0.3rem 0.9rem;
     font-size: 0.85rem;
-    opacity: 0.72;
+    color: var(--urd-color-quiet);
   }
 
   .rw-close {

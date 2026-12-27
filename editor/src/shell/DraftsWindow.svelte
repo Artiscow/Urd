@@ -483,16 +483,16 @@
     border: 0;
     border-radius: var(--urd-radius-control);
     background: none;
-    color: inherit;
+    color: var(--urd-color-quiet);
     font: inherit;
     font-size: 0.82rem;
-    opacity: 0.65;
     cursor: pointer;
   }
 
   .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
     background: var(--urd-color-chosen);
-    opacity: 1;
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    color: var(--urd-color-text);
   }
 
   .dw-tab i,
@@ -506,7 +506,7 @@
 
   .dw-n {
     font-variant-numeric: tabular-nums;
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
   }
 
   .dw-body {
@@ -531,7 +531,7 @@
     gap: 0.4rem;
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     font-weight: 600;
     word-spacing: var(--urd-small-word);
   }
@@ -559,8 +559,10 @@
     border-radius: 8px;
   }
 
-  .dw-row:hover {
+  /* One fill at a time: the row's own, or the button's while the pointer is on it */
+  .dw-row:hover:not(:has(> .dw-go:hover)) {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .dw-tick {
@@ -585,6 +587,10 @@
   }
 
   .later .dw-go {
+    color: var(--urd-color-quiet);
+  }
+
+  .later .dw-pic.drawn {
     opacity: 0.6;
   }
 
@@ -625,7 +631,7 @@
   .dw-words small,
   .dw-live small {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

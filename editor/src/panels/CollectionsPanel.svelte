@@ -244,7 +244,7 @@
 
   .coll-crumb-up {
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -270,7 +270,7 @@
 
   .coll-place {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

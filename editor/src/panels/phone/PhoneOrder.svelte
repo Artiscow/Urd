@@ -380,6 +380,7 @@
     font-size: 0.85rem;
     color: var(--urd-color-text);
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
     box-shadow: var(--urd-shadow-window);

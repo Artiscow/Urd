@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.13): quiet text that can be read on every ground
+
+In the admin, once with a light «Colour theme» and once with a dark one:
+
+- [ ] In Pages, on a light theme: the address on the open page's row, the addresses in the fields beside the names and the example text in «Name of new page» are easy to read
+- [ ] Open a block's settings and look at a number field that is empty: the grey number in it is easy to read
+- [ ] Close every group in Design: the words at the right end of each closed row are easy to read, and still quieter than the row's name. Open one: its head stands on a darker fill, and its words are as easy to read
+- [ ] Open the colour picker: the names of its tabs and of the strengths under «Palette» are easy to read, the chosen one and the others
+- [ ] In Site, open «Legal»: the small labels on its rows are easy to read, with the group's row open too
+- [ ] Open a collection with «Collections editor» in «Urd settings» on «Table over the page», and import a CSV file with fewer entries than the collection has: the entries that are not in the file are quieter than the new ones, and can still be read
+- [ ] In the shape window, the sizes under the four samples are easy to read
+- [ ] «Northern lights», dark: the chosen button in the rail and an open group's head stand out from the panel, and every word on them is easy to read. With «More contrast» on, the fill of what is chosen is fainter, and still seen
+- [ ] On the page, right-click a block: the shortcuts at the right are easy to read, and turn to the row's own colour under the mouse. Select two blocks: «2 selected» on their bar is easy to read
+- [ ] Open «+ New block» and «+ New section»: the example text in the search is easy to read, and so is «No matches» when you search for something that is not there
+- [ ] In a collection, select some entries and open the three dots: the number at the end of «Delete selected» is easy to read on the red, also with the mouse over it
+- [ ] Change something and open the menu under «Publish», with one of the changes unticked: «1 kept for later» is easy to read, and so are the names under the latest publishes, also with the mouse over them
+- [ ] In the phone view, press blocks in the phone's column: the number on the chosen row is easy to read. Hide a block on phones: its name is quieter, and its eye is as clear as before
+- [ ] Hide the page you have open: its name in Pages keeps the accent colour. Another hidden page's name is quiet
+- [ ] In the Drafts window, untick a change: its name and its picture are fainter than the ticked ones, and its words can be read
+- [ ] Open what can be added to a block: what stands under «On the block» is quieter than the rest, and can be read
+- [ ] What cannot be used now, such as «Create page» before a name is written, is still faint, so it is told apart from quiet text
+- [ ] The same in Pages, a group's rows and a collection's entry on a phone
+
 ### Test batch (0.7.43.5.12): keyboard focus on the canvas's bars and handles, and an image cropped with the arrow keys
 
 In the admin on a computer, with the Tab key and the arrow keys:

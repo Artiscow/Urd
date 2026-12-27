@@ -81,10 +81,12 @@
 
   .ct-row:hover {
     background: var(--urd-color-fill-hover);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ct-row[aria-expanded='true'] {
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .ct-state {
@@ -140,6 +142,7 @@
     font-size: var(--urd-text-small);
     color: var(--urd-color-text);
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

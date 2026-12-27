@@ -217,6 +217,7 @@
     color: inherit;
     text-align: left;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
     padding: 0.45em 0.6em;
@@ -224,7 +225,7 @@
   }
 
   .dp-btn.dp-empty .dp-value {
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
   }
 
   .dp-value {
@@ -313,7 +314,7 @@
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
     text-align: center;
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -342,6 +343,7 @@
 
   .dp-day:hover {
     background: color-mix(in srgb, currentColor 10%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .dp-day.selected {
@@ -369,7 +371,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -387,7 +389,7 @@
 
   .dp-colon {
     padding-bottom: 0.45em;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .dp-foot {

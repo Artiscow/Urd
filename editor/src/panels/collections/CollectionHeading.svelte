@@ -67,21 +67,21 @@
     font: inherit;
     font-size: max(0.85em, var(--urd-text-small));
     font-weight: 500;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     background: transparent;
     border: 0;
     border-radius: 5px;
   }
 
   .coll-heading-up:hover {
-    opacity: 1;
+    color: var(--urd-color-text);
     background: var(--urd-wash-2);
   }
 
   .coll-heading-sep {
     display: inline-flex;
     flex: none;
-    opacity: 0.45;
+    color: var(--urd-color-quiet);
   }
 
   /* The collection's name as the heading's word, its arrow opening the picker */

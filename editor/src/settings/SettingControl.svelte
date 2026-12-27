@@ -136,9 +136,4 @@
     border-radius: var(--urd-radius-control);
   }
 
-  .st-text::placeholder {
-    color: inherit;
-    opacity: 0.5;
-  }
-
 </style>

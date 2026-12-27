@@ -95,6 +95,7 @@
   .ip-chip.on {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .ip-n {
@@ -141,7 +142,7 @@
     padding: 0.6rem 0.5rem 0.2rem;
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     font-weight: 600;
     word-spacing: var(--urd-small-word);
   }
@@ -157,6 +158,7 @@
 
   .ip-row:hover {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ip-thumb {
@@ -170,7 +172,7 @@
     font-size: var(--urd-text-small);
     text-align: center;
     font-variant-numeric: tabular-nums;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -192,22 +194,21 @@
   .ip-t small {
     font-size: var(--urd-text-small);
     line-height: 1.4;
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .ip-r-refused small {
     color: var(--ip-refused);
-    opacity: 1;
   }
 
   .ip-r-same, .ip-r-missing {
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .ip-change s {
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   .ip-to {

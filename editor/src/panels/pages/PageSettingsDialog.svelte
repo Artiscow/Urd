@@ -120,6 +120,7 @@
     overflow-y: auto;
     scrollbar-width: thin;
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ps-list h2 {
@@ -145,11 +146,13 @@
 
   .ps-page:hover {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The chosen page: its name on a faint accent surface, never a line at the edge */
   .ps-page[aria-current='true'] {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .ps-page-name {
@@ -179,12 +182,11 @@
 
   /* A hidden page's name, dimmed as it is in the lists */
   .ps-dim {
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 
   .ps-hidden {
     color: var(--urd-color-mark);
-    opacity: 1;
   }
 
   .ps-head {
@@ -213,7 +215,7 @@
   .ps-path {
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

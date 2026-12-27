@@ -395,7 +395,7 @@
 
   .dp-count {
     font-size: 0.8rem;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   .dp-close {
@@ -457,7 +457,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -541,7 +541,7 @@
 
   .dp-none {
     margin: 1rem 0;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   /* The words under the preview are always shown whole: the preview gives way to them and scrolls, so the button stays in view. */
@@ -576,7 +576,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -614,7 +614,7 @@
 
   .dp-side-view {
     font-size: 0.78rem;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   /* The preview scrolls down when taller than its room, never sideways, and keeps the scrollbar's room so the pane never narrows. */

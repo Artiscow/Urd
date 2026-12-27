@@ -491,6 +491,7 @@
     padding: 6px;
     font-size: 0.85rem;
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
     box-shadow: var(--urd-shadow-window);
@@ -513,6 +514,7 @@
     font-size: 0.85rem;
     color: var(--urd-color-text);
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
     box-shadow: var(--urd-shadow-window);
@@ -564,6 +566,7 @@
   .cm-sub > .cm-sub-on,
   .cm-sub > button:hover:not(:disabled) {
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The light follows the pointer at once: while another row of the same list is under it, the row whose submenu still stands until the next opens goes dark */
@@ -580,14 +583,14 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   .cm-card kbd {
     font: inherit;
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -616,6 +619,10 @@
     background: var(--urd-color-danger-hover);
   }
 
+  .cm-card > .cm-danger .cm-val {
+    color: inherit;
+  }
+
   .cm-bin {
     display: inline-flex;
     align-items: center;
@@ -636,7 +643,7 @@
     padding: 0.3rem 0.6rem 0.1rem;
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     font-weight: 600;
     word-spacing: var(--urd-small-word);
   }
@@ -649,7 +656,7 @@
 
   .cm-why {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -673,7 +680,7 @@
     margin: 0;
     padding: 0.1rem 0.6rem 0.2rem;
     font-size: var(--urd-text-small);
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -694,7 +701,7 @@
     top: 50%;
     right: 0.6rem;
     font-size: 0.78rem;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     transform: translateY(-50%);
     pointer-events: none;
   }
@@ -723,6 +730,7 @@
   .cm-chip:hover {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* Clearing in red, apart from setting */

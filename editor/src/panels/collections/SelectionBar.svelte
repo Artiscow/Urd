@@ -40,6 +40,7 @@
     gap: 0.35rem;
     padding: 0.3rem 0.35rem 0.3rem 0.25rem;
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     border: 1px solid var(--urd-color-accent);
     border-radius: 8px;
   }
@@ -54,7 +55,7 @@
 
   .sb-hidden {
     font-size: var(--urd-text-small);
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

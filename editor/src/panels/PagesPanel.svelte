@@ -132,9 +132,8 @@
 
 <style>
   /* A hidden page's row, dimmed, its eye in amber */
-  .page-row.page-hidden :global(.page-title),
-  .page-row.page-hidden :global(.page-slug) {
-    opacity: 0.55;
+  .page-row.page-hidden:not(.current) :global(.page-title) {
+    color: var(--urd-color-quiet);
   }
 
   .page-row :global(.row-hidden) {
@@ -168,7 +167,7 @@
     margin-left: auto;
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

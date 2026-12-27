@@ -196,7 +196,6 @@
     padding: 0 0.55rem;
     border: 1px solid var(--urd-wash-4);
     border-radius: 7px;
-    opacity: 0.95;
   }
 
   .page-find input {
@@ -231,15 +230,18 @@
 
   .page-row-sw.marked {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   /* The open page: its name on a faint accent surface, never a line at the edge */
   .page-row-sw.current {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .page-row-sw.current.marked {
     background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
+    --urd-color-quiet: currentColor;
   }
 
   .page-open {
@@ -256,6 +258,7 @@
   /* The page's button keeps none of the shell's button hover: the row's mark is the one highlight */
   .page-open:hover {
     background: transparent;
+    --urd-color-quiet: inherit;
     border-color: transparent;
   }
 
@@ -296,7 +299,7 @@
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
     white-space: nowrap;
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -319,7 +322,7 @@
   .page-none {
     padding: 0.5rem 0.6rem;
     font-size: var(--urd-text-body);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .page-sep {

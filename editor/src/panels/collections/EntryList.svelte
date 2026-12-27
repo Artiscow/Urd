@@ -183,6 +183,7 @@
   /* A ticked row: a faint accent surface, the chosen one keeping its frame */
   .cl-row.ticked {
     background: color-mix(in srgb, var(--urd-color-accent) 9%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   /* The entry's picture, small and square, or the image mark where it has none */
@@ -221,7 +222,7 @@
     font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -236,5 +237,6 @@
   .cl-row.selected {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 </style>

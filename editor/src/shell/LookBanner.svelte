@@ -66,7 +66,7 @@
   }
 
   .look-words small {
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 
   .look-choice {

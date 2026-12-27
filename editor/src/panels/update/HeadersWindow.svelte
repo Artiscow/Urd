@@ -184,7 +184,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -195,6 +195,7 @@
     margin: 0;
     padding: 0.7rem 0.85rem;
     background: color-mix(in srgb, var(--urd-color-mark) 10%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid color-mix(in srgb, var(--urd-color-mark) 45%, transparent);
     border-radius: 10px;
   }
@@ -251,7 +252,7 @@
   }
 
   .hw-take {
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
   }
 
   .hw-badge {
@@ -275,7 +276,7 @@
   }
 
   .hw-table dt {
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
   }
 
   .hw-table dd {
@@ -289,6 +290,7 @@
     padding: 0.1em 0.65em;
     font-size: 0.88rem;
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid transparent;
     border-radius: 999px;
     overflow-wrap: anywhere;
@@ -299,7 +301,7 @@
   }
 
   .hw-tag {
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
   }
 
   .hw-steps {

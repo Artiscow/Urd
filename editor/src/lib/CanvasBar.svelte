@@ -411,13 +411,14 @@
   /* A tool that stands pressed (a calendar's example events), on the fill of what is chosen */
   .cb-tool.on {
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The section's link name, as its bar on the page shows it */
   .cb-tag {
     padding: 0 6px;
     font-weight: 500;
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
   }
 
   /* A bar drawn unseen, kept for its measure (the bars in both places, where it stands over the page): it fades out and takes no pointer */
@@ -431,7 +432,7 @@
   .cb-name {
     padding: 0 6px 0 4px;
     font-weight: 600;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   /* The section's and the block's bars name what they act on in one line above the tools, cut short with an ellipsis */
@@ -444,7 +445,7 @@
     font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -547,7 +548,7 @@
     font: inherit;
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -556,6 +557,7 @@
     --urd-line: currentColor;
     --urd-line-in: -4px;
     background: var(--urd-color-accent);
+    --urd-color-quiet: currentColor;
     color: var(--urd-color-accent-text);
   }
 
@@ -566,6 +568,7 @@
   /* What cannot be done now still takes focus, so its words are faint and its focus line is not */
   .cm-row[aria-disabled='true'] {
     background: transparent;
+    --urd-color-quiet: currentColor;
     color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
     cursor: default;
   }
@@ -576,6 +579,7 @@
     --urd-line-in: -4px;
     color: var(--urd-color-on-danger);
     background: var(--urd-color-danger);
+    --urd-color-quiet: currentColor;
   }
 
   .cm-row.danger:hover {

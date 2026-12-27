@@ -149,6 +149,7 @@
     border-radius: 10px;
     border: 1px solid color-mix(in srgb, var(--urd-color-mark) 55%, transparent);
     background: color-mix(in srgb, var(--urd-color-surface) 92%, var(--urd-color-mark));
+    --urd-color-quiet: var(--urd-color-quiet-field);
     color: var(--urd-color-text);
     font: 500 12.5px/1.35 var(--urd-font-ui);
     box-shadow: var(--urd-shadow-menu);
@@ -170,7 +171,7 @@
 
   .rc-when {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

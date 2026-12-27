@@ -155,7 +155,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -177,6 +177,7 @@
 
   .pf-place:hover {
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .pf-label {
@@ -191,13 +192,13 @@
     font-family: var(--urd-font-mono);
     font-size: 0.76rem;
     white-space: nowrap;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .pf-none {
     display: block;
     padding: 0.5rem 0.6rem;
     font-size: 0.82rem;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 </style>

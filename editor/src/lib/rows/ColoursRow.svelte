@@ -51,7 +51,7 @@
     font-size: var(--urd-text-small);
     line-height: 1.2;
     text-align: center;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

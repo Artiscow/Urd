@@ -943,6 +943,7 @@
     display: flex;
     padding: 2px;
     background: var(--urd-shade-2);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
@@ -956,8 +957,7 @@
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: inherit;
-    opacity: 0.72;
+    color: var(--urd-color-quiet);
     font-family: inherit;
     font-size: var(--urd-text-small);
     font-weight: 500;
@@ -976,14 +976,13 @@
 
   .cp-tabs button:hover,
   .cp-formats button:hover {
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   .cp-tabs button[aria-selected='true'],
   .cp-formats button[aria-pressed='true'] {
     --urd-line: currentColor;
     --urd-line-in: -4px;
-    opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
   }
@@ -1076,6 +1075,7 @@
     gap: 3px;
     padding: 0 5px;
     background: var(--urd-color-fill);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid transparent;
     border-radius: 6px;
     box-shadow: inset 0 -1px 0 var(--urd-color-line);
@@ -1087,7 +1087,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     line-height: 1;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -1130,6 +1130,7 @@
     gap: 2px;
     padding: 2px;
     background: var(--urd-shade-2);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
@@ -1142,8 +1143,7 @@
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: inherit;
-    opacity: 0.72;
+    color: var(--urd-color-quiet);
     font-family: inherit;
     font-size: var(--urd-text-small);
     font-weight: 500;
@@ -1154,13 +1154,12 @@
   }
 
   .cp-strengths button:hover {
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   .cp-strengths button[aria-pressed='true'] {
     --urd-line: currentColor;
     --urd-line-in: -4px;
-    opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
   }
@@ -1252,7 +1251,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     overflow-wrap: anywhere;
     word-spacing: var(--urd-small-word);
   }
@@ -1289,6 +1288,7 @@
 
   .cp-tool[aria-pressed='true'] {
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .cp-tool.danger {
@@ -1343,7 +1343,7 @@
 
   .cp-set-none {
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -1379,7 +1379,7 @@
 
   .cp-label {
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

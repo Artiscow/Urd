@@ -70,6 +70,7 @@
     text-align: left;
     cursor: pointer;
     background: color-mix(in srgb, currentColor 3%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid color-mix(in srgb, currentColor 12%, transparent);
     border-radius: 8px;
   }
@@ -82,6 +83,7 @@
   .cl-collection.selected {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .cl-collection-words {
@@ -101,7 +103,7 @@
 
   .cl-collection-meta {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

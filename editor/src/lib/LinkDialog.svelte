@@ -515,6 +515,7 @@
     gap: 2px;
     padding: 0.8rem 0 0.8rem 0.6rem;
     background: var(--urd-color-well);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ld-rail-head {
@@ -522,7 +523,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -534,7 +535,6 @@
     font-size: 0.85rem;
     cursor: pointer;
     border-radius: 7px 0 0 7px;
-    opacity: 0.85;
   }
 
   .ld-kind input {
@@ -546,7 +546,6 @@
 
   .ld-kind.on {
     font-weight: 600;
-    opacity: 1;
     background: var(--urd-color-surface);
   }
 
@@ -650,11 +649,13 @@
 
   .ld-row:hover {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ld-row.on {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .ld-sub {
@@ -670,13 +671,13 @@
 
   .ld-dim {
     margin: 0 0.35em;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .ld-aside {
     flex: none;
     font-size: 0.78rem;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 
   .ld-label {
@@ -684,7 +685,7 @@
     padding: 0.4rem 0 0;
     font-size: 0.78rem;
     font-weight: 600;
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
   }
 
   .ld-note {
@@ -700,7 +701,7 @@
     margin: 0;
     padding: 0.35rem 0.55rem;
     font-size: 0.82rem;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 
   .ld-actions {

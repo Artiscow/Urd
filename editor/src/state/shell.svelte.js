@@ -130,6 +130,7 @@ function sendAdminTheme() {
     text: t.text,
     'accent-text': t.onAccent,
     quiet: t.quiet,
+    'quiet-field': t.quietField,
     edge: t.edge,
     thumb: t.thumb,
     select: selectionColour === 'accent' ? t.accent : SELECTION_BLUE,

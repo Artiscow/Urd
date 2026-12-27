@@ -69,7 +69,7 @@
     font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -99,7 +99,7 @@
     font-size: var(--urd-text-small);
     white-space: nowrap;
     text-overflow: ellipsis;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

@@ -369,6 +369,7 @@
   .sm-seg {
     padding: 2px;
     background: var(--urd-shade-2);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
@@ -381,8 +382,7 @@
     border: 0;
     border-radius: 6px;
     background: transparent;
-    color: inherit;
-    opacity: 0.72;
+    color: var(--urd-color-quiet);
     font-family: inherit;
     font-size: var(--urd-text-small);
     cursor: pointer;
@@ -398,7 +398,6 @@
   .sm-lock[aria-pressed='true'] {
     --urd-line: currentColor;
     --urd-line-in: -4px;
-    opacity: 1;
     background: var(--urd-color-accent);
     color: var(--urd-color-accent-text);
   }
@@ -493,7 +492,7 @@
   .sm-hint {
     font-size: var(--urd-text-small);
     line-height: 1.35;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

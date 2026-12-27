@@ -166,7 +166,6 @@
     white-space: nowrap;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-3);
-    opacity: 0.85;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -184,6 +183,7 @@
   /* The chosen row: its name in the accent, never a line at the edge */
   .pt-table tr.selected td {
     background: color-mix(in srgb, var(--urd-color-accent) 8%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .pt-open {
@@ -204,7 +204,7 @@
   .pt-path {
     font-family: var(--urd-font-mono);
     font-size: 0.78rem;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 
   .pt-cell {
@@ -232,6 +232,7 @@
     scrollbar-width: thin;
     border-left: 1px solid var(--urd-wash-2);
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .pt-drawer-head {

@@ -9,6 +9,10 @@
 </button>
 
 <style>
+  .row-picture {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+  }
+
   .row-picture-img {
     flex: none;
     width: 2.5rem;

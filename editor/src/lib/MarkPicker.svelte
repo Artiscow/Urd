@@ -237,7 +237,7 @@
 
   .mp-own { object-fit: cover; border-radius: 4px; }
   .mp-svg :global(svg) { width: 100%; height: 100%; }
-  .mp-empty { opacity: 0.6; }
+  .mp-empty { color: var(--urd-color-quiet); }
 
   .mp-pop {
     position: fixed;
@@ -282,6 +282,7 @@
     margin-bottom: 8px;
     border-radius: 8px;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .mp-tab {
@@ -294,10 +295,9 @@
     border: 0;
     border-radius: 6px;
     background: none;
-    color: inherit;
+    color: var(--urd-color-quiet);
     font: inherit;
     font-size: 0.8rem;
-    opacity: 0.7;
     cursor: pointer;
   }
 
@@ -305,14 +305,14 @@
     --urd-line: currentColor;
     --urd-line-in: -4px;
     background: var(--urd-admin-accent);
+    --urd-color-quiet: currentColor;
     color: var(--urd-admin-accent-text);
-    opacity: 1;
     font-weight: 600;
   }
 
   .mp-count {
     font-size: var(--urd-text-small);
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -387,7 +387,7 @@
   .mp-upload {
     border: 1px dashed var(--urd-color-edge);
     background: none;
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
   }
 
   .mp-upload {
@@ -404,13 +404,13 @@
 
   .mp-none:hover,
   .mp-upload:hover {
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   .mp-hint {
     margin: 8px 0 0;
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

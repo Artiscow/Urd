@@ -148,7 +148,6 @@
   .st-sub .st-name {
     padding-left: 1rem;
     font-size: 0.8rem;
-    opacity: 0.85;
   }
 
   .st-name {
@@ -167,19 +166,18 @@
     padding: 0.1rem 0.5rem;
     font: inherit;
     font-size: var(--urd-text-small);
-    color: inherit;
+    color: var(--urd-color-quiet);
     cursor: pointer;
     background: transparent;
     border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
     border-radius: 999px;
-    opacity: 0.8;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .st-note:hover {
     background: var(--urd-wash-2);
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   .st-shared {
@@ -226,7 +224,7 @@
 
   .st-chosen {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -234,6 +232,6 @@
   .st-empty {
     margin: 0.5rem 0;
     font-size: 0.85rem;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 </style>

@@ -114,7 +114,7 @@
   .ip-head p {
     margin: 0.2rem 0 0;
     font-size: 0.78rem;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 
   .ip-cells,

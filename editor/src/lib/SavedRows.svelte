@@ -118,6 +118,7 @@
   .saved-item.open {
     border-color: var(--urd-wash-3);
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .saved-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
@@ -139,6 +140,7 @@
 
   .saved-row:hover {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   /* The picture: a page drawn in the site's colours, or the part's sign in the same frame */
@@ -184,7 +186,7 @@
 
   .saved-words small {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -256,13 +258,11 @@
     font: inherit;
     font-size: 0.78rem;
     text-align: left;
-    opacity: 0.85;
     cursor: pointer;
   }
 
   .saved-diff-line:hover:not(:disabled) {
     background: var(--urd-wash-1);
-    opacity: 1;
   }
 
   .saved-diff-line.plain {
@@ -270,7 +270,7 @@
   }
 
   .saved-diff-line.more {
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .saved-diff-line i {

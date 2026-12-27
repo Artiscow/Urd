@@ -8,6 +8,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.13 - Quiet text that can be read on every ground - 27 December 2026
+
+- The quiet colour, used for secondary text, held its contrast on the panels alone: down to 3.30:1 on the other grounds in the light themes and 4.48:1 in the dark ones. Each theme has three steps of it, for the panel, for the Background, a field, a tab strip and a row, and for what is chosen, at 4.5:1 or more in light and 7:1 in dark (`lib/admin-themes.js`).
+- Most quiet words were not in the quiet colour, but faded with `opacity`. Some 180 rules in `app.css` and the components take the colour, and some 115 grounds name its step beside their fill; icons, pictures, what is dragged and what cannot be used fade as before.
+- The example text in a field, 3.25 to 3.97:1 in the panels of Neutral grey, has the field's step from one shared rule.
+- In the dark «Northern lights» the text itself was under 7:1 on what is chosen; that fill is `#494e57`, 7.01:1. With «More contrast» on, the fill is a little fainter there and in the dark «Ember», so quiet text reaches 9:1.
+- The state chips in Legal and Site were at 3.5 to 4.4:1 on an open group's row; they stand on the panel's colour.
+- On the canvas, the shortcuts in the right-click menu, the count of selected blocks, and the example text, the headings and «No matches» in «+ New block» and «+ New section» have the quiet colour, sent as `quiet` and `quiet-field` in `urd-admin-theme`.
+- `tests/admin-themes.test.mjs` computes quiet text on every ground in every theme, and each step on the fill it is named beside; it finds words faded with `opacity`, and one of the theme's fills that names no step. ARCHITECTURE tells how a part takes the colour.
+- BACKLOG: the step is delivered, and the map marks T117 the same.
+
+The independent review before the commit found these:
+
+1. The count on «Delete selected» in a collection's menu could not be read in any light theme, 1.08 to 1.24:1 on the removal's red. It is in the red's own words' colour.
+2. Quiet words in filled buttons had the panel's step, 3.90 to 3.99:1 in light: «kept for later» and the names in the Publish menu, the count on «Redirects» and the setup wizard's way to the shortcuts. They have the field's, and the rows of the zoom menu keep up with their fill under the pointer.
+3. On a block hidden on phones, the eye that shows it again had gone down to 2.25:1; the row's name alone is quiet.
+4. In the phone's column the numbers on the selected row and on the section at work were at 4.33 to 4.49:1 in some light themes; they have the text's colour there.
+5. A row that cannot be used in the phone view's right-click menu had its shortcut stronger than its words. The two are alike.
+6. The name of the open page lost its accent while the page was hidden; it keeps it.
+7. What a block has already, listed under «On the block», was faded with `opacity` to 2.8:1, and the test let it through as something that cannot be used. The words are quiet, and only the picture beside them fades.
+8. In the Drafts window the page's picture on an unticked row had stopped fading, and a row under the pointer had two fills over each other. The picture fades, and there is one fill at a time.
+9. An address that was turned down in Pages was quiet on the error's wash; it is in the text's colour. With «More contrast» on, a lit row on the Background had quiet text under 7:1 in the light themes, and the third step counts that ground in.
+10. The test on grounds did not look at washes, so 2 and 4 passed it. Another test computes every step named beside a wash or a mix, and ARCHITECTURE says what is not found.
+11. «Custom» marks «Quiet text» as passed by its figure on the panels alone; it is written into the bug about its Background, where what «Custom» should show is to be decided.
+
 ### 0.7.43.5.12 - Keyboard focus on the canvas's bars and handles, and an image cropped with the arrow keys - 27 December 2026
 
 - The bars, menus and grips the engine draws over the page had the ring of two bands around what has focus. They take the admin's focus line, from one rule in `preview.css`, in the colour and at the field's width the admin sends the canvas (`focus` and `field-line` in `urd-admin-theme`).

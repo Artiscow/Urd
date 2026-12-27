@@ -92,6 +92,7 @@
     text-align: left;
     cursor: pointer;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-color-edge);
     border-radius: 6px;
   }
@@ -101,7 +102,7 @@
   }
 
   .link-field.empty:not(.missing) .link-field-text {
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .link-field-icon {

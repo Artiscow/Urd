@@ -187,6 +187,7 @@
     height: 36px;
     padding: 0 0.2rem;
     background: color-mix(in srgb, var(--urd-color-text) 7%, var(--urd-color-surface));
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-3);
     border-radius: 7px;
   }
@@ -270,7 +271,7 @@
     font-size: var(--urd-text-small);
     font-weight: 400;
     font-variant-numeric: tabular-nums;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -340,6 +341,7 @@
 
   .pc-table .pc-sec.pc-at {
     background: color-mix(in srgb, var(--urd-color-accent) 24%, var(--urd-color-surface));
+    --urd-color-quiet: currentColor;
   }
 
   .pc-table .pc-rows {
@@ -381,11 +383,13 @@
 
   .pc-table :global(.pp-row.pp-hovered) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The selected block: a fill across the whole width */
   .pc-table :global(.pp-row.pp-selected) {
     background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
+    --urd-color-quiet: currentColor;
   }
 
   /* Flat: a heading is a line of bold words and a row a plain line, a hairline between sections; the section at work and the selected block are accent fills. */
@@ -404,6 +408,7 @@
 
   .pc-flat .pc-sec.pc-at {
     background: color-mix(in srgb, var(--urd-color-accent) 20%, var(--urd-color-surface));
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .pc-flat .pc-rows {
@@ -418,11 +423,13 @@
 
   .pc-flat :global(.pp-row.pp-hovered) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
     box-shadow: none;
   }
 
   .pc-flat :global(.pp-row.pp-selected) {
     background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
+    --urd-color-quiet: currentColor;
     box-shadow: none;
   }
 
@@ -430,5 +437,6 @@
   .pc-table :global(.pp-row.drop-target),
   .pc-flat :global(.pp-row.drop-target) {
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 </style>

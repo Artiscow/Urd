@@ -335,7 +335,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     padding: 8px 2px 4px;
     word-spacing: var(--urd-small-word);
   }
@@ -426,7 +426,7 @@
   .gp-hint {
     margin: 6px 2px 0;
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

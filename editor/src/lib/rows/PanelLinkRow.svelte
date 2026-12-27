@@ -23,6 +23,7 @@
     color: inherit;
     text-align: left;
     background: color-mix(in srgb, currentColor 5%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
     cursor: pointer;
@@ -48,7 +49,7 @@
 
   /* The value's words are dimmed beside the name; a mark among them (a chip) keeps its strength */
   .row-link-value > :global(span:not([class])) {
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
   }
 
   .row-link-to {

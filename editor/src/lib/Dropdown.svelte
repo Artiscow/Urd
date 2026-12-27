@@ -155,6 +155,7 @@
     color: inherit;
     text-align: left;
     background: var(--urd-color-fill);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
     padding: 0.45em 0.6em;
@@ -176,14 +177,14 @@
     box-shadow: none;
     padding: 0.1em 0.2em;
     font-size: var(--urd-text-small);
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     gap: 4px;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .dd-btn.dd-compact:hover {
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   .dd-btn:disabled {
@@ -271,7 +272,7 @@
   }
 
   /* A decorative face's sample beside its name, in the face itself. */
-  .dd-sample { margin-left: 0.5em; opacity: 0.8; }
+  .dd-sample { margin-left: 0.5em; color: var(--urd-color-quiet); }
   /* An option's note: a smaller line under the label that wraps inside a list no wider than a panel. */
   .dd-note {
     display: block;
@@ -280,14 +281,16 @@
     font-size: max(0.8em, var(--urd-text-small));
     line-height: 1.35;
     white-space: normal;
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   .dd-opt:hover {
     background: var(--urd-wash-3);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .dd-opt.selected {
     background: color-mix(in srgb, var(--urd-color-accent) 30%, transparent);
+    --urd-color-quiet: currentColor;
   }
 </style>

@@ -130,7 +130,6 @@
     gap: 0.4rem;
     padding: 0 0.4rem 0.35rem 2.5rem;
     font-size: 0.76rem;
-    opacity: 0.85;
   }
 
   .unpub-elsewhere span {
@@ -177,6 +176,7 @@
   .unpub-go:hover,
   .unpub-chev:hover {
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .unpub-sign {
@@ -208,7 +208,7 @@
     font-size: var(--urd-text-small);
     text-overflow: ellipsis;
     white-space: nowrap;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -227,7 +227,7 @@
   }
 
   .later .unpub-go {
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   /* The chevron opens the row's steps; it turns as the row opens */
@@ -266,7 +266,6 @@
     gap: 0.45rem;
     min-height: 1.6rem;
     font-size: 0.78rem;
-    opacity: 0.85;
   }
 
   .unpub-step-ico {
@@ -287,13 +286,13 @@
   .unpub-step small {
     flex: none;
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     font-variant-numeric: tabular-nums;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .unpub-step-none {
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
   }
 </style>

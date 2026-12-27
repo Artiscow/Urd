@@ -78,6 +78,7 @@
     height: 1.9rem;
     border: 1px solid transparent;
     background: var(--urd-color-fill);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border-radius: 6px;
     overflow: hidden;
     box-shadow: inset 0 -1px 0 var(--urd-color-line);
@@ -99,7 +100,7 @@
   .step-unit {
     padding-right: 0.3rem;
     font-size: max(0.85em, var(--urd-text-small));
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   .step-arrows {

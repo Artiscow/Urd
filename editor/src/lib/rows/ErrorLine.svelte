@@ -17,7 +17,6 @@
   }
 
   .row-error.note {
-    color: inherit;
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
   }
 </style>

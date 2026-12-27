@@ -108,19 +108,22 @@ function lifted(accent, stage) {
   return mix(accent, '#ffffff', t);
 }
 
-/** The first step from the panel toward the text that reaches `need` against the panel, from `from` up in steps of 0.01. */
-function toward(panel, text, need, from) {
+/** The first step from the panel toward the text, up from `from`, that reaches `need` against every ground; the text itself where none does. */
+function toward(panel, text, need, from, grounds = [panel]) {
   let t = from;
-  while (contrast(mix(panel, text, t), panel) < need && t < 1) t = Math.round((t + 0.01) * 100) / 100;
+  while (grounds.some((ground) => contrast(mix(panel, text, t), ground) < need) && t < 1) t = Math.round((t + 0.01) * 100) / 100;
   return mix(panel, text, t);
 }
 
-/** The same step taken on until it reaches `need` against a second colour too: the Background for the scrollbar, the fill for a field's hairline. */
-function towardBoth(panel, bg, text, need, from) {
-  let t = from;
-  while ((contrast(mix(panel, text, t), panel) < need || contrast(mix(panel, text, t), bg) < need) && t < 1) t = Math.round((t + 0.01) * 100) / 100;
-  return mix(panel, text, t);
+/** The step from the panel to the fill of what is chosen: 0.16, or less, down to 0.1, where the text itself is under quiet text's floor on it. */
+function chosenStep(panel, text, need) {
+  let t = 0.16;
+  while (contrast(text, mix(panel, text, t)) < need && t > 0.1) t = Math.round((t - 0.01) * 100) / 100;
+  return t;
 }
+
+/** The grounds each step of quiet text stands on: the panel; the Background, a field, a tab strip and a row; what is chosen, and a row lit on the Background. */
+export const QUIET_GROUNDS = { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'fillHover'], quietChosen: ['chosen', 'bgHover'] };
 
 /** Whichever of pure white and black reads best on a colour. */
 const farthest = (ground) => (contrast(ground, '#ffffff') >= contrast(ground, '#000000') ? '#ffffff' : '#000000');
@@ -157,22 +160,33 @@ export function deriveTokens(five, { more = false } = {}) {
   const text = more ? farthest(panel) : text0;
   const bg = more ? mix(bg0, '#000000', light ? 0.08 : 0.5) : bg0;
   const fixed = FIXED[light ? 'light' : 'dark'];
+  const quietFloor = light ? floors.quietLight : floors.quietDark;
+  const step = chosenStep(panel, text, quietFloor);
   const fill = mix(panel, text, 0.06);
+  const fillHover = mix(panel, text, Math.min(0.1, step - 0.02));
+  const chosen = mix(panel, text, step);
+  const bgHover = mix(bg, text, 0.08);
+  const well = mix(panel, '#000000', light ? 0.05 : 0.18);
+  const row = [panel, bg, fill, well, fillHover];
+  const quietOn = (grounds) => toward(panel, text, quietFloor + 0.05, 0.55, grounds);
   const tokens = {
     scheme: light ? 'light' : 'dark',
     bg,
     panel,
     text,
-    quiet: toward(panel, text, (light ? floors.quietLight : floors.quietDark) + 0.05, 0.55),
+    quiet: quietOn([panel]),
+    quietField: quietOn(row),
+    quietChosen: quietOn([...row, chosen, bgHover]),
     edge: toward(panel, text, floors.edge + 0.05, 0.3),
-    thumb: towardBoth(panel, bg, text, floors.edge + 0.05, 0.3),
-    line: towardBoth(panel, fill, text, floors.edge + 0.05, 0.3),
+    thumb: toward(panel, text, floors.edge + 0.05, 0.3, [panel, bg]),
+    line: toward(panel, text, floors.edge + 0.05, 0.3, [panel, fill]),
     fill,
-    well: mix(panel, '#000000', light ? 0.05 : 0.18),
+    well,
     stage: light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3),
     stageAccent: lifted(accent, light ? STAGE_IN_LIGHT : mix(bg, '#000000', 0.3)),
-    fillHover: mix(panel, text, 0.1),
-    chosen: mix(panel, text, 0.16),
+    fillHover,
+    bgHover,
+    chosen,
     accent,
     accentHover: accentUnderPointer(accent, onAccent),
     onAccent,
@@ -184,13 +198,15 @@ export function deriveTokens(five, { more = false } = {}) {
 /** The pairs a theme is held to, each with its floor. The first six are the ones «Custom» shows, in its order. */
 export function tokenPairs(t, { more = false } = {}) {
   const floors = more ? FLOORS.more : FLOORS.normal;
+  const quietFloor = t.scheme === 'light' ? floors.quietLight : floors.quietDark;
   return [
     { name: 'text', fg: t.text, bg: t.panel, min: floors.text },
-    { name: 'quiet text', fg: t.quiet, bg: t.panel, min: t.scheme === 'light' ? floors.quietLight : floors.quietDark },
+    { name: 'quiet text', fg: t.quiet, bg: t.panel, min: quietFloor },
     { name: 'edges', fg: t.edge, bg: t.panel, min: floors.edge },
     { name: 'accent', fg: t.accent, bg: t.panel, min: 3 },
     { name: 'text on accent', fg: t.onAccent, bg: t.accent, min: 4.5 },
     { name: 'the focus line', fg: t.focus, bg: t.chosen, min: FOCUS_FLOOR },
+    ...['quietField', 'quietChosen'].flatMap((token) => QUIET_GROUNDS[token].map((ground) => ({ name: `quiet text on ${ground}`, fg: t[token], bg: t[ground], min: quietFloor }))),
     { name: 'text on the accent under the pointer', fg: t.onAccent, bg: t.accentHover, min: 4.5 },
     { name: 'text on the removal\'s red', fg: t.onDanger, bg: t.danger, min: 4.5 },
     { name: 'text on the armed removal', fg: t.onDangerArmed, bg: t.dangerArmed, min: 4.5 },
@@ -233,6 +249,8 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-surface': t.panel,
     '--urd-color-text': t.text,
     '--urd-color-quiet': t.quiet,
+    '--urd-color-quiet-field': t.quietField,
+    '--urd-color-quiet-chosen': t.quietChosen,
     '--urd-color-edge': t.edge,
     '--urd-color-thumb': t.thumb,
     '--urd-color-line': t.line,

@@ -178,7 +178,7 @@
   }
 
   .dest-choice:not(.on) :global(.dd-btn) {
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 
   .dest-choice:has(.dest-pick) {

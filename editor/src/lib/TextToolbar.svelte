@@ -467,7 +467,7 @@
   .tb-glyphhead {
     font: 600 var(--urd-text-small)/1.2 var(--urd-font-ui);
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
     font-variant-numeric: tabular-nums;
   }

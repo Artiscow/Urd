@@ -394,6 +394,7 @@
   .sw-view {
     padding: 1.1rem;
     background: var(--urd-shade-2) radial-gradient(var(--urd-wash-2) 1px, transparent 1px) 0 0 / 14px 14px;
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .sw-stick {
@@ -533,7 +534,7 @@
     justify-items: center;
     gap: 4px;
     font: 400 var(--urd-text-small) / 1 var(--urd-font-mono);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
     font-variant-numeric: tabular-nums;

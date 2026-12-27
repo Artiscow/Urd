@@ -24,6 +24,6 @@
   }
 
   .row-empty > span {
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
   }
 </style>

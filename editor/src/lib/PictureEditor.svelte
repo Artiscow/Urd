@@ -650,6 +650,7 @@
 
   .pe-hold[aria-pressed='true'] {
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The stage: a checked ground the picture stands on, the picture as large as it allows */
@@ -880,7 +881,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 

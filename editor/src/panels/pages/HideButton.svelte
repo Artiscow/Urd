@@ -33,11 +33,9 @@
     background: transparent;
     border: 1px solid var(--urd-wash-4);
     border-radius: 8px;
-    opacity: 0.85;
   }
 
   .hide-btn:hover:not(:disabled) {
-    opacity: 1;
     background: var(--urd-wash-2);
   }
 
@@ -51,6 +49,5 @@
     color: var(--urd-color-mark);
     border-color: color-mix(in srgb, var(--urd-color-mark) 60%, transparent);
     background: color-mix(in srgb, var(--urd-color-mark) 12%, transparent);
-    opacity: 1;
   }
 </style>

@@ -320,6 +320,7 @@
 
   .rd-tool.on {
     background: var(--urd-color-chosen);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The host's limits, counted in the lines publishing writes; amber past them */
@@ -328,14 +329,13 @@
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .rd-count.over {
     color: var(--urd-color-mark);
-    opacity: 1;
   }
 
   /* The pasted list on a faint surface of its own, its two buttons at its right */
@@ -345,6 +345,7 @@
     margin: 0.45rem 1.1rem 0;
     padding: 0.6rem;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-3);
     border-radius: 9px;
   }
@@ -362,10 +363,6 @@
     background: var(--urd-shade-1);
     border: 1px solid var(--urd-wash-4);
     border-radius: 6px;
-  }
-
-  .rd-paste textarea::placeholder {
-    opacity: 0.55;
   }
 
   .rd-paste-acts {
@@ -397,7 +394,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -410,7 +407,7 @@
   .rd-none {
     padding: 0.6rem 0.2rem;
     font-size: 0.85rem;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .rd-fresh {

@@ -184,6 +184,7 @@
     font-size: 0.85rem;
     color: var(--urd-color-text);
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-4);
     border-radius: 10px;
     box-shadow: var(--urd-shadow-window);
@@ -230,6 +231,7 @@
 
   .sp-card > .sp-item:hover {
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .sp-sizes {
@@ -240,7 +242,7 @@
   .sp-from {
     flex: none;
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -249,7 +251,7 @@
     padding: 0.35rem 0.6rem 0.1rem;
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     font-weight: 600;
     word-spacing: var(--urd-small-word);
   }
@@ -273,7 +275,6 @@
     display: grid;
     gap: 0.2rem;
     font-size: var(--urd-text-small);
-    opacity: 0.85;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

@@ -230,6 +230,7 @@
 
   .ct-table tbody tr.ticked {
     background: color-mix(in srgb, var(--urd-color-accent) 9%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ct-head {
@@ -296,7 +297,7 @@
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
     text-align: left;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -312,11 +313,13 @@
 
   .ct-table tbody tr:hover {
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   /* The chosen entry's row: a faint accent surface, never a line at the edge */
   .ct-table tbody tr.selected {
     background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The name's button reaches past its words, which stand where the column starts, so its focus line stands clear of them */
@@ -367,7 +370,7 @@
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-    opacity: 0.8;
+    color: var(--urd-color-quiet);
   }
 
   /* The drawer: the chosen entry's fields in the panels' own form, scrolling on its own */
@@ -377,6 +380,7 @@
     min-height: 0;
     border-left: 1px solid var(--urd-wash-2);
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .ct-drawer-head {

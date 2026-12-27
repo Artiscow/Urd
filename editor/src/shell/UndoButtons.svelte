@@ -167,7 +167,7 @@
 
   .steps-head small {
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -197,6 +197,7 @@
   /* A row's hover is a faint surface, without the shell's button border */
   .step-row:hover:not(:disabled) {
     background: var(--urd-wash-2);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border-color: transparent;
   }
 
@@ -208,7 +209,7 @@
     font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -230,22 +231,23 @@
   }
 
   .step-page {
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   /* The steps undone stand greyed above «now» */
   .step-ahead {
-    opacity: 0.5;
+    color: var(--urd-color-quiet);
   }
 
   .step-ahead:hover {
-    opacity: 0.85;
+    color: var(--urd-color-text);
   }
 
   /* «now»: the step the draft stands on, on a faint accent surface, never a line at the edge */
   .step-row.step-now,
   .step-row.step-now:hover:not(:disabled) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* «Discard drafts» takes every unpublished change, so it stands on the removal's red */
@@ -253,6 +255,7 @@
     --urd-line: currentColor;
     --urd-line-in: -4px;
     background: var(--urd-color-danger);
+    --urd-color-quiet: currentColor;
     color: var(--urd-color-on-danger);
   }
 
@@ -280,10 +283,12 @@
     flex: none;
     width: auto;
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .step-row.step-redo-all:hover:not(:disabled) {
     background: color-mix(in srgb, var(--urd-color-accent) 28%, transparent);
+    --urd-color-quiet: currentColor;
   }
 
   .steps-sep {

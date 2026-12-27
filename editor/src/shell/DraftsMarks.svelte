@@ -44,7 +44,7 @@
     gap: 0.2rem;
     margin-left: 0.35rem;
     font-size: var(--urd-text-small);
-    opacity: 0.75;
+    color: var(--urd-color-quiet);
     white-space: nowrap;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
@@ -52,6 +52,5 @@
 
   .drafts-state.done {
     color: var(--urd-color-accent);
-    opacity: 1;
   }
 </style>

@@ -130,7 +130,7 @@
 
   .it-sub {
     font-size: var(--urd-text-small);
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -166,6 +166,7 @@
   .it-chip.on {
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .it-dot {
@@ -209,7 +210,6 @@
     white-space: nowrap;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-3);
-    opacity: 0.85;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -231,7 +231,7 @@
 
   .it-table td s {
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -242,13 +242,14 @@
 
   .it-rownum {
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
   .it-changed {
     background: color-mix(in srgb, var(--it-changed) 13%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   .it-bad {
@@ -260,6 +261,7 @@
 
   .it-r-refused td {
     background: color-mix(in srgb, var(--it-refused) 8%, transparent);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .it-r-new td:first-child {
@@ -268,7 +270,7 @@
 
   .it-r-same td,
   .it-r-missing td {
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
   }
 
   .it-removed td {

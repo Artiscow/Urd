@@ -272,6 +272,7 @@
     min-height: 0;
     padding: 1.1rem 0.8rem;
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border-right: 1px solid var(--urd-wash-2);
   }
 
@@ -349,13 +350,12 @@
     padding: 0.3rem 0.6rem;
     font: inherit;
     font-size: 0.8rem;
-    color: inherit;
+    color: var(--urd-color-quiet);
     text-align: left;
     cursor: pointer;
     background: transparent;
     border: 0;
     border-radius: var(--urd-radius-control);
-    opacity: 0.78;
   }
 
   .st-nav-subitem.child {
@@ -364,13 +364,13 @@
 
   .st-nav-subitem:hover {
     background: var(--urd-wash-1);
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   /* The setting in view, as its section's entry is marked: on a faint accent surface, under the pointer as well */
   .st-nav-subitem[aria-current='true'] {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    opacity: 1;
+    color: var(--urd-color-text);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -385,7 +385,7 @@
     font-size: var(--urd-text-small);
     font-weight: 600;
     letter-spacing: var(--urd-small-track);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
   }
 
@@ -475,7 +475,7 @@
   .st-version {
     padding: 0.5rem 0.6rem 0;
     font-size: var(--urd-text-small);
-    opacity: 0.6;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
@@ -558,6 +558,7 @@
     display: flex;
     flex-direction: column;
     background: var(--urd-color-bg);
+    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
   .st-col-plain .st-keys {
@@ -567,6 +568,6 @@
   .st-empty {
     margin: 0.5rem 0;
     font-size: 0.85rem;
-    opacity: 0.65;
+    color: var(--urd-color-quiet);
   }
 </style>

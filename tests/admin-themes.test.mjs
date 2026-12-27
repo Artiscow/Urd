@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
-import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, deriveTokens, tokenPairs, fiveFor, cssVars, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
+import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, fiveFor, cssVars, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -33,6 +33,30 @@ test('quiet text sits under the main text, and more contrast makes the text pure
   assert.ok(contrast(dark.quiet, dark.panel) < contrast(dark.text, dark.panel), 'quiet text is quieter than the text');
   assert.equal(deriveTokens(THEMES.grey.dark, { more: true }).text, '#ffffff');
   assert.equal(deriveTokens(THEMES.grey.light, { more: true }).text, '#000000');
+});
+
+test('quiet text reads on every ground it stands on: 4.5:1 in a light theme and 7:1 in a dark one, a step further from the panel on each', () => {
+  assert.deepEqual(QUIET_GROUNDS, { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'fillHover'], quietChosen: ['chosen', 'bgHover'] });
+  const wrong = [];
+  for (const id of THEME_IDS) for (const v of ['dark', 'light']) for (const more of [false, true]) {
+    const t = deriveTokens(THEMES[id][v], { more });
+    const floor = (v === 'light' ? 4.5 : 7) + (more ? (v === 'light' ? 2.5 : 2) : 0);
+    for (const [token, grounds] of Object.entries(QUIET_GROUNDS)) for (const ground of grounds) {
+      const ratio = contrast(t[token], t[ground]);
+      if (ratio < floor) wrong.push(`${id} ${v}${more ? ' more' : ''}: ${token} on ${ground} ${ratio.toFixed(2)}:1 under ${floor}:1`);
+    }
+    const steps = [t.quiet, t.quietField, t.quietChosen, t.text].map((colour) => contrast(colour, t.panel));
+    assert.deepEqual(steps, [...steps].sort((a, b) => a - b), `${id} ${v}: the panel's, the field's, the chosen's, the text`);
+    assert.ok(contrast(t.chosen, t.panel) > contrast(t.fillHover, t.panel), `${id} ${v}: what is chosen stands out from the row under the pointer`);
+    const vars = cssVars(t);
+    assert.deepEqual(['', '-field', '-chosen'].map((part) => vars[`--urd-color-quiet${part}`]), [t.quiet, t.quietField, t.quietChosen]);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('what is chosen is filled 16 % toward the text, and less where the text itself falls under quiet text\'s floor: «Northern lights»', () => {
+  assert.equal(deriveTokens(THEMES.aurora.dark).chosen, '#494e57');
+  assert.equal(deriveTokens(THEMES.grey.dark).chosen, mix(THEMES.grey.dark[1], THEMES.grey.dark[2], 0.16));
 });
 
 test('System follows the computer, Light and Dark keep one, and Custom shows its own five whatever the computer is set to', () => {
@@ -191,7 +215,7 @@ test('the scrollbars follow the theme: the scheme on the root for the browser\'s
   }
   const preview = readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8');
   assert.equal((preview.match(/scrollbar-width: thin;\s*scrollbar-color: var\(--urd-admin-thumb, #6b7280\) transparent;/g) ?? []).length, 2, 'the chrome\'s lists on the canvas too');
-  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'edge', 'thumb', 'select'/);
+  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'quiet-field', 'edge', 'thumb', 'select'/);
 });
 
 test('«The phone view» draws the phone Plain, in its Outline (the default) or with its island, the page standing under the status bar', () => {
@@ -207,4 +231,104 @@ test('«The phone view» draws the phone Plain, in its Outline (the default) or 
   assert.match(stage, /\{#if ed\.statusH\}[\s\S]*class="phone-status" aria-hidden="true"[\s\S]*class="phone-island" aria-hidden="true"[\s\S]*class="phone-home" aria-hidden="true"/);
   assert.match(CSS, /\.frame-wrap\.mobile\[data-phone="plain"\] \.stage \{\s*border-radius: calc\(8px \* var\(--stage-scale, 1\)\);/);
   assert.match(CSS, /\.frame-wrap\.mobile \.phone-island \{/);
+});
+
+/** A rule's selector without its :not(:where(...)) parts. */
+const plain = (selector) => selector.replace(/:not\(:where\([^)]*\)\)/g, '');
+
+test('words are made quiet by their colour, never by opacity: a rule that fades is a sign\'s, a picture\'s, a disabled control\'s or a drag\'s', () => {
+  const SIGN = /(?:-(?:grip|chev|caret|mark|icon|ico|sign|dot|arrow|handle|gear)|\bsvg\)?)(?::hover)?$/;
+  /** What fades with no such name: icon buttons and icons, pictures, a line, a wash, a drag, what cannot be used, and the button left on the page while the tools are hidden. */
+  const FADES = new Set(['.chrome-restore', '.toast-x', '.fold-all, .fold-sub', '.icon-btn.quiet', '.phone-dock-tab', '.pc-away', '.pp-flag', '.nav-item-sub', '.group summary::after',
+    '.ip-d-missing', '.ip-d-same', '.row-list-grip:hover', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button', '.look-all .look-pic',
+    '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '.palcells.autopal .palcol > :not(.palcap, .palhex)', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
+    '.gridmenu-snap.muted', '.emenu-head .cap-icon-btn', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', '.nav-item:hover .nav-grip, .nav-item.selected .nav-grip', 'from']);
+  const wrong = [];
+  for (const { file, selector, body } of adminRules()) {
+    const faded = /(?<![-\w])opacity:\s*(?:0?\.\d+|[1-9]\d?%)/.test(body);
+    const thin = /(?<![-\w])color:\s*color-mix\(in srgb, (?:currentColor|var\(--urd-color-text\))[^;]*, transparent\)/.test(body);
+    if (!faded && !thin) continue;
+    const own = plain(selector);
+    if (/(?::disabled|\[aria-disabled='true'\])$/.test(own) || SIGN.test(own) || FADES.has(own)) continue;
+    wrong.push(`${file}: ${own}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('a ground in one of the theme\'s fills names its step of quiet text beside it, and an example in a field takes the field\'s', () => {
+  assert.match(CSS, /:where\(input, textarea, \.menu-search-wrap\) \{ --urd-color-quiet: var\(--urd-color-quiet-field\); \}/);
+  assert.match(CSS, /(?:^|\s)::placeholder \{ color: var\(--urd-color-quiet\); opacity: 1; \}/);
+  const STEPS = { chosen: 'chosen', bg: 'field', fill: 'field', well: 'field', 'fill-hover': '(?:field|chosen)' };
+  /** A field typed in has the shared rule's step, a dropdown's button its component's own. */
+  const FIELD = /(?:^|\s)(?:input|textarea|\.menu-search|\.field-filled|\.ct-search|\.st-search|\.st-text|\.dd-btn(?:\.dd-filled)?|:global\(\.dd-btn\))(?=$|[:[])/;
+  /** Pictures, and grounds that hold only words at full strength. */
+  const NO_QUIET = ['.row-drag-line::before', '.saved-pic.drawn', '.dw-pic.drawn', '.section-tile', '.section-tile:hover', '.rich-line'];
+  const wrong = [];
+  for (const { file, selector, body } of adminRules()) {
+    const ground = body.match(/background(?:-color)?:\s*var\(--urd-color-(chosen|bg|fill-hover|fill|well)\)/)?.[1];
+    if (!ground) continue;
+    const own = plain(selector);
+    if (own.split(',').every((part) => FIELD.test(part.trim())) || NO_QUIET.includes(own)) continue;
+    if (!new RegExp(`--urd-color-quiet: var\\(--urd-color-quiet-${STEPS[ground]}\\);`).test(body)) wrong.push(`${file}: ${own} on ${ground}`);
+  }
+  assert.deepEqual(wrong, []);
+});
+
+test('a step of quiet text named beside a fill, a wash or a mix holds on it over the panel, in every theme', () => {
+  const MIX = /^color-mix\(in srgb, (var\([^)]*\)|#[0-9a-f]{3,6}|black|currentColor) (\d+)%, (transparent|var\([^)]*\))\)$/;
+  const defined = Object.fromEntries([...CSS.matchAll(/(--urd-(?:wash|shade)-\d): ([^;]+);/g)].map(([, name, value]) => [name, value]));
+  /** The colour a fill paints over the panel; null for one this test does not read, such as a gradient. */
+  const painted = (value, vars, panel) => {
+    if (value === 'black') return '#000000';
+    const shade = value.match(/^rgb\(0 0 0 \/ (\d+)%\)$/)?.[1];
+    if (shade) return mix(panel, '#000000', shade / 100);
+    if (value === 'currentColor') return vars['--urd-color-text'];
+    if (/^#/.test(value)) return value.length === 4 ? value.replace(/[0-9a-f]/g, '$&$&') : value;
+    const name = value.match(/^var\((--urd-[\w-]+)\)$/)?.[1];
+    if (name) return vars[name] ?? defined[name] ? painted(vars[name] ?? defined[name], vars, panel) : null;
+    const [, top, share, base] = value.match(MIX) ?? [];
+    if (!top) return null;
+    const [over, under] = [painted(top, vars, panel), base === 'transparent' ? panel : painted(base, vars, panel)];
+    return over && under ? mix(under, over, share / 100) : null;
+  };
+  const wrong = [];
+  let read = 0;
+  for (const { file, selector, body } of adminRules()) {
+    const fill = body.match(/background(?:-color)?:\s*([^;]+);/)?.[1];
+    const step = body.match(/--urd-color-quiet: var\((--urd-color-quiet-(?:field|chosen))\);/)?.[1];
+    if (!fill || !step) continue;
+    for (const id of THEME_IDS) for (const v of ['dark', 'light']) {
+      const t = deriveTokens(THEMES[id][v]);
+      const ground = painted(fill, cssVars(t), t.panel);
+      if (!ground) continue;
+      read += 1;
+      const quiet = cssVars(t)[step];
+      const ratio = contrast(quiet, ground);
+      if (ratio < (v === 'light' ? 4.5 : 7) && quiet !== t.text) wrong.push(`${file}: ${plain(selector)} ${ratio.toFixed(2)}:1 in ${id} ${v}`);
+    }
+  }
+  assert.ok(read > 1000, `${read} fills computed`);
+  assert.deepEqual(wrong, []);
+});
+
+test('on the removal\'s red and in a row that cannot be used, a quiet word takes the row\'s own colour', () => {
+  const rule = (file, selector) => adminRules().find((r) => r.file === file && r.selector === selector)?.body;
+  assert.match(rule('panels/collections/CollectionMenu.svelte', '.cm-card > .cm-danger .cm-val'), /color: inherit;/);
+  assert.match(rule('lib/CanvasBar.svelte', ".cm-row[aria-disabled='true']"), /--urd-color-quiet: currentColor;/);
+});
+
+test('the canvas\'s own bars and menus write their quiet words in the admin\'s quiet colour', () => {
+  const preview = withoutCssComments(readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8'));
+  for (const selector of ['.urd-multi-count', '.urd-preview .urd-ctx-item kbd', '.urd-cp-label']) {
+    const body = preview.slice(preview.indexOf(`${selector} {`)).match(/\{([^}]*)\}/)[1];
+    assert.match(body, /(?<![-\w])color: var\(--urd-admin-quiet, #[0-9a-f]{6}\);/, selector);
+    assert.doesNotMatch(body, /(?<![-\w])opacity:/, selector);
+  }
+  assert.match(preview, /\.urd-ctx-item:is\(:hover, \.urd-ctx-danger, \[aria-disabled='true'\]\) kbd \{\s*color: inherit;/, 'on the accent, on red and on what is off, a shortcut takes its row\'s colour');
+  // The menus for a new block and a new section stand on the panel and on the Background, so they take the field's step.
+  assert.match(preview, /\.urd-preview \.urd-add-block,\s*\.urd-preview \.urd-add-section \{[^}]*--urd-color-quiet: var\(--urd-admin-quiet-field, #[0-9a-f]{6}\);/);
+  assert.match(SHELL, /'quiet-field': t\.quietField,/, 'the admin sends it');
+  for (const selector of ['.urd-add-block-group', '.urd-block-hits .urd-search-empty', '.urd-template-empty', ':is(.urd-block-search input, .urd-preset-search)::placeholder']) {
+    assert.match(preview, new RegExp(`\\.urd-preview ${selector.replace(/[.()]/g, '\\$&')} \\{[^}]*(?<![-\\w])color: var\\(--urd-color-quiet\\);`), selector);
+  }
 });

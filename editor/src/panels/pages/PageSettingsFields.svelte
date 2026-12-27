@@ -241,6 +241,7 @@
   .ps-wide :global(.gridmenu-snap) {
     padding: 0.55rem 0.75rem;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-3);
     border-radius: 8px;
   }
@@ -269,6 +270,7 @@
     white-space: nowrap;
     text-overflow: ellipsis;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border-radius: 6px;
   }
 
@@ -284,7 +286,7 @@
   .ps-slash {
     position: absolute;
     left: 0.6rem;
-    opacity: 0.55;
+    color: var(--urd-color-quiet);
     pointer-events: none;
   }
 
@@ -298,6 +300,7 @@
   .ps-locked {
     height: 2.2rem;
     background: var(--urd-wash-1);
+    --urd-color-quiet: var(--urd-color-quiet-field);
     border-radius: 6px;
   }
 

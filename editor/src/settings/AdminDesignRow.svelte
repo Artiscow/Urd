@@ -58,7 +58,7 @@
 
   .ad-diff {
     font-size: var(--urd-text-small);
-    opacity: 0.7;
+    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
