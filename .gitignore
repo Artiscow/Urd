@@ -16,6 +16,9 @@ template/.wrangler/
 # Claude Code's local settings
 .claude/
 
+# Where this machine keeps its copy of the design canvas (scripts/boards.mjs)
+scripts/boards.local.json
+
 # Miscellaneous
 .DS_Store
 *.log

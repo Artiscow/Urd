@@ -34,6 +34,9 @@ npm run dev          # development server with hot reload
 npm run build        # compiles to ../template/admin/assets/
 npm run kit          # opens the UI kit's page in the browser (editor/kit/)
 
+# The boards a backlog step is built from, as pictures, from the repo root (needs a copy of the design canvas; the script's header says how it is set up):
+node scripts/boards.mjs --step "The rows"
+
 # Tests and schema validation:
 node --test tests/*.mjs
 cd editor && npm run validate

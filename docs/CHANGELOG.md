@@ -8,6 +8,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.120 - The design canvas's boards as pictures, and what is built shown beside its board - 27 December 2026
+
+- No condition in a step asked whether what was built looked as its board, and the UI kit's controls were drawn once in the old look, with their boards opened, before 0.7.43.5.15 had them in the agreed one. A step with a «Drawing:» line has as a condition under «Done when» that what is built is shown beside its boards in one picture, and approved (`docs/DOCUMENT-RULES.md`).
+- Four steps have the condition: the rows, the composite pieces, the canvas's pieces, and «Raised to press, sunk to type».
+- Nothing in the repo could show a board. `scripts/boards.mjs` draws the boards a step in BACKLOG names, finds boards by their code or by words in them, and sets a board and a piece of the UI kit's page side by side.
+- The canvas is private, so the boards come from a copy outside the repo, whose place stands in a file git ignores. A machine without a copy is told so.
+- AGENTS.md names the script, and has a rule that a step with a «Drawing:» line is built from its boards. `docs/DEVELOPMENT.md` shows the command.
+- «The rows» named two boards that show no row with a switch, a slider or a dropdown, and «The canvas's pieces on the page» two with nothing selected, so neither a bar nor a menu. Both name boards that show their pieces, as «The composite pieces» does for its menus, its frames, the search's list, the empty state and the error line.
+- `tests/boards.test.mjs` holds which boards a «Drawing:» line names, on a canvas made up in the test, and that the file with the copy's place stays out of git.
+- A browser was left running where the command that started it had ended first. The scripts and the tests that drive a browser ask it to close there too (`scripts/browser.mjs`).
+
+The independent review before the commit found these:
+
+1. A range on a «Drawing:» line, such as «US1a to US4a», could leave out the boards between its ends and say nothing. Every board between them is found, and a range that cannot be read is named as not found.
+2. With the light scheme asked for, the UI kit's page was drawn dark. It is drawn as asked.
+3. A run that was broken off left its browser running, and one whose browser closed never ended. The first closes what it started, and the second stops and says why.
+4. The clean-up of older pictures could delete a folder the script had not made. The clean-up is gone.
+5. A copy without the page «Urd admin, one way each» stopped the whole run. Its choices are named as not found, and the other boards are drawn.
+6. Two steps are named «The table», and the first was drawn without a word. The script lists both with their lines in BACKLOG, and a line number picks one.
+7. The admin's own words in a «Drawing:» line brought boards that have nothing to do with the step, and a code on another canvas was called missing. Only whole parts of a title count, and what stands on another canvas is named apart.
+8. CodeQL had an alert in the script, and a pattern that reads codes could be slow on a long line. Both are mended.
+9. The test left out names with an apostrophe, page names, ranges and the look. It holds them.
+10. The conditions for the composite pieces and the canvas's pieces could be read in more than one way, and «Raised to press, sunk to type» lacked the board for «Fold». BACKLOG has both mended.
+
 ### 0.7.43.5.16 - Small tabs, grey or on the accent, both ways to try - 27 December 2026
 
 - Some controls look like a segmented choice but swap the rows or the view under them, as tabs do, and each was drawn its own way. They are the kit's small tabs (`small` in `lib/kit/Tabs.svelte`, `tabs` in `lib/Choice.svelte`): a link's kind in the pop-over, the tabs of the colour picker and the icon picker, a video's «Source», and the two choices on the banner over a saved draft.

@@ -21,12 +21,15 @@ export const freePort = () => new Promise((resolve, reject) => {
  * @param {number} port The DevTools port it was started on
  */
 export async function closeBrowser(command, port) {
-  if (command.exitCode !== null || command.signalCode !== null) return;
-  const ended = once(command, 'exit', { signal: AbortSignal.timeout(5000) }).then(() => true, () => false);
+  const over = command.exitCode !== null || command.signalCode !== null;
+  const seen = (what, event) => once(what, event, { signal: AbortSignal.timeout(5000) }).then(() => true, () => false);
+  let ended = over || seen(command, 'exit');
   const url = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(2000) })
     .then((r) => r.json()).then((v) => v.webSocketDebuggerUrl).catch(() => null);
+  if (over && !url) return;
   if (url) {
     const ws = new WebSocket(url);
+    if (over) ended = seen(ws, 'close');
     ws.addEventListener('open', () => ws.send(JSON.stringify({ id: 1, method: 'Browser.close' })));
     if (await ended) return;
   }
