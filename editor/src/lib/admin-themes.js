@@ -287,3 +287,21 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     ...BRAND,
   };
 }
+
+/**
+ * Draws a look on the admin's root: the tokens as CSS variables, the scheme native controls and scrollbars follow, and the choices app.css reads.
+ * @param {HTMLElement} root
+ * @param {ReturnType<typeof deriveTokens>} tokens
+ * @param {{selection?: string, density?: string, corners?: string, more?: boolean, textSize?: number}} [look] «Text size» in per cent
+ */
+export function drawLook(root, tokens, { selection = 'blue', density = 'comfortable', corners = 'medium', more = false, textSize = 100 } = {}) {
+  for (const [name, value] of Object.entries(cssVars(tokens, { selection }))) root.style.setProperty(name, value);
+  root.style.colorScheme = tokens.scheme;
+  root.dataset.adminScheme = tokens.scheme;
+  root.dataset.adminDensity = density;
+  root.dataset.adminCorners = corners;
+  root.dataset.adminContrast = more ? 'more' : 'normal';
+  root.style.setProperty('--urd-text-size', String(textSize / 100));
+  // A help card on the body takes «Text size» as its scale where the browser draws the zoom the chrome takes it by.
+  root.style.setProperty('--urd-chrome-scale', String(typeof CSS !== 'undefined' && CSS.supports?.('zoom', '2') ? textSize / 100 : 1));
+}

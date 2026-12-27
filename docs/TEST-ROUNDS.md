@@ -2,6 +2,21 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.14): the page that shows the admin's shared pieces
+
+On a computer with Node, in a terminal in the folder `editor/` (after `npm install`):
+
+- [ ] Run `npm run kit`: the browser opens a page called «UI kit», with Controls, Rows and Composite pieces in the list at the left. A press on a name in the list goes to that piece
+- [ ] Choose each colour theme at the top, in light and in dark: the whole page follows. Choose Compact: the rows and the plain buttons are lower. Reload: the page looks the same
+- [ ] Hold the mouse over some buttons, press them and walk on with Tab: they answer as in the admin, with the ripple, the focus line and the tooltip
+- [ ] Try some pieces: write in a field, drag a slider, open a dropdown, the date picker and the colour picker, drag a row in «List of rows», open the window and move it by its head
+- [ ] Make the browser window as narrow as a phone: everything stands under each other, and nothing falls outside at the right
+
+In the admin, since the code that draws its look has moved:
+
+- [ ] In «Urd settings», under «Look and language», change the colour theme, light and dark, «Text size», «Density», «Corners», «More contrast» and «Selection colour»: each shows at once, and is still there after a reload
+- [ ] In the same place, try each «Button press»: buttons answer in the way chosen, and only «Ripple» draws a ring
+
 ### Test batch (0.7.43.5.13): quiet text that can be read on every ground
 
 In the admin, once with a light «Colour theme» and once with a dark one:

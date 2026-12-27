@@ -1,10 +1,10 @@
 /**
- * The quick round (scripts/verify.mjs --quick) builds the editor for every engine module the editor bundles, as the Verification section of AGENTS.md says.
+ * The quick round (scripts/verify.mjs --quick) builds the editor for every engine module the editor bundles, as the Verification section of AGENTS.md says, and runs the UI kit page's test for a change to any file of the page.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = new URL('../', import.meta.url);
@@ -27,4 +27,11 @@ test('the quick round builds for an engine module the editor imports, and for on
 
 test('the quick round does not build for an engine module the bundle leaves out', () => {
   assert.equal(builds('render.js'), false);
+});
+
+test('the quick round runs the UI kit page\'s test for each file of the page', () => {
+  for (const name of readdirSync(new URL('editor/kit/', ROOT))) {
+    const run = spawnSync(process.execPath, ['scripts/verify.mjs', '--list', '--paths', `editor/kit/${name}`], { cwd: fileURLToPath(ROOT), encoding: 'utf8' });
+    assert.match(run.stdout, /tests\/kit-page\.test\.mjs/, `${name}: ${run.stdout}${run.stderr}`);
+  }
 });

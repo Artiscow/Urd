@@ -7,7 +7,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import './_svelte-loader.mjs';
 
-const { PRESS_FEELS, pressFeelOf, ripple } = await import('../editor/src/lib/press-feel.js');
+const { PRESS_FEELS, pressFeelOf, ripple, feelPresses } = await import('../editor/src/lib/press-feel.js');
 
 test('pressFeelOf: the six feels, Ripple for anything else', () => {
   assert.deepEqual(PRESS_FEELS, ['ripple', 'press', 'nudge', 'sink', 'ring', 'spring']);
@@ -66,5 +66,26 @@ test('ripple: a quick second press keeps its ring in the control, which gets its
   } finally {
     globalThis.document = saved.document;
     globalThis.getComputedStyle = saved.getComputedStyle;
+  }
+});
+
+test('feelPresses: the feel stands on the root, and only the ripple listens for presses, until it is taken off', () => {
+  const saved = globalThis.document;
+  const heard = new Set();
+  const dataset = {};
+  globalThis.document = { documentElement: { dataset }, addEventListener: (type, fn) => heard.add(fn), removeEventListener: (type, fn) => heard.delete(fn) };
+  try {
+    const stop = feelPresses('ripple');
+    assert.equal(dataset.press, 'ripple');
+    assert.equal(heard.size, 1);
+    stop();
+    assert.equal(heard.size, 0);
+    for (const feel of PRESS_FEELS.filter((id) => id !== 'ripple')) {
+      assert.equal(feelPresses(feel), undefined, feel);
+      assert.equal(dataset.press, feel);
+      assert.equal(heard.size, 0, feel);
+    }
+  } finally {
+    globalThis.document = saved;
   }
 });

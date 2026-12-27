@@ -4,7 +4,7 @@
 import { ta } from '$engine/i18n.js';
 import { TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_SIZES, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_DESIGNS } from '../menu/forms.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
-import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
+import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
@@ -19,7 +19,7 @@ import { PANELS_PREFS, panelsPrefOf, startPanel, PANELS_START_DEFAULT } from '..
 import { DESTINATIONS, DESTINATION_PANELS, LOOSE_PANELS, destinationOf, tabOf } from '../lib/destinations.js';
 import { COLLECTION_LAYOUTS, collectionLayoutOf, CSV_PREVIEWS, csvPreviewOf } from '../lib/collection-layout.js';
 import { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf } from '../lib/page-settings.js';
-import { PRESS_FEELS, pressFeelOf, pressTarget, ripple } from '../lib/press-feel.js';
+import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
 import { collectionsState } from './collections.svelte.js';
@@ -105,18 +105,9 @@ const adminFive = $derived(fiveFor({ theme: adminTheme, scheme: adminScheme, cus
 const adminMore = $derived(moreContrast === 'on' || systemMore);
 const adminTokens = $derived(deriveTokens(adminFive, { more: adminMore }));
 
-/** Writes the tokens on the admin's root as CSS variables, with the scheme native controls and scrollbars follow. */
+/** Draws the admin's root with the tokens and the owner's choices of look. */
 function applyAdminTokens(tokens) {
-  const root = document.documentElement;
-  for (const [name, value] of Object.entries(cssVars(tokens, { selection: selectionColour }))) root.style.setProperty(name, value);
-  root.style.colorScheme = tokens.scheme;
-  root.dataset.adminScheme = tokens.scheme;
-  root.dataset.adminDensity = adminDensity;
-  root.dataset.adminCorners = adminCorners;
-  root.dataset.adminContrast = adminMore ? 'more' : 'normal';
-  root.style.setProperty('--urd-text-size', String(adminTextSize / 100));
-  // A help card on the body takes «Text size» as its scale where the browser draws the zoom the chrome takes it by.
-  root.style.setProperty('--urd-chrome-scale', String(typeof CSS !== 'undefined' && CSS.supports?.('zoom', '2') ? adminTextSize / 100 : 1));
+  drawLook(document.documentElement, tokens, { selection: selectionColour, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize });
 }
 if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
@@ -1302,18 +1293,7 @@ export function effects() {
     else delete document.documentElement.dataset.dragMark;
   });
 
-  // The press feel on the root, where app.css reads it; the ripple is drawn by a listener of its own, there only while it is chosen, and never under reduced motion.
-  $effect(() => {
-    document.documentElement.dataset.press = pressFeel;
-    if (pressFeel !== 'ripple') return;
-    const onDown = (e) => {
-      if (e.button !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-      const control = pressTarget(e.target);
-      if (control) ripple(control, e);
-    };
-    document.addEventListener('pointerdown', onDown, true);
-    return () => document.removeEventListener('pointerdown', onDown, true);
-  });
+  $effect(() => feelPresses(pressFeel));
 
   // Escape cancels the confirmation, through a listener of its own that keeps the key from the block menu behind it.
   $effect(() => {

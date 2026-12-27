@@ -60,3 +60,17 @@ export function ripple(control, point) {
     if (!held.placed) control.style.position = held.before;
   }, { once: true });
 }
+
+/** Stands a feel on the root, where app.css reads it, with the ripple's own listener while that is the feel; returns what takes the listener off. */
+export function feelPresses(feel) {
+  document.documentElement.dataset.press = feel;
+  if (feel !== 'ripple') return undefined;
+  const onDown = (e) => {
+    // Under reduced motion no ring is drawn.
+    if (e.button !== 0 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const control = pressTarget(e.target);
+    if (control) ripple(control, e);
+  };
+  document.addEventListener('pointerdown', onDown, true);
+  return () => document.removeEventListener('pointerdown', onDown, true);
+}

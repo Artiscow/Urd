@@ -32,6 +32,7 @@ cd editor
 npm install          # recreates node_modules from package.json
 npm run dev          # development server with hot reload
 npm run build        # compiles to ../template/admin/assets/
+npm run kit          # opens the UI kit's page in the browser (editor/kit/)
 
 # Tests and schema validation:
 node --test tests/*.mjs
@@ -52,6 +53,8 @@ docs/       Documentation. VISION (why), ARCHITECTURE (how), SCHEMA (the data co
             adr/ (decisions with rationale)
 schema/     JSON Schema: machine-readable edition of SCHEMA.md
 editor/     The Svelte source code for the editor. The only place with npm.
+              src/             the admin itself, built into template/admin/assets/
+              kit/             the UI kit's page (`npm run kit`, ADR-0039), never built into the admin
 template/   THE WEBSITE. Synced to the urd-template repo at releases («Use this template»):
               assets/engine/<version>/   handwritten readable engine JS (NEVER compiled; versioned directory, ADR-0013)
               assets/urd/      stable plugin API shells (re-exports against the current engine version)

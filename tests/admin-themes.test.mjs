@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
-import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, fiveFor, cssVars, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
+import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, fiveFor, cssVars, drawLook, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -78,7 +78,7 @@ test('the selection is one blue in every theme, or the theme\'s accent when chos
 
 test('app.css holds no theme of its own, and the admin writes the module\'s tokens on its root and sends them to the canvas', () => {
   assert.doesNotMatch(CSS, /data-admin-theme/, 'no theme blocks are left in app.css');
-  assert.match(SHELL, /cssVars\(tokens, \{ selection: selectionColour \}\)/, 'the tokens are written as CSS variables');
+  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize \}\);/, 'the root is drawn with the tokens and every choice of look');
   assert.match(SHELL, /'accent-text': t\.onAccent/, 'the canvas gets the theme\'s own text on its accent');
   assert.match(SHELL, /select: selectionColour === 'accent' \? t\.accent : SELECTION_BLUE/, 'and the selection\'s colour');
   const urd = readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8');
@@ -182,6 +182,22 @@ test('«Custom» takes a colour without its opacity, and the chips weigh more co
   assert.match(custom, /newSets=\{false\} opaque/, 'the picker makes no site colour sets and shows no opacity');
 });
 
+test('drawLook writes every token on the root as a CSS variable, with the scheme the browser\'s own controls follow and the choices app.css reads', () => {
+  const root = { dataset: {}, style: { set: {}, setProperty(name, value) { this.set[name] = value; } } };
+  const tokens = deriveTokens(THEMES.ember.light);
+  drawLook(root, tokens);
+  for (const [name, value] of Object.entries(cssVars(tokens))) assert.equal(root.style.set[name], value, name);
+  assert.equal(root.style.colorScheme, 'light');
+  assert.deepEqual(root.dataset, { adminScheme: 'light', adminDensity: 'comfortable', adminCorners: 'medium', adminContrast: 'normal' });
+  assert.equal(root.style.set['--urd-text-size'], '1');
+  const dark = deriveTokens(THEMES.ember.dark, { more: true });
+  drawLook(root, dark, { selection: 'accent', density: 'compact', corners: 'full', more: true, textSize: 120 });
+  assert.equal(root.style.set['--urd-color-select'], dark.accent);
+  assert.equal(root.style.colorScheme, 'dark');
+  assert.deepEqual(root.dataset, { adminScheme: 'dark', adminDensity: 'compact', adminCorners: 'full', adminContrast: 'more' });
+  assert.equal(root.style.set['--urd-text-size'], '1.2');
+});
+
 test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» the corners of controls and of what floats, Medium at 7 and 12 px', () => {
   const css = CSS;
   assert.match(css, /:root \{\s*--urd-row: 40px;\s*--urd-row-pad: 6px;\s*--urd-radius-control: 7px;\s*--urd-radius-float: 12px;\s*\}/);
@@ -189,7 +205,6 @@ test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» t
   for (const [corner, control, float] of [['none', '0px', '0px'], ['small', '4px', '8px'], ['large', '12px', '18px'], ['full', '999px', '24px']]) {
     assert.match(css, new RegExp(`:root\\[data-admin-corners="${corner}"\\] \\{ --urd-radius-control: ${control}; --urd-radius-float: ${float}; \\}`));
   }
-  assert.match(SHELL, /root\.dataset\.adminDensity = adminDensity;\s*root\.dataset\.adminCorners = adminCorners;/, 'the shell writes both on the root');
   const radii = [...css.matchAll(/border-radius: ([^;]+);/g)].map((m) => m[1]);
   const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
   assert.deepEqual(fixed, ['9px', '7px', '8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview and the plain phone\'s page');
@@ -199,8 +214,7 @@ test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» t
   assert.match(body, /\.compact \.st-row \{[^}]*padding: var\(--urd-row-pad\) 0;/, 'the docked settings\' rows take it too');
 });
 
-test('the scrollbars follow the theme: the scheme on the root for the browser\'s own, and a slim thumb at 3:1 on the panels and the Background', () => {
-  assert.match(SHELL, /root\.style\.colorScheme = tokens\.scheme;/, 'the browser\'s scrollbars and controls take the theme\'s light or dark');
+test('the scrollbars follow the theme: a slim thumb at 3:1 on the panels and the Background', () => {
   assert.match(CSS, /\* \{\s*scrollbar-width: thin;\s*scrollbar-color: var\(--urd-color-thumb\) transparent;\s*\}/);
   for (const id of THEME_IDS) for (const v of ['dark', 'light']) {
     const names = tokenPairs(deriveTokens(THEMES[id][v])).map((p) => p.name);
@@ -329,6 +343,6 @@ test('the canvas\'s own bars and menus write their quiet words in the admin\'s q
   assert.match(preview, /\.urd-preview \.urd-add-block,\s*\.urd-preview \.urd-add-section \{[^}]*--urd-color-quiet: var\(--urd-admin-quiet-field, #[0-9a-f]{6}\);/);
   assert.match(SHELL, /'quiet-field': t\.quietField,/, 'the admin sends it');
   for (const selector of ['.urd-add-block-group', '.urd-block-hits .urd-search-empty', '.urd-template-empty', ':is(.urd-block-search input, .urd-preset-search)::placeholder']) {
-    assert.match(preview, new RegExp(`\\.urd-preview ${selector.replace(/[.()]/g, '\\$&')} \\{[^}]*(?<![-\\w])color: var\\(--urd-color-quiet\\);`), selector);
+    assert.match(preview, new RegExp(`\\.urd-preview ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*(?<![-\\w])color: var\\(--urd-color-quiet\\);`), selector);
   }
 });

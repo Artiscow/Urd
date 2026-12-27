@@ -8,6 +8,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.14 - A page that shows the admin's shared pieces - 27 December 2026
+
+- A shared piece of the admin could be seen only inside the panels that use it. `npm run kit` in `editor/` opens a page (`editor/kit/`) that draws 39 of them by level and name, each in the states it holds and live, in any colour theme, light or dark, at both densities; the choice stands in the page's address.
+- The page draws the admin's own components with its own stylesheet and is never built into the admin. Its server gives out nothing of the site but `assets/` and the designs' pictures.
+- What draws the look on the admin's root and what answers a press stood inside the shell's state. They are functions of their own, `drawLook` in `lib/admin-themes.js` and `feelPresses` in `lib/press-feel.js`, which the admin and the page both call.
+- `tests/kit-page.test.mjs` holds the page: its levels and pieces, every component of the row kit on it, nothing in the admin that reads its folder, and what its server gives out. `verify.mjs --quick` runs it for a change to any file of the page. The tests that searched the shell's source for the look call `drawLook` or read the module it stands in.
+- CodeQL on GitHub reported a search pattern in `tests/admin-themes.test.mjs` built from CSS selectors with only some of their signs escaped (alert 56). Every sign a pattern reads is escaped.
+- BACKLOG: the step is delivered. The page showed four faults of today's pieces: three are written into «The controls», and the fourth, a bin whose icon cannot be seen in the light themes, is a bug of its own.
+
+The independent review before the commit found these:
+
+1. In the colour picker «Palette» failed, since the page's stand-in for the site gave its colours in another shape than the site does. It gives them as the site does, and a colour set can be named, filled, made and deleted there too.
+2. The browser keeps which groups stand open, so after a reload the states «Open» and «Closed, with its value» could stand opposite to their names. Each starts as it is named.
+3. `verify.mjs --quick` picked other tests for a change to the page's committed files, and not the page's own. It picks tests by folder for `editor/kit/` too, and a test holds it.
+4. The mark picker had no state without an icon, a setting at its default moved without its number, the empty dropdown had no name for a screen reader, and the state with a reset quoted another label than the button's. All four are mended.
+5. Closing the window left the focus nowhere; it goes back to the button that opened it.
+6. In a window where the page's head takes two lines, it covered the heading a link leads to. The page stops under the head whatever its height, and an address that names a piece opens at that piece.
+7. The link field, used in thirteen files, was not on the page. It stands there with a page, with no link, and to a page that is gone.
+8. One question the test put to the page's server was rewritten before it was sent, so it asked nothing new. The addresses go out as they are written.
+9. «The controls» in BACKLOG named three faults and had a condition for two; the height of the button on the accent has one.
+
 ### 0.7.43.5.13 - Quiet text that can be read on every ground - 27 December 2026
 
 - The quiet colour, used for secondary text, held its contrast on the panels alone: down to 3.30:1 on the other grounds in the light themes and 4.48:1 in the dark ones. Each theme has three steps of it, for the panel, for the Background, a field, a tab strip and a row, and for what is chosen, at 4.5:1 or more in light and 7:1 in dark (`lib/admin-themes.js`).

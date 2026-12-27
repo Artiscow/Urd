@@ -140,11 +140,11 @@ function select(paths) {
     if (/^(template\/(functions|assets|admin|plugins)\/|template\/[^/]+\.html$|editor\/src\/)/.test(path) && /\.(js|css|svelte|html)$/.test(path)) tests.set('tests/comments.test.mjs', `holds the comments of ${basename(path)}`);
     if (path.startsWith(ENGINE_DIR) && bundled.has(path.slice(ENGINE_DIR.length))) build = true;
     if (/^schema\/|^template\/content\/|^editor\/scripts\/validate\.mjs$|page-presets|sections\/presets/.test(path)) validate = true;
-    // A test names the file (checkout.js, nb.js, index.html) or, for a new file or an editor source file, one of its two nearest folders (_lib/, functions/, panels/): the editor's tests build file names from the folder.
+    // A test names the file (checkout.js, nb.js, index.html) or, for a new file, an editor source file or a file of the UI kit's page, one of its two nearest folders (_lib/, functions/, panels/): the editor's tests build file names from the folder.
     const name = basename(path);
     const parent = dirname(path);
     const folders = [parent, dirname(parent)].filter((d) => d && d !== '.').map((d) => `${basename(d)}/`).filter((f) => !GENERIC.has(f));
-    const byFolder = !existsInHead(path) || path.startsWith('editor/src/');
+    const byFolder = !existsInHead(path) || path.startsWith('editor/src/') || path.startsWith('editor/kit/');
     // A test that walks the whole editor source from its root stands for every Svelte file in it (the button names, the label tooltips, the imports).
     if (path.startsWith('editor/src/') && path.endsWith('.svelte')) {
       for (const t of all) if (t.text.includes("'../editor/src/'")) tests.set(t.name, `walks the editor source (${name})`);

@@ -6,6 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "kit": "vite kit --open",
     "build": "vite build",
     "validate": "node scripts/validate.mjs"
   },

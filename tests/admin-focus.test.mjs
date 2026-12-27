@@ -110,8 +110,8 @@ test('the pointer and the focus never share a look: a rule that names both only 
 
 test('a field takes the line at 1 px, 2 px under more contrast, in the error\'s colour while it holds an error, and a frame round it takes the line in its place', () => {
   assert.match(APP, /:root \{ --urd-field-line: 1px; \}\s*:root\[data-admin-contrast="more"\] \{ --urd-field-line: 2px; \}/);
-  const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
-  assert.match(shell, /root\.dataset\.adminContrast = adminMore \? 'more' : 'normal';/);
+  const themes = readFileSync(`${SRC}lib/admin-themes.js`, 'utf8');
+  assert.match(themes, /root\.dataset\.adminContrast = more \? 'more' : 'normal';/);
   assert.match(APP, /:is\(input:not\(\[type='checkbox'\], \[type='radio'\], \[type='range'\], \[type='file'\]\), textarea, \[contenteditable='true'\]\) \{\s*--urd-line-w: var\(--urd-field-line\);\s*\}/);
   assert.match(APP, /\[aria-invalid='true'\] \{\s*--urd-line: var\(--urd-color-error\);\s*--urd-line-w: calc\(var\(--urd-field-line\) \+ 1px\);\s*\}/);
   assert.match(APP, /\.field-frame:has\(:is\(input, textarea\):focus-visible\) \{\s*outline: var\(--frame-line, var\(--urd-field-line\)\) solid var\(--urd-color-focus\);/);

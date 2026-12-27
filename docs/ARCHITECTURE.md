@@ -301,6 +301,8 @@ Recorded before the split, 14 October 2026: `editor/src/App.svelte` held the who
 
 **The editor handle.** App.svelte merges every module's handle into one object with `Object.defineProperties`, so the getters and setters carry over, adds the few closures that cross the modules (`openPanel`, `openCollection`, `openDesignPicker`, `openBlockDesignPicker`, `blockLabel`), and sets it as the context `urd-editor`. A part reads the state into a `$derived`, destructures the functions once, and writes the states it assigns through the setters. `tests/menu-render.test.mjs` and `tests/panels-render.test.mjs` render the parts in node with a stand-in for the handle, and `tests/app-render.test.mjs` renders the shell itself.
 
+**The UI kit's page** ([ADR-0039](adr/0039-the-ui-kit.md) decision 3). `npm run kit` in `editor/` starts a server of its own (`editor/kit/vite.config.js`, with the admin's plugins) and opens `editor/kit/`: the pieces the admin's surfaces share, by level and name, drawn by the admin's own components with `app.css`. The look (theme, light or dark, density) is chosen at its top and stands in the address (`look.js`), written on the root by `drawLook` in `lib/admin-themes.js`, as the admin does. A piece is a `Piece` with a `State` for each state it holds, in `Controls.svelte`, `Rows.svelte` or `Composite.svelte`; what a piece reads of the open site comes from `stand-in.svelte.js`, and a place it reads (`getContext`) from `Within.svelte`. The server gives out nothing of `template/` but `assets/` and the designs' pictures. Which folds stand open is kept by the browser, so the page sets each fold it draws as it starts. `tests/kit-page.test.mjs` holds the page: a component added to `lib/rows/` must stand on it.
+
 **The folder layout.**
 
 ```
