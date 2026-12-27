@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.12): keyboard focus on the canvas's bars and handles, and an image cropped with the arrow keys
+
+In the admin on a computer, with the Tab key and the arrow keys:
+
+- [ ] Select a block and walk its bar with Tab: one line stands on each button's own edge, and no ring around anything. On the bin it stands a little inside, in the colour of the icon. With the mouse over a button its fill changes and it has no line
+- [ ] The same with every «Toolbar look» in «Urd settings»: the line is easy to see on each, and in «Small captions» the words under the icons are whole
+- [ ] Walk a section's bar and a block's «?»: each has the line on its edge. Go on with Tab to the grip between two sections: its bar comes into view, with the line on the grip
+- [ ] Open a block's right-click menu with Shift+F10 and go down with the arrow keys: the row you come to is framed. A row that cannot be used has faint words, and does not light up under the mouse
+- [ ] Open «+ New block», write in the search and go down with the arrow keys: the row you come to is framed, and one row at a time. Walk to a row with Tab and press an arrow key: the walk goes on from that row, and what you write next goes into the search
+- [ ] In the same menu, press a group with the mouse: it opens, and no row is framed before you press an arrow key
+- [ ] Open «+ New section» and walk its pictures with Tab: the picture you come to has the line, and the bin on a template of your own shows when Tab comes to it
+- [ ] In a section that shows its phone layout, walk to the «?» on its bar: the line stands on the button's edge, clear of the question mark
+- [ ] Hide a block on the phone and walk to its yellow phone button, in several toolbar looks: the dark line inside it is easy to see
+- [ ] With a dark «Colour theme», write in the search of «+ New block»: the words are light and easy to read
+- [ ] With «More contrast» on in «Urd settings», the line round the search field in «+ New block» is thicker
+- [ ] Walk to the handle at the right edge of the page: it is white and larger than before, and the arrow keys change the page's width. Do it with the page as wide as the window too: the handle stands whole on the page's edge
+- [ ] In the shape window, walk to a point on a light picture and on a dark one: it is white and larger than the others. Select a point: it is filled with the accent colour. The icon in the middle has a white line round it when Tab comes to it
+- [ ] In the image editor, walk to a corner of the frame: it is white and larger than the others. The arrow keys move it, Shift moves it further, and the opposite corner stands still. Wait a moment and undo: the whole move is taken back at once. Enter on a corner leaves the editor open, and Enter on the picture closes it with the changes kept
+- [ ] Make the frame as small as it goes with the arrow keys and press on: nothing changes, and the first press back moves the corner. The same at the largest on a picture that is straightened
+- [ ] The same with the shape «4:3»: the frame keeps its shape. The same on a picture turned a quarter, and on one that is mirrored: the corner goes the way the arrow points
+- [ ] Turn a picture a quarter and move the whole frame with the arrow keys: it goes the way the arrow points
+- [ ] With the computer set to forced colours (Windows: «Contrast themes»): the focus on the canvas's bars and menus shows in the system's colour, what is chosen has a thicker border, a row that cannot be used is grey, and the colour picker in the settings shows its colours
+
 ### Test batch (0.7.43.5.11): keyboard focus as a line, and a tick on what is chosen
 
 In the admin on a computer, with the Tab key and the arrow keys:

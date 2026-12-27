@@ -1990,10 +1990,11 @@ function addBlockAdder(host, section, grid) {
     pickEl?.classList.remove('urd-pick-active');
     pickEl = null;
   };
-  const setPick = (el) => {
+  // The walked row is framed as the keyboard's focus; one the pointer chose is only where the walk goes on from.
+  const setPick = (el, framed = true) => {
     clearPick();
     pickEl = el;
-    el.classList.add('urd-pick-active');
+    el.classList.toggle('urd-pick-active', framed);
     el.scrollIntoView({ block: 'nearest' });
     // A group's row walked to shows its blocks, so the walk can step on into them.
     if (el.classList.contains('urd-abm-tab')) showGroup(el.dataset.group);
@@ -2078,6 +2079,11 @@ function addBlockAdder(host, section, grid) {
     const step = ARROW_STEPS[event.key];
     if (step && (step[1] !== 0 || pickEl || !inField)) {
       event.preventDefault();
+      // From a row that has the focus itself, the walk goes on with the focus back in the search field.
+      if (!inField && pickables().includes(event.target)) {
+        setPick(event.target);
+        searchInput.focus({ preventScroll: true });
+      }
       movePick(step[0], step[1]);
     } else if (event.key === 'Enter' && (inField || pickEl)) {
       event.preventDefault();
@@ -2086,6 +2092,10 @@ function addBlockAdder(host, section, grid) {
       resetBlockAdder(wrap);
     }
     event.stopPropagation();
+  });
+  // A row that takes the focus itself ends the walk, so one row at a time is framed.
+  menu.addEventListener('focusin', (event) => {
+    if (event.target !== searchInput) clearPick();
   });
   menu._urdSearchReset = () => {
     searchInput.value = '';
@@ -2134,8 +2144,8 @@ function addBlockAdder(host, section, grid) {
     chevron.innerHTML = CHEVRON_SVG;
     tab.append(name, chevron);
     // A click marks the row for the arrow keys and gives the focus back to the search field, so the keys and the typing go on from there.
-    tab.addEventListener('click', () => {
-      setPick(tab);
+    tab.addEventListener('click', (event) => {
+      setPick(tab, event.detail === 0);
       searchInput.focus({ preventScroll: true });
     });
     // In the slim form a resting mouse opens a group, after a moment once a panel is open; touch and the keyboard open it with the click.

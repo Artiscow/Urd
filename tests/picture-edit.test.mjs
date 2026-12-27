@@ -4,7 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 const {
-  readPicture, writePicture, storedStyle, cropWindow, pointOnPicture, croppedWindow, styleForWindow, frameForCrop, windowAsShown, turned, resetStyle, sectionChanged, ratioValue, movedFrame, NEUTRAL,
+  readPicture, writePicture, storedStyle, cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, resetStyle, sectionChanged, ratioValue, movedFrame, NEUTRAL,
   sharpness, dataUrlBytes, isDrawing, withShared, phoneForCrop, SHARED_KEYS, sourceOf, bakeLayout, isBaked, KIND_TOOLS, logoBakeSize, LOGO_LONGEST, FILTER_LOOKS, LAYER_KEYS, pickedColour,
 } = await import('../editor/src/lib/picture-edit.js');
 
@@ -95,6 +95,67 @@ test('croppedWindow: an edge moves its own side, a corner both, the opposite one
   assert.equal(croppedWindow({ win, edge: { x: 1, y: 0 }, point: { x: 0, y: 0 } }).width, 0.02, 'a side keeps a little of the picture; the longer side, here the height, holds the zoom\'s bound');
   const tiny = croppedWindow({ win: { left: 0, top: 0, width: 0.2, height: 0.2 }, edge: { x: 1, y: 1 }, point: { x: 0, y: 0 } });
   assert.equal(Math.max(tiny.width, tiny.height), 0.25);
+});
+
+test('stepOnPicture: a step on the screen is taken back through the quarter turn and the mirrors, as a pointer over the turned picture is', () => {
+  const box = { centerX: 0, centerY: 0, width: 100, height: 100 };
+  for (const rotate of [0, 90, 180, 270]) {
+    for (const [flipX, flipY] of [[false, false], [true, false], [false, true], [true, true]]) {
+      for (const [dx, dy] of [[0.1, 0], [0, 0.1], [-0.1, 0.05]]) {
+        const at = pointOnPicture({ ...box, clientX: dx * 100, clientY: dy * 100, angle: rotate, flipX, flipY });
+        const step = stepOnPicture(dx, dy, { rotate, flipX, flipY });
+        assert.ok(Math.abs(at.x - 0.5 - step.x) < 1e-9 && Math.abs(at.y - 0.5 - step.y) < 1e-9, `${rotate} ${flipX} ${flipY} ${dx},${dy}`);
+      }
+    }
+  }
+});
+
+test('steppedCorner: a key moves the corner one side at a time the way it is seen to go, and the opposite corner holds', () => {
+  const win = { left: 0.2, top: 0.1, width: 0.6, height: 0.8 };
+  assert.deepEqual(steppedCorner({ win, edge: { x: -1, y: -1 }, dx: 0.01, dy: 0 }), { left: 0.21, top: 0.1, width: 0.59, height: 0.8 }, 'the top left corner to the right');
+  assert.deepEqual(steppedCorner({ win, edge: { x: 1, y: 1 }, dx: 0, dy: -0.05 }), { left: 0.2, top: 0.1, width: 0.6, height: 0.75 }, 'the bottom right corner up');
+  assert.deepEqual(steppedCorner({ win, edge: { x: 1, y: 1 }, dx: 0.5, dy: 0 }), { left: 0.2, top: 0.1, width: 0.8, height: 0.8 }, 'never past the picture');
+  assert.deepEqual(steppedCorner({ win, edge: { x: -1, y: 1 }, dx: 0.01, dy: 0, turn: { rotate: 90 } }), { left: 0.2, top: 0.1, width: 0.6, height: 0.79 }, 'on a picture turned a quarter the key to the right moves the side seen to go there');
+});
+
+test('steppedCorner at the least size: a step that has no room leaves the window as it is, however many follow, and a side with room goes on', () => {
+  let win = { left: 0.2, top: 0.2, width: 0.27, height: 0.1 };
+  for (let i = 0; i < 12; i++) win = steppedCorner({ win, edge: { x: 1, y: 1 }, dx: -0.01, dy: 0 });
+  assert.deepEqual(win, { left: 0.2, top: 0.2, width: 0.25, height: 0.1 });
+  for (let i = 0; i < 12; i++) win = steppedCorner({ win, edge: { x: 1, y: 1 }, dx: 0, dy: -0.01 });
+  assert.deepEqual(win, { left: 0.2, top: 0.2, width: 0.25, height: 0.02 });
+  assert.equal(steppedCorner({ win, edge: { x: 1, y: 1 }, dx: 0.01, dy: 0 }).width, 0.26, 'the first step back moves it');
+  // Straightened, the picture is drawn larger, so the largest zoom shows less of it.
+  const small = { left: 0.2, top: 0.2, width: 0.2, height: 0.1 };
+  assert.deepEqual(steppedCorner({ win: small, edge: { x: 1, y: 1 }, dx: -0.05, dy: 0, grow: 1.25 }), small);
+  assert.deepEqual(croppedWindow({ win: small, edge: { x: 1, y: 1 }, point: { x: 0.4, y: 0.3 }, grow: 1.25 }), small, 'a drag has the same least size');
+});
+
+test('steppedCorner on a straightened picture: the window stops where its growth would leave the picture, and the first step back moves it', () => {
+  const grow = 1.2;
+  const fits = (w) => [[w.left, w.width], [w.top, w.height]].every(([at, side]) => at + side / 2 - (side * grow) / 2 >= -0.0002 && at + side / 2 + (side * grow) / 2 <= 1.0002);
+  for (const keep of [null, 1]) {
+    for (const edge of [{ x: 1, y: 1 }, { x: -1, y: -1 }]) {
+      let win = { left: 0.3, top: 0.3, width: 0.4, height: 0.4 };
+      const held = edge.x > 0 ? win.left : win.left + win.width;
+      const step = (dx) => steppedCorner({ win, edge, dx, dy: 0, keep, grow });
+      for (let i = 0; i < 60; i++) win = step(0.01 * edge.x);
+      assert.ok(fits(win), JSON.stringify(win));
+      assert.ok(Math.abs((edge.x > 0 ? win.left : win.left + win.width) - held) < 0.0002, 'the opposite corner holds');
+      assert.deepEqual(step(0.01 * edge.x), win, 'no room left');
+      assert.ok(Math.abs(win.width - step(-0.01 * edge.x).width - 0.01) < 0.0002, 'the first step back');
+    }
+  }
+});
+
+test('steppedCorner with a shape kept: both sides go with the key, smaller and larger, and the opposite corner holds to the picture\'s edge', () => {
+  const win = { left: 0.1, top: 0.2, width: 0.4, height: 0.2 };
+  const smaller = steppedCorner({ win, edge: { x: 1, y: 1 }, dx: -0.04, dy: 0, keep: 2 });
+  assert.deepEqual(smaller, { left: 0.1, top: 0.2, width: 0.36, height: 0.18 });
+  assert.deepEqual(steppedCorner({ win, edge: { x: 1, y: 1 }, dx: 0, dy: 0.02, keep: 2 }), { left: 0.1, top: 0.2, width: 0.44, height: 0.22 });
+  assert.deepEqual(steppedCorner({ win, edge: { x: -1, y: -1 }, dx: -0.5, dy: 0, keep: 2 }), { left: 0, top: 0.15, width: 0.5, height: 0.25 }, 'the bottom right corner stands where it stood');
+  const whole = { left: 0, top: 0, width: 1, height: 1 };
+  assert.deepEqual(steppedCorner({ win: whole, edge: { x: -1, y: -1 }, dx: -0.01, dy: 0, keep: 1 }), whole);
 });
 
 test('croppedWindow with a shape kept: the window holds its shape, a corner led by the axis it moves most, an edge around the middle', () => {
@@ -202,7 +263,7 @@ test('Enter closes the image editor with «Done», heard before the focused cont
   const enter = src.slice(src.indexOf('  function onEnter('), src.indexOf('  function onDialogKey('));
   assert.match(enter, /if \(event\.key !== 'Enter' && !MODIFIERS\.has\(event\.key\)\) pressed = false;/, 'a control reached with the keys, the arrows in a palette among them');
   assert.match(enter, /if \(at\.closest\?\.\('textarea, select, input:not\(\[type="range"\]\)'\)\) return;/, 'the description and a number field keep theirs');
-  assert.match(enter, /if \(!pressed && at\.closest\?\.\('button, a\[href\], summary'\)\) return;\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*ed\.donePicture\(\);/, 'a clicked button, as Compare or a look, leaves Enter to «Done»');
+  assert.match(enter, /if \(!pressed && at\.closest\?\.\('button, a\[href\], summary, \[role="button"\]'\)\) return;\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);\s*ed\.donePicture\(\);/, 'a clicked button, as Compare or a look, leaves Enter to «Done»');
   assert.match(src, /dialogEl\.showModal\(\);\s*\/\/[^\n]*\n\s*stageEl\?\.focus\(\{ preventScroll: true \}\);/, 'the picture takes the focus as the dialog opens, not its first button');
 });
 

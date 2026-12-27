@@ -25,6 +25,8 @@ const HINT_CSS = `
   background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 80%, black);
   background-clip: padding-box;
   color: #fff; cursor: pointer;
+  /* The keyboard's focus is a line on the disk's own edge, inside the bridge */
+  --urd-line: currentColor; --urd-line-in: -8px;
   opacity: 0; pointer-events: none; transition: opacity 0.15s;
 }
 .urd-hint-chip .urd-i { width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); }
@@ -38,6 +40,7 @@ const HINT_CSS = `
   position: static; inset: auto; transform: none; width: auto;
   opacity: 1; pointer-events: auto;
 }
+.urd-section-toolbar > .urd-hint-chip { --urd-line-in: -2px; }
 .urd-hint-card {
   position: fixed; z-index: 100003;
   /* Help text at 16 px on lines of 1.5, at most about 60 characters (ADR-0038 decision 5) */

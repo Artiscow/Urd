@@ -232,14 +232,15 @@
             <path class="sw-shape" d={path} />
             <g class="sw-mark" tabindex="0" role="button" aria-label={ta('shapeWin.iconMove')} transform="translate({mark[0] - 50} {mark[1] - 50})"
               onpointerdown={markDown} onkeydown={markKey}>
-              <circle class="sw-mark-hit" cx="50" cy="50" r="17" /><path class="sw-arrow" d={ARROW} />
+              <circle class="sw-mark-casing" cx="50" cy="50" r="17" /><circle class="sw-mark-hit" cx="50" cy="50" r="17" /><path class="sw-arrow" d={ARROW} />
             </g>
             {#if drawing}
               {#each shape.points as p, i (i)}
                 <!-- A point is pressed anywhere in a ring larger than its mark, a target of about 30 px -->
                 <g class="sw-point-at" class:sel={all || i === sel} tabindex="0" role="button" aria-label={ta('shapeWin.pointN', { n: i + 1 })}
                   onpointerdown={(e) => pointDown(e, i)} onkeydown={(e) => pointKey(e, i)} onfocus={() => (sel = i)}>
-                  <circle class="sw-hit" cx={p.x} cy={p.y} r="5.5" /><circle class="sw-handle" cx={p.x} cy={p.y} r="2.8" />
+                  <circle class="sw-hit" cx={p.x} cy={p.y} r="5.5" />
+                  <g class="sw-knob"><circle class="sw-casing" cx={p.x} cy={p.y} r="3.15" /><circle class="sw-handle" cx={p.x} cy={p.y} r="2.22" /><circle class="sw-dot" cx={p.x} cy={p.y} r="0.95" /></g>
                 </g>
               {/each}
             {/if}
@@ -441,8 +442,26 @@
     stroke-dasharray: 2 2;
   }
 
-  .sw-mark:focus .sw-mark-hit {
-    stroke: var(--urd-color-accent-text);
+  .sw-mark-casing {
+    fill: none;
+    stroke: none;
+    stroke-width: 1.85;
+  }
+
+  @media (hover: hover) {
+    .sw-mark:hover .sw-mark-hit {
+      stroke: var(--urd-color-accent-text);
+    }
+  }
+
+  /* At the keyboard's focus the ring is whole and white in a near-black casing */
+  .sw-mark:focus-visible .sw-mark-hit {
+    stroke: var(--urd-handle-light);
+    stroke-dasharray: none;
+  }
+
+  .sw-mark:focus-visible .sw-mark-casing {
+    stroke: var(--urd-handle-dark);
   }
 
   .sw-point-at {
@@ -454,24 +473,50 @@
     fill: transparent;
   }
 
+  /* A point is near-black with a white line in a near-black casing, so it shows over any colour; the selected one is filled with the accent */
+  .sw-casing {
+    fill: var(--urd-handle-dark);
+  }
+
   .sw-handle {
-    fill: var(--urd-color-surface);
-    stroke: var(--urd-color-accent);
-    stroke-width: 1.6;
+    fill: var(--urd-handle-dark);
+    stroke: var(--urd-handle-light);
+    stroke-width: 0.75;
+  }
+
+  .sw-dot {
+    fill: none;
   }
 
   .sw-point-at.sel .sw-handle {
-    fill: var(--urd-color-accent);
+    fill: var(--urd-color-stage-accent);
+  }
+
+  /* At the keyboard's focus the point is white and half larger, with a dark dot in its middle */
+  .sw-knob {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+
+  .sw-point-at:focus-visible .sw-knob {
+    transform: scale(1.55);
   }
 
   .sw-point-at:focus-visible .sw-handle {
-    stroke: var(--urd-color-text);
-    stroke-width: 2.2;
+    fill: var(--urd-handle-light);
   }
 
-  @media (hover: hover) {
-    .sw-mark:hover .sw-mark-hit {
-      stroke: var(--urd-color-accent-text);
+  .sw-point-at:focus-visible .sw-dot {
+    fill: var(--urd-handle-dark);
+  }
+
+  @media (forced-colors: active) {
+    .sw-point-at:focus-visible .sw-casing {
+      fill: Highlight;
+    }
+
+    .sw-mark:focus-visible .sw-mark-casing {
+      stroke: Highlight;
     }
   }
 

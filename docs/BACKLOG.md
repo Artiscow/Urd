@@ -70,14 +70,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
     - [x] The controls' look. DELIVERED 0.7.43.5.9
     - [x] Tooltips redrawn. DELIVERED 0.7.43.5.9
     - [x] One set of icons. DELIVERED 0.7.43.5.9
-    - [ ] Keyboard focus by kind of control, in place of the two-band ring ([ADR-0038](adr/0038-the-admins-visual-language.md) decision 4; round 8, decided 23 December 2026): the admin shows which control has keyboard focus by a 2 px line on the control's own edge, never by a ring around it, and what is chosen is marked in another way, by a fill or a tick.
-      Done when: the two steps below are delivered.
-      - [x] The admin's own controls. DELIVERED 0.7.43.5.11
-      - [ ] The canvas's bars and handles: the bars and menus the engine draws over the page take the same line, and a handle over a picture or beside the page, the shape window's points, the image editor's corners and the canvas's width handle, turns white in its thin near-black casing and grows by half when it has focus (KF7a).
-        Exists today: a ring of two bands around whatever has focus on the canvas's bars and help chips (`preview.css`), in colours of its own (`FOCUS` in `editor/src/lib/admin-themes.js`, sent as `--urd-admin-focus-inner` and `--urd-admin-focus-outer`), held by `tests/admin-focus.test.mjs`, and some ten rules there that give the pointer and the focus one look; the admin's own focus line and its colour (`--urd-color-focus`), which the canvas is not sent yet.
-        Needs: «The admin's own controls» above, whose colour the canvas is sent.
-        Drawing: page «The look», KF7a and KF9.
-        Done when: with a block selected, the owner walks its bar with Tab and sees the line on each button. In the shape window a point reached with the keyboard is white and larger than the others, on a light picture and on a dark one, and a selected point is filled with the accent. No rule in `preview.css` gives the pointer and the focus the same look.
+    - [x] Keyboard focus by kind of control. DELIVERED 0.7.43.5.11 to 0.7.43.5.12
     - [ ] Quiet text that can be read on every ground (found in round 8, 23 December 2026): the quiet colour, used for secondary text, holds its contrast against the panels alone. In every light theme it is under the 4.5:1 that is asked on the Background, a field, a tab strip and a chosen row, down to 3.30:1, and in every dark one under 7:1 on a field and a chosen row, down to 4.48:1 (ADR-0038 decision 3). A closed group's row is such a ground too, 5.7:1 in the dark theme (found 24 December 2026). In the dark version of Northern lights the text's own colour is under 7:1 on the fill of what is chosen, 6.65:1, so no quiet colour can hold there, and that fill is made a little darker, #494e57 in place of #4d515b, where the text is 7.01:1 (decided 26 December 2026).
       Exists today: the quiet colour derived from the panels, and the fill of what is chosen the panel mixed 16 % toward the text in every theme (`editor/src/lib/admin-themes.js`), the quiet colour's contrast computed against the panels (`tests/admin-themes.test.mjs`).
       Needs: nothing first.
@@ -1471,7 +1464,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
     Drawing: page «The pickers», K5d (on a phone), and page «Editing an element», BG6.1 (a layer's colour), where it stands as an outline.
     Done when: with the colour picker open on a text's colour, the owner sees the contrast ratio between that colour and the surface behind the text.
   - [ ] The admin's own accessibility (ELEMENTS.md E59; from the field check of 0.7.43.5): the needs for the admin's own accessibility that E59 lists and that no stage of 0.7.43 holds.
-    Exists today: in forced colours, a mode in which the system draws the page in a small set of colours the user has chosen, the admin's own controls show their focus as an outline in the system's colour, what is chosen with a thicker border and a tick, and what is open with the thicker border (`editor/src/app.css`, `tests/admin-focus.test.mjs`), and the canvas's bars keep the outer band of their focus ring; «Single-key shortcuts» is not yet a row in Urd settings.
+    Exists today: in forced colours, a mode in which the system draws the page in a small set of colours the user has chosen, the admin's own controls and the bars and menus on the canvas show their focus as an outline in the system's colour, and what is chosen has a thicker border, with a tick in the admin's own (`editor/src/app.css`, `preview.css`, `tests/admin-focus.test.mjs`); in the admin's own controls what is open has the thicker border too; «Single-key shortcuts» is not yet a row in Urd settings.
     Needs: 0.7.43 built.
     Drawing: page «The look», KF9 (every kind of control in forced colours); the rest is decided there in words only.
     Done when: the seven steps below are delivered.

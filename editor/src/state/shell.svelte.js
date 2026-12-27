@@ -4,7 +4,7 @@
 import { ta } from '$engine/i18n.js';
 import { TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_SIZES, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_DESIGNS } from '../menu/forms.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
-import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, FOCUS, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
+import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
@@ -138,8 +138,8 @@ function sendAdminTheme() {
     'danger-hover': t.dangerHover,
     'danger-edge': t.dangerEdge,
     'danger-edge-hover': t.dangerEdgeHover,
-    'focus-inner': FOCUS.inner,
-    'focus-outer': FOCUS.outer,
+    focus: t.focus,
+    'field-line': adminMore ? '2px' : '1px',
     'shadow-menu': cssVars(t)['--urd-shadow-menu'],
     'radius-control': CORNERS[adminCorners].control,
     'radius-float': CORNERS[adminCorners].float,

@@ -19,6 +19,7 @@ const DD_CSS = `
   letter-spacing: 0.033em; word-spacing: 0.117em;
   background: color-mix(in srgb, currentColor 6%, transparent); border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
   border-radius: 5px; padding: 4px 8px; cursor: pointer; white-space: nowrap;
+  --urd-line: currentColor;
 }
 .urd-dd-btn:hover { background: color-mix(in srgb, currentColor 12%, transparent); }
 .urd-dd-caret { display: inline-flex; opacity: 0.65; }

@@ -6,7 +6,7 @@
   import Slider from './rows/Slider.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { pictureFilter, pictureStyle, PICTURE_LOOKS, PICTURE_BOUNDS, LOOK_FILTERS, straightenScale, parseColor, duotoneFilterUrl } from '$engine/picture.js';
-  import { cropWindow, pointOnPicture, croppedWindow, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
+  import { cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
   import { ICONS } from './icons.js';
   import StepField from './StepField.svelte';
   import ColorPicker from './ColorPicker.svelte';
@@ -150,6 +150,21 @@
     return { left: Math.min(1 - w, Math.max(0, cx - w / 2)), top: Math.min(1 - h, Math.max(0, cy - h / 2)), width: w, height: h };
   }
 
+  /** Where a crop begins: the window, and what turns a later window into the picture's settings and, on a free crop, the block's frame (`patch`). */
+  function beginCrop() {
+    const from = win;
+    const point = { x: style.x, y: style.y };
+    const grow = straightenScale(style.straighten);
+    const free = freeCrop;
+    const frame = free ? pic.frame : null;
+    const turn = { rotate: style.rotate, flipX: style.flipX, flipY: style.flipY };
+    const patch = (to) => {
+      const next = styleForWindow(baseWindow(to, grow), point);
+      return frame ? { style: next, frame: frameForCrop(frame, windowAsShown(from, turn), windowAsShown(to, turn)) } : { style: next };
+    };
+    return { from, free, turn, grow, shape: from.width / from.height, patch };
+  }
+
   /**
    * A crop handle dragged: its edges follow the pointer and the opposite ones hold; the page takes the crop as it is let go.
    */
@@ -157,19 +172,13 @@
     if (event.button !== 0 || !win || !style) return;
     event.preventDefault();
     event.stopPropagation();
-    const from = win;
-    const point = { x: style.x, y: style.y };
-    const grow = straightenScale(style.straighten);
-    const free = freeCrop;
-    const frame = free ? pic.frame : null;
-    const turn = { rotate: style.rotate, flipX: style.flipX, flipY: style.flipY };
+    const crop = beginCrop();
     const move = (e) => {
       if (!boxEl || !style) return up();
-      const keep = !free || (e.shiftKey && handle.x && handle.y) ? from.width / from.height : null;
-      const to = croppedWindow({ win: from, edge: handle, point: pointAt(e), keep });
-      const next = styleForWindow(baseWindow(to, grow), point);
+      const keep = !crop.free || (e.shiftKey && handle.x && handle.y) ? crop.shape : null;
+      const to = croppedWindow({ win: crop.from, edge: handle, point: pointAt(e), keep, grow: crop.grow });
       cropping = to;
-      ed.changePicture(frame ? { style: next, frame: frameForCrop(frame, windowAsShown(from, turn), windowAsShown(to, turn)) } : { style: next }, { gesture: true, live: false });
+      ed.changePicture(crop.patch(to), { gesture: true, live: false });
     };
     const up = () => {
       window.removeEventListener('pointermove', move);
@@ -183,10 +192,37 @@
 
   let settleTimer = 0;
   /** A change from the wheel or the keys: one step once they rest. */
-  function nudge(patch) {
-    ed.changePicture({ style: patch }, { gesture: true });
+  function restingChange(patch) {
+    ed.changePicture(patch, { gesture: true });
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => ed.endPictureGesture(), 500);
+  }
+  const nudge = (patch) => restingChange({ style: patch });
+
+  /** The arrow keys' step over the picture, a larger one with Shift; null for another key. */
+  function arrowStep(event) {
+    const step = event.shiftKey ? 0.05 : 0.01;
+    return { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] }[event.key] ?? null;
+  }
+
+  /** The keys' crop under way: where it began, the window it has reached, and the picture it left, which any other change replaces. */
+  let keyCrop = null;
+  /** The arrow keys move a corner as they move the frame, the opposite corner holding. */
+  function onCornerKey(event, handle) {
+    const step = arrowStep(event);
+    if (!step || !win || !style) return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (keyCrop?.left !== pic) keyCrop = { ...beginCrop(), at: win };
+    const { free, shape, turn, grow, patch } = keyCrop;
+    keyCrop.at = steppedCorner({ win: keyCrop.at, edge: handle, dx: step[0], dy: step[1], keep: free ? null : shape, turn, grow });
+    restingChange(patch(keyCrop.at));
+    keyCrop.left = pic;
+  }
+  /** A corner's name for a screen reader, by where the turned picture shows it. */
+  function cornerName(handle) {
+    const at = windowAsShown({ left: handle.x > 0 ? 1 : 0, top: handle.y > 0 ? 1 : 0, width: 0, height: 0 }, style);
+    return ta('pic.cropCorner', { corner: ta(`opt.dock.${at.top ? 'bottom' : 'top'}${at.left ? 'Right' : 'Left'}`) });
   }
 
   function onWheel(event) {
@@ -199,12 +235,11 @@
   /** The arrow keys move the frame (Shift a larger step); + and - zoom. */
   function onStageKey(event) {
     if (!style || !win || tools.frameless) return;
-    const step = event.shiftKey ? 0.05 : 0.01;
-    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-    if (moves[event.key]) {
+    const step = arrowStep(event);
+    if (step) {
       event.preventDefault();
-      const [dx, dy] = moves[event.key];
-      nudge(movedFrame(win, dx, dy, { x: style.x, y: style.y }));
+      const { x, y } = stepOnPicture(step[0], step[1], style);
+      nudge(movedFrame(win, x, y, { x: style.x, y: style.y }));
     } else if ((event.key === '+' || event.key === '-') && tools.zoom !== false) {
       event.preventDefault();
       nudge({ zoom: Math.round(Math.min(PICTURE_BOUNDS.zoom.max, Math.max(1, style.zoom + (event.key === '+' ? 0.1 : -0.1))) * 100) / 100 });
@@ -225,7 +260,7 @@
     if (event.key !== 'Enter' || event.shiftKey || event.altKey || event.ctrlKey || event.metaKey || event.isComposing || ed.pictureBaking) return;
     const at = event.target;
     if (at.closest?.('textarea, select, input:not([type="range"])')) return;
-    if (!pressed && at.closest?.('button, a[href], summary')) return;
+    if (!pressed && at.closest?.('button, a[href], summary, [role="button"]')) return;
     event.preventDefault();
     event.stopPropagation();
     ed.donePicture();
@@ -345,9 +380,13 @@
             {#if style.overlay}<span class="pe-overlay" style:background={siteColor(style.overlay.color)} style:opacity={style.overlay.strength}></span>{/if}
             {#if win && !tools.frameless}
               <span class="pe-window" class:pe-round={tools.round || pic.ratio === 'circle'} style:left="{win.left * 100}%" style:top="{win.top * 100}%" style:width="{win.width * 100}%" style:height="{win.height * 100}%">
+                <!-- The corners answer the keyboard too; the middles of the edges, whose work the corners do as well, only the pointer -->
                 {#each tools.zoom === false ? [] : CROP_HANDLES as handle (handle.id)}
-                  <!-- svelte-ignore a11y_no_static_element_interactions -->
-                  <span class="pe-handle pe-{handle.id}" class:pe-edge={!handle.x || !handle.y} data-tip={ta(freeCrop ? 'tip.pic.crop' : 'tip.pic.cropKept')} onpointerdown={(e) => startCrop(e, handle)}></span>
+                  {@const corner = Boolean(handle.x && handle.y)}
+                  <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
+                  <span class="pe-handle pe-{handle.id}" class:pe-edge={!corner} data-tip={ta(freeCrop ? 'tip.pic.crop' : 'tip.pic.cropKept')}
+                    tabindex={corner ? 0 : undefined} role={corner ? 'button' : undefined} aria-label={corner ? cornerName(handle) : undefined}
+                    onpointerdown={(e) => startCrop(e, handle)} onkeydown={corner ? (e) => onCornerKey(e, handle) : undefined}></span>
                 {/each}
               </span>
             {/if}
@@ -625,6 +664,20 @@
     background: conic-gradient(rgb(255 255 255 / 5%) 25%, transparent 0 50%, rgb(255 255 255 / 5%) 0 75%, transparent 0) 0 0 / 20px 20px;
   }
 
+  /* The stage's focus: a white line in a near-black casing, over the darkened picture */
+  .pe-stage:focus-visible {
+    outline: none !important;
+  }
+
+  .pe-stage:focus-visible::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    box-shadow: inset 0 0 0 2px var(--urd-handle-dark), inset 0 0 0 4px var(--urd-handle-light), inset 0 0 0 5.5px var(--urd-handle-dark);
+    pointer-events: none;
+  }
+
   .pe-box {
     position: absolute;
     left: 50%;
@@ -674,14 +727,26 @@
     cursor: pointer;
   }
 
+  /* A handle is near-black with a white line in a near-black casing, so it shows over any picture */
   .pe-handle {
+    --urd-line: var(--urd-handle-dark);
+    --urd-line-w: 1.5px;
+    --urd-line-in: 0px;
     position: absolute;
     width: 14px;
     height: 14px;
-    background: #fff;
-    border-radius: 3px;
-    box-shadow: 0 0 0 1px rgb(0 0 0 / 40%);
+    border-radius: 50%;
+    background: var(--urd-handle-dark);
+    box-shadow: inset 0 0 0 2px var(--urd-handle-light);
+    outline: 1.5px solid var(--urd-handle-dark);
     pointer-events: auto;
+  }
+
+  /* At the keyboard's focus a corner is white and half larger, with a dark dot in its middle */
+  .pe-handle:focus-visible {
+    z-index: 1;
+    background: radial-gradient(circle, var(--urd-handle-dark) 2.4px, var(--urd-handle-light) 2.9px);
+    transform: scale(1.57);
   }
 
   .pe-tl { left: -8px; top: -8px; cursor: nwse-resize; }
@@ -691,7 +756,8 @@
 
   /* The middles of the edges: a bar along its edge, moving that edge alone */
   .pe-handle.pe-edge {
-    border-radius: 3px;
+    border-radius: 999px;
+    box-shadow: inset 0 0 0 1.5px var(--urd-handle-light);
   }
 
   .pe-t, .pe-b {
@@ -713,6 +779,17 @@
 
   .pe-l { left: -5px; }
   .pe-r { right: -5px; }
+
+  /* In forced colours the crop window and its handles keep the two colours that show over any picture, and the stage's focus is the system's highlight */
+  @media (forced-colors: active) {
+    .pe-window {
+      forced-color-adjust: none;
+    }
+
+    .pe-stage:focus-visible::after {
+      border: 3px solid Highlight;
+    }
+  }
 
   .pe-under {
     grid-column: 1;

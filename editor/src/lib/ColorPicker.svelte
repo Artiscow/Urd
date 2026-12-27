@@ -839,6 +839,15 @@
     touch-action: none;
   }
 
+  /* What shows a colour keeps it in forced colours */
+  @media (forced-colors: active) {
+    .cp-sv,
+    .cp-hue,
+    .cp-alpha {
+      forced-color-adjust: none;
+    }
+  }
+
   .cp-cursor {
     position: absolute;
     width: 12px;

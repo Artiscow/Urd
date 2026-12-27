@@ -17,7 +17,7 @@
   let stageEl = $state(null);
   const breakpoint = $derived(ed.siteDraft?.breakpoints?.mobile ?? 640);
   /** The width handle stands beside the canvas where the stage leaves room for it, else on the canvas's own edge. */
-  const handleOut = $derived((ed.frameW - ed.stageW) / 2 >= 18);
+  const handleOut = $derived((ed.frameW - ed.stageW) / 2 >= 25);
   function onDown(e) {
     if (e.button !== 0) return;
     e.currentTarget.setPointerCapture(e.pointerId);

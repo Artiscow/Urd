@@ -1,7 +1,7 @@
 /**
  * The admin's keyboard focus (ADR-0038 decision 4): one line on the control's own edge, drawn by one shared rule, never a ring round it and never the pointer's look;
  * what is chosen is marked by a fill, or by the accent's frame and a tick on a picture, and by a state a screen reader reads; and in forced colours the line is the system's highlight.
- * The chrome drawn inside the preview keeps its ring of two bands.
+ * The bars and menus the engine draws over the page take the same line, and a handle over a picture or beside the page turns white in its near-black casing and grows.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
-import { FOCUS, contrast } from '../editor/src/lib/admin-themes.js';
+import { HANDLE, contrast, cssVars, deriveTokens, fiveFor, THEME_IDS } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const { parse } = await import(new URL('../editor/node_modules/svelte/src/compiler/index.js', import.meta.url).href);
@@ -41,7 +41,8 @@ const HANDED = {
   "app.css label > input[type='checkbox']:focus-visible": "label:has(> input[type='checkbox']:focus-visible)",
   "app.css .pin-line:has(> .menu-pin) > label:has(> input[type='checkbox']:focus-visible)": ".pin-line:has(> .menu-pin) > label > input[type='checkbox']:focus-visible",
   'app.css .pic:focus-visible, :is(button, a):has(.pic):focus-visible': '.pic:focus-visible::before, :is(button, a):focus-visible .pic::before',
-  'app.css .frame-wrap .stage .stage-handle:focus-visible': '.stage-handle:focus-visible::before',
+  'app.css .frame-wrap .stage .stage-handle:focus-visible': '.stage .stage-handle:focus-visible::before',
+  'lib/PictureEditor.svelte .pe-stage:focus-visible': '.pe-stage:focus-visible::after',
   'lib/ColorPicker.svelte :is(.cp-hue, .cp-alpha):focus-visible': ':is(.cp-hue, .cp-alpha):focus-visible::-webkit-slider-thumb',
   'lib/rows/Slider.svelte .slider:focus-visible': '.slider:focus-visible::-webkit-slider-thumb',
   'panels/phone/PhoneOutline.svelte .pc-sec > .pc-name:focus-visible': '.pc-sec:has(> .pc-name:focus-visible)',
@@ -49,12 +50,21 @@ const HANDED = {
 /** The only lines that stand outside a box: round a row that holds only a switch or a tick box, and round a box alone. */
 const OUTSIDE = ["app.css label:has(> input[type='checkbox']:focus-visible)"];
 
-test('the canvas\'s two bands are near-black and white, at least 9:1 against each other, and sent to the preview', () => {
-  assert.ok(contrast(FOCUS.inner, FOCUS.outer) >= 9, `${contrast(FOCUS.inner, FOCUS.outer).toFixed(1)}:1`);
+test('the canvas is sent the focus line\'s colour and a field\'s line, so its bars and menus draw the admin\'s own', () => {
   const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
-  assert.match(shell, /'focus-inner': FOCUS\.inner,\s*'focus-outer': FOCUS\.outer,/);
+  assert.match(shell, /focus: t\.focus,\s*'field-line': adminMore \? '2px' : '1px',/);
   const boot = readFileSync(join(ENGINE, 'urd.js'), 'utf8');
-  assert.match(boot, /'danger-edge-hover', 'focus-inner', 'focus-outer'/);
+  assert.match(boot, /'danger-edge-hover', 'focus', 'field-line'/);
+});
+
+test('a handle has two colours, near-black and white, at least 9:1 against each other and the same in every theme', () => {
+  assert.ok(contrast(HANDLE.light, HANDLE.dark) >= 9, `${contrast(HANDLE.light, HANDLE.dark).toFixed(1)}:1`);
+  for (const id of THEME_IDS) {
+    for (const scheme of ['dark', 'light']) {
+      const vars = cssVars(deriveTokens(fiveFor({ theme: id, scheme })));
+      assert.deepEqual([vars['--urd-handle-light'], vars['--urd-handle-dark']], [HANDLE.light, HANDLE.dark], `${id} ${scheme}`);
+    }
+  }
 });
 
 test('one rule draws the focus line on everything the keyboard reaches: 2 px on the control\'s own edge, at once, and a faint control at full strength', () => {
@@ -72,7 +82,9 @@ test('there is no ring anywhere in the admin: a focused control has the line on 
     const where = `${f} ${sel}`;
     if (f === 'app.css' && sel === SHARED) continue;
     const thumb = /::(?:-webkit-slider-thumb|-moz-range-thumb)$/.test(sel);
-    if (/(?:^|[;\s])box-shadow\s*:/.test(body) && !thumb) wrong.push(`${where}: a shadow round it`);
+    const shadow = body.match(/(?:^|[;\s])box-shadow\s*:\s*([^;]+)/)?.[1] ?? '';
+    const cased = shadow.split(/,\s*(?![^(]*\))/).every((band) => /^inset 0 0 0 [\d.]+px var\(--urd-handle-(?:light|dark)\)$/.test(band.trim()));
+    if (shadow && !thumb && !cased) wrong.push(`${where}: a shadow round it`);
     const outline = body.match(/(?:^|[;\s])outline\s*:\s*([^;]+)/)?.[1].trim();
     if (!outline) continue;
     if (/^none\b/.test(outline)) {
@@ -235,12 +247,118 @@ test('a question shows its first focus however it was opened, until the focus mo
   }
 });
 
-test('the chrome in the preview draws its ring in the colours the admin sends, and only the selection keeps an outline of its own', () => {
-  assert.match(PREVIEW, /\.urd-preview :is\(\.urd-edit-toolbar, [^)]+\) :focus-visible,\s*\.urd-preview \.urd-hint-chip:focus-visible \{\s*outline: 2px solid var\(--urd-admin-focus-outer, #ffffff\) !important;\s*outline-offset: var\(--urd-ring-offset, 2px\) !important;\s*box-shadow: var\(--urd-ring-shadow, 0 0 0 2px var\(--urd-admin-focus-inner, #151515\)\) !important;/);
-  const own = rulesOf('preview.css', PREVIEW).filter(([sel]) => /:focus/.test(sel))
-    .filter(([sel, body]) => /(?:^|[;\s])outline\s*:/.test(body) && !/\.urd-block/.test(sel) && !/!important/.test(body))
-    .map(([sel]) => sel);
-  assert.deepEqual(own, []);
+/** The preview's sheet and the chip's own, as rules. */
+const CANVAS = [...rulesOf('preview.css', PREVIEW), ...rulesOf('hint.css', readFileSync(join(ENGINE, 'hint.js'), 'utf8').match(/const HINT_CSS = `([^`]*)`/)[1])];
+/** The site's own words being written, a block taken hold of, and the seam brought into view: no control of the chrome's. */
+const ON_THE_PAGE = /contenteditable|\.urd-block(?:\.[\w-]+)*:focus$|\.urd-phone-seam:focus-within|\.urd-seam-grip:not\(/;
+
+test('one rule draws the same line on the bars and menus over the page, on the control\'s own edge, and nothing there draws a ring', () => {
+  assert.match(PREVIEW, /\.urd-preview :is\(\.urd-edit-toolbar, [^)]+\) :focus-visible,\s*\.urd-preview \.urd-hint-chip:focus-visible \{\s*outline: var\(--urd-line-w, 2px\) solid var\(--urd-line-system, var\(--urd-line, var\(--urd-admin-focus, #e8e8e8\)\)\) !important;\s*outline-offset: var\(--urd-line-in, calc\(var\(--urd-line-w, 2px\) \* -1\)\) !important;\s*opacity: 1 !important;\s*transition-duration: 0s !important;\s*\}/);
+  const wrong = CANVAS.filter(([sel]) => /:focus/.test(sel) && !ON_THE_PAGE.test(sel)).filter(([, body]) => /(?:^|[;\s])(?:box-shadow|background(?:-color|-image)?|border-color)\s*:/.test(body)).map(([sel]) => sel);
+  assert.deepEqual(wrong, [], 'the focus is the line alone, the fill kept');
+  assert.doesNotMatch(PREVIEW, /--urd-ring/);
+});
+
+test('no rule on the canvas gives the pointer and the focus the same look, in one rule or in two', () => {
+  const looks = (body) => body.split(';').map((line) => line.trim()).filter((line) => line && !/^(?:display|visibility|opacity|pointer-events)\s*:/.test(line));
+  const both = CANVAS.filter(([sel, body]) => /:hover/.test(sel) && /:focus/.test(sel) && looks(body).length).map(([sel]) => sel);
+  assert.deepEqual(both, []);
+  const bare = (sel, state) => listed(sel).flatMap(spread).filter((one) => state.test(one)).map((one) => one.replace(/:(?:hover|focus-visible|focus)/g, ''));
+  const pointed = CANVAS.filter(([sel]) => /:hover/.test(sel)).flatMap(([sel, body]) => bare(sel, /:hover/).map((one) => [one, looks(body)]));
+  const twice = CANVAS.filter(([sel]) => /:focus/.test(sel) && !ON_THE_PAGE.test(sel))
+    .flatMap(([sel, body]) => bare(sel, /:focus/).filter((one) => pointed.some(([other, lines]) => other === one && looks(body).some((line) => lines.includes(line)))));
+  assert.deepEqual(twice, []);
+});
+
+/** What is filled with the accent or the mark's yellow on the canvas and takes no focus. */
+const CANVAS_MARKS = ['.urd-phone-num', '.urd-phone-num-own', '.urd-phone-words', '.urd-mobile-pin', '.urd-sticky-badge', '.urd-edit-rotate', '.urd-handoff-mark', '.urd-sketch-btn'];
+
+test('a button on the canvas filled with the accent, the mark\'s yellow or the removal\'s red takes the line 2 px inside its edge, in the colour of its own words', () => {
+  const inside = CANVAS.filter(([, body]) => /--urd-line-in: -[34]px;/.test(body)).flatMap(([sel]) => listed(sel).flatMap(spread)).map(asks);
+  const words = CANVAS.filter(([, body]) => /--urd-line: currentColor;/.test(body)).flatMap(([sel]) => listed(sel).flatMap(spread)).map(asks);
+  const filled = CANVAS.filter(([, body]) => /(?:^|[;\s])background(?:-color)?\s*:\s*(?:#e2b84a|var\(--urd-(?:admin-(?:accent|danger)|color-accent)(?:, #\w+)?\))/.test(body))
+    .flatMap(([sel]) => listed(sel).flatMap(spread))
+    .filter((one) => !/::before$/.test(one) && !CANVAS_MARKS.some((mark) => asks(one).last.includes(mark)));
+  assert.ok(filled.length > 20, `${filled.length} filled buttons found`);
+  const holds = (turns, one) => turns.some((turn) => within(turn.last, one.last) && within(turn.all, one.all));
+  const wrong = filled.filter((sel) => !holds(inside, asks(sel)) || !holds(words, asks(sel)));
+  assert.deepEqual(wrong, []);
+});
+
+test('the block bar\'s look \"By area\" gives each area a shade its icons and the focus line show on at 3:1 or more, in every theme', () => {
+  const share = (area) => Number(CANVAS.find(([sel]) => sel === `.urd-preview .urd-bar-areas .urd-bar-${area} button`)[1].match(/background: color-mix\(in srgb, var\(--urd-admin-accent, #\w+\) (\d+)%, #(?:fff|000)\);/)[1]) / 100;
+  const mixed = (hex, part, toward) => `#${[1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * part + toward * (1 - part)).toString(16).padStart(2, '0')).join('')}`;
+  for (const id of THEME_IDS) {
+    for (const scheme of ['dark', 'light']) {
+      const { accent, onAccent } = deriveTokens(fiveFor({ theme: id, scheme }));
+      assert.ok(contrast(onAccent, mixed(accent, share('content'), 255)) >= 3, `Content, ${id} ${scheme}`);
+      assert.ok(contrast('#ffffff', mixed(accent, share('placement'), 0)) >= 3, `Placement, ${id} ${scheme}`);
+    }
+  }
+});
+
+test('the bar on a seam between two sections shows while the keyboard is on a button in it', () => {
+  const shown = CANVAS.find(([sel]) => listed(sel).includes('.urd-preview .urd-add-section:has(:focus-visible)'));
+  assert.match(shown?.[1] ?? '', /opacity: 1;/);
+});
+
+test('the help chip on a section\'s bar takes the line on its edge, though the round one on a block takes it inside its unseen bridge', () => {
+  assert.match(CANVAS.find(([sel]) => sel === '.urd-section-toolbar > .urd-hint-chip')?.[1] ?? '', /--urd-line-in: -2px;/);
+});
+
+test('a typed field on the canvas takes the thinner line the admin sends, the block search on the frame round it', () => {
+  for (const sel of ['.urd-cp-fields input', '.urd-preview .urd-preset-menu .urd-preset-search']) assert.match(CANVAS.find(([one]) => one === sel)[1], /--urd-line-w: var\(--urd-admin-field-line, 1px\);/, sel);
+  assert.match(PREVIEW, /\.urd-block-search:has\(input:focus-visible\) \{\s*outline: var\(--urd-admin-field-line, 1px\) solid var\(--urd-admin-focus, #e8e8e8\);/);
+  assert.match(PREVIEW, /\.urd-add-block-menu \.urd-block-search input:focus-visible \{\s*outline: none !important;/);
+});
+
+test('the block menu\'s walked row is framed as the focus, never filled, and one row at a time', () => {
+  const walked = CANVAS.filter(([sel]) => /\.urd-pick-active/.test(sel));
+  assert.equal(walked.length, 1);
+  assert.match(walked[0][1], /outline: 2px solid var\(--urd-line-system, var\(--urd-line, var\(--urd-admin-focus, #e8e8e8\)\)\);\s*outline-offset: var\(--urd-line-in, -2px\);/);
+  assert.doesNotMatch(walked[0][1], /background|border/);
+  const edit = readFileSync(join(ENGINE, 'preview-edit.js'), 'utf8');
+  assert.match(edit, /el\.classList\.toggle\('urd-pick-active', framed\);/);
+  assert.match(edit, /setPick\(tab, event\.detail === 0\);/, 'a press with the pointer marks the row without framing it');
+  assert.match(edit, /menu\.addEventListener\('focusin', \(event\) => \{\s*if \(event\.target !== searchInput\) clearPick\(\);/);
+});
+
+test('the canvas\'s colour picker shows its focus as the admin\'s: a slider by a thumb that grows, a swatch by the line with a hairline inside', () => {
+  const grown = CANVAS.filter(([sel, body]) => /slider-thumb|range-thumb/.test(sel) && /transform: scale\(1\.\d+\)/.test(body)).map(([sel]) => sel);
+  assert.deepEqual(grown, ['-webkit-slider', '-moz-range'].map((kind) => `.urd-cp :is(.urd-cp-hue, .urd-cp-alpha):focus-visible::${kind}-thumb`));
+  assert.match(PREVIEW, /\.urd-cp-token:focus-visible::before \{[^}]*border: 2px solid var\(--urd-admin-focus, #e8e8e8\);[^}]*outline: 1px solid var\(--urd-admin-surface, #151a23\);\s*outline-offset: -3px;/);
+});
+
+test('in forced colours the canvas\'s line is the system\'s highlight, what is chosen has a thicker border, a row out of use is grey, and what shows a colour keeps it', () => {
+  const block = PREVIEW.slice(PREVIEW.indexOf('@media (forced-colors: active)'));
+  assert.match(block, /^@media \(forced-colors: active\) \{\s*\.urd-preview \{\s*--urd-admin-focus: Highlight;\s*--urd-line-system: Highlight;\s*\}/);
+  assert.match(block, /\.urd-abm-tab\.on, \.urd-preset-rail button\.on, [^{]*\{\s*border: 2px solid CanvasText !important;/);
+  assert.match(block, /\.urd-cp :is\(\.urd-cp-token, \.urd-cp-area, \.urd-cp-hue, \.urd-cp-alpha\) \{\s*forced-color-adjust: none;/);
+  assert.match(block, /\.urd-ctx-item\[aria-disabled='true'\] \{\s*color: GrayText !important;/);
+  assert.match(readFileSync(join(ENGINE, 'color-picker.js'), 'utf8'), /probe\.style\.forcedColorAdjust = 'none';/, 'the theme\'s colours are read as they are, not as the system draws them');
+});
+
+test('a handle over a picture or beside the page is near-black with a white line at rest, and white and larger with the keyboard on it', () => {
+  const look = (file, sel) => ADMIN.filter(([f, one]) => f === file && plain(one) === sel).map(([, , body]) => body).join('\n');
+  const pill = look('app.css', '.stage-handle::before');
+  assert.match(pill, /background: var\(--urd-handle-dark\);\s*box-shadow: inset 0 0 0 1\.5px var\(--urd-handle-light\), 0 0 0 1\.5px var\(--urd-handle-dark\);/);
+  const lit = look('app.css', '.stage .stage-handle:focus-visible::before');
+  assert.match(lit, /background: var\(--urd-handle-light\);/);
+  const px = (body, what) => Number(body.match(new RegExp(`${what}: (\\d+)px`))[1]);
+  assert.ok(px(lit, 'width') >= px(pill, 'width') * 1.5 && px(lit, 'height') > px(pill, 'height'));
+  for (const [file, rest, focused, colour] of [
+    ['lib/ShapeWindow.svelte', '.sw-handle', '.sw-point-at:focus-visible .sw-handle', 'fill'],
+    ['lib/PictureEditor.svelte', '.pe-handle', '.pe-handle:focus-visible', 'background'],
+  ]) {
+    assert.match(look(file, rest), new RegExp(`${colour}: var\\(--urd-handle-dark\\);`), file);
+    assert.match(look(file, focused), new RegExp(`${colour}: .*var\\(--urd-handle-light\\)`), file);
+  }
+  assert.match(look('lib/ShapeWindow.svelte', '.sw-point-at:focus-visible .sw-knob'), /transform: scale\(1\.5\d*\);/);
+  assert.match(look('lib/PictureEditor.svelte', '.pe-handle:focus-visible'), /transform: scale\(1\.5\d*\);/);
+  assert.match(look('lib/ShapeWindow.svelte', '.sw-point-at.sel .sw-handle'), /fill: var\(--urd-color-stage-accent\);/, 'a selected point is filled with the accent');
+  const picture = readFileSync(`${SRC}lib/PictureEditor.svelte`, 'utf8');
+  assert.match(picture, /tabindex=\{corner \? 0 : undefined\} role=\{corner \? 'button' : undefined\} aria-label=\{corner \? cornerName\(handle\) : undefined\}/, 'the image editor\'s corners are reached with Tab');
+  assert.match(picture, /onkeydown=\{corner \? \(e\) => onCornerKey\(e, handle\) : undefined\}/, 'and moved with the arrow keys');
 });
 
 test('in forced colours a field drawn by its fill keeps a border, and every part drawn with a shadow has a border of its own or gets one there', () => {
@@ -258,6 +376,7 @@ test('in forced colours the focus is an outline in the system\'s highlight, and 
   assert.match(block, /:root \{ --urd-color-focus: Highlight !important; \}/, 'every line drawn in the focus line\'s own colour');
   assert.match(block, /:where\(:focus-visible, \[data-focus-shown\]:focus\):where\(:not\(svg \*\)\) \{ outline-color: Highlight !important; \}/, 'and one drawn in the colour of a button\'s words');
   assert.match(block, /:is\(button, a\)\[aria-expanded='true'\],\s*details\[open\] > summary,\s*:is\(button, a, \[role='option'\]\):is\(\[aria-pressed='true'\], \[aria-checked='true'\], \[aria-selected='true'\], \[aria-current='true'\]\):not\(\[role='switch'\], \.ss-row, \.pic, :has\(\.pic\)\) \{ border: 2px solid CanvasText !important; \}/);
+  assert.match(block, /\[aria-disabled='true'\] \{ color: GrayText !important; \}/, 'what is out of use is told by the system\'s grey');
   assert.match(block, /mask: var\(--urd-tick\) center \/ contain no-repeat;/, 'a worded button\'s tick before its words');
   assert.match(block, /\.pic \{ forced-color-adjust: none; border-color: CanvasText; \}\s*\.pic:has\(> \.chosen-tick\) \{ box-shadow: 0 0 0 2px Canvas, 0 0 0 4px CanvasText; \}/, 'a picture keeps its colours, with the system\'s frame');
 });

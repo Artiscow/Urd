@@ -97,7 +97,7 @@ test('no drop shadow is written out in the admin, whatever its blur: every float
   }
   const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
   assert.match(shell, /'shadow-menu': cssVars\(t\)\['--urd-shadow-menu'\],\s*'radius-control': CORNERS\[adminCorners\]\.control,\s*'radius-float': CORNERS\[adminCorners\]\.float,/);
-  assert.match(readFileSync(join(ENGINE, 'urd.js'), 'utf8'), /'focus-outer', 'shadow-menu', 'radius-control', 'radius-float'\]/);
+  assert.match(readFileSync(join(ENGINE, 'urd.js'), 'utf8'), /'field-line', 'shadow-menu', 'radius-control', 'radius-float'\]/);
 });
 
 test('«Corners» draws in app.css the corners the canvas is sent', () => {

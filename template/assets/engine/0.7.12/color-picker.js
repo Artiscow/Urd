@@ -239,6 +239,7 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   // The theme colours, read through a rendered probe so they follow the current theme and give light-dark()'s concrete side.
   const tokens = el2('div', 'urd-cp-tokens');
   const probe = el2('span');
+  probe.style.forcedColorAdjust = 'none';
   document.body.appendChild(probe);
   for (const [token, key] of THEME_TOKENS) {
     const name = ta(key);
@@ -271,7 +272,7 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   const savedRow = el2('div', 'urd-cp-tokens');
   const renderSaved = () => {
     savedRow.replaceChildren();
-    for (const hex of saved.slice(0, 12)) {
+    for (const [at, hex] of saved.slice(0, 12).entries()) {
       const wrap = el2('span', 'urd-cp-saved');
       wrap.appendChild(swatch(hex));
       const del = el2('button', 'urd-cp-del');
@@ -279,10 +280,12 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
       del.type = 'button';
       del.dataset.tip = ta('cp.removeSaved');
       del.setAttribute('aria-label', del.dataset.tip);
-      del.addEventListener('click', () => {
+      del.addEventListener('click', (event) => {
         saved = saved.filter((c) => c !== hex);
         localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
         renderSaved();
+        // Pressed with a key, the focus goes on to the colour that takes its place, or to the button that saves one.
+        if (event.detail === 0) ((savedRow.children[at] ?? savedRow.lastChild)?.firstChild ?? addSaved).focus();
       });
       wrap.appendChild(del);
       savedRow.appendChild(wrap);

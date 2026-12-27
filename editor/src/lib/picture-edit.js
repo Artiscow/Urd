@@ -244,11 +244,11 @@ const fourth = (v) => Math.round(v * 10000) / 10000;
 
 /**
  * The crop window with one of its eight handles dragged to a point: the handle's edges follow, the opposite ones hold, and a kept shape (`keep`) holds.
- * @param {{win: {left: number, top: number, width: number, height: number}, edge: {x: -1|0|1, y: -1|0|1}, point: {x: number, y: number}, keep?: number|null}} p
- *   win is the window where the drag began; edge the handle (-1 the left or top edge, 1 the right or bottom, 0 neither); point the pointer on the picture (0..1)
+ * @param {{win: {left: number, top: number, width: number, height: number}, edge: {x: -1|0|1, y: -1|0|1}, point: {x: number, y: number}, keep?: number|null, grow?: number}} p
+ *   win is the window as the drag began; edge the handle (-1 left or top, 1 right or bottom, 0 neither); point the pointer; grow the straightening's scale
  * @returns {{left: number, top: number, width: number, height: number}}
  */
-export function croppedWindow({ win, edge, point, keep = null }) {
+export function croppedWindow({ win, edge, point, keep = null, grow = 1 }) {
   const right = win.left + win.width;
   const bottom = win.top + win.height;
   let w = win.width;
@@ -270,15 +270,59 @@ export function croppedWindow({ win, edge, point, keep = null }) {
     w = Math.max(LEAST_SIDE, w);
     h = Math.max(LEAST_SIDE, h);
   }
+  const least = LEAST_SHARE / grow;
   const longer = Math.max(w, h);
-  if (longer < LEAST_SHARE) {
-    w *= LEAST_SHARE / longer;
-    h *= LEAST_SHARE / longer;
+  if (longer < least) {
+    w *= least / longer;
+    h *= least / longer;
   }
   // The handle's opposite edge holds; an axis the handle does not move keeps the window's middle.
   const left = edge.x < 0 ? right - w : edge.x > 0 ? win.left : win.left + (win.width - w) / 2;
   const top = edge.y < 0 ? bottom - h : edge.y > 0 ? win.top : win.top + (win.height - h) / 2;
   return { left: fourth(clamped(left, 0, 1 - w)), top: fourth(clamped(top, 0, 1 - h)), width: fourth(w), height: fourth(h) };
+}
+
+/**
+ * The crop window with a corner moved a step, the way it is seen to go and as far as there is room; the opposite corner holds.
+ * @param {{win: {left: number, top: number, width: number, height: number}, edge: {x: -1|1, y: -1|1}, dx: number, dy: number, keep?: number|null, turn?: {rotate?: number, flipX?: boolean, flipY?: boolean}, grow?: number}} p
+ *   dx and dy are the step on the screen, as a share of the picture's side along it; grow the straightening's scale
+ * @returns {{left: number, top: number, width: number, height: number}}
+ */
+export function steppedCorner({ win, edge, dx, dy, keep = null, turn = {}, grow = 1 }) {
+  const step = stepOnPicture(dx, dy, turn);
+  // Each side's longest: grown by the straightening around its middle, the window still lies inside the picture.
+  const longest = (held) => Math.min((2 * (1 - held)) / (grow + 1), grow > 1 ? (2 * held) / (grow - 1) : 1);
+  const room = {
+    x: Math.max(0, longest(edge.x < 0 ? 1 - win.left - win.width : win.left) - win.width),
+    y: Math.max(0, longest(edge.y < 0 ? 1 - win.top - win.height : win.top) - win.height),
+  };
+  const by = { x: step.x * edge.x, y: step.y * edge.y };
+  if (keep > 0) {
+    const share = Math.min(by.x ? by.x / win.width : by.y / win.height, room.x / win.width, room.y / win.height);
+    by.x = share * win.width;
+    by.y = share * win.height;
+  } else {
+    const least = (other) => (other < LEAST_SHARE / grow ? LEAST_SHARE / grow : LEAST_SIDE);
+    by.x = clamped(by.x, Math.min(0, least(win.height) - win.width), room.x);
+    by.y = clamped(by.y, Math.min(0, least(win.width) - win.height), room.y);
+  }
+  const point = {
+    x: (edge.x < 0 ? win.left : win.left + win.width) + by.x * edge.x,
+    y: (edge.y < 0 ? win.top : win.top + win.height) + by.y * edge.y,
+  };
+  return croppedWindow({ win, edge, point, keep, grow });
+}
+
+/**
+ * A step on the screen as a step along the picture's own axes, taken back through its quarter turn and mirrors.
+ * @param {number} dx
+ * @param {number} dy
+ * @param {{rotate?: number, flipX?: boolean, flipY?: boolean}} [turn]
+ * @returns {{x: number, y: number}}
+ */
+export function stepOnPicture(dx, dy, { rotate = 0, flipX = false, flipY = false } = {}) {
+  const [x, y] = { 90: [dy, -dx], 180: [-dx, -dy], 270: [-dy, dx] }[rotate] ?? [dx, dy];
+  return { x: flipX ? -x : x, y: flipY ? -y : y };
 }
 
 /**

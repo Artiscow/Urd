@@ -8,6 +8,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.12 - Keyboard focus on the canvas's bars and handles, and an image cropped with the arrow keys - 27 December 2026
+
+- The bars, menus and grips the engine draws over the page had the ring of two bands around what has focus. They take the admin's focus line, from one rule in `preview.css`, in the colour and at the field's width the admin sends the canvas (`focus` and `field-line` in `urd-admin-theme`).
+- Where a bar stands on glass, on white or in the site's own colours, the line is in the colour of the button's words, and on the accent and the removal's red it stands inside the button.
+- Some ten rules in `preview.css` gave the pointer and the focus one look; each has a look of its own. In the «+ New block» menu the row the arrow keys have come to is framed, where it was filled, and the walk goes on from a row reached with Tab.
+- The width handle beside the page, the shape window's points and the image editor's crop handles are near-black with a white line, so they show over any picture. With focus a handle is white and half larger, and a selected point is filled with the accent.
+- The image editor's corners could be moved by a drag alone. Tab comes to each, and the arrow keys move it, further with Shift, as one undo step; its tooltip and the guides say so.
+- On a picture that is turned or mirrored, the arrow keys moved the frame another way than they point; the frame goes the way it is seen to go.
+- In «+ New section» the bin on a template of one's own showed under the pointer alone; it shows when Tab comes to it too.
+- In forced colours the colour picker's area, hue and opacity lost their colours; they keep them. What is chosen on the canvas has a thicker border there, and what cannot be used is in the system's grey.
+- In the toolbar look «Small captions» the line cut the words under the icons; its buttons are 38 px high, 34 before.
+- The engine's own colour picker (`color-picker.js`), which nothing opens today, follows with the line, the grown thumbs and its colours in forced colours.
+- `tests/admin-focus.test.mjs` holds the canvas's line, its filled buttons, its fields and its handles, and finds a rule in `preview.css` that gives the pointer and the focus one look; `tests/picture-edit.test.mjs` holds the corners' steps on a picture turned and mirrored.
+- BACKLOG: «Keyboard focus by kind of control» is delivered whole, and the maps mark E59 and T117 the same.
+
+The independent review before the commit found these:
+
+1. The «?» on the bar of a section that shows its phone layout had the line across the question mark; it has it on the button's edge.
+2. The phone button, yellow while a block is hidden on the phone, and the calendar's pressed example button had the line at 1.5 to 1.9:1 and 1.7 to 3.6:1 in five toolbar looks. It stands inside them in the colour of their icons, and the test on filled buttons reads every filled part of the canvas in place of a list of names.
+3. At the smallest free crop, the arrow key that narrows it made it taller for each press; a side with no room stays where it is.
+4. On a straightened picture the corner's keys went on past the limit unseen, so the same number of presses back did nothing. The corner stops at the limit, and the smallest crop, by drag too, counts the straightening in.
+5. Enter on a corner closed the image editor; a corner keeps its Enter, as a button does.
+6. In the shape window the line round the icon turned black while the pointer rested on it; it stays white. The points and the box of tools under them shared a class name, and each has its own.
+7. In the toolbar look «By area», icons and line stood at 2.58 to 2.99:1 on the area «Content» in the light themes; its shade is darker, 3.29:1 at the least, and a test computes it in every theme.
+8. Two faults from before stood close by. Tab came to the grip between two sections while its bar was hidden; the bar shows. Words typed in the search of «+ New block» were black on a dark menu; they have the menu's text colour.
+9. In the engine's own colour picker the focus was lost when a saved colour was taken away; it goes to the next one.
+10. The test that a handle has the same two colours in every theme read one theme sixteen times; it reads all of them.
+
 ### 0.7.43.5.11 - Keyboard focus as a line on the control's own edge, and a tick on what is chosen - 27 December 2026
 
 - The ring of two bands around every focused control in the admin gives way to one line of 2 px on the control's own edge, drawn by one shared rule in `app.css` in a colour of its own in the themes (`--urd-color-focus`): the text's colour, or pure white or black where that is under 3:1. The control keeps its fill and its shadow, and an open group's head stands on the fill of what is chosen.

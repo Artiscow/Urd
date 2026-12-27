@@ -43,8 +43,8 @@ export const CORNERS = {
   large: { control: '12px', float: '18px' },
   full: { control: '999px', float: '24px' },
 };
-/** The two bands of the ring the canvas draws round its own controls, near-black inside and white outside, the same in every theme. */
-export const FOCUS = { inner: '#151515', outer: '#ffffff' };
+/** The two colours of a handle over a picture or beside the page, the same in every theme: near-black with a white line at rest, white with the keyboard on it. */
+export const HANDLE = { light: '#ffffff', dark: '#151515' };
 /** The strongest wash a status colour stands on behind its own words. */
 export const STATUS_WASH = 0.14;
 
@@ -259,6 +259,8 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-on-mark': t.onMark,
     '--urd-color-ok': t.ok,
     '--urd-color-focus': t.focus,
+    '--urd-handle-light': HANDLE.light,
+    '--urd-handle-dark': HANDLE.dark,
     '--urd-color-select': selection === 'accent' ? t.accent : SELECTION_BLUE,
     ...Object.fromEntries(depth.shade.map((a, i) => [`--urd-shade-${i + 1}`, `rgb(0 0 0 / ${a}%)`])),
     '--urd-scrim': `rgb(0 0 0 / ${depth.scrim}%)`,

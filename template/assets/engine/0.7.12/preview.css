@@ -2,13 +2,34 @@
  * The preview's own rules, which a visitor's page never draws: each needs `.urd-preview` or a class only the editing layer writes.
  */
 /* The editing layer's own parts (colour picker, set bar, selection frame, seams, drag cursor, scrollbar) first, so the rules below win at equal specificity. */
-/* The admin's focus ring on the chrome drawn in the preview, a near-black band inside a white outline (ADR-0038 decision 4) */
+/* The keyboard's focus on the chrome drawn in the preview: one line on the control's own edge, in the colour the admin sends (ADR-0038 decision 4) */
 .urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu) :focus-visible,
 .urd-preview .urd-hint-chip:focus-visible {
-  outline: 2px solid var(--urd-admin-focus-outer, #ffffff) !important;
-  outline-offset: var(--urd-ring-offset, 2px) !important;
-  box-shadow: var(--urd-ring-shadow, 0 0 0 2px var(--urd-admin-focus-inner, #151515)) !important;
+  outline: var(--urd-line-w, 2px) solid var(--urd-line-system, var(--urd-line, var(--urd-admin-focus, #e8e8e8))) !important;
+  outline-offset: var(--urd-line-in, calc(var(--urd-line-w, 2px) * -1)) !important;
+  opacity: 1 !important;
   transition-duration: 0s !important;
+}
+
+/* In forced colours: the line in the system's highlight, a thicker border on what is chosen, grey words on a row out of use, and what shows a colour keeps it */
+@media (forced-colors: active) {
+  .urd-preview {
+    --urd-admin-focus: Highlight;
+    --urd-line-system: Highlight;
+  }
+
+  .urd-preview :is(.urd-abm-tab.on, .urd-preset-rail button.on, .urd-dd-menu .selected, .urd-edit-toolbar [aria-pressed='true']) {
+    border: 2px solid CanvasText !important;
+  }
+
+  .urd-ctx-item[aria-disabled='true'] {
+    color: GrayText !important;
+  }
+
+  .urd-cp :is(.urd-cp-token, .urd-cp-area, .urd-cp-hue, .urd-cp-alpha) {
+    forced-color-adjust: none;
+    border-color: CanvasText;
+  }
 }
 
 /* The admin's fonts for the chrome drawn in the preview: the platform's own named before system-ui (ADR-0038 decision 5) */
@@ -149,6 +170,19 @@
   box-shadow: 0 0 0 1px rgb(0 0 0 / 45%);
 }
 
+/* At the keyboard's focus a slider's thumb grows, and the track takes no line */
+.urd-preview .urd-cp :is(.urd-cp-hue, .urd-cp-alpha):focus-visible {
+  outline: none !important;
+}
+
+.urd-cp :is(.urd-cp-hue, .urd-cp-alpha):focus-visible::-webkit-slider-thumb {
+  transform: scale(1.55);
+}
+
+.urd-cp :is(.urd-cp-hue, .urd-cp-alpha):focus-visible::-moz-range-thumb {
+  transform: scale(1.55);
+}
+
 /* The alpha slider: checkerboard + color gradient are set inline (they follow the color) */
 .urd-cp-alpha {
   width: 100%;
@@ -182,6 +216,7 @@
 }
 
 .urd-cp-fields input {
+  --urd-line-w: var(--urd-admin-field-line, 1px);
   font: 12px/1.3 var(--urd-chrome-mono);
   color: inherit;
   background: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 6%, transparent);
@@ -227,12 +262,29 @@
 }
 
 .urd-cp-token {
+  position: relative;
   width: 20px;
   height: 20px;
   border-radius: 50%;
   border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 35%, transparent);
   cursor: pointer;
   padding: 0;
+}
+
+/* A swatch takes the line on its own edge, with a hairline of the panel's colour inside it, so it shows on a swatch of any colour */
+.urd-preview .urd-cp .urd-cp-token:focus-visible {
+  outline: none !important;
+}
+
+.urd-cp-token:focus-visible::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border: 2px solid var(--urd-admin-focus, #e8e8e8);
+  border-radius: inherit;
+  outline: 1px solid var(--urd-admin-surface, #151a23);
+  outline-offset: -3px;
+  pointer-events: none;
 }
 
 .urd-cp-label-row {
@@ -283,6 +335,8 @@
   border-radius: 50%;
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
+  --urd-line: currentColor;
+  --urd-line-in: -3px;
   font-size: 12px;
   line-height: 1;
   cursor: pointer;
@@ -290,7 +344,7 @@
   word-spacing: 0.117em;
 }
 
-.urd-cp-del:is(:hover, :focus-visible) {
+.urd-cp-del:hover {
   background: var(--urd-admin-danger-hover, #7a222a);
   border-color: var(--urd-admin-danger-edge-hover, #9a3a42);
 }
@@ -299,7 +353,7 @@
   --urd-icon: 9px;
 }
 
-.urd-cp-saved:hover .urd-cp-del {
+.urd-cp-saved:is(:hover, :focus-within) .urd-cp-del {
   display: flex;
 }
 
@@ -353,9 +407,11 @@ body.urd-marqueeing {
 .urd-multi-toolbar .urd-multi-delete {
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
-.urd-multi-toolbar .urd-multi-delete:is(:hover, :focus-visible) {
+.urd-multi-toolbar .urd-multi-delete:hover {
   background: var(--urd-admin-danger-hover, #7a222a);
 }
 
@@ -784,10 +840,10 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent);
 }
 
-/* The row the arrow keys have walked to, a shade stronger than hover. */
+/* The row the arrow keys have walked to, framed as the keyboard's focus while the caret stays in the search field */
 .urd-preview .urd-add-block-menu button.urd-pick-active {
-  border-color: var(--urd-color-accent);
-  background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
+  outline: 2px solid var(--urd-line-system, var(--urd-line, var(--urd-admin-focus, #e8e8e8)));
+  outline-offset: var(--urd-line-in, -2px);
 }
 
 /* A group's row in the list: borderless, and filled with the accent while its blocks are shown */
@@ -814,6 +870,8 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   border-color: var(--urd-color-accent);
   background: var(--urd-color-accent);
   color: var(--urd-color-bg);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
   font-weight: 600;
 }
 
@@ -1397,12 +1455,16 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 .urd-preview .urd-edit-toolbar .urd-edit-decor.on {
   background: #e2b84a;
   color: #1a1508;
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
 /* The calendar's example events on the block toolbar, pressed while they stand in for its own events (preview-edit.js exampleButton) */
 .urd-preview .urd-edit-toolbar .urd-edit-examples[aria-pressed="true"] {
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
 /* The pin marker on a block pinned on the phone: the sticky pin's shape in yellow, half over the block's top left corner. */
@@ -1632,19 +1694,14 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   word-spacing: 0.117em;
 }
 
-.urd-preview .urd-ctx-item:hover,
-.urd-preview .urd-ctx-item:focus-visible {
+.urd-preview .urd-ctx-item:not(.urd-ctx-danger, [aria-disabled='true']):hover {
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
-.urd-preview .urd-ctx-item:focus-visible {
-  --urd-ring-offset: -2px;
-  --urd-ring-shadow: inset 0 0 0 4px var(--urd-admin-focus-inner, #151515);
-}
-
-.urd-preview .urd-ctx-item:hover kbd,
-.urd-preview .urd-ctx-item:focus-visible kbd {
+.urd-preview .urd-ctx-item:not([aria-disabled='true']):hover kbd {
   opacity: 0.9;
 }
 
@@ -1656,10 +1713,11 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 .urd-preview .urd-ctx-danger {
   color: var(--urd-admin-on-danger, #ffd4d4);
   background: var(--urd-admin-danger, #5e1c22);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
-.urd-preview .urd-ctx-danger:hover,
-.urd-preview .urd-ctx-danger:focus-visible {
+.urd-preview .urd-ctx-danger:hover {
   color: var(--urd-admin-on-danger, #ffd4d4);
   background: var(--urd-admin-danger-hover, #7a222a);
 }
@@ -1668,8 +1726,9 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   flex: none;
 }
 
-.urd-preview .urd-ctx-item[aria-disabled="true"] {
-  opacity: 0.45;
+/* A row out of use has faint words, and takes the focus's line at full strength */
+.urd-preview .urd-ctx-item[aria-disabled='true'] {
+  color: color-mix(in srgb, var(--urd-admin-text, #e9ebf2) 45%, transparent);
   cursor: default;
 }
 
@@ -1696,6 +1755,8 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border-radius: min(var(--urd-admin-radius-control, 7px), 7px);
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
   font-size: 14px;
   line-height: 1;
   padding: 0 6px;
@@ -1772,16 +1833,22 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 .urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) button {
   background: transparent;
   color: var(--urd-admin-text, #e2e5e8);
+  --urd-line: var(--urd-admin-focus, #e8e8e8);
+  --urd-line-in: -2px;
 }
 
 .urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) .urd-edit-lead {
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
 .urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) .urd-edit-delete {
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
 /* By area: the tools in three joined clusters, Content, Style and Placement, each its own shade of the accent */
@@ -1799,17 +1866,12 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border-left: 1px solid rgb(0 0 0 / 16%);
 }
 
-.urd-preview .urd-bar-areas .urd-bar-cluster button:focus-visible {
-  --urd-ring-offset: -2px;
-  --urd-ring-shadow: inset 0 0 0 4px var(--urd-admin-focus-inner, #151515);
-}
-
 .urd-preview .urd-bar-areas .urd-bar-cluster button:first-child {
   border-left: 0;
 }
 
 .urd-preview .urd-bar-areas .urd-bar-content button {
-  background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 62%, #fff);
+  background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 75%, #fff);
 }
 
 .urd-preview .urd-bar-areas .urd-bar-placement button {
@@ -1821,7 +1883,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 .urd-preview .urd-bar-captions button {
   flex-direction: column;
   gap: 2px;
-  height: 34px;
+  height: 38px;
   min-width: 40px;
 }
 
@@ -1834,12 +1896,13 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 }
 
 .urd-preview .urd-bar-captions .urd-edit-lead {
-  height: 34px;
+  height: 38px;
 }
 
 /* Glass: the strip frosted, the page showing through it; the accent glass, the default, keeps the main act in the admin's accent. */
 .urd-preview .urd-edit-toolbar:is(.urd-bar-glass, .urd-bar-glass-accent, .urd-bar-glass-capsule) button {
   color: #fff;
+  --urd-line: currentColor;
 }
 
 .urd-preview .urd-edit-toolbar:is(.urd-bar-glass, .urd-bar-glass-capsule) .urd-edit-lead {
@@ -1900,9 +1963,10 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 
 .urd-preview .urd-edit-toolbar.urd-bar-white button {
   color: #23272c;
+  --urd-line: currentColor;
 }
 
-.urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) .urd-edit-delete:is(:hover, :focus-visible) {
+.urd-preview .urd-edit-toolbar:is(.urd-bar-strip, .urd-bar-glass, .urd-bar-glass-accent, .urd-bar-capsule, .urd-bar-glass-capsule, .urd-bar-capsule-areas, .urd-bar-large-capsule, .urd-bar-soft, .urd-bar-white) .urd-edit-delete:hover {
   background: var(--urd-admin-danger-hover, #7a222a);
 }
 
@@ -1922,11 +1986,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border-radius: var(--urd-admin-radius-control, 7px);
 }
 
-/* A tool on the block's bar under the pointer or at the keyboard's focus: a veil of its drawing's colour over the look's ground; the bin keeps its red below. */
-.urd-preview .urd-edit-toolbar button:not(.urd-edit-delete, :disabled):focus-visible {
-  background-image: linear-gradient(color-mix(in srgb, currentColor 18%, transparent), color-mix(in srgb, currentColor 18%, transparent));
-}
-
+/* A tool on the block's bar under the pointer: a veil of its drawing's colour over the look's ground; the bin keeps its red below. */
 @media (hover: hover) {
   .urd-preview .urd-edit-toolbar button:not(.urd-edit-delete, :disabled):hover {
     background-image: linear-gradient(color-mix(in srgb, currentColor 18%, transparent), color-mix(in srgb, currentColor 18%, transparent));
@@ -1938,9 +1998,11 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   cursor: pointer;
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
-.urd-preview .urd-edit-toolbar .urd-edit-delete:is(:hover, :focus-visible) {
+.urd-preview .urd-edit-toolbar .urd-edit-delete:hover {
   background: var(--urd-admin-danger-hover, #7a222a);
 }
 
@@ -2229,6 +2291,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 .urd-preview .urd-section:hover + .urd-add-section,
 .urd-preview .urd-add-section:has(+ .urd-section:hover),
 .urd-preview .urd-add-section:has(.urd-seam-active),
+.urd-preview .urd-add-section:has(:focus-visible),
 .urd-preview .urd-phone-seam:focus-within {
   opacity: 1;
   pointer-events: auto;
@@ -2343,6 +2406,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 .urd-preview .urd-add-section .urd-seam-grip > button.urd-seam-on {
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
 }
 
 .urd-preview .urd-seam-grip:not(:hover, :focus-within, .urd-seam-active) > .urd-seam-tab {
@@ -2532,6 +2597,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 }
 
 .urd-preview .urd-preset-menu .urd-preset-search {
+  --urd-line-w: var(--urd-admin-field-line, 1px);
   flex: 1;
   min-width: 0;
   border: 1px solid color-mix(in srgb, var(--urd-color-text) 18%, transparent);
@@ -2540,13 +2606,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   color: inherit;
   font: 12px var(--urd-chrome-font);
   padding: 5px 8px;
-  outline: none;
   letter-spacing: 0.033em;
   word-spacing: 0.117em;
-}
-
-.urd-preview .urd-preset-menu .urd-preset-search:focus {
-  border-color: var(--urd-admin-accent, #5f6a75);
 }
 
 .urd-preview .urd-preset-content {
@@ -2571,6 +2632,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 /* Both forms of the picker are counter-scaled like the section toolbar and drop clear of it (--urd-picker-clear); the bottom margin gives the drop back. */
 .urd-preview .urd-layout-strip,
 .urd-preview .urd-layout-menu {
+  --urd-line: currentColor;
   --urd-picker-scale: var(--urd-chrome-scale, 1);
   --urd-picker-drop: calc(var(--urd-picker-clear, 33px) * (var(--urd-picker-scale) - 1) + 6px * var(--urd-picker-scale));
   top: calc(var(--urd-nav-h-base, var(--urd-nav-h, 56px)) + (var(--urd-picker-clear, 33px) + 14px) * var(--urd-picker-scale));
@@ -2741,6 +2803,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   gap: 6px;
   border: 1px solid color-mix(in srgb, var(--urd-color-text) 20%, transparent);
   border-radius: 7px;
+  color: var(--urd-color-text);
   padding: 5px 8px;
 }
 
@@ -2754,9 +2817,18 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   background: transparent;
   color: inherit;
   font: 13px var(--urd-chrome-font);
-  outline: none;
   width: 100%;
   min-width: 0;
+}
+
+/* The field's frame takes the line in place of the bare field inside it */
+.urd-preview .urd-block-search:has(input:focus-visible) {
+  outline: var(--urd-admin-field-line, 1px) solid var(--urd-admin-focus, #e8e8e8);
+  outline-offset: calc(var(--urd-admin-field-line, 1px) * -1);
+}
+
+.urd-preview .urd-add-block-menu .urd-block-search input:focus-visible {
+  outline: none !important;
 }
 
 .urd-preview .urd-add-block-menu.urd-searching > :not(.urd-block-search):not(.urd-block-hits),
@@ -2861,14 +2933,16 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   cursor: pointer;
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
+  --urd-line: currentColor;
+  --urd-line-in: -4px;
   line-height: 0;
 }
 
-.urd-preview .urd-template-card:hover .urd-template-delete {
+.urd-preview .urd-template-card:is(:hover, :focus-within) .urd-template-delete {
   display: block;
 }
 
-.urd-preview .urd-preset-menu .urd-template-delete:is(:hover, :focus-visible) {
+.urd-preview .urd-preset-menu .urd-template-delete:hover {
   background: var(--urd-admin-danger-hover, #7a222a);
 }
 
@@ -3006,6 +3080,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   border-radius: var(--urd-admin-radius-control, 7px);
   background: color-mix(in srgb, var(--urd-color-surface) 85%, transparent);
   color: var(--urd-color-text);
+  --urd-line: currentColor;
   font-size: 13px;
   line-height: 1;
   padding: 5px 8px;
@@ -3019,15 +3094,17 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
 .urd-preview .urd-section-toolbar button:hover {
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
+  --urd-line-in: -4px;
 }
 
 /* The section's delete: the bin on the removal's red of every removal, lighter on hover, bright red while armed (preview-edit.js armedButton). */
 .urd-preview .urd-section-toolbar button.urd-sec-delete {
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
+  --urd-line-in: -4px;
 }
 
-.urd-preview .urd-section-toolbar button.urd-sec-delete:is(:hover, :focus-visible) {
+.urd-preview .urd-section-toolbar button.urd-sec-delete:hover {
   background: var(--urd-admin-danger-hover, #7a222a);
   color: var(--urd-admin-on-danger, #ffd4d4);
 }

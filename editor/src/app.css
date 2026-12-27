@@ -208,6 +208,13 @@
     .pic:has(> .chosen-tick) { box-shadow: 0 0 0 2px Canvas, 0 0 0 4px CanvasText; }
     .chosen-tick { color: CanvasText; background: Canvas; box-shadow: 0 0 0 1.5px CanvasText; }
 
+    /* What is out of use has the system's grey words */
+    [aria-disabled='true'] { color: GrayText !important; }
+
+    /* A handle is drawn by its edge, in the highlight at the keyboard's focus */
+    .stage-handle::before { border: 2px solid CanvasText; }
+    .stage-handle:focus-visible::before { border-color: Highlight; }
+
     /* A switch and a tick box draw their edge, knob and tick in the system's own colours, a thicker edge while on */
     input[type='checkbox'] { forced-color-adjust: none; border-color: CanvasText !important; background: Canvas !important; }
     input[type='checkbox']:is(:checked, :indeterminate) { border-width: 2px !important; }
@@ -4989,10 +4996,11 @@
   }
   /* The width handle: a bar beside the canvas's right edge, or inside it where the stage lacks room; its readout and the phone breakpoint's mark show in a drag. */
   .stage-handle:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
+    --pill-x: calc(50% - 2px);
     position: absolute;
     top: 0;
     right: 0;
-    width: 10px;
+    width: 12px;
     height: 100%;
     padding: 0;
     border: 0;
@@ -5001,43 +5009,48 @@
     cursor: ew-resize;
     z-index: 3;
   }
-  /* The handle is drawn as a pill (::before) with a grip of dots (::after), a column two px wide centred in it */
+  /* The handle is a near-black pill (::before) with a white line and three dots (::after), in the two colours that show over any page */
   .stage-handle::before,
   .stage-handle::after {
     content: '';
     position: absolute;
     top: 50%;
-    left: 50%;
+    left: var(--pill-x);
     transform: translate(-50%, -50%);
   }
   .stage-handle::before {
     box-sizing: border-box;
-    width: 10px;
-    height: 44px;
-    border: 1px solid color-mix(in srgb, var(--urd-color-text) 24%, transparent);
+    width: 12px;
+    height: 52px;
     border-radius: 999px;
-    background: var(--urd-color-surface);
+    background: var(--urd-handle-dark);
+    box-shadow: inset 0 0 0 1.5px var(--urd-handle-light), 0 0 0 1.5px var(--urd-handle-dark);
   }
   .stage-handle::after {
-    width: 2px;
-    height: 26px;
-    background: radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--urd-color-text) 60%, transparent) 1px, transparent 1px) 0 0 / 2px 6px repeat-y;
+    --dot: var(--urd-handle-light);
+    width: 3px;
+    height: 19px;
+    background: radial-gradient(circle at 1.5px 1.5px, var(--dot) 1.4px, transparent 1.7px) 0 0 / 3px 8px repeat-y;
   }
   .stage-handle.out:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .choice *, .step-field *)) {
-    right: -18px;
+    --pill-x: 50%;
+    right: -20px;
   }
   .stage-handle:hover::before,
   .stage.dragging .stage-handle::before {
-    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-handle-light) 30%, var(--urd-handle-dark));
   }
-  /* The keyboard's focus line stands on the pill's edge */
-  .stage-handle:focus-visible::before {
-    outline: 2px solid var(--urd-color-focus);
-    outline-offset: -2px;
+  /* At the keyboard's focus the pill is white and half larger, growing in over the page where it stands on the page's edge */
+  .stage-handle:not(.out):focus-visible {
+    --pill-x: calc(50% - 5px);
   }
-  .stage-handle:hover::after,
-  .stage.dragging .stage-handle::after {
-    background-image: radial-gradient(circle at 1px 1px, var(--urd-color-accent) 1px, transparent 1px);
+  .stage .stage-handle:focus-visible::before {
+    width: 18px;
+    height: 60px;
+    background: var(--urd-handle-light);
+  }
+  .stage-handle:focus-visible::after {
+    --dot: var(--urd-handle-dark);
   }
   .stage.dragging iframe { pointer-events: none; }
   .stage-readout {
