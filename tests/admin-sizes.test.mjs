@@ -9,7 +9,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
 import { escapeRegExp, styleOf, withoutCssComments } from './_markup.mjs';
-import { CORNERS } from '../editor/src/lib/admin-themes.js';
+import { CORNERS, THEMES, canvasColours, cssVars, deriveTokens } from '../editor/src/lib/admin-themes.js';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const ENGINE = fileURLToPath(ENGINE_DIR);
@@ -100,8 +100,11 @@ test('no drop shadow is written out in the admin, whatever its blur: every float
     assert.match(body, /box-shadow: var\(--urd-admin-shadow-menu, /, menu);
     assert.match(body, /border-radius: var\(--urd-admin-radius-float, 12px\);/, menu);
   }
-  const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
-  assert.match(shell, /'shadow-menu': cssVars\(t\)\['--urd-shadow-menu'\],\s*'radius-control': CORNERS\[adminCorners\]\.control,\s*'radius-float': CORNERS\[adminCorners\]\.float,/);
+  const t = deriveTokens(THEMES.grey.dark);
+  for (const corners of Object.keys(CORNERS)) {
+    const sent = canvasColours(t, { corners });
+    assert.deepEqual([sent['shadow-menu'], sent['radius-control'], sent['radius-float']], [cssVars(t)['--urd-shadow-menu'], CORNERS[corners].control, CORNERS[corners].float], corners);
+  }
   assert.match(readFileSync(join(ENGINE, 'urd.js'), 'utf8'), /'field-line', 'shadow-menu', 'radius-control', 'radius-float'\]/);
 });
 
@@ -122,5 +125,4 @@ test('the canvas\'s bars take the admin\'s corners and menu shadow in every look
   const shadows = bars.flatMap(([sel, body]) => [...body.matchAll(/box-shadow:\s*([^;}]+)/g)].map((m) => [sel, m[1].trim()]))
     .filter(([, v]) => /\d+px\s+\d+px\s+\d+px\s+rgb/.test(v) && !v.startsWith('var(--urd-admin-shadow-menu,'));
   assert.deepEqual(shadows.map(([sel, v]) => `${sel}: ${v}`), []);
-  assert.match(readFileSync(`${SRC}state/shell.svelte.js`, 'utf8'), /'radius-control': CORNERS\[adminCorners\]\.control,/);
 });

@@ -15,10 +15,10 @@ export const EXTRA_MODES = ['menu', 'shown'];
 /** How a look is chosen in the menus and the panels (lib/kit/LookChoice.svelte): a row that opens the design picker, or the designs' pictures in place. */
 export const DESIGN_CHOICES = ['row', 'inline'];
 
-/** The bar on a block and a section (preview-edit.js barForm): each menu group a tool, every action, tools that open small panels, or the block's acts and ⋮. */
+/** The bar on a block and a section (barForm in canvas-bar.js): each menu group a tool, every action, tools that open small panels, or the block's acts and ⋮. */
 export const TOOLBAR_FORMS = ['groups', 'full', 'panels', 'short'];
 
-/** The bar's looks (preview-edit.js barLook), the default first. */
+/** The bar's looks (barLook in canvas-bar.js), the default first. */
 export const TOOLBAR_LOOKS = ['glass-accent', 'squares', 'strip', 'areas', 'captions', 'glass', 'large', 'capsule', 'white', 'glass-capsule', 'capsule-areas', 'large-capsule', 'soft'];
 
 /** The looks that set the tools apart by area, which hold only for the forms whose tools belong to areas. */
@@ -28,10 +28,10 @@ export const TOOL_FORMS = ['panels', 'groups'];
 /** Whether the phone button stands on a bar that otherwise leaves it to the right-click menu (every form but the full bar), shown by default. */
 export const TOOLBAR_PHONES = ['on', 'off'];
 
-/** Where the bars on a block and a section stand in the phone view (preview-edit.js phoneBars): on the page by default, beside the phone, or both. */
+/** Where the bars on a block and a section stand in the phone view (phoneBars in canvas-bar.js): on the page by default, beside the phone, or both. */
 export const TOOLBAR_PHONE_PLACES = ['canvas', 'beside', 'both'];
 
-/** How large the bar is drawn (preview-edit.js barSize), regular by default: small, regular, medium and large. */
+/** How large the bar is drawn (barSize in canvas-bar.js), regular by default: small, regular, medium and large. */
 export const TOOLBAR_SIZES = ['regular', 'small', 'medium', 'large'];
 
 /** Whether the gear stands on a bar whose tools open the settings themselves (the forms of TOOL_FORMS), on by default; the other forms always have it. */

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { ENGINE_DIR, engineImport } from './_engine.mjs';
+import { CANVAS_MODULES, ENGINE_DIR, engineImport } from './_engine.mjs';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
@@ -17,7 +17,7 @@ const SET = readFileSync(join(ENGINE, 'admin-icons.js'), 'utf8');
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
 const FILES = walk(SRC).filter((f) => /\.(js|svelte|css)$/.test(f)).map((f) => f.slice(SRC.length)).sort();
 /** The canvas's chrome in the engine: the editing layer, its bars and menus, the pickers it opens, and the add menu's kinds. */
-const CHROME = ['preview-edit.js', 'bar-tools.js', 'block-palette.js', 'color-picker.js', 'dropdown.js', 'hint.js', 'tip.js'];
+const CHROME = [...CANVAS_MODULES, 'bar-tools.js', 'block-palette.js', 'color-picker.js', 'dropdown.js', 'hint.js', 'tip.js'];
 const sourceOf = (where) => (where.startsWith('engine/') ? readFileSync(join(ENGINE, where.slice(7)), 'utf8') : readFileSync(SRC + where, 'utf8'));
 const SOURCES = [...FILES.filter((f) => !f.endsWith('.css')), ...CHROME.map((f) => `engine/${f}`)];
 
@@ -62,6 +62,7 @@ const PICTURE_RULES = [
   'lib/kit/MarkPicker.svelte .mp-svg :global(svg)',
   'lib/kit/MarkPicker.svelte .mp-cell svg:not(.urd-i)',
   'lib/SavedRows.svelte .saved-pic :global(svg)',
+  'lib/ShapeWindow.svelte .sw-canvas > svg',
   'panels/SectionsPanel.svelte .section-pic :global(svg)',
   'settings/SettingControl.svelte .st-pic > :global(svg)',
   'shell/DraftsWindow.svelte .dw-pic :global(svg)',

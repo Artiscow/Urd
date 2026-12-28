@@ -8,6 +8,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.20 - The canvas's bars, menus and handles on the kit's page - 28 December 2026
+
+- What stands over the page on the canvas was seen only in the admin, on a page with the right block selected. The kit's page shows it under «On the canvas», in twelve pieces: the bars, the menu, the text toolbar, the handles, the grip between two sections, the dropdown, the help card and the colour picker. Each is drawn by the code the admin uses, in the page's look (`editor/kit/Canvas.svelte`).
+- The engine drew its bars, its menu, its handles and the grip inside `preview-edit.js`. Each stands in a module of its own: `canvas-bar.js`, `block-bar.js`, `section-bar.js`, `set-bar.js`, `canvas-menu.js`, `block-handles.js` and `seam-grip.js`. They look and work as before.
+- The handles over a picture, over a shape and beside the page were drawn in three places. They are one piece of the kit (`Handle.svelte`), as KF7a draws them.
+- The colours the admin sends the canvas were put together where the kit's page could not reach them. `canvasColours` in `admin-themes.js` does it for both.
+- `scripts/boards.mjs` takes its picture of a piece on the canvas once the piece is drawn.
+- `tests/admin-tooltip.test.mjs` did not find the tooltips of the bars and the handles that are written as a key alone. It finds them, and the six that are longer than a name stand on a list that only shrinks.
+- `tests/kit-page.test.mjs` holds that each of the canvas's modules is a piece on the page, and that the sample menus there have the rows the engine gives, with their keys.
+- BACKLOG: the step is delivered. The outline round a selected block and the handles that size and turn it, which no step named, stand in «One bar for each selection», and words cut off in the canvas's colour picker and in the text toolbar stand under Bugs.
+
+The independent review before the commit found these:
+
+1. The test that each button on the canvas with a picture alone has a name for a screen reader no longer read the bars' buttons, so a bar without names passed it. It reads them again (`tests/admin-tooltip.test.mjs`).
+2. A change to one of the new modules alone ran few of the tests that hold it in the quick round. `scripts/verify.mjs` runs every test that reads the canvas's modules by their list.
+3. «Bars beside the phone» on the kit's page had the grip, which the admin leaves out there, and its menu had no keys. It is drawn as in the admin.
+4. The pill beside the page let go as soon as a finger dragged it, since the browser took the touch for a scroll. It follows the finger, and keeps its lighter fill until the finger is lifted.
+5. In the system's high-contrast colours a handle with the focus had a thinner edge than before. It has an edge of 2 px in the system's highlight.
+6. `scripts/boards.mjs` could wait for ever where a piece's page had not begun to load. It looks again.
+7. Six items in the new test batch asked for what is not there, as a «Draw» button and a ⋮ on the site's menu. They say what there is.
+8. ARCHITECTURE, a test and a comment said that something moved stands in `preview-edit.js`, or named a function that is gone. They name the new place.
+
 ### 0.7.43.5.19 - Menus, windows, pickers and help cards as pieces of the kit, its third level - 28 December 2026
 
 - A menu, a window, a panel's head, the search's list, an empty list and an error each had a look where it was drawn. Each is one component in `editor/src/lib/kit/`, built from the kit's controls and rows, and stands on the kit's page. The menus and windows the admin still draws by hand move over with the steps that rebuild their place, and those no step named are written into BACKLOG.

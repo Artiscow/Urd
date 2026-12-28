@@ -153,6 +153,10 @@ function select(paths) {
     if (path.startsWith('editor/src/') && /\.(svelte|js)$/.test(path)) {
       for (const t of all) if (t.text.includes("import('svelte/server')")) tests.set(t.name, `renders the editor (${name})`);
     }
+    // A test that reads the canvas's modules by their shared list (CANVAS_MODULES in tests/_engine.mjs) stands for each of them.
+    if (path.startsWith(ENGINE_DIR) && canvasModules().includes(path.slice(ENGINE_DIR.length))) {
+      for (const t of all) if (t.text.includes('CANVAS_MODULES')) tests.set(t.name, `reads the canvas's modules (${name})`);
+    }
     for (const t of all) {
       if (t.text.includes(name)) tests.set(t.name, paths.includes(path) ? `names ${name}` : `names ${name}, which imports a changed module`);
       else if (byFolder) {
@@ -163,6 +167,12 @@ function select(paths) {
   }
   if (!tests.size && widened.some((p) => !/\.md$/.test(p))) return { full: true, reason: 'no test names the changed files, so every test runs', tests: new Map(), build, validate };
   return { full: false, tests, build, validate };
+}
+
+/** The modules that draw the canvas's bars, menu and handles, as tests/_engine.mjs lists them. */
+function canvasModules() {
+  const list = readFileSync(new URL('tests/_engine.mjs', ROOT), 'utf8').match(/CANVAS_MODULES = \[([^\]]*)\]/)[1];
+  return [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
 }
 
 /** Whether the path exists in HEAD (false for a new file). */

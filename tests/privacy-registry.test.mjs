@@ -17,6 +17,7 @@ const DICTS = { nb: await dict('nb'), 'en-GB': await dict('en-GB'), tr: await di
 /* The modules whose storage is the editor's or the owner's own, never a visitor's: the editor's recent colours, glyphs and blocks, the admin's language, and the draft view, which reads the drafts of the owner's own editor. */
 const OWNER_STORAGE = {
   'preview-edit.js': 'the editor in the preview',
+  'canvas-bar.js': 'the owner\'s choices of the canvas\'s bars',
   'color-picker.js': 'the editor\'s recent and saved colours',
   'glyphs.js': 'the editor\'s recent glyphs',
   'i18n.js': 'the admin\'s language',

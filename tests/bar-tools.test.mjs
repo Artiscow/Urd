@@ -209,16 +209,22 @@ test('the small window a tool opens names it with the tool\'s own drawing, sent 
 
 test('a press on a bar button that opens the menu leaves the menu standing to the message after it', () => {
   const edit = read(`../template/assets/engine/${ENGINE}/preview-edit.js`);
-  // The gear, the design button and the section's gear are marked.
-  for (const fn of ['menuButton', 'designButton']) {
-    const start = edit.indexOf(`function ${fn}(`);
-    assert.match(edit.slice(start, edit.indexOf('\n}\n', start)), /return opensMenu\(btn\);/, fn);
+  // Every button of the block's and the section's bar whose act opens the menu or a small window of it: the gear, the design and the tools.
+  for (const [file, count] of [['block-bar.js', 4], ['section-bar.js', 3]]) {
+    const bar = read(`../template/assets/engine/${ENGINE}/${file}`);
+    const acts = [...bar.matchAll(/\bact\.(?:tool|settings|design)\b/g)];
+    assert.equal(acts.length, count, `${file}: the buttons are found`);
+    for (const { index } of acts) {
+      // The button the act belongs to is the last one begun before it.
+      const button = [...bar.slice(0, index).matchAll(/(?<!\.)\b(?:barButton|tool)\(/g)].at(-1).index;
+      assert.equal(bar.slice(button - 10, button), 'opensMenu(', `${file}: ${bar.slice(button, button + 100)}`);
+    }
   }
-  assert.match(edit, /opensMenu\(gear\);/, 'the section\'s gear');
-  // Every tool that opens a small window is marked.
-  const tools = [...edit.matchAll(/barButton\([^\n]*open(?:Block|Section)Tool\(/g)];
-  assert.ok(tools.length >= 5, 'the block\'s and the section\'s tools are found');
-  for (const m of tools) assert.equal(edit.slice(m.index - 10, m.index), 'opensMenu(', edit.slice(m.index, m.index + 80));
+  // What those acts do on the canvas is to open the editor's menu.
+  for (const act of ['openBlockTool', 'openBlockSettings', 'openSectionTool', 'openSectionSettings']) {
+    const start = edit.indexOf(`function ${act}(`);
+    assert.match(edit.slice(start, edit.indexOf('\n}\n', start)), /type: 'urd-(?:block|section)-menu'/, act);
+  }
   // The editor's listener on the preview closes the menu at any other press only.
   assert.match(read('../editor/src/state/preview.svelte.js'), /if \(pageState\.blockMenu && !event\.target\?\.closest\?\.\('\[data-opens-menu\]'\)\) pageState\.blockMenu = null;/);
 });
@@ -244,7 +250,7 @@ test('a block\'s help chip is its bar\'s last tool, so a bar wider than its bloc
   // The bar gives its buttons a position of their own (preview.css), so the chip's offsets off the bar are taken back too, or it would stand above its slot.
   const hint = read(`../template/assets/engine/${ENGINE}/hint.js`);
   assert.match(hint, /const bar = host\.querySelector\(':scope > \.urd-edit-toolbar > \.urd-bar-body'\);\s*\(bar \?\? host\)\.appendChild\(chip\);/, 'a chip drawn after the bar goes into it');
-  const edit = read(`../template/assets/engine/${ENGINE}/preview-edit.js`);
-  assert.match(edit, /const hintChip = el\.querySelector\(':scope > \.urd-hint-chip'\);\s*if \(hintChip\) barBody\.appendChild\(hintChip\);\s*el\.appendChild\(toolbar\);/, 'a chip drawn before the bar is taken in, after the bar\'s last tool');
+  const bar = read(`../template/assets/engine/${ENGINE}/block-bar.js`);
+  assert.match(bar, /const hintChip = el\.querySelector\(':scope > \.urd-hint-chip'\);\s*if \(hintChip\) body\.appendChild\(hintChip\);\s*return \{ toolbar, grip \};/, 'a chip drawn before the bar is taken in, after the bar\'s last tool');
   assert.match(hint, /\.urd-edit-toolbar \.urd-bar-body > \.urd-hint-chip,\s*\.urd-section-toolbar > \.urd-hint-chip \{\s*position: static; inset: auto; transform: none; width: auto;\s*opacity: 1; pointer-events: auto;/, 'standing in the bar\'s row, at the bar\'s size, a section\'s bar\'s too');
 });

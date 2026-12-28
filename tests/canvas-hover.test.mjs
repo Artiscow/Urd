@@ -6,9 +6,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { CANVAS_MODULES } from './_engine.mjs';
 
 const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
-const edit = readFileSync(new URL(`../template/assets/engine/${ENGINE}/preview-edit.js`, import.meta.url), 'utf8');
+const engineText = (file) => readFileSync(new URL(`../template/assets/engine/${ENGINE}/${file}`, import.meta.url), 'utf8');
+const edit = engineText('preview-edit.js');
 
 test('a block whose own bar or handles stand topmost under the pointer stays raised, before the smallest block there', () => {
   const start = edit.indexOf('function raiseSmallestUnder(x, y) {');
@@ -17,7 +19,9 @@ test('a block whose own bar or handles stand topmost under the pointer stays rai
   assert.match(raise, /const hits = document\.elementsFromPoint\(x, y\);\s*const chrome = hits\[0\] instanceof Element \? hits\[0\]\.closest\('\.urd-edit-toolbar, \.urd-edit-resize, \.urd-edit-rotate'\) : null;\s*best = chrome\?\.closest\('\.urd-editable'\) \?\? null;/);
   assert.match(raise, /for \(const n of best \? \[\] : hits\)/, 'the smallest block is sought only where no block\'s own bar or handle is topmost');
   // The bar, the resize handles and the turn handle are the block's own children, which the rule finds the block from.
-  for (const part of ["el.appendChild(toolbar);", "resizeHandle.className = 'urd-edit-resize';", "rotHandle.className = 'urd-edit-rotate';"]) assert.ok(edit.includes(part), part);
+  assert.ok(edit.includes('el.appendChild(toolbar);'), 'the bar');
+  const handles = engineText('block-handles.js');
+  for (const name of ['urd-edit-resize', 'urd-edit-rotate']) assert.match(handles, new RegExp(`handle\\.className = '${name}';(?:(?!\\n\\}\\n)[\\s\\S])*return el\\.appendChild\\(handle\\);`), name);
 });
 
 test('the undo and redo caret opens the steps on a mouse\'s rest, keeps a list a press opened, and has no tooltip', () => {
@@ -34,7 +38,7 @@ test('the undo and redo caret opens the steps on a mouse\'s rest, keeps a list a
 
 test('every hover handler of the editing layer that opens, switches, closes or disarms something acts for a mouse alone, as a tap fires the pointer events too', async () => {
   const { stripComments } = await import('./_engine.mjs');
-  const src = stripComments(edit);
+  const src = CANVAS_MODULES.map((file) => stripComments(engineText(file))).join('\n');
   /** A handler's parameter and body: an inline function's, or those of the named function it is given. */
   const handlerAt = (at) => {
     const named = /^(\w+)\)/.exec(src.slice(at));
@@ -73,5 +77,5 @@ test('every hover handler of the editing layer that opens, switches, closes or d
   assert.deepEqual([...neutral].sort(), [...NEUTRAL.keys()].sort(), 'each handler let through still stands');
   // The rule in docs/CODE-RULES.md, hybrid devices: the + New block menu's group rows and the button that acts at its second press.
   assert.match(src, /tab\.addEventListener\('pointerenter', \(event\) => \{\s*if \(event\.pointerType !== 'mouse' \|\| !menu\.classList\.contains\('urd-abm-slim'\)\) return;/);
-  assert.match(src.slice(src.indexOf('function armedButton(')), /^function armedButton\([\s\S]*?btn\.addEventListener\('pointerleave', \(e\) => \{ if \(e\.pointerType === 'mouse'\) disarm\(\); \}\);/);
+  assert.match(src.slice(src.indexOf('function armedButton(')), /^function armedButton\((?:(?!\n\}\n)[\s\S])*btn\.addEventListener\('pointerleave', \(e\) => \{ if \(e\.pointerType === 'mouse'\) disarm\(\); \}\);/);
 });

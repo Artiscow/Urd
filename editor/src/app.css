@@ -212,10 +212,6 @@
     /* What is out of use has the system's grey words */
     [aria-disabled='true'] { color: GrayText !important; }
 
-    /* A handle is drawn by its edge, in the highlight at the keyboard's focus */
-    .stage-handle::before { border: 2px solid CanvasText; }
-    .stage-handle:focus-visible::before { border-color: Highlight; }
-
     /* A switch and a tick box draw their edge, knob and tick in the system's own colours, a thicker edge while on */
     input[type='checkbox'] { forced-color-adjust: none; border-color: CanvasText !important; background: Canvas !important; }
     input[type='checkbox']:is(:checked, :indeterminate) { border-width: 2px !important; }
@@ -3627,9 +3623,6 @@
     scale: none;
     translate: none;
   }
-  .frame-wrap .stage .stage-handle:focus-visible {
-    outline: none !important;
-  }
   .frame-wrap .stage-handle .urd-ripple {
     display: none;
   }
@@ -3714,50 +3707,22 @@
     border-radius: 0;
     background: transparent;
     cursor: ew-resize;
+    touch-action: none;
     z-index: 3;
   }
-  /* The handle is a near-black pill (::before) with a white line and three dots (::after), in the two colours that show over any page */
-  .stage-handle::before,
-  .stage-handle::after {
-    content: '';
+  .stage-handle > .handle {
     position: absolute;
     top: 50%;
     left: var(--pill-x);
     transform: translate(-50%, -50%);
   }
-  .stage-handle::before {
-    box-sizing: border-box;
-    width: 12px;
-    height: 52px;
-    border-radius: 999px;
-    background: var(--urd-handle-dark);
-    box-shadow: inset 0 0 0 1.5px var(--urd-handle-light), 0 0 0 1.5px var(--urd-handle-dark);
-  }
-  .stage-handle::after {
-    --dot: var(--urd-handle-light);
-    width: 3px;
-    height: 19px;
-    background: radial-gradient(circle at 1.5px 1.5px, var(--dot) 1.4px, transparent 1.7px) 0 0 / 3px 8px repeat-y;
-  }
   .stage-handle.out:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     --pill-x: 50%;
     right: -20px;
   }
-  .stage-handle:hover::before,
-  .stage.dragging .stage-handle::before {
-    background: color-mix(in srgb, var(--urd-handle-light) 30%, var(--urd-handle-dark));
-  }
-  /* At the keyboard's focus the pill is white and half larger, growing in over the page where it stands on the page's edge */
+  /* At the keyboard's focus the pill grows in over the page where it stands on the page's edge */
   .stage-handle:not(.out):focus-visible {
     --pill-x: calc(50% - 5px);
-  }
-  .stage .stage-handle:focus-visible::before {
-    width: 18px;
-    height: 60px;
-    background: var(--urd-handle-light);
-  }
-  .stage-handle:focus-visible::after {
-    --dot: var(--urd-handle-dark);
   }
   .stage.dragging iframe { pointer-events: none; }
   .stage-readout {

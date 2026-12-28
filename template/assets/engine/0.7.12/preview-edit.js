@@ -2,7 +2,7 @@
  * The editing layer of the preview: drag, resize and delete on the real page inside the editor's iframe, each change posted to the editor, which owns the draft.
  */
 import { applyFrameCss, mobilePlacementToCss, placeStuck, autoGrows, suspendPush, resumePush, pushShiftOf, pushDrawnOf, pushGrowthOf, pushPreview, hugHeight, contentHeight, drawsAtContent, visitorHeights, syncSectionHeight, drawnWidth, renderSection } from './render.js';
-import { followsContent, fitMovesAll, FIT_BY_WIDTH, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, forcesReadable, NARROW_PX, DRAWS_NOTHING, READABLE_PX } from './push-model.js';
+import { followsContent, fitMovesAll, FIT_BY_WIDTH, PHONE_WORDS, phoneWordsOf, forcesReadable, NARROW_PX, READABLE_PX } from './push-model.js';
 import { MOBILE_ROW, PHONE_COLUMNS, phoneCells, phoneHeight, phoneRoomOf, phoneSpace, mobileGapOf } from './migrate.js';
 import { makeId } from './sections/presets.js';
 import { cloneSectionForInsert, cloneBlocksForInsert } from './templates-model.js';
@@ -12,15 +12,13 @@ import { applicableLayouts, layoutFrames } from './section-layouts.js';
 import { phoneLayouts, phoneLayoutChange, phoneLayoutSketch, phoneSameWidths } from './phone-layouts.js';
 import { presetThumb } from './preset-thumb.js';
 import { embedUrl } from './embed-cover.js';
-import { calendarExamples, toggleCalendarExamples } from './blocks/calendar-edit.js';
 import { stackOrder, phoneSetupOf } from './phone-order.js';
 import { phoneStep, hasPhonePlace, phoneTree, phoneDropAt, phoneAfterLine, phoneDropChange, phoneSetDropChange, phoneSpaceDragged, phoneSpaceFloor, phoneHomeSpan, phoneStackOf, phoneChangeApplied, phoneKeyDrops, leastWordsCols, phoneHeightSnap, phoneTooNarrow, phoneUngroup, phoneGroup, phoneUngroupAll, phoneAlignCells } from './phone-moves.js';
 import { closeColorPicker } from './color-picker.js';
-import { attachHint } from './hint.js';
 import { closeDropdowns } from './dropdown.js';
 import { watchBlends } from './preview-blend.js';
 import { clampSize, stepSize, LINE_HEIGHTS, stepIndent, matchFontStack } from './text-typo.js';
-import { TEXT_BLOCKS, unwrap, stripDescendantProp, applyWholeStyle } from './text-whole.js';
+import { TEXT_BLOCKS, stripDescendantProp, applyWholeStyle } from './text-whole.js';
 import { frameAtPoint, toolbarAnchor, menuFit, shiftInto, flyoutFit } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
 import { snapTolerance, edgeSnap, gapSnap, lockAxis, gridLookOf, gridLine, SNAP_SHARES, guideShares, strongShare, dragMarks, measureAt } from './snap-model.js';
@@ -33,16 +31,26 @@ import { BLOCK_DESIGNS } from './block-designs.js';
 import { pluginBlockDesigns } from './plugins.js';
 import { nearestDock } from './sticky-model.js';
 import { layerChanges, phoneLayerChanges } from './layer-order.js';
-import { isAnchorName, resolveLink, linkAttrs, LINK_RELS } from './nav-model.js';
+import { resolveLink, linkAttrs, LINK_RELS } from './nav-model.js';
 import { pasteCommand } from './sanitize.js';
 import { pathTo, nodeAt } from './caret-path.js';
 // ta() is called as the editing chrome is drawn, never at module level (ADR-0012).
 import { ta, adminLang } from './i18n.js';
-import { barTools, SECTION_TOOLS, BAR_CHOICES, TOOL_FORMS, AREA_LOOKS, BAR_ICONS } from './bar-tools.js';
+import { BAR_CHOICES } from './bar-tools.js';
+import { barChoice, isMobile, phoneBars, toolOf } from './canvas-bar.js';
+import { showContextMenu, phoneMenuOpen } from './canvas-menu.js';
+import { drawBlockBar } from './block-bar.js';
+import { drawSectionBar, drawHandoffBar } from './section-bar.js';
+import { drawSetBar, drawPhoneSetBar } from './set-bar.js';
+import { drawSizeHandles, drawTurnHandle, pullOf, sizeReadout } from './block-handles.js';
+import { drawSeamGrip } from './seam-grip.js';
 import { adminIcon } from './admin-icons.js';
 import { textDesign } from './doc-designs.js';
 import { addedFloor, narrowestWidth, fittedFrame, pluginFits, DRAWS_LATE } from './add-fit.js';
 import { installTips } from './tip.js';
+
+// The rows of the menu beside the phone, as the editor's messages reach them (urd.js).
+export { runPhoneMenu, phoneMenuClosed } from './canvas-menu.js';
 
 // The chrome's tools name themselves in the admin's drawn tooltip, never the browser's title text.
 installTips(document);
@@ -140,167 +148,11 @@ function openBlockDesign(el, section, block, phone = false) {
   post({ type: 'urd-block-design', sectionId: section.id, blockId: block.id, ...(phone ? { phone: true } : {}) });
 }
 
-const GEAR_SVG = adminIcon('gear');
-
-/** The toolbar's design button, opening the block's designs as Urd settings «Design button on the bar» ask; in the phone view its design on a phone. */
-function designButton(el, section, block, phone) {
-  const btn = document.createElement('button');
-  btn.className = 'urd-edit-design';
-  btn.dataset.cap = ta('canvas.cap.design');
-  btn.innerHTML = BAR_ICONS.design;
-  btn.dataset.tip = ta(phone ? 'canvas.blockPhoneDesign' : 'canvas.blockDesign');
-  btn.setAttribute('aria-label', btn.dataset.tip);
-  // Without the stop, pointerdown would bubble to the document's selection listener, which can draw the section again before the click (the same guard as the gear).
-  btn.addEventListener('pointerdown', (event) => event.stopPropagation());
-  btn.addEventListener('click', () => openBlockDesign(el, section, block, phone));
-  return opensMenu(btn);
-}
-
-/** A choice of the bar as stored in the shared localStorage (BAR_CHOICES in bar-tools.js), its first option where none is stored or storage is closed. */
-function barChoice({ key, options }) {
-  try {
-    const v = localStorage.getItem(key);
-    return options.includes(v) ? v : options[0];
-  } catch {
-    return options[0];
-  }
-}
-/** The bar's form (Urd settings «Toolbar», ADR-0030): `groups` of the menu as tools, the default; `full` every action; `panels`; or `short`, the block's own acts. */
-const barForm = () => barChoice(BAR_CHOICES.form);
-/** Whether the gear stands on a bar whose tools open the settings themselves (Urd settings «Settings gear on the bar», on by default). */
-const barGear = () => barChoice(BAR_CHOICES.gear) === 'on';
-/** Whether the phone button stands on a bar that leaves it to the right-click menu (Urd settings «Phone button on the bar», shown by default). */
-const barPhone = () => barChoice(BAR_CHOICES.phone) === 'on';
-/** How large the bar is drawn (Urd settings «Toolbar size»): its class, which preview.css sizes the bar by. */
-const barSize = () => barChoice(BAR_CHOICES.size);
-/** Whether the editor draws the phone view's bars and their menus beside the phone (Urd settings «Bars in the phone view»), not on the page alone. */
-const phoneBars = () => isMobile() && barChoice(BAR_CHOICES.place) !== 'canvas';
-
-/**
- * The bar's look from Urd settings «Toolbar look», as `urd-bar-<look>`.
- * An area look holds only on a bar of tools; another form takes the plain look.
- */
-function barLook(form = barForm()) {
-  const v = barChoice(BAR_CHOICES.look);
-  return !TOOL_FORMS.includes(form) && AREA_LOOKS[v] ? AREA_LOOKS[v] : v;
-}
-
-/** Returns the function that places a bar's tool by its menu area: in its area's cluster where the look sets the areas apart, else in a row. */
-function toolPlacer(barBody, look) {
-  const clustered = look === 'areas' || look === 'capsule-areas';
-  const clusters = new Map();
-  return (btn, area) => {
-    if (!clustered) { barBody.appendChild(btn); return; }
-    if (!clusters.has(area)) {
-      const cluster = document.createElement('span');
-      cluster.className = `urd-bar-cluster urd-bar-${area}`;
-      clusters.set(area, cluster);
-      barBody.appendChild(cluster);
-    }
-    clusters.get(area).appendChild(btn);
-  };
-}
-
-/** The calendar's example events: a calendar with three events in it. */
-const EXAMPLES_SVG = adminIcon('calendarExamples');
-
-const MORE_SVG = adminIcon('more');
-
-/** A bar button: its drawing or words, its tooltip and name, and what a press does; its pointerdown stops before the document's selection listener. */
-function barButton(content, title, run, className = '', cap = '') {
-  const btn = document.createElement('button');
-  btn.type = 'button';
-  if (className) btn.className = className;
-  if (cap) btn.dataset.cap = cap;
-  if (content.startsWith('<svg')) btn.innerHTML = content;
-  else btn.textContent = content;
-  btn.dataset.tip = title;
-  btn.setAttribute('aria-label', title);
-  btn.addEventListener('pointerdown', (event) => event.stopPropagation());
-  btn.addEventListener('click', run);
-  return btn;
-}
-
-/** The ⋮ of the shorter bars: the right-click menu under it, opened by a resting mouse without the focus or by a press with it; its name in aria-label, no tooltip. */
-function moreButton(open) {
-  const btn = barButton(MORE_SVG, ta('canvas.bar.more'), () => {
-    clearTimeout(restTimer);
-    // In the phone view the menu stands in the editor (showPhoneMenu): a press holds a menu a rest opened, and closes one it opened.
-    if (phoneMenu?.from?.button === btn) {
-      if (phoneMenu.from.rest) holdPhoneMenu();
-      else closeContextMenu(false);
-      return;
-    }
-    if (contextMenu?.from?.button === btn) {
-      if (contextMenu.from.rest) {
-        const { menu } = contextMenu;
-        contextMenu.from.rest = false;
-        contextMenu.from.select?.();
-        menu.querySelector('[role="menuitem"]')?.focus();
-      } else closeContextMenu();
-      return;
-    }
-    const r = btn.getBoundingClientRect();
-    open(r.left, r.bottom + 4, { button: btn, rest: false });
-  }, 'urd-edit-more', ta('canvas.cap.more'));
-  btn.removeAttribute('data-tip');
-  btn.setAttribute('aria-haspopup', 'menu');
-  // The ⋮ of a bar the editor draws in the phone view opens the menu from there, by a press or a rest, under that bar's ⋮ (pressPhoneBar).
-  btn._urdMenu = (rest, bar = 'block') => open(0, 0, { button: btn, rest, editor: bar });
-  let restTimer = 0;
-  btn.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'mouse' || event.buttons) return;
-    if (phoneMenu?.from?.button === btn) {
-      post({ type: 'urd-ctx-hover', over: true });
-      return;
-    }
-    if (contextMenu?.from?.button === btn) {
-      contextMenu.hover.button = true;
-      contextMenu.stay();
-      return;
-    }
-    clearTimeout(restTimer);
-    restTimer = setTimeout(() => {
-      if (!btn.isConnected || contextMenu?.from?.button === btn || phoneMenu?.from?.button === btn) return;
-      const r = btn.getBoundingClientRect();
-      open(r.left, r.bottom + 4, { button: btn, rest: true });
-    }, 180);
-  });
-  btn.addEventListener('pointerleave', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    clearTimeout(restTimer);
-    if (phoneMenu?.from?.button === btn) post({ type: 'urd-ctx-hover', over: false });
-    if (contextMenu?.from?.button !== btn) return;
-    contextMenu.hover.button = false;
-    contextMenu.leaveSoon();
-  });
-  return btn;
-}
-
-/** Marks a bar button that opens the editor's menu or a small window of it: a press on it leaves the open menu to the editor (state/preview.svelte.js). */
-const opensMenu = (btn) => {
-  btn.dataset.opensMenu = '';
-  return btn;
-};
-
 /** A tool of the bar with small panels: the editor opens the block's or the section's menu beside it narrowed to one group (`only`). */
 function openBlockTool(el, section, block, only, title = '', icon = '') {
   selectBlock(el);
   const r = el.getBoundingClientRect();
   post({ type: 'urd-block-menu', sectionId: section.id, blockId: block.id, only, title, icon, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
-}
-
-/** The toolbar's gear: the block's menu in the editor, opened at the block. */
-function menuButton(el, section, block) {
-  const btn = document.createElement('button');
-  btn.dataset.cap = ta('canvas.cap.settings');
-  btn.innerHTML = GEAR_SVG;
-  btn.dataset.tip = ta('canvas.blockMenu');
-  btn.setAttribute('aria-label', btn.dataset.tip);
-  // The press stops here, before the document's selection listener.
-  btn.addEventListener('pointerdown', (event) => event.stopPropagation());
-  btn.addEventListener('click', () => openBlockSettings(el, section, block));
-  return opensMenu(btn);
 }
 
 /** The block menu in the editor, opened at the block (the toolbar's gear and the right-click menu's «Settings»). */
@@ -327,108 +179,13 @@ function pasteBlockStyle(section, block) {
   post({ type: 'urd-block-style', sectionId: section.id, blockId: block.id, fields: next.shared });
 }
 
-/* The right-click menu, one at a time: at the pointer, or at the block or section from the keyboard, its items walked by the arrow keys (the APG menu pattern). */
-let contextMenu = null;
-
-function closeContextMenu(returnFocus = true) {
-  if (phoneMenu) {
-    phoneMenu = null;
-    post({ type: 'urd-ctx-close' });
-  }
-  if (!contextMenu) return;
-  const { el, menu, cleanup } = contextMenu;
-  contextMenu = null;
-  cleanup();
-  menu.remove();
-  if (returnFocus && el.isConnected) {
-    if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-    el.focus({ preventScroll: true });
-  }
-}
-
 /* The editor draws the phone view's bars and menus beside the phone (CanvasBar.svelte); a press or a row chosen there runs here (pressPhoneBar, runPhoneMenu). */
-
-/** The menu the editor shows for the phone view: its block or section, each row's action by its place, and the ⋮ that opened it as showContextMenu takes it. */
-let phoneMenu = null;
-
-/** The phone view's menu: its rows to the editor, at the point it was opened at, or under the editor's ⋮ where that opened it; a rest leaves the focus where it is. */
-function showPhoneMenu(el, x, y, label, build, from) {
-  const rows = [];
-  const runs = [];
-  const item = (text, key, run, opts = {}) => {
-    const row = { text, key: key || '', run: runs.length, disabled: Boolean(opts.disabled), danger: Boolean(opts.danger), arm: opts.arm ?? '', first: false };
-    rows.push(row);
-    runs.push(run);
-    // The callers mark the first row as the page's menu does (urd-ctx-first): the row Enter would take.
-    return { classList: { add: (name) => { if (name === 'urd-ctx-first') row.first = true; } } };
-  };
-  const sep = () => rows.push({ sep: true });
-  build(item, sep);
-  phoneMenu = { el, runs, from };
-  post({ type: 'urd-ctx-menu', label, rows, at: { x, y }, editor: from?.editor || false, rest: Boolean(from?.rest) });
-  if (phoneMenuWired) return;
-  // A scroll of the page, a press elsewhere on it and Escape close the editor's menu, as they close the page's own.
-  phoneMenuWired = true;
-  window.addEventListener('scroll', () => { if (phoneMenu) closeContextMenu(false); }, { passive: true, capture: true });
-  document.addEventListener('pointerdown', (event) => {
-    if (phoneMenu && !(event.target instanceof Node && phoneMenu.from?.button?.contains(event.target))) closeContextMenu(false);
-  }, true);
-  document.addEventListener('keydown', (event) => {
-    if (event.key !== 'Escape' || !phoneMenu) return;
-    event.preventDefault();
-    event.stopPropagation();
-    closeContextMenu(false);
-  }, true);
-}
-
-/** Whether the page's own ways to close the editor's menu are set. */
-let phoneMenuWired = false;
-
-/** A menu a rest opened, pressed on its ⋮: it stays, with the focus on its first row, and the block or section it belongs to is selected. */
-function holdPhoneMenu() {
-  if (!phoneMenu?.from?.rest) return;
-  phoneMenu.from.rest = false;
-  phoneMenu.from.select?.();
-  post({ type: 'urd-ctx-hold' });
-}
-
-/** A row of the phone view's menu chosen in the editor (urd-ctx-run): its action runs, and the menu is gone. */
-export function runPhoneMenu(index) {
-  const run = phoneMenu?.runs[index];
-  phoneMenu = null;
-  run?.();
-}
-
-/** The editor closed the phone view's menu without a choice (urd-ctx-closed); closed by a key, the focus goes back to its block or section. */
-export function phoneMenuClosed(focus = false) {
-  const el = phoneMenu?.el;
-  phoneMenu = null;
-  if (!focus || !el?.isConnected) return;
-  if (!el.hasAttribute('tabindex')) el.setAttribute('tabindex', '-1');
-  el.focus({ preventScroll: true });
-}
 
 /** The tools of a bar the editor draws in the phone view: a block's but ⠿, a set's count and buttons (phoneSetBar), or a section's buttons and link name. */
 const phoneBarTools = (el, kind = 'block') => (kind === 'section'
   ? [...el.querySelectorAll(':scope > .urd-section-toolbar :is(button, .urd-anchor-tag)')]
-  : multiIds.size > 1 && phoneSetBar ? [...phoneSetBar._urd.body.querySelectorAll(':scope > :is(button, .urd-multi-count)')]
+  : multiIds.size > 1 && phoneSetBar ? [...phoneSetBar.body.querySelectorAll(':scope > :is(button, .urd-multi-count)')]
     : [...el.querySelectorAll(':scope > .urd-edit-toolbar .urd-bar-body button')].filter((b) => !b.classList.contains('urd-edit-move')));
-
-/** A tool as the editor draws it: its drawing or words, name, tooltip, and whether it is pressed, removes, opens a menu or a pop-up, is words only or greyed. */
-const toolOf = (btn) => ({
-  html: btn.innerHTML.trim().startsWith('<svg') ? btn.innerHTML : '',
-  text: btn.innerHTML.trim().startsWith('<svg') ? '' : btn.textContent.trim(),
-  label: btn.getAttribute('aria-label') || btn.dataset.tip || '',
-  tip: btn.dataset.tip || '',
-  pressed: btn.hasAttribute('aria-pressed') ? btn.getAttribute('aria-pressed') === 'true' : null,
-  danger: btn.classList.contains('urd-edit-delete') || btn.classList.contains('urd-sec-delete'),
-  more: Boolean(btn._urdMenu),
-  help: btn.classList.contains('urd-hint-chip'),
-  opensMenu: btn.hasAttribute('data-opens-menu'),
-  pagePop: btn.matches('.urd-sec-add-block, .urd-layout-btn, .urd-hidden-chip'),
-  tag: btn.classList.contains('urd-anchor-tag') || btn.classList.contains('urd-multi-count'),
-  disabled: Boolean(btn.disabled),
-});
 
 /** Each bar on the page as watched for changes, and how many it has had, so the editor is sent its tools again only when they change. */
 const phoneBarWatch = { block: { bar: null, version: 0, observer: null }, section: { bar: null, version: 0, observer: null } };
@@ -501,7 +258,7 @@ export function watchPhoneBar() {
   const tick = () => {
     phoneBarFrame = 0;
     const on = phoneBars() && !document.body.classList.contains('urd-chrome-off');
-    const set = on && multiIds.size > 1 && phoneSetBar?.classList.contains('visible') ? selectedEls() : [];
+    const set = on && multiIds.size > 1 && phoneSetBar?.bar.classList.contains('visible') ? selectedEls() : [];
     const block = on && selectedBlockId && (multiIds.size <= 1 || set.length > 1)
       ? document.querySelector(`.urd-block.urd-selected[data-block-id="${CSS.escape(selectedBlockId)}"]`)
       : null;
@@ -509,7 +266,7 @@ export function watchPhoneBar() {
       ? (phoneBarSectionId ? document.querySelector(`.urd-section[data-section-id="${CSS.escape(phoneBarSectionId)}"]`) : null) ?? document.querySelector('.urd-section-active')
       : null;
     const blockOn = set.length > 1
-      ? tellPhoneBar('block', block, phoneSetBar._urd.body, false, set)
+      ? tellPhoneBar('block', block, phoneSetBar.body, false, set)
       : tellPhoneBar('block', block, block?.querySelector(':scope > .urd-edit-toolbar') ?? null, Boolean(block?.classList.contains('urd-hold-drag')));
     const sectionOn = tellPhoneBar('section', section, section?.querySelector(':scope > .urd-section-toolbar') ?? null);
     if (blockOn || sectionOn) phoneBarFrame = requestAnimationFrame(tick);
@@ -560,7 +317,7 @@ document.addEventListener('pointerdown', navBarAt);
 // In the phone view the section the mouse goes over is the one whose bar the editor draws.
 document.addEventListener('pointerover', (event) => {
   // A menu standing keeps the bar it hangs from, and the section its rows act on.
-  if (event.pointerType !== 'mouse' || !phoneBars() || phoneMenu) return;
+  if (event.pointerType !== 'mouse' || !phoneBars() || phoneMenuOpen()) return;
   const id = eventTarget(event)?.closest('.urd-section')?.dataset.sectionId;
   if (!id || id === phoneBarSectionId) return;
   phoneBarSectionId = id;
@@ -581,143 +338,14 @@ export function pressPhoneBar(kind, id, index, rest = false) {
     : document.querySelector(`.urd-block.urd-selected[data-block-id="${CSS.escape(id)}"]`);
   const tool = el ? phoneBarTools(el, kind)[index] : null;
   if (!tool) return;
-  if (tool._urdMenu) {
-    if (phoneMenu?.from?.button === tool) {
-      if (phoneMenu.from.rest && !rest) holdPhoneMenu();
-      return;
-    }
-    tool._urdMenu(rest, kind);
-  } else tool.click();
+  if (tool._urdMenu) tool._urdMenu(rest, kind);
+  else tool.click();
 }
 
 /** A section's settings opened from the editor's own lists (urd-section-settings: the Phone panel's section), as its gear opens them. */
 export function openSectionSettingsById(sectionId) {
   const host = typeof sectionId === 'string' ? document.querySelector(`.urd-section[data-section-id="${CSS.escape(sectionId)}"]`) : null;
   if (host?._urdSection) openSectionSettings(host, host._urdSection);
-}
-
-/** Shows a menu at (x, y) for `el`, filled by `build(item, sep)`; an item's `arm` asks for a second press, and `from` is the ⋮ that opened it (moreButton). */
-function showContextMenu(el, x, y, label, build, from = null) {
-  if (phoneBars()) {
-    showPhoneMenu(el, x, y, label, build, from);
-    return;
-  }
-  closeContextMenu(false);
-  const menu = document.createElement('div');
-  menu.className = 'urd-ctx';
-  menu.setAttribute('role', 'menu');
-  menu.setAttribute('aria-label', label);
-  const item = (text, key, run, opts = {}) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.className = `urd-ctx-item${opts.danger ? ' urd-ctx-danger' : ''}`;
-    b.setAttribute('role', 'menuitem');
-    b.tabIndex = -1;
-    // A deletion draws the bin before its words, on the removal's red every deletion stands on (preview.css).
-    if (opts.danger) b.insertAdjacentHTML('beforeend', BIN_SVG);
-    const span = document.createElement('span');
-    span.textContent = text;
-    b.appendChild(span);
-    if (key) {
-      const kbd = document.createElement('kbd');
-      kbd.textContent = key;
-      b.appendChild(kbd);
-    }
-    if (opts.disabled) b.setAttribute('aria-disabled', 'true');
-    let armed = false;
-    b.addEventListener('click', () => {
-      if (opts.disabled) return;
-      if (opts.arm && !armed) {
-        armed = true;
-        b.classList.add('urd-ctx-armed');
-        span.textContent = opts.arm;
-        return;
-      }
-      closeContextMenu(false);
-      run();
-    });
-    menu.appendChild(b);
-    return b;
-  };
-  const sep = () => {
-    const d = document.createElement('div');
-    d.className = 'urd-ctx-sep';
-    d.setAttribute('role', 'separator');
-    menu.appendChild(d);
-  };
-  build(item, sep);
-
-  // Keyboard inside the menu: the arrows walk the items and wrap, Home and End jump, Escape closes.
-  const items = () => [...menu.querySelectorAll('[role="menuitem"]')];
-  const focusAt = (i) => { const list = items(); list[(i + list.length) % list.length]?.focus(); };
-  menu.addEventListener('keydown', (event) => {
-    const list = items();
-    const i = list.indexOf(document.activeElement);
-    if (event.key === 'ArrowDown') { event.preventDefault(); focusAt(i + 1); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); focusAt(i - 1); }
-    else if (event.key === 'Home') { event.preventDefault(); focusAt(0); }
-    else if (event.key === 'End') { event.preventDefault(); focusAt(-1); }
-    else if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); closeContextMenu(); }
-    event.stopPropagation();
-  });
-  // A press outside, a scroll, a blur or a resize closes the menu, from the frame after it opens.
-  const outside = (event) => { if (!menu.contains(event.target) && !from?.button.contains(event.target)) closeContextMenu(false); };
-  // A menu a rest opened holds no focus, so Escape anywhere on the page closes it, before the page's own keys see the press.
-  const onEscape = (event) => {
-    if (event.key !== 'Escape' || !contextMenu?.from?.rest || contextMenu.menu !== menu) return;
-    event.preventDefault();
-    event.stopPropagation();
-    closeContextMenu(false);
-  };
-  // Opened by a rest: the mouse on the ⋮ or on the menu keeps it, and a moment after it has left both, the menu closes.
-  const hover = { button: Boolean(from?.rest), menu: false };
-  let leaveTimer = 0;
-  const stay = () => clearTimeout(leaveTimer);
-  const leaveSoon = () => {
-    clearTimeout(leaveTimer);
-    leaveTimer = setTimeout(() => {
-      if (contextMenu?.menu === menu && contextMenu.from?.rest && !hover.button && !hover.menu) closeContextMenu(false);
-    }, 280);
-  };
-  menu.addEventListener('pointerenter', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    hover.menu = true;
-    stay();
-  });
-  menu.addEventListener('pointerleave', (event) => {
-    if (event.pointerType !== 'mouse') return;
-    hover.menu = false;
-    leaveSoon();
-  });
-  const onScroll = () => closeContextMenu(false);
-  let wired = false;
-  const frame = requestAnimationFrame(() => {
-    wired = true;
-    document.addEventListener('pointerdown', outside, true);
-    document.addEventListener('keydown', onEscape, true);
-    window.addEventListener('scroll', onScroll, { passive: true });
-    window.addEventListener('blur', onScroll);
-    window.addEventListener('resize', onScroll);
-  });
-  const cleanup = () => {
-    cancelAnimationFrame(frame);
-    clearTimeout(leaveTimer);
-    if (!wired) return;
-    document.removeEventListener('pointerdown', outside, true);
-    document.removeEventListener('keydown', onEscape, true);
-    window.removeEventListener('scroll', onScroll);
-    window.removeEventListener('blur', onScroll);
-    window.removeEventListener('resize', onScroll);
-  };
-  // Measured once in the page as drawn, at the chrome's scale, then kept inside the window.
-  menu.style.left = '0px';
-  menu.style.top = '0px';
-  document.body.appendChild(menu);
-  const { width: w, height: h } = menu.getBoundingClientRect();
-  menu.style.left = `${Math.max(4, Math.min(x, window.innerWidth - w - 4))}px`;
-  menu.style.top = `${Math.max(4, Math.min(y, window.innerHeight - h - 4))}px`;
-  contextMenu = { el, menu, cleanup, from, hover, stay, leaveSoon };
-  if (!from?.rest) focusAt(0);
 }
 
 /**
@@ -1024,9 +652,6 @@ function setMinHeight(host, px) {
   host.dataset.urdMinHeight = host.style.minHeight;
 }
 
-/** Mobile view? The engine sets the body class from the breakpoint. */
-const isMobile = () => document.body.classList.contains('urd-mobile');
-
 /** How far the pointer pulls a block that follows its content up or down before the mark at its edge shows (ADR-0025). */
 const STOP_MARK_PX = 6;
 
@@ -1054,27 +679,6 @@ function showTooNarrow(els, screen = 'phone') {
     squeezedOn = on;
     post({ type: 'urd-too-narrow', screen: on });
   }
-}
-
-/**
- * The size readout beside the resize handle in a drag: the width in percent of the content surface and the height in px (ADR-0025 decision 7).
- * @param {HTMLElement} el The block element
- * @returns {{show(w: number, h: number): void, remove(): void}}
- */
-function sizeReadout(el) {
-  const chip = document.createElement('div');
-  chip.className = 'urd-edit-readout';
-  chip.hidden = true;
-  el.appendChild(chip);
-  return {
-    show(w, h) {
-      chip.hidden = false;
-      chip.textContent = `${Math.round(w * 10) / 10} % × ${Math.round(h)} px`;
-    },
-    remove() {
-      chip.remove();
-    },
-  };
 }
 
 /** The template drafts from the editor (urd-templates): {id, name, kind, section?, blocks?}, for the My templates tab of «+ New section». */
@@ -2357,27 +1961,7 @@ function addBlockAdder(host, section, grid) {
  * @param {{host: HTMLElement, section: object, grid: object} | null} below
  */
 function seamGrip(index, above, below) {
-  const grip = document.createElement('div');
-  grip.className = 'urd-seam-grip';
-  const part = (kind, className, icon, tip) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = className;
-    btn.dataset.seam = kind;
-    btn.dataset.tip = ta(tip);
-    btn.setAttribute('aria-label', ta(tip));
-    btn.innerHTML = icon;
-    wireSeamDrag(btn, kind, above, below, grip, index);
-    return btn;
-  };
-  if (above) grip.append(part('shrinkAbove', 'urd-seam-tab urd-seam-up', SEAM_UP_SVG, 'canvas.seam.shrinkAbove'));
-  grip.append(part('grow', 'urd-seam-pill', GRIP_SVG, above && below ? 'canvas.seam.grow' : above ? 'canvas.seam.growAbove' : 'canvas.seam.growBelow'));
-  if (below) grip.append(part('shrinkBelow', 'urd-seam-tab urd-seam-down', SEAM_DOWN_SVG, 'canvas.seam.shrinkBelow'));
-  const readout = document.createElement('span');
-  readout.className = 'urd-seam-readout';
-  readout.hidden = true;
-  grip.append(readout);
-  return grip;
+  return drawSeamGrip({ above: Boolean(above), below: Boolean(below) }, (btn, part, grip) => wireSeamDrag(btn, part, above, below, grip, index));
 }
 
 /** Whether a block is docked to the screen (sticky.js), floating over every section and standing in none. */
@@ -2573,31 +2157,11 @@ function wireSeamDrag(btn, part, above, below, grip, index) {
  * @param {object|null} belowSection
  */
 function phoneSeam(index, aboveHost, aboveSection, belowHost, belowSection) {
-  const bar = document.createElement('div');
-  bar.className = 'urd-add-section urd-phone-seam';
-  const grip = document.createElement('div');
-  grip.className = 'urd-seam-grip';
   const above = aboveHost ? { host: aboveHost, section: aboveSection } : null;
   const below = belowHost ? { host: belowHost, section: belowSection } : null;
-  const part = (kind, cls, svg, label) => {
-    const btn = document.createElement('button');
-    btn.type = 'button';
-    btn.className = cls;
-    btn.dataset.seam = kind;
-    btn.setAttribute('aria-label', ta(label));
-    btn.dataset.tip = ta(label);
-    btn.innerHTML = svg;
-    wirePhoneRoom(btn, kind, above, below, grip, index);
-    return btn;
-  };
-  if (above) grip.append(part('shrinkAbove', 'urd-seam-tab urd-seam-up', SEAM_UP_SVG, 'canvas.phoneSeam.shrinkAbove'));
-  grip.append(part('grow', 'urd-seam-pill', GRIP_SVG, above && below ? 'canvas.phoneSeam.grow' : above ? 'canvas.phoneSeam.growAbove' : 'canvas.phoneSeam.growBelow'));
-  if (below) grip.append(part('shrinkBelow', 'urd-seam-tab urd-seam-down', SEAM_DOWN_SVG, 'canvas.phoneSeam.shrinkBelow'));
-  const readout = document.createElement('span');
-  readout.className = 'urd-seam-readout';
-  readout.hidden = true;
-  grip.append(readout);
-  bar.append(grip);
+  const bar = document.createElement('div');
+  bar.className = 'urd-add-section urd-phone-seam';
+  bar.append(drawSeamGrip({ above: Boolean(above), below: Boolean(below), phone: true }, (btn, part, grip) => wirePhoneRoom(btn, part, above, below, grip, index)));
   return bar;
 }
 
@@ -3722,194 +3286,68 @@ function openSectionTool(host, section, only, title = '', icon = '') {
   post({ type: 'urd-section-menu', sectionId: section.id, only, title, icon, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
 }
 
-/** The toolbar at a section's top right, its tools by the view and the bar's form (barForm). */
+/** The bar at a section's top right (section-bar.js), its presses at work on the section; it stands before the canvas, so at the section's top on the phone too. */
 function addSectionToolbar(host, section, grid) {
-  const bar = document.createElement('div');
-  bar.className = `urd-section-toolbar urd-bar-size-${barSize()}`;
-  // The form of the bar (barForm): the shorter ones keep the section's own additions and its layout, and leave the rest to the right-click menu under ⋮.
-  const form = barForm();
-
-  const mk = (label, title, onClick) => {
-    const btn = document.createElement('button');
-    if (label.startsWith('<svg')) btn.innerHTML = label; else btn.textContent = label;
-    btn.dataset.tip = title;
-    if (label.startsWith('<svg')) btn.setAttribute('aria-label', title);
-    btn.addEventListener('click', onClick);
-    bar.appendChild(btn);
-  };
-
-  // The section's name for links, so the owner sees which spot a link lands on.
-  if (isAnchorName(section.anchor)) {
-    const tag = document.createElement('span');
-    tag.className = 'urd-anchor-tag';
-    tag.textContent = `#${section.anchor}`;
-    tag.dataset.tip = ta('tip.anchorTag');
-    bar.appendChild(tag);
-  }
-
   // The sections needing a phone review go to the editor for their cards (reportAttention), and those in sight count as seen again (reportSeen).
   seenSent = '';
   scheduleAttention();
-  if (isMobile()) {
-    // Reset is shown only when the section actually has mobile overrides.
-    if (section.blocks.some((b) => b.frames?.mobile)) {
-      const reset = document.createElement('button');
-      reset.innerHTML = RESET_SVG;
-      reset.dataset.tip = ta('canvas.mobileReset');
-      reset.setAttribute('aria-label', reset.dataset.tip);
-      reset.addEventListener('click', () => post({ type: 'urd-mobile-reset', sectionId: section.id }));
-      bar.appendChild(reset);
-    }
-    // «Phone layout»: the presets that fill the phone's cells with the section's blocks, in the picker «Change layout» opens on the desktop.
-    const phoneLayoutBtn = document.createElement('button');
-    phoneLayoutBtn.className = 'urd-layout-btn';
-    phoneLayoutBtn.dataset.tip = ta('canvas.phoneLayout');
-    phoneLayoutBtn.setAttribute('aria-label', phoneLayoutBtn.dataset.tip);
-    phoneLayoutBtn.innerHTML = adminIcon('phoneLayout');
-    phoneLayoutBtn.addEventListener('click', () => toggleLayoutPicker(host, (done) => buildPhoneLayoutCards(section, done), 'canvas.phoneLayoutTitle'));
-    bar.appendChild(phoneLayoutBtn);
-    // The chip lists the blocks hidden on phones, each with an eye button that shows it again.
-    hiddenChip(host, bar, section, 'hideMobile');
-  } else {
-    // The blocks shown on phones only, likewise, so the desktop finds them again.
-    hiddenChip(host, bar, section, 'hideDesktop');
-    // An extensible preset gets a "+ card/row/person" button that adds its next item, made by the preset's factory (def.item).
-    const def = section.preset ? window.Urd.sections.get(section.preset) : null;
-    if (def?.item) {
-      const itemLabel = def.itemLabelKey ? ta(def.itemLabelKey) : (def.itemLabel ?? ta('canvas.itemFallback'));
-      mk(`+ ${itemLabel}`, ta('canvas.addItemTitle', { label: itemLabel }), (event) => {
-        // Disable until the section re-renders: a double-click before the round trip would put two items in the same slot.
-        event.target.disabled = true;
-        const next = def.item(section);
-        post({ type: 'urd-add-blocks', sectionId: section.id, blocks: next.blocks, minBottom: next.bottom, moves: next.moves ?? [] });
-        // The new item is selected and scrolled to after the re-render.
-        setTimeout(() => {
-          const el = document.querySelector(`.urd-block[data-block-id="${next.blocks[0].id}"]`);
-          if (!el) return;
-          selectBlock(el);
-          // 'nearest' instead of 'center': minimal movement, so the plus button stays in view during repeated additions.
-          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        }, 150);
-      });
-    }
-    if (form === 'full') {
-      mk(ORDER_UP_SVG, ta('canvas.sectionUp'), () => post({ type: 'urd-move-section', sectionId: section.id, dir: -1 }));
-      mk(ORDER_DOWN_SVG, ta('canvas.sectionDown'), () => post({ type: 'urd-move-section', sectionId: section.id, dir: 1 }));
-      mk(DUPLICATE_SVG, ta('canvas.duplicateSection'), () => post({ type: 'urd-duplicate-section', sectionId: section.id }));
-      mk(FIT_HEIGHT_SVG, ta('canvas.fitHeight'), () => fitSectionHeight(host, section, grid));
-    }
-    // "Change layout" stands only when the section has something to change: at least two movable blocks.
-    if (applicableLayouts(section.blocks).length) {
-      const layoutBtn = document.createElement('button');
-      layoutBtn.className = 'urd-layout-btn';
-      layoutBtn.dataset.tip = ta('canvas.changeLayout');
-      layoutBtn.setAttribute('aria-label', layoutBtn.dataset.tip);
-      layoutBtn.innerHTML = adminIcon('layout');
-      layoutBtn.addEventListener('click', () => toggleLayoutPicker(host, (done) => buildLayoutCards(section, grid, done)));
-      bar.appendChild(layoutBtn);
-    }
-    if (form === 'panels') bar.appendChild(opensMenu(barButton(BAR_ICONS.motion, ta('group.motion'), () => openSectionTool(host, section, 'motion', '', 'motion'))));
-    // Every group a tool: each group of the section's menu, which the right-click menu under ⋮ follows with the rest.
-    if (form === 'groups') {
-      for (const tool of SECTION_TOOLS) {
-        const label = ta(tool.labelKey);
-        bar.appendChild(opensMenu(barButton(BAR_ICONS[tool.icon] ?? BAR_ICONS.pencil, label, () => openSectionTool(host, section, tool.only, label, tool.icon), '', label)));
-      }
-    }
-    // "Save as template": a nameless snapshot to the editor, which names and stores it; ids are made new only at insertion.
-    const save = document.createElement('button');
-    save.className = 'urd-save-template';
-    save.dataset.tip = ta('canvas.saveTemplate');
-    save.setAttribute('aria-label', save.dataset.tip);
-    save.innerHTML = adminIcon('bookmark');
-    save.addEventListener('click', () => {
-      post({ type: 'urd-save-template', kind: 'section', section: JSON.parse(JSON.stringify(section)) });
-    });
-    if (form === 'full') bar.appendChild(save);
-  }
-  // The gear: the section's settings in the floating menu, beside the section; in both views, since the settings hold in both.
-  const gear = document.createElement('button');
-  gear.innerHTML = GEAR_SVG;
-  gear.dataset.tip = ta('canvas.ctx.sectionSettings');
-  gear.setAttribute('aria-label', gear.dataset.tip);
-  // The same guard as the block's gear: a pointerdown reaching the document's selection listener would draw the section anew before the click.
-  gear.addEventListener('pointerdown', (event) => event.stopPropagation());
-  gear.addEventListener('click', () => openSectionSettings(host, section));
-  opensMenu(gear);
-  // With small panels the gear is the word for the settings; with every group a tool, it stands in the phone view or where «Settings gear on the bar» asks for it.
-  if (form === 'panels') {
-    gear.textContent = ta('canvas.ctx.settings');
-    gear.className = 'urd-edit-lead';
-  }
-  if (form !== 'groups' || isMobile() || barGear()) bar.appendChild(gear);
-  if (!isMobile() && form === 'full') {
-    const del = armedButton(BIN_SVG, ta('canvas.deleteSection'), () => deleteSection(section.id));
-    del.classList.add('urd-sec-delete');
-    bar.appendChild(del);
-  }
-  else bar.appendChild(moreButton((x, y, from) => openSectionContextMenu(host, x, y, from)));
-  // New block and New section at the bar's right end; the phone view adds blocks for the phone only and draws no section adder.
-  const adds = document.createElement('span');
-  adds.className = 'urd-sec-adds';
-  const addBlock = document.createElement('button');
-  addBlock.className = 'urd-sec-add-block';
-  addBlock.innerHTML = ADD_BLOCK_SVG;
-  addBlock.dataset.tip = ta(isMobile() ? 'canvas.addBlockPhone' : 'canvas.addBlock');
-  addBlock.setAttribute('aria-label', addBlock.dataset.tip);
-  addBlock.addEventListener('click', () => toggleBlockMenuFrom(host, addBlock));
-  adds.append(addBlock);
-  if (!isMobile()) {
-    const sec = document.createElement('button');
-    sec.className = 'urd-sec-add-section';
-    sec.innerHTML = ADD_SECTION_SVG;
-    sec.dataset.tip = ta('canvas.addSection');
-    sec.setAttribute('aria-label', sec.dataset.tip);
-    sec.addEventListener('click', () => openSectionGalleryBelow(host));
-    adds.append(sec);
-  }
-  bar.appendChild(adds);
+  // A preset that grows gets a "+ card/row/person" button that adds its next item, made by the preset's factory (def.item).
+  const def = section.preset ? window.Urd.sections.get(section.preset) : null;
+  const item = !def?.item ? '' : def.itemLabelKey ? ta(def.itemLabelKey) : (def.itemLabel ?? ta('canvas.itemFallback'));
+  const bar = drawSectionBar(section, { phone: isMobile(), item }, {
+    reset: () => post({ type: 'urd-mobile-reset', sectionId: section.id }),
+    // The presets that fill the phone's cells with the section's blocks, in the picker «Change layout» opens on the desktop.
+    phoneLayout: () => toggleLayoutPicker(host, (done) => buildPhoneLayoutCards(section, done), 'canvas.phoneLayoutTitle'),
+    layout: () => toggleLayoutPicker(host, (done) => buildLayoutCards(section, grid, done)),
+    hidden: (flag) => toggleHiddenList(host, section, flag),
+    addItem: (btn) => addNextItem(section, def, btn),
+    move: (dir) => post({ type: 'urd-move-section', sectionId: section.id, dir }),
+    copy: () => post({ type: 'urd-duplicate-section', sectionId: section.id }),
+    fit: () => fitSectionHeight(host, section, grid),
+    tool: (only, title, icon) => openSectionTool(host, section, only, title, icon),
+    // A nameless snapshot to the editor, which names and stores it; ids are made new only at insertion.
+    save: () => post({ type: 'urd-save-template', kind: 'section', section: JSON.parse(JSON.stringify(section)) }),
+    settings: () => openSectionSettings(host, section),
+    remove: () => deleteSection(section.id),
+    menu: (x, y, from) => openSectionContextMenu(host, x, y, from),
+    addBlock: (btn) => toggleBlockMenuFrom(host, btn),
+    addSection: () => openSectionGalleryBelow(host),
+  });
+  host.insertBefore(bar, host.querySelector(':scope > .urd-canvas'));
+}
 
-  // Before the canvas, so it stands at the section's top on the phone as well, where the canvas is in flow.
-  if (bar.childElementCount) host.insertBefore(bar, host.querySelector(':scope > .urd-canvas'));
+/** Adds a growing preset's next item, then selects it and scrolls to it once the section is drawn again. */
+function addNextItem(section, def, btn) {
+  // Disabled until the section is drawn again: a double-click before the round trip would put two items in the same slot.
+  btn.disabled = true;
+  const next = def.item(section);
+  post({ type: 'urd-add-blocks', sectionId: section.id, blocks: next.blocks, minBottom: next.bottom, moves: next.moves ?? [] });
+  setTimeout(() => {
+    const el = document.querySelector(`.urd-block[data-block-id="${next.blocks[0].id}"]`);
+    if (!el) return;
+    selectBlock(el);
+    // 'nearest' instead of 'center': minimal movement, so the plus button stays in view during repeated additions.
+    el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }, 150);
 }
 
 /**
- * The bar of a section showing its phone layout on the desktop (urd-handoff): what it shows, how to edit it on the phone, and the section's settings and menu.
+ * The bar of a section showing its phone layout on the desktop (drawHandoffBar in section-bar.js), its presses at work on the section.
  * @param {HTMLElement} host
  * @param {object} section
  */
 function addHandoffBar(host, section) {
-  const bar = document.createElement('div');
-  bar.className = `urd-section-toolbar urd-handoff-bar urd-bar-size-${barSize()}`;
-  const mark = document.createElement('span');
-  mark.className = 'urd-handoff-mark';
-  mark.innerHTML = HANDOFF_SVG;
-  mark.append(ta('canvas.handoff'));
-  bar.appendChild(mark);
-  attachHint(bar, { title: ta('canvas.handoff'), lines: [ta('canvas.handoffWhy', { n: host.dataset.urdHandoff ?? '' }), ta('canvas.handoffEdit')] });
-  const edit = document.createElement('button');
-  edit.type = 'button';
-  edit.className = 'urd-handoff-edit';
-  edit.textContent = ta('canvas.editOnPhone');
-  // The section is the one at work as the phone view opens, as a press on it would make it.
-  edit.addEventListener('click', () => {
-    setActiveSection(section.id);
-    post({ type: 'urd-edit-on-phone', sectionId: section.id });
+  const bar = drawHandoffBar(host.dataset.urdHandoff ?? '', {
+    // The section is the one at work as the phone view opens, as a press on it would make it.
+    editOnPhone: () => {
+      setActiveSection(section.id);
+      post({ type: 'urd-edit-on-phone', sectionId: section.id });
+    },
+    settings: () => openSectionSettings(host, section),
+    menu: (x, y, from) => openSectionContextMenu(host, x, y, from),
   });
-  bar.appendChild(edit);
-  const gear = document.createElement('button');
-  gear.innerHTML = GEAR_SVG;
-  gear.dataset.tip = ta('canvas.ctx.sectionSettings');
-  gear.setAttribute('aria-label', gear.dataset.tip);
-  gear.addEventListener('pointerdown', (event) => event.stopPropagation());
-  gear.addEventListener('click', () => openSectionSettings(host, section));
-  bar.appendChild(opensMenu(gear));
-  bar.appendChild(moreButton((x, y, from) => openSectionContextMenu(host, x, y, from)));
   host.insertBefore(bar, host.querySelector(':scope > .urd-canvas'));
 }
-
-/** The phone the bar of a section showing its phone layout wears. */
-const HANDOFF_SVG = adminIcon('phone');
 
 /** «New block» on the section toolbar: the block menu opens under the button, its block centred in the section as it is chosen; a second press closes it. */
 function toggleBlockMenuFrom(host, btn) {
@@ -3946,37 +3384,6 @@ function openSectionGalleryBelow(host) {
   if (!bar?.classList.contains('urd-add-section')) return;
   bar.scrollIntoView({ block: 'center', behavior: 'instant' });
   bar.querySelector(':scope > .urd-add-section-chip')?.click();
-}
-
-/**
- * A button that acts at its second press: the first arms it, red, its tooltip asking for the second; a mouse or the focus leaving it disarms it.
- */
-function armedButton(svg, title, run) {
-  const btn = document.createElement('button');
-  btn.innerHTML = svg;
-  btn.dataset.tip = title;
-  btn.setAttribute('aria-label', title);
-  let armed = false;
-  const disarm = () => {
-    armed = false;
-    btn.classList.remove('urd-armed');
-    btn.dataset.tip = title;
-    btn.setAttribute('aria-label', title);
-  };
-  btn.addEventListener('click', () => {
-    if (!armed) {
-      armed = true;
-      btn.classList.add('urd-armed');
-      btn.dataset.tip = ta('canvas.ctx.pressAgain');
-      btn.setAttribute('aria-label', btn.dataset.tip);
-      return;
-    }
-    disarm();
-    run();
-  });
-  btn.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') disarm(); });
-  btn.addEventListener('blur', disarm);
-  return btn;
 }
 
 /** The section's settings in the editor's floating menu, opened beside the section (its bar's gear and its right-click menu's «Settings»). */
@@ -4037,33 +3444,18 @@ export function reportAttention() {
 window.addEventListener('scroll', scheduleAttention, { passive: true, capture: true });
 window.addEventListener('resize', scheduleAttention);
 
-/**
- * The chip on a section's bar for the blocks the view does not draw: hidden on phones in the phone view, phone-only on the desktop; a press lists them.
- * @param {HTMLElement} host The section
- * @param {HTMLElement} bar Its bar
- * @param {object} section
- * @param {'hideMobile'|'hideDesktop'} flag
- */
-function hiddenChip(host, bar, section, flag) {
-  const hidden = section.blocks.filter((b) => b[flag]);
-  if (!hidden.length) return;
-  const chip = document.createElement('button');
-  chip.className = 'urd-hidden-chip';
-  chip.textContent = ta(flag === 'hideMobile' ? 'canvas.hiddenCount' : 'canvas.phoneOnlyCount', { n: hidden.length });
-  chip.dataset.tip = ta(flag === 'hideMobile' ? 'canvas.hiddenList' : 'canvas.phoneOnlyList');
-  chip.addEventListener('click', () => {
-    const open = host.querySelector(':scope > .urd-hidden-list');
-    if (open) { open.remove(); return; }
-    host.appendChild(buildHiddenList(section, hidden, flag));
-  });
-  bar.appendChild(chip);
+/** Opens or closes the list of the blocks the view does not draw, from the chip on the section's bar (section-bar.js). */
+function toggleHiddenList(host, section, flag) {
+  const open = host.querySelector(':scope > .urd-hidden-list');
+  if (open) open.remove();
+  else host.appendChild(buildHiddenList(section, section.blocks.filter((b) => b[flag]), flag));
 }
 
 /**
- * The list of the blocks a view does not draw (hiddenChip):
+ * The list of the blocks a view does not draw (toggleHiddenList):
  * a type label + an eye button that shows the block in this view again.
  */
-function buildHiddenList(section, hidden, flag = 'hideMobile') {
+function buildHiddenList(section, hidden, flag) {
   const EYE_SVG = adminIcon('eye');
   const list = document.createElement('div');
   list.className = 'urd-hidden-list';
@@ -4087,31 +3479,13 @@ function buildHiddenList(section, hidden, flag = 'hideMobile') {
   return list;
 }
 
-// The rest of the editing chrome is drawn too, never characters: a cross, the drag grip, the rotate handle, the fit-height button and the folds' caret.
+// The rest of the editing chrome is drawn too, never characters: a cross, a bin and the folds' caret.
 const CROSS_SVG = adminIcon('close');
 /** The bin every deletion on the canvas draws, as the admin's do (ICONS.bin), never the closing cross. */
 const BIN_SVG = adminIcon('bin');
-/** The layer order's arrows: to the front, to the back. */
-const Z_FRONT_SVG = adminIcon('toFront');
-const Z_BACK_SVG = adminIcon('toBack');
-const GRIP_SVG = adminIcon('grip');
-const ROTATE_SVG = adminIcon('rotateRight');
-const FIT_HEIGHT_SVG = adminIcon('fitHeight');
-const DUPLICATE_SVG = adminIcon('copy');
 const CARET_SVG = adminIcon('chevronDown');
 /** The slim block menu's arrow on a group's row, pointing to the side its panel opens on. */
 const CHEVRON_SVG = adminIcon('chevronRight');
-
-// Drawn icons for the phone buttons, never glyphs: reset, arrow up and down (order) and a check mark.
-const RESET_SVG = adminIcon('reset');
-const ORDER_UP_SVG = adminIcon('up');
-const ORDER_DOWN_SVG = adminIcon('down');
-/** The section toolbar's adds: a block in the section, and a section below it. */
-const ADD_BLOCK_SVG = adminIcon('addBlock');
-const ADD_SECTION_SVG = adminIcon('addSection');
-/** The seam grip's tabs: the one above the line shrinks the section above, the one below the section below (seamGrip). */
-const SEAM_UP_SVG = adminIcon('chevronUp');
-const SEAM_DOWN_SVG = adminIcon('chevronDown');
 
 /**
  * The row (1-based) at a y offset from the row grid's content top, read on the drawn track heights and in MOBILE_ROW steps past the last track.
@@ -4881,68 +4255,32 @@ function deleteSelection() {
   selectBlock(null);
 }
 
-/** Floating toolbar above the set: align/distribute + count. */
+/** The desktop's bar above a set (set-bar.js), drawn once and shown while the set stands. */
 let multiBar = null;
 
 function buildMultiBar() {
-  multiBar = document.createElement('div');
-  multiBar.className = 'urd-multi-toolbar';
-  // Clicks in the toolbar must not bubble to the document's selection listener.
-  multiBar.addEventListener('pointerdown', (event) => event.stopPropagation());
-
-  const count = document.createElement('span');
-  count.className = 'urd-multi-count';
-  multiBar.appendChild(count);
-  multiBar._urdCount = count;
-
-  const btn = (html, title, run) => {
-    const b = document.createElement('button');
-    b.innerHTML = html;
-    b.dataset.tip = title;
-    b.setAttribute('aria-label', title);
-    b.addEventListener('click', run);
-    multiBar.appendChild(b);
-    return b;
+  /** The set's blocks, where it still holds two. */
+  const blocksOfSet = () => {
+    const blocks = selectedEls().map((el) => el._urdCtx?.block).filter(Boolean);
+    return blocks.length < 2 ? null : blocks;
   };
-  btn(adminIcon('alignLeft'), ta('canvas.alignLeft'), () => applyAlign('left'));
-  btn(adminIcon('alignCentre'), ta('canvas.alignCenterH'), () => applyAlign('center'));
-  btn(adminIcon('alignRight'), ta('canvas.alignRight'), () => applyAlign('right'));
-  btn(adminIcon('alignTop'), ta('canvas.alignTop'), () => applyAlign('top'));
-  btn(adminIcon('alignMiddle'), ta('canvas.alignMiddleV'), () => applyAlign('middle'));
-  btn(adminIcon('alignBottom'), ta('canvas.alignBottom'), () => applyAlign('bottom'));
-  const distH = btn(adminIcon('distributeAcross'), ta('canvas.distributeH'), () => applyDistribute('x'));
-  const distV = btn(adminIcon('distributeDown'), ta('canvas.distributeV'), () => applyDistribute('y'));
-  multiBar._urdDist = [distH, distV];
-  // "Save group as template": the set is saved as a reusable block group, named and stored by the editor (urd-save-template), and shown in the block menus.
-  const saveGroup = btn(adminIcon('bookmark'), ta('canvas.saveGroup'), () => {
-    const blocks = selectedEls().map((el) => el._urdCtx?.block).filter(Boolean);
-    if (blocks.length < 2) return;
-    post({ type: 'urd-save-template', kind: 'blocks', blocks: JSON.parse(JSON.stringify(blocks)) });
+  multiBar = drawSetBar({
+    align: applyAlign,
+    distribute: applyDistribute,
+    // The set is saved as a reusable block group, named and stored by the editor, and shown in the block menus.
+    save: () => {
+      const blocks = blocksOfSet();
+      if (blocks) post({ type: 'urd-save-template', kind: 'blocks', blocks: JSON.parse(JSON.stringify(blocks)) });
+    },
+    // The set gets one group id and is pinned as one unit, keeping the blocks' placement; a set already pinned as a group is unpinned.
+    pin: () => {
+      const blocks = blocksOfSet();
+      if (blocks) post({ type: 'urd-sticky-group', sectionId: multiSectionId, blockIds: blocks.map((b) => b.id), on: !blocks.every((b) => b.sticky?.group) });
+    },
+    drag: startSelectionDrag,
+    remove: deleteSelection,
   });
-  saveGroup.classList.add('urd-multi-save');
-  // "Pin the group": the set gets one group id and is pinned as one unit, keeping the blocks' placement; a set already pinned as a group is unpinned.
-  btn(adminIcon('pinBlock'), ta('canvas.stickyGroup'), () => {
-    const blocks = selectedEls().map((el) => el._urdCtx?.block).filter(Boolean);
-    if (blocks.length < 2) return;
-    const grouped = blocks.every((b) => b.sticky?.group);
-    post({
-      type: 'urd-sticky-group',
-      sectionId: multiSectionId,
-      blockIds: blocks.map((b) => b.id),
-      on: !grouped,
-    });
-  });
-  // The drag handle beside the bin drags the whole set, one undo step on release.
-  const grip = document.createElement('button');
-  grip.className = 'urd-multi-drag';
-  grip.dataset.tip = ta('canvas.dragSelected');
-  grip.setAttribute('aria-label', grip.dataset.tip);
-  grip.innerHTML = adminIcon('gripAcross');
-  grip.addEventListener('pointerdown', startSelectionDrag);
-  multiBar.appendChild(grip);
-  const del = btn(adminIcon('bin'), ta('canvas.deleteSelected'), deleteSelection);
-  del.classList.add('urd-multi-delete');
-  document.body.appendChild(multiBar);
+  document.body.appendChild(multiBar.bar);
 }
 
 /** Drags the whole set from the toolbar handle, clamped by groupDelta to the section, as one undo step on release; a cancel puts everything back. */
@@ -5016,52 +4354,22 @@ function startSelectionDrag(event) {
   handle.addEventListener('pointercancel', cancel);
 }
 
-/**
- * The phone view's set bar: the count, «Group» and «Ungroup», the cell alignment and the pinned blocks' layer order; a button with nothing to do is greyed.
- */
+/** The phone view's bar above a set (set-bar.js), drawn once and shown while the set stands. */
 let phoneSetBar = null;
 
-const GROUP_SVG = adminIcon('group');
-const UNGROUP_SVG = adminIcon('ungroup');
-
 function buildPhoneSetBar() {
-  phoneSetBar = document.createElement('div');
-  phoneSetBar.className = 'urd-multi-toolbar urd-phone-set';
-  phoneSetBar.setAttribute('role', 'toolbar');
-  phoneSetBar.setAttribute('aria-label', ta('canvas.setTools'));
-  // Presses in the bar must not reach the document's selection listener.
-  phoneSetBar.addEventListener('pointerdown', (event) => event.stopPropagation());
-  const body = document.createElement('div');
-  body.className = 'urd-phone-set-body';
-  phoneSetBar.appendChild(body);
-  const count = document.createElement('span');
-  count.className = 'urd-multi-count';
-  body.appendChild(count);
-  const btn = (html, label, run) => {
-    const b = document.createElement('button');
-    b.type = 'button';
-    b.innerHTML = html;
-    b.dataset.tip = label;
-    b.setAttribute('aria-label', label);
-    b.addEventListener('click', () => {
-      const section = selectedEls()[0]?._urdCtx?.section;
-      if (section && multiIds.size > 1) run(section, [...multiIds]);
-    });
-    body.appendChild(b);
-    return b;
+  /** Runs a change on the set's section, where the set still holds two. */
+  const onSet = (run) => () => {
+    const section = selectedEls()[0]?._urdCtx?.section;
+    if (section && multiIds.size > 1) run(section, [...multiIds]);
   };
-  phoneSetBar._urd = {
-    body,
-    count,
-    group: btn(GROUP_SVG, ta('canvas.phoneSet.group'), groupOnPhone),
-    ungroup: btn(UNGROUP_SVG, ta('canvas.phoneSet.ungroup'), ungroupOnPhone),
-    left: btn(adminIcon('rowLeft'), ta('canvas.phoneSet.left'), (section, ids) => alignOnPhone(section, ids, 'left')),
-    middle: btn(adminIcon('rowMiddle'), ta('canvas.phoneSet.middle'), (section, ids) => alignOnPhone(section, ids, 'middle')),
-    right: btn(adminIcon('rowRight'), ta('canvas.phoneSet.right'), (section, ids) => alignOnPhone(section, ids, 'right')),
-    front: btn(Z_FRONT_SVG, ta('canvas.ctx.toFront'), (section, ids) => bumpPhoneZ(section, ids, 1)),
-    back: btn(Z_BACK_SVG, ta('canvas.ctx.toBack'), (section, ids) => bumpPhoneZ(section, ids, -1)),
-  };
-  document.body.appendChild(phoneSetBar);
+  phoneSetBar = drawPhoneSetBar({
+    group: onSet(groupOnPhone),
+    ungroup: onSet(ungroupOnPhone),
+    align: (side) => onSet((section, ids) => alignOnPhone(section, ids, side))(),
+    layer: (dir) => onSet((section, ids) => bumpPhoneZ(section, ids, dir))(),
+  });
+  document.body.appendChild(phoneSetBar.bar);
 }
 
 /** The phone's set bar for the set as it stands: its count, each button greyed where it would act on nothing, and its place above the set. */
@@ -5069,26 +4377,25 @@ function updatePhoneSetBar() {
   const els = selectedEls();
   const section = els[0]?._urdCtx?.section;
   if (els.length < 2 || !section) {
-    phoneSetBar?.classList.remove('visible');
+    phoneSetBar?.bar.classList.remove('visible');
     return;
   }
   if (!phoneSetBar) buildPhoneSetBar();
-  const bar = phoneSetBar._urd;
   const ids = [...multiIds];
   const setup = phoneSetupOf(section);
-  // Only a change is written, so the editor's copy of the bar is sent its tools again only then.
-  const text = ta('canvas.selectedCount', { n: els.length });
-  if (bar.count.textContent !== text) bar.count.textContent = text;
-  const grey = (b, off) => {
-    if (b.disabled !== off) b.disabled = off;
-  };
-  grey(bar.group, !phoneGroup(section.blocks, setup, ids));
-  grey(bar.ungroup, !phoneUngroupAll(section.blocks, setup, ids));
-  for (const side of ['left', 'middle', 'right']) grey(bar[side], !phoneAlignCells(section.blocks, setup, ids, side));
-  grey(bar.front, !phoneLayerChanges(section.blocks, ids, 1).size);
-  grey(bar.back, !phoneLayerChanges(section.blocks, ids, -1).size);
-  if (!phoneSetBar.classList.contains('visible')) phoneSetBar.classList.add('visible');
-  placeAbove(phoneSetBar, els);
+  const aligns = (side) => Boolean(phoneAlignCells(section.blocks, setup, ids, side));
+  const layers = (dir) => phoneLayerChanges(section.blocks, ids, dir).size > 0;
+  phoneSetBar.show(els.length, {
+    group: Boolean(phoneGroup(section.blocks, setup, ids)),
+    ungroup: Boolean(phoneUngroupAll(section.blocks, setup, ids)),
+    left: aligns('left'),
+    middle: aligns('middle'),
+    right: aligns('right'),
+    front: layers(1),
+    back: layers(-1),
+  });
+  if (!phoneSetBar.bar.classList.contains('visible')) phoneSetBar.bar.classList.add('visible');
+  placeAbove(phoneSetBar.bar, els);
 }
 
 /** A set's bar above the set, centred on it and kept inside the window. */
@@ -5107,8 +4414,8 @@ function placeAbove(bar, els) {
 function updateMultiToolbar() {
   const on = multiIds.size >= 2 && !document.body.classList.contains('urd-chrome-off');
   const phone = isMobile();
-  if (!on || phone) multiBar?.classList.remove('visible');
-  if (!on || !phone) phoneSetBar?.classList.remove('visible');
+  if (!on || phone) multiBar?.bar.classList.remove('visible');
+  if (!on || !phone) phoneSetBar?.bar.classList.remove('visible');
   if (phone) watchPhoneBar();
   if (!on) return;
   if (phone) {
@@ -5118,19 +4425,18 @@ function updateMultiToolbar() {
   if (!multiBar) buildMultiBar();
   const els = selectedEls();
   if (els.length < 2) {
-    multiBar.classList.remove('visible');
+    multiBar.bar.classList.remove('visible');
     return;
   }
-  multiBar._urdCount.textContent = ta('canvas.selectedCount', { n: els.length });
-  for (const b of multiBar._urdDist) b.style.display = els.length >= 3 ? '' : 'none';
-  multiBar.classList.add('visible');
-  placeAbove(multiBar, els);
+  multiBar.show(els.length);
+  multiBar.bar.classList.add('visible');
+  placeAbove(multiBar.bar, els);
 }
 
 // The toolbar follows the set on scroll and resize; on a scroll the phone's set bar only moves, its buttons weighed when the set or page changes.
 window.addEventListener('scroll', () => {
   if (multiIds.size < 2) return;
-  if (isMobile() && phoneSetBar?.classList.contains('visible')) placeAbove(phoneSetBar, selectedEls());
+  if (isMobile() && phoneSetBar?.bar.classList.contains('visible')) placeAbove(phoneSetBar.bar, selectedEls());
   else updateMultiToolbar();
 }, { passive: true, capture: true });
 window.addEventListener('resize', () => { if (multiIds.size > 1) updateMultiToolbar(); });
@@ -5693,12 +4999,38 @@ function enhanceBlock(el, block, section, grid, host) {
 
   const mobile = isMobile();
 
-  const toolbar = document.createElement('div');
-  toolbar.className = `urd-edit-toolbar urd-bar-${barLook()} urd-bar-size-${barSize()}`;
-  /** The bar itself, which a look frames: the toolbar around it keeps the invisible bridge down to the block. */
-  const barBody = document.createElement('div');
-  barBody.className = 'urd-bar-body';
-  toolbar.appendChild(barBody);
+  // A block that flows on the phone is dragged into the phone's order and cells (flowDrag); a pinned one stands where it was put.
+  const flowsOnPhone = mobile && !Number.isFinite(block.frames.mobile?.row);
+  // The cover editor opens only where a cover is drawn: an embed with a link the video block can play, asked about before it loads.
+  const coverEditable = block.type === 'video' && block.props.source !== 'file' && block.props.askFirst !== false && Boolean(embedUrl(block.props.url));
+  // The bar (block-bar.js), its presses at work on this block.
+  const { toolbar, grip: moveHandle } = drawBlockBar(el, block, {
+    phone: mobile,
+    flows: flowsOnPhone,
+    designs: hasDesigns(block),
+    picture: block.type === 'image' ? 'image' : coverEditable ? 'cover' : '',
+  }, {
+    design: (forPhone) => openBlockDesign(el, section, block, forPhone),
+    tool: (only, title, icon) => openBlockTool(el, section, block, only, title, icon),
+    settings: () => openBlockSettings(el, section, block),
+    picture: askPictureEditor,
+    pin: () => pinOnPhone(),
+    unpin: () => post({ type: 'urd-phone-unpin', sectionId: section.id, blockId: block.id }),
+    step: (dir) => stepPhone(section, block, dir, false),
+    reset: () => post({ type: 'urd-mobile-reset', sectionId: section.id, blockId: block.id }),
+    hide: () => {
+      block.hideMobile = !block.hideMobile;
+      post({ type: 'urd-block-flag', sectionId: section.id, blockId: block.id, hideMobile: block.hideMobile });
+    },
+    layer: (dir) => bumpBlockZ(host, section, block, el, dir),
+    copy: () => duplicateBlock(section, block),
+    remove: () => {
+      post({ type: 'urd-delete', sectionId: section.id, blockId: block.id });
+      // Without deselecting, a phantom selection of the deleted block would survive in the module state.
+      selectBlock(null);
+    },
+    menu: (x, y, from) => openContextMenu(el, x, y, from),
+  });
   // The toolbar flips below the block where the page's top or the menu leaves no room above, measured on the viewport as the pointer enters and on selection.
   const updateToolbarSide = () => {
     const cs = getComputedStyle(document.documentElement);
@@ -5744,14 +5076,12 @@ function enhanceBlock(el, block, section, grid, host) {
   el.addEventListener('pointerenter', updateToolbarSide);
 
   // The image editor is the admin's (PictureEditor.svelte): the block asks it to open with its frame's drawn shape, and whether it is drawn on the phone.
-  const askPictureEditor = (kind) => {
+  function askPictureEditor(kind) {
     const box = (kind === 'cover' ? el.querySelector('.urd-cover') : el.querySelector('.urd-image-frame')) ?? el;
     post({ type: 'urd-picture-edit', kind, sectionId: section.id, blockId: block.id, frameRatio: box.offsetHeight ? box.offsetWidth / box.offsetHeight : 0, frameWidth: box.offsetWidth, frameHeight: box.offsetHeight, phone: mobile });
-  };
+  }
   // The block's menu opens the image editor the same way (askPictureAt).
   el._urdAskPicture = askPictureEditor;
-  // Only where a cover is drawn: an embed with a link the video block can play, asked about before it loads.
-  const coverEditable = block.type === 'video' && block.props.source !== 'file' && block.props.askFirst !== false && Boolean(embedUrl(block.props.url));
   if (block.type === 'image') {
     el.addEventListener('dblclick', (event) => {
       event.preventDefault();
@@ -5759,88 +5089,16 @@ function enhanceBlock(el, block, section, grid, host) {
     });
   }
 
-  /** Turns a calendar's example events on and off (blocks/calendar-edit.js), its tooltip read again each time the calendar is drawn. */
-  const exampleButton = () => {
-    const btn = barButton(EXAMPLES_SVG, '', () => {
-      toggleCalendarExamples(block.id);
-      sync();
-    }, 'urd-edit-examples', ta('canvas.cap.examples'));
-    const sync = () => {
-      const state = calendarExamples(block.id);
-      const on = Boolean(state?.examples);
-      const title = [ta(on ? 'calendar.hideExample' : 'calendar.showExample'), state?.reason].filter(Boolean).join('\n');
-      btn.dataset.tip = title;
-      btn.setAttribute('aria-label', title);
-      btn.setAttribute('aria-pressed', String(on));
-    };
-    sync();
-    const onShown = () => {
-      if (btn.isConnected) sync();
-      else el.removeEventListener('urd-cal-shown', onShown);
-    };
-    el.addEventListener('urd-cal-shown', onShown);
-    return btn;
-  };
-  const moveHandle = document.createElement('button');
-  moveHandle.className = 'urd-edit-move';
-  moveHandle.innerHTML = GRIP_SVG;
-  // A block that flows on the phone is dragged into the phone's order and cells (flowDrag), and says so.
-  const flowsOnPhone = mobile && !Number.isFinite(block.frames.mobile?.row);
-  moveHandle.dataset.tip = ta(flowsOnPhone ? 'canvas.dragPhone' : 'canvas.dragMove');
-  moveHandle.setAttribute('aria-label', moveHandle.dataset.tip);
-  moveHandle.dataset.cap = ta('canvas.cap.move');
-  barBody.appendChild(moveHandle);
-  const MOBILE_PIN_SVG = adminIcon('pinBlock');
-  const MOBILE_UNPIN_SVG = adminIcon('unpinBlock');
-
-  // In the phone view the pin stands first after ⠿: it pins a flowing block where it stands, and crossed, it unpins a pinned one (urd-phone-unpin).
-  if (mobile) {
-    const pinned = !flowsOnPhone;
-    const pinBtn = document.createElement('button');
-    pinBtn.innerHTML = pinned ? MOBILE_UNPIN_SVG : MOBILE_PIN_SVG;
-    pinBtn.dataset.tip = ta(pinned ? 'canvas.unpinOnPhone' : 'canvas.pinOnPhone');
-    pinBtn.setAttribute('aria-label', pinBtn.dataset.tip);
-    pinBtn.dataset.cap = ta(pinned ? 'canvas.cap.unpin' : 'canvas.cap.pin');
-    pinBtn.addEventListener('click', () => {
-      if (pinned) post({ type: 'urd-phone-unpin', sectionId: section.id, blockId: block.id });
-      else pinOnPhone();
-    });
-    barBody.appendChild(pinBtn);
-  }
-
-  // A flowing block's arrows move it in the phone's reading order (stepPhone); pinned blocks are not in the flow.
-  if (flowsOnPhone) {
-    for (const [svg, dir, key] of [[ORDER_UP_SVG, -1, 'canvas.orderUp'], [ORDER_DOWN_SVG, 1, 'canvas.orderDown']]) {
-      const btn = document.createElement('button');
-      btn.innerHTML = svg;
-      btn.dataset.tip = ta(key);
-      btn.setAttribute('aria-label', btn.dataset.tip);
-      btn.dataset.cap = ta(dir < 0 ? 'canvas.cap.earlier' : 'canvas.cap.later');
-      btn.addEventListener('click', () => stepPhone(section, block, dir, false));
-      barBody.appendChild(btn);
-    }
-  }
   // The pin as the block's menu and the Phone panel reach it (pinOnPhoneAt): only a block that flows in the phone view, which measures where it stands.
   el._urdPinOnPhone = flowsOnPhone ? pinOnPhone : null;
 
-  // A block pinned on the phone carries the pin mark; one placed for the phone that still flows carries none, and its ↺ resets only its own override.
+  // A block pinned on the phone carries the pin mark; one placed for the phone that still flows carries none.
   if (mobile && !flowsOnPhone) {
     const pin = document.createElement('div');
     pin.className = 'urd-mobile-pin';
-    pin.innerHTML = MOBILE_PIN_SVG;
+    pin.innerHTML = adminIcon('pinBlock');
     pin.dataset.tip = ta('canvas.mobilePinned');
     el.appendChild(pin);
-  }
-  if (flowsOnPhone && block.frames.mobile) {
-    const resetBtn = document.createElement('button');
-    resetBtn.innerHTML = RESET_SVG;
-    resetBtn.dataset.tip = ta('canvas.mobileResetBlock');
-    resetBtn.setAttribute('aria-label', resetBtn.dataset.tip);
-    resetBtn.dataset.cap = ta('canvas.cap.reset');
-    resetBtn.addEventListener('click', () => {
-      post({ type: 'urd-mobile-reset', sectionId: section.id, blockId: block.id });
-    });
-    barBody.appendChild(resetBtn);
   }
 
   // A block with words of its own on the phone (ADR-0033) is marked in the phone view from the first word typed there.
@@ -5858,191 +5116,22 @@ function enhanceBlock(el, block, section, grid, host) {
     el.addEventListener('input', markWords);
   }
 
-  /** The block's bin: it deletes the block at a press, and undo brings it back; on every form of the bar, in both views, before ⋮ (ADR-0019). */
-  const deleteButton = () => {
-    const deleteBtn = document.createElement('button');
-    deleteBtn.className = 'urd-edit-delete';
-    deleteBtn.dataset.cap = ta('canvas.cap.delete');
-    deleteBtn.innerHTML = BIN_SVG;
-    deleteBtn.dataset.tip = ta('canvas.deleteBlock');
-    deleteBtn.setAttribute('aria-label', deleteBtn.dataset.tip);
-    deleteBtn.addEventListener('click', () => {
-      post({ type: 'urd-delete', sectionId: section.id, blockId: block.id });
-      // Without deselecting, a phantom selection of the deleted block would survive in the module state.
-      selectBlock(null);
-    });
-    return deleteBtn;
-  };
-
-  // In the phone view the design button opens the block's phone design where it has one (PHONE_DESIGNS, the calendar), else its design; the gear opens its menu.
-  if (mobile) {
-    if (hasDesigns(block)) barBody.appendChild(designButton(el, section, block, block.type === 'calendar' || Boolean(PHONE_DESIGNS[block.type])));
-    if (block.type === 'calendar') barBody.appendChild(exampleButton());
-    // With small panels the gear is the word for the settings, as the desktop bar's first word is for a block without its own editor.
-    if (TOOL_FORMS.includes(barForm())) barBody.appendChild(opensMenu(barButton(ta('canvas.ctx.settings'), ta('canvas.blockMenu'), () => openBlockSettings(el, section, block), 'urd-edit-lead')));
-    else barBody.appendChild(menuButton(el, section, block));
-    barBody.appendChild(deleteButton());
-    // The right-click menu under ⋮, as on the desktop's shorter bars: the way to it by touch.
-    barBody.appendChild(moreButton((x, y, from) => openContextMenu(el, x, y, from)));
-  }
-
-  const form = barForm();
-  // The phone button shows or hides the block on the phone (hideMobile), its icon the state; the shorter bars draw it where «Phone button on the bar» asks.
-  const PHONE_SVG = adminIcon('phone');
-  const PHONE_OFF_SVG = adminIcon('phoneOff');
-  const phoneButton = () => {
-    const hideBtn = document.createElement('button');
-    hideBtn.className = 'urd-edit-decor';
-    hideBtn.dataset.cap = ta('canvas.cap.phone');
-    const syncHide = () => {
-      hideBtn.innerHTML = block.hideMobile ? PHONE_OFF_SVG : PHONE_SVG;
-      hideBtn.dataset.tip = block.hideMobile
-        ? ta('canvas.hideMobileOn')
-        : ta('canvas.hideMobileOff');
-      hideBtn.setAttribute('aria-label', hideBtn.dataset.tip);
-      hideBtn.classList.toggle('on', Boolean(block.hideMobile));
-    };
-    syncHide();
-    hideBtn.addEventListener('click', () => {
-      block.hideMobile = !block.hideMobile;
-      syncHide();
-      post({ type: 'urd-block-flag', sectionId: section.id, blockId: block.id, hideMobile: block.hideMobile });
-    });
-    return hideBtn;
-  };
-  /** The image or cover editor, one press away. */
-  const imageButton = () => {
-    const imgBtn = document.createElement('button');
-    imgBtn.className = 'urd-edit-image';
-    imgBtn.dataset.cap = ta('canvas.cap.image');
-    imgBtn.innerHTML = adminIcon('pencil');
-    imgBtn.dataset.tip = ta(coverEditable ? 'canvas.editCover' : 'canvas.editImage');
-    imgBtn.setAttribute('aria-label', imgBtn.dataset.tip);
-    imgBtn.addEventListener('click', () => askPictureEditor(coverEditable ? 'cover' : 'image'));
-    return imgBtn;
-  };
-  const bumpZ = (dir) => bumpBlockZ(host, section, block, el, dir);
-  // The layer order and the phone button stand on the desktop's full bar; the phone view's bar is layout, its bin and its menus.
-  if (!mobile && form === 'full') {
-    const frontBtn = document.createElement('button');
-    frontBtn.innerHTML = Z_FRONT_SVG;
-    frontBtn.dataset.tip = ta('canvas.zFront');
-    frontBtn.setAttribute('aria-label', frontBtn.dataset.tip);
-    frontBtn.dataset.cap = ta('canvas.cap.front');
-    frontBtn.addEventListener('click', () => bumpZ(1));
-    barBody.appendChild(frontBtn);
-
-    const backBtn = document.createElement('button');
-    backBtn.innerHTML = Z_BACK_SVG;
-    backBtn.dataset.tip = ta('canvas.zBack');
-    backBtn.setAttribute('aria-label', backBtn.dataset.tip);
-    backBtn.dataset.cap = ta('canvas.cap.back');
-    backBtn.addEventListener('click', () => bumpZ(-1));
-    barBody.appendChild(backBtn);
-
-    barBody.appendChild(phoneButton());
-
-    const DUP_SVG = adminIcon('copy');
-    if (block.type === 'image' || coverEditable) barBody.appendChild(imageButton());
-    if (block.type === 'calendar') barBody.appendChild(exampleButton());
-
-    const dupBtn = document.createElement('button');
-    dupBtn.innerHTML = DUP_SVG;
-    dupBtn.dataset.tip = ta('canvas.duplicate');
-    dupBtn.setAttribute('aria-label', dupBtn.dataset.tip);
-    dupBtn.dataset.cap = ta('canvas.cap.copy');
-    dupBtn.addEventListener('click', () => duplicateBlock(section, block));
-    barBody.appendChild(dupBtn);
-
-    // The block's settings menu is the editor's, placed by the block; the design picker stands beside the gear on a block with designs.
-    if (hasDesigns(block)) barBody.appendChild(designButton(el, section, block, false));
-    barBody.appendChild(menuButton(el, section, block));
-    barBody.appendChild(deleteButton());
-  }
-
-  // The shorter bars: the acts the full bar holds besides these stand in the right-click menu under ⋮.
-  if (!mobile && form !== 'full') {
-    // With small panels the bar starts with a word for the block's main act: the image or cover editor, else its settings.
-    const picture = block.type === 'image' || coverEditable;
-    const leadIsSettings = form === 'panels' && !picture;
-    if (form === 'panels') {
-      const word = picture ? ta(coverEditable ? 'canvas.bar.editCover' : 'canvas.bar.editImage') : ta('canvas.ctx.settings');
-      const tip = picture ? ta(coverEditable ? 'canvas.editCover' : 'canvas.editImage') : ta('canvas.blockMenu');
-      const run = picture ? () => askPictureEditor(coverEditable ? 'cover' : 'image') : () => openBlockSettings(el, section, block);
-      // The word «Settings» opens the block's menu and closes it at a second press, as the gear does.
-      const lead = barButton(word, tip, run, 'urd-edit-lead');
-      barBody.appendChild(picture ? lead : opensMenu(lead));
-    }
-    // Every group a tool: the picture editor's word where it has one, then a tool per group of its menu; the right-click menu under ⋮ holds the rest.
-    if (form === 'groups' && picture) {
-      const word = ta(coverEditable ? 'canvas.bar.editCover' : 'canvas.bar.editImage');
-      barBody.appendChild(barButton(word, ta(coverEditable ? 'canvas.editCover' : 'canvas.editImage'), () => askPictureEditor(coverEditable ? 'cover' : 'image'), 'urd-edit-lead'));
-    }
-    const place = toolPlacer(barBody, barLook(form));
-    if (form === 'short' && picture) barBody.appendChild(imageButton());
-    if (block.type === 'calendar') place(exampleButton(), 'content');
-    if (form === 'groups') {
-      for (const tool of barTools(block.type, { designs: hasDesigns(block), block })) {
-        const label = ta(tool.labelKey);
-        place(tool.design ? designButton(el, section, block, false)
-          : opensMenu(barButton(BAR_ICONS[tool.icon] ?? BAR_ICONS.pencil, label, () => openBlockTool(el, section, block, tool.only, label, tool.icon), '', label)), tool.area);
-      }
-    } else if (hasDesigns(block)) place(designButton(el, section, block, false), 'style');
-    if (form === 'panels') {
-      if (!DRAWS_NOTHING.has(block.type)) place(opensMenu(barButton(BAR_ICONS.motion, ta('group.motion'), () => openBlockTool(el, section, block, 'motion', '', 'motion'), '', ta('group.motion'))), 'style');
-      place(opensMenu(barButton(BAR_ICONS.arrange, ta('props.tabPlacement'), () => openBlockTool(el, section, block, 'placement', '', 'arrange'), '', ta('props.tabPlacement'))), 'placement');
-    }
-    // The phone button on the shorter bars where «Phone button on the bar» asks for it, before the gear.
-    if (barPhone()) barBody.appendChild(phoneButton());
-    // The gear stands on the short bar, on the bar of tools where nothing else opens the settings, and wherever «Settings gear on the bar» asks.
-    if (form === 'short' || (form === 'panels' && !leadIsSettings) || barGear()) barBody.appendChild(menuButton(el, section, block));
-    barBody.appendChild(deleteButton());
-    barBody.appendChild(moreButton((x, y, from) => openContextMenu(el, x, y, from)));
-  }
-  // The block's help chip, drawn before its bar, is the bar's last tool, as one drawn after it is (attachHint in hint.js).
-  const hintChip = el.querySelector(':scope > .urd-hint-chip');
-  if (hintChip) barBody.appendChild(hintChip);
   el.appendChild(toolbar);
 
-  const resizeHandle = document.createElement('div');
-  resizeHandle.className = 'urd-edit-resize';
-  resizeHandle.dataset.edge = 'se';
-  // The handle's tooltip: width only on a block that follows its content (ADR-0025), Shift keeping the ratio on one sized by its frame.
-  resizeHandle.dataset.tip = flowsOnPhone ? ta('canvas.dragPhoneSize')
-    : mobile ? ta(FIT_BY_WIDTH.has(block.type) ? 'canvas.dragResizeRatio' : 'canvas.dragResize')
-    : followsContent(block) ? ta('canvas.dragResizeWidth')
-    : FIT_BY_WIDTH.has(block.type) ? ta('canvas.dragResizeRatio') : ta('canvas.dragResize');
-  el.appendChild(resizeHandle);
-  // The other edges and corners drag with the opposite edge held still: on the desktop a block that follows its content gets the left and right only.
-  const edgeHandles = [];
-  {
-    const edges = mobile || !followsContent(block) ? ['n', 's', 'e', 'w', 'ne', 'sw', 'nw'] : ['e', 'w'];
-    for (const edge of edges) {
-      const h = document.createElement('div');
-      h.className = 'urd-edit-resize';
-      h.dataset.edge = edge;
-      // An edge handle moves one axis, so it says nothing of the ratio Shift keeps on a corner; on the phone each says what it sets there.
-      h.dataset.tip = flowsOnPhone ? ta(edge.length === 2 ? 'canvas.dragPhoneSize' : edge === 'e' || edge === 'w' ? 'canvas.dragPhoneWidth' : 'canvas.dragPhoneHeight')
-        : mobile ? (edge.length === 2 ? resizeHandle.dataset.tip : ta('canvas.dragResize'))
-        : followsContent(block) || edge.length === 2 ? resizeHandle.dataset.tip : ta('canvas.dragResize');
-      el.appendChild(h);
-      edgeHandles.push(h);
-    }
-  }
+  // On the desktop a block that follows its content is sized across alone (ADR-0025).
+  const sizeHandles = drawSizeHandles(el, { flows: flowsOnPhone, sides: !mobile && followsContent(block), ratio: FIT_BY_WIDTH.has(block.type) });
 
   // A pin in the corner marks a block set to «Pin while scrolling»; on the phone only «To the screen» pins.
   if (block.sticky && (!mobile || block.sticky.mode === 'screen')) {
-    const PIN_SVG = adminIcon('pinBlock');
     const pin = document.createElement('div');
     pin.className = 'urd-sticky-badge';
-    pin.innerHTML = PIN_SVG;
+    pin.innerHTML = adminIcon('pinBlock');
     pin.dataset.tip = ta('lbl.sticky');
     el.appendChild(pin);
   }
 
   wireDrag(moveHandle, 'move');
-  wireDrag(resizeHandle, 'resize');
-  for (const h of edgeHandles) wireDrag(h, 'resize', { edge: { x: h.dataset.edge.includes('w') ? -1 : h.dataset.edge.includes('e') ? 1 : 0, y: h.dataset.edge.includes('n') ? -1 : h.dataset.edge.includes('s') ? 1 : 0 } });
+  for (const handle of sizeHandles) wireDrag(handle, 'resize', { edge: pullOf(handle) });
   // The whole block surface drags too, past a threshold so clicks stay clicks; editable text and handles are exempt.
   wireDrag(el, 'move', { surface: true });
   // Links/images must never start the browser's own drag behavior.
@@ -6050,12 +5139,7 @@ function enhanceBlock(el, block, section, grid, host) {
 
   // The rotation handle, on the desktop frame only: dragged round the block's centre in 15° steps, free with Shift.
   if (!mobile) {
-    const rotHandle = document.createElement('div');
-    rotHandle.className = 'urd-edit-rotate';
-    rotHandle.innerHTML = ROTATE_SVG;
-    rotHandle.dataset.tip = ta('canvas.dragRotate');
-    el.appendChild(rotHandle);
-
+    const rotHandle = drawTurnHandle(el);
     rotHandle.addEventListener('pointerdown', (event) => {
       event.preventDefault();
       event.stopPropagation();

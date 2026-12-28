@@ -436,7 +436,7 @@ body.urd-marqueeing {
   font-variant-numeric: tabular-nums;
 }
 
-/* A button in a set's bar with nothing to act on stands greyed (the phone's set bar, preview-edit.js updatePhoneSetBar). */
+/* A button in a set's bar with nothing to act on stands greyed (the phone's, drawPhoneSetBar in set-bar.js). */
 .urd-multi-toolbar button:disabled {
   opacity: 0.38;
   cursor: default;
@@ -1460,7 +1460,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   --urd-line-in: -4px;
 }
 
-/* The calendar's example events on the block toolbar, pressed while they stand in for its own events (preview-edit.js exampleButton) */
+/* The calendar's example events on the block toolbar, pressed while they stand in for its own events (exampleButton in block-bar.js) */
 .urd-preview .urd-edit-toolbar .urd-edit-examples[aria-pressed="true"] {
   background: var(--urd-admin-accent, #5f6a75);
   color: var(--urd-admin-accent-text, #fff);
@@ -1649,7 +1649,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   display: flex;
 }
 
-/* The right-click menu on a block (openContextMenu in preview-edit.js): a narrow list at the pointer in the admin's colours, counter-scaled like the toolbar. */
+/* The right-click menu on a block (canvas-menu.js): a narrow list at the pointer in the admin's colours, counter-scaled like the toolbar. */
 .urd-preview .urd-ctx {
   position: fixed;
   z-index: 100010;
@@ -1785,7 +1785,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   word-spacing: 0.117em;
 }
 
-/* The bar's size («Toolbar size», preview-edit.js barSize), laid out with zoom so its words and drawings stay sharp; the regular size is the bar as drawn. */
+/* The bar's size («Toolbar size», barSize in canvas-bar.js), laid out with zoom so its words and drawings stay sharp; the regular size is the bar as drawn. */
 .urd-preview .urd-edit-toolbar.urd-bar-size-small .urd-bar-body,
 .urd-preview .urd-section-toolbar.urd-bar-size-small {
   zoom: 0.85;
@@ -1807,7 +1807,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   zoom: 1.25;
 }
 
-/* The bar's own body inside the toolbar, which keeps the hover bridge to the block; the looks below frame it («Toolbar look», preview-edit.js barLook). */
+/* The bar's own body inside the toolbar, which keeps the hover bridge to the block; the looks below frame it («Toolbar look», barLook in canvas-bar.js). */
 .urd-preview .urd-edit-toolbar .urd-bar-body {
   display: flex;
   align-items: center;
@@ -2353,7 +2353,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   display: none;
 }
 
-/* The seam's grip (preview-edit.js seamGrip): a pill mid-line that grows a section, with a tab above and below that shrinks the one it stands in. */
+/* The seam's grip (seam-grip.js): a pill mid-line that grows a section, with a tab above and below that shrinks the one it stands in. */
 .urd-preview .urd-seam-grip {
   position: absolute;
   left: 50%;
@@ -3095,7 +3095,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   --urd-line-in: -4px;
 }
 
-/* The section's delete: the bin on the removal's red of every removal, lighter on hover, bright red while armed (preview-edit.js armedButton). */
+/* The section's delete: the bin on the removal's red of every removal, lighter on hover, bright red while armed (armedButton in canvas-bar.js). */
 .urd-preview .urd-section-toolbar button.urd-sec-delete {
   background: var(--urd-admin-danger, #5e1c22);
   color: var(--urd-admin-on-danger, #ffd4d4);
@@ -3112,7 +3112,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   color: #fff;
 }
 
-/* The section's name for links (preview-edit.js addSectionToolbar) */
+/* The section's name for links (section-bar.js) */
 .urd-preview .urd-section-toolbar .urd-anchor-tag {
   align-self: center;
   border-radius: var(--urd-admin-radius-control, 7px);
@@ -3125,7 +3125,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   word-spacing: 0.117em;
 }
 
-/* The bar of a section showing its phone layout on the desktop (preview-edit.js addHandoffBar, ADR-0034), shown whether or not the pointer is in it. */
+/* The bar of a section showing its phone layout on the desktop (drawHandoffBar in section-bar.js, ADR-0034), shown whether or not the pointer is in it. */
 .urd-preview .urd-section > .urd-handoff-bar {
   display: flex;
   align-items: center;

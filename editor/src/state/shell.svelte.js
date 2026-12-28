@@ -4,7 +4,7 @@
 import { ta } from '$engine/i18n.js';
 import { TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_SIZES, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_DESIGNS } from '../menu/forms.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
-import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, SELECTION_BLUE, CORNERS, rgbOf, fiveFor, deriveTokens, cssVars, drawLook } from '../lib/admin-themes.js';
+import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
@@ -116,30 +116,7 @@ if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
 /** Reports the admin's tokens to the preview, so the editor's bars and menus there follow the admin. */
 function sendAdminTheme() {
-  const t = adminTokens;
-  previewState.bridge?.sendAdminTheme({
-    bg: t.bg,
-    surface: t.panel,
-    accent: t.accent,
-    text: t.text,
-    'accent-text': t.onAccent,
-    quiet: t.quiet,
-    'quiet-field': t.quietField,
-    edge: t.edge,
-    raised: t.raised,
-    thumb: t.thumb,
-    select: selectionColour === 'accent' ? t.accent : SELECTION_BLUE,
-    danger: t.danger,
-    'on-danger': t.onDanger,
-    'danger-hover': t.dangerHover,
-    'danger-edge': t.dangerEdge,
-    'danger-edge-hover': t.dangerEdgeHover,
-    focus: t.focus,
-    'field-line': adminMore ? '2px' : '1px',
-    'shadow-menu': cssVars(t)['--urd-shadow-menu'],
-    'radius-control': CORNERS[adminCorners].control,
-    'radius-float': CORNERS[adminCorners].float,
-  });
+  previewState.bridge?.sendAdminTheme(canvasColours(adminTokens, { selection: selectionColour, corners: adminCorners, more: adminMore }));
 }
 
 /** Chooses a theme; Custom starts from the five colours in use the first time it is chosen. */

@@ -6,6 +6,7 @@
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
   import ChosenTick from './kit/ChosenTick.svelte';
+  import Handle from './kit/Handle.svelte';
   import SliderRow from './kit/SliderRow.svelte';
   import SwitchRow from './kit/SwitchRow.svelte';
   import SubHeading from './kit/SubHeading.svelte';
@@ -227,23 +228,22 @@
     <div class="sw-body">
       <div class="sw-view">
         <div class="sw-stick">
-          <svg class="sw-canvas" class:sw-large={drawing} viewBox="0 0 100 100" bind:this={svgEl} role="group" aria-label={ta('lbl.shape')}>
-            <path class="sw-shape" d={path} />
-            <g class="sw-mark" tabindex="0" role="button" aria-label={ta('shapeWin.iconMove')} transform="translate({mark[0] - 50} {mark[1] - 50})"
-              onpointerdown={markDown} onkeydown={markKey}>
-              <circle class="sw-mark-casing" cx="50" cy="50" r="17" /><circle class="sw-mark-hit" cx="50" cy="50" r="17" /><path class="sw-arrow" d={ARROW} />
-            </g>
+          <div class="sw-canvas" class:sw-large={drawing} role="group" aria-label={ta('lbl.shape')}>
+            <svg viewBox="0 0 100 100" bind:this={svgEl}>
+              <path class="sw-shape" d={path} />
+              <g class="sw-mark" tabindex="0" role="button" aria-label={ta('shapeWin.iconMove')} transform="translate({mark[0] - 50} {mark[1] - 50})"
+                onpointerdown={markDown} onkeydown={markKey}>
+                <circle class="sw-mark-casing" cx="50" cy="50" r="17" /><circle class="sw-mark-hit" cx="50" cy="50" r="17" /><path class="sw-arrow" d={ARROW} />
+              </g>
+            </svg>
             {#if drawing}
               {#each shape.points as p, i (i)}
-                <!-- A point is pressed anywhere in a ring larger than its mark, a target of about 30 px -->
-                <g class="sw-point-at" class:sel={all || i === sel} tabindex="0" role="button" aria-label={ta('shapeWin.pointN', { n: i + 1 })}
-                  onpointerdown={(e) => pointDown(e, i)} onkeydown={(e) => pointKey(e, i)} onfocus={() => (sel = i)}>
-                  <circle class="sw-hit" cx={p.x} cy={p.y} r="5.5" />
-                  <g class="sw-knob"><circle class="sw-casing" cx={p.x} cy={p.y} r="3.15" /><circle class="sw-handle" cx={p.x} cy={p.y} r="2.22" /><circle class="sw-dot" cx={p.x} cy={p.y} r="0.95" /></g>
-                </g>
+                <!-- A point is pressed anywhere in a ring larger than its mark -->
+                <span class="sw-point-at" style:left="{p.x}%" style:top="{p.y}%" tabindex="0" role="button" aria-label={ta('shapeWin.pointN', { n: i + 1 })}
+                  onpointerdown={(e) => pointDown(e, i)} onkeydown={(e) => pointKey(e, i)} onfocus={() => (sel = i)}><Handle selected={all || i === sel} /></span>
               {/each}
             {/if}
-          </svg>
+          </div>
           {#if shape.icon}
             <button type="button" class="ghost action" onclick={() => emit({ icon: null })}>{ta('shapeWin.centre')}</button>
           {/if}
@@ -405,8 +405,14 @@
   }
 
   .sw-canvas {
+    position: relative;
     width: 220px;
     max-width: 100%;
+  }
+
+  .sw-canvas > svg {
+    display: block;
+    width: 100%;
     height: auto;
     aspect-ratio: 1;
     overflow: visible;
@@ -465,56 +471,22 @@
   }
 
   .sw-point-at {
+    position: absolute;
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
     cursor: grab;
-    outline: none;
+    touch-action: none;
+    transform: translate(-50%, -50%);
   }
 
-  .sw-hit {
-    fill: transparent;
-  }
-
-  /* A point is near-black with a white line in a near-black casing, so it shows over any colour; the selected one is filled with the accent */
-  .sw-casing {
-    fill: var(--urd-handle-dark);
-  }
-
-  .sw-handle {
-    fill: var(--urd-handle-dark);
-    stroke: var(--urd-handle-light);
-    stroke-width: 0.75;
-  }
-
-  .sw-dot {
-    fill: none;
-  }
-
-  .sw-point-at.sel .sw-handle {
-    fill: var(--urd-color-stage-accent);
-  }
-
-  /* At the keyboard's focus the point is white and half larger, with a dark dot in its middle */
-  .sw-knob {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-
-  .sw-point-at:focus-visible .sw-knob {
-    transform: scale(1.55);
-  }
-
-  .sw-point-at:focus-visible .sw-handle {
-    fill: var(--urd-handle-light);
-  }
-
-  .sw-point-at:focus-visible .sw-dot {
-    fill: var(--urd-handle-dark);
+  .sw-point-at:focus-visible {
+    z-index: 1;
   }
 
   @media (forced-colors: active) {
-    .sw-point-at:focus-visible .sw-casing {
-      fill: Highlight;
-    }
-
     .sw-mark:focus-visible .sw-mark-casing {
       stroke: Highlight;
     }

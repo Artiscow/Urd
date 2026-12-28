@@ -2,6 +2,27 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.20): the canvas's bars, menus and handles
+
+On the kit's page (`npm run kit` in `editor/`), under «On the canvas»:
+
+- [ ] Go through the pieces in some themes, light and dark: every piece is drawn, the bars and menus follow the theme, and nothing is cut. Make the window as narrow as a phone: the same
+- [ ] «Handle»: walk the points with Tab. The one with the focus is white and larger, with a dark dot in its middle, and no line stands around it
+
+In the admin, on a page with a text, an image, a button and a calendar:
+
+- [ ] Select a block with each choice of «Toolbar» in Urd settings: the bar has the same tools as before, and each does what it did: move with the grip, duplicate, forwards and backwards, the phone, the gear, and the bin at one press
+- [ ] Right-click a block, a section and the site's menu, and open the block's and the section's with ⋮ too: every row works. Escape, a scroll and a press outside close it
+- [ ] Select two blocks, then three: align them, spread three out, move them with the bar's grip, pin them, save them as a group and delete them, from the bar over them
+- [ ] With «Toolbar» on «Every action», rest the mouse on a section: its bar moves the section up and down, duplicates it, opens its settings, and deletes it at the second press. With «Every group» each of its tools opens its group of settings
+- [ ] Set the Desktop to an own width of 720 px, on a page with a section of several narrow columns such as «Categories»: «Phone layout at this width» stands on it with its «?», and «Edit on the phone» opens it in the phone view
+- [ ] Drag each of a block's eight handles, a corner with Shift held: the size is shown while it is dragged. Turn it with the round handle. Do it on a text too, which has three handles
+- [ ] Between two sections: drag the pill to make the room larger, and the tabs to make it smaller
+- [ ] The same bars, menus, handles and grip in the phone view, once for each choice of «Bars in the phone view», and once on a phone
+- [ ] The image editor: drag a corner and an edge, and move a corner with the arrow keys. The handles are seen over a light and a dark picture
+- [ ] The shape window, once «Shape manually» is pressed: drag a point, move one with the arrow keys, with «Mirror» on and with it off: the selected point is filled with the accent colour, and with «Mirror» on the point across from it follows
+- [ ] Drag the pill beside the page, with the mouse and with a finger on a touch screen, and move it with the arrow keys: the page's width follows
+
 ### Test batch (0.7.43.5.19): menus, windows, pickers and help cards
 
 On the kit's page (`npm run kit` in `editor/`), under «Composite pieces»:

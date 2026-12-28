@@ -1,5 +1,5 @@
 /**
- * The grip on the seam between two sections (seamGrip in preview-edit.js): its pill grows a section, its tabs shrink one, a shrink stopping at the content.
+ * The grip on the seam between two sections (seam-grip.js): its pill grows a section, its tabs shrink one, a shrink stopping at the content.
  */
 
 /**

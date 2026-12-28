@@ -1,0 +1,65 @@
+/** The pieces the editor lays over the canvas, drawn from what the canvas tells it, in the scene the address names. */
+import { asked, look, tokens, phone, drawn } from './scene.js';
+import { flushSync, mount, tick } from 'svelte';
+import { initAdminLocale, ta } from '$engine/i18n.js';
+import { installTips } from '$engine/tip.js';
+import { drawBlockBar } from '$engine/block-bar.js';
+import { drawSectionBar } from '$engine/section-bar.js';
+import { toolOf } from '$engine/canvas-bar.js';
+import { drawLook } from '../src/lib/admin-themes.js';
+import { textBarState } from '../src/state/text-bar.svelte.js';
+import { canvasBarState } from '../src/state/canvas-bar.svelte.js';
+import { MENUS } from './menu-rows.js';
+import Stage from './Stage.svelte';
+import '../src/app.css';
+
+const nothing = new Proxy({}, { get: () => () => {} });
+
+/** What an element's bar on the page holds, as the canvas tells it: every tool but the grip that moves the element. */
+function blockTools() {
+  const el = document.createElement('div');
+  const block = { id: 'button', type: 'button', props: {}, frames: { desktop: {} } };
+  const { toolbar } = drawBlockBar(el, block, { phone: true, flows: true, designs: true, picture: '' }, nothing);
+  return [...toolbar.firstChild.children].filter((tool) => !tool.classList.contains('urd-edit-move')).map(toolOf);
+}
+
+const sectionTools = () => [...drawSectionBar({ id: 'section', blocks: [] }, { phone: true }, nothing).querySelectorAll('button')].map(toolOf);
+
+/** A menu's rows as the canvas tells them, with the keys that act in the phone view. */
+const rowsOf = (name) => MENUS[name].rows.map((row, i) => (row
+  ? { text: ta(row[0]), key: row[2]?.phone ?? '', run: i, disabled: Boolean(row[2]?.disabled), danger: Boolean(row[2]?.danger), arm: row[2]?.arm ? ta(row[2].arm) : '', first: i === 0 }
+  : { sep: true }));
+
+const SCENES = {
+  text: async ({ words }) => {
+    textBarState.onTextState({ blockId: 'heading', rect: words, state: { level: 'h1', quote: false, marks: { bold: true, justifyLeft: true }, size: 34, font: '', colour: '', highlight: '', linkable: true } });
+    await tick();
+    const open = { colour: 'tt.colors', spacing: 'tt.spacing', glyph: 'tt.glyphs' }[asked.get('open')];
+    if (open) document.querySelector(`.text-bar button[aria-label="${ta(open)}"]`).click();
+  },
+  bars: async ({ section, button }) => {
+    canvasBarState.onSectionBar({ sectionId: 'section', rect: section, tools: sectionTools() });
+    canvasBarState.onBlockBar({ blockId: 'button', rect: button, tools: blockTools() });
+    await tick();
+    if (!asked.has('open')) return;
+    // The menu a rest on the element's ⋮ opens, which leaves the focus where it is and stands while the mouse is on that ⋮.
+    canvasBarState.onCtxMenu({ label: ta(MENUS.block.label), rows: rowsOf('block'), at: { x: 0, y: 0 }, editor: 'block', rest: true });
+    canvasBarState.onCtxHover({ over: true });
+  },
+  nav: async ({ nav }) => canvasBarState.onNavBar({ on: true, rect: nav }),
+};
+
+drawLook(document.documentElement, tokens, { density: look.density, smallTabs: look.tabs });
+initAdminLocale('en-GB').then(async () => {
+  installTips(document);
+  mount(Stage, { target: document.getElementById('urd-scene'), props: { phone, room: phone ? 20 : asked.get('open') === 'glyph' ? 310 : 110 } });
+  flushSync();
+  /** The marked parts of the canvas, each by its box in the canvas's own px. */
+  const canvas = document.querySelector('[data-canvas]').getBoundingClientRect();
+  const parts = Object.fromEntries([...document.querySelectorAll('[data-part]')].map((el) => {
+    const { left, top, right, bottom } = el.getBoundingClientRect();
+    return [el.dataset.part, { left: left - canvas.left, top: top - canvas.top, right: right - canvas.left, bottom: bottom - canvas.top }];
+  }));
+  await SCENES[asked.get('scene')](parts);
+  drawn();
+});

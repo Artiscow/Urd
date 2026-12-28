@@ -4,6 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import LookBanner from './LookBanner.svelte';
   import CanvasCover from '../lib/CanvasCover.svelte';
+  import Handle from '../lib/kit/Handle.svelte';
   const ed = getContext('urd-editor');
   const src = $derived(`/?page=${ed.pageId}&preview=1`);
   // Another page asked for covers the canvas anew, before the frame starts loading it.
@@ -89,7 +90,7 @@
     <CanvasCover covered={ed.canvasCovered} step={ed.canvasStep} look={ed.canvasCover} />
     {#if ed.chromeVisible && !ed.looking}
       <button type="button" class="stage-handle" class:out={handleOut} data-tip={ta('tip.dragWidth')} aria-label={ta('tip.dragWidth')}
-        onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey}></button>
+        onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey}><Handle kind="pill" held={dragging} /></button>
       {#if dragging}
         <span class="stage-readout" aria-hidden="true">{ed.device.width} px</span>
         {#if breakpoint * ed.scale < ed.stageW}

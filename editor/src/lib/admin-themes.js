@@ -301,6 +301,37 @@ export function cssVars(t, { selection = 'blue' } = {}) {
 }
 
 /**
+ * The admin's look as the canvas takes it (urd-admin-theme in urd.js), each value a `--urd-admin-*` its bars, menus and handles are drawn in.
+ * @param {ReturnType<typeof deriveTokens>} t
+ * @param {{selection?: string, corners?: string, more?: boolean}} [look]
+ */
+export function canvasColours(t, { selection = 'blue', corners = 'medium', more = false } = {}) {
+  return {
+    bg: t.bg,
+    surface: t.panel,
+    accent: t.accent,
+    text: t.text,
+    'accent-text': t.onAccent,
+    quiet: t.quiet,
+    'quiet-field': t.quietField,
+    edge: t.edge,
+    raised: t.raised,
+    thumb: t.thumb,
+    select: selection === 'accent' ? t.accent : SELECTION_BLUE,
+    danger: t.danger,
+    'on-danger': t.onDanger,
+    'danger-hover': t.dangerHover,
+    'danger-edge': t.dangerEdge,
+    'danger-edge-hover': t.dangerEdgeHover,
+    focus: t.focus,
+    'field-line': more ? '2px' : '1px',
+    'shadow-menu': cssVars(t)['--urd-shadow-menu'],
+    'radius-control': CORNERS[corners].control,
+    'radius-float': CORNERS[corners].float,
+  };
+}
+
+/**
  * Draws a look on the admin's root: the tokens as CSS variables, the scheme native controls and scrollbars follow, and the choices app.css reads.
  * @param {HTMLElement} root
  * @param {ReturnType<typeof deriveTokens>} tokens

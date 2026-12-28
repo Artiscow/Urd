@@ -15,7 +15,7 @@ const SAVED_KEY = 'urd-saved-colors';
 const THEME_TOKENS = [['text', 'lbl.textColor'], ['accent', 'setup.accentPick'], ['bg', 'lbl.background'], ['surface', 'color.surface']];
 /** The close button carries a drawn cross, never a character. */
 const CROSS_SVG = adminIcon('close');
-/** The bin every deletion draws, as the block's bar draws it (BIN_SVG in preview-edit.js). */
+/** The bin every deletion draws. */
 const BIN_SVG = adminIcon('bin');
 
 export function closeColorPicker() {

@@ -1,5 +1,5 @@
 <script>
-  /* The page: the look it is drawn in at its top, the list of pieces beside it, and the kit's three levels. */
+  /* The page: the look it is drawn in at its top, the list of pieces beside it, the kit's three levels, and the pieces on the canvas. */
   import { setContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { THEMES, THEME_IDS, deriveTokens, drawLook } from '../src/lib/admin-themes.js';
@@ -10,6 +10,7 @@
   import Controls from './Controls.svelte';
   import Rows from './Rows.svelte';
   import Composite from './Composite.svelte';
+  import Canvas from './Canvas.svelte';
 
   const look = $state(lookFrom(location.search, { light: matchMedia('(prefers-color-scheme: light)').matches }));
   $effect.pre(() => {
@@ -21,11 +22,13 @@
   let headHeight = $state(0);
 
   setContext('urd-editor', standIn());
+  setContext('kit-look', look);
 
   const LEVELS = [
     { id: 'controls', name: 'Controls', Pieces: Controls },
     { id: 'rows', name: 'Rows', Pieces: Rows },
     { id: 'composite', name: 'Composite pieces', Pieces: Composite },
+    { id: 'canvas', name: 'On the canvas', Pieces: Canvas },
   ];
   /** Each level's pieces as { id, name }, listed by the pieces themselves as they are drawn (Piece.svelte). */
   const contents = $state(Object.fromEntries(LEVELS.map((level) => [level.id, []])));

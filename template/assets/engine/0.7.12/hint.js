@@ -193,7 +193,7 @@ export function attachHint(host, { title, lines = [] }) {
     toggleHintCard(chip, { title, lines });
   });
 
-  // A block with a bar has the chip as the bar's last tool; enhanceBlock in preview-edit.js takes in a chip drawn before the bar.
+  // A block with a bar has the chip as the bar's last tool; drawBlockBar in block-bar.js takes in a chip drawn before the bar.
   const bar = host.querySelector(':scope > .urd-edit-toolbar > .urd-bar-body');
   (bar ?? host).appendChild(chip);
   return chip;

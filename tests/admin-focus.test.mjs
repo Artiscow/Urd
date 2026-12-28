@@ -9,7 +9,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR } from './_engine.mjs';
-import { HANDLE, contrast, cssVars, deriveTokens, fiveFor, THEME_IDS } from '../editor/src/lib/admin-themes.js';
+import { HANDLE, THEMES, THEME_IDS, canvasColours, contrast, cssVars, deriveTokens, fiveFor } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const { parse } = await import(new URL('../editor/node_modules/svelte/src/compiler/index.js', import.meta.url).href);
@@ -39,17 +39,17 @@ const SHARED = ':where(:focus-visible, [data-focus-shown]:focus):where(:not(svg 
 const HANDED = {
   'app.css .field-frame :is(input, textarea):focus-visible': '.field-frame:has(:is(input, textarea):focus-visible)',
   'app.css .pic:focus-visible, :is(button, a):has(.pic):focus-visible': '.pic:focus-visible::before, :is(button, a):focus-visible .pic::before',
-  'app.css .frame-wrap .stage .stage-handle:focus-visible': '.stage .stage-handle:focus-visible::before',
   'lib/PictureEditor.svelte .pe-stage:focus-visible': '.pe-stage:focus-visible::after',
   'lib/kit/ColorPicker.svelte :is(.cp-hue, .cp-alpha):focus-visible': ':is(.cp-hue, .cp-alpha):focus-visible::-webkit-slider-thumb',
+  'lib/kit/Handle.svelte :global(:has(> .handle):focus-visible)': ':global(:focus-visible) > .handle',
   'lib/kit/SwitchRow.svelte :global(.row-switch input:focus-visible)': ':global(.row-switch:has(input:focus-visible))',
   'lib/kit/SwitchRow.svelte :global(.pin-line:has(> .menu-pin) > .row-switch:has(input:focus-visible))': ':global(.pin-line:has(> .menu-pin) > .row-switch input:focus-visible)',
   'lib/kit/Slider.svelte .slider:focus-visible': '.slider:focus-visible::-webkit-slider-thumb',
   'panels/phone/PhoneOutline.svelte .pc-sec > .pc-name:focus-visible': '.pc-sec:has(> .pc-name:focus-visible)',
 };
 test('the canvas is sent the focus line\'s colour and a field\'s line, so its bars and menus draw the admin\'s own', () => {
-  const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
-  assert.match(shell, /focus: t\.focus,\s*'field-line': adminMore \? '2px' : '1px',/);
+  const t = deriveTokens(THEMES.grey.dark);
+  assert.deepEqual([canvasColours(t).focus, canvasColours(t)['field-line'], canvasColours(t, { more: true })['field-line']], [t.focus, '1px', '2px']);
   const boot = readFileSync(join(ENGINE, 'urd.js'), 'utf8');
   assert.match(boot, /'danger-edge-hover', 'focus', 'field-line'/);
 });
@@ -340,23 +340,22 @@ test('in forced colours the canvas\'s line is the system\'s highlight, what is c
 });
 
 test('a handle over a picture or beside the page is near-black with a white line at rest, and white and larger with the keyboard on it', () => {
-  const look = (file, sel) => ADMIN.filter(([f, one]) => f === file && plain(one) === sel).map(([, , body]) => body).join('\n');
-  const pill = look('app.css', '.stage-handle::before');
-  assert.match(pill, /background: var\(--urd-handle-dark\);\s*box-shadow: inset 0 0 0 1\.5px var\(--urd-handle-light\), 0 0 0 1\.5px var\(--urd-handle-dark\);/);
-  const lit = look('app.css', '.stage .stage-handle:focus-visible::before');
-  assert.match(lit, /background: var\(--urd-handle-light\);/);
+  const look = (sel) => ADMIN.filter(([f, one]) => f === 'lib/kit/Handle.svelte' && plain(one) === sel).map(([, , body]) => body).join('\n');
+  assert.match(look('.handle'), /background: var\(--urd-handle-dark\);\s*box-shadow: inset 0 0 0 var\(--line\) var\(--urd-handle-light\), 0 0 0 1\.5px var\(--urd-handle-dark\);/);
+  assert.match(look(':global(:focus-visible) > .handle'), /background: var\(--urd-handle-light\);/);
+  assert.match(look(':global(:focus-visible) > .point'), /background: .*var\(--urd-handle-light\)[^;]*;\s*transform: scale\(1\.5\d*\);/);
   const px = (body, what) => Number(body.match(new RegExp(`${what}: (\\d+)px`))[1]);
+  const [pill, lit] = [look('.pill'), look(':global(:focus-visible) > .pill')];
   assert.ok(px(lit, 'width') >= px(pill, 'width') * 1.5 && px(lit, 'height') > px(pill, 'height'));
-  for (const [file, rest, focused, colour] of [
-    ['lib/ShapeWindow.svelte', '.sw-handle', '.sw-point-at:focus-visible .sw-handle', 'fill'],
-    ['lib/PictureEditor.svelte', '.pe-handle', '.pe-handle:focus-visible', 'background'],
-  ]) {
-    assert.match(look(file, rest), new RegExp(`${colour}: var\\(--urd-handle-dark\\);`), file);
-    assert.match(look(file, focused), new RegExp(`${colour}: .*var\\(--urd-handle-light\\)`), file);
-  }
-  assert.match(look('lib/ShapeWindow.svelte', '.sw-point-at:focus-visible .sw-knob'), /transform: scale\(1\.5\d*\);/);
-  assert.match(look('lib/PictureEditor.svelte', '.pe-handle:focus-visible'), /transform: scale\(1\.5\d*\);/);
-  assert.match(look('lib/ShapeWindow.svelte', '.sw-point-at.sel .sw-handle'), /fill: var\(--urd-color-stage-accent\);/, 'a selected point is filled with the accent');
+  assert.match(readFileSync(`${SRC}lib/kit/Handle.svelte`, 'utf8'), /@media \(forced-colors: active\) \{[^@]*:global\(:focus-visible\) > \.handle \{\s*border: 2px solid Highlight;/, 'in forced colours the focus is an edge in the system\'s highlight');
+  assert.match(look('.selected'), /background: var\(--urd-color-stage-accent\);/, 'a selected point is filled with the accent');
+  assert.deepEqual(ADMIN.filter(([f, , body]) => /background:[^;]*var\(--urd-handle-/.test(body) && f !== 'lib/kit/Handle.svelte').map(([f, sel]) => `${f} ${sel}`), [], 'filled in those colours by the kit alone');
+  for (const [file, mark] of [
+    ['shell/PreviewStage.svelte', /<button type="button" class="stage-handle"[^]*?><Handle kind="pill" held=\{dragging\} \/><\/button>/],
+    ['lib/ShapeWindow.svelte', /<span class="sw-point-at"[^]*?><Handle selected=\{all \|\| i === sel\} \/><\/span>/],
+    ['lib/PictureEditor.svelte', /<span class="pe-handle [^]*?><Handle kind=\{corner \? 'point' : 'edge'\} upright=\{Boolean\(handle\.x\)\} \/><\/span>/],
+  ]) assert.match(readFileSync(SRC + file, 'utf8'), mark, `${file} holds the kit's mark in what is pressed`);
+  assert.match(APP, /\n {2}\.stage-handle:not\([^{]*\{[^}]*touch-action: none;/, 'a finger drags the one beside the page, and the browser does not take it for a scroll');
   const picture = readFileSync(`${SRC}lib/PictureEditor.svelte`, 'utf8');
   assert.match(picture, /tabindex=\{corner \? 0 : undefined\} role=\{corner \? 'button' : undefined\} aria-label=\{corner \? cornerName\(handle\) : undefined\}/, 'the image editor\'s corners are reached with Tab');
   assert.match(picture, /onkeydown=\{corner \? \(e\) => onCornerKey\(e, handle\) : undefined\}/, 'and moved with the arrow keys');

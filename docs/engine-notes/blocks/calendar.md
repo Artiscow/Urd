@@ -186,12 +186,12 @@ The owner's colours on this calendar belong to its own design: the box clears th
 
 ## `drawCalendar › const key`
 
-In the editor the example events stand in for the calendar's own while no calendar is connected that answers: by the choice made for the session on its bar's button (preview-edit.js), else while it has no sources or none of its feeds can be fetched, so its design can be seen and set; the reason a feed failed is kept for the button's tooltip.
+In the editor the example events stand in for the calendar's own while no calendar is connected that answers: by the choice made for the session on its bar's button (block-bar.js), else while it has no sources or none of its feeds can be fetched, so its design can be seen and set; the reason a feed failed is kept for the button's tooltip.
 Visitors see the calendar's own events, or its quiet empty state.
 
 ## `drawCalendar › settle › el.dispatchEvent`
 
-The bar's button reads what the calendar now shows (preview-edit.js exampleButton), and a new calendar's fit measures it now that it stands (urd-drawn, add-fit.js).
+The bar's button reads what the calendar now shows (exampleButton in block-bar.js), and a new calendar's fit measures it now that it stands (urd-drawn, add-fit.js).
 
 ## `drawCalendar › const weekFrom`
 

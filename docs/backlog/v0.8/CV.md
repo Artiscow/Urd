@@ -16,13 +16,13 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: every function of this step is reachable by keyboard, and the owner finds it listed in the cheat sheet. The nudge convention is decided, and the cheat sheet states it.
     - [ ] The page from above: the whole page small enough that its sections are seen together, each moved by a drag or by the keys, with a way back to the zoom the owner came from (FEATURES.md «Zoom-out page overview», C32). «The page from above» stands in the «Zoom» menu, as an outline with «v0.8» until this step.
-      Exists today: the canvas zoomed to fit and to 100, 75 and 50 % (`shell/TopBar.svelte`, `state/preview.svelte.js`); a section moved one place at a time by the arrows on its bar and in its menus (`preview-edit.js`, `section/SectionMenu.svelte`); no overview.
+      Exists today: the canvas zoomed to fit and to 100, 75 and 50 % (`shell/TopBar.svelte`, `state/preview.svelte.js`); a section moved one place at a time by the arrows on its bar and in its menus (`section-bar.js`, `preview-edit.js`, `section/SectionMenu.svelte`); no overview.
       Needs: nothing first.
       Drawing: «Urd admin, the agreed design», page «The shell», «What a destination lists», for the place of «The page from above» in «Zoom» alone; what it opens is to be drawn.
       Done when: the owner chooses «The page from above» in «Zoom», sees the page's sections together, moves the third above the first by a drag and by the keys, and leaves the overview at the zoom it was opened from. One undo takes each move back. The cheat sheet lists its key.
     - [x] Cut, and one clipboard for blocks and sections across pages DELIVERED 0.7.10.30 (3 November 2026)
     - [ ] One setting for a whole set (the audit of 22 October 2026): with several blocks selected as a set, the owner edits a setting once, and it changes on every block of the set.
-      Exists today: a selected set has a bar with its count, align and distribute (`preview-edit.js`), and the settings open for one selected block at a time (`menu/ElementMenu.svelte`).
+      Exists today: a selected set has a bar with its count, align and distribute (`set-bar.js`), and the settings open for one selected block at a time (`menu/ElementMenu.svelte`).
       Needs: nothing first.
       Done when: the owner selects three blocks and sets a colour once; all three change, and one undo step takes the change back on all three.
     - [ ] Zoom keys and zoom to the selection (the audit of 22 October 2026): zoom keys (Ctrl with plus, minus and 0), a one-click 100 %, and zoom to the selected block.
@@ -44,7 +44,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: a section given a height of its own on the phone keeps it at phone width while the desktop keeps the desktop's.
   - [ ] CV-4 The seam grip keeps going: the seam grip is the handle on the seam between two sections, whose pill grows a section and whose tabs shrink it. Held past where it started, a part of the grip goes on growing or shrinking its section, faster the further the pointer stands from it, so a section taller than the window is sized in one drag.
-    Exists today: the grip on the seam between two sections, its pill growing a section and its tabs shrinking one, a shrink stopping at the content unless Alt is held (`section-size.js`, `seamGrip` in `preview-edit.js`); the grip changes the height only as far as the pointer moves, while a block carried to the window's edge already scrolls the page (`preview-edit.js`).
+    Exists today: the grip on the seam between two sections, its pill growing a section and its tabs shrinking one, a shrink stopping at the content unless Alt is held (`section-size.js`, `seam-grip.js`); the grip changes the height only as far as the pointer moves, while a block carried to the window's edge already scrolls the page (`preview-edit.js`).
     Needs: nothing first.
     Done when: the owner drags a section's grip and holds the pointer below the window's edge: the section keeps growing, faster the further below, and stops as the pointer comes back or is let go. A shrink still stops at the content.
   - [ ] CV-5 The element manager: today «List the shop's blocks» is a gate that keeps the shop's blocks out of the places blocks are added from. This stage widens it into an element manager, where the owner hides block types the site does not use (Bricks).

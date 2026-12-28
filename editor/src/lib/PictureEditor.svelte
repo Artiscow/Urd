@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import ChosenTick from './kit/ChosenTick.svelte';
+  import Handle from './kit/Handle.svelte';
   import SliderRow from './kit/SliderRow.svelte';
   import TextRow from './kit/TextRow.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
@@ -393,9 +394,9 @@
                 {#each tools.zoom === false ? [] : CROP_HANDLES as handle (handle.id)}
                   {@const corner = Boolean(handle.x && handle.y)}
                   <!-- svelte-ignore a11y_no_static_element_interactions, a11y_no_noninteractive_tabindex -->
-                  <span class="pe-handle pe-{handle.id}" class:pe-edge={!corner} data-tip={ta(freeCrop ? 'tip.pic.crop' : 'tip.pic.cropKept')}
+                  <span class="pe-handle pe-{handle.id}" data-tip={ta(freeCrop ? 'tip.pic.crop' : 'tip.pic.cropKept')}
                     tabindex={corner ? 0 : undefined} role={corner ? 'button' : undefined} aria-label={corner ? cornerName(handle) : undefined}
-                    onpointerdown={(e) => startCrop(e, handle)} onkeydown={corner ? (e) => onCornerKey(e, handle) : undefined}></span>
+                    onpointerdown={(e) => startCrop(e, handle)} onkeydown={corner ? (e) => onCornerKey(e, handle) : undefined}><Handle kind={corner ? 'point' : 'edge'} upright={Boolean(handle.x)} /></span>
                 {/each}
               </span>
             {/if}
@@ -726,26 +727,13 @@
     cursor: pointer;
   }
 
-  /* A handle is near-black with a white line in a near-black casing, so it shows over any picture */
   .pe-handle {
-    --urd-line: var(--urd-handle-dark);
-    --urd-line-w: 1.5px;
-    --urd-line-in: 0px;
     position: absolute;
-    width: 14px;
-    height: 14px;
-    border-radius: 50%;
-    background: var(--urd-handle-dark);
-    box-shadow: inset 0 0 0 2px var(--urd-handle-light);
-    outline: 1.5px solid var(--urd-handle-dark);
     pointer-events: auto;
   }
 
-  /* At the keyboard's focus a corner is white and half larger, with a dark dot in its middle */
   .pe-handle:focus-visible {
     z-index: 1;
-    background: radial-gradient(circle, var(--urd-handle-dark) 2.4px, var(--urd-handle-light) 2.9px);
-    transform: scale(1.57);
   }
 
   .pe-tl { left: -8px; top: -8px; cursor: nwse-resize; }
@@ -753,16 +741,9 @@
   .pe-tr { right: -8px; top: -8px; cursor: nesw-resize; }
   .pe-bl { left: -8px; bottom: -8px; cursor: nesw-resize; }
 
-  /* The middles of the edges: a bar along its edge, moving that edge alone */
-  .pe-handle.pe-edge {
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1.5px var(--urd-handle-light);
-  }
-
+  /* The middles of the edges move their edge alone */
   .pe-t, .pe-b {
     left: calc(50% - 12px);
-    width: 24px;
-    height: 8px;
     cursor: ns-resize;
   }
 
@@ -771,8 +752,6 @@
 
   .pe-l, .pe-r {
     top: calc(50% - 12px);
-    width: 8px;
-    height: 24px;
     cursor: ew-resize;
   }
 

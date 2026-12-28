@@ -700,8 +700,8 @@ test('a calendar in the editor shows the example events by its bar\'s choice for
   assert.match(src, /const failed = \(error\) => settle\(\[\], \(\) => ta\('calendar\.feedFailed', \{ error \}\), true\);/, 'a feed that cannot be fetched shows the examples, its reason kept for the button');
   assert.doesNotMatch(src, /sampleOnFail/, 'the design picker\'s calendar needs no switch of its own for a failed feed');
   assert.doesNotMatch(src, /urd-cal-note/, 'no note stands under a calendar');
-  const bar = readFileSync(new URL('preview-edit.js', ENGINE_DIR), 'utf8');
-  assert.equal([...bar.matchAll(/if \(block\.type === 'calendar'\) (?:barBody\.appendChild|place)\(exampleButton\(\)/g)].length, 3, 'the button stands on the phone view\'s bar, the full bar and the shorter bars');
+  const bar = readFileSync(new URL('block-bar.js', ENGINE_DIR), 'utf8');
+  assert.equal([...bar.matchAll(/if \(block\.type === 'calendar'\) (?:body\.appendChild|place)\(exampleButton\(\)/g)].length, 3, 'the button stands on the phone view\'s bar, the full bar and the shorter bars');
   const css = readStyles();
   assert.doesNotMatch(css, /urd-cal-note/);
   assert.match(css, /\.urd-edit-examples\[aria-pressed="true"\] \{/, 'the button is drawn pressed while the examples show');

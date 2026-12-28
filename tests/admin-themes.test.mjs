@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
-import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, fiveFor, cssVars, drawLook, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
+import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, fiveFor, cssVars, canvasColours, drawLook, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -79,8 +79,9 @@ test('the selection is one blue in every theme, or the theme\'s accent when chos
 test('app.css holds no theme of its own, and the admin writes the module\'s tokens on its root and sends them to the canvas', () => {
   assert.doesNotMatch(CSS, /data-admin-theme/, 'no theme blocks are left in app.css');
   assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize \}\);/, 'the root is drawn with the tokens and every choice of look');
-  assert.match(SHELL, /'accent-text': t\.onAccent/, 'the canvas gets the theme\'s own text on its accent');
-  assert.match(SHELL, /select: selectionColour === 'accent' \? t\.accent : SELECTION_BLUE/, 'and the selection\'s colour');
+  const t = deriveTokens(THEMES.ember.dark);
+  assert.equal(canvasColours(t)['accent-text'], t.onAccent, 'the canvas gets the theme\'s own text on its accent');
+  assert.deepEqual([canvasColours(t).select, canvasColours(t, { selection: 'accent' }).select], [SELECTION_BLUE, t.accent], 'and the selection\'s colour');
   const urd = readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8');
   assert.match(urd, /for \(const key of \[[^\]]*'select'[^\]]*\]\)/, 'the canvas takes the selection\'s colour');
 });
@@ -341,7 +342,8 @@ test('the canvas\'s own bars and menus write their quiet words in the admin\'s q
   assert.match(preview, /\.urd-ctx-item:is\(:hover, \.urd-ctx-danger, \[aria-disabled='true'\]\) kbd \{\s*color: inherit;/, 'on the accent, on red and on what is off, a shortcut takes its row\'s colour');
   // The menus for a new block and a new section stand on the panel and on the Background, so they take the field's step.
   assert.match(preview, /\.urd-preview \.urd-add-block,\s*\.urd-preview \.urd-add-section \{[^}]*--urd-color-quiet: var\(--urd-admin-quiet-field, #[0-9a-f]{6}\);/);
-  assert.match(SHELL, /'quiet-field': t\.quietField,/, 'the admin sends it');
+  const t = deriveTokens(THEMES.ember.dark);
+  assert.equal(canvasColours(t)['quiet-field'], t.quietField, 'the admin sends it');
   for (const selector of ['.urd-add-block-group', '.urd-block-hits .urd-search-empty', '.urd-template-empty', ':is(.urd-block-search, .urd-preset-search) input::placeholder']) {
     assert.match(preview, new RegExp(`\\.urd-preview ${selector.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')} \\{[^}]*(?<![-\\w])color: var\\(--urd-color-quiet\\);`), selector);
   }

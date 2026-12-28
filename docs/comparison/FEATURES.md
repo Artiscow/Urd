@@ -29,7 +29,7 @@ The source marks, the ID scheme and the status words are explained in [README.md
 - **AI writing** (write, shorten, change tone) is in nearly every hosted editor; see [16. AI and agents](#16-ai-and-agents).
 
 **Urd today.**
-- **Click and write on the canvas.** A floating toolbar sits on the selection (code: `preview-edit.js`). It offers:
+- **Click and write on the canvas.** A floating toolbar sits on the selection (code: `editor/src/lib/TextToolbar.svelte`, `preview-edit.js`). It offers:
   - paragraph and headings H1 to H6
   - bold, italic, underline, strikethrough, subscript and superscript
   - theme colours and a custom colour with a pipette, plus highlight

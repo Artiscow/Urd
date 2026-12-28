@@ -196,12 +196,12 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   }
   // On the canvas: the block's, the section's, the selection's and a template's deletions draw the same bin.
   const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
-  const edit = readFileSync(new URL(`../template/assets/engine/${ENGINE}/preview-edit.js`, import.meta.url), 'utf8');
-  assert.match(edit, /deleteBtn\.innerHTML = BIN_SVG;/, 'the block\'s bar');
-  assert.match(edit, /armedButton\(BIN_SVG, ta\('canvas\.deleteSection'\)/, 'the section\'s bar');
-  assert.match(edit, /btn\(adminIcon\('bin'\), ta\('canvas\.deleteSelected'\)/, 'the selection\'s bar');
-  assert.match(edit, /del\.className = 'urd-template-delete';\s*del\.innerHTML = BIN_SVG;/, 'a section template');
-  assert.match(edit, /if \(opts\.danger\) b\.insertAdjacentHTML\('beforeend', BIN_SVG\);/, 'the right-click menu\'s deletions');
+  const engineText = (file) => readFileSync(new URL(`../template/assets/engine/${ENGINE}/${file}`, import.meta.url), 'utf8');
+  assert.match(engineText('block-bar.js'), /tool\('bin', 'canvas\.deleteBlock', 'delete', act\.remove,/, 'the block\'s bar');
+  assert.match(engineText('section-bar.js'), /armedButton\(\{ icon: adminIcon\('bin'\), label: ta\('canvas\.deleteSection'\)/, 'the section\'s bar');
+  assert.match(engineText('set-bar.js'), /tool\('bin', 'canvas\.deleteSelected', act\.remove,/, 'the selection\'s bar');
+  assert.match(engineText('preview-edit.js'), /del\.className = 'urd-template-delete';\s*del\.innerHTML = BIN_SVG;/, 'a section template');
+  assert.match(engineText('canvas-menu.js'), /if \(opts\.danger\) b\.insertAdjacentHTML\('beforeend', adminIcon\('bin'\)\);/, 'the right-click menu\'s deletions');
   assert.match(readFileSync(new URL(`../template/assets/engine/${ENGINE}/color-picker.js`, import.meta.url), 'utf8'), /del\.innerHTML = BIN_SVG;/, 'a saved colour on the canvas');
   const base = readStyles();
   assert.match(base, /\.urd-preview \.urd-ctx-danger \{\s*color: var\(--urd-admin-on-danger, #ffd4d4\);\s*background: var\(--urd-admin-danger, #5e1c22\);/);

@@ -365,7 +365,16 @@ async function drawBeside(browser, site, made, out, parts, built, look) {
           see();
         })`);
       }
-      const place = await browser.ask(placeOf(`[id=${JSON.stringify(one)}]`));
+      const piece = `[id=${JSON.stringify(one)}]`;
+      // A piece on the canvas stands in frames that load as they come near, each marked once it is drawn.
+      await browser.ask(`new Promise((done) => {
+        const frames = [...document.querySelectorAll(${JSON.stringify(`${piece} iframe`)})];
+        for (const frame of frames) frame.loading = 'eager';
+        const from = Date.now();
+        const see = () => (frames.every((frame) => frame.contentDocument?.documentElement?.dataset.drawn === '') || Date.now() - from > 15000 ? done() : setTimeout(see, 50));
+        see();
+      })`);
+      const place = await browser.ask(placeOf(piece));
       if (place) { add(results, await browser.shot(place), `Built: ${one}`); continue; }
       const ids = await browser.ask(`[...document.querySelectorAll('.piece')].map((piece) => piece.id).join(', ')`);
       console.warn(`The UI kit's page has no piece «${one}». It has: ${ids}`);

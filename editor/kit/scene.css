@@ -1,0 +1,63 @@
+/* The site a scene stands on: its colours, and the elements the canvas's pieces are drawn over. */
+.scene-page {
+  --urd-color-bg: #eef5f3;
+  --urd-color-surface: #ffffff;
+  --urd-color-text: #1d2b28;
+  --urd-color-accent: #18b39b;
+  --urd-color-accent-text: #04241d;
+  --urd-font-heading: system-ui, sans-serif;
+  --urd-font-body: system-ui, sans-serif;
+  --urd-nav-h: 0px;
+  color: var(--urd-color-text);
+  background: var(--urd-color-bg);
+}
+
+#urd-scene {
+  display: flow-root;
+}
+
+.scene-page .scene-block {
+  position: relative;
+  width: fit-content;
+  margin: 48px 0 0 24px;
+}
+
+.scene-page .scene-block:not(:first-child) {
+  margin-top: 60px;
+}
+
+.scene-button {
+  display: block;
+  padding: 10px 24px;
+  border-radius: 999px;
+  color: var(--urd-color-accent-text);
+  background: var(--urd-color-accent);
+  font: 600 16px/1.4 var(--urd-font-body);
+}
+
+.scene-image {
+  display: block;
+  width: 220px;
+  height: 110px;
+  border-radius: 12px;
+  background: linear-gradient(#a9cfe8, #cfe3ee 45%, #7fb663 45%, #3f8a3d);
+}
+
+.scene-calendar,
+.scene-card {
+  display: block;
+  width: 260px;
+  padding: 14px 18px;
+  border-radius: 12px;
+  background: var(--urd-color-surface);
+  font: 600 16px/1.4 var(--urd-font-body);
+}
+
+.scene-heading {
+  padding: 56px 24px 40px;
+  font: 600 20px/1.4 var(--urd-font-heading);
+}
+
+.scene-page .urd-add-section + .scene-section {
+  background: var(--urd-color-surface);
+}

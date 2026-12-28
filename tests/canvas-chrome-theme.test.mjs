@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { ENGINE_DIR, engineClosure, readStyles } from './_engine.mjs';
+import { THEMES, canvasColours, deriveTokens } from '../editor/src/lib/admin-themes.js';
 
 const BASE = readStyles();
 const CHROME = /urd-multi-toolbar|urd-multi-count|urd-multi-drag|\.urd-cp\b|urd-cp-|urd-dd-|urd-hidden-list|urd-hidden-chip|\.urd-ctx/;
@@ -65,15 +66,16 @@ test('every --urd-admin-* variable the engine reads is one the admin sets, by th
   const read = new Set([...engineReads.values()].flatMap((names) => [...names]));
   assert.ok(['accent', 'surface', 'text'].every((name) => read.has(name)), `the engine's reads are found: ${[...read].join(', ')}`);
 
-  // The preview sets each key of the editor's message as a variable (urd.js), and the editor sends the same keys (state/shell.svelte.js sendAdminTheme).
+  // The preview sets each key of the editor's message as a variable (urd.js), and the editor sends the same keys (canvasColours in lib/admin-themes.js, sent by state/shell.svelte.js).
   const urd = readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8');
   const setter = urd.match(/msg\?\.type === 'urd-admin-theme' && msg\.colors\) \{[^{}]*for \(const key of \[([^\]]*)\]\) \{\s*if \(typeof msg\.colors\[key\] === 'string'\) \{\s*document\.documentElement\.style\.setProperty\(`--urd-admin-\$\{key\}`, msg\.colors\[key\]\);/);
   assert.ok(setter, 'urd.js sets the variables from the message');
   const setInPreview = [...setter[1].matchAll(/'([\w-]+)'/g)].map((m) => m[1]);
   const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
-  const message = shell.match(/previewState\.bridge\?\.sendAdminTheme\(\{\n([\s\S]*?)\n {2}\}\);/);
-  assert.ok(message, 'the editor sends the theme as one object');
-  const sent = [...message[1].matchAll(/^\s*(?:'([\w-]+)'|([A-Za-z]\w*))\s*(?::|,\s*$)/gm)].map((m) => m[1] ?? m[2]);
+  assert.match(shell, /previewState\.bridge\?\.sendAdminTheme\(canvasColours\(adminTokens, \{ selection: selectionColour, corners: adminCorners, more: adminMore \}\)\);/, 'the editor sends the theme as one object, in the owner\'s look');
+  const colours = canvasColours(deriveTokens(THEMES.grey.dark));
+  const sent = Object.keys(colours);
+  assert.deepEqual(sent.filter((key) => typeof colours[key] !== 'string'), [], 'each a value the preview can set');
   assert.deepEqual([...sent].sort(), [...setInPreview].sort(), 'the editor sends the keys the preview sets');
   assert.deepEqual([...read].filter((name) => !setInPreview.includes(name)), [], 'every name the engine reads is set in the preview');
 
