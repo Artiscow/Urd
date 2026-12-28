@@ -1,0 +1,64 @@
+/** The admin's phone layout on the canvas (urd-admin-layout): the room an open sheet takes, the selection kept in sight over it, and a tap on the page. */
+
+/** How far above the sheet the selection stands, in px on screen. */
+const OVER_SHEET = 20;
+/** How far a finger may move, in px, before a press is a scroll or a drag. */
+const TAP_WITHIN = 10;
+
+/** The page's room under an open sheet, in page px, and whether the sheet holds the selection's settings. */
+let covered = 0;
+let settings = false;
+
+/** What the editor says of its layout: whether it is the phone's, and what an open sheet covers of the page. Returns whether the layout is another than before. */
+export function setAdminLayout(msg) {
+  const body = document.body;
+  const changed = body.classList.contains('urd-admin-phone') !== (msg.phone === true);
+  body.classList.toggle('urd-admin-phone', msg.phone === true);
+  covered = msg.phone === true && msg.covered > 0 ? msg.covered : 0;
+  settings = covered > 0 && msg.settings === true;
+  body.classList.toggle('urd-under-sheet', covered > 0);
+  body.style.setProperty('--urd-sheet-room', `${covered}px`);
+  return changed;
+}
+
+/**
+ * How far the page scrolls to bring a box above the sheet, its bar in sight; 0 where it already stands clear.
+ * @param {{top: number, bottom: number}} box The selection and the bar over it, on screen
+ * @param {{head: number, foot: number}} room The room's edges: the menu's foot and the sheet's top
+ * @returns {number}
+ */
+export function scrollClear({ top, bottom }, { head, foot }) {
+  if (top < head) return Math.round(top - head);
+  return bottom > foot ? Math.round(Math.min(bottom - foot, top - head)) : 0;
+}
+
+/** Scrolls the selected block, or the section at work, above the sheet that holds its settings. */
+export function keepClear() {
+  if (!settings) return;
+  requestAnimationFrame(() => {
+    const el = document.querySelector('.urd-block.urd-selected') ?? document.querySelector('.urd-section-active');
+    if (!settings || !el) return;
+    const css = getComputedStyle(document.documentElement);
+    const scale = Number.parseFloat(css.getPropertyValue('--urd-chrome-scale')) || 1;
+    const nav = Number.parseFloat(css.getPropertyValue('--urd-nav-h-base')) || Number.parseFloat(css.getPropertyValue('--urd-nav-h')) || 0;
+    const box = el.getBoundingClientRect();
+    const bar = el.querySelector(':scope > .urd-edit-toolbar')?.getBoundingClientRect();
+    const by = scrollClear(
+      { top: bar?.height ? Math.min(bar.top, box.top) : box.top, bottom: box.bottom },
+      { head: nav + 8 * scale, foot: window.innerHeight - covered - OVER_SHEET * scale },
+    );
+    if (by) window.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  });
+}
+
+/** Runs `tap` as a press ends where it began; a scroll, a drag and a press held for the right-click menu run nothing. */
+export function onTap(event, tap) {
+  const { clientX, clientY, pointerId } = event;
+  const ends = ['pointerup', 'pointercancel', 'contextmenu'];
+  const end = (ev) => {
+    if (ev.type !== 'contextmenu' && ev.pointerId !== pointerId) return;
+    for (const type of ends) document.removeEventListener(type, end, true);
+    if (ev.type === 'pointerup' && Math.hypot(ev.clientX - clientX, ev.clientY - clientY) <= TAP_WITHIN) tap();
+  };
+  for (const type of ends) document.addEventListener(type, end, true);
+}

@@ -4,8 +4,27 @@ import { adminIcon } from './admin-icons.js';
 import { barTools, BAR_ICONS, TOOL_FORMS } from './bar-tools.js';
 import { DRAWS_NOTHING, PHONE_DESIGNS } from './push-model.js';
 import { calendarExamples, toggleCalendarExamples } from './blocks/calendar-edit.js';
-import { barButton, barForm, barGear, barLook, barPhone, barSize, opensMenu, toolPlacer } from './canvas-bar.js';
+import { barButton, barForm, barGear, barLook, barPhone, barSize, opensMenu, phoneLayout, toolPlacer } from './canvas-bar.js';
 import { moreButton } from './canvas-menu.js';
+
+/** The bar in the admin's phone layout: the block's name, a press on which goes up to its section, «Design» and «More» in words. */
+function drawPhoneBar(block, act) {
+  const toolbar = document.createElement('div');
+  toolbar.className = 'urd-edit-toolbar urd-bar-phone';
+  const body = document.createElement('div');
+  body.className = 'urd-bar-body';
+  const def = window.Urd?.blocks.get(block.type);
+  const name = def?.labelKey ? ta(def.labelKey) : (def?.label ?? block.type);
+  const up = barButton({ words: name, label: ta('canvas.bar.up', { name }), tip: '', run: act.up, className: 'urd-bar-name', own: true });
+  up.innerHTML = `${adminIcon('chevronLeft')}<span></span>`;
+  up.querySelector('span').textContent = name;
+  const design = barButton({ words: ta('canvas.cap.design'), run: act.look, className: 'urd-bar-word', own: true });
+  const line = document.createElement('span');
+  line.className = 'urd-bar-line';
+  body.append(up, design, line, moreButton(act.menu, ta('canvas.cap.more')));
+  toolbar.appendChild(body);
+  return { toolbar, grip: null };
+}
 
 /**
  * Draws a block's bar; the caller hangs it on the block and gives its grip a drag.
@@ -14,9 +33,10 @@ import { moreButton } from './canvas-menu.js';
  * @param {{phone: boolean, flows: boolean, designs: boolean, picture: ''|'image'|'cover'}} of
  *   `flows`: the block stands in the phone's order; `designs`: it has designs to choose among; `picture`: the picture its bar opens the editor for
  * @param {object} act What a press does, as enhanceBlock gives it
- * @returns {{toolbar: HTMLElement, grip: HTMLButtonElement}}
+ * @returns {{toolbar: HTMLElement, grip: HTMLButtonElement|null}} No grip on the phone layout's bar
  */
 export function drawBlockBar(el, block, { phone, flows, designs, picture }, act) {
+  if (phoneLayout()) return drawPhoneBar(block, act);
   const form = barForm();
   const look = barLook();
   const toolbar = document.createElement('div');

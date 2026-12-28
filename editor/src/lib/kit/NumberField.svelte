@@ -190,7 +190,8 @@
     cursor: default;
   }
 
-  @media (pointer: coarse) {
-    .step-field { --arrows: 32px; min-width: 96px; }
+  :global([data-admin-touch='on']) .step-field {
+    --arrows: 32px;
+    min-width: 96px;
   }
 </style>

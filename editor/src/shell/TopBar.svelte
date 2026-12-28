@@ -4,13 +4,11 @@
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
-  import UnpublishedRows from '../lib/UnpublishedRows.svelte';
-  import { dayAndTime } from '../lib/time-ago.js';
   import PageSwitcher from './PageSwitcher.svelte';
   import UndoButtons from './UndoButtons.svelte';
-  import DraftsMarks from './DraftsMarks.svelte';
   import SaveState from './SaveState.svelte';
   import PersonMenu from './PersonMenu.svelte';
+  import PublishMenu from './PublishMenu.svelte';
   import SearchBar from './SearchBar.svelte';
   import { PHONE_FILL_WIDTH, PHONE_WIDTH_MIN, PHONE_WIDTH_MAX, PHONE_HEIGHT_MIN, PHONE_HEIGHT_MAX } from '../lib/preview-width.js';
   import { SCREEN_WIDTH_MIN, SCREEN_WIDTH_MAX, SCREEN_HEIGHT_MIN, SCREEN_HEIGHT_MAX } from '../lib/own-screen.js';
@@ -21,33 +19,6 @@
   import Tabs from '../lib/kit/Tabs.svelte';
   const ed = getContext('urd-editor');
 
-  /** The latest publishes for the Publish menu, when and by whom, read from the history the menu loads as it opens. */
-  const publishes = $derived((ed.historyList ?? []).filter((p) => p?.date).slice(0, 2)
-    .map((p) => ({ sha: p.sha, when: dayAndTime(new Date(p.date).getTime(), adminLang()), who: p.author })));
-  $effect(() => {
-    if (ed.toolMenu === 'publish' && ed.historyList === null) ed.loadHistory();
-  });
-
-  /** What the Publish button's count says to a screen reader: what waits, or, where parts are kept for later, what is ticked to go. */
-  const goingWords = $derived.by(() => {
-    const n = ed.publishKept.length ? ed.publishGoing.size : ed.unpublished.length;
-    if (ed.publishKept.length) return ta(n === 1 ? 'publish.going.one' : 'publish.going', { n });
-    return ta(n === 1 ? 'publish.waiting.one' : 'publish.waiting', { n });
-  });
-  /** Under «Publish now», where parts are kept for later: how many. */
-  const keptWords = $derived(ta(ed.publishKept.length === 1 ? 'publish.kept.one' : 'publish.kept', { n: ed.publishKept.length }));
-
-  /** «Publish now» in the menu: the menu closes and the ticked parts are published. */
-  function publishNow() {
-    ed.toolMenu = null;
-    ed.publishTicked();
-  }
-
-  /** A row of the menu's list: the menu closes and the owner is taken to the change. */
-  function goTo(part) {
-    ed.toolMenu = null;
-    ed.goToUnpublished(part);
-  }
   /** A tool menu opens on a mouse's rest on its button and closes a moment after the mouse leaves; one holding the focus stays until a press outside or Escape. */
   const restTimers = {};
   /** The menu a rest opened, which the press that often follows the rest keeps open rather than closing. */
@@ -259,7 +230,7 @@
     <span class="topbar-group topbar-right">
       <UndoButtons />
       <SaveState />
-      <Button disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</Button>
+      <Button data-opens-preview disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</Button>
       {#if ed.auth?.loggedIn}
         <PersonMenu />
       {:else if ed.auth}
@@ -270,32 +241,9 @@
       <span class="toolmenu publish-wrap" onpointerenter={(e) => menuRest('publish', true, e)} onpointerleave={(e) => menuRest('publish', false, e)}>
         <Button kind="accent" count={ed.publishGoing.size} iconAfter={ICONS.chevronDown} expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
           onclick={() => pressMenu('publish')}>{ta('ui.publish')}</Button>
-        {#if ed.dirty}<span class="sr-only" id="publish-waiting">{goingWords}</span>{/if}
+        {#if ed.dirty}<span class="sr-only" id="publish-waiting">{ed.goingWords}</span>{/if}
         {#if ed.toolMenu === 'publish'}
-          <div class="tool-pop publish-pop" transition:menuMotion role="group" aria-label={ta('publish.menu')}>
-            <button type="button" class="ghost publish-act publish-main" disabled={!ed.publishGoing.size || !ed.auth?.allowed}
-              data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={publishNow}>{@html ICONS.upload}<span>{ta('publish.now')}</span>{#if ed.publishKept.length}<small class="publish-kept">{keptWords}</small>{/if}</button>
-            {#if ed.savedRows.length}
-              <!-- With the bands each band counts its own rows; without them the head counts what waits -->
-              <span class="mini-label publish-head">{ta('publish.waitingHead')}{#if !ed.savedAvailable}{` · ${ed.savedRows.length}`}{/if}</span>
-              <!-- What waits scrolls in its own box, so the rows above and under it stay in sight -->
-              <div class="publish-rows"><UnpublishedRows parts={ed.savedRows} steps={ed.steps.undo} publishedAt={ed.publishedAtOf} onpick={goTo}
-                bands={ed.savedAvailable} onuse={(part) => { ed.toolMenu = null; ed.useSaved(part.part); }} whenSaved={ed.whenSaved}
-                later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} /></div>
-            {/if}
-            <button type="button" class="ghost publish-act" data-drafts-tab onclick={() => { ed.toolMenu = null; ed.openDrafts({ from: document.querySelector('.save-state') }); }}>{@html ICONS.panel_drafts}<span>{ta('panel.drafts')}</span><DraftsMarks /></button>
-            {#if publishes.length}
-              <hr class="gridmenu-divider" />
-              <span class="mini-label publish-head">{ta('publish.publishedHead')}</span>
-              {#each publishes as p (p.sha ?? p.when)}
-                <button type="button" class="ghost publish-act publish-was" onclick={() => { ed.toolMenu = null; ed.openPanel('history'); }}>
-                  <span>{p.when}</span>{#if p.who}<small>{ta('publish.by', { who: p.who })}</small>{/if}</button>
-              {/each}
-            {/if}
-            <hr class="gridmenu-divider" />
-            <button type="button" class="ghost publish-act" onclick={() => { ed.toolMenu = null; ed.openPanel('history'); }}>{@html ICONS.panel_history}<span>{ta('publish.every')}</span></button>
-            <a class="ghost publish-act" href={ed.pageEntry()?.path ?? '/'} target="_blank" rel="noopener" onclick={() => (ed.toolMenu = null)}>{@html ICONS.external}<span>{ta('publish.viewLive')}</span></a>
-          </div>
+          <div class="tool-pop publish-pop" transition:menuMotion role="group" aria-label={ta('publish.menu')}><PublishMenu onclose={() => (ed.toolMenu = null)} /></div>
         {/if}
       </span>
     </span>

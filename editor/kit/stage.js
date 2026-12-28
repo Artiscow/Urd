@@ -49,7 +49,7 @@ const SCENES = {
   nav: async ({ nav }) => canvasBarState.onNavBar({ on: true, rect: nav }),
 };
 
-drawLook(document.documentElement, tokens, { density: look.density, smallTabs: look.tabs });
+drawLook(document.documentElement, tokens, { density: look.density, smallTabs: look.tabs, touch: matchMedia('(pointer: coarse)').matches });
 initAdminLocale('en-GB').then(async () => {
   installTips(document);
   mount(Stage, { target: document.getElementById('urd-scene'), props: { phone, room: phone ? 20 : asked.get('open') === 'glyph' ? 310 : 110 } });

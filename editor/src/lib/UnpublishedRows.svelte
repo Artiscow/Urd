@@ -229,6 +229,11 @@
     opacity: 0.55;
   }
 
+  :global([data-admin-touch='on']) :is(.unpub-go, .unpub-chev) {
+    min-width: 44px;
+    min-height: 44px;
+  }
+
   .unpub-chev :global(svg) {
     transition: transform var(--urd-motion-state) ease;
   }

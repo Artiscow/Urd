@@ -2237,6 +2237,98 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   display: flex;
 }
 
+/* The bar in the admin's phone layout (block-bar.js): the way up to the section on the selection's blue, then «Design» and «More» in words, 44 px high */
+.urd-preview .urd-edit-toolbar.urd-bar-phone {
+  padding-bottom: 10px;
+}
+
+.urd-preview .urd-edit-toolbar.urd-bar-phone.urd-toolbar-under {
+  padding: 10px 0 0;
+}
+
+.urd-preview .urd-bar-phone .urd-bar-body {
+  height: 44px;
+  padding-right: 5px;
+  overflow: hidden;
+  border-radius: min(var(--urd-admin-radius-float, 12px), 9px);
+  background: var(--urd-admin-surface, #1b252d);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent), var(--urd-admin-shadow-menu, 0 8px 24px rgb(0 0 0 / 40%));
+}
+
+.urd-preview .urd-edit-toolbar.urd-bar-phone button {
+  height: 100%;
+  min-width: 44px;
+  padding: 0 10px;
+  border-radius: 0;
+  background: transparent;
+  color: var(--urd-admin-text, #e2e5e8);
+  --urd-line: var(--urd-admin-focus, #e8e8e8);
+  font: 500 13px/1.3 var(--urd-chrome-font);
+  letter-spacing: 0;
+  white-space: nowrap;
+}
+
+.urd-preview .urd-edit-toolbar.urd-bar-phone .urd-bar-name {
+  --urd-line: currentColor;
+  gap: 5px;
+  max-width: 160px;
+  padding: 0 12px 0 8px;
+  background: var(--urd-admin-select, #3b6fd8);
+  color: #fff;
+  font-weight: 600;
+}
+
+.urd-preview .urd-bar-phone .urd-bar-name span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.urd-preview .urd-edit-toolbar.urd-bar-phone .urd-bar-name + button {
+  font-weight: 600;
+}
+
+.urd-preview .urd-bar-phone .urd-bar-line {
+  width: 1px;
+  height: 20px;
+  margin: 0 4px;
+  background: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent);
+}
+
+/* Only what is pressed has a bar, handles and a frame there: a finger leaves its hover where it last pressed */
+.urd-preview.urd-admin-phone .urd-editable:not(.urd-selected) > :is(.urd-edit-toolbar, .urd-edit-resize, .urd-edit-rotate) {
+  display: none;
+}
+
+.urd-preview.urd-admin-phone .urd-editable:not(.urd-selected, .urd-multi-selected):hover {
+  outline: none;
+}
+
+/* The right-click menu in the phone layout: rows a finger hits, no shortcuts, and a scroll of its own where the window is low */
+.urd-preview.urd-admin-phone .urd-ctx {
+  max-height: calc((100vh - 16px) / var(--urd-chrome-scale, 1));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.urd-preview.urd-admin-phone .urd-ctx-item {
+  min-height: 44px;
+}
+
+.urd-preview.urd-admin-phone .urd-ctx-item kbd {
+  display: none;
+}
+
+/* Room under the page's last part while a sheet covers its foot (phone-layout.js), so the part scrolls clear of it; it goes as slowly as the sheet does */
+.urd-preview.urd-admin-phone {
+  padding-bottom: var(--urd-sheet-room, 0);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .urd-preview.urd-admin-phone:not(.urd-under-sheet) {
+    transition: padding-bottom var(--urd-chrome-motion-open) ease;
+  }
+}
+
 /* With «Bars in the phone view» beside the phone (urd-bars-beside), the editor draws the selected block's bar (CanvasBar.svelte); the page keeps its own unseen. */
 body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   display: none;
@@ -3068,6 +3160,21 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   display: none;
 }
 
+/* In the admin's phone layout it stands on the section at work, away while a block has its own bar, its buttons a finger's size */
+.urd-preview.urd-admin-phone .urd-section.urd-section-active > .urd-section-toolbar {
+  display: flex;
+}
+
+.urd-preview.urd-admin-phone:has(.urd-block.urd-selected) .urd-section > .urd-section-toolbar,
+.urd-preview.urd-admin-phone .urd-section:not(.urd-section-active) > .urd-section-toolbar {
+  display: none;
+}
+
+.urd-preview.urd-admin-phone .urd-section-toolbar {
+  height: 52px;
+  margin-bottom: -52px;
+}
+
 /* Each button holds its drawing or its word in the middle, off the text's baseline, and all stand one height */
 .urd-preview .urd-section-toolbar button {
   display: inline-grid;
@@ -3087,6 +3194,11 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
 
 .urd-preview .urd-section-toolbar button > svg {
   display: block;
+}
+
+.urd-preview.urd-admin-phone .urd-section-toolbar button {
+  height: 44px;
+  min-width: 44px;
 }
 
 .urd-preview .urd-section-toolbar button:hover {

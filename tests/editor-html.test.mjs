@@ -44,7 +44,8 @@ const DRAWN = [
   ['shell/Rail.svelte', 'adminIcon(dest.icon, 20)', 'a destination\'s drawing from the set, named in DESTINATIONS (destinations.js)'],
   ['settings/SettingControl.svelte', 'settingPicture(setting.look, id, setting.pictureState?.(c))', 'a setting\'s picture from the editor\'s own drawings'],
   ['shell/DraftsWindow.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked, or a kind\'s ICONS drawing'],
-  ['shell/UndoButtons.svelte', 'l.icon', 'the ICONS drawing of a step\'s kind'],
+  ['shell/StepsList.svelte', 'l.icon', 'the ICONS drawing of a step\'s kind'],
+  ['shell/TabBar.svelte', 'adminIcon(icon, 20)', 'a destination\'s drawing from the set, or that of «More», named in TABS'],
 ];
 
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */

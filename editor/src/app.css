@@ -43,9 +43,9 @@
 
   /* «Text size» scales the chrome whole, never the canvas; a help card on the body takes it as the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .rail, .panel, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .phone-bar, .tab-bar, .panel, .sheet, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
-    :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel) *) {
+    :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel, .sheet) *) {
       zoom: var(--urd-text-size, 1);
       --urd-zoom-here: var(--urd-text-size, 1);
       --urd-chrome-scale: 1;
@@ -223,10 +223,9 @@
   :root[data-admin-corners="small"] { --urd-radius-control: 4px; --urd-radius-float: 8px; }
   :root[data-admin-corners="large"] { --urd-radius-control: 12px; --urd-radius-float: 18px; }
   :root[data-admin-corners="full"] { --urd-radius-control: 999px; --urd-radius-float: 24px; }
-  @media (pointer: coarse) {
-    :root { --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; }
-    :root[data-admin-density="compact"] { --urd-part: 44px; --urd-row: 44px; --urd-row-pad: 6px; }
-  }
+  /* Touch sizes, where the main pointer is a finger and in the phone layout whatever it is (state/layout.svelte.js) */
+  :root[data-admin-touch="on"] { --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; }
+  :root[data-admin-touch="on"][data-admin-density="compact"] { --urd-row: 44px; --urd-row-pad: 6px; }
 
   /* The window's units are zoomed too, so a length of the window is divided by the zoom it is drawn at */
   :root {
@@ -247,6 +246,8 @@
 
   .topbar.hidden,
   .rail.hidden,
+  .phone-bar.hidden,
+  .tab-bar.hidden,
   .panel.hidden {
     display: none;
   }
@@ -258,6 +259,13 @@
     right: 28px;
     z-index: 200;
     opacity: 0.55;
+  }
+
+  /* In the phone layout at the window's foot, clear of the site's own menu button and its «Back to top», and whole, since a finger never rests on it */
+  .phone-layout > .chrome-restore {
+    inset: auto auto 12px 50%;
+    transform: translateX(-50%);
+    opacity: 1;
   }
 
   .chrome-restore:hover {
@@ -358,6 +366,27 @@
   .toast.error {
     border-color: color-mix(in srgb, var(--urd-color-error) 45%, transparent);
     color: var(--urd-color-error);
+  }
+
+  /* In the phone layout the status line stands over the tab bar, an open sheet covering it */
+  .phone-layout > .toast {
+    right: 8px;
+    bottom: 72px;
+    left: 8px;
+    max-width: none;
+    transition: bottom var(--urd-motion-open) ease;
+  }
+
+  .phone-layout:has(.sheet.from-left) > .toast {
+    left: 328px;
+  }
+
+  .phone-layout > .toast > span {
+    flex: 1;
+  }
+
+  .phone-layout > .tab-bar:is(.away, .hidden) ~ .toast {
+    bottom: 8px;
   }
 
   /* The workspace: the rail, the panel pinned beside the page or lying over it, and the stage */
@@ -484,6 +513,126 @@
     border-radius: 50%;
     background: var(--urd-color-mark);
     box-shadow: 0 0 0 2px var(--urd-color-surface);
+  }
+
+  /* ---- The phone layout (ADR-0041): the bars at the window's top and bottom, and what they open as a sheet over the page, or beside it in a wide window. */
+  .editor.phone-layout,
+  .phone-layout .workspace {
+    overflow: clip;
+  }
+
+  @supports (height: 100dvh) {
+    .editor.phone-layout {
+      height: calc(100dvh / var(--urd-zoom-here));
+    }
+  }
+
+  .phone-bar {
+    --urd-icon: 20px;
+    --urd-icon-line: 1.2;
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 4px;
+    box-sizing: border-box;
+    height: 56px;
+    padding: 0 8px;
+    background: var(--urd-color-surface);
+    border-bottom: 1px solid var(--urd-wash-2);
+    font-size: var(--urd-text-body);
+    white-space: nowrap;
+  }
+
+  .phone-bar > .phone-page {
+    --urd-icon: 16px;
+    --urd-icon-line: 1.5;
+    flex: 0 1 auto;
+    margin-right: auto;
+  }
+
+  .phone-page > .words {
+    max-width: 113px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .phone-bar > .phone-publish {
+    flex: none;
+    margin-left: 4px;
+  }
+
+  .tab-bar {
+    --urd-icon: 20px;
+    --urd-icon-line: 1.2;
+    display: flex;
+    flex: none;
+    box-sizing: border-box;
+    height: 64px;
+    padding-block: 4px;
+    background: var(--urd-color-surface);
+    border-top: 1px solid var(--urd-wash-2);
+  }
+
+  .tab-dest:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
+    position: relative;
+    flex: 1 1 0;
+    flex-direction: column;
+    gap: 5px;
+    min-width: min-content;
+    padding: 0 2px;
+    border: 0;
+    border-radius: var(--urd-radius-control);
+    background: transparent;
+    color: var(--urd-color-quiet);
+    font-size: var(--urd-text-small);
+    font-weight: 500;
+    line-height: var(--urd-leading-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    text-align: center;
+    white-space: nowrap;
+    touch-action: none;
+  }
+
+  .tab-dest:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
+    background: transparent;
+  }
+
+  @media (hover: hover) {
+    .tab-dest:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
+      color: var(--urd-color-text);
+    }
+  }
+
+  .tab-dest.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
+    color: var(--urd-color-text);
+    font-weight: 700;
+  }
+
+  /* A word is never broken: the destinations are as wide as each other, and one with a longer word takes the room it needs */
+  .tab-dest > .rail-word {
+    overflow-wrap: normal;
+  }
+
+  /* Both bars slide away while a low window's page is scrolled down, and the page takes their room */
+  .phone-bar,
+  .tab-bar {
+    transition: margin var(--urd-motion-open) ease;
+  }
+
+  .phone-bar.away {
+    margin-top: -56px;
+  }
+
+  .tab-bar.away {
+    margin-bottom: -64px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .phone-bar,
+    .tab-bar {
+      transition: none;
+    }
   }
 
   /* The update notice: a dot at a word's corner or after it, in the accent. */
@@ -918,6 +1067,31 @@
     display: inline-flex;
     gap: 2px;
     align-items: center;
+  }
+
+  .head-tools {
+    display: contents;
+  }
+
+  /* In a sheet the actions keep together, on a line of their own where the block's name needs the room, and always in a column beside the page */
+  .sheet .line:has(.block-actions) {
+    flex-wrap: wrap;
+  }
+
+  .sheet .line:has(.block-actions) > .names {
+    flex: 999 1 auto;
+  }
+
+  .sheet .line:has(.block-actions) > .head-tools {
+    display: flex;
+    flex: 1 0 auto;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .sheet.from-left .line:has(.block-actions) > .head-tools {
+    order: 1;
+    flex-basis: 100%;
   }
 
   /* Where the search field stands in a narrow head, the actions take a line of their own under it */
@@ -1630,22 +1804,20 @@
   }
 
   /* A finger's buttons leave no room for the name beside them, so a page's name has a line of its own over its address and its buttons */
-  @media (pointer: coarse) {
-    .page-row {
-      flex-wrap: wrap;
-    }
+  [data-admin-touch="on"] .page-row {
+    flex-wrap: wrap;
+  }
 
-    .page-row .page-title {
-      flex: 1 0 100%;
-    }
+  [data-admin-touch="on"] .page-row .page-title {
+    flex: 1 0 100%;
+  }
 
-    .page-row .page-slug {
-      flex: 1 1 4.75rem;
-    }
+  [data-admin-touch="on"] .page-row .page-slug {
+    flex: 1 1 4.75rem;
+  }
 
-    .page-row .row-tools {
-      margin-left: auto;
-    }
+  [data-admin-touch="on"] .page-row .row-tools {
+    margin-left: auto;
   }
 
   .page-row .page-slug:not([aria-invalid='true']) {
@@ -2018,16 +2190,14 @@
     right: 0.2rem;
   }
 
-  @media (pointer: coarse) {
-    .po-own-bin {
-      --urd-control: 44px;
-      position: static;
-      justify-self: center;
-    }
+  [data-admin-touch="on"] .po-own-bin {
+    --urd-control: 44px;
+    position: static;
+    justify-self: center;
+  }
 
-    .po-grid > .po-new {
-      align-self: start;
-    }
+  [data-admin-touch="on"] .po-grid > .po-new {
+    align-self: start;
   }
 
   /* «New layout»: the card the composer opens from, its screen holding a plus */
@@ -2704,7 +2874,7 @@
   .palcells { display: flex; gap: 6px; }
   .palcells .palcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
   .palcells .cp:not(.pop *) { display: block; width: 100%; }
-  .palcells .cp-swatch:not(.pop *) { width: 100%; height: 32px; }
+  .palcells .cp-swatch:not(.pop *) { width: 100%; }
   .palcells .palcap { text-align: center; font-size: var(--urd-text-small); color: var(--urd-color-quiet); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .palcells .palhex { text-align: center; font: 400 var(--urd-text-small) var(--urd-font-mono); color: var(--urd-color-quiet); overflow-wrap: anywhere; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
   .palcells.autopal .palcol > :not(.palcap, .palhex) { opacity: 0.7; }
@@ -3244,6 +3414,13 @@
     max-height: min(40rem, calc(calc(100vh / var(--urd-zoom-here)) - 5rem));
   }
 
+  /* In the phone layout's sheet the same rows, which scroll with it */
+  .sheet-body > .publish-pop {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+
   .publish-pop > * {
     flex: none;
   }
@@ -3253,6 +3430,11 @@
     min-height: 4rem;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  .sheet-body > .publish-pop > .publish-rows {
+    min-height: 0;
+    overflow: visible;
   }
 
   /* The acts and the rows of what waits share one height, so the menu reads as one list */
@@ -3325,7 +3507,7 @@
   }
 
   /* A vertical menu: icon and words start at the left edge, not centred as buttons are. */
-  .tool-pop .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
+  :is(.tool-pop, .publish-pop) .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
     justify-content: flex-start;
     width: 100%;
     background: transparent;
@@ -3333,11 +3515,11 @@
     box-shadow: none;
   }
 
-  .tool-pop .ghost:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
+  :is(.tool-pop, .publish-pop) .ghost:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
     background: var(--urd-wash-3);
   }
 
-  .tool-pop .ghost:hover:not(.active):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
+  :is(.tool-pop, .publish-pop) .ghost:hover:not(.active):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
     border-color: transparent;
   }
 
@@ -3347,7 +3529,7 @@
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
-  .tool-pop .mini-label {
+  :is(.tool-pop, .publish-pop) .mini-label {
     margin: 0 2px 0 6px;
   }
 

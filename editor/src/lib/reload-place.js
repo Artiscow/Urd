@@ -1,5 +1,5 @@
 /**
- * Where the admin stood, kept in sessionStorage for a reload: the device, a dragged width, the selection, and the canvas's scroll as its top section and offset.
+ * Where the admin stood, kept in sessionStorage for a reload: each layout's device, a dragged width, the selection, and the canvas's scroll by its top section.
  */
 
 import { FREE_WIDTH_MIN, FREE_WIDTH_MAX } from './preview-width.js';
@@ -12,10 +12,10 @@ const ID = /^[A-Za-z0-9_-]{1,64}$/;
 const idOf = (value) => (typeof value === 'string' && ID.test(value) ? value : null);
 
 /**
- * What a reload can use of what was kept, each part checked: the page, a known device, a width within the drag's bounds, the selection and the canvas's place.
+ * What a reload can use of what was kept, each part checked: the page, known devices, a width within the drag's bounds, the selection and the canvas's place.
  * @param {unknown} raw
  * @param {string[]} devices The devices' ids
- * @returns {{ page: string|null, device: string|null, width: number|null, sectionId: string|null, blockId: string|null, top: { sectionId: string, offset: number }|null }}
+ * @returns {{ page: string|null, device: string|null, shows: string|null, width: number|null, sectionId: string|null, blockId: string|null, top: { sectionId: string, offset: number }|null }}
  */
 export function stoodOf(raw, devices) {
   const kept = raw && typeof raw === 'object' ? raw : {};
@@ -23,6 +23,7 @@ export function stoodOf(raw, devices) {
   return {
     page: idOf(kept.page),
     device: devices.includes(kept.device) ? kept.device : null,
+    shows: devices.includes(kept.shows) ? kept.shows : null,
     width: Number.isFinite(kept.width) && kept.width >= FREE_WIDTH_MIN && kept.width <= FREE_WIDTH_MAX ? Math.round(kept.width) : null,
     sectionId: idOf(kept.sectionId),
     blockId: idOf(kept.blockId),

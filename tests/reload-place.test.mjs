@@ -11,11 +11,11 @@ const { stoodOf, canvasTop } = await import(new URL('../editor/src/lib/reload-pl
 const DEVICES = ['desktop', 'mobile'];
 
 test('what was kept is read back part by part, and a part that does not hold is dropped', () => {
-  const kept = { page: 'kontakt', device: 'mobile', width: 790.4, sectionId: 'sec-1', blockId: 'blk-2', top: { sectionId: 'sec-1', offset: 120.4 } };
-  assert.deepEqual(stoodOf(kept, DEVICES), { page: 'kontakt', device: 'mobile', width: 790, sectionId: 'sec-1', blockId: 'blk-2', top: { sectionId: 'sec-1', offset: 120 } });
-  assert.deepEqual(stoodOf(null, DEVICES), { page: null, device: null, width: null, sectionId: null, blockId: null, top: null }, 'nothing kept');
+  const kept = { page: 'kontakt', device: 'mobile', shows: 'desktop', width: 790.4, sectionId: 'sec-1', blockId: 'blk-2', top: { sectionId: 'sec-1', offset: 120.4 } };
+  assert.deepEqual(stoodOf(kept, DEVICES), { page: 'kontakt', device: 'mobile', shows: 'desktop', width: 790, sectionId: 'sec-1', blockId: 'blk-2', top: { sectionId: 'sec-1', offset: 120 } });
+  assert.deepEqual(stoodOf(null, DEVICES), { page: null, device: null, shows: null, width: null, sectionId: null, blockId: null, top: null }, 'nothing kept');
   const odd = stoodOf({ page: '../x', device: 'free', width: 99999, sectionId: 7, blockId: 'a b', top: { sectionId: 'sec-1', offset: 'far' } }, DEVICES);
-  assert.deepEqual(odd, { page: null, device: null, width: null, sectionId: null, blockId: null, top: null }, 'an unknown device, a width past the drag\'s bounds, an id that is no id and an offset that is no number');
+  assert.deepEqual(odd, { page: null, device: null, shows: null, width: null, sectionId: null, blockId: null, top: null }, 'an unknown device, a width past the drag\'s bounds, an id that is no id and an offset that is no number');
   assert.equal(stoodOf({ width: 'wide' }, DEVICES).width, null, 'a width that is no number');
   assert.equal(stoodOf({ top: { sectionId: 'sec-1', offset: -40 } }, DEVICES).top.offset, 0, 'never above the section\'s top');
 });
@@ -40,7 +40,7 @@ test('the canvas\'s place is the section at its top and how far past that sectio
 
 test('the page stands in the address, and the first canvas after a reload comes back to the selection and the scroll on its page', () => {
   const page = readFileSync(new URL('../editor/src/state/page.svelte.js', import.meta.url), 'utf8');
-  assert.match(page, /address\.searchParams\.set\('page', id\);\s*history\.replaceState\(history\.state, '', address\);/);
+  assert.match(page, /address\.searchParams\.set\('page', pageId\);\s*history\.replaceState\(history\.state, '', address\);/);
   const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
   assert.match(shell, /siteState\.siteDraft\.pages\.some\(\(p\) => p\.id === named\) \? named : siteState\.siteDraft\.pages\[0\]\.id/, 'an address naming no page of the site opens the first');
   const preview = readFileSync(new URL('../editor/src/state/preview.svelte.js', import.meta.url), 'utf8');

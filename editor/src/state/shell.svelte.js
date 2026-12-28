@@ -8,7 +8,7 @@ import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens,
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
-import { mount, tick, unmount } from 'svelte';
+import { mount, tick, unmount, untrack } from 'svelte';
 import { ICONS } from '../lib/icons.js';
 import IconButton from '../lib/kit/IconButton.svelte';
 import { opensShortcuts, togglesGrid } from '../lib/shortcuts.js';
@@ -25,10 +25,12 @@ import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
+import { layoutState } from './layout.svelte.js';
 import { savedState } from './saved.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 import { pageState } from './page.svelte.js';
 import { paletteState } from './palette.svelte.js';
+import { phoneState } from './phone.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { siteState } from './site.svelte.js';
@@ -111,7 +113,7 @@ const adminTokens = $derived(deriveTokens(adminFive, { more: adminMore }));
 
 /** Draws the admin's root with the tokens and the owner's choices of look. */
 function applyAdminTokens(tokens) {
-  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize });
+  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize, touch: layoutState.touch });
 }
 if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
@@ -147,27 +149,23 @@ let status = $state('');
 /** 'info' | 'ok' | 'error' - controls the color of the status chip */
 let statusKind = $state('info');
 
-let statusSeq = 0;
+/** Counts the messages, so one message is told from the next. */
+let statusSeq = $state(0);
 
 /** The status line's one action beside its words, such as «Undo» after a delete of several entries; a new status clears it. */
 let statusAction = $state(null);
 
-/** Sets the status message; an 'ok' message clears itself after 8 s. */
+/** How long an 'ok' message stands before it clears itself, in ms. */
+const STATUS_STANDS = 8000;
+
+/** Sets the status message; an 'ok' message clears itself after a while (effects). */
 function setStatus(msg, kind = 'info', action = null) {
   status = msg;
   statusKind = kind;
   statusAction = msg && action && typeof action.run === 'function' ? { label: String(action.label ?? ''), run: action.run } : null;
   // A screen reader speaks the status where the browser has ariaNotify (ADR-0011); an error goes ahead of anything it has queued.
   if (msg) globalThis.document?.ariaNotify?.(msg, { priority: kind === 'error' ? 'high' : 'normal' });
-  const mine = ++statusSeq;
-  if (kind === 'ok') {
-    setTimeout(() => {
-      if (statusSeq === mine) {
-        status = '';
-        statusKind = 'info';
-      }
-    }, 8000);
-  }
+  statusSeq = untrack(() => statusSeq) + 1;
 }
 
 /** Shared error message when a draft does not fit in localStorage (used by all draftStores). */
@@ -569,7 +567,8 @@ let startedWith = null;
 
 // The panel the admin starts with, pinned; a remembered id from an older version may name a panel that is gone.
 {
-  activePanel = startPanel({ pref: panelsPref, panels: PANEL_IDS, stored: localStorage.getItem(PANEL_OPEN_KEY), start: panelsStart });
+  // A sheet over half of a phone's page opens at a press alone.
+  activePanel = layoutState.phoneLayout ? null : startPanel({ pref: panelsPref, panels: PANEL_IDS, stored: localStorage.getItem(PANEL_OPEN_KEY), start: panelsStart });
   panelPinned = Boolean(activePanel);
   startedWith = activePanel;
   if (!PANEL_IDS.includes(panelsStart)) panelsStart = PANELS_START_DEFAULT;
@@ -799,7 +798,7 @@ function setSettingsPlace(v) {
   settingsPlace = next;
   if (next === 'dialog') localStorage.removeItem(SETTINGS_PLACE_KEY);
   else localStorage.setItem(SETTINGS_PLACE_KEY, next);
-  if (!wasOpen) return;
+  if (!wasOpen || layoutState.phoneLayout) return;
   if (next === 'panel') { settingsOpen = false; activePanel = 'settings'; panelPinned = true; }
   else { if (activePanel === 'settings') activePanel = null; settingsOpen = true; }
 }
@@ -820,6 +819,9 @@ function setCollectionsLayout(v) {
   if (collectionsLayout === 'drill') localStorage.removeItem(COLLECTIONS_LAYOUT_KEY);
   else localStorage.setItem(COLLECTIONS_LAYOUT_KEY, collectionsLayout);
 }
+
+/** The form a collection is shown in: the phone layout has room for stepping in alone. */
+const collectionsForm = $derived(layoutState.phoneLayout ? 'drill' : collectionsLayout);
 
 const COLLECTIONS_LAYOUT_OPTIONS = $derived(COLLECTION_LAYOUTS.map((id) => [id, ta(`opt.collectionsLayout.${id}`)]));
 
@@ -873,6 +875,9 @@ function setPageSettingsPref(v) {
   else localStorage.setItem(PAGE_SETTINGS_KEY, pageSettingsPref);
 }
 
+/** The form a page's settings are shown in: in the phone layout a step of the Pages panel, in the sheet. */
+const pageSettingsForm = $derived(layoutState.phoneLayout ? 'step' : pageSettingsPref);
+
 const PAGE_SETTINGS_OPTIONS = $derived(PAGE_SETTINGS_LAYOUTS.map((id) => [id, ta(`opt.pageSettings.${id}`)]));
 
 /** Where a CSV import shows what it will do («CSV import preview»): a dialog by default, a step in the panel, or a table over the page; kept per browser. */
@@ -885,6 +890,9 @@ function setCsvPreview(v) {
   if (csvPreviewPref === 'dialog') localStorage.removeItem(CSV_PREVIEW_KEY);
   else localStorage.setItem(CSV_PREVIEW_KEY, csvPreviewPref);
 }
+
+/** The form an import is shown in: in the phone layout the panel's, in the sheet. */
+const csvPreviewForm = $derived(layoutState.phoneLayout ? 'panel' : csvPreviewPref);
 
 const CSV_PREVIEW_OPTIONS = $derived(CSV_PREVIEWS.map((id) => [id, ta(`opt.csvPreview.${id}`)]));
 
@@ -1092,10 +1100,10 @@ function showFold(panel, fold, { press = false, part = null, row = null } = {}) 
   if (dest) destTabs[dest] = panel;
 }
 
-/** Opens Urd settings at one of its rows, scrolled to it and lit, in the place the settings open in. */
+/** Opens Urd settings at one of its rows, scrolled to it and lit, in the place the settings open in; the phone layout's fill the screen. */
 function openSettingsAt(row) {
   toolMenu = null;
-  if (settingsPlace === 'panel') activePanel = 'settings';
+  if (settingsPlace === 'panel' && !layoutState.phoneLayout) activePanel = 'settings';
   else settingsOpen = true;
   const find = (tries) => {
     const el = document.querySelector(`[data-st-row="${CSS.escape(row)}"]`);
@@ -1286,7 +1294,20 @@ export function effects() {
     return () => document.removeEventListener('keydown', onKey, true);
   });
 
+  // An 'ok' message stands its while from when it can be seen: one with a button waits while a sheet lies over it.
   $effect(() => {
+    void statusSeq;
+    if (!status || statusKind !== 'ok' || (statusAction && phoneState.statusCovered)) return;
+    const timer = setTimeout(() => {
+      status = '';
+      statusKind = 'info';
+    }, STATUS_STANDS);
+    return () => clearTimeout(timer);
+  });
+
+  $effect(() => {
+    // The phone layout's sheet leaves the remembered panel as it is.
+    if (layoutState.phoneLayout) return;
     if (panelsPref !== 'remember') {
       localStorage.removeItem(PANEL_OPEN_KEY);
       return;
@@ -1311,7 +1332,7 @@ export function effects() {
 
   /* A panel lying over the page closes on Escape and on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. */
   $effect(() => {
-    if (!activePanel || panelPinned) return;
+    if (!activePanel || panelPinned || layoutState.phoneLayout) return;
     const onDown = (e) => { if (!e.target?.closest?.('.panel, .rail, .confirm-dialog')) closePanel(); };
     const onKey = (e) => { if (e.key === 'Escape' && !confirmBox && !e.defaultPrevented) closePanel(); };
     document.addEventListener('pointerdown', onDown, true);
@@ -1529,10 +1550,13 @@ export const shellState = {
   set shortcutsOpen(v) { shortcutsOpen = v; },
   openShortcuts,
   get collectionsLayout() { return collectionsLayout; },
+  get collectionsForm() { return collectionsForm; },
   setCollectionsLayout,
   get COLLECTIONS_LAYOUT_OPTIONS() { return COLLECTIONS_LAYOUT_OPTIONS; },
   get csvPreviewPref() { return csvPreviewPref; },
+  get csvPreviewForm() { return csvPreviewForm; },
   get pageSettingsPref() { return pageSettingsPref; },
+  get pageSettingsForm() { return pageSettingsForm; },
   get pressFeel() { return pressFeel; },
   setPressFeel,
   get PRESS_OPTIONS() { return PRESS_OPTIONS; },

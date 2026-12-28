@@ -1,7 +1,7 @@
 /** The canvas's menu, one at a time: a right click's and a bar's ⋮'s (the APG menu pattern); beside the phone the editor draws it (CanvasBar.svelte). */
 import { ta } from './i18n.js';
 import { adminIcon } from './admin-icons.js';
-import { barButton, phoneBars } from './canvas-bar.js';
+import { barButton, phoneBars, phoneLayout } from './canvas-bar.js';
 
 const post = (msg) => window.parent?.postMessage(msg, location.origin);
 
@@ -181,12 +181,14 @@ export function showContextMenu(el, x, y, label, build, from = null) {
     leaveSoon();
   });
   const onScroll = () => closeContextMenu(false);
+  // In the phone layout the sheet closes as the menu opens, which moves the page under it: a scroll by hand begins with a press outside the menu.
+  const byScroll = !phoneLayout();
   let wired = false;
   const frame = requestAnimationFrame(() => {
     wired = true;
     document.addEventListener('pointerdown', outside, true);
     document.addEventListener('keydown', onEscape, true);
-    window.addEventListener('scroll', onScroll, { passive: true });
+    if (byScroll) window.addEventListener('scroll', onScroll, { passive: true });
     window.addEventListener('blur', onScroll);
     window.addEventListener('resize', onScroll);
   });
@@ -211,8 +213,8 @@ export function showContextMenu(el, x, y, label, build, from = null) {
   if (!from?.rest) focusAt(0);
 }
 
-/** The ⋮ of the shorter bars: the right-click menu under it, opened by a resting mouse without the focus or by a press with it; its name in aria-label, no tooltip. */
-export function moreButton(open) {
+/** The ⋮ of the shorter bars, or its word: the right-click menu under it, opened by a resting mouse without the focus or by a press with it; no tooltip. */
+export function moreButton(open, words = '') {
   let restTimer = 0;
   const press = () => {
     clearTimeout(restTimer);
@@ -234,7 +236,9 @@ export function moreButton(open) {
     const r = btn.getBoundingClientRect();
     open(r.left, r.bottom + 4, { button: btn, rest: false });
   };
-  const btn = barButton({ icon: adminIcon('more'), label: ta('canvas.bar.more'), tip: '', run: press, className: 'urd-edit-more', cap: ta('canvas.cap.more'), own: true });
+  const btn = barButton(words
+    ? { words, run: press, className: 'urd-bar-word', own: true }
+    : { icon: adminIcon('more'), label: ta('canvas.bar.more'), tip: '', run: press, className: 'urd-edit-more', cap: ta('canvas.cap.more'), own: true });
   btn.setAttribute('aria-haspopup', 'menu');
   // The ⋮ of a bar the editor draws in the phone view opens the menu from there, by a press or a rest, under that bar's ⋮ (pressPhoneBar).
   btn._urdMenu = (rest, bar = 'block') => {

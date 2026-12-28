@@ -126,7 +126,7 @@ test('the four windows keep their place by what they show', () => {
   // A page's settings, per page, in each of their three forms.
   assert.match(src('panels/pages/PageSettingsDialog.svelte'), /class="ps-body panel-body" \{@attach keepScroll\(id \? `page-settings:dialog:\$\{id\}` : null\)\}/, 'the dialog');
   assert.match(src('panels/pages/PageSettingsTable.svelte'), /class="pt-drawer panel-body"[^\n]*\{@attach keepScroll\(id \? `page-settings:table:\$\{id\}` : null\)\}/, 'the table\'s drawer');
-  assert.match(app, /ed\.activePanel === 'pages' && ed\.pageSettingsPref === 'step' && ed\.pageSettingsFor \? `page-settings:step:\$\{ed\.pageSettingsFor\}`/, 'the step in the Pages panel');
+  assert.match(app, /ed\.activePanel === 'pages' && ed\.pageSettingsForm === 'step' && ed\.pageSettingsFor \? `page-settings:step:\$\{ed\.pageSettingsFor\}`/, 'the step in the Pages panel');
 });
 
 test('the places kept before a reload are read back, each a window\'s key with a place below its top', async () => {

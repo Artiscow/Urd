@@ -253,7 +253,7 @@
   /** With the chips, the area in view marks its chip: the first area whose top is within the upper part of the menu's scroll. */
   function areaInView(node) {
     if (shortcuts !== 'chips' || layout === 'tabs') return;
-    const root = node.closest('.block-menu-body') ?? node.closest('.panel');
+    const root = node.closest('.block-menu-body, .sheet-body, .panel');
     const seen = new Map();
     const observer = new IntersectionObserver((entries) => {
       for (const entry of entries) seen.set(entry.target.dataset.area, entry.isIntersecting);

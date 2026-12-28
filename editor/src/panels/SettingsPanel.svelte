@@ -19,7 +19,7 @@
   });
 </script>
 
-<div class="panel-body st-panel" {@attach keepPlace('panel', query, (el) => el.closest('.panel'))}>
+<div class="panel-body st-panel" {@attach keepPlace('panel', query, (el) => el.closest('.panel, .sheet-body'))}>
   <SearchField label={ta('settings.find')} bind:value={query} bind:el={searchEl} />
   <SettingsBody place="panel" {query} />
   <Button start class="st-keys" icon={ICONS.keyboard} iconAfter="<kbd>?</kbd>" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{ta('shortcuts.title')}</Button>

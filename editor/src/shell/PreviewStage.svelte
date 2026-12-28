@@ -7,10 +7,18 @@
   import Handle from '../lib/kit/Handle.svelte';
   const ed = getContext('urd-editor');
   const src = $derived(`/?page=${ed.pageId}&preview=1`);
+  // The frame opens at the page chosen first, and another page takes its place in the browser's history, so Back never brings an older page into the frame.
+  const opensAt = untrack(() => src);
+  let asked = opensAt;
   // Another page asked for covers the canvas anew, before the frame starts loading it.
   $effect.pre(() => {
     void src;
     untrack(() => ed.coverCanvas());
+  });
+  $effect(() => {
+    if (src === asked) return;
+    asked = src;
+    ed.iframeEl?.contentWindow?.location.replace(src);
   });
   let dragging = $state(false);
   /** Where on the handle the pointer took hold, from the canvas's right edge, so the first move does not jump. */
@@ -66,7 +74,7 @@
 
 <!-- The stage's press is the pointer's way to deselect; the keyboard's is Esc on the canvas. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="frame-wrap" data-phone={ed.phoneView} class:mobile={ed.viewMode === 'mobile'} class:pan={ed.canPan} class:fold={ed.targetH > 0} class:looking={Boolean(ed.looking)} bind:this={ed.frameWrapEl} onpointerdown={onStagePress} onwheel={onStageWheel}>
+<div class="frame-wrap" data-phone={ed.phoneView} class:mobile={ed.phoneFrame} class:pan={ed.canPan} class:fold={ed.targetH > 0} class:looking={Boolean(ed.looking)} bind:this={ed.frameWrapEl} onpointerdown={onStagePress} onwheel={onStageWheel}>
   <!-- A saved draft looked at: its banner over the canvas, the canvas framed in amber -->
   <LookBanner />
   <!-- .stage has the scaled size, so the frame scrolls and centres a real box. -->
@@ -83,12 +91,12 @@
     <iframe
       bind:this={ed.iframeEl}
       title={ta('ui.previewTitle')}
-      {src}
+      src={opensAt}
       onload={ed.onIframeLoad}
       style="width:{ed.targetW}px; height:{ed.iframeH}px; margin-top:{ed.statusH * ed.scale}px; transform:scale({ed.scale}); transform-origin:top left"
     ></iframe>
     <CanvasCover covered={ed.canvasCovered} step={ed.canvasStep} look={ed.canvasCover} />
-    {#if ed.chromeVisible && !ed.looking}
+    {#if ed.chromeVisible && !ed.looking && !ed.phoneLayout}
       <button type="button" class="stage-handle" class:out={handleOut} data-tip={ta('tip.dragWidth')} aria-label={ta('tip.dragWidth')}
         onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey}><Handle kind="pill" held={dragging} /></button>
       {#if dragging}

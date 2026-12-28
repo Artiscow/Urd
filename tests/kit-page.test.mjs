@@ -84,7 +84,7 @@ test('every piece of the kit stands on the page, and a piece names a component t
 test('the canvas\'s pieces stand in scenes in the page\'s look, each drawn by the engine\'s own module, and every scene that is written is shown', async () => {
   const { pieces } = (await drawnLevels()).find(({ id }) => id === 'canvas');
   const drawnBy = pieces.map(({ from }) => from);
-  const parts = CANVAS_MODULES.filter((name) => !['preview-edit.js', 'canvas-bar.js'].includes(name));
+  const parts = CANVAS_MODULES.filter((name) => !['preview-edit.js', 'canvas-bar.js', 'phone-layout.js'].includes(name));
   assert.deepEqual(parts.filter((name) => !drawnBy.includes(`${name}, in the engine`)), [], 'a module that draws a part of the canvas is a piece');
   for (const on of ['canvas', 'stage']) {
     const script = text(`editor/kit/${on}.js`);

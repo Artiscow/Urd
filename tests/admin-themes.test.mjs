@@ -78,7 +78,7 @@ test('the selection is one blue in every theme, or the theme\'s accent when chos
 
 test('app.css holds no theme of its own, and the admin writes the module\'s tokens on its root and sends them to the canvas', () => {
   assert.doesNotMatch(CSS, /data-admin-theme/, 'no theme blocks are left in app.css');
-  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize \}\);/, 'the root is drawn with the tokens and every choice of look');
+  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize, touch: layoutState\.touch \}\);/, 'the root is drawn with the tokens and every choice of look');
   const t = deriveTokens(THEMES.ember.dark);
   assert.equal(canvasColours(t)['accent-text'], t.onAccent, 'the canvas gets the theme\'s own text on its accent');
   assert.deepEqual([canvasColours(t).select, canvasColours(t, { selection: 'accent' }).select], [SELECTION_BLUE, t.accent], 'and the selection\'s colour');
@@ -188,13 +188,13 @@ test('drawLook writes every token on the root as a CSS variable, with the scheme
   drawLook(root, tokens);
   for (const [name, value] of Object.entries(cssVars(tokens))) assert.equal(root.style.set[name], value, name);
   assert.equal(root.style.colorScheme, 'light');
-  assert.deepEqual(root.dataset, { adminScheme: 'light', adminSmallTabs: 'grey', adminDensity: 'comfortable', adminCorners: 'medium', adminContrast: 'normal' });
+  assert.deepEqual(root.dataset, { adminScheme: 'light', adminSmallTabs: 'grey', adminDensity: 'comfortable', adminCorners: 'medium', adminContrast: 'normal', adminTouch: 'off' });
   assert.equal(root.style.set['--urd-text-size'], '1');
   const dark = deriveTokens(THEMES.ember.dark, { more: true });
-  drawLook(root, dark, { selection: 'accent', smallTabs: 'accent', density: 'compact', corners: 'full', more: true, textSize: 120 });
+  drawLook(root, dark, { selection: 'accent', smallTabs: 'accent', density: 'compact', corners: 'full', more: true, textSize: 120, touch: true });
   assert.equal(root.style.set['--urd-color-select'], dark.accent);
   assert.equal(root.style.colorScheme, 'dark');
-  assert.deepEqual(root.dataset, { adminScheme: 'dark', adminSmallTabs: 'accent', adminDensity: 'compact', adminCorners: 'full', adminContrast: 'more' });
+  assert.deepEqual(root.dataset, { adminScheme: 'dark', adminSmallTabs: 'accent', adminDensity: 'compact', adminCorners: 'full', adminContrast: 'more', adminTouch: 'on' });
   assert.equal(root.style.set['--urd-text-size'], '1.2');
 });
 
@@ -208,7 +208,7 @@ test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» t
   const radii = [...css.matchAll(/border-radius: ([^;]+);/g)].map((m) => m[1]);
   const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
   assert.deepEqual(fixed, ['9px', '7px', '8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview and the plain phone\'s page');
-  assert.match(css, /@media \(pointer: coarse\) \{\s*:root \{ --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-density="compact"\] \{ --urd-part: 44px; --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch controls of 44 px, and rows of 48 px, or 44 px when Compact, after the densities');
+  assert.match(css, /:root\[data-admin-touch="on"\] \{ --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-touch="on"\]\[data-admin-density="compact"\] \{ --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch controls of 44 px, and rows of 48 px, or 44 px when Compact, after the densities');
   const body = readFileSync(new URL('../editor/src/settings/SettingsBody.svelte', import.meta.url), 'utf8');
   assert.match(body, /\.st-row \{[^}]*min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 0;/, 'Urd settings\' rows take the density');
   assert.match(body, /\.compact \.st-row \{[^}]*padding: var\(--urd-row-pad\) 0;/, 'the docked settings\' rows take it too');
@@ -237,7 +237,7 @@ test('«The phone view» draws the phone Plain, in its Outline (the default) or 
   assert.match(SHELL, /let phoneView = \$state\(storedChoice\('urd-admin-phone-view', PHONE_VIEWS, 'outline'\)\);/);
   assert.match(SHELL, /keepChoice\('urd-admin-phone-view', phoneView, 'outline'\);/, 'kept per browser, only where it differs from the default');
   const preview = readFileSync(new URL('../editor/src/state/preview.svelte.js', import.meta.url), 'utf8');
-  assert.match(preview, /const STATUS_H = 50;\s*let statusH = \$derived\(viewMode === 'mobile' && shellState\.phoneView === 'island' \? STATUS_H : 0\);/);
+  assert.match(preview, /const STATUS_H = 50;\s*let statusH = \$derived\(phoneFrame && shellState\.phoneView === 'island' \? STATUS_H : 0\);/);
   assert.match(preview, /let iframeH = \$derived\(\(targetH > 0 \? targetH : \(scale > 0 \? frameH \/ scale : frameH\)\) - statusH\);/, 'the page is the status bar shorter');
   const stage = readFileSync(new URL('../editor/src/shell/PreviewStage.svelte', import.meta.url), 'utf8');
   assert.match(stage, /data-phone=\{ed\.phoneView\}/);

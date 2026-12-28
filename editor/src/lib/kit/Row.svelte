@@ -1,5 +1,5 @@
 <script>
-  /* A flat row: its name at the left and its value or control at the right, or the control under it with `over`. With `onpress` the whole row is pressed. */
+  /* A flat row: its name at the left and its value or control at the right, or the control under it with `over`. With `onpress` or `href` the whole row is pressed. */
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
@@ -16,14 +16,14 @@
     need = '', aside = undefined,
     /* What the row still needs, or what is wrong: in the value's place, or on a line under a control under its name. `polite` lets it wait its turn to be read. */
     missing = '', error = '', noteId = undefined, polite = false,
-    onpress = undefined, press = undefined, expanded = undefined, arrow = false,
+    onpress = undefined, press = undefined, href = undefined, expanded = undefined, arrow = false,
     /* The row holds the way back of the setting it stands in (Setting.svelte), and outside a setting its own. */
     back = undefined, backLabel = undefined, wayBack = true,
     class: own = '', children = undefined, ...rest
   } = $props();
   const id = $props.id();
   const nameId = $derived(labelId ?? `${id}-name`);
-  const pressed = $derived(Boolean(onpress || press));
+  const pressed = $derived(Boolean(onpress || press || href));
   const setting = untrack(() => bare) ? undefined : getContext('setting-row')?.take();
   // The setting's next row takes the way back over when this one goes.
   $effect(() => () => setting?.leave());
@@ -40,7 +40,8 @@
 
 <!-- A row over its control is no `.kit` part itself, so a control the kit has not taken over yet keeps its look in it -->
 <svelte:element this={as} bind:this={rowEl} class="{over ? '' : 'kit '}row {own}" class:over class:raised class:pressed class:off data-tip={title} {...rest}>
-  {#if pressed}<button type="button" class="press" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" aria-expanded={expanded} onclick={onpress} {...press}></button>{/if}
+  {#if href}<a class="press" {href} target="_blank" rel="noopener" aria-labelledby={nameId} onclick={onpress} {...press}></a>
+  {:else if pressed}<button type="button" class="press" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" aria-expanded={expanded} onclick={onpress} {...press}></button>{/if}
   {#if lead}<span class="lead" aria-hidden="true">{@render lead()}</span>{/if}
   {#if over}
     {#if !bare}<span class="line"><span class="row-label" id={nameId}>{label}{#if need}<span class="need" data-tip={need} role="img" aria-label={need}></span>{/if}</span>{@render beside()}{@render words()}{@render way()}</span>{/if}
@@ -54,7 +55,7 @@
       {@render children?.()}
       {@render end?.()}
       {#if !children && !pressed}{@render way()}{/if}
-      {#if arrow}<span class="arrow" aria-hidden="true">{@html ICONS.chevronRight}</span>{/if}
+      {#if arrow || href}<span class="arrow" aria-hidden="true">{@html href ? ICONS.external : ICONS.chevronRight}</span>{/if}
     </span>
   {/if}
 </svelte:element>
@@ -127,7 +128,7 @@
     flex: none;
     display: grid;
     place-items: center;
-    width: 22px;
+    min-width: 22px;
   }
 
   .at-end {

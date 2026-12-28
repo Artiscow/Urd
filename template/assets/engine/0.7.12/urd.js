@@ -459,6 +459,9 @@ function enablePreview(state, opts, queue) {
           document.documentElement.style.setProperty(`--urd-admin-${key}`, msg.colors[key]);
         }
       }
+    } else if (msg?.type === 'urd-admin-layout') {
+      // The admin's layout: the phone's has bars of its own on the canvas, and an open sheet leaves the page room to scroll above it.
+      if (window.UrdPreviewEdit?.adminLayout(msg)) take(queue.REDRAW);
     } else if (msg?.type === 'urd-show-guides') {
       // The guide button in the editor: center and width guides on/off.
       window.UrdPreviewEdit?.toggleGuideOverlays(msg.visible);

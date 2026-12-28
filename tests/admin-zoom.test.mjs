@@ -19,6 +19,8 @@ test('the parts app.css zooms are the parts the placing code measures by, and th
   assert.ok(rule, 'the zoom rule is found');
   const zoomed = names(rule[1].replace(/:not\(:is\([^)]*\) \*\)/, ''));
   assert.ok(!zoomed.has('topbar *'), 'the exception is read apart from the list');
+  const once = names(rule[1].match(/:not\(:is\(([^)]*)\) \*\)/)[1]);
+  for (const part of ['.topbar', '.rail', '.panel', '.sheet']) assert.ok(once.has(part), `a window opened inside ${part} is zoomed by it alone`);
   assert.deepEqual([...zoomed].sort(), [...names(ZOOMED)].sort());
   const parts = rule[1].split(/,(?![^(]*\))/).map((part) => part.trim());
   assert.ok(parts.every((part) => !/^\.stage(?:-area)?$|iframe/.test(part)), 'the canvas keeps its own zoom: only the tables standing in its place are zoomed');
@@ -30,7 +32,7 @@ test('every length of the window in the admin\'s styles is divided by the zoom i
     const text = readFileSync(file, 'utf8');
     const css = file.endsWith('.css') ? text : styleOf(text);
     for (const line of withoutCssComments(css).split('\n')) {
-      if (/@media|--urd-zoom-here:/.test(line)) continue;
+      if (/@media|@supports|--urd-zoom-here:/.test(line)) continue;
       for (const m of line.matchAll(/(?<![\w.-])\d*\.?\d+(?:vw|vh|dvh|svh|lvh)\b/g)) {
         if (!line.slice(m.index + m[0].length).startsWith(' / var(--urd-zoom-here)')) found.push(`${file.slice(SRC.length)}: ${line.trim()}`);
       }

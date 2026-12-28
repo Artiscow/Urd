@@ -1,18 +1,22 @@
 <script>
   /* The search in the top bar: one box that holds the field and grows to hold its list, its tabs, what it finds by kind, and the keys that walk it. */
+  // With `sheet`, the phone layout's form, it comes down from the window's top while it is open, with a tip at its foot that is pushed up to close it.
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { rankLabel } from '$engine/palette-search.js';
   import { rankAny } from '$engine/search-langs.js';
+  import { inChrome } from '../lib/chrome-zoom.js';
   import { ICONS } from '../lib/icons.js';
   import IconButton from '../lib/kit/IconButton.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
+  import Sheet from '../lib/kit/Sheet.svelte';
   import Tabs from '../lib/kit/Tabs.svelte';
   import { rowMotion } from '../lib/motion.svelte.js';
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { canPin } from '../lib/command-palette.js';
   import { SEARCH_TABS, arrangeSearch, matchParts } from '../lib/site-search.js';
   const ed = getContext('urd-editor');
+  let { sheet = false } = $props();
 
   let boxEl = $state(null);
   let fieldEl = $state(null);
@@ -64,6 +68,20 @@
     return () => document.removeEventListener('pointerdown', onDown, true);
   });
 
+  /** How far up a finger holds the sheet, in px; null while none does. */
+  let pushed = $state(null);
+  const held = $derived(open && pushed !== null);
+  /** The sheet closes, and the focus goes back to the bar's button for it. */
+  function closeSheet() {
+    ed.searchOpen = false;
+    document.querySelector('[data-opens-sheet="search"]')?.focus({ preventScroll: true });
+  }
+  function endPush(by) {
+    if (!by || by < -40) closeSheet();
+    else pushed = null;
+  }
+  $effect.pre(() => { if (open) pushed = null; });
+
   /** Opens a row: an entry, or a kind's tab. */
   function pick(row) {
     if (!row) return;
@@ -96,7 +114,8 @@
       e.preventDefault();
       if (!open) return;
       e.stopPropagation();
-      ed.searchOpen = false;
+      if (sheet) closeSheet();
+      else ed.searchOpen = false;
       return;
     }
     if (!open && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
@@ -119,57 +138,74 @@
   }
 </script>
 
-<!-- The slot in the bar holds one box: the field, and the list it grows to hold while open -->
-<div class="ss" bind:this={boxEl} class:left={ed.searchPlace === 'left'}>
-  <div class="ss-box" class:open>
-    <SearchField label={ta('search.field')} hint={ta('search.key')} bind:el={fieldEl} bind:value={() => query, (v) => { ed.searchQuery = v; ed.searchOpen = true; }}
-      role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined}
-      autocomplete="off" spellcheck="false" onclick={() => (ed.searchOpen = true)} onkeydown={onKey} />
-    {#if open}
-      <div class="ss-list" id="ss-list" transition:rowMotion>
-        <Tabs small class="ss-tabs" tabs={SEARCH_TABS.map((id) => [id, ta(`search.tab.${id}`)])} value={tab} label={ta('search.tabs')} onpick={(id) => { ed.searchTab = id; fieldEl?.focus(); }} />
-        <div class="ss-rows">
-          <!-- The field reads the marked option through aria-activedescendant; each group is named by its heading -->
-          <div class="ss-results" id="ss-results" role="listbox" aria-label={ta('search.field')}>
-          {#each groups as g (g.id)}
-            <div class="ss-group" role="group" aria-labelledby={`ss-head-${g.id}`}>
-            <p class="ss-head" id={`ss-head-${g.id}`} aria-hidden="true">{headOf(g)}</p>
-            {#each g.items as item (item.id)}
-              {@const i = rows.findIndex((r) => r.item === item)}
-              {@const parts = matchParts(item.label, query)}
-              {@const isPinned = pinned.includes(item.id)}
-              <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
-                <button type="button" class="ss-row" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
-                  <span class="ss-name">
-                    <span class="ss-label">{parts[0]}<b>{parts[1]}</b>{parts[2]}{#if item.via}<span class="ss-via"> ({item.via})</span>{/if}</span>
-                    {#if item.place}<small class="ss-place">{item.place}</small>{/if}
-                  </span>
-                  <span class="ss-value">{query.trim() ? (item.value ?? '') : ta(`search.kind.${item.kind}`)}</span>
-                </button>
-                <!-- A pin writes the entry into the site's shared shortcuts, shown first for everyone who edits the site; it is the pointer's alone -->
-                {#if item.pin && ed.siteDraft && (isPinned || canPin(item.id))}
-                  <span class="ss-pin" class:on={isPinned}><IconButton quiet tabindex="-1" aria-hidden="true" icon={isPinned ? ICONS.pinOn : ICONS.pin} label={ta(isPinned ? 'search.unpin' : 'search.pin')}
-                    onpointerdown={(e) => e.preventDefault()} onclick={() => ed.toggleShortcut(item.id)} /></span>
-                {/if}
-              </div>
-            {/each}
-            {#if g.more}
-              {@const i = rows.findIndex((r) => r.more === g.kind)}
-              <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
-                <button type="button" class="ss-row ss-more" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
-                  {moreWords()}</button>
-              </div>
-            {/if}
-            </div>
-          {/each}
-          </div>
-          <!-- One status line stands while the list is open, so a screen reader reads its words as they come -->
-          <p class="ss-none" role="status">{groups.length ? '' : query.trim() ? ta('search.none') : ta('search.empty')}</p>
+{#snippet field()}
+  <SearchField label={ta('search.field')} hint={sheet ? undefined : ta('search.key')} bind:el={fieldEl} bind:value={() => query, (v) => { ed.searchQuery = v; ed.searchOpen = true; }}
+    role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined}
+    autocomplete="off" spellcheck="false" onclick={() => (ed.searchOpen = true)} onkeydown={onKey} />
+{/snippet}
+
+{#snippet list()}
+  <Tabs small class="ss-tabs" tabs={SEARCH_TABS.map((id) => [id, ta(`search.tab.${id}`)])} value={tab} label={ta('search.tabs')} onpick={(id) => { ed.searchTab = id; fieldEl?.focus(); }} />
+  <div class="ss-rows">
+    <!-- The field reads the marked option through aria-activedescendant; each group is named by its heading -->
+    <div class="ss-results" id="ss-results" role="listbox" aria-label={ta('search.field')}>
+    {#each groups as g (g.id)}
+      <div class="ss-group" role="group" aria-labelledby={`ss-head-${g.id}`}>
+      <p class="ss-head" id={`ss-head-${g.id}`} aria-hidden="true">{headOf(g)}</p>
+      {#each g.items as item (item.id)}
+        {@const i = rows.findIndex((r) => r.item === item)}
+        {@const parts = matchParts(item.label, query)}
+        {@const isPinned = pinned.includes(item.id)}
+        <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
+          <button type="button" class="ss-row" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
+            <span class="ss-name">
+              <span class="ss-label">{parts[0]}<b>{parts[1]}</b>{parts[2]}{#if item.via}<span class="ss-via"> ({item.via})</span>{/if}</span>
+              {#if item.place}<small class="ss-place">{item.place}</small>{/if}
+            </span>
+            <span class="ss-value">{query.trim() ? (item.value ?? '') : ta(`search.kind.${item.kind}`)}</span>
+          </button>
+          <!-- A pin writes the entry into the site's shared shortcuts, shown first for everyone who edits the site; it is the pointer's alone -->
+          {#if item.pin && ed.siteDraft && (isPinned || canPin(item.id))}
+            <span class="ss-pin" class:on={isPinned}><IconButton quiet tabindex="-1" aria-hidden="true" icon={isPinned ? ICONS.pinOn : ICONS.pin} label={ta(isPinned ? 'search.unpin' : 'search.pin')}
+              onpointerdown={(e) => e.preventDefault()} onclick={() => ed.toggleShortcut(item.id)} /></span>
+          {/if}
         </div>
+      {/each}
+      {#if g.more}
+        {@const i = rows.findIndex((r) => r.more === g.kind)}
+        <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
+          <button type="button" class="ss-row ss-more" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
+            {moreWords()}</button>
+        </div>
+      {/if}
       </div>
-    {/if}
+    {/each}
+    </div>
+    <!-- One status line stands while the list is open, so a screen reader reads its words as they come -->
+    <p class="ss-none" role="status">{groups.length ? '' : query.trim() ? ta('search.none') : ta('search.empty')}</p>
   </div>
-</div>
+{/snippet}
+
+{#if sheet}
+  {#if open}
+    <Sheet from="top" as="div" tip={ta('search.tip')} down={Math.min(0, pushed ?? 0)} {held} onpull={(by) => (pushed = inChrome(by))} onend={endPush} bind:el={boxEl}>
+      <div class="ss-sheet">
+        {@render field()}
+        {@render list()}
+      </div>
+    </Sheet>
+  {/if}
+{:else}
+  <!-- The slot in the bar holds one box: the field, and the list it grows to hold while open -->
+  <div class="ss" bind:this={boxEl} class:left={ed.searchPlace === 'left'}>
+    <div class="ss-box" class:open>
+      {@render field()}
+      {#if open}
+        <div class="ss-list" id="ss-list" transition:rowMotion>{@render list()}</div>
+      {/if}
+    </div>
+  </div>
+{/if}
 
 <style>
   /* The bar's slot: as wide as the field, in the middle 340 px where the bar has room and down to 160 px where it has not; the box stands over the page from it */
@@ -220,14 +256,28 @@
     border-radius: 0 0 var(--urd-radius-float) var(--urd-radius-float);
   }
 
-  .ss-list > :global(.ss-tabs) {
+  .ss-list > :global(.ss-tabs),
+  .ss-sheet > :global(.ss-tabs) {
     flex: none;
     margin: 8px 8px 6px;
   }
 
   /* The words share the row by their length, with the same room between them */
-  .ss-list > :global(.ss-tabs button) {
+  :is(.ss-list, .ss-sheet) > :global(.ss-tabs button) {
     flex-basis: auto;
+  }
+
+  /* In the phone layout the search comes down from the window's top, its rows scrolling over the tip at the sheet's foot */
+  .ss-sheet {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+    padding-top: 6px;
+  }
+
+  .ss-sheet > :global(:first-child) {
+    margin: 0 8px;
   }
 
   .ss-rows {

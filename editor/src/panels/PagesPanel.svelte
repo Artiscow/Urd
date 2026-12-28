@@ -58,7 +58,7 @@
 </script>
 
 <div class="panel-body">
-  {#if ed.pageSettingsPref === 'step' && ed.pageSettingsFor}
+  {#if ed.pageSettingsForm === 'step' && ed.pageSettingsFor}
   <PageSettingsStep />
   {:else}
   {#each siteDraft.pages as p (p.id)}

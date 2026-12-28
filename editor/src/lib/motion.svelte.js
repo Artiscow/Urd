@@ -30,6 +30,12 @@ export function panelMotion(node, { over = true } = {}) {
   return fly(node, { x: -8, duration: still() || !over ? 0 : MOTION.open });
 }
 
+/** A sheet of the phone layout (lib/kit/Sheet.svelte): in from the window's edge it stands at and back out over it; one a finger holds stands at once. */
+export function sheetMotion(node, { from = 'bottom', held = false } = {}) {
+  const [x, y] = { bottom: [0, 100], top: [0, -100], left: [-100, 0], right: [100, 0] }[from];
+  return { duration: still() || held ? 0 : MOTION.open, easing: cubicOut, css: (t, u) => `transform: translate(${x * u}%, ${y * u}%)` };
+}
+
 /** A column at the stage's edge (panels/phone/PhoneDock.svelte): its width grows from nothing to its own and shrinks back, its content clipped to it. */
 export function dockMotion(node, params = {}) {
   return slide(node, { axis: 'x', duration: still() ? 0 : MOTION.open, ...params });

@@ -6,21 +6,28 @@
   import { adminIcon } from '$engine/admin-icons.js';
   import Button from './Button.svelte';
   import HelpMark from './HelpMark.svelte';
+  import IconButton from './IconButton.svelte';
   import Link from './Link.svelte';
-  let { name, detail = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined } = $props();
+  let { name, detail = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined,
+    /* A cross at the end, on what stands beside the page in the phone layout. */
+    onclose = undefined,
+    /* The name for a screen reader alone, where the content shows whose it is. */
+    unseen = false,
+  } = $props();
 </script>
 
 <header class="kit column-head">
   {#if back}<Link plain class="column-back" data-tip={back.tip} onclick={back.go}>{@html adminIcon('chevronLeft')}{back.name}</Link>{/if}
   <div class="line">
     <div class="names">
-      <h2 class:unseen={picker}>{name}{#if help}<HelpMark {...help} />{/if}</h2>
+      <h2 class:unseen={picker || unseen}>{name}{#if help}<HelpMark {...help} />{/if}</h2>
       {@render picker?.()}
       {#if detail}<p>{detail}</p>{/if}
     </div>
     {@render tools?.()}
     {#if onkeep}<Button kind="outlined" class="column-fold" onclick={onkeep}>{ta('shell.keepOpen')}</Button>{/if}
     {#if onfold}<Button kind="outlined" class="column-fold" iconAfter={side === 'left' ? ICONS.awayLeft : ICONS.awayRight} onclick={onfold}>{ta('ui.fold')}</Button>{/if}
+    {#if onclose}<IconButton quiet icon={ICONS.cross} label={ta('ui.close')} onclick={onclose} />{/if}
   </div>
 </header>
 
@@ -37,6 +44,13 @@
     gap: 6px;
     margin: 0 0 4px -4px;
     color: var(--urd-color-quiet);
+  }
+
+  /* On a touch screen its height reaches over the tip of the sheet it stands in */
+  :global([data-admin-touch='on']) .column-head > :global(.column-back) {
+    position: relative;
+    min-height: 44px;
+    margin-block: -8px 0;
   }
 
   .line {

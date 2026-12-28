@@ -48,8 +48,8 @@
   function openCollection(id) {
     if (ed.panelCollection !== id) { ed.panelEntry = null; ed.panelQuery = ''; }
     ed.panelCollection = id;
-    if (ed.collectionsLayout === 'columns') focusAfter('.panel .column-back');
-    else if (ed.collectionsLayout !== 'table') focusAfter('.coll-panel .coll-crumb button');
+    if (ed.collectionsForm === 'columns') focusAfter('.panel .column-back');
+    else if (ed.collectionsForm !== 'table') focusAfter('.coll-panel .coll-crumb button');
   }
 
   function closeCollection() {
@@ -63,7 +63,7 @@
   /** Stepping in to one entry, and back out to its row. */
   function chooseEntry(id) {
     ed.panelEntry = id;
-    if (ed.collectionsLayout === 'drill') focusAfter('.coll-panel .coll-crumb button');
+    if (ed.collectionsForm === 'drill') focusAfter('.coll-panel .coll-crumb button');
   }
 
   function backToEntries() {
@@ -74,7 +74,7 @@
 
   // Beside a list (the two columns, the table) an entry always stands chosen: the first one, when none is or the chosen one is gone.
   $effect(() => {
-    if (ed.collectionsLayout !== 'drill' && view && !entry && ids.length) ed.panelEntry = ids[0];
+    if (ed.collectionsForm !== 'drill' && view && !entry && ids.length) ed.panelEntry = ids[0];
   });
 
   /** A new entry, chosen at once with its title ready to type over. */
@@ -95,7 +95,7 @@
 
   /** The entry's removal, in one undo step: the next entry is chosen where a list stands beside it, and the drill-in steps back to the list. */
   function deleteEntry() {
-    const next = ed.collectionsLayout === 'drill' ? null : afterRemoval(ids, entry.id);
+    const next = ed.collectionsForm === 'drill' ? null : afterRemoval(ids, entry.id);
     act.removeEntry(ed.panelCollection, entry.id);
     ed.panelEntry = next;
   }
@@ -118,7 +118,7 @@
   // While entries are selected and their list is in the panel, a press on a place in the panel that is not a control clears the selection.
   $effect(() => {
     const el = ed.panelEl;
-    if (!el || !ticks.length || entry || ed.collectionsLayout === 'table' || ed.csvImport) return;
+    if (!el || !ticks.length || entry || ed.collectionsForm === 'table' || ed.csvImport) return;
     const onClick = (e) => {
       if (e.target instanceof Element && !e.target.closest(KEEPS_SELECTION)) setTicks([]);
     };
@@ -172,13 +172,13 @@
   </span>
 {/snippet}
 
-<div class="panel-body coll-panel" class:coll-panel-cols={ed.collectionsLayout === 'columns' && view && ed.csvImport?.view !== 'panel'}>
+<div class="panel-body coll-panel" class:coll-panel-cols={ed.collectionsForm === 'columns' && view && ed.csvImport?.view !== 'panel'}>
   {#if ed.csvImport?.view === 'panel'}
     <ImportStep />
-  {:else if ed.collectionsLayout === 'table' || !view}
+  {:else if ed.collectionsForm === 'table' || !view}
     <!-- The collections: the first level of the drill-in and of the two columns, and the table's own list -->
-    <CollectionList selected={ed.collectionsLayout === 'table' ? ed.panelCollection : null} onselect={openCollection} />
-  {:else if ed.collectionsLayout === 'columns'}
+    <CollectionList selected={ed.collectionsForm === 'table' ? ed.panelCollection : null} onselect={openCollection} />
+  {:else if ed.collectionsForm === 'columns'}
     <!-- Two columns: the entries at the left between the held search and New entry, the chosen entry at the right under its held head -->
     <div class="coll-cols">
       <div class="coll-list">

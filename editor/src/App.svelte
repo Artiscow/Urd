@@ -23,12 +23,18 @@
   import ColorPicker from './lib/kit/ColorPicker.svelte';
   import IconButton from './lib/kit/IconButton.svelte';
   import PanelHead from './lib/kit/PanelHead.svelte';
+  import ScrollArea from './lib/kit/ScrollArea.svelte';
+  import Sheet from './lib/kit/Sheet.svelte';
   import FloatingMenu from './menu/FloatingMenu.svelte';
   import TextToolbar from './lib/TextToolbar.svelte';
   import CanvasBar from './lib/CanvasBar.svelte';
   import AttentionCards from './lib/AttentionCards.svelte';
   import TopBar from './shell/TopBar.svelte';
   import Rail from './shell/Rail.svelte';
+  import PhoneBar from './shell/PhoneBar.svelte';
+  import TabBar from './shell/TabBar.svelte';
+  import PhoneMore from './shell/PhoneMore.svelte';
+  import PublishMenu from './shell/PublishMenu.svelte';
   import CollectionHeading from './panels/collections/CollectionHeading.svelte';
   import DestTabs from './shell/DestTabs.svelte';
   import PreviewStage from './shell/PreviewStage.svelte';
@@ -37,6 +43,8 @@
   import { historyState } from './state/history.svelte.js';
   import { previewState } from './state/preview.svelte.js';
   import { shellState } from './state/shell.svelte.js';
+  import { layoutState } from './state/layout.svelte.js';
+  import { phoneState, MORE_VIEWS } from './state/phone.svelte.js';
   import { siteState } from './state/site.svelte.js';
   import { pageState } from './state/page.svelte.js';
   import { collectionsState } from './state/collections.svelte.js';
@@ -57,13 +65,13 @@
   import { draftsState } from './state/drafts.svelte.js';
   import { keepScroll } from './lib/scroll-place.js';
 
-  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState, paletteState, searchState];
+  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState, paletteState, searchState, layoutState, phoneState];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   /** The side panel's place: per block or section in the docked menu, per open collection, per page in stepped page settings, else the panel; none until drawn. */
   const panelPlace = $derived(!ed.panelDrawn ? null : ed.activePanel === 'properties' ? (ed.selectedBlock ? `menu:dock:${ed.selectedBlock.blockId}` : ed.activeSectionId ? `menu:dock:section:${ed.activeSectionId}` : null)
     : ed.activePanel === 'collections' ? `panel:collections:${ed.panelCollection ?? ''}`
-    : ed.activePanel === 'pages' && ed.pageSettingsPref === 'step' && ed.pageSettingsFor ? `page-settings:step:${ed.pageSettingsFor}`
+    : ed.activePanel === 'pages' && ed.pageSettingsForm === 'step' && ed.pageSettingsFor ? `page-settings:step:${ed.pageSettingsFor}`
     : ed.activePanel ? `panel:${ed.activePanel}` : null);
   /* The handle's own closures: what the element menu and the panels open or read across the modules. */
   Object.assign(ed, {
@@ -106,8 +114,8 @@
   setContext('urd-editor', ed);
 
   /** A table standing over the whole stage: the CSV import's, page settings' or a collection's in its table layout, as drawn below. */
-  const stageTable = $derived(ed.chromeVisible && Boolean(ed.csvImport?.view === 'table' || (ed.pageSettingsFor && ed.pageSettingsPref === 'table')
-    || (ed.activePanel === 'collections' && ed.collectionsLayout === 'table' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)
+  const stageTable = $derived(ed.chromeVisible && Boolean(ed.csvImport?.view === 'table' || (ed.pageSettingsFor && ed.pageSettingsForm === 'table')
+    || (ed.activePanel === 'collections' && ed.collectionsForm === 'table' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)
 )));
   for (const part of parts) part.effects?.();
   // Once the canvas has opened, the parts loaded on demand are fetched while the browser is idle (lib/parts.svelte.js).
@@ -115,47 +123,102 @@
     if (ed.canvasOpened) partsState.preload();
   });
   /** The two columns name the open collection in the panel's heading (panels/collections/CollectionHeading.svelte). */
-  const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsLayout === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
-  /** The panel's title: its destination's word, or a loose panel's own name. */
-  const headTitle = $derived(ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
+  /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views have names of theirs, and the settings the block's. */
+  const headTitle = $derived(ed.phoneLayout && ed.activePanel === 'properties' ? (ed.selectedBlock ? ed.blockLabel(ed.selectedBlock.type) : ta('lbl.section')) : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ta('person.signedInAs', { login: ed.auth?.login ?? '' }) : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
   /** What the panel says of itself behind its «?». */
-  const headHelp = $derived(ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
-  /** What stands at the head's end: «Fold» on a pinned panel or «Keep open» on one that lies over the page. */
-  const headEnd = $derived(ed.panelPinned ? { onfold: ed.closePanel } : { onkeep: () => (ed.panelPinned = true) });
+  const headHelp = $derived(!ed.sheetView && ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
+  /** What stands at the head's end: «Fold» on a pinned panel or «Keep open» on one that lies over the page; in the phone layout a cross on what stands at the left. */
+  const headEnd = $derived(ed.phoneLayout ? (ed.opensBeside && ed.sheetView !== 'publish' ? { onclose: ed.closeSheet } : {})
+    : ed.panelPinned ? { onfold: ed.closePanel } : { onkeep: () => (ed.panelPinned = true) });
+  /** The edge what opens in the phone layout stands at: the window's foot, or in a wide window a side, Publish at the right. */
+  const comesFrom = $derived(!ed.opensBeside ? 'bottom' : ed.sheetView === 'publish' ? 'right' : 'left');
+  /** A view inside «More», with the way back over its name. */
+  const innerView = $derived(MORE_VIEWS.includes(ed.sheetView));
   onMount(() => { ed.init(); });
 </script>
 
 {#snippet headTools()}
   <!-- The docked menu's actions for the selected block and its way to add a capability to it (ADR-0031), as in the floating menu's head -->
-  {#if ed.activePanel === 'properties' && ed.selectedBlock}<BlockActions />{/if}
-  {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.propsQuery.trim()}<CapabilityAdd />{/if}
-  {#if ed.panelHasGroups}
-    <IconButton class={ed.panelAllOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')} onclick={ed.togglePanelGroups} />
+  <span class="head-tools">
+    {#if ed.activePanel === 'properties' && ed.selectedBlock}<BlockActions />{/if}
+    {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.propsQuery.trim()}<CapabilityAdd />{/if}
+    {#if ed.panelHasGroups}
+      <IconButton class={ed.panelAllOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')} onclick={ed.togglePanelGroups} />
+    {/if}
+  </span>
+{/snippet}
+
+{#snippet panelBody()}
+  {#if ed.activePanel === 'pages'}
+    <PagesPanel />
+  {:else if ed.activePanel === 'sections'}
+    <LazyPart name="SectionsPanel" />
+  {:else if ed.activePanel === 'nav'}
+    <LazyPart name="NavPanel" />
+  {:else if ed.activePanel === 'site'}
+    <LazyPart name="SitePanel" />
+  {:else if ed.activePanel === 'legal'}
+    <LazyPart name="LegalPanel" />
+  {:else if ed.activePanel === 'theme'}
+    <LazyPart name="ThemePanel" />
+  {:else if ed.activePanel === 'blocks'}
+    <BlocksPanel />
+  {:else if ed.activePanel === 'phone'}
+    <PhonePanel />
+  {:else if ed.activePanel === 'properties'}
+    <PropertiesPanel />
+  {:else if ed.activePanel === 'footer'}
+    <LazyPart name="FooterPanel" />
+  {:else if ed.activePanel === 'collections'}
+    <LazyPart name="CollectionsPanel" />
+  {:else if ed.activePanel === 'plugins'}
+    <LazyPart name="PluginsPanel" />
+  {:else if ed.activePanel === 'history'}
+    <LazyPart name="HistoryPanel" />
+  {:else if ed.activePanel === 'update'}
+    <LazyPart name="UpdatePanel" />
+  {:else if ed.activePanel === 'settings'}
+    <LazyPart name="SettingsPanel" />
   {/if}
 {/snippet}
 
 <svelte:window onkeydown={ed.onKeydown} onpointerdown={ed.onPointerdownWindow} />
 
-<div class="editor" data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
+<div class="editor" class:phone-layout={ed.phoneLayout} data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
     <Button kind="accent" round class="chrome-restore" icon={ICONS.pencil} onclick={ed.toggleChrome}>{ta('ui.backToEditing')}</Button>
   {/if}
 
-  <TopBar />
+  {#if ed.phoneLayout}<PhoneBar />{:else}<TopBar />{/if}
 
   {#if ed.site}
     <div class="workspace">
       <!-- Clean view hides the rail and the panel rather than unmounting them, so the folds keep their open state. -->
-      <Rail />
+      {#if !ed.phoneLayout}<Rail />{/if}
 
-      {#if ed.activePanel}
+      {#if ed.phoneLayout}
+        <!-- In the phone layout a sheet over the page's lower half, or a column beside the page in a wide window, holding a panel or one of the layout's own views -->
+        {#if ed.activePanel || ed.sheetView}
+          <Sheet hidden={!ed.chromeVisible} from={comesFrom} tip={ta('sheet.tip')} tall={ed.sheetTall} height={ed.sheetBox.height} down={ed.sheetBox.down} held={ed.sheetHeld}
+            onpull={ed.pullSheet} onend={ed.endPull} bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={headTitle}>
+            <PanelHead name={headTitle} help={headHelp} back={innerView ? { name: ta('shell.more'), go: ed.backToMore } : undefined} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
+            {#if ed.activePanel}<DestTabs />{/if}
+            <ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>
+              {#if ed.sheetView === 'publish'}<div class="publish-pop"><PublishMenu onclose={ed.closeSheet} /></div>
+              {:else if ed.sheetView}<PhoneMore />
+              {:else}{@render panelBody()}{/if}
+            </ScrollArea>
+          </Sheet>
+        {/if}
+      {:else if ed.activePanel}
         <!-- A panel pinned beside the page, or lying over it while the pointer rests on its destination -->
         <!-- The panel opens where it was left: each panel, each block's and section's docked menu, and each collection in the Collections panel (lib/scroll-place.js) -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
         <aside class="panel" class:over={!ed.panelPinned} class:hidden={!ed.chromeVisible} inert={Boolean(ed.looking)} bind:this={ed.panelEl} {@attach keepScroll(panelPlace)}
           transition:panelMotion={{ over: !ed.panelPinned }}
-          class:panel-wide={ed.activePanel === 'collections' && ed.collectionsLayout === 'columns' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)}
+          class:panel-wide={ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)}
           class:panel-still={collectionHeading} aria-label={headTitle}
           onpointerenter={ed.restKeep} onpointerleave={ed.restOff} onpointerdown={ed.holdPanel} onfocusin={ed.holdPanel}>
           {#if collectionHeading}
@@ -166,39 +229,7 @@
           <DestTabs />
 
           <!-- The open panel; under a destination's tabs it is their tab panel -->
-          <div id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined}>
-          {#if ed.activePanel === 'pages'}
-            <PagesPanel />
-          {:else if ed.activePanel === 'sections'}
-            <LazyPart name="SectionsPanel" />
-          {:else if ed.activePanel === 'nav'}
-            <LazyPart name="NavPanel" />
-          {:else if ed.activePanel === 'site'}
-            <LazyPart name="SitePanel" />
-          {:else if ed.activePanel === 'legal'}
-            <LazyPart name="LegalPanel" />
-          {:else if ed.activePanel === 'theme'}
-            <LazyPart name="ThemePanel" />
-          {:else if ed.activePanel === 'blocks'}
-            <BlocksPanel />
-          {:else if ed.activePanel === 'phone'}
-            <PhonePanel />
-          {:else if ed.activePanel === 'properties'}
-            <PropertiesPanel />
-          {:else if ed.activePanel === 'footer'}
-            <LazyPart name="FooterPanel" />
-          {:else if ed.activePanel === 'collections'}
-            <LazyPart name="CollectionsPanel" />
-          {:else if ed.activePanel === 'plugins'}
-            <LazyPart name="PluginsPanel" />
-          {:else if ed.activePanel === 'history'}
-            <LazyPart name="HistoryPanel" />
-          {:else if ed.activePanel === 'update'}
-            <LazyPart name="UpdatePanel" />
-          {:else if ed.activePanel === 'settings'}
-            <LazyPart name="SettingsPanel" />
-          {/if}
-          </div>
+          <div id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined}>{@render panelBody()}</div>
         </aside>
       {/if}
 
@@ -206,22 +237,23 @@
       <div class="stage-area">
         <PreviewStage />
         <!-- The live phone beside the desktop canvas, in the desktop view only; not in Clean view, while a saved draft is looked at, or under a stage table -->
-        {#if ed.livePhoneOn && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
+        {#if ed.livePhoneOn && !ed.phoneLayout && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
           <LazyPart name="LivePhone" />
         {/if}
         <!-- The blocks in phone order at the stage's right edge, in the phone view and on the desktop while Design's Phone tab is open -->
-        {#if ed.chromeVisible && !stageTable && (ed.viewMode === 'mobile' || ed.activePanel === 'phone')}
+        {#if ed.chromeVisible && !ed.phoneLayout && !stageTable && (ed.viewMode === 'mobile' || ed.activePanel === 'phone')}
           <PhoneDock />
         {/if}
         {#if ed.csvImport?.view === 'table' && ed.chromeVisible}
           <LazyPart name="ImportTable" />
-        {:else if ed.pageSettingsFor && ed.pageSettingsPref === 'table' && ed.chromeVisible}
+        {:else if ed.pageSettingsFor && ed.pageSettingsForm === 'table' && ed.chromeVisible}
           <LazyPart name="PageSettingsTable" />
-        {:else if ed.activePanel === 'collections' && ed.collectionsLayout === 'table' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection) && ed.chromeVisible}
+        {:else if ed.activePanel === 'collections' && ed.collectionsForm === 'table' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection) && ed.chromeVisible}
           <LazyPart name="CollectionsTable" />
         {/if}
       </div>
     </div>
+    {#if ed.phoneLayout}<TabBar />{/if}
   {:else}
     <p class="loading">{ta('ui.loading')}</p>
   {/if}
@@ -276,7 +308,7 @@
     {/key}
   {/if}
 
-  {#if ed.pageSettingsFor && ed.pageSettingsPref === 'dialog'}
+  {#if ed.pageSettingsFor && ed.pageSettingsForm === 'dialog'}
     <!-- A page's settings over the admin, in the default layout -->
     <LazyPart name="PageSettingsDialog" />
   {/if}
@@ -318,8 +350,10 @@
 {/if}
 <!-- The text bar: the tools of a text written on the canvas, over the stage -->
 <TextToolbar />
-<CanvasBar />
-<AttentionCards />
+{#if !ed.phoneLayout}
+  <CanvasBar />
+  <AttentionCards />
+{/if}
 
 {#if ed.site && ed.chromeVisible}
   <!-- The Drafts window over the canvas, or its pill, opened from the Drafts tab (state/drafts.svelte.js) -->

@@ -92,7 +92,7 @@
     if (!removable) return;
     const taken = block;
     // Where it is added from in this copy of the menu, as «Adding extras» chooses: its own chip, else its area's add button, else the head's «+».
-    const home = groupEl?.closest('.block-menu, aside.panel') ?? document;
+    const home = groupEl?.closest('.block-menu, .panel, .sheet') ?? document;
     const area = groupEl?.closest('.emenu-area')?.dataset.area;
     historyState.asOwnStep(() => cap.clear(ed, taken));
     dropCapability(taken.blockId, id);

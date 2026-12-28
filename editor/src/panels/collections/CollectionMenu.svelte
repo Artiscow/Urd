@@ -205,7 +205,7 @@
   function openCard() {
     const r = opener?.getBoundingClientRect();
     const width = Math.min(17 * 16 * zoomOf(opener), window.innerWidth * 0.8);
-    const edge = opener?.closest('aside.panel')?.getBoundingClientRect().left ?? 0;
+    const edge = opener?.closest('.panel, .sheet')?.getBoundingClientRect().left ?? 0;
     fromLeft = Boolean(r) && r.right - width < edge + 8;
     open = true;
   }

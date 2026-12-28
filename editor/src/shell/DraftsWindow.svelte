@@ -158,9 +158,15 @@
     return ta(`diff.${line.kind}`, { name });
   }
 
+  /** What is shown in the canvas: the window goes first where it fills the screen. */
+  function toCanvas(show) {
+    if (ed.phoneLayout) ed.closeDrafts();
+    return show();
+  }
+
   /** A changed line: the saved version shown in the canvas, scrolled to the change once drawn; a removed part has no place, so the view stays. */
   async function lookAtLine(row, line) {
-    if (ed.looking?.part !== row.part) await ed.lookAt(row.part, {});
+    if (ed.looking?.part !== row.part) await toCanvas(() => ed.lookAt(row.part, {}));
     if (ed.looking?.part !== row.part || line.kind.endsWith('Removed')) return;
     setTimeout(() => ed.bridge?.sendScrollSection(line.sectionId), 120);
   }
@@ -227,7 +233,7 @@
 {/snippet}
 
 {#if ed.draftsOpen}
-  <Window name={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} onclose={() => ed.closeDrafts()} bare class="drafts-window" bind:el={windowEl}>
+  <Window name={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} onclose={() => ed.closeDrafts()} bare full={ed.phoneLayout} class="drafts-window" bind:el={windowEl}>
     {#snippet aside()}<span class="wip-tag" data-tip={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>{/snippet}
     {#snippet tools()}
       {#if ed.draftsPlace}
@@ -237,8 +243,10 @@
       <span class="dw-more-wrap" onpointerenter={(e) => moreRest('button', true, e)} onpointerleave={(e) => moreRest('button', false, e)}>
         <IconButton icon={ICONS.kebab} quiet tip={false} class="dw-more-btn" label={ta('drafts.more')} expanded={moreOpen} onclick={pressMore} />
       </span>
-      <IconButton icon={ICONS.foldPill} quiet label={ta('drafts.pill')} onclick={() => ed.foldDraftsToPill()} />
-      <IconButton icon={ed.draftsPinned ? ICONS.pinOn : ICONS.pin} quiet label={ta('drafts.pin')} pressed={ed.draftsPinned} onclick={() => ed.setDraftsPinned(!ed.draftsPinned)} />
+      {#if !ed.phoneLayout}
+        <IconButton icon={ICONS.foldPill} quiet label={ta('drafts.pill')} onclick={() => ed.foldDraftsToPill()} />
+        <IconButton icon={ed.draftsPinned ? ICONS.pinOn : ICONS.pin} quiet label={ta('drafts.pin')} pressed={ed.draftsPinned} onclick={() => ed.setDraftsPinned(!ed.draftsPinned)} />
+      {/if}
     {/snippet}
 
     {#if moreOpen}
@@ -271,7 +279,7 @@
               <div class="dw-item" class:later={!on} role="listitem">
                 <div class="dw-row">
                   <TickBox checked={on} aria-label={nameOf(part)} data-tip={ta('tip.drafts.tick')} onchange={() => ed.toggleLater(part.part)} />
-                  <button type="button" class="dw-go" data-tip={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => ed.goToUnpublished(part)}>
+                  <button type="button" class="dw-go" data-tip={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => toCanvas(() => ed.goToUnpublished(part))}>
                     <span class="saved-pic dw-pic" class:drawn={Boolean(doc)} style={doc ? thumbStyle : undefined} aria-hidden="true">{@html doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')}</span>
                     <span class="dw-words"><b>{nameOf(part)}</b><small>{lineOf(part)}</small></span>
                   </button>
@@ -292,7 +300,7 @@
         {#if ed.savedList.length}
           <SavedRows rows={ed.savedList} docOf={ed.savedDoc} whenOf={ed.whenSaved} themeStyle={thumbStyle}
             onopen={openRow} onremove={(row) => ed.removeSaved(row.part)}
-            onlook={(row, opts) => ed.lookAt(row.part, opts)} ontab={(row) => ed.openSavedInTab(row.part)} onkeep={(row) => ed.keepBoth(row.part)}
+            onlook={(row, opts) => toCanvas(() => ed.lookAt(row.part, opts))} ontab={(row) => ed.openSavedInTab(row.part)} onkeep={(row) => ed.keepBoth(row.part)}
             changesOf={ed.changesOf} {lineText} online={lookAtLine} />
         {:else}
           <EmptyState text={ta('drafts.savedEmpty')} />
@@ -435,6 +443,11 @@
     margin: 0 0.6rem 0.5rem;
   }
 
+  /* Where the window fills the screen its head has a line under it, and the tabs stand clear of it */
+  :global(.drafts-window.full .dw-tabs) {
+    margin-top: 0.5rem;
+  }
+
   .dw-band i,
   .dp-count i {
     width: 7px;
@@ -456,6 +469,12 @@
     padding: 0.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
+  }
+
+  /* Where the window fills the screen its foot stands at the bottom */
+  :global(.float-window.full) > .dw-body {
+    flex: 1;
+    align-content: start;
   }
 
   .dw-label {

@@ -52,7 +52,7 @@
     : []);
   /** A lit drawing's card, brought into view with the focus on its first setting (never its way back or bin), at once under reduced motion. */
   function toCard(cap, event) {
-    const home = event.currentTarget.closest('.block-menu, aside.panel') ?? document;
+    const home = event.currentTarget.closest('.block-menu, .panel, .sheet') ?? document;
     const card = home.querySelector(`.emenu-area [data-cap="${cap.id}"]`);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     card?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });

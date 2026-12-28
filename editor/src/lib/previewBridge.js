@@ -44,6 +44,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-ctx-close') handlers.onCtxClose?.(msg);
     if (msg?.type === 'urd-ctx-hold') handlers.onCtxHold?.(msg);
     if (msg?.type === 'urd-ctx-hover') handlers.onCtxHover?.(msg);
+    if (msg?.type === 'urd-page-tap') handlers.onPageTap?.(msg);
     if (msg?.type === 'urd-menu-area') handlers.onMenuArea?.(msg);
     if (msg?.type === 'urd-block-menu') handlers.onBlockMenu?.(msg);
     if (msg?.type === 'urd-section-menu') handlers.onSectionMenu?.(msg);
@@ -116,6 +117,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     },
     sendChrome(visible) {
       post({ type: 'urd-chrome', visible });
+    },
+    /** The admin's layout: whether it is the phone's, how much of the page an open sheet covers, in page px, and whether the sheet holds the selection's settings. */
+    sendAdminLayout({ phone, covered = 0, settings = false }) {
+      post({ type: 'urd-admin-layout', phone, covered, settings });
     },
     /** The Announcement panel: forget the dismissal, so the strip is shown again. */
     sendAnnounceReset() {

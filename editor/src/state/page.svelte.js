@@ -30,6 +30,7 @@ import { layoutKey, layoutKeys, uncheckedSections, seeSections } from '../lib/ph
 import { createHeld } from '../lib/held-publish.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
+import { layoutState } from './layout.svelte.js';
 import { mediaState } from './media.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { pictureEditorState } from './picture-editor.svelte.js';
@@ -343,7 +344,7 @@ function opensAgain(only, section, id) {
 async function revealInMenu(only) {
   const [kind, id] = only.split(':');
   // The full menu floating, or the Settings panel where the menu is docked; a small window closing as the full menu opens is passed by.
-  const root = document.querySelector('.block-menu:not(.small)') ?? document.querySelector('aside.panel');
+  const root = document.querySelector('.block-menu:not(.small)') ?? document.querySelector('.panel, .sheet');
   if (kind === 'area' || kind === 'loose') {
     chooseArea(id, root);
     return;
@@ -385,7 +386,8 @@ function onBlockMenu(msg) {
   menuAnchor = msg.rect;
   // A tool of the bar with small panels asks for one group alone, in a small floating menu beside the block whatever the menu's form.
   if (only?.startsWith('fold:')) folds.set('menu', only.slice(5), true);
-  if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
+  if (only && layoutState.phoneLayout) openDockedAt(only);
+  else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else if (menuDocked()) openDockedMenu();
   else blockMenu = menuPlaceFor(msg.rect);
 }
@@ -422,6 +424,13 @@ function openDockedMenu() {
   shellState.activePanel = 'properties';
 }
 
+/** The docked menu at the group a tool of the bar asks for, which has no small panel in the phone layout. */
+async function openDockedAt(only) {
+  openDockedMenu();
+  await tick();
+  revealInMenu(only);
+}
+
 /** The gear on a section's bar, or «Settings» in its right-click menu: the section chosen, no block selected, and its settings in the floating menu beside it. */
 function onSectionMenu(msg) {
   // A section has no design, so a small panel of one is never drawn for it.
@@ -440,7 +449,8 @@ function onSectionMenu(msg) {
   if (again) return;
   menuAnchor = msg.rect;
   if (only?.startsWith('fold:')) folds.set('menu', only.slice(5), true);
-  if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), section: true, only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
+  if (only && layoutState.phoneLayout) openDockedAt(only);
+  else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), section: true, only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else if (menuDocked()) openDockedMenu();
   else blockMenu = { ...menuPlaceFor(msg.rect, false, true), section: true };
 }
@@ -1474,19 +1484,22 @@ function blankPage(entry) {
   };
 }
 
+/** The page stands in the address, so a reload of the tab opens it again. */
+function keepAddress() {
+  try {
+    const address = new URL(location.href);
+    if (address.searchParams.get('page') === pageId) return;
+    address.searchParams.set('page', pageId);
+    history.replaceState(history.state, '', address);
+  } catch { /* an address that cannot be written leaves the reload on the page the address names */ }
+}
+
 async function selectPage(id, { keepHistory = false } = {}) {
   // The page left is written before another is read, and its status message goes with it; a message raised while the page loads stays.
   flushDrafts();
   shellState.status = '';
   pageId = id;
-  // The page stands in the address, so a reload of the tab opens it again.
-  try {
-    const address = new URL(location.href);
-    if (address.searchParams.get('page') !== id) {
-      address.searchParams.set('page', id);
-      history.replaceState(history.state, '', address);
-    }
-  } catch { /* an address that cannot be written leaves the reload on the page the address names */ }
+  keepAddress();
   pageLoading = (async () => {
     const entry = pageEntry();
     // A page not yet on the server answers 404 or with HTML, so a blank page is the baseline, and a stored draft wins.
@@ -1876,6 +1889,7 @@ export const pageState = {
   set pageLoading(v) { pageLoading = v; },
   blankPage,
   selectPage,
+  keepAddress,
   readPageDraft,
   readPagePublished,
   checkoutPage,

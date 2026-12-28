@@ -2,6 +2,39 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.6): the shell on a phone
+
+On a phone, or in a browser window 390 px wide, signed in where a point says so:
+
+- [ ] Open the admin: the top bar has the page's name, the search, undo, redo and «Publish», and six destinations stand along the bottom. No word is cut, in Norwegian, English and Turkish
+- [ ] Press each destination in turn: it opens in a sheet over the lower half of the screen and is marked in the bar, and a second press closes it
+- [ ] Pull the sheet by its tip: up makes it taller, down closes it, and a small pull lets it fall back. A tap on the tip changes between the two heights. Swipe up from a destination: the sheet follows the finger
+- [ ] With a sheet open, press the phone's Back: the sheet closes, and the page in it stays where it was
+- [ ] «More»: open Steps, Help and, signed in, your name, and go back with «More» over the name each time. «Shop» and «Who can publish» are outlines that cannot be pressed. Pull the sheet up: «Log out» stands last, in the middle
+- [ ] «More» › «Show the page as»: Desktop shows the whole page small, and Phone brings it back
+- [ ] «More» › Preview: the page fills the screen, with «Back to editing» at its foot, which can be read and pressed
+- [ ] Drafts and Urd settings fill the screen, and the cross and the phone's Back both land on the page
+- [ ] Tap a block on the page: its settings open in the sheet, and the block stands in sight over it with its bar. The name on the bar leads to the section, «Design» opens its look, and «More» opens the menu
+- [ ] Tap a text twice and write: the sheet closes, and the words can be written in
+- [ ] Scroll the page with a finger that starts on a block: the page scrolls, and nothing is selected or moved
+- [ ] The search, from its mark in the top bar: it comes down from the top, finds a setting and opens it in the sheet
+- [ ] Change something, press «Publish» and look at what waits: the rows are easy to hit, and the count stands on the button
+- [ ] Content: open a collection and an entry, change a word and go back. Pages: open a page's settings and go back
+- [ ] «More» › Steps: press «Discard drafts» and say yes to the question, then close the sheet: the line «The drafts are discarded» stands over the tab bar with «Redo everything», which brings the changes back
+- [ ] Turn the phone on its side: Content opens at the left with a cross, «Publish» at the right, and the page is seen beside each. Scroll the page down: both bars slide away, and a scroll up of about a finger's width brings them back
+- [ ] On its side, tap a block: its settings stand at the left with the block's name whole in the head, and «More» on the block's bar opens its menu, which stays open
+- [ ] On a page with a long name, with changes waiting: the name is cut with «…», and «Publish» with its count stands whole in the top bar
+- [ ] Urd settings, «Text size» 120 %: both bars stand whole, and the search's sheet fills the width and follows the finger as it is pushed up
+- [ ] Look at a saved draft from Drafts: the destinations are grey until it is closed, and «More» opens
+- [ ] In light and in dark, and with less motion chosen on the phone: the sheet then opens at once
+
+On a computer:
+
+- [ ] Make the window narrower than 600 px and wide again, with a panel open and with a block selected: the same panel and the same block are there in both layouts
+- [ ] Zoom the browser to 400 %: the bars slide away as the page is scrolled, and the page can be read
+- [ ] The top bar, the panels, the Publish menu, the list of steps and the settings of a block look and work as before
+- [ ] Preview with the keyboard: Enter on «Preview», and Enter again brings you back with the focus on «Preview»
+
 ### Test batch (0.7.43.5.22): raised to press, sunk to type, in the whole admin
 
 On the kit's page (`npm run kit` in `editor/`):

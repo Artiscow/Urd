@@ -30,6 +30,8 @@
   import Row from '../src/lib/kit/Row.svelte';
   import ScrollArea from '../src/lib/kit/ScrollArea.svelte';
   import SearchList from '../src/lib/kit/SearchList.svelte';
+  import Sheet from '../src/lib/kit/Sheet.svelte';
+  import SheetTip from '../src/lib/kit/SheetTip.svelte';
   import SubMenu from '../src/lib/kit/SubMenu.svelte';
   import SwitchRow from '../src/lib/kit/SwitchRow.svelte';
   import Tabs from '../src/lib/kit/Tabs.svelte';
@@ -167,6 +169,41 @@
     {#snippet picker()}<Dropdown compact fit value={id} options={[['news', 'Nyheter'], ['shop', 'Butikk']]} title="Another collection" onchange={set} />{/snippet}
     {#snippet tools()}{@render kebab({}, 'More for Nyheter')}{/snippet}
   </PanelHead>{/snippet}</State>
+  <State name="Beside the page in the phone layout, closed by its cross"><PanelHead name="Content" help={HELP} onclose={nothing} /></State>
+</Piece>
+
+<Piece name="Tip of a sheet" from="lib/kit/SheetTip.svelte">
+  <State name="At the top, pulled down to close and up for a taller sheet" value={0}>{#snippet children(by, set)}<SheetTip label="Pull down to close, up for a taller sheet" onpull={set} onend={() => set(0)} /><Row label="Pulled" value={`${Math.round(by)} px`} />{/snippet}</State>
+  <State name="At the foot of one that comes down from the top"><SheetTip foot label="Push up to close" onpull={nothing} onend={nothing} /></State>
+</Piece>
+
+<Piece name="Sheet" from="lib/kit/Sheet.svelte">
+  <State name="Over a phone's lower half, following the finger on its tip" value={{ down: 0, held: false }}>
+    {#snippet children(v, set)}
+      <div class="phone">
+        <Sheet tip="Pull down to close, up for a taller sheet" height={300} down={v.down} held={v.held} onpull={(by) => set({ down: Math.max(0, by), held: true })} onend={() => set({ down: 0, held: false })} aria-label="Content">
+          <PanelHead name="Content" help={HELP} />
+          <ScrollArea class="sheet-body">
+            {#each ['Nyheter', 'Produkter', 'Styret', 'Sponsorer', 'Kamper', 'Dokumenter'] as name (name)}
+              <Row label={name} onpress={nothing} arrow />
+            {/each}
+          </ScrollArea>
+        </Sheet>
+      </div>
+    {/snippet}
+  </State>
+  <State name="At the page's left in a wide window">
+    <div class="phone wide"><Sheet from="left" aria-label="Content"><PanelHead name="Content" help={HELP} onclose={nothing} /><ScrollArea class="sheet-body"><Row label="Nyheter" onpress={nothing} arrow /></ScrollArea></Sheet></div>
+  </State>
+  <State wide name="At its right">
+    <div class="phone wide end"><Sheet from="right" aria-label="Publish"><PanelHead name="Publish" /><ScrollArea class="sheet-body"><Row label="Every publish" onpress={nothing} arrow /></ScrollArea></Sheet></div>
+  </State>
+  <State name="Down from the window's top, over all else" value={false}>
+    {#snippet children(open, set)}
+      <Button onclick={() => set(true)}>Search</Button>
+      {#if open}<Sheet from="top" as="div" tip="Push up to close" onpull={nothing} onend={() => set(false)}><ScrollArea class="sheet-body"><Row label="Colours" onpress={nothing} arrow /></ScrollArea></Sheet>{/if}
+    {/snippet}
+  </State>
 </Piece>
 
 <Piece name="Panel" from="lib/kit/Panel.svelte">
@@ -203,6 +240,16 @@
       {#if v.open}
         <Window name="Drafts" place={v.place ?? { left: 340, top: 120 }} onmove={(place) => set({ ...v, place })} onclose={() => set({ ...v, open: false })}>
           {#snippet tools()}<Button kind="quiet" icon={v.pinned ? adminIcon('unpinBlock') : adminIcon('pinBlock')} pressed={v.pinned} onclick={() => set({ ...v, pinned: !v.pinned })}>Pin</Button>{/snippet}
+          {#each ['Om oss', 'Kontakt', 'Site settings'] as name (name)}<Row label={name} hint="Saved on Office laptop, 2 hours ago" onpress={nothing} arrow />{/each}
+        </Window>
+      {/if}
+    {/snippet}
+  </State>
+  <State name="Over a phone's whole screen" value={false}>
+    {#snippet children(open, set)}
+      <Button expanded={open} onclick={() => set(!open)}>Drafts</Button>
+      {#if open}
+        <Window full name="Drafts" onclose={() => set(false)}>
           {#each ['Om oss', 'Kontakt', 'Site settings'] as name (name)}<Row label={name} hint="Saved on Office laptop, 2 hours ago" onpress={nothing} arrow />{/each}
         </Window>
       {/if}
@@ -337,6 +384,25 @@
   .tall {
     display: flex;
     height: 340px;
+  }
+
+  .phone {
+    position: relative;
+    display: flex;
+    justify-content: space-between;
+    width: 390px;
+    max-width: 100%;
+    height: 420px;
+    overflow: clip;
+  }
+
+  .phone.wide {
+    width: 100%;
+    height: 180px;
+  }
+
+  .phone.end {
+    justify-content: flex-end;
   }
 
   .ticked {

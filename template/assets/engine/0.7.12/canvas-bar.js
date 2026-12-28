@@ -7,6 +7,9 @@ import { BAR_CHOICES, TOOL_FORMS, AREA_LOOKS } from './bar-tools.js';
 /** Whether the canvas shows the phone view; the engine sets the body's class from the breakpoint. */
 export const isMobile = () => document.body.classList.contains('urd-mobile');
 
+/** Whether the admin stands in its phone layout, where the canvas's bars and menus stand on the page at touch sizes (phone-layout.js). */
+export const phoneLayout = () => document.body.classList.contains('urd-admin-phone');
+
 /** A choice of the bar as stored in the shared localStorage (BAR_CHOICES in bar-tools.js), its first option where none is stored or storage is closed. */
 export function barChoice({ key, options }) {
   try {
@@ -22,10 +25,10 @@ export const barForm = () => barChoice(BAR_CHOICES.form);
 export const barGear = () => barChoice(BAR_CHOICES.gear) === 'on';
 /** Whether the phone button stands on a bar that leaves it to the right-click menu (Urd settings «Phone button on the bar», shown by default). */
 export const barPhone = () => barChoice(BAR_CHOICES.phone) === 'on';
-/** How large the bar is drawn (Urd settings «Toolbar size»): its class, which preview.css sizes the bar by. */
-export const barSize = () => barChoice(BAR_CHOICES.size);
+/** How large the bar is drawn (Urd settings «Toolbar size», a finger's size in the phone layout): its class, which preview.css sizes the bar by. */
+export const barSize = () => (phoneLayout() ? 'regular' : barChoice(BAR_CHOICES.size));
 /** Whether the editor draws the phone view's bars and their menus beside the phone (Urd settings «Bars in the phone view»), not on the page alone. */
-export const phoneBars = () => isMobile() && barChoice(BAR_CHOICES.place) !== 'canvas';
+export const phoneBars = () => isMobile() && !phoneLayout() && barChoice(BAR_CHOICES.place) !== 'canvas';
 
 /**
  * The bar's look from Urd settings «Toolbar look», as `urd-bar-<look>`.

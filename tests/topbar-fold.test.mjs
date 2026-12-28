@@ -102,7 +102,7 @@ test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the dr
   assert.ok(markup.indexOf("{#if ed.searchPlace === 'left'}<SearchBar />{/if}") > markup.indexOf('<PageSwitcher'), 'on the left, after the page\'s name');
   assert.ok(at.every((i) => i >= 0), `every control stands: ${order.filter((_, i) => at[i] < 0)}`);
   assert.deepEqual([...at].sort((x, y) => x - y), at, 'in the drawn order');
-  assert.match(topbar, /<Button disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
+  assert.match(topbar, /<Button data-opens-preview disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
   assert.match(readFileSync(new URL('../editor/src/shell/PageSwitcher.svelte', import.meta.url), 'utf-8'), /<Button class="page-btn"/, 'the page\'s name');
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf-8');
   assert.equal((undo.match(/<IconButton quiet /g) ?? []).length, 3, 'undo, redo and their steps, flat');
@@ -119,5 +119,5 @@ test('the Publish count is centred on its digits, and the Publish menu ends insi
   assert.doesNotMatch(count, /tabular-nums/, 'a 1 stands in the middle as a 6 does');
   assert.match(NO_COMMENTS, /\.tool-pop\.publish-pop \{[^}]*max-height: min\(40rem, calc\(calc\(100vh \/ var\(--urd-zoom-here\)\) - 5rem\)\);/);
   assert.match(NO_COMMENTS, /\.publish-pop > \.publish-rows \{\s*flex: 1 1 auto;\s*min-height: 4rem;\s*overflow-y: auto;/);
-  assert.match(readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8'), /<div class="publish-rows"><UnpublishedRows /);
+  assert.match(readFileSync(new URL('../editor/src/shell/PublishMenu.svelte', import.meta.url), 'utf-8'), /<div class="publish-rows"><UnpublishedRows /);
 });

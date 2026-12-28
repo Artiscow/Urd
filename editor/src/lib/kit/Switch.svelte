@@ -64,7 +64,9 @@
     .switch:disabled::after { background: GrayText !important; }
   }
 
-  @media (pointer: coarse) {
-    .switch::before { content: ''; position: absolute; inset: calc((18px - 44px) / 2) calc((32px - 44px) / 2); }
+  :global([data-admin-touch='on']) .switch::before {
+    content: '';
+    position: absolute;
+    inset: calc((18px - 44px) / 2) calc((32px - 44px) / 2);
   }
 </style>

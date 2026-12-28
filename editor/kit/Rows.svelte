@@ -78,6 +78,7 @@
       <Row raised label={name} hint={about} arrow onpress={() => set(one)} press={{ 'aria-current': id === one ? 'true' : undefined }} />
     {/each}
   {/snippet}</State>
+  <State name="Going to a page elsewhere"><Row label="The guide" href="https://github.com/Artiscow/Urd" /></State>
   <State name="With a «?» after its name"><Row label="Cloudflare" value="Told on the page" aside={help} /></State>
 </Piece>
 

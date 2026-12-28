@@ -37,9 +37,10 @@ import { pathTo, nodeAt } from './caret-path.js';
 // ta() is called as the editing chrome is drawn, never at module level (ADR-0012).
 import { ta, adminLang } from './i18n.js';
 import { BAR_CHOICES } from './bar-tools.js';
-import { barChoice, isMobile, phoneBars, toolOf } from './canvas-bar.js';
+import { barChoice, isMobile, phoneBars, phoneLayout, toolOf } from './canvas-bar.js';
 import { showContextMenu, phoneMenuOpen } from './canvas-menu.js';
 import { drawBlockBar } from './block-bar.js';
+import { keepClear, onTap, setAdminLayout } from './phone-layout.js';
 import { drawSectionBar, drawHandoffBar } from './section-bar.js';
 import { drawSetBar, drawPhoneSetBar } from './set-bar.js';
 import { drawSizeHandles, drawTurnHandle, pullOf, sizeReadout } from './block-handles.js';
@@ -1134,6 +1135,13 @@ export function closeMenus() {
   document.querySelectorAll('.urd-hidden-list').forEach((list) => list.remove());
 }
 
+/** The editor's layout (urd-admin-layout, phone-layout.js), the selection kept clear of an open sheet; returns whether the bars are to be drawn anew. */
+export function adminLayout(msg) {
+  const changed = setAdminLayout(msg);
+  keepClear();
+  return changed;
+}
+
 /**
  * Attaches editing handles to all blocks in a rendered section.
  * Called by render.js after every (re)render in preview mode.
@@ -1145,7 +1153,7 @@ export function closeMenus() {
 export function enhanceSection(host, section, grid) {
   host._urdGrid = grid;
   // Bars beside the phone alone (Urd settings «Bars in the phone view»), read at every drawing: preview.css then hides the page's own bars.
-  document.body.classList.toggle('urd-bars-beside', barChoice(BAR_CHOICES.place) === 'beside');
+  document.body.classList.toggle('urd-bars-beside', !phoneLayout() && barChoice(BAR_CHOICES.place) === 'beside');
   // The section's data on its element, for the right-click menu on its surface.
   host._urdSection = section;
   // A section drawn in its phone layout on the desktop (render.js urd-handoff, ADR-0034) is not edited: its canvas is inert, and its bar opens the phone view.
@@ -3391,6 +3399,7 @@ function openSectionGalleryBelow(host) {
 /** The section's settings in the editor's floating menu, opened beside the section (its bar's gear and its right-click menu's «Settings»). */
 function openSectionSettings(host, section) {
   markActiveVisual(host);
+  keepClear();
   const r = host.getBoundingClientRect();
   post({ type: 'urd-section-menu', sectionId: section.id, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
 }
@@ -3770,6 +3779,7 @@ function selectBlock(el, opts = {}) {
       sectionId: el?.closest('.urd-section')?.dataset.sectionId ?? null,
       blockId: selectedBlockId,
     });
+    keepClear();
   }
 }
 
@@ -4134,10 +4144,32 @@ function markActive(host) {
   if (host) post({ type: 'urd-select-section', sectionId: host.dataset.sectionId });
 }
 
+/** What the editor draws over the page itself, where a tap is never one on the page. */
+const OWN_CHROME = '.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-block, .urd-add-section, .urd-phone-seam, .urd-hidden-list, .urd-handoff-bar, .urd-layout-menu, .urd-layout-strip, .urd-preset-menu, .urd-edit-resize, .urd-hint-chip, .urd-hint-card, .urd-cp, .urd-dd-menu, .urd-cal-dialog';
+
 document.addEventListener('pointerdown', (event) => {
   // The Clean view has no editing: a click there is a visitor's and selects nothing.
   if (document.body.classList.contains('urd-chrome-off')) return;
   const target = eventTarget(event);
+  if (!phoneLayout()) {
+    pressAt(event, target);
+    return;
+  }
+  // In the phone layout a finger selects as it lifts where it went down, so a scroll selects nothing, and the editor is told of the tap (urd-page-tap).
+  const before = selectedBlockId;
+  const mouse = event.pointerType === 'mouse';
+  if (mouse) pressAt(event, target);
+  if (event.button !== 0) return;
+  onTap(event, () => {
+    if (!mouse) pressAt(event, target);
+    if (target?.closest(OWN_CHROME)) return;
+    const again = before !== null && before === selectedBlockId;
+    post({ type: 'urd-page-tap', blockId: selectedBlockId, again, writing: again && Boolean(target?.closest(EDITABLE_TEXT)) });
+  });
+});
+
+/** Selects what a press landed on: its block or set, else its section. */
+function pressAt(event, target) {
   // Clicks in the multi toolbar must never change the set it acts on.
   if (target?.closest('.urd-multi-toolbar')) return;
   // A calendar's card lies over the page outside its block, and its words are rewritten there.
@@ -4158,12 +4190,14 @@ document.addEventListener('pointerdown', (event) => {
   if (blockEl) chosenSectionId = null;
   if (blockEl || event.button === 2) markActiveVisual(host);
   else markActive(host);
-});
+}
 
 // Marquee: a drag on empty section surface selects the blocks its frame overlaps in that section, each measured where it is drawn; a click stays a click.
 document.addEventListener('pointerdown', (event) => {
   if (event.button !== 0 || event.shiftKey) return;
   if (document.body.classList.contains('urd-chrome-off')) return;
+  // In the phone layout a finger on the page scrolls it.
+  if (phoneLayout() && event.pointerType !== 'mouse') return;
   const target = eventTarget(event);
   const host = target?.closest('.urd-section');
   // A section showing its phone layout in the desktop view (render.js urd-handoff) has no blocks to gather there.
@@ -5031,7 +5065,16 @@ function enhanceBlock(el, block, section, grid, host) {
       // Without deselecting, a phantom selection of the deleted block would survive in the module state.
       selectBlock(null);
     },
-    menu: (x, y, from) => openContextMenu(el, x, y, from),
+    // The phone layout's bar: up to the section with its settings, and the block's own settings at their Style area.
+    up: () => {
+      selectBlock(null);
+      openSectionSettings(host, section);
+    },
+    look: () => openBlockTool(el, section, block, 'area:style'),
+    menu: (x, y, from) => {
+      openContextMenu(el, x, y, from);
+      if (phoneLayout() && !from?.rest) post({ type: 'urd-page-tap', blockId: block.id, menu: true });
+    },
   });
   // The toolbar flips below the block where the page's top or the menu leaves no room above, measured on the viewport as the pointer enters and on selection.
   const updateToolbarSide = () => {
@@ -5039,7 +5082,7 @@ function enhanceBlock(el, block, section, grid, host) {
     const navH = Number.parseFloat(cs.getPropertyValue('--urd-nav-h-base'))
       || Number.parseFloat(cs.getPropertyValue('--urd-nav-h')) || 0;
     const scale = Number.parseFloat(cs.getPropertyValue('--urd-chrome-scale')) || 1;
-    const under = el.getBoundingClientRect().top < navH + 34 * scale;
+    const under = el.getBoundingClientRect().top < navH + (phoneLayout() ? 54 : 34) * scale;
     toolbar.classList.toggle('urd-toolbar-under', under);
     placeToolbar(under);
   };
@@ -5132,7 +5175,7 @@ function enhanceBlock(el, block, section, grid, host) {
     el.appendChild(pin);
   }
 
-  wireDrag(moveHandle, 'move');
+  if (moveHandle) wireDrag(moveHandle, 'move');
   for (const handle of sizeHandles) wireDrag(handle, 'resize', { edge: pullOf(handle) });
   // The whole block surface drags too, past a threshold so clicks stay clicks; editable text and handles are exempt.
   wireDrag(el, 'move', { surface: true });
@@ -6440,9 +6483,11 @@ function enhanceBlock(el, block, section, grid, host) {
         // In the Clean view a press is the published page's: no block is selected or dragged, and links, events and folds answer as for a visitor (urd.js).
         if (document.body.classList.contains('urd-chrome-off')) return;
         const target = eventTarget(event);
+        // In the phone layout a finger scrolls the page from a block and never drags it.
+        const finger = phoneLayout() && event.pointerType !== 'mouse';
         // Editable text is exempt only in the selected block; an unselected block drags from its text too, and a click writes where it was pressed (writeAt).
         if (target?.closest(EDITABLE_TEXT) && selectedBlockId === block.id && multiIds.size <= 1) {
-          if (mobile && !Number.isFinite(block.frames.mobile?.row) && event.button === 0) moveToDrag(event);
+          if (!finger && mobile && !Number.isFinite(block.frames.mobile?.row) && event.button === 0) moveToDrag(event);
           return;
         }
         // The cart and share buttons take two steps: a native click in the selected block, a drag and selection in an unselected one.
@@ -6459,8 +6504,9 @@ function enhanceBlock(el, block, section, grid, host) {
         if (foldPress && selectedBlockId === block.id && multiIds.size <= 1) return;
         // The plugin config panels are matched by class name, the reference plugins' old names included (the compatibility surface in SCHEMA.md).
         if (target?.closest('.urd-edit-toolbar, .urd-edit-resize, .urd-edit-rotate, button:not(.urd-cart-button), input, select, textarea, dialog, .urd-collection-editable, .urd-collection-image-edit, .urd-faq-q, .urd-cal-config, .urd-form-config, .urd-kal-config, .urd-skjema-config, .urd-kart-config')) return;
-        pressedText = !mobile && event.button === 0 && !event.shiftKey && !(multiIds.size > 1 && multiIds.has(block.id)) ? target?.closest(EDITABLE_TEXT) ?? null : null;
+        pressedText = !mobile && !phoneLayout() && event.button === 0 && !event.shiftKey && !(multiIds.size > 1 && multiIds.has(block.id)) ? target?.closest(EDITABLE_TEXT) ?? null : null;
         event.preventDefault();
+        if (finger) return;
       } else {
         pressedText = null;
         event.preventDefault();

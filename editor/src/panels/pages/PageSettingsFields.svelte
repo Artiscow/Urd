@@ -44,7 +44,7 @@
   /** The template's name is asked for over the admin, so the modal dialog steps aside first. */
   function saveTemplate() {
     const page = entry;
-    if (ed.pageSettingsPref === 'dialog') ed.closePageSettings();
+    if (ed.pageSettingsForm === 'dialog') ed.closePageSettings();
     ed.savePageAsTemplate(page);
   }
 

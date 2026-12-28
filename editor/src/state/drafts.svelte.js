@@ -3,6 +3,7 @@
  */
 import { ta } from '$engine/i18n.js';
 import { tickedNames, firstTab } from '../lib/saved-model.js';
+import { layoutState } from './layout.svelte.js';
 import { savedState } from './saved.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { updaterState } from './updater.svelte.js';
@@ -62,8 +63,8 @@ function keepPlace() {
 const keptPlace = readPlace();
 let pinned = $state(read(PINNED_KEY) === '1');
 let pill = $state(read(PILL_KEY) === '1');
-/** A pinned window stands open from the load, unless it was folded to its pill. */
-let open = $state(read(PINNED_KEY) === '1' && read(PILL_KEY) !== '1');
+/** A pinned window stands open from the load, unless it was folded to its pill or fills the phone layout's screen. */
+let open = $state(read(PINNED_KEY) === '1' && read(PILL_KEY) !== '1' && !layoutState.phoneLayout);
 let tab = $state('browser');
 /** Where the window was dragged to; null places it by its tab. */
 let place = $state(keptPlace.place);
@@ -127,7 +128,7 @@ function openDrafts({ tab: at, from = null, beside = false } = {}) {
 function closeDrafts() {
   if (!open) return;
   if (tab === 'saved') leaveSaved();
-  if (typeof document !== 'undefined' && document.activeElement?.closest?.('.drafts-window')) document.querySelector('[data-drafts-tab]')?.focus({ preventScroll: true });
+  if (typeof document !== 'undefined' && document.activeElement?.closest?.('.drafts-window')) document.querySelector('[data-drafts-tab], [data-opens-sheet="more"]')?.focus({ preventScroll: true });
   open = false;
 }
 
@@ -247,10 +248,11 @@ export function effects() {
 
 export const draftsState = {
   get draftsOpen() { return open; },
-  get draftsPinned() { return pinned; },
-  get draftsPill() { return pill; },
+  /** Pinned or folded to its pill, on the desktop alone: in the phone layout the window fills the screen. */
+  get draftsPinned() { return pinned && !layoutState.phoneLayout; },
+  get draftsPill() { return pill && !layoutState.phoneLayout; },
   get draftsTab() { return tab; },
-  get draftsPlace() { return place; },
+  get draftsPlace() { return layoutState.phoneLayout ? null : place; },
   get draftsAnchor() { return anchor; },
   get draftsLater() { return later; },
   /** Counts the openings after which the window takes the focus. */

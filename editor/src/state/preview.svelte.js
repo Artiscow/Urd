@@ -13,7 +13,9 @@ import { blocksState } from './blocks.svelte.js';
 import { bridgeState } from './bridge.svelte.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
+import { layoutState } from './layout.svelte.js';
 import { pageState } from './page.svelte.js';
+import { phoneState } from './phone.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { draftsState } from './drafts.svelte.js';
@@ -129,14 +131,31 @@ function deviceTip(d) {
 let stood = stoodOf(readStood(), ['desktop', 'mobile']);
 
 let deviceId = $state(stood.device ?? 'desktop');
+/** What the phone layout shows the page as, a choice of its own: `mobile` at the window's width by default, or `desktop` small. */
+let phoneShows = $state(stood.shows ?? 'mobile');
+/** The width the phone layout draws the desktop's page at, in px. */
+const SMALL_DESKTOP_W = 1280;
+/** The view chosen in the layout that stands. */
+const shownId = $derived(layoutState.phoneLayout ? phoneShows : deviceId);
 // A width dragged before the reload stands again.
 if (stood.width) freeWidth = stood.width;
+
+/** Shows the page as a device, in the layout that stands; a dragged width goes. */
+function showDevice(id) {
+  if (layoutState.phoneLayout) phoneShows = id;
+  else {
+    deviceId = id;
+    freeWidth = null;
+  }
+}
 
 /** Where the canvas is scrolled on its page, measured a moment after each scroll, and kept as the admin is left. */
 let canvasPlace = null;
 let canvasPlaceTimer = 0;
 
-let device = $derived(freeWidth
+let device = $derived(layoutState.phoneLayout
+  ? { id: phoneShows, width: phoneShows === 'mobile' ? (frameW || phoneTarget.width) : SMALL_DESKTOP_W, height: null, viewport: phoneShows }
+  : freeWidth
   ? { id: 'free', width: freeWidth, height: null, viewport: 'desktop' }
   : devices.find((d) => d.id === deviceId) ?? devices[0]);
 
@@ -160,7 +179,7 @@ let targetH = $derived(device.height ?? 0);
 
 // A pinned height fits both axes; otherwise the width drives the scale (see iframeH).
 let fitScale = $derived(previewScale(frameW, targetW, 'fit', frameH, targetH));
-let scale = $derived(zoomMode === 'manual' ? manualZoom : fitScale);
+let scale = $derived(zoomMode === 'manual' && !layoutState.phoneLayout ? manualZoom : fitScale);
 
 /** A zoom chosen in the zoom's menu, in per cent. */
 function setZoom(percent) {
@@ -175,9 +194,12 @@ function stepZoom(dir) {
   zoomMode = 'manual';
 }
 
+/** Whether the page stands in a drawn phone: in the phone view, but not in the phone layout, where it fills the room between the bars. */
+const phoneFrame = $derived(viewMode === 'mobile' && !layoutState.phoneLayout);
+
 /** The phone's status bar over the page in «Outline with island» (ADR-0038 decision 7), in the page's pixels: the page stands under it. */
 const STATUS_H = 50;
-let statusH = $derived(viewMode === 'mobile' && shellState.phoneView === 'island' ? STATUS_H : 0);
+let statusH = $derived(phoneFrame && shellState.phoneView === 'island' ? STATUS_H : 0);
 
 // A size with a height stands the iframe in that height, the stage's bottom edge the fold; otherwise the iframe is made taller to fill the panel at its scale.
 let iframeH = $derived((targetH > 0 ? targetH : (scale > 0 ? frameH / scale : frameH)) - statusH);
@@ -211,7 +233,10 @@ function onIframeLoad() {
   const round = canvasRound;
   clearTimeout(coverWait);
   coverWait = setTimeout(() => { if (round === canvasRound) liftCover(); }, CANVAS_WAIT);
-  iframeEl?.contentWindow?.addEventListener('scroll', () => {
+  const win = iframeEl?.contentWindow;
+  win?.addEventListener('scroll', () => {
+    // The phone layout's bars follow the page's scroll, measured on screen.
+    if (layoutState.phoneLayout) phoneState.pageScrolled({ top: win.scrollY * scale, max: (win.document.documentElement.scrollHeight - win.innerHeight) * scale });
     clearTimeout(canvasPlaceTimer);
     canvasPlaceTimer = setTimeout(() => {
       const top = canvasTop(iframeEl?.contentDocument);
@@ -257,6 +282,7 @@ function onIframeLoad() {
     onCtxClose: canvasBarState.onCtxClose,
     onCtxHold: canvasBarState.onCtxHold,
     onCtxHover: canvasBarState.onCtxHover,
+    onPageTap: phoneState.pageTapped,
     onBlockMenu: pageState.onBlockMenu,
     onSectionMenu: pageState.onSectionMenu,
     onBlockDesign: pageState.onBlockDesign,
@@ -387,6 +413,7 @@ async function answerReady() {
   bridge?.sendViewport(viewMode, { startup: true });
   // The zoom is sent on every ready handshake, so the handles are counter-scaled to admin size from the first render.
   bridge?.sendZoom(scale / (shellState.adminTextSize / 100));
+  bridge?.sendAdminLayout(phoneState.canvasLayout);
   collectionsState.pushCollectionsToPreview();
   templatesState.pushTemplatesToPreview();
   // A copy made on another page pastes on this one.
@@ -464,7 +491,7 @@ function onLinkEdit(msg) {
 function reloadPreview() {
   if (!iframeEl) return;
   coverCanvas();
-  iframeEl.src = iframeEl.src;
+  iframeEl.contentWindow.location.reload();
 }
 
 /** The panel's place in the list while Clean view has it hidden. */
@@ -497,11 +524,8 @@ function startLook({ part, name, from = '', when = '', page = null, site = null,
   shellState.toolMenu = null;
   pageState.dropFits();
   lookTurns += 1;
-  look = { part, name, from, when, page, site, mine, both, showing: 'saved', pageId: pageState.pageId, device: look?.device ?? deviceId };
-  if (phone) {
-    deviceId = 'mobile';
-    freeWidth = null;
-  }
+  look = { part, name, from, when, page, site, mine, both, showing: 'saved', pageId: pageState.pageId, device: look?.device ?? shownId };
+  if (phone) showDevice('mobile');
   sendLooked();
 }
 
@@ -515,10 +539,7 @@ function showLooked(showing) {
 /** «Back to mine»: this browser's version in the canvas again, with its handles as the Clean view has them. */
 function endLook() {
   if (!look) return;
-  if (deviceId !== look.device) {
-    deviceId = look.device;
-    freeWidth = null;
-  }
+  if (shownId !== look.device) showDevice(look.device);
   look = null;
   lookTurns += 1;
   bridge?.setLooking(false);
@@ -535,8 +556,11 @@ async function toggleChrome() {
   bridge?.sendChrome(chromeVisible);
   // The Clean view shows the page as a visitor sees it: the element menu closes with the handles.
   if (!chromeVisible) pageState.blockMenu = null;
-  if (!chromeVisible) return;
   await tick();
+  // The focus goes to the way back, and from there to what opens the Clean view, unless it stands on something seen.
+  const at = document.activeElement;
+  if (!at || at === document.body || !at.checkVisibility()) document.querySelector(chromeVisible ? '[data-opens-preview], [data-opens-sheet="more"]' : '.chrome-restore')?.focus();
+  if (!chromeVisible) return;
   // The panel has no scroll range until the browser has laid it out again, so the restore waits for a frame.
   requestAnimationFrame(() => { if (shellState.panelEl) shellState.panelEl.scrollTop = panelScroll; });
 }
@@ -549,6 +573,7 @@ export function effects() {
     const keep = () => keepStood({
       page: pageState.pageId,
       device: deviceId,
+      shows: phoneShows,
       width: freeWidth,
       sectionId: pageState.activeSectionId ?? null,
       blockId: pageState.selectedBlock?.blockId ?? null,
@@ -652,8 +677,8 @@ export const previewState = {
   get devices() { return devices; },
   set devices(v) { devices = v; },
   deviceTip,
-  get deviceId() { return deviceId; },
-  set deviceId(v) { deviceId = v; freeWidth = null; },
+  get deviceId() { return shownId; },
+  set deviceId(v) { showDevice(v); },
   get phonePref() { return phonePref; },
   setPhonePref,
   PHONE_SIZES,
@@ -684,6 +709,7 @@ export const previewState = {
   stepZoom,
   get iframeH() { return iframeH; },
   get statusH() { return statusH; },
+  get phoneFrame() { return phoneFrame; },
   set iframeH(v) { iframeH = v; },
   get stageW() { return stageW; },
   set stageW(v) { stageW = v; },

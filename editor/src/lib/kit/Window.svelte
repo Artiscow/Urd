@@ -9,7 +9,10 @@
   import { ICONS } from '../icons.js';
   import IconButton from './IconButton.svelte';
   import ScrollArea from './ScrollArea.svelte';
-  let { name, place = null, anchor = null, width = 420, onmove, onclose, aside = undefined, tools = undefined, bare = false, children, class: own = '', el = $bindable(null) } = $props();
+  let { name, place = null, anchor = null, width = 420, onmove, onclose, aside = undefined, tools = undefined, bare = false,
+    /* The phone layout's form, which fills the screen and stands still. */
+    full = false,
+    children, class: own = '', el = $bindable(null) } = $props();
 
   /** The window's own size, and the chrome's zoom it is drawn at (.float-window): its place is on screen and set in its own px. */
   let size = $state({ w: width, h: 320 });
@@ -27,7 +30,7 @@
   });
 
   function dragHead(event) {
-    if (event.button !== 0 || event.target.closest('button, input, label')) return;
+    if (full || event.button !== 0 || event.target.closest('button, input, label')) return;
     event.preventDefault();
     const start = { x: event.clientX, y: event.clientY, left: pos.left, top: pos.top };
     dragging = true;
@@ -38,11 +41,11 @@
 <svelte:window onresize={() => { view = { w: innerWidth, h: innerHeight }; }} />
 
 <!-- A frame is no `.kit` part itself, only its head, so contents the kit has not taken over yet keep their look in it -->
-<div class="float-window {own}" class:dragging role="dialog" aria-label={name} bind:this={el}
-  style="left: {pos.left / zoom.value}px; top: {pos.top / zoom.value}px; width: {Math.min(width, (view.w - 16) / zoom.value)}px" transition:menuMotion>
+<div class="float-window {own}" class:dragging class:full role="dialog" aria-label={name} bind:this={el}
+  style={full ? undefined : `left: ${pos.left / zoom.value}px; top: ${pos.top / zoom.value}px; width: ${Math.min(width, (view.w - 16) / zoom.value)}px`} transition:menuMotion>
   <!-- svelte-ignore a11y_no_static_element_interactions -->
   <div class="kit float-head" onpointerdown={dragHead}>
-    <span class="grip" aria-hidden="true">{@html ICONS.grip}</span>
+    {#if !full}<span class="grip" aria-hidden="true">{@html ICONS.grip}</span>{/if}
     <h2>{name}</h2>
     {@render aside?.()}
     <span class="space"></span>
@@ -69,6 +72,14 @@
     font-family: var(--urd-font-ui);
   }
 
+  .float-window.full {
+    inset: 0;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
   .float-head {
     flex: none;
     display: flex;
@@ -80,6 +91,14 @@
     cursor: grab;
     touch-action: none;
     user-select: none;
+  }
+
+  .full > .float-head {
+    min-height: 56px;
+    padding: 0 4px 0 16px;
+    border-bottom: 1px solid var(--urd-wash-2);
+    cursor: default;
+    touch-action: auto;
   }
 
   .dragging .float-head {

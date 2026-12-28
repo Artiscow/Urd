@@ -21,7 +21,6 @@
       ".grad-stop .cp-swatch:not(.pop *)",
       ".pp-way.pp-way-stack",
       ".setup-card",
-      ".palcells .cp-swatch:not(.pop *)",
       "button, .ghost",
       "button:hover:not(:disabled), .ghost:hover",
       ".tool-pop",
@@ -72,11 +71,13 @@
   "shell/PersonMenu.svelte": { "opens": ["tool-pop person-pop"] },
   "shell/PlaceField.svelte": { "button": 1, "opens": ["pf-pop"] },
   "shell/Rail.svelte": { "button": 3, "opens": ["rail-menu"] },
+  "shell/PublishMenu.svelte": { "button": 5 },
   "shell/RedirectsDialog.svelte": { "opens": ["rd-overlay dx dx-large"] },
   "shell/SaveState.svelte": { "button": 1 },
   "shell/SearchBar.svelte": { "button": 2, "opens": ["ss-box", "ss-results"] },
   "shell/SetupWizard.svelte": { "opens": ["setup-card"] },
-  "shell/TopBar.svelte": { "button": 14, "opens": ["tool-pop device-pop", "tool-pop zoom-pop", "tool-pop publish-pop"] },
-  "shell/UndoButtons.svelte": { "button": 2, "opens": ["tool-pop steps-pop"] },
+  "shell/StepsList.svelte": { "button": 2 },
+  "shell/TopBar.svelte": { "button": 9, "opens": ["tool-pop device-pop", "tool-pop zoom-pop", "tool-pop publish-pop"] },
+  "shell/UndoButtons.svelte": { "opens": ["tool-pop steps-pop"] },
   "preview-edit.js, in the engine": { "button": 19, "field": 2, "opens": ["urd-layout-menu", "urd-add-block-menu", "urd-abm-pane", "urd-preset-menu", "urd-hidden-list"] }
 }

@@ -14,7 +14,7 @@
 
   const look = $state(lookFrom(location.search, { light: matchMedia('(prefers-color-scheme: light)').matches }));
   $effect.pre(() => {
-    drawLook(document.documentElement, deriveTokens(THEMES[look.theme][look.scheme]), { density: look.density, smallTabs: look.tabs });
+    drawLook(document.documentElement, deriveTokens(THEMES[look.theme][look.scheme]), { density: look.density, smallTabs: look.tabs, touch: matchMedia('(pointer: coarse)').matches });
   });
   $effect(() => history.replaceState(null, '', `${addressOf(look)}${location.hash}`));
 

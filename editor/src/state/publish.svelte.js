@@ -818,6 +818,13 @@ async function publishOnce({ parts = null } = {}) {
   }
 }
 
+/** What the Publish button's count says to a screen reader: what waits, or, where parts are kept for later, what is ticked to go. */
+const goingWords = $derived.by(() => {
+  const n = pick.kept.length ? pick.going.size : historyState.unpublished.length;
+  if (pick.kept.length) return ta(n === 1 ? 'publish.going.one' : 'publish.going', { n });
+  return ta(n === 1 ? 'publish.waiting.one' : 'publish.waiting', { n });
+});
+
 /** What the other parts read and write through. */
 export const publishState = {
   materializeField,
@@ -836,6 +843,7 @@ export const publishState = {
   get publishGoing() { return pick.going; },
   get publishForced() { return pick.forced; },
   get publishKept() { return pick.kept; },
+  get goingWords() { return goingWords; },
   get mediaRootCount() { return mediaRootCount; },
   get mediaBusy() { return mediaBusy; },
   loadMediaFiles,

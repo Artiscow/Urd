@@ -90,10 +90,8 @@
     background: transparent;
   }
 
-  @media (pointer: coarse) {
-    .btn-icon {
-      --urd-icon: 20px;
-      --urd-icon-line: 1.2;
-    }
+  :global([data-admin-touch='on']) .btn-icon {
+    --urd-icon: 20px;
+    --urd-icon-line: 1.2;
   }
 </style>

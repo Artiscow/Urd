@@ -99,6 +99,15 @@
     height: var(--urd-control);
   }
 
+  /* In a row each part is as high as the parts of any other choice there */
+  :global(.row) .tabs.views {
+    height: auto;
+  }
+
+  :global(.row) .tabs.views button {
+    min-height: var(--urd-part);
+  }
+
   .view {
     position: relative;
     display: flex;

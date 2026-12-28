@@ -43,10 +43,10 @@ async function loadAllPageMetas() {
 async function openPageSettings(id) {
   const opening = pageSettingsFor === null;
   pageSettingsFor = id;
-  if (shellState.pageSettingsPref === 'step') {
+  if (shellState.pageSettingsForm === 'step') {
     shellState.activePanel = 'pages';
   }
-  if (shellState.pageSettingsPref === 'table') {
+  if (shellState.pageSettingsForm === 'table') {
     if (!previewState.chromeVisible) previewState.toggleChrome();
     if (opening) await loadAllPageMetas();
     return;

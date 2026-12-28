@@ -62,7 +62,9 @@
     .tick-box:disabled::after { background: GrayText; }
   }
 
-  @media (pointer: coarse) {
-    .tick-box::before { content: ''; position: absolute; inset: calc((16px - 44px) / 2); }
+  :global([data-admin-touch='on']) .tick-box::before {
+    content: '';
+    position: absolute;
+    inset: calc((16px - 44px) / 2);
   }
 </style>

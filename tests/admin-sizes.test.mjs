@@ -84,7 +84,7 @@ test('the kit\'s single-line rows take «Density»: a fold\'s head, a row and a 
 
 test('an icon button is a square of the controls\' height, 32 px, and 44 px on touch', () => {
   assert.match(APP, /--urd-control: 32px;/);
-  assert.match(APP, /@media \(pointer: coarse\) \{\s*:root \{ --urd-control: 44px;/);
+  assert.match(APP, /:root\[data-admin-touch="on"\] \{ --urd-control: 44px;/);
   assert.match(rule('lib/kit/IconButton.svelte', '.btn-icon'), /width: var\(--urd-control\);\s*height: var\(--urd-control\);/);
   const own = FILES.flatMap((f) => rulesOf(f).filter(([sel, body]) => /\.btn-icon/.test(sel) && f !== 'lib/kit/IconButton.svelte' && /(?<![-\w])(?:width|height):/.test(body)).map(([sel]) => `${f} ${sel}`));
   assert.deepEqual(own, [], 'and no rule outside the kit gives one another size');

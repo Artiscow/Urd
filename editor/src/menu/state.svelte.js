@@ -6,6 +6,7 @@ import { MENU_FORMS, FOLDS_MODES, EXTRA_MODES, SHORTCUTS_MODES, DESIGN_CHOICES, 
 import { earlierDefaultWrites } from '../lib/admin-designs.js';
 import { folds } from '../lib/folds.svelte.js';
 import { chromeZoom } from '../lib/chrome-zoom.js';
+import { layoutState } from '../state/layout.svelte.js';
 
 /**
  * The form a menu opens in («Where the menu opens»), kept in the browser; the button in the menu's head switches between wide and it for the session.
@@ -74,7 +75,7 @@ export function roomForWide() {
 
 /** Whether the floating menu stands wide: chosen wide, with the room for it, and not given way to one column beside its block. */
 export function menuIsWide() {
-  return menu.wide && roomForWide() && !menu.cramped;
+  return menu.wide && !layoutState.phoneLayout && roomForWide() && !menu.cramped;
 }
 
 /** A choice kept only where it differs from its default, the list's first. */
@@ -120,9 +121,9 @@ export function setShortcutsPref(v) {
   keep(SHORTCUTS_KEY, menu.shortcutsPref, SHORTCUTS_MODES);
 }
 
-/** Whether the menu opens docked in the panel column rather than beside the block. */
+/** Whether the menu opens docked in the panel column rather than beside the block, as it always does in the phone layout, whose panel is its sheet. */
 export function menuDocked() {
-  return menu.formPref === 'docked' || menu.formPref === 'docked-tabs';
+  return layoutState.phoneLayout || menu.formPref === 'docked' || menu.formPref === 'docked-tabs';
 }
 
 /** How the areas are laid out now: two columns while the menu stands wide, one area at a time behind tabs in the forms with tabs, else under each other. */

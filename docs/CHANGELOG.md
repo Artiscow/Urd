@@ -8,6 +8,38 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.6 - The shell on a phone - 28 December 2026
+
+- The admin had one layout, made for a computer, at every width. In a window under 600 px wide or under 500 px high it takes a phone layout: a top bar with the page's name, the search, undo, redo and «Publish», and six destinations along the bottom, «More» the sixth (`lib/layout.js`, `state/layout.svelte.js`, `state/phone.svelte.js`).
+- What a destination, a block's settings, «Publish» or «More» opens stands in a sheet over the page's lower half, above the tab bar. A finger on its tip pulls it taller or closes it, a tap on the tip does the same, and so do Escape and the phone's Back (`Sheet.svelte` and `SheetTip.svelte`, two new pieces on the UI kit's page).
+- In a window 600 px wide or wider, as a phone on its side, what opens stands beside the page at full height: a destination at the left with a cross, «Publish» at the right without one.
+- «More» holds the person's menu, how the page is shown, Preview, Drafts, Steps, «Shop · v1.1» as an outline, Urd settings and Help, with «Log out» last. Steps, Help and the person open inside the sheet, with «More» as the way back; Drafts and Urd settings fill the screen. «Who can publish» is an outline until the Access tab is built.
+- Where the page would keep less than about 200 px between the bars, both slide away as it is scrolled down, and come back on a scroll up of more than 40 px.
+- On the page, a tap selects a block and opens its settings, while a finger's scroll no longer selects or drags. The block's bar holds its name, which leads to the section, «Design» and «More», and the page scrolls so the block and its bar stand clear of the sheet (`phone-layout.js` in the engine, the messages `urd-admin-layout` and `urd-page-tap`).
+- Collections, a page's settings and the CSV import take the forms that fit the sheet, whatever form is chosen for a computer, and the choice stays as it is.
+- The Publish menu and the list of steps are components of their own (`PublishMenu.svelte`, `StepsList.svelte`), since both layouts draw them.
+- When Preview was left, the focus was lost. It goes to «Back to editing» as Preview opens, and back to what opened it, on a computer too.
+- BACKLOG: the step is delivered, and what the open steps say exists today follows it. «Who can publish» as a row on a phone stands under the person's menu, and how a finger moves a block under «Touch-friendliness for the admin».
+
+The independent review before the commit found these:
+
+1. A long page name pushed «Publish» out of the top bar. The name gives way.
+2. With «Text size» over 100 %, the search's sheet and the windows opened from a sheet were enlarged twice. They are enlarged once.
+3. With the phone on its side, the menu under «More» on a block's bar closed as soon as it opened. It stays, and the settings beside the page stay with it.
+4. When the window grew from the phone's size to a computer's, a block's settings were left docked for one who has the floating menu. They close.
+5. A sheet pulled down to close vanished at once. It slides out from where the finger let go.
+6. With «Toolbar size» on Small, the buttons on a section's bar were 37 px on a phone. They are 44 px.
+7. While a saved draft was looked at, a destination opened a sheet in which nothing could be pressed. The destinations, Preview and Steps rest until the draft is closed, and «More» and «Publish» work.
+8. After a reload in a window made wider, the page stood in the phone view the phone layout had shown it in. The view chosen for a computer comes back.
+9. At a larger «Text size» the search's sheet ran ahead of the finger, and Urd settings in the panel lost its place.
+10. The number each status line gets was read by the same effect that raised it, which could have gone round without end. It is raised without being read.
+11. A finger that scrolled from a bare spot on the page could begin a frame that selects blocks. A frame is drawn with a mouse alone in the phone layout.
+
+Trying these out in the browser found two more:
+
+1. In a block's settings beside the page, its name stood one letter to a line, squeezed by the buttons in the head. The buttons take a line of their own where the name needs the room.
+2. At 320 px, «Nettsted» in Norwegian and two words in Turkish ran into the ones beside them along the bottom. A destination with a longer word takes the room it needs.
+
 ### 0.7.0.121 - Bug Fixes: CodeQL's three alerts, and a browser test that gave up while its browser was starting - 28 December 2026
 
 - CodeQL raised two «Unvalidated dynamic method call» alerts: the pages that show the canvas's pieces on the UI kit's page ran whatever name stood as the scene in their address. They run only a scene they have, and name one they have not (`askedScene` in `editor/kit/scene.js`).

@@ -76,7 +76,7 @@ test('each document the canvas or the live phone is asked for is a round of cove
   assert.match(preview, /const round = canvasRound;\s*clearTimeout\(coverWait\);\s*coverWait = setTimeout\(\(\) => \{ if \(round === canvasRound\) liftCover\(\); \}, CANVAS_WAIT\);/, 'a canvas that never answers lets its cover go, an earlier round\'s wait never');
   assert.match(preview, /function liftCover\(\) \{\s*if \(!canvasCovered\) return;\s*canvasCovered = false;\s*pageState\.fitMissingPhoneHeights\(\);/, 'the hidden phone preview waits for the cover to lift, once a round');
   assert.equal((preview.match(/fitMissingPhoneHeights\(\)/g) ?? []).length, 1, 'and is asked for nowhere else');
-  assert.match(preview, /coverCanvas\(\);\s*iframeEl\.src = iframeEl\.src;/, 'a canvas loaded again is covered again');
+  assert.match(preview, /coverCanvas\(\);\s*iframeEl\.contentWindow\.location\.reload\(\);/, 'a canvas loaded again is covered again');
   const stage = editorFile('shell/PreviewStage.svelte');
   assert.match(stage, /\$effect\.pre\(\(\) => \{\s*void src;\s*untrack\(\(\) => ed\.coverCanvas\(\)\);\s*\}\);/, 'another page asked for is a new round, covered before the frame loads it');
   assert.match(stage, /<CanvasCover covered=\{ed\.canvasCovered\} step=\{ed\.canvasStep\} look=\{ed\.canvasCover\} \/>/);

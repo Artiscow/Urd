@@ -1,6 +1,6 @@
 <script>
   /**
-   * Urd's own settings in a modal dialog, as «Settings window» asks: the sections beside their rows, or the sheet.
+   * Urd's own settings in a modal dialog: the sections beside their rows, the sheet, or a phone's whole screen.
    * It opens where it was left (keep-place.js).
    */
   import { getContext } from 'svelte';
@@ -12,6 +12,7 @@
   import Button from '../lib/kit/Button.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
+  import ScrollArea from '../lib/kit/ScrollArea.svelte';
   import { visibleGroups, inBands } from '../lib/settings-model.js';
   import { settingsContext } from '../state/admin-design.svelte.js';
   import { keepPlace, recall, remember } from './keep-place.js';
@@ -42,7 +43,7 @@
 
   /** Every way of closing ends here: the focus goes back to what had it, or to the gear when that is gone, and the shortcut sheet opens if asked for. */
   function onClosed() {
-    const back = opener instanceof HTMLElement && opener.isConnected && opener !== document.body ? opener : document.querySelector('.rail-gear');
+    const back = opener instanceof HTMLElement && opener.isConnected && opener !== document.body ? opener : document.querySelector('.rail-gear, [data-opens-sheet="more"]');
     back?.focus({ preventScroll: true });
     onclose?.();
     if (toKeys) ed.openShortcuts();
@@ -153,10 +154,26 @@
 {/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-<dialog class="st-overlay dx dx-large" bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-labelledby="st-title" onclose={onClosed}
+<dialog class="st-overlay dx dx-large" class:full={ed.phoneLayout} bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-labelledby="st-title" onclose={onClosed}
   onpointerdown={(e) => (downOnBackdrop = e.target === e.currentTarget)}
   onclick={(e) => downOnBackdrop && e.target === e.currentTarget && close()}>
-  {#if ed.settingsPlace === 'sheet'}
+  {#if ed.phoneLayout}
+    <div class="st-card st-full">
+      <header class="st-full-head">
+        <h2 id="st-title">{ta('settings.title')}</h2>
+        <IconButton quiet icon={ICONS.cross} label={ta('ui.close')} onclick={close} />
+      </header>
+      <ScrollArea class="st-full-area" {@attach keepPlace('panel', query)}>
+        <div class="st-full-rows">
+          <SearchField label={ta('settings.find')} bind:value={query} />
+          <SettingsBody place="panel" {query} />
+          {@render keys()}
+          <UpdatesLink />
+          <span class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</span>
+        </div>
+      </ScrollArea>
+    </div>
+  {:else if ed.settingsPlace === 'sheet'}
     <div class="st-card st-sheet">
       <div class="st-head">
         <h2 id="st-title">{ta('settings.title')}</h2>
@@ -257,6 +274,54 @@
     border: 1px solid var(--urd-wash-4);
     border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-window);
+  }
+
+  /* In the phone layout: the whole screen, its head as high as the top bar and its rows scrolling under it */
+  .st-overlay.full {
+    padding: 0;
+  }
+
+  .st-overlay.full[open] {
+    place-items: stretch;
+  }
+
+  .st-full {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .st-full-head {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: 8px;
+    box-sizing: border-box;
+    height: 56px;
+    padding: 0 4px 0 16px;
+    border-bottom: 1px solid var(--urd-wash-2);
+  }
+
+  .st-full-head h2 {
+    flex: 1;
+    margin: 0;
+    font-size: var(--urd-text-title);
+    font-weight: 600;
+  }
+
+  .st-full > :global(.st-full-area) {
+    flex: 1;
+  }
+
+  .st-full-rows {
+    display: grid;
+    align-content: start;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.7rem;
+    padding: 12px 16px 24px;
   }
 
   /* The dialog: the sections down the left on the darker ground, the rows at the right in their own scroll */

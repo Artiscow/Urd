@@ -370,7 +370,7 @@ test('what the law asks marks Site on the rail and its Legal tab, each told to a
   assert.match(rail, /\{@const legal = dest\.id === 'site' && ed\.legal\?\.dot === true\}/);
   assert.match(rail, /\{#if legal\}<span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
   assert.match(src('shell/DestTabs.svelte'), /\{#if id === 'legal' && ed\.legal\?\.dot === true\}<span class="dest-mark" aria-hidden="true"><\/span><span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
-  assert.equal((src('settings/SettingsDialog.svelte').match(/<UpdatesLink \/>/g) ?? []).length, 2, 'the window and the sheet');
+  assert.equal((src('settings/SettingsDialog.svelte').match(/<UpdatesLink \/>/g) ?? []).length, 3, 'the window, the sheet and the phone layout\'s whole screen');
   assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesLink \/>/, 'and the panel');
   assert.match(src('settings/UpdatesLink.svelte'), /ed\.settingsOpen = false;\s*ed\.openPanel\('update'\);/);
 });
