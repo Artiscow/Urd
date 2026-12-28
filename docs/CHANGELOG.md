@@ -8,6 +8,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.19 - Menus, windows, pickers and help cards as pieces of the kit, its third level - 28 December 2026
+
+- A menu, a window, a panel's head, the search's list, an empty list and an error each had a look where it was drawn. Each is one component in `editor/src/lib/kit/`, built from the kit's controls and rows, and stands on the kit's page. The menus and windows the admin still draws by hand move over with the steps that rebuild their place, and those no step named are written into BACKLOG.
+- The pickers for a date, a colour, an icon and a mark, and the dropdowns, each had a pop-up of its own, with its own way of finding its place and of closing. They share one (`PopUp.svelte`), the window for choosing a design stands in the kit's (`Dialog.svelte`), and all have the kit's fields, tabs and buttons.
+- The colour picker was 236 px wide, with the opacity's number under the code. It is 288 px, and the number stands beside the slider.
+- The tooltip was dark on light in the dark themes, with the shortcut in the same letters as the words. It stands on the panels' raised colour with an edge, at 14 px, and the shortcut after it in the fixed-width letters.
+- A help card's edge was hard to see over the page, and one point stood as a list of one. It has the clear edge and the kit's corners, and one point stands as a paragraph.
+- The Drafts window's edge was faint over the page too. It is the kit's window, with the clear edge and 420 px wide.
+- An empty list said so in a dashed box. It says it in quiet words, and has a sunk box only where a button stands in it.
+- The admin kept an empty strip of 10 px at its right edge, for a scrollbar it never has, and the strip cut the edge of the Drafts window. The strip is gone.
+- A part that comes later had no piece. `Coming.svelte` draws it as an outline with its version, in a colour of its own in every theme (`coming` in `admin-themes.js`).
+- «Fold» had no arrow. The set of icons has two against a line, to the left and to the right.
+- The tooltip of «On this site» in the colour picker was a long explanation. It says what the colours are.
+- ADR-0016 decision 1 has the empty state and the error line in the kit's folder, and ADR-0038 decision 3 says which edge floats over the panels and which over the page. `editor/ADMIN-RULES.md` names the design picker's new place.
+- `tests/pop-up.test.mjs` holds where a pop-up stands, how the focus comes back and which edge it has, and `tests/panel-language.test.mjs` that a frame of the kit leaves its contents their own look.
+- On a phone whose browser had zoomed out to a page wider than its window, a help card opened outside the window. It measures the page's own window.
+- On a phone, a long help card covered its «?» and almost the whole window, so only a thin edge around it closed it. It stands over or under its «?», where the room is larger, and scrolls inside, so a second press on the «?» closes it.
+- BACKLOG: the step is delivered. What was chosen where the boards differ stands in `docs/backlog/0.7.43-admin-redesign.md`.
+
+The independent review before the commit found these:
+
+1. A menu that the mouse had opened beside its row closed when the row was pressed. The press goes into the menu, and the next one closes it.
+2. A press on the magnifier in the icon picker gave no caret, and one on a switch's words in a pop-up did not turn it. A pop-up keeps a press only from a label that stands around the pop-up itself.
+3. Escape with the date picker open in the table of entries closed the table too, and with the list of pages open in the question about a deleted page it cancelled the question. In a browser that does not place pop-ups itself, Escape in a colour picker over the picture editor also threw the picture's edits away. A pop-up and a help card close alone.
+4. A second press on a «?» left its help card open, and with the keyboard a press on another «?» only closed the first card. The first closes its card, and the second opens its own.
+5. A «?» did not say to a screen reader whether its card was open. It says so, and names the card, whose words are marked to be read out.
+6. In the search's list, the mark went back to the first row when a row was pinned. It stays on its row until the words or the tab change.
+7. In the colour picker, the focus was lost when a saved colour was removed, a drag the browser broke off went on, and a late answer about the colours in use could replace a newer one. The focus goes to the next colour, the drag ends (`editor/src/lib/follow-pointer.js`, which the kit's window uses too), and only the newest answer counts.
+8. A choice in a dropdown inside a menu closed the whole menu. It closes the list alone, and the focus goes back to the dropdown.
+9. The margin beside an error line, the spacing of a menu's rows and the splitting of a shortcut's keys each stood in two or three places. Each stands in one.
+10. The kit's page drew one «?» with a class that no longer exists, and two tests and a comment named old places. They follow.
+11. The new tests of presses and keys read the code's text. The rules are functions in `editor/src/lib/pop-rules.js`, and `tests/pop-up.test.mjs` calls them and opens a help card.
+
 ### 0.7.43.5.18 - Every panel on the kit's rows, and the older rows taken away - 28 December 2026
 
 - Every panel, window and menu of the admin drew its rows from an older set, and the approved ones stood on the kit's page alone. They all take them from `editor/src/lib/kit/`. Of `lib/rows/`, only the empty state and the error line are left, and `lib/Choice.svelte` and `lib/LinkField.svelte` are gone.

@@ -2,7 +2,7 @@
   /* The Nav panel's «Scrolling and pages» fold: what the bar does as the page scrolls, the pages the menu shows on, and the pull tab's design. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
-  import MarkPicker from '../../lib/MarkPicker.svelte';
+  import MarkPicker from '../../lib/kit/MarkPicker.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';

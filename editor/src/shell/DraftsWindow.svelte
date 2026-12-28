@@ -9,15 +9,13 @@
   import { timeAgo } from '../lib/time-ago.js';
   import { thumbThemeStyle } from '../lib/thumb-theme.js';
   import { menuMotion, rowMotion } from '../lib/motion.svelte.js';
-  import FloatWindow from '../lib/FloatWindow.svelte';
+  import Window from '../lib/kit/Window.svelte';
   import SavedRows from '../lib/SavedRows.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
-  import EmptyState from '../lib/rows/EmptyState.svelte';
-  import { adminIcon } from '$engine/admin-icons.js';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
   const ed = getContext('urd-editor');
 
-  const GRIP = adminIcon('grip');
   /** The three tabs, each with the colour of where its changes stand. */
   const TABS = [
     { id: 'browser', word: 'drafts.tab.browser', tone: 'browser' },
@@ -233,12 +231,9 @@
 </script>
 
 {#if ed.draftsOpen}
-  <FloatWindow label={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} class="drafts-window" bind:el={windowEl}>
-    {#snippet head()}
-      <span class="dw-grip" aria-hidden="true">{@html GRIP}</span>
-      <h2 class="dw-title">{ta('panel.drafts')}</h2>
-      <span class="wip-tag" data-tip={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>
-      <span class="dw-space"></span>
+  <Window name={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} onclose={() => ed.closeDrafts()} bare class="drafts-window" bind:el={windowEl}>
+    {#snippet aside()}<span class="wip-tag" data-tip={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>{/snippet}
+    {#snippet tools()}
       {#if ed.draftsPlace}
         <IconButton icon={ICONS.reset} quiet label={ta('drafts.backToTab')} onclick={() => ed.resetDraftsPlace()} />
       {/if}
@@ -248,7 +243,6 @@
       </span>
       <IconButton icon={ICONS.foldPill} quiet label={ta('drafts.pill')} onclick={() => ed.foldDraftsToPill()} />
       <IconButton icon={ed.draftsPinned ? ICONS.pinOn : ICONS.pin} quiet label={ta('drafts.pin')} pressed={ed.draftsPinned} onclick={() => ed.setDraftsPinned(!ed.draftsPinned)} />
-      <IconButton icon={ICONS.cross} quiet label={ta('ui.close')} onclick={() => ed.closeDrafts()} />
     {/snippet}
 
     {#if moreOpen}
@@ -354,7 +348,7 @@
         <button type="button" class="ghost dw-history" onclick={openHistory}>{@html ICONS.panel_history}<span>{ta('drafts.openHistory')}</span></button>
       </div>
     {/if}
-  </FloatWindow>
+  </Window>
 {:else if ed.draftsPill}
   <!-- Folded: the counts and the dot in the canvas's corner; a press opens the window where it stood -->
   <button type="button" class="drafts-pill" data-tip={ta('drafts.pillOpen')} aria-label={[ta('drafts.pillOpen'), ed.draftsWaiting ? ta(ed.draftsWaiting === 1 ? 'save.waiting.one' : 'save.waiting', { n: ed.draftsWaiting }) : '', ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'saved.news.one' : 'saved.news', { n: ed.draftsFresh }) : ''].filter(Boolean).join(', ')}
@@ -372,17 +366,6 @@
   .tone-saved { --tone: var(--urd-color-accent); }
   .tone-live { --tone: var(--urd-color-ok); }
 
-  .dw-grip {
-    display: inline-flex;
-    opacity: 0.45;
-  }
-
-  .dw-title {
-    margin: 0;
-    font-size: 0.95rem;
-    font-weight: 600;
-  }
-
   /* While Drafts is being finished: a striped tag after its name */
   .wip-tag {
     display: inline-flex;
@@ -397,10 +380,6 @@
     line-height: 1.3;
     cursor: help;
     word-spacing: var(--urd-small-word);
-  }
-
-  .dw-space {
-    flex: 1 1 auto;
   }
 
   .dw-more-wrap {
@@ -475,7 +454,7 @@
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
-  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     display: inline-flex;
     align-items: center;
     gap: 0.4rem;
@@ -489,7 +468,7 @@
     cursor: pointer;
   }
 
-  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     color: var(--urd-color-text);
@@ -536,7 +515,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     padding: 0.1rem 0.3rem;
     border: 0;
     background: none;
@@ -569,7 +548,7 @@
     flex: none;
   }
 
-  .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     display: flex;
     flex: 1 1 auto;
     align-items: center;
@@ -691,7 +670,7 @@
   }
 
   /* Folded: a pill in the canvas's corner */
-  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     position: fixed;
     right: 16px;
     bottom: 16px;

@@ -764,7 +764,7 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
   const element = readFileSync(new URL('../editor/src/menu/ElementMenu.svelte', import.meta.url), 'utf8');
   // The heading holds the drawings, so an area holding nothing else still stands, in the tabbed menu too.
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.emenu-tabbed \.emenu-head:not\(:has\(\.help-chip, \.cap-icons\)\)/);
+  assert.match(css, /\.emenu-tabbed \.emenu-head:not\(:has\(\.cap-icons\)\)/);
   assert.match(element, /:scope > \.emenu-head \.cap-icons'\);/, 'and its tab stays');
   // The element menu's own areas end with the way to add; the small panels, the search's copy and a section's menu never draw it.
   assert.equal((element.match(/counts=\{layout === 'narrow'\} adds>/g) ?? []).length, 3);

@@ -11,19 +11,42 @@ const GAP = 6;
 const TIP_CSS = `
 .urd-tip {
   position: fixed; inset: auto; z-index: 2147483000; margin: 0; overflow: visible;
-  box-sizing: border-box; width: max-content; max-width: 40ch; padding: 4px 8px;
+  box-sizing: border-box; width: max-content; max-width: 40ch; padding: 6px 10px;
   transform: scale(var(--urd-chrome-scale, 1)); transform-origin: top left;
-  border: 1px solid transparent; border-radius: min(var(--urd-admin-radius-control, 7px), 8px);
-  background: var(--urd-admin-text, #e8e8e8); color: var(--urd-admin-surface, #191b1e);
+  border: 1px solid var(--urd-admin-edge, #7d8186); border-radius: min(var(--urd-admin-radius-control, 7px), 8px);
+  background: var(--urd-admin-raised, #2c2e31); color: var(--urd-admin-text, #e8e8e8);
   box-shadow: var(--urd-admin-shadow-menu, 0 8px 24px rgb(0 0 0 / 40%));
-  font: 500 12px/16px var(--urd-font-ui, var(--urd-chrome-font, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif));
-  font-variant-numeric: tabular-nums; letter-spacing: 0.033em; word-spacing: 0.117em; overflow-wrap: break-word; white-space: pre-line;
+  font: 14px/1.3 var(--urd-font-ui, var(--urd-chrome-font, -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif));
+  font-variant-numeric: tabular-nums; overflow-wrap: break-word; white-space: pre-line;
 }
+.urd-tip-keys {
+  font-family: var(--urd-font-mono, ui-monospace, SFMono-Regular, Menlo, Consolas, monospace); font-size: 12px;
+  color: var(--urd-admin-quiet-field, #b4b6b8); white-space: nowrap;
+}
+.urd-tip-keys.after { margin-left: 6px; }
 .urd-tip[hidden] { display: none; }
 `;
 
 /** Whether the browser has the Popover API, which lifts the tooltip above an open dialog. */
 const hasPopover = () => typeof HTMLElement !== 'undefined' && 'showPopover' in HTMLElement.prototype;
+
+/** A shortcut: a key by its name, and the keys pressed with it after a «+» each. */
+const KEYS = '(?:Ctrl|Shift|Alt|Esc|Enter|Del|F\\d{1,2})(?:\\+[^\\s()]+)*';
+const LAST = new RegExp(`^([\\s\\S]*\\S)\\s*\\((${KEYS})\\)$`);
+const ALONE = new RegExp(`^()(${KEYS})$`);
+
+/** A shortcut's keys with a space between them, a «+» that is itself the key kept. */
+export const spacedKeys = (keys) => keys.replace(/\+(?=.)/g, ' ');
+
+/**
+ * A tooltip's words, and the shortcut that stands last in brackets or alone, its keys with a space between them.
+ * @param {string} text
+ * @returns {{words: string, keys: string}}
+ */
+export function tipParts(text) {
+  const [, words, keys] = LAST.exec(text) ?? ALONE.exec(text) ?? [null, text, ''];
+  return { words, keys: spacedKeys(keys) };
+}
 
 /**
  * Whether a point stands in the gap between a control and its tooltip, where their spans meet, so the pointer can cross to the tooltip.
@@ -62,6 +85,8 @@ export function installTips(doc = document, { shows = () => true } = {}) {
   doc.body.appendChild(tip);
 
   let shown = null;
+  /** The text the tooltip stands with, as its control has it. */
+  let said = '';
   let pending = null;
   let timer = 0;
   let warmUntil = 0;
@@ -73,11 +98,23 @@ export function installTips(doc = document, { shows = () => true } = {}) {
     const text = shown?.getAttribute('data-tip');
     if (!shown) return;
     if (!text) hide();
-    else if (text !== tip.textContent) {
-      tip.textContent = text;
+    else if (text !== said) {
+      write(text);
       place(shown);
     }
   });
+
+  /** The words, then the shortcut in the fixed-width letters. */
+  function write(text) {
+    said = text;
+    const { words: name, keys } = tipParts(text);
+    tip.textContent = keys && name ? `${name} ` : name;
+    if (!keys) return;
+    const mark = doc.createElement('span');
+    mark.className = name ? 'urd-tip-keys after' : 'urd-tip-keys';
+    mark.textContent = keys;
+    tip.appendChild(mark);
+  }
 
   const scale = () => Number.parseFloat(win.getComputedStyle(doc.documentElement).getPropertyValue('--urd-chrome-scale')) || 1;
 
@@ -100,7 +137,7 @@ export function installTips(doc = document, { shows = () => true } = {}) {
     const text = holder.getAttribute('data-tip');
     if (!text || !holder.isConnected) return;
     if (shown && shown !== holder) unlink(shown);
-    tip.textContent = text;
+    write(text);
     if (hasPopover()) {
       if (tip.matches(':popover-open')) tip.hidePopover();
       tip.showPopover();
@@ -176,8 +213,11 @@ export function installTips(doc = document, { shows = () => true } = {}) {
   doc.addEventListener('focusin', (event) => {
     const target = event.target instanceof win.Element ? event.target : null;
     const holder = target?.closest('[data-tip]');
-    if (holder && byKeys && target.matches(':focus-visible')) show(holder);
-    else hide();
+    hide();
+    if (!holder || !byKeys || !target.matches(':focus-visible')) return;
+    // In a task of its own: a pop-up that closes gives the focus back while no other may open.
+    pending = holder;
+    timer = win.setTimeout(() => { if (holder.contains(doc.activeElement)) show(holder); });
   }, true);
   doc.addEventListener('focusout', (event) => {
     if (shown && event.target instanceof win.Element && shown.contains(event.target)) hide();

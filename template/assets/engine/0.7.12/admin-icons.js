@@ -11,6 +11,8 @@ const DRAWINGS = {
   chevronLeft: '<path d="M9.5 5 6.5 8l3 3"/>',
   foldLeft: '<path d="M8 5 5 8l3 3M11.5 5l-3 3 3 3"/>',
   foldRight: '<path d="M8 5l3 3-3 3M4.5 5l3 3-3 3"/>',
+  awayLeft: '<path d="M13.5 8h-8M8.5 5l-3 3 3 3M2.5 3v10"/>',
+  awayRight: '<path d="M2.5 8h8M7.5 5l3 3-3 3M13.5 3v10"/>',
   foldToggle: '<path class="ft-top" d="M5 6l3-3 3 3"/><path class="ft-bot" d="M5 10l3 3 3-3"/>',
   close: '<path d="M4 4l8 8M12 4l-8 8"/>',
   plus: '<path d="M8 4v8M4 8h8"/>',

@@ -101,11 +101,6 @@
     margin-inline-end: auto;
   }
 
-  .aside > :global(.help-chip) {
-    width: 16px;
-    height: 16px;
-  }
-
   /* The name is quiet while the row waits for what it lacks */
   .waits {
     color: var(--urd-color-quiet);
@@ -209,7 +204,7 @@
     margin-block: calc((1.3 * var(--urd-text-body) - var(--urd-control)) / 2);
   }
 
-  /* The row itself is pressed: a button over the whole of it, under its way back */
+  /* The row itself is pressed: a button over the whole of it, under its way back and its ⋮ */
   .row.pressed {
     isolation: isolate;
   }
@@ -218,7 +213,7 @@
     pointer-events: none;
   }
 
-  .row.pressed :global(.row-back) {
+  .row.pressed :global(:is(.row-back, .btn-icon, .pop)) {
     pointer-events: auto;
   }
 
@@ -257,6 +252,21 @@
   .row.pressed:has(> .press[aria-expanded='true']) {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-chosen);
+  }
+
+  /* While the menu of its ⋮ is open the row is marked, its name bold, and stands over its neighbours */
+  .row:not(.over):has(> .at-end :global([data-menu])) {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    z-index: 1;
+    background: var(--urd-color-chosen);
+  }
+
+  .row:not(.over):has(> .at-end :global([data-menu])) > .names > .row-label {
+    font-weight: 600;
+  }
+
+  .row:not(.over) > .at-end:has(:global([data-menu])) > :global(.btn-icon.btn-icon[aria-expanded='true']) {
+    background: var(--urd-wash-3);
   }
 
   .row.off {

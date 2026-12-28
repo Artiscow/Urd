@@ -5,7 +5,7 @@
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import SubHeading from '../../lib/kit/SubHeading.svelte';
-  import ErrorLine from '../../lib/rows/ErrorLine.svelte';
+  import ErrorLine from '../../lib/kit/ErrorLine.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
 
   const ed = getContext('urd-editor');

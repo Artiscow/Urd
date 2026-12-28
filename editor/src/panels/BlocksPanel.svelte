@@ -10,7 +10,7 @@
   import Fold from '../lib/kit/Fold.svelte';
   import MenuSearch from '../menu/MenuSearch.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
-  import EmptyState from '../lib/rows/EmptyState.svelte';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
   const ed = getContext('urd-editor');
   const activePanel = $derived(ed.activePanel);
   const bridge = $derived(ed.bridge);

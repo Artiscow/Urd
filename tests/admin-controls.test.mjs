@@ -21,17 +21,15 @@ function rulesOf(name) {
 }
 const ruleOf = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((one) => one.trim() === sel)).map(([, b]) => b).join('\n');
 
-/** What is typed in, everywhere in the admin outside the kit: the panels' fields, and the pickers' and the windows' own. */
+/** What is typed in, everywhere in the admin outside the kit: the panels' fields and the windows' own. */
 const FIELDS = [
   ['app.css', '.panel-body input:not([type])'], ['app.css', '.drafts-window input:not([type])'],
   ['app.css', ".setup-card input:not([type='color'])"], ['app.css', '.device-own-fields .tb-num'], ['app.css', '.entry-chips'],
-  ['lib/ColorPicker.svelte', '.cp-num'], ['lib/ColorPicker.svelte', '.cp-hex'], ['lib/ColorPicker.svelte', '.cp-set-name'],
-  ['lib/ColourSetMaker.svelte', '.sm-field'], ['lib/ColourSetMaker.svelte', '.sm-text'], ['lib/DatePicker.svelte', '.dp-time input'],
   ['lib/RichLine.svelte', '.rich-line'], ['lib/TextToolbar.svelte', '.tb-num'],
   ['panels/collections/CollectionMenu.svelte', '.cm-input'], ['shell/RedirectsDialog.svelte', '.rd-paste textarea'], ['panels/pages/PageSettingsTable.svelte', '.pt-cell'],
 ];
-/** What the kit does not draw yet and is pressed, with a fill of its own. */
-const PRESSED = [['app.css', '.ghost'], ['panels/collections/EntryList.svelte', '.cl-row'], ['lib/DatePicker.svelte', '.dp-btn'], ['lib/GlyphPicker.svelte', '.gp-swatch'], ['app.css', '.fold-all'], ['app.css', '.mp-trigger.lbtn-mark'], ['app.css', '.mp-trigger.lrow-tile']];
+/** What is pressed with a fill of its own: what the kit does not draw yet, and the buttons that open the kit's pickers. */
+const PRESSED = [['app.css', '.ghost'], ['panels/collections/EntryList.svelte', '.cl-row'], ['lib/kit/DatePicker.svelte', '.dp-btn'], ['lib/kit/GlyphPicker.svelte', '.gp-swatch'], ['app.css', '.fold-all'], ['app.css', '.mp-trigger.lbtn-mark'], ['app.css', '.mp-trigger.lrow-tile']];
 
 test('outside the kit too, what is typed in stands sunk with an edge on all four sides, and a button and a row that opens something stand raised', () => {
   for (const [name, sel] of FIELDS) {
@@ -55,10 +53,9 @@ test('a segmented choice shares its row evenly, and no part is narrower than its
   assert.match(ruleOf('lib/kit/Segments.svelte', '.choice-seg'), /display: inline-grid;\s*grid-auto-columns: 1fr;\s*grid-auto-flow: column;/, 'a choice of its own row: an even grid as wide as the widest word');
   assert.match(ruleOf('lib/kit/Segments.svelte', '.choice-seg.fill'), /display: grid;/, 'a choice that fills: the same even grid, stretched over its row (measured in tests/choice-widths.test.mjs)');
   assert.match(ruleOf('lib/kit/Segments.svelte', '.choice-seg.wrap button'), /flex: 1 1 0;\s*min-width: max-content;/, 'a choice that stacks: even parts that wrap rather than shrink');
-  assert.match(ruleOf('lib/ColourSetMaker.svelte', '.sm-seg button'), /flex: 1 1 0;\s*min-width: max-content;/);
   assert.match(ruleOf('shell/LivePhone.svelte', '.lp-seg'), /display: inline-grid;\s*grid-auto-columns: 1fr;/);
   const files = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length));
-  const squeezed = files.flatMap((name) => rulesOf(name).filter(([s, b]) => /(?:choice-seg|sm-seg|lp-seg)[^,]*button/.test(s) && /min-width:\s*0\b/.test(b)).map(([s]) => `${name} ${s}`));
+  const squeezed = files.flatMap((name) => rulesOf(name).filter(([s, b]) => /(?:choice-seg|lp-seg)[^,]*button/.test(s) && /min-width:\s*0\b/.test(b)).map(([s]) => `${name} ${s}`));
   assert.deepEqual(squeezed, [], 'no rule lets a part shrink under its word');
 });
 
@@ -91,7 +88,7 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
 const SMALL_TABS = [['app.css', '.device-seg .seg-btn.active'], ['shell/SearchBar.svelte', '.ss-tab.on'], ['lib/LinkDialog.svelte', '.ld-kind.on']];
 /** The controls drawn as small tabs, each by its component and the words that name it. */
 const DRAWN_SMALL = [
-  ['lib/LinkDialog.svelte', 'lbl.goesTo'], ['lib/ColorPicker.svelte', 'cp.tab.'], ['lib/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
+  ['lib/LinkDialog.svelte', 'lbl.goesTo'], ['lib/kit/ColorPicker.svelte', 'cp.tab.'], ['lib/kit/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
   ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'],
 ];
 
@@ -138,8 +135,10 @@ test('nothing in the admin draws a line along one side of a control, and the col
   assert.deepEqual(files.filter((f) => readFileSync(SRC + f, 'utf8').includes('--urd-color-line')), []);
   const bordered = (body) => /(?:^|[;\s])border-(?:top|right|bottom|left)(?:-color)?\s*:(?!\s*(?:0|none)\s*;)/.test(body);
   assert.ok(bordered('border-bottom: 1px solid red;'));
+  /** The lines that part two parts of a frame: a panel's rows from its foot, and the search's field from its list. */
+  const PARTS = ['Panel.svelte footer', 'SearchList.svelte .field'];
   const kit = readdirSync(`${SRC}lib/kit/`).flatMap((file) => rulesOf(`lib/kit/${file}`).filter(([, body]) => bordered(body)).map(([sel]) => `${file} ${sel}`));
-  assert.deepEqual(kit, [], 'and no piece of the kit has a border on one side alone');
+  assert.deepEqual(kit, PARTS, 'and no control or row of the kit has a border on one side alone');
 });
 
 test('in every theme the raised fill is lighter than the panels and the well darker, a field\'s edge is told from every surface it stands on, and the shadows are the drawn ones', () => {

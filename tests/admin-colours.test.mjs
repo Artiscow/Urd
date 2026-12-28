@@ -17,7 +17,7 @@ const LITERAL = /#[0-9a-f]{3,8}\b|\b(?:rgb|hsl)a?\(|(?<![\w-])(?:white|black)(?!
 
 /** The rules whose colours are what they draw: the colour picker's spectrum, hue and opacity, and the picture editor's checkers, crop, knobs and hue wheel. */
 const KEEP = {
-  'lib/ColorPicker.svelte': { rules: /^\.cp-(?:cursor|hue|alpha)\b/, inline: true },
+  'lib/kit/ColorPicker.svelte': { rules: /^\.cp-(?:cursor|hue|alpha)\b/, inline: true },
   'lib/PictureEditor.svelte': { rules: /^\.pe-(?:stage|window|handle|own|swatch\.on)\b/, inline: false },
 };
 
@@ -44,7 +44,7 @@ function literalsIn(file) {
 const FILES = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length)).sort();
 
 test('KEEP holds the drawing rules only: the colour picker\'s chrome draws from the tokens', () => {
-  assert.ok(KEEP['lib/ColorPicker.svelte'].rules.test('.cp-hue::-webkit-slider-thumb') && !KEEP['lib/ColorPicker.svelte'].rules.test('.cp-token:hover'));
+  assert.ok(KEEP['lib/kit/ColorPicker.svelte'].rules.test('.cp-hue::-webkit-slider-thumb') && !KEEP['lib/kit/ColorPicker.svelte'].rules.test('.cp-token:hover'));
 });
 
 test('literalsIn finds a colour in any notation, and passes a token', () => {

@@ -6,7 +6,7 @@
   import { SIZE_MIN, SIZE_MAX, LINE_HEIGHTS } from '$engine/text-typo.js';
   import { GLYPH_CATEGORIES, readRecentGlyphs, saveRecentGlyph } from '$engine/glyphs.js';
   import Dropdown from './kit/Dropdown.svelte';
-  import ColorPicker from './ColorPicker.svelte';
+  import ColorPicker from './kit/ColorPicker.svelte';
   import { placeClearOf } from './menu-place.js';
   import { chromeZoom } from './chrome-zoom.js';
   import { textBarState as bar } from '../state/text-bar.svelte.js';
@@ -164,7 +164,7 @@
     if (!open) return;
     const press = (event) => {
       const target = event.target instanceof Element ? event.target : null;
-      if (!target || barEl?.contains(target) || target.closest('.dd-pop, .cp-pop, dialog')) return;
+      if (!target || barEl?.contains(target) || target.closest('.pop, dialog')) return;
       bar.end();
     };
     document.addEventListener('pointerdown', press, true);

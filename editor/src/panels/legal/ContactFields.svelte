@@ -4,7 +4,7 @@
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
-  import ErrorLine from '../../lib/rows/ErrorLine.svelte';
+  import ErrorLine from '../../lib/kit/ErrorLine.svelte';
   import SubHeading from '../../lib/kit/SubHeading.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
   import CardList from '../../lib/kit/CardList.svelte';

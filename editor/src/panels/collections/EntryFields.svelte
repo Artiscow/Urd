@@ -3,7 +3,7 @@
   import { getContext, tick } from 'svelte';
   import { drawPicture } from '$engine/picture.js';
   import { ta } from '$engine/i18n.js';
-  import DatePicker from '../../lib/DatePicker.svelte';
+  import DatePicker from '../../lib/kit/DatePicker.svelte';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import Row from '../../lib/kit/Row.svelte';

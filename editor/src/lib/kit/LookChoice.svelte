@@ -5,7 +5,7 @@
   import { ta } from '$engine/i18n.js';
   import { menu } from '../../menu/state.svelte.js';
   import { LOOKS_FEW, looksInPlace } from '../look-choice.js';
-  import ChosenTick from '../ChosenTick.svelte';
+  import ChosenTick from './ChosenTick.svelte';
   import GroupHead from './GroupHead.svelte';
   import PictureRow from './PictureRow.svelte';
   import { zoomOf } from '../chrome-zoom.js';

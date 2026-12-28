@@ -18,7 +18,7 @@
   import Tabs from '../src/lib/kit/Tabs.svelte';
   import TextField from '../src/lib/kit/TextField.svelte';
   import TickBox from '../src/lib/kit/TickBox.svelte';
-  import ErrorLine from '../src/lib/rows/ErrorLine.svelte';
+  import ErrorLine from '../src/lib/kit/ErrorLine.svelte';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
 

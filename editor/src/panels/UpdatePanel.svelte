@@ -6,8 +6,8 @@
   import Fold from '../lib/kit/Fold.svelte';
   import Row from '../lib/kit/Row.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
-  import EmptyState from '../lib/rows/EmptyState.svelte';
-  import ErrorLine from '../lib/rows/ErrorLine.svelte';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
+  import ErrorLine from '../lib/kit/ErrorLine.svelte';
   import ReleaseNotes from '../lib/ReleaseNotes.svelte';
   import ReadingWindow from '../lib/ReadingWindow.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';

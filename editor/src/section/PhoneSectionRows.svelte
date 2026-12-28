@@ -12,7 +12,7 @@
   import Row from '../lib/kit/Row.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
-  import ChosenTick from '../lib/ChosenTick.svelte';
+  import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import TextField from '../lib/kit/TextField.svelte';
   import { ICONS } from '../lib/icons.js';

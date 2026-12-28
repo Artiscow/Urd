@@ -8,7 +8,7 @@
   import { movable, entryMatches } from '../../lib/collection-layout.js';
   import { tickRun, withTicks } from '../../lib/collection-bulk.js';
   import { ICONS } from '../../lib/icons.js';
-  import EmptyState from '../../lib/rows/EmptyState.svelte';
+  import EmptyState from '../../lib/kit/EmptyState.svelte';
   import { collectionActions } from './actions.js';
   import { adminIcon } from '$engine/admin-icons.js';
 

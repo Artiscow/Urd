@@ -66,7 +66,7 @@ test('every design shown in place has its picture, in the picker\'s order', () =
 
 test('the footer\'s preview is measured again as the page above it empties and at every design chosen, so it shows the footer alone', () => {
   // The footer stands through the draws, so the picker watches it afresh at each; a block source waits for the block its draw makes anew, past the one still standing.
-  const picker = readFileSync(new URL('../editor/src/lib/DesignPicker.svelte', import.meta.url), 'utf8');
+  const picker = readFileSync(new URL('../editor/src/lib/kit/DesignPicker.svelte', import.meta.url), 'utf8');
   assert.match(picker, /function watchPreview\(\) \{\s*watcher\?\.disconnect\(\);\s*watcher = null;\s*if \(source\.stays\) watched = null;/);
   assert.match(picker, /if \(block && block !== watched\) \{/, 'a new block is waited for');
   assert.equal(footerPresetSource({}).stays, true);

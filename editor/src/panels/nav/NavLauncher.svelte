@@ -6,7 +6,7 @@
   import TextField from '../../lib/kit/TextField.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import Row from '../../lib/kit/Row.svelte';
-  import MarkPicker from '../../lib/MarkPicker.svelte';
+  import MarkPicker from '../../lib/kit/MarkPicker.svelte';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';

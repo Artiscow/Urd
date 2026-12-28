@@ -6,7 +6,7 @@
   import { ICONS } from '../../lib/icons.js';
   import SearchField from '../../lib/kit/SearchField.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import EmptyState from '../../lib/rows/EmptyState.svelte';
+  import EmptyState from '../../lib/kit/EmptyState.svelte';
   import { movable, entryMatches, entryPosition, afterRemoval, tableColumns, cellText } from '../../lib/collection-layout.js';
   import { liveTicks, tickRun, withTicks } from '../../lib/collection-bulk.js';
   import { reorderRows } from '../../lib/row-drag.js';
@@ -79,7 +79,7 @@
 
   /** Ctrl+A ticks every row shown; Escape clears the ticks, else goes back to the page, unless a field or a picker inside answers it. */
   function onKey(e) {
-    const inField = e.target instanceof Element && e.target.closest('input:not([type="checkbox"]), textarea, [contenteditable], [popover], .dd, .dp-overlay, .cp');
+    const inField = e.target instanceof Element && e.target.closest('input:not([type="checkbox"]), textarea, [contenteditable], [popover], .pop, dialog, .dd, .cp');
     if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === 'a' && !inField) {
       e.preventDefault();
       setTicks(withTicks(ticks, rowIds, true));

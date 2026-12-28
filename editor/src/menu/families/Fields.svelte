@@ -15,7 +15,7 @@
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
-  import ErrorLine from '../../lib/rows/ErrorLine.svelte';
+  import ErrorLine from '../../lib/kit/ErrorLine.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
   import { ta, taApiError } from '$engine/i18n.js';

@@ -4,8 +4,8 @@
   import { ta, taApiError, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { cancelWaitingDrafts } from '../lib/draftStore.js';
-  import EmptyState from '../lib/rows/EmptyState.svelte';
-  import ErrorLine from '../lib/rows/ErrorLine.svelte';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
+  import ErrorLine from '../lib/kit/ErrorLine.svelte';
   import Fold from '../lib/kit/Fold.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
   import UnpublishedRows from '../lib/UnpublishedRows.svelte';

@@ -8,14 +8,13 @@
   import Segments from '../lib/kit/Segments.svelte';
   import Row from '../lib/kit/Row.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
+  import HelpMark from '../lib/kit/HelpMark.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import ContactFields from './legal/ContactFields.svelte';
   import { ta } from '$engine/i18n.js';
   import { groupChip } from '../lib/legal-model.js';
   import { retentionOf, RETENTION_MAX, orderKeepChoices } from '$engine/privacy-model.js';
-  import { toggleHintCard } from '$engine/hint.js';
   import { ICONS } from '../lib/icons.js';
-  import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const siteDraft = $derived(ed.siteDraft);
   const legal = $derived(ed.legal);
@@ -53,14 +52,9 @@
   }
 
   /** The help card on Cloudflare's own counting of visits: where it comes from, what the privacy page says of it, and how it is turned off. */
-  function cloudflareHelp(anchor) {
-    toggleHintCard(anchor, { title: ta('hint.cloudflare.title'), lines: [1, 2, 3].map((n) => ta(`hint.cloudflare.${n}`)) });
-  }
-
+  const CLOUDFLARE_HELP = ['hint.cloudflare', 3];
   /** The help card on the orders' choice: the thresholds that put an association under each duty, with their sources. */
-  function ordersHelp(anchor) {
-    toggleHintCard(anchor, { title: ta('hint.orders.title'), lines: [1, 2, 3, 4, 5].map((n) => ta(`hint.orders.${n}`)) });
-  }
+  const ORDERS_HELP = ['hint.orders', 5];
 
   /** A set time chosen before its number is typed, by kind: it stands in the panel only, so the privacy page never names a period the owner did not type. */
   let pending = $state({});
@@ -131,8 +125,8 @@
   {/if}
 {/snippet}
 
-{#snippet help(title, open)}
-  <button type="button" class="help-chip" data-tip={ta('hint.how', { title: ta(title) })} aria-label={ta('hint.how', { title: ta(title) })} onclick={(e) => open(e.currentTarget)}>{@html adminIcon('help')}</button>
+{#snippet help([key, count])}
+  <HelpMark title={ta(`${key}.title`)} lines={Array.from({ length: count }, (_, i) => ta(`${key}.${i + 1}`))} />
 {/snippet}
 
 {#snippet pageChoice(id, label, tip, value, onchange, page)}
@@ -161,7 +155,7 @@
     {#if legal?.privacy.cloudflare}
       <!-- Cloudflare counts the visits by itself: the privacy page tells it, and the «?» says how it is turned off -->
       <Row label={ta('legal.cloudflare')} title={ta('tip.legal.cloudflare')}>
-        {#snippet aside()}{@render help('hint.cloudflare.title', cloudflareHelp)}{/snippet}
+        {#snippet aside()}{@render help(CLOUDFLARE_HELP)}{/snippet}
       </Row>
     {/if}
     <!-- How long the association keeps each kind the site has; one not decided is marked, as the privacy page says it is not decided -->
@@ -170,7 +164,7 @@
       {#each legal.privacy.kinds as kind (kind)}
         {@const kept = retentionOf(siteDraft, kind)}
         {@const shown = keepShown(kind)}
-        {#snippet ordersAside()}{@render help('hint.orders.title', ordersHelp)}{/snippet}
+        {#snippet ordersAside()}{@render help(ORDERS_HELP)}{/snippet}
         <DropdownRow label={ta(`legal.keep.${kind}`)} title={ta(`tip.legal.keep.${kind}`)} need={kept ? '' : ta('tip.legal.undecided')} aside={kind === 'orders' ? ordersAside : undefined}
           value={shown?.until ?? ''} options={keepOptions(kind).map(([v, key]) => [v, ta(key)])} onchange={(v) => setKeepChoice(kind, v)} />
         {#if shown?.until === 'period'}

@@ -23,15 +23,15 @@ export const SYSTEM_SHOWS_LIGHT = true;
 /** «Custom» is offered, with its five colour rows in Urd settings. */
 export const CUSTOM_OFFERED = true;
 
-/** The colours that keep their own meaning in every theme: the removal's red and its edges, an error, the mark that asks for something, and a done state. */
+/** The colours that keep their meaning in every theme: the removal's red and its edges, an error, what asks for something, what is done and what comes later. */
 const FIXED = {
   dark: {
     danger: '#5e1c22', onDanger: '#ffd4d4', dangerHover: '#7a222a', dangerArmed: '#c62828', onDangerArmed: '#ffffff',
-    dangerEdge: '#7d2a31', dangerEdgeHover: '#9a3a42', error: '#f8b2ad', mark: '#e2b84a', onMark: '#1a1508', ok: '#7ee2a8',
+    dangerEdge: '#7d2a31', dangerEdgeHover: '#9a3a42', error: '#f8b2ad', mark: '#e2b84a', onMark: '#1a1508', ok: '#7ee2a8', coming: '#86d9c5',
   },
   light: {
     danger: '#a51d2d', onDanger: '#ffffff', dangerHover: '#b42536', dangerArmed: '#c0303f', onDangerArmed: '#ffffff',
-    dangerEdge: '#8a1623', dangerEdgeHover: '#7a1420', error: '#9a1c12', mark: '#734500', onMark: '#ffffff', ok: '#0c5a2e',
+    dangerEdge: '#8a1623', dangerEdgeHover: '#7a1420', error: '#9a1c12', mark: '#734500', onMark: '#ffffff', ok: '#0c5a2e', coming: '#0c5a4a',
   },
 };
 export const SELECTION_BLUE = '#3b6fd8';
@@ -218,6 +218,7 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'text on the accent under the pointer', fg: t.onAccent, bg: t.accentHover, min: 4.5 },
     { name: 'text on the removal\'s red', fg: t.onDanger, bg: t.danger, min: 4.5 },
     { name: 'text on the armed removal', fg: t.onDangerArmed, bg: t.dangerArmed, min: 4.5 },
+    { name: 'what comes later', fg: t.coming, bg: t.panel, min: 4.5 },
     ...[['an error', t.error], ['a done state', t.ok], ['the mark', t.mark]].flatMap(([name, c]) => [
       { name, fg: c, bg: t.panel, min: 4.5 },
       { name: `${name} on its wash`, fg: c, bg: mix(t.panel, c, STATUS_WASH), min: 4.5 },
@@ -284,6 +285,7 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-color-mark': t.mark,
     '--urd-color-on-mark': t.onMark,
     '--urd-color-ok': t.ok,
+    '--urd-color-coming': t.coming,
     '--urd-color-focus': t.focus,
     '--urd-handle-light': HANDLE.light,
     '--urd-handle-dark': HANDLE.dark,

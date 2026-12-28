@@ -126,6 +126,7 @@ function sendAdminTheme() {
     quiet: t.quiet,
     'quiet-field': t.quietField,
     edge: t.edge,
+    raised: t.raised,
     thumb: t.thumb,
     select: selectionColour === 'accent' ? t.accent : SELECTION_BLUE,
     danger: t.danger,
@@ -251,13 +252,8 @@ function onPointerdownWindow(e) {
   pageState.blockMenu = null;
 }
 
-/** Whether a dropdown's list or a colour picker stands open inside the floating menu. */
-const openInMenu = () => Boolean(document.querySelector('.block-menu :is(.dd-pop, .cp-pop):popover-open, .block-menu :is(.dd-pop, .cp-pop):not([popover])'));
-
 function onKeydown(e) {
   if (e.key === 'Escape' && pageState.blockMenu && !(e.target instanceof Element && e.target.closest('dialog'))) {
-    // Escape closes what stands open inside the menu first (a list that stays open after a choice, a colour picker); the menu itself goes at the next one.
-    if (openInMenu()) return;
     pageState.blockMenu = null;
     return;
   }
@@ -1299,14 +1295,10 @@ export function effects() {
 
   $effect(() => feelPresses(pressFeel));
 
-  // Escape cancels the confirmation, through a listener of its own that keeps the key from the block menu behind it.
+  // Escape in a question goes no further than its dialog, which answers it (ConfirmDialog.svelte), so what is open behind it stays.
   $effect(() => {
     if (!confirmBox) return;
-    const onKey = (e) => {
-      if (e.key !== 'Escape') return;
-      e.stopPropagation();
-      answerConfirm(false);
-    };
+    const onKey = (e) => { if (e.key === 'Escape') e.stopPropagation(); };
     document.addEventListener('keydown', onKey, true);
     return () => document.removeEventListener('keydown', onKey, true);
   });

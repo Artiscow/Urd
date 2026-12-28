@@ -41,7 +41,7 @@ const HANDED = {
   'app.css .pic:focus-visible, :is(button, a):has(.pic):focus-visible': '.pic:focus-visible::before, :is(button, a):focus-visible .pic::before',
   'app.css .frame-wrap .stage .stage-handle:focus-visible': '.stage .stage-handle:focus-visible::before',
   'lib/PictureEditor.svelte .pe-stage:focus-visible': '.pe-stage:focus-visible::after',
-  'lib/ColorPicker.svelte :is(.cp-hue, .cp-alpha):focus-visible': ':is(.cp-hue, .cp-alpha):focus-visible::-webkit-slider-thumb',
+  'lib/kit/ColorPicker.svelte :is(.cp-hue, .cp-alpha):focus-visible': ':is(.cp-hue, .cp-alpha):focus-visible::-webkit-slider-thumb',
   'lib/kit/SwitchRow.svelte :global(.row-switch input:focus-visible)': ':global(.row-switch:has(input:focus-visible))',
   'lib/kit/SwitchRow.svelte :global(.pin-line:has(> .menu-pin) > .row-switch:has(input:focus-visible))': ':global(.pin-line:has(> .menu-pin) > .row-switch input:focus-visible)',
   'lib/kit/Slider.svelte .slider:focus-visible': '.slider:focus-visible::-webkit-slider-thumb',
@@ -192,7 +192,7 @@ test('a switch\'s row is framed whole, and beside a pin the line hugs the switch
 });
 
 test('a slider\'s thumb grows while the keyboard is on it, which neither the pointer nor a drag makes it do', () => {
-  for (const [file, thumb] of [['lib/kit/Slider.svelte', '.slider'], ['lib/ColorPicker.svelte', ':is(.cp-hue, .cp-alpha)']]) {
+  for (const [file, thumb] of [['lib/kit/Slider.svelte', '.slider'], ['lib/kit/ColorPicker.svelte', ':is(.cp-hue, .cp-alpha)']]) {
     const rules = rulesOf(file, readFileSync(SRC + file, 'utf8'));
     const grown = rules.filter(([sel, body]) => /slider-thumb|range-thumb/.test(sel) && /transform: scale\(1\.\d+\)/.test(body)).map(([sel]) => sel);
     assert.deepEqual(grown, [`${thumb}:focus-visible::-webkit-slider-thumb`, `${thumb}:focus-visible::-moz-range-thumb`], file);

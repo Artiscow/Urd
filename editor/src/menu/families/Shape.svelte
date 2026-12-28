@@ -4,7 +4,7 @@
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
-  import GlyphPicker from '../../lib/GlyphPicker.svelte';
+  import GlyphPicker from '../../lib/kit/GlyphPicker.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';

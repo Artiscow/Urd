@@ -1,44 +1,279 @@
 <script>
-  /* The kit's third level: what is built from the controls and the rows, the pickers, a window's frame, the tooltip and the help among them. */
+  /* The kit's third level: what is built from the controls and the rows, the menus, the pickers, the search's list and the frames of panels and windows among them. */
   import { setContext } from 'svelte';
-  import { toggleHintCard } from '$engine/hint.js';
-  import { ICONS } from '../src/lib/icons.js';
-  import ColorPicker from '../src/lib/ColorPicker.svelte';
-  import DatePicker from '../src/lib/DatePicker.svelte';
-  import FloatWindow from '../src/lib/FloatWindow.svelte';
-  import GlyphPicker from '../src/lib/GlyphPicker.svelte';
-  import MarkPicker from '../src/lib/MarkPicker.svelte';
-  import EmptyState from '../src/lib/rows/EmptyState.svelte';
-  import ErrorLine from '../src/lib/rows/ErrorLine.svelte';
-  import IconButton from '../src/lib/kit/IconButton.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
+  import nb from '$engine/locales/admin/nb.js';
   import { iconSvg } from '$engine/icons.js';
+  import { ICONS } from '../src/lib/icons.js';
+  import { toTopDesignSource } from '../src/lib/design-sources.js';
+  import Button from '../src/lib/kit/Button.svelte';
+  import ChosenTick from '../src/lib/kit/ChosenTick.svelte';
+  import ColorPicker from '../src/lib/kit/ColorPicker.svelte';
+  import ColourSetMaker from '../src/lib/kit/ColourSetMaker.svelte';
+  import Coming from '../src/lib/kit/Coming.svelte';
+  import DatePicker from '../src/lib/kit/DatePicker.svelte';
+  import DesignPicker from '../src/lib/kit/DesignPicker.svelte';
+  import Dialog from '../src/lib/kit/Dialog.svelte';
+  import EmptyState from '../src/lib/kit/EmptyState.svelte';
+  import ErrorLine from '../src/lib/kit/ErrorLine.svelte';
+  import GlyphPicker from '../src/lib/kit/GlyphPicker.svelte';
+  import HelpMark from '../src/lib/kit/HelpMark.svelte';
+  import IconButton from '../src/lib/kit/IconButton.svelte';
+  import MarkPicker from '../src/lib/kit/MarkPicker.svelte';
+  import Menu from '../src/lib/kit/Menu.svelte';
+  import MenuDivider from '../src/lib/kit/MenuDivider.svelte';
+  import MenuRow from '../src/lib/kit/MenuRow.svelte';
+  import Panel from '../src/lib/kit/Panel.svelte';
+  import PanelHead from '../src/lib/kit/PanelHead.svelte';
+  import PopUp from '../src/lib/kit/PopUp.svelte';
+  import RemoveRow from '../src/lib/kit/RemoveRow.svelte';
+  import Row from '../src/lib/kit/Row.svelte';
+  import ScrollArea from '../src/lib/kit/ScrollArea.svelte';
+  import SearchList from '../src/lib/kit/SearchList.svelte';
+  import SubMenu from '../src/lib/kit/SubMenu.svelte';
+  import SwitchRow from '../src/lib/kit/SwitchRow.svelte';
+  import Tabs from '../src/lib/kit/Tabs.svelte';
+  import TextField from '../src/lib/kit/TextField.svelte';
+  import TextRow from '../src/lib/kit/TextRow.svelte';
+  import Window from '../src/lib/kit/Window.svelte';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
   import { SWATCHES } from './stand-in.svelte.js';
 
   setContext('kit-level', 'composite');
 
-  let opener = $state(null);
-  const HELP = { title: 'Space', lines: ['The room between the edge of the section and what stands in it.', 'On a phone it is never more than a sixth of the width.'] };
+  const nothing = () => {};
+  const HELP = { title: 'Collections', lines: ['A collection is a list of entries, such as news, products or events, each with the same fields. Blocks on any page show a collection, and an entry can have a page of its own.'] };
+  const DENSITY = { title: 'Density', lines: ['Density sets how tall the rows in the panels, menus and lists are. Comfortable gives every row more room, which makes it easier to read and to hit. Compact fits more settings on the screen, so you scroll less. The words keep their size; only the space around them changes.'] };
+  const LONG_HELP = { title: 'Space', lines: ['The room between the edge of the section and what stands in it.', 'On a phone it is never more than a sixth of the width.'] };
+  const CONTENT_TABS = [['collections', 'Collections'], ['media', 'Media'], ['calendars', 'Calendars']];
+  const ELEMENT_TABS = [['settings', 'Settings'], ['layout', 'Layout']];
+  const LONG_TABS = ['all', 'setting', 'page', 'add', 'action'].map((id) => [id, nb.strings[`search.tab.${id}`]]);
+  const SEARCH_TABS = [['all', 'All'], ['settings', 'Settings'], ['pages', 'Pages'], ['add', 'Add'], ['actions', 'Actions']];
+  const RECENT = [
+    { id: 'recent', name: 'Recent', rows: [{ id: 'design', name: 'Button', kind: 'Design', pinned: false }, { id: 'about', name: 'Om oss', kind: 'Page', pinned: false }, { id: 'form', name: 'Contact form', kind: 'Add', pinned: false }] },
+    { id: 'selected', name: 'For the selected button', rows: [{ id: 'change', name: 'Change design', kind: 'Action' }, { id: 'colours', name: 'Colours', kind: 'Setting' }, { id: 'goes', name: 'Goes to', kind: 'Setting' }] },
+  ];
+  const PAGES = [{ id: 'pages', rows: [{ id: 'dugnad', name: 'Dugnad', kind: 'Page', pinned: false }] }];
+  const KINDS = [['textBox', 'News', 'Stories with a date, the newest first'], ['notice', 'Notices', 'Short messages with a date, such as a change or a cancellation'], ['terms', 'Publications', 'Articles, reports and minutes with a date'], ['product', 'Products', 'Things to sell, each with a price'], ['bullets', 'Custom', 'A list of your own, such as a timeline or a list of links']];
+  const FOUND = [{ id: 'found', rows: [{ id: 'contact', name: 'Kontakt', kind: 'Page', pinned: true }, { id: 'strength', name: 'Strength', kind: 'Menu › Design', note: 'Once «Glow» is on' }] }];
 </script>
 
-<Piece name="Date picker" from="lib/DatePicker.svelte">
+{#snippet warning()}The news list on <b>Hjem</b> will be left empty. You can restore it from «Deleted» until you publish.{/snippet}
+{#snippet kebab(press, label = 'More')}<IconButton quiet icon={ICONS.kebab} {label} {...press} />{/snippet}
+
+<Piece name="Menu" from="lib/kit/Menu.svelte">
+  <State name="In a panel, from a row's ⋮">
+    <Row label="Nyheter" hint="News" onpress={nothing}>{#snippet lead()}{@html adminIcon('textBox')}{/snippet}
+      <Menu label="Nyheter" end>
+        {#snippet trigger(press)}{@render kebab(press, 'More for Nyheter')}{/snippet}
+        <MenuRow icon={ICONS.external}>Open page</MenuRow>
+        <MenuRow icon={ICONS.gear}>Settings</MenuRow>
+        <MenuRow icon={ICONS.download}>Export CSV</MenuRow>
+        <MenuRow icon={ICONS.upload}>Import CSV</MenuRow>
+        <MenuDivider />
+        <RemoveRow label="Delete" sure="Delete Nyheter" {warning} onremove={nothing} />
+      </Menu>
+    </Row>
+  </State>
+  <State name="Over the page, from a right-click">
+    <Menu label="Button" width={230} overPage>
+      {#snippet trigger(press)}<Button {...press}>Button</Button>{/snippet}
+      <MenuRow>Settings</MenuRow>
+      <MenuDivider />
+      <MenuRow keys="Ctrl+X">Cut</MenuRow>
+      <MenuRow keys="Ctrl+C">Copy</MenuRow>
+      <MenuRow keys="Ctrl+V">Paste</MenuRow>
+      <MenuRow keys="Ctrl+D">Duplicate</MenuRow>
+      <MenuDivider />
+      <SubMenu label="Style"><MenuRow>Copy style</MenuRow><MenuRow>Paste style</MenuRow></SubMenu>
+      <SubMenu label="Align">
+        {#each ['Left', 'Centre', 'Right'] as place (place)}<MenuRow>{place}</MenuRow>{/each}
+        <MenuDivider />
+        {#each ['Top', 'Middle', 'Bottom'] as place (place)}<MenuRow>{place}</MenuRow>{/each}
+        <MenuDivider />
+        <Coming name="To other blocks" version="v0.8" />
+      </SubMenu>
+      <SubMenu label="Order">
+        {#each ['Bring to front', 'Bring forward', 'Send backward', 'Send to back'] as way (way)}<MenuRow>{way}</MenuRow>{/each}
+      </SubMenu>
+      <SubMenu label="On phone">
+        {#each ['Hide', 'Only on phones', 'Group', 'Pin here'] as way (way)}<MenuRow>{way}</MenuRow>{/each}
+      </SubMenu>
+      <MenuDivider />
+      <MenuRow>Save as template</MenuRow>
+      <Coming name="Lock" version="v0.7.47" />
+      <MenuRow>Help</MenuRow>
+      <MenuDivider />
+      <RemoveRow label="Delete" keys="Delete" onremove={nothing} />
+    </Menu>
+  </State>
+  <State name="With a row that cannot be used, and why">
+    <Row label="Produkter" hint="Products" onpress={nothing}>{#snippet lead()}{@html adminIcon('product')}{/snippet}
+      <Menu label="Produkter" end>
+        {#snippet trigger(press)}{@render kebab(press, 'More for Produkter')}{/snippet}
+        <MenuRow icon={ICONS.external} reason="No page shows this collection">Open page</MenuRow>
+        <MenuRow icon={ICONS.gear}>Settings</MenuRow>
+        <MenuRow icon={ICONS.download}>Export CSV</MenuRow>
+        <MenuRow icon={ICONS.upload}>Import CSV</MenuRow>
+        <MenuDivider />
+        <RemoveRow label="Delete" onremove={nothing} />
+      </Menu>
+    </Row>
+  </State>
+</Piece>
+
+<Piece name="Row that opens a menu beside it" from="lib/kit/SubMenu.svelte">
+  <State name="In a menu">
+    <Row label="Nyheter" hint="News">
+      <Menu label="Nyheter" end>
+        {#snippet trigger(press)}{@render kebab(press, 'More for Nyheter')}{/snippet}
+        <SubMenu label="Open page" icon={ICONS.external} width={150}><MenuRow>Hjem</MenuRow><MenuRow>Nyheter</MenuRow></SubMenu>
+        <MenuRow icon={ICONS.gear}>Settings</MenuRow>
+        <MenuRow icon={ICONS.download}>Export CSV</MenuRow>
+        <MenuRow icon={ICONS.upload}>Import CSV</MenuRow>
+        <MenuDivider />
+        <RemoveRow label="Delete" onremove={nothing} />
+      </Menu>
+    </Row>
+  </State>
+</Piece>
+
+<Piece name="Divider in a menu" from="lib/kit/MenuDivider.svelte">
+  <State name="Between two groups of rows"><MenuRow icon={ICONS.copy}>Duplicate</MenuRow><MenuDivider /><MenuRow icon={ICONS.gear}>Settings</MenuRow></State>
+</Piece>
+
+<Piece name="Removal in a menu" from="lib/kit/RemoveRow.svelte">
+  <State name="With a warning at the first press"><RemoveRow label="Delete" sure="Delete Nyheter" {warning} onremove={nothing} /></State>
+  <State name="Without a question, with its key"><RemoveRow label="Delete" keys="Delete" onremove={nothing} /></State>
+</Piece>
+
+<Piece name="What comes later" from="lib/kit/Coming.svelte">
+  <State name="In its place, with its version"><Coming name="People, events and documents" version="v0.8" /></State>
+</Piece>
+
+<Piece name="Head of a panel" from="lib/kit/PanelHead.svelte">
+  <State name="At the left, folding to the left">
+    <PanelHead name="Om oss" detail="Page settings" onfold={nothing}>
+      {#snippet tools()}{@render kebab({}, 'More for Om oss')}{/snippet}
+    </PanelHead>
+  </State>
+  <State name="Of the settings at the right, folding to the right"><PanelHead side="right" name="Button" detail="Changes this button" onfold={nothing} /></State>
+  <State name="With its name alone, and a «?»"><PanelHead name="Content" help={HELP} onfold={nothing} /></State>
+  <State name="With the way back"><PanelHead name="Nyheter" detail="News" back={{ name: 'Collections', go: nothing }} onfold={nothing}>{#snippet tools()}{@render kebab({}, 'More for Nyheter')}{/snippet}</PanelHead></State>
+</Piece>
+
+<Piece name="Panel" from="lib/kit/Panel.svelte">
+  <State name="At the left, with tabs" value="collections">
+    {#snippet children(v, set)}
+      <div class="tall">
+        <Panel name="Content" help={HELP} onfold={nothing}>
+          {#snippet tabs()}<Tabs tabs={CONTENT_TABS} value={v} label="Content" onpick={set} />{/snippet}
+          {#each ['Nyheter', 'Produkter', 'Styret', 'Sponsorer', 'Kamper', 'Dokumenter', 'Bilder', 'Referater', 'Kurs'] as name (name)}
+            <Row label={name} onpress={nothing} arrow />
+          {/each}
+        </Panel>
+      </div>
+    {/snippet}
+  </State>
+  <State name="At the right, with a row that stays at the foot" value="settings">
+    {#snippet children(v, set)}
+      <div class="tall">
+        <Panel name="Button" side="right" detail="Changes this button" onfold={nothing}>
+          {#snippet tabs()}<Tabs tabs={ELEMENT_TABS} value={v} label="Button" onpick={set} />{/snippet}
+          <TextRow label="Words" value="Bli medlem" onchange={nothing} />
+          <SwitchRow label="Opens in a new tab" checked={false} onchange={nothing} />
+          {#snippet foot()}<Row label="Phone" onpress={nothing} arrow />{/snippet}
+        </Panel>
+      </div>
+    {/snippet}
+  </State>
+</Piece>
+
+<Piece name="Window" from="lib/kit/Window.svelte">
+  <State name="Opened by a press, moved by its head" value={{ open: false, place: null, pinned: false }}>
+    {#snippet children(v, set)}
+      <Button expanded={v.open} onclick={() => set({ ...v, open: !v.open })}>Drafts</Button>
+      {#if v.open}
+        <Window name="Drafts" place={v.place ?? { left: 340, top: 120 }} onmove={(place) => set({ ...v, place })} onclose={() => set({ ...v, open: false })}>
+          {#snippet tools()}<Button kind="quiet" icon={v.pinned ? adminIcon('unpinBlock') : adminIcon('pinBlock')} pressed={v.pinned} onclick={() => set({ ...v, pinned: !v.pinned })}>Pin</Button>{/snippet}
+          {#each ['Om oss', 'Kontakt', 'Site settings'] as name (name)}<Row label={name} hint="Saved on Office laptop, 2 hours ago" onpress={nothing} arrow />{/each}
+        </Window>
+      {/if}
+    {/snippet}
+  </State>
+</Piece>
+
+<Piece name="Window over the whole admin" from="lib/kit/Dialog.svelte">
+  <State name="Opened by a press" value={false}>
+    {#snippet children(v, set)}
+      <Button expanded={v} onclick={() => set(true)}>New page</Button>
+      {#if v}
+        <Dialog name="New page" width={480} onclose={() => set(false)}>
+          <TextRow label="Name" value="Dugnad" onchange={nothing} />
+          <ErrorLine tone="warn" text="The site has a page with this name." />
+          {#snippet foot()}<Button onclick={() => set(false)}>Cancel</Button><Button kind="accent" onclick={() => set(false)}>Create page</Button>{/snippet}
+        </Dialog>
+      {/if}
+    {/snippet}
+  </State>
+</Piece>
+
+<Piece name="Search's list" from="lib/kit/SearchList.svelte">
+  <State name="With nothing typed" value={{ words: '', tab: 'all' }}>
+    {#snippet children(v, set)}
+      <SearchList label="Search" value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={v.words ? PAGES : RECENT} oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
+    {/snippet}
+  </State>
+  <State name="With words typed, under «Pages»" value={{ words: 'dugnad', tab: 'pages' }}>
+    {#snippet children(v, set)}
+      <SearchList label="Search" value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={v.words ? PAGES : []} empty="Nothing found." coming={{ name: 'Words on the pages, stepped through', version: 'v0.7.49' }} oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
+    {/snippet}
+  </State>
+  <State wide name="With longer words, a row already pinned, and one that waits for a choice" value={{ words: 'ko', tab: 'all' }}>
+    {#snippet children(v, set)}
+      <SearchList label="Search" value={v.words} tabs={LONG_TABS} tab={v.tab} groups={v.words ? FOUND : []} empty="Nothing found." oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
+    {/snippet}
+  </State>
+</Piece>
+
+<Piece name="What scrolls" from="lib/kit/ScrollArea.svelte">
+  <State name="With more below, under a fade">
+    <ScrollArea style="max-height: 150px">{#each ['Hjem', 'Om oss', 'Lag', 'Aktiviteter', 'Butikk', 'Kontakt', 'Personvern'] as name (name)}<Row label={name} onpress={nothing} arrow />{/each}</ScrollArea>
+  </State>
+</Piece>
+
+<Piece name="Pop-up" from="lib/kit/PopUp.svelte">
+  <State name="Under its control">
+    <PopUp width={240}>
+      {#snippet trigger(press)}<Button {...press}>Open</Button>{/snippet}
+      <SwitchRow label="Show grid" checked onchange={nothing} />
+      <Row label="Guides" onpress={nothing} arrow />
+    </PopUp>
+  </State>
+</Piece>
+
+<Piece name="Date picker" from="lib/kit/DatePicker.svelte">
   <State name="With no date" value="">{#snippet children(v, set)}<DatePicker value={v} onchange={set} />{/snippet}</State>
   <State name="With a date" value="2026-12-05">{#snippet children(v, set)}<DatePicker value={v} onchange={set} />{/snippet}</State>
   <State name="With a date and a time" value="2026-12-05T18:00">{#snippet children(v, set)}<DatePicker time value={v} onchange={set} />{/snippet}</State>
 </Piece>
 
-<Piece name="Colour picker" from="lib/ColorPicker.svelte">
+<Piece name="Colour picker" from="lib/kit/ColorPicker.svelte">
   <State name="With a colour from the theme" value="accent">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
   <State name="With a colour of its own" value="#c81d25">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
 </Piece>
 
-<Piece name="Icon and character picker" from="lib/GlyphPicker.svelte">
+<Piece name="Maker of colour sets" from="lib/kit/ColourSetMaker.svelte">
+  <State name="From a colour, in the colour picker's «Palette»"><ColourSetMaker inUse="#0b3954" onmake={nothing} onclose={nothing} /></State>
+</Piece>
+
+<Piece name="Icon and character picker" from="lib/kit/GlyphPicker.svelte">
   <State name="With a character" value={{ glyph: '★' }}>{#snippet children(v, set)}<GlyphPicker value={v.glyph ?? '★'} icon={v.icon ?? null} label="Icon" onpick={(glyph) => set({ glyph })} onicon={(icon) => set({ icon })} />{/snippet}</State>
   <State name="With an icon" value={{ icon: 'calendar' }}>{#snippet children(v, set)}<GlyphPicker value={v.glyph ?? '★'} icon={v.icon ?? null} label="Icon" onpick={(glyph) => set({ glyph })} onicon={(icon) => set({ icon })} />{/snippet}</State>
 </Piece>
 
-<Piece name="Mark picker" from="lib/MarkPicker.svelte">
+<Piece name="Mark picker" from="lib/kit/MarkPicker.svelte">
   <State name="With an icon" value="calendar">
     {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} klass="lbtn-mark" label="Icon" onpick={(mark) => set(mark.icon)}>{#if v}{@html iconSvg(v)}{/if}</MarkPicker></span>{/snippet}
   </State>
@@ -47,37 +282,59 @@
   </State>
 </Piece>
 
-<Piece name="Window" from="lib/FloatWindow.svelte">
-  <State name="Opened by a press, moved by its head" value={{ open: false, place: null }}>
+<Piece name="Design picker" from="lib/kit/DesignPicker.svelte">
+  <State name="Opened by a press" value={false}>
     {#snippet children(v, set)}
-      <button type="button" class="ghost action" bind:this={opener} aria-expanded={v.open} onclick={() => set({ ...v, open: !v.open })}>Open window</button>
-      {#if v.open}
-        <FloatWindow label="Drafts" place={v.place ?? { left: 340, top: 120 }} onmove={(place) => set({ ...v, place })}>
-          {#snippet head()}<strong style="flex: 1">Drafts</strong><IconButton icon={ICONS.cross} label="Close" quiet onclick={() => { set({ ...v, open: false }); opener?.focus(); }} />{/snippet}
-          <div class="panel-body" style="padding: 0 0.7rem 0.7rem"><EmptyState text="Nothing is waiting to be published." /></div>
-        </FloatWindow>
-      {/if}
+      <Button expanded={v} onclick={() => set(true)}>Change design</Button>
+      {#if v}<DesignPicker source={toTopDesignSource({ site: null })} onpick={() => set(false)} onclose={() => set(false)} />{/if}
     {/snippet}
   </State>
 </Piece>
 
+<Piece name="Tick on what is chosen" from="lib/kit/ChosenTick.svelte">
+  <State name="On a picture, and on a small one">
+    <span class="ticked"><span class="pic" style="width: 120px; height: 68px"><ChosenTick /></span><span class="pic" style="width: 26px; height: 26px"><ChosenTick small /></span></span>
+  </State>
+</Piece>
+
 <Piece name="Tooltip" from="tip.js, in the engine">
-  <State name="On an icon, at rest and with the keyboard"><IconButton icon={ICONS.undo} label="Undo · Ctrl+Z" /></State>
-  <State name="On a worded button, its shortcut alone"><button type="button" class="ghost action" data-tip="Ctrl+S">Save to drafts</button></State>
-  <State name="As wide as it gets"><button type="button" class="ghost action" data-tip="The page follows the colours of the site again, and its own colours are gone.">Follow site</button></State>
+  <State name="With its shortcut"><IconButton icon={ICONS.undo} label="Undo (Ctrl+Z)" /></State>
+  <State name="On a worded button, its shortcut alone"><Button data-tip="Ctrl+S">Save to drafts</Button></State>
+  <State name="As wide as it gets"><Button data-tip="The page follows the colours of the site again, and its own colours are gone.">Follow site</Button></State>
 </Piece>
 
-<Piece name="Help card" from="hint.js, in the engine">
-  <State name="Opened by a press"><button type="button" class="ghost action" onclick={(e) => toggleHintCard(e.currentTarget, HELP)}>What is this?</button></State>
+<Piece name="«?» and its help card" from="lib/kit/HelpMark.svelte">
+  <State name="After a name"><Row label="Density">{#snippet aside()}<HelpMark {...DENSITY} />{/snippet}</Row></State>
+  <State name="With more than one point"><Row label="Space">{#snippet aside()}<HelpMark {...LONG_HELP} />{/snippet}</Row></State>
 </Piece>
 
-<Piece name="Empty state" from="lib/rows/EmptyState.svelte">
-  <State name="With words alone"><EmptyState text="Nothing published yet." /></State>
-  <State name="With the button that adds the first"><EmptyState text="No events yet." action="New event" onaction={() => {}} /></State>
+<Piece name="Empty state" from="lib/kit/EmptyState.svelte">
+  <State name="With words alone"><EmptyState text="Nothing is waiting to be published." /></State>
+  <State name="With the button that adds the first"><EmptyState text="No entries yet" action="Import CSV" icon={ICONS.upload} onaction={nothing} /></State>
+  <State name="With starting points"><EmptyState text="No collections yet. Start with one of these:">{#each KINDS as [icon, name, about] (name)}<Row raised label={name} hint={about} onpress={nothing}>{#snippet lead()}{@html adminIcon(icon)}{/snippet}</Row>{/each}<Coming strong name="People, events and documents" version="v0.8" /></EmptyState></State>
 </Piece>
 
-<Piece name="Error line" from="lib/rows/ErrorLine.svelte">
-  <State name="An error"><ErrorLine polite text="The address is used by another page. Choose another." /></State>
+<Piece name="Error line" from="lib/kit/ErrorLine.svelte">
+  <State name="With the way out"><ErrorLine polite text="The collections could not be read." action="Reload" onaction={nothing} /></State>
+  <State name="Under a field"><TextField value="/om-oss" aria-label="Address" invalid /><ErrorLine polite text="The address is used by another page. Choose another." /></State>
   <State name="A warning"><ErrorLine tone="warn" text="The page is hidden, so the link opens nothing." /></State>
   <State name="A note"><ErrorLine tone="note" text="The change shows once the site is published." /></State>
 </Piece>
+
+<style>
+  .tall {
+    display: flex;
+    height: 340px;
+  }
+
+  .ticked {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .ticked > .pic {
+    background: var(--urd-color-accent);
+    border-radius: 6px;
+  }
+</style>

@@ -22,7 +22,7 @@ export const ICONS = from({
   panel_collections: 'collections', panel_plugins: 'plugins', panel_drafts: 'drafts', panel_history: 'history', panel_update: 'download',
   // The marks: chevrons, the caret on a menu that opens, the ×, plus, minus, the check and the arrows.
   chevronRight: 'chevronRight', chevronUp: 'chevronUp', chevronDown: 'chevronDown', caret: 'chevronDown', foldLeft: 'foldLeft',
-  foldRight: 'foldRight', foldToggle: 'foldToggle', cross: 'close', plus: 'plus', minus: 'minus', check: 'check', up: 'up', down: 'down',
+  foldRight: 'foldRight', foldToggle: 'foldToggle', awayLeft: 'awayLeft', awayRight: 'awayRight', cross: 'close', plus: 'plus', minus: 'minus', check: 'check', up: 'up', down: 'down',
   right: 'right', kebab: 'more', grip: 'grip',
   // The tools.
   designs: 'designs', copy: 'copy', stack: 'stack', phone: 'phone', shuffle: 'shuffle', pencil: 'pencil', undo: 'undo', redo: 'redo',

@@ -1,0 +1,301 @@
+<script>
+  /**
+   * Glyph and emoji picker: a button showing the chosen glyph that opens a menu of categories, recent glyphs first (the engine's glyphs.js).
+   */
+  import { compressToWebp } from '$engine/imageTools.js';
+  import { GLYPH_CATEGORIES, readRecentGlyphs, saveRecentGlyph, readRecentIcons, saveRecentIcon } from '$engine/glyphs.js';
+  import { ICON_CATEGORIES, ICON_LIBRARY, iconSvg } from '$engine/icons.js';
+  import { ta } from '$engine/i18n.js';
+  import { matchAny } from '$engine/search-langs.js';
+  import { searchLangs } from '../search-langs.svelte.js';
+  import { cellWalker } from '../cell-walk.js';
+  import { tick } from 'svelte';
+  import { pictureEditorState } from '../../state/picture-editor.svelte.js';
+  import { ICONS } from '../icons.js';
+  import Button from './Button.svelte';
+  import PopUp from './PopUp.svelte';
+  import SearchField from './SearchField.svelte';
+
+  let { value = '★', icon = null, image = null, label = ta('gp.pickGlyph'), onpick, onicon, onimage, iconsOnly = false, onremove = undefined, removeLabel = undefined, blank = undefined } = $props();
+
+  let recent = $state([]);
+  let recentIcons = $state([]);
+  let pop = $state(null);
+  let fileEl = $state(null);
+  let query = $state('');
+  let searchEl = $state(null);
+  /** The search field takes the focus as the picker opens, so a word can be typed at once. */
+  const takeFocus = (el) => { el.focus({ preventScroll: true }); };
+  /** The arrows walk the cells from the search field and Enter takes the marked one (cell-walk.js). */
+  const walker = cellWalker(() => [...(searchEl?.closest('.pop')?.querySelectorAll('.gp-grid .gp-cell') ?? [])]);
+
+  /** The hits of a typed search: the icons by their id and name, the glyphs by their category's name or the glyph itself, in any language (search-langs.js). */
+  const hits = $derived.by(() => {
+    const q = query.trim();
+    if (!q) return null;
+    searchLangs.need(q);
+    void searchLangs.ready;
+    const icons = onicon ? ICON_CATEGORIES.flatMap(([, ids]) => ids).filter((id) => matchAny(`${id} ${ta(ICON_LIBRARY[id].labelKey)}`, q)) : [];
+    const glyphs = iconsOnly ? [] : GLYPH_CATEGORIES.flatMap(([name, list]) => (matchAny(ta(name), q) ? list.split(' ') : list.split(' ').filter((g) => g === q)));
+    return { icons, glyphs };
+  });
+
+  // A typed search marks its first hit, so Enter takes the cell the eye sees; an emptied field marks none.
+  $effect(() => {
+    const shown = hits;
+    tick().then(() => (shown ? walker.markFirst() : walker.mark(null)));
+  });
+
+  /** Opening reads the recent marks again and starts on an empty search. */
+  function onOpen() {
+    recent = readRecentGlyphs();
+    recentIcons = onicon ? readRecentIcons().filter((id) => ICON_LIBRARY[id]) : [];
+    query = '';
+  }
+
+  function pick(glyph) {
+    saveRecentGlyph(glyph);
+    onpick?.(glyph);
+    pop?.close();
+  }
+
+  function pickIcon(id) {
+    saveRecentIcon(id);
+    onicon?.(id);
+    pop?.close();
+  }
+
+  async function uploadOwn(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      // The image editor opens on a still picture of the file (also from an animated one) to frame it as a square; «Done» hands back the icon baked at 256 px.
+      const img = await compressToWebp(file, undefined, { still: true });
+      const deliver = onimage;
+      pictureEditorState.openPicture({ kind: 'glyph', source: { src: img.dataUrl }, onbaked: (dataUrl) => deliver?.(dataUrl) });
+    } catch (error) {
+      console.warn('Urd: the icon could not be read', error);
+    }
+    pop?.close();
+  }
+</script>
+
+<span class="kit gp">
+  <PopUp width={292} max={380} end onopen={onOpen} bind:this={pop}>
+    {#snippet trigger(press)}
+      <button type="button" class="gp-swatch" data-tip={label} aria-label={label} {...press}>
+        {#if image}<img class="gp-own" src={image} alt={ta('gp.ownIcon')} />
+        {:else if icon && ICON_LIBRARY[icon]}<span class="gp-svg">{@html iconSvg(icon)}</span>
+        {:else if !value && blank}<span class="gp-svg">{@html blank}</span>
+        {:else}{value || '★'}{/if}
+      </button>
+    {/snippet}
+    {#if onimage}
+      <Button class="gp-upload" icon={ICONS.upload} onclick={() => fileEl.click()}>{ta('gp.upload')}</Button>
+    {/if}
+    <SearchField class="gp-search" label={ta('gp.search')} bind:value={query} bind:el={searchEl} onkeydown={(e) => walker.onKey(e)} {@attach takeFocus} />
+    {#if hits}
+      {#if !hits.icons.length && !hits.glyphs.length}
+        <p class="gp-hint">{ta('gp.noHits')}</p>
+      {/if}
+      <div class="gp-grid">
+        {#each hits.icons as id (id)}
+          <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
+            class:active={id === icon} aria-pressed={id === icon}
+            onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
+        {/each}
+        {#each hits.glyphs as glyph (glyph)}
+          <button type="button" class="gp-cell" class:active={glyph === value} aria-pressed={glyph === value} onclick={() => pick(glyph)}>{glyph}</button>
+        {/each}
+      </div>
+    {:else}
+    {#if recent.length || recentIcons.length}
+      <div class="gp-group">{ta('common.recent')}</div>
+      <div class="gp-grid">
+        {#each recentIcons as id (id)}
+          <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
+            class:active={id === icon} aria-pressed={id === icon}
+            onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
+        {/each}
+        {#if !iconsOnly}
+          {#each recent as glyph (glyph)}
+            <button type="button" class="gp-cell" onclick={() => pick(glyph)}>{glyph}</button>
+          {/each}
+        {/if}
+      </div>
+    {/if}
+    {#if onicon}
+      {#each ICON_CATEGORIES as [name, ids] (name)}
+        <div class="gp-group">{ta(name)}</div>
+        <div class="gp-grid">
+          {#each ids as id (id)}
+            <button type="button" class="gp-cell gp-cell-icon" data-tip={ta(ICON_LIBRARY[id].labelKey)} aria-label={ta(ICON_LIBRARY[id].labelKey)}
+              class:active={id === icon} aria-pressed={id === icon}
+              onclick={() => pickIcon(id)}><span class="gp-svg">{@html iconSvg(id)}</span></button>
+          {/each}
+        </div>
+      {/each}
+    {/if}
+    {#if !iconsOnly}
+      {#each GLYPH_CATEGORIES as [name, glyphs] (name)}
+        <div class="gp-group">{ta(name)}</div>
+        <div class="gp-grid">
+          {#each glyphs.split(' ') as glyph (glyph)}
+            <button type="button" class="gp-cell" class:active={glyph === value} aria-pressed={glyph === value}
+              onclick={() => pick(glyph)}>{glyph}</button>
+          {/each}
+        </div>
+      {/each}
+    {/if}
+    {/if}
+  </PopUp>
+  <!-- The file field stands outside the pop-up, whose contents are drawn only while it is open. -->
+  {#if onimage}
+    <input type="file" accept="image/*" hidden bind:this={fileEl} onchange={uploadOwn} />
+  {/if}
+  {#if onremove}
+    <button type="button" class="gp-remove danger" data-tip={removeLabel} aria-label={removeLabel} onclick={() => onremove()}>{@html ICONS.bin}</button>
+  {/if}
+</span>
+
+<style>
+  .gp {
+    position: relative;
+    display: inline-flex;
+  }
+
+  .gp-swatch {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    width: var(--urd-control);
+    height: var(--urd-control);
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--urd-text-title);
+    color: var(--urd-color-text);
+    background: var(--urd-color-raised);
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    box-shadow: var(--urd-shadow-raised);
+    cursor: pointer;
+  }
+
+  .gp-swatch:hover {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-raised-hover);
+  }
+
+  .gp-swatch[aria-expanded='true'] {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    background: var(--urd-color-chosen);
+  }
+
+  /* The mark's removal: the bin on the removal's red every removal draws, small on the button's top right corner */
+  .gp-remove {
+    --urd-line: currentColor;
+    --urd-line-in: -3px;
+    position: absolute;
+    top: -6px;
+    right: -6px;
+    z-index: 1;
+    width: 18px;
+    height: 18px;
+    min-height: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    line-height: 1;
+    color: var(--urd-color-on-danger);
+    background: var(--urd-color-danger);
+    border: 1px solid var(--urd-color-danger-edge);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+
+  .gp-remove:hover {
+    background: var(--urd-color-danger-hover);
+    border-color: var(--urd-color-danger-edge-hover);
+  }
+
+  .gp :global(:is(.gp-search, .gp-upload)) {
+    width: 100%;
+    margin-bottom: 6px;
+  }
+
+  .gp-group {
+    font-size: var(--urd-text-small);
+    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
+    color: var(--urd-color-quiet);
+    padding: 8px 2px 4px;
+    word-spacing: var(--urd-small-word);
+  }
+
+  .gp-grid {
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    gap: 2px;
+  }
+
+  .gp-cell {
+    border: 1px solid transparent;
+    border-radius: var(--urd-radius-control);
+    background: transparent;
+    font-size: var(--urd-text-title);
+    line-height: 1;
+    padding: 5px 0;
+    cursor: pointer;
+    text-align: center;
+    /* Buttons do not inherit the text colour; this keeps glyphs and SVG icons in the menu's text colour. */
+    color: var(--urd-color-text);
+  }
+
+  .gp-cell:hover {
+    background: var(--urd-wash-3);
+  }
+
+  .gp-cell.active {
+    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
+  }
+
+  /* Drawn SVG icons from the engine's library: fixed cell size, colored by the text */
+  .gp-cell-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 0;
+  }
+
+  /* Every drawing fills the same square in the middle of the button, whatever size its own markup names */
+  .gp-svg {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 17px;
+    height: 17px;
+  }
+
+  .gp-svg :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .gp-own {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+    border-radius: min(var(--urd-radius-control), 4px);
+  }
+
+  .gp-hint {
+    margin: 6px 2px 0;
+    font-size: var(--urd-text-small);
+    color: var(--urd-color-quiet);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+  }
+</style>

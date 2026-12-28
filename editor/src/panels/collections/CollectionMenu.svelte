@@ -8,7 +8,7 @@
   import { ICONS } from '../../lib/icons.js';
   import IconButton from '../../lib/kit/IconButton.svelte';
   import { dismiss } from '../../lib/dismiss.js';
-  import DatePicker from '../../lib/DatePicker.svelte';
+  import DatePicker from '../../lib/kit/DatePicker.svelte';
   import { kindChoices, entriesFit, settableFields, fieldSummary, valuesInUse } from '../../lib/collection-bulk.js';
   import { collectionActions } from './actions.js';
   import { zoomOf } from '../../lib/chrome-zoom.js';

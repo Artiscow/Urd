@@ -14,7 +14,7 @@
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import Fold from '../lib/kit/Fold.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
-  import ChosenTick from '../lib/ChosenTick.svelte';
+  import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';

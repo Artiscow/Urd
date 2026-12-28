@@ -2,7 +2,7 @@
   /* One Urd setting's control, from pictures to Custom's colours; `c` is the context it writes through, `compact` the narrow column. */
   import { ta } from '$engine/i18n.js';
   import Dropdown from '../lib/kit/Dropdown.svelte';
-  import ChosenTick from '../lib/ChosenTick.svelte';
+  import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import Segments from '../lib/kit/Segments.svelte';
   import { pictured } from '../lib/settings-model.js';
   import { settingPicture } from '../lib/settings-pictures.js';

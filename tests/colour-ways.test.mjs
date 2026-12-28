@@ -140,16 +140,16 @@ test('the ready-made sets: seven of twelve colours, each a code with its name in
 });
 
 test('the set maker stands in the palette\'s place, and a set made there opens at once', () => {
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
+  const picker = readFileSync(new URL('../editor/src/lib/kit/ColorPicker.svelte', import.meta.url), 'utf8');
   assert.match(picker, /\{#if making\}\s*<ColourSetMaker inUse=\{currentColor\(\)\} onmake=\{madeSet\} onclose=\{\(\) => \(making = false\)\} \/>/);
   assert.match(picker, /if \(ed\?\.addColourSet\?\.\(\{ id, name, colors \}\)\) \{\s*making = false;\s*openSet = id;/);
-  const maker = readFileSync(new URL('../editor/src/lib/ColourSetMaker.svelte', import.meta.url), 'utf8');
+  const maker = readFileSync(new URL('../editor/src/lib/kit/ColourSetMaker.svelte', import.meta.url), 'utf8');
   assert.match(maker, /const src = URL\.createObjectURL\(file\);/, 'a picture of one\'s own is read in the browser, through a blob address of its own');
   assert.doesNotMatch(maker, /fetch\(/, 'nothing is sent');
 });
 
 test('the set maker\'s ten ways stand as tiles, each with a drawing, a short word, a full name and a line in nb, en-GB and tr', () => {
-  const maker = readFileSync(new URL('../editor/src/lib/ColourSetMaker.svelte', import.meta.url), 'utf8');
+  const maker = readFileSync(new URL('../editor/src/lib/kit/ColourSetMaker.svelte', import.meta.url), 'utf8');
   const ways = JSON.parse(maker.match(/const WAYS = (\[[^\]]*\]);/)[1].replaceAll("'", '"'));
   assert.equal(ways.length, 10);
   const icons = maker.match(/const WAY_ICONS = \{([\s\S]*?)\n {2}\};/)[1];
@@ -171,21 +171,21 @@ test('a set from a picture is named after the picture: its file name without the
   assert.equal(nameFromPicture('logo-cafe.png'), 'logo cafe', 'a last word that is no hash stays');
   assert.equal(nameFromPicture('data:image/png;base64,iVBORw0KGgo='), '', 'a picture kept as data has no name');
   assert.equal(nameFromPicture(`${'a'.repeat(60)}.png`).length, 40);
-  const maker = readFileSync(new URL('../editor/src/lib/ColourSetMaker.svelte', import.meta.url), 'utf8');
+  const maker = readFileSync(new URL('../editor/src/lib/kit/ColourSetMaker.svelte', import.meta.url), 'utf8');
   assert.match(maker, /if \(way === 'sitePictures'\) return \{ name: nameFromPicture\(sitePic\) \|\| ta\('cp\.made\.sitePicture'\)/);
   assert.match(maker, /pictureName = nameFromPicture\(file\.name\);/);
 });
 
 test('the colour a way starts from is chosen in a colour picker of its own, which makes no sets', () => {
-  const maker = readFileSync(new URL('../editor/src/lib/ColourSetMaker.svelte', import.meta.url), 'utf8');
+  const maker = readFileSync(new URL('../editor/src/lib/kit/ColourSetMaker.svelte', import.meta.url), 'utf8');
   const pickers = maker.match(/<ColorPicker [\s\S]*?\/>/g) ?? [];
   assert.equal(pickers.length, 2, 'the colour, and the second colour of a blend');
   for (const tag of pickers) {
     assert.match(tag, /newSets=\{false\}/);
     assert.match(tag, /onchange=\{\(picked\) => \((base|second) = codeOf\(picked\)\)\}/);
   }
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
-  assert.match(picker, /\{#if newSets\}\s*<button type="button" class="cp-chip cp-chip-add"/);
+  const picker = readFileSync(new URL('../editor/src/lib/kit/ColorPicker.svelte', import.meta.url), 'utf8');
+  assert.match(picker, /\{#if newSets\}\s*<Button kind="outlined" icon=\{ICONS\.plus\}/);
   assert.match(picker, /ed\.renameColourSet\(opened\.id, nameText\); \}\} onkeydown=\{nameKey\}/, 'Enter in the name field ends the naming');
   assert.match(picker, /if \(event\.key !== 'Enter'\) return;\s*event\.preventDefault\(\);\s*changing = false;/);
 });
@@ -205,36 +205,13 @@ test('a rule for a panel\'s own colour picker stops at a picker\'s card, so it n
   for (const path of files) {
     readFileSync(path, 'utf8').split('\n').forEach((line, i) => {
       if (!line.includes('{') || line.includes(':where(.dd *')) return;
-      if (/\.cp-swatch\b|\.cp(?=[\s:{,)])/.test(line) && !line.includes(':not(.cp-pop *)')) reaching.push(`${path.slice(root.length)}:${i + 1}`);
+      if (/\.cp-swatch\b|\.cp(?=[\s:{,)])/.test(line) && !line.includes(':not(.pop *)')) reaching.push(`${path.slice(root.length)}:${i + 1}`);
     });
   }
   assert.deepEqual(reaching, []);
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
-  assert.match(picker, /if \(!inCard\) namePane\(rootEl, true\);/, 'a picker in a card leaves the pane\'s name to the card\'s own picker');
-  assert.match(picker, /class:cp-beside=\{inCard\}/);
-});
-
-test('the colour picker\'s card is as wide as the number it is placed by: its border-box width, openPicker\'s W and the anchored placement\'s clamp', () => {
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
-  const style = picker.slice(picker.indexOf('<style>'));
-  const card = style.match(/\n {2}\.cp-pop \{\n([\s\S]*?)\n {2}\}/);
-  assert.ok(card, 'the card\'s rule');
-  assert.match(card[1], /^\s*box-sizing: border-box;$/m, 'its width is the width it is seen at, padding and border inside');
-  const width = Number(card[1].match(/^\s*width: (\d+)px;$/m)?.[1]);
-  assert.ok(width > 0, 'the card\'s width');
-  // The measured branch: placed by W, inside the panel's right edge with the same margin as from the window's left.
-  const open = picker.slice(picker.indexOf('function openPicker() {'), picker.indexOf('\n  }\n', picker.indexOf('function openPicker() {')));
-  assert.equal(Number(open.match(/const W = (\d+);/)?.[1]), width, 'openPicker places it by the card\'s width');
-  const left = open.match(/const left = Math\.max\((\d+), Math\.min\(r\.right - W, rightEdge - W - (\d+)\)\);/);
-  assert.ok(left, 'openPicker keeps it inside the panel');
-  const margin = Number(left[1]);
-  assert.equal(Number(left[2]), margin, 'the same margin at either edge');
-  assert.doesNotMatch(open.replace(/const W = \d+;/, ''), new RegExp(`\\b${width}\\b`), 'openPicker names the width only through W');
-  // The anchored branch: right edges aligned with the swatch, and kept inside the pane by the same width and margin.
-  const clamp = style.match(/left: clamp\(calc\(anchor\(--urd-pane left, 0px\) \+ (\d+)px\), calc\(anchor\(right\) - (\d+)px\), calc\(anchor\(--urd-pane right, calc\(100vw \/ var\(--urd-zoom-here\)\)\) - (\d+)px\)\);/);
-  assert.ok(clamp, 'the anchored placement clamps the card inside its pane');
-  const [, edge, aligned, far] = clamp.map(Number);
-  assert.equal(edge, margin, 'the margin from the pane\'s left');
-  assert.equal(aligned, width, 'the card\'s right edge on the swatch\'s');
-  assert.equal(far, width + margin, 'the card\'s right edge the margin inside the pane\'s');
+  const picker = readFileSync(new URL('../editor/src/lib/kit/ColorPicker.svelte', import.meta.url), 'utf8');
+  assert.match(picker, /const inCard = \$derived\(Boolean\(rootEl\?\.parentElement\?\.closest\('\.pop'\)\)\);/);
+  assert.match(picker, /<PopUp width=\{288\} end grows beside=\{inCard\}/, 'a picker in a card stands beside it');
+  const pop = readFileSync(new URL('../editor/src/lib/kit/PopUp.svelte', import.meta.url), 'utf8');
+  assert.match(pop, /if \(width && !beside\) namePane\(at, true\);/, 'and leaves the pane\'s name to the card\'s own picker');
 });

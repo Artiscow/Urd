@@ -1,7 +1,7 @@
 <script>
   /* The background editor: the layers of a section, the nav or the footer, each with its settings; `bg` is the target (mutate, keyPrefix, keyId). */
   import { getContext } from 'svelte';
-  import ColorPicker from '../lib/ColorPicker.svelte';
+  import ColorPicker from '../lib/kit/ColorPicker.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
   import ColourRow from '../lib/kit/ColourRow.svelte';

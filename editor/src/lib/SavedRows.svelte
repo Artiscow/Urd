@@ -121,7 +121,7 @@
     --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
-  .saved-row:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .saved-row:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     gap: 0.55rem;
@@ -244,7 +244,7 @@
     gap: 1px;
   }
 
-  .saved-diff-line:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .saved-diff-line:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     display: flex;
     align-items: center;
     gap: 0.45rem;
@@ -291,8 +291,8 @@
     font-size: 0.8rem;
   }
 
-  .saved-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)),
-  .saved-open:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .saved-act:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
+  .saved-open:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     flex: none;
     width: auto;
     min-height: 1.8rem;

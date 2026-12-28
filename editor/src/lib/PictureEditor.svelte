@@ -2,14 +2,14 @@
   /* The image editor: a modal dialog with the picture large at its true shape, its crop window and focus point, and the tools in a column at the right. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import ChosenTick from './ChosenTick.svelte';
+  import ChosenTick from './kit/ChosenTick.svelte';
   import SliderRow from './kit/SliderRow.svelte';
   import TextRow from './kit/TextRow.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { pictureFilter, pictureStyle, PICTURE_LOOKS, PICTURE_BOUNDS, LOOK_FILTERS, straightenScale, parseColor, duotoneFilterUrl } from '$engine/picture.js';
   import { cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
   import { ICONS } from './icons.js';
-  import ColorPicker from './ColorPicker.svelte';
+  import ColorPicker from './kit/ColorPicker.svelte';
   import { zoomOf } from './chrome-zoom.js';
 
   const ed = getContext('urd-editor');
@@ -933,14 +933,14 @@
   }
 
   /* Round like the swatches beside it */
-  .pe-own :global(.cp-swatch:not(.cp-pop *)) {
+  .pe-own :global(.cp-swatch:not(.pop *)) {
     width: 1.9rem;
     height: 1.9rem;
     border-radius: 50%;
   }
 
   /* Until an own colour is chosen the picker shows the colour wheel, not a swatch that is already beside it */
-  .pe-own:not(.on) :global(.cp-swatch:not(.cp-pop *)) {
+  .pe-own:not(.on) :global(.cp-swatch:not(.pop *)) {
     background: conic-gradient(#f44, #fd3, #4d4, #3dd, #44f, #d4d, #f44) !important;
   }
 

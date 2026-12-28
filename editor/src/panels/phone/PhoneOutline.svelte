@@ -7,7 +7,7 @@
   import { rowMotion } from '../../lib/motion.svelte.js';
   import { ICONS } from '../../lib/icons.js';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import EmptyState from '../../lib/rows/EmptyState.svelte';
+  import EmptyState from '../../lib/kit/EmptyState.svelte';
   import PhoneOrder from './PhoneOrder.svelte';
   const ed = getContext('urd-editor');
   /** `onfold` folds the column to its tab. */

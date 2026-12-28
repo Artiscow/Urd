@@ -5,7 +5,7 @@
   import ElementMenu from '../menu/ElementMenu.svelte';
   import SectionMenu from '../section/SectionMenu.svelte';
   import MenuSearch from '../menu/MenuSearch.svelte';
-  import EmptyState from '../lib/rows/EmptyState.svelte';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
   import { ta } from '$engine/i18n.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);

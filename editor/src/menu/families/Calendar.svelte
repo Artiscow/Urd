@@ -22,7 +22,7 @@
   import { pictureList, calendarDesignSource } from '../../lib/design-sources.js';
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
-  import MarkPicker from '../../lib/MarkPicker.svelte';
+  import MarkPicker from '../../lib/kit/MarkPicker.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import AddedGroup from '../../lib/kit/AddedGroup.svelte';
   import { CAL_GRID_VIEWS, calShowsWeek } from '../capabilities.js';

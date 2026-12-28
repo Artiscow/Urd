@@ -130,3 +130,29 @@ export function placeByTab(anchor, size, view, { beside = false, gap = 6 } = {})
   const place = beside ? { left: anchor.right + gap, top: anchor.top } : { left: anchor.left, top: anchor.bottom + gap };
   return clampPlace(place, size, view);
 }
+
+/**
+ * Where a pop-up stands at the control that opens it (lib/kit/PopUp.svelte), where the browser has no anchors: under it, else above, inside its pane.
+ * @param {{left: number, top: number, right: number, bottom: number}} at The control's box
+ * @param {{w: number, h: number}} size
+ * @param {{w: number, h: number}} view
+ * @param {{end?: boolean, grows?: boolean, pane?: {left: number, right: number}|null, card?: {left: number, right: number}|null, gap?: number, lead?: number, margin?: number}} [opts] `end` sets the right edges level, `grows` moves it up, `card` is what it stands beside, and `lead` is its own edge above its first row
+ */
+export function placePop(at, size, view, { end = false, grows = false, pane = null, card = null, gap = 4, lead = 7, margin = 8 } = {}) {
+  const lowest = Math.max(margin, view.h - size.h - margin);
+  if (card) {
+    const right = card.right + gap;
+    const left = card.left - gap - size.w;
+    const top = Math.max(margin, Math.min(at.top - lead, lowest));
+    if (right + size.w <= view.w - margin) return { left: right, top };
+    if (left >= margin) return { left, top };
+    return { left: Math.max(margin, view.w - size.w - margin), top: Math.max(margin, Math.min(at.bottom + gap, lowest)) };
+  }
+  const min = Math.max(0, pane?.left ?? 0) + margin;
+  const max = Math.min(view.w, pane?.right ?? view.w) - margin - size.w;
+  const inPane = Math.max(min, Math.min(end ? at.right - size.w : at.left, max));
+  const left = Math.max(margin, Math.min(inPane, view.w - size.w - margin));
+  const below = at.bottom + gap;
+  const above = at.top - gap - size.h;
+  return { left, top: below <= lowest || grows || above < margin ? Math.min(below, lowest) : above };
+}

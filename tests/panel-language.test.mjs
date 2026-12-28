@@ -82,7 +82,7 @@ function patternsIn(source) {
 
 /** Widgets whose own inner controls are not rows: the colour picker's hue and alpha sliders. */
 const ALLOWED = {
-  'lib/ColorPicker.svelte': ['slider'],
+  'lib/kit/ColorPicker.svelte': ['slider'],
 };
 
 /** Every file outside the kit with the patterns it holds. */
@@ -131,10 +131,6 @@ test('every file outside the kit holds only what its entry on the list names, an
     .map(([file, held]) => `${file} holds ${held.join(', ')}; the list names ${(RATCHET[file] ?? []).join(', ') || 'nothing'}: build it from the kit (editor/src/lib/kit/), or bring its entry to what it still holds`);
   const moved = Object.keys(RATCHET).filter((file) => !found[file]).map((file) => `${file} holds none of ${RATCHET[file].join(', ')}; take it off the list`);
   assert.deepEqual([...drift, ...moved], []);
-});
-
-test('the older folder of rows holds only the empty state and the error line', () => {
-  assert.deepEqual(readdirSync(join(ROOT, 'lib/rows')).sort(), ['EmptyState.svelte', 'ErrorLine.svelte']);
 });
 
 test('each widget allowed its own inner controls still has them', () => {
@@ -256,7 +252,7 @@ test('a fold the owner opens, a «+ Add a setting» list and a group just added 
 
 test('the guard that keeps a control\'s rule out of the lib components stands inside :not(:where()) wherever it stands, so it adds no specificity', () => {
   /** Each place a lib component's descendants are named, and the two functions it stands in. */
-  const LIB = /\.(?:dd|cp|gp|mp|dp-overlay|choice-seg|step-field|kit) \*/g;
+  const LIB = /\.(?:dd|cp|gp|mp|choice-seg|step-field|kit) \*/g;
   const wrong = [];
   let guards = 0;
   for (const path of [join(ROOT, 'app.css'), ...svelteFiles(ROOT)]) {
@@ -275,7 +271,7 @@ test('the guard that keeps a control\'s rule out of the lib components stands in
       }
     }
   }
-  assert.ok(guards > 1000, `the guard is found (${guards})`);
+  assert.ok(guards > 800, `the guard is found (${guards})`);
   assert.deepEqual([...new Set(wrong)], []);
 });
 
@@ -304,4 +300,14 @@ test('a row whose two to five choices are written where it stands is buttons sid
     visit(parse(readFileSync(file, 'utf8'), { modern: true }).fragment);
   }
   assert.deepEqual(short.sort(), [...DROPDOWNS].sort());
+});
+
+test('a frame of the kit is no .kit part itself, only its head and its foot, so contents that are not the kit\'s yet keep the look app.css gives them', () => {
+  const of = (name) => readFileSync(join(ROOT, `lib/kit/${name}.svelte`), 'utf8');
+  for (const [name, frame] of [['Window', 'float-window'], ['Dialog', 'dx modal'], ['Panel', 'column'], ['ScrollArea', 'scroll-area'], ['PopUp', 'pop']]) {
+    assert.match(of(name), new RegExp(`class="${frame}[ "]`), `${name}: its frame`);
+    assert.doesNotMatch(of(name), new RegExp(`class="kit ${frame}`), `${name}: not marked as the kit's`);
+  }
+  assert.match(of('Window'), /<div class="kit float-head"/);
+  assert.match(of('Dialog'), /<header class="kit">[\s\S]*<footer class="kit">/);
 });

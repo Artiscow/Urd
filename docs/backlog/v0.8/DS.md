@@ -66,7 +66,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Drawing: page «Design», P1.3, for its place alone: under the colours of «Accent», in the outline «Theme from one colour or an image, more modes». What it opens is to be drawn.
       Done when: a theme made from one colour passes the contrast check of 0.7.49.
     - [ ] A theme suggested from a picture: an uploaded picture suggests a site theme.
-      Exists today: a colour set made from a picture (`mainColours` in `lib/colour-ways.js`, `lib/ColourSetMaker.svelte`; 0.7.9.3).
+      Exists today: a colour set made from a picture (`mainColours` in `lib/colour-ways.js`, `lib/kit/ColourSetMaker.svelte`; 0.7.9.3).
       Needs: nothing first.
       Drawing: page «Design», P1.3, for its place alone: with the theme from one colour, under the colours of «Accent». What it opens is to be drawn.
       Done when: an uploaded picture suggests a theme that is taken in one step.
@@ -76,7 +76,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Drawing: page «Design», P1.3, for its places alone: saved themes and their export last in «Presets», in the outline «Whole looks, saved themes, import and export», and the modes under the colours of «Accent». What they open is to be drawn.
       Done when: the owner can switch to a saved theme and to a seasonal mode, and can export each.
     - [ ] Named colours and a block's values as theme tokens: the owner names colours of their own beside the theme's five colour roles («Background», «Surfaces», «Text», «Accent» and «Text on accent»). A named colour stays linked as a token: it stands among the swatches of every colour picker, and a change to it reaches every place it is used. A block's own colour or size can also be made into a theme token.
-      Exists today: the site's colour sets in every picker, stored where they are used as codes (`lib/colour-sets.js`, `lib/ColorPicker.svelte`; 0.7.9.2), beside the five roles as the theme's colours.
+      Exists today: the site's colour sets in every picker, stored where they are used as codes (`lib/colour-sets.js`, `lib/kit/ColorPicker.svelte`; 0.7.9.2), beside the five roles as the theme's colours.
       Needs: nothing first.
       Drawing: page «Design», P1.3, for its place alone: under «All colours», in the outline «Named colours, visited links and focus ring colour». What it opens is to be drawn.
       Done when: a colour made a token stands among the swatches of every colour picker, and changing it changes it everywhere it is used.
@@ -85,7 +85,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: a block's style made the site default applies to every block of its type without a style of its own.
     - [ ] A hover preview of fonts and colours: while the pointer rests on a font or a colour in its list, the canvas shows it in place before the owner chooses.
-      Exists today: the design picker's preview of the design under the pointer (`lib/DesignPicker.svelte`; 0.7.0.76); the font lists (`lib/kit/DropdownRow.svelte`) and the colour picker change nothing on the canvas before a choice.
+      Exists today: the design picker's preview of the design under the pointer (`lib/kit/DesignPicker.svelte`; 0.7.0.76); the font lists (`lib/kit/DropdownRow.svelte`) and the colour picker change nothing on the canvas before a choice.
       Needs: nothing first.
       Done when: a font or colour under the pointer shows on the canvas until the pointer leaves.
     - [ ] The style book: a page in the editor that shows every token in use on the site.
@@ -129,7 +129,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
     Needs: nothing first.
     Done when: the glass level set in the menu's style shows on the published page, on the bar, on an open submenu and on the phone's open menu. When the visitor's system asks for reduced transparency, the menu stands on a plain surface.
   - [ ] DS-8 Colour entry: the colour picker takes a colour typed in OKLCH, the colour space in which equal steps look equally different, beside hex, RGB and HSL. A colour typed as HSL or OKLCH is kept as typed, not turned into a hex code, with a plain fallback colour where the browser cannot draw it; this holds for the theme's colours too (DESIGN.md's OKLCH pattern; decided 27 November 2026). The site's colour sets stay colour codes. Entry of wide-gamut colours, the stronger colours of the P3 range that wide-gamut screens can show, stays with DS-4.
-    Exists today: hex, RGB and HSL entry in the colour picker, every colour sent on as a hex code (`lib/ColorPicker.svelte`; 0.7.0.92); the theme's colours stored as codes (`theme.js`); the duotone, a picture drawn in two colours (`picture.js`).
+    Exists today: hex, RGB and HSL entry in the colour picker, every colour sent on as a hex code (`lib/kit/ColorPicker.svelte`; 0.7.0.92); the theme's colours stored as codes (`theme.js`); the duotone, a picture drawn in two colours (`picture.js`).
     Needs: nothing first.
     Done when: a colour typed as OKLCH or HSL is kept as typed and shows the same on the published page. Opened again, the colour picker shows it in its typed numbers. The contrast check and the duotone read it.
 

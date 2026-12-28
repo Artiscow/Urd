@@ -4,7 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { pageThumb } from '$engine/preset-thumb.js';
   import { PAGE_PRESETS, buildPagePreset } from '$engine/page-presets.js';
-  import ChosenTick from '../lib/ChosenTick.svelte';
+  import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import { thumbThemeStyle as themeStyleOf } from '../lib/thumb-theme.js';
   import { ICONS } from '../lib/icons.js';
   import { pageFills } from '../lib/fill-in.js';

@@ -321,7 +321,7 @@ test('the Properties panel renders a section with every setting on, and a select
   body = draw(panels.Properties, 'properties', structuredClone(site), { selectedBlock: textBlock });
   assert.match(body, /emenu-area/, 'the element menu is drawn for the selected block');
   assert.equal([...body.matchAll(/<section class="emenu-col emenu-area"[^>]*><header class="emenu-head">/g)].length, 3, 'the three areas stand under each other with a heading each');
-  assert.doesNotMatch(body, /class="help-chip"/, 'the areas\' headings carry no help chip');
+  assert.doesNotMatch(body, /help-mark/, 'the areas\' headings carry no «?»');
 });
 
 test('the dropdown draws a face\'s name in its typeface, and a decorative face\'s in the UI font with its sample beside it', () => {
@@ -339,11 +339,11 @@ test('the dropdown draws a face\'s name in its typeface, and a decorative face\'
 
 test('the dropdown\'s list opens with the chosen option in its middle, takes no tooltip from the row around it, and stays open after a choice where asked', () => {
   const source = readFileSync(new URL('../editor/src/lib/kit/Dropdown.svelte', import.meta.url), 'utf8');
-  assert.match(source, /function centred\(node\) \{\s*if \(node\.dataset\.value !== untrack\(\(\) => key\(value\)\)\) return;\s*const list = node\.parentElement;\s*list\.scrollTop = node\.offsetTop - \(list\.clientHeight - node\.offsetHeight\) \/ 2;/, 'read as the option is drawn, so a choice in an open list moves nothing');
+  assert.match(source, /function centred\(node\) \{\s*if \(node\.dataset\.value !== untrack\(\(\) => key\(value\)\)\) return;\s*const list = node\.closest\('\.pop'\);\s*list\.scrollTop = node\.offsetTop - \(list\.clientHeight - node\.offsetHeight\) \/ 2;/, 'read as the option is drawn, so a choice in an open list moves nothing');
   assert.match(source, /data-value=\{key\(v\)\} \{@attach centred\}/);
-  assert.equal((source.match(/\{@render rows\(\)\}/g) ?? []).length, 2, 'the same options in both branches');
-  assert.equal((source.match(/<div class="dd-pop[^"]*"[^>]* data-tip=""/g) ?? []).length, 2, 'an empty title on the list in both branches: the row\'s tooltip names the setting, not each choice');
-  assert.match(source, /function pick\(v\) \{\s*if \(!stay\) \{\s*if \(native\) popEl\?\.hidePopover\(\);\s*open = false;\s*\}\s*onchange\?\.\(v\);/);
+  const pop = readFileSync(new URL('../editor/src/lib/kit/PopUp.svelte', import.meta.url), 'utf8');
+  assert.equal((pop.match(/<div class="pop [^\n]* data-tip=""/g) ?? []).length, 2, 'an empty title on the pop-up in both branches: the row\'s tooltip names the setting, not each choice');
+  assert.match(source, /function pick\(v\) \{\s*if \(!stay\) pop\?\.close\(\);\s*onchange\?\.\(v\);/);
   const image = readFileSync(new URL('../editor/src/menu/families/Image.svelte', import.meta.url), 'utf8');
   assert.match(image, /<DropdownRow stay label=\{ta\('lbl\.blend'\)\}/, 'the blends are tried one after another against the canvas');
 });
@@ -406,9 +406,9 @@ test('a background\'s layer rows are kept by their place, so a change to a layer
 });
 
 test('Escape closes a list or a colour picker open inside the floating menu first, and the menu at the next one', () => {
-  const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
-  assert.match(shell, /const openInMenu = \(\) => Boolean\(document\.querySelector\('\.block-menu :is\(\.dd-pop, \.cp-pop\):popover-open, \.block-menu :is\(\.dd-pop, \.cp-pop\):not\(\[popover\]\)'\)\);/);
-  assert.match(shell, /if \(openInMenu\(\)\) return;\s*pageState\.blockMenu = null;/);
+  const pop = readFileSync(new URL('../editor/src/lib/kit/PopUp.svelte', import.meta.url), 'utf8');
+  assert.match(pop, /event\.stopPropagation\(\);[\s\S]*document\.addEventListener\('keydown', onKey, true\);/, 'the pop-up keeps the key from the shell');
+  assert.match(readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf8'), /<svelte:window [^>]*onkeydown=/, 'which hears it last, on the window');
 });
 
 test('no rule of the panels reaches the parts of a label, so a number field in the colour picker keeps its own look, and the live phone\'s toggle shows when it is on', () => {

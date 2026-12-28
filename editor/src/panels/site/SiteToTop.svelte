@@ -14,7 +14,7 @@
   import SubHeading from '../../lib/kit/SubHeading.svelte';
   import LookChoice from '../../lib/kit/LookChoice.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
-  import GlyphPicker from '../../lib/GlyphPicker.svelte';
+  import GlyphPicker from '../../lib/kit/GlyphPicker.svelte';
   import { glyphTakesColour } from '$engine/glyphs.js';
   import { shapeStored, shapeId } from '$engine/shape-model.js';
   import * as shapeModel from '$engine/shape-model.js';

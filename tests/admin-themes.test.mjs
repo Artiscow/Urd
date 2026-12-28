@@ -229,7 +229,7 @@ test('the scrollbars follow the theme: a slim thumb at 3:1 on the panels and the
   }
   const preview = readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8');
   assert.equal((preview.match(/scrollbar-width: thin;\s*scrollbar-color: var\(--urd-admin-thumb, #6b7280\) transparent;/g) ?? []).length, 2, 'the chrome\'s lists on the canvas too');
-  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'quiet-field', 'edge', 'thumb', 'select'/);
+  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'quiet-field', 'edge', 'raised', 'thumb', 'select'/);
 });
 
 test('«The phone view» draws the phone Plain, in its Outline (the default) or with its island, the page standing under the status bar', () => {
@@ -274,7 +274,7 @@ test('a ground in one of the theme\'s fills names its step of quiet text beside 
   assert.match(CSS, /(?:^|\s)::placeholder \{ color: var\(--urd-color-quiet\); opacity: 1; \}/);
   const STEPS = { chosen: 'chosen', bg: 'field', fill: 'field', well: 'field', raised: 'field', 'raised-hover': 'chosen', 'fill-hover': '(?:field|chosen)' };
   /** A field typed in has the shared rule's step. */
-  const FIELD = /(?:^|\s)(?:input|textarea|\.cp-hex|\.cp-set-name|\.sm-(?:field|text)|\.tb-num|\.cm-input|\.pt-cell)(?=$|[:[])/;
+  const FIELD = /(?:^|\s)(?:input|textarea|\.tb-num|\.cm-input|\.pt-cell)(?=$|[:[])/;
   /** Pictures, a switch and a tick box, and grounds that hold only words at full strength. */
   const NO_QUIET = ['.row-picture', '.look-picture', '.row-drag-line::before', '.saved-pic.drawn', '.dw-pic.drawn', '.section-tile', '.section-tile:hover', '.rich-line', '.switch', '.tick-box'];
   const wrong = [];

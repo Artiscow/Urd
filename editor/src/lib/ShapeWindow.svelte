@@ -5,7 +5,7 @@
   import { shapeOf, shapeOutline, outlinePath, outlineMiddle, shapeToPoints, shapeLimits, shapeId, SHAPES, SHAPE_BLANK, SHAPE_SIDES, SHAPE_CORNERS, SHAPE_WAVES, SHAPE_RANGES, SHAPE_POINTS } from '$engine/shape-model.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
-  import ChosenTick from './ChosenTick.svelte';
+  import ChosenTick from './kit/ChosenTick.svelte';
   import SliderRow from './kit/SliderRow.svelte';
   import SwitchRow from './kit/SwitchRow.svelte';
   import SubHeading from './kit/SubHeading.svelte';

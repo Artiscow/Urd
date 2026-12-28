@@ -125,10 +125,12 @@ test('the admin and its chrome name their fonts by the tokens alone', () => {
 test('help text is 16 px on lines of 1.5, at most about 60 characters wide, and the card is placed by its drawn width', () => {
   const hint = readFileSync(join(ENGINE, 'hint.js'), 'utf8');
   const card = hint.match(/\.urd-hint-card \{([^}]*)\}/)[1];
-  assert.match(card, /font: 16px\/1\.5 -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;/);
-  assert.match(card, /width: min\(30em, /);
+  assert.match(card, /font: 16px\/1\.5 var\(--urd-font-ui, var\(--urd-chrome-font, /);
+  assert.match(card, /box-sizing: border-box; width: min\(30em \+ 30px, /, '30em of text, with the card\'s padding and edges beside it');
   assert.match(card, /max-height: calc\(\(100vh - 16px\) \/ var\(--urd-chrome-scale, 1\)\); overflow-y: auto;/, 'a long card scrolls inside the window');
   assert.match(hint, /const w = card\.offsetWidth \* scale;/);
+  assert.match(hint, /const several = lines\.length > 1;[\s\S]*createElement\(several \? 'li' : 'p'\)/, 'one line stands as a paragraph, several as a list');
+  assert.match(card, /border: 1px solid var\(--urd-admin-edge, /, 'the card can lie over the page');
   const dropdown = readFileSync(join(ENGINE, 'dropdown.js'), 'utf8');
   assert.equal((dropdown.match(/font: 12px\/1\.\d -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;\s*(?:color: inherit;)?\s*letter-spacing: 0\.033em; word-spacing: 0\.117em;/g) ?? []).length, 2);
 });
@@ -156,7 +158,7 @@ test('a component that draws emphasis draws it by weight, never in italics', () 
 
 test('slugs, colour codes, addresses and shortcuts stand in the fixed-width font, and figures are of even width', () => {
   const body = (name, sel) => rulesOf(name, readFileSync(SRC + name, 'utf8')).filter(([s]) => s === sel).map(([, b]) => b).join('\n');
-  for (const [name, sel] of [['lib/ColorPicker.svelte', '.cp-hex'], ['shell/PageSwitcher.svelte', '.page-path'], ['shell/PlaceField.svelte', '.pf-path'], ['lib/LinkDialog.svelte', '.ld-body :global(.ld-address)']]) {
+  for (const [name, sel] of [['lib/kit/ColorPicker.svelte', '.cp :global(.cp-hex)'], ['lib/kit/ColourSetMaker.svelte', '.sm :global(.sm-code)'], ['lib/kit/Coming.svelte', '.version small'], ['shell/PageSwitcher.svelte', '.page-path'], ['shell/PlaceField.svelte', '.pf-path'], ['lib/LinkDialog.svelte', '.ld-body :global(.ld-address)']]) {
     assert.match(body(name, sel), /var\(--urd-font-mono\)/, `${name} ${sel}`);
   }
   const kbd = ADMIN.filter(([, sel]) => sel.split(',').some((s) => /(?:^|\s)kbd\b|\.kp-esc\b/.test(s.trim())))

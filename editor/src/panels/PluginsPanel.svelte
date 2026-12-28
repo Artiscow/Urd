@@ -8,8 +8,8 @@
   import Row from '../lib/kit/Row.svelte';
   import TextRow from '../lib/kit/TextRow.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
-  import EmptyState from '../lib/rows/EmptyState.svelte';
-  import ErrorLine from '../lib/rows/ErrorLine.svelte';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
+  import ErrorLine from '../lib/kit/ErrorLine.svelte';
   const ed = getContext('urd-editor');
   const activePanel = $derived(ed.activePanel);
   const liveCsp = $derived(ed.liveCsp);

@@ -3,7 +3,7 @@
   import { getContext } from 'svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
-  import GlyphPicker from '../../lib/GlyphPicker.svelte';
+  import GlyphPicker from '../../lib/kit/GlyphPicker.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import { pinnedNow } from '../pinned.js';
   import Setting from '../../lib/kit/Setting.svelte';

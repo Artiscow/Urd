@@ -1,6 +1,6 @@
 <script>
   /* A list of links with icons, each row an icon or an image, a label and an address; every change goes out through the callbacks. */
-  import GlyphPicker from './GlyphPicker.svelte';
+  import GlyphPicker from './kit/GlyphPicker.svelte';
   import LinkRow from './kit/LinkRow.svelte';
   import { ta } from '$engine/i18n.js';
   import { iconSvg } from '$engine/icons.js';

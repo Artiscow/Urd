@@ -14,7 +14,7 @@
   import { phoneMark } from '$engine/phone-layouts.js';
   import { ICONS, CAP_ICONS } from '../../lib/icons.js';
   import IconButton from '../../lib/kit/IconButton.svelte';
-  import EmptyState from '../../lib/rows/EmptyState.svelte';
+  import EmptyState from '../../lib/kit/EmptyState.svelte';
   import { zoomOf } from '../../lib/chrome-zoom.js';
   import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');

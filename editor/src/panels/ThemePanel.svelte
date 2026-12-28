@@ -2,12 +2,12 @@
   /* The Theme panel: the ready-made themes, the colour tokens in light and dark, the fonts and the corner radius, each a fold saying its value. */
   import { getContext } from 'svelte';
   import { FOLD_VALUES } from '../lib/fold-values.js';
-  import ColorPicker from '../lib/ColorPicker.svelte';
+  import ColorPicker from '../lib/kit/ColorPicker.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import Fold from '../lib/kit/Fold.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
-  import ChosenTick from '../lib/ChosenTick.svelte';
+  import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';

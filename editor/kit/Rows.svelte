@@ -1,7 +1,6 @@
 <script>
   /* The kit's second level: a label beside a control, and the lists of rows and cards. */
   import { setContext } from 'svelte';
-  import { adminIcon } from '$engine/admin-icons.js';
   import { ICONS } from '../src/lib/icons.js';
   import ActionRow from '../src/lib/kit/ActionRow.svelte';
   import AddedGroup from '../src/lib/kit/AddedGroup.svelte';
@@ -11,6 +10,7 @@
   import DropdownRow from '../src/lib/kit/DropdownRow.svelte';
   import Fold from '../src/lib/kit/Fold.svelte';
   import GroupHead from '../src/lib/kit/GroupHead.svelte';
+  import HelpMark from '../src/lib/kit/HelpMark.svelte';
   import LinkRow from '../src/lib/kit/LinkRow.svelte';
   import ListCard from '../src/lib/kit/ListCard.svelte';
   import ListEditor from '../src/lib/kit/ListEditor.svelte';
@@ -59,7 +59,7 @@
 </script>
 
 {#snippet space(n, set)}<Setting key="kit" own={n !== 24} reset={() => set(24)}><SliderRow label="Space" value={n} min={0} max={100} unit="px" oninput={set} /></Setting>{/snippet}
-{#snippet help()}<button type="button" class="help-chip" aria-label="How this works">{@html adminIcon('help')}</button>{/snippet}
+{#snippet help()}<HelpMark title="Cloudflare" lines={['The page says that the site is served by Cloudflare.']} />{/snippet}
 {#snippet columns(n, set)}<Setting key="kit" own={n !== 3} reset={() => set(3)}><NumberRow label="Columns" value={n} min={1} max={12} onchange={set} /></Setting>{/snippet}
 {#snippet roleField(person)}<TextField aria-label="Role" value={person.name} />{/snippet}
 {#snippet holder(person)}<TextRow label="Name" value={person.who} placeholder="Kari Dahl" missing={person.who ? '' : 'Nobody has this role'} /><TextRow label="Email" value="" placeholder="name@example.no" />{/snippet}

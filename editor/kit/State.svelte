@@ -1,18 +1,24 @@
 <script>
   /* One state of a piece: its name over the piece itself, on a panel's ground. `value` is what the piece starts from; it gets the value and what sets it. */
+  // `wide` gives a piece that can grow the room for it.
   import { untrack } from 'svelte';
-  let { name, value: first = undefined, children } = $props();
+  let { name, wide = false, value: first = undefined, children } = $props();
   let value = $state.raw(untrack(() => first));
 </script>
 
-<div class="state" data-state={name}>
+<div class="state" class:wide data-state={name}>
   <h4>{name}</h4>
   <div class="state-ground panel-body">{@render children(value, (next) => (value = next))}</div>
 </div>
 
 <style>
   .state {
-    max-width: 360px;
+    max-width: 368px;
+  }
+
+  .state.wide {
+    grid-column: 1 / -1;
+    max-width: 440px;
   }
 
   h4 {

@@ -2,6 +2,33 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.19): menus, windows, pickers and help cards
+
+On the kit's page (`npm run kit` in `editor/`), under «Composite pieces»:
+
+- [ ] Go through the pieces in some themes, light and dark, and at both densities: everything can be read, and nothing falls outside its frame. Make the window as narrow as a phone, and open the menus and the pickers there: they stay inside the window
+- [ ] «Menu», «In a panel, from a row's ⋮»: press the three dots. The row is marked while the menu is open. Walk the rows with the arrow keys, press «Delete»: a warning comes, and the second press closes the menu. Escape closes it too, and the focus is back on the three dots
+- [ ] «Menu», «Over the page»: rest the mouse on «Align», or press the arrow to the right on it: a menu opens beside it with its first row level with «Align». The arrow to the left goes back
+- [ ] The same menu with the mouse alone: rest on «Align», then press it. The menu beside it stays, also when the mouse goes away, and the next press closes it
+- [ ] «Search's list»: write in the field, walk the rows with the arrow keys and the tabs with Tab: the caret stays in the field. Pin a row: the mark stays on it. In the last one, with Norwegian words, the five tabs stand on one line
+- [ ] «Head of a panel»: «Fold» is outlined, with its arrow to the left in the panel at the left and to the right in the settings
+
+In the admin, once with a light «Colour theme» and once with a dark one:
+
+- [ ] Rest the mouse on a button in the top bar and on a block's bar: the tooltip stands on the panels' colour with an edge, and a shortcut after it in letters of even width
+- [ ] Press a «?», one in Site › Legal and one on a calendar's or a table's bar: the card's edge is easy to see over the page, several points stand as a list, and a click outside, Escape or a second press on the «?» closes it
+- [ ] Choose a date in a countdown and in a news entry, with and without a time, and type the time: the button says the new date
+- [ ] With «Collections editor» in Urd settings on «Table over the page», open an entry with a date, press the date and then Escape: the date picker closes, and the table stays
+- [ ] Delete a page that is published, open the list at «Another page» in the question and press Escape: the list closes and the question stays. Escape again cancels it, and the page is still there
+- [ ] Choose a colour from each of the three tabs, change its opacity with the slider and with the number, and use the eyedropper where the browser has it. Open the colours of a colour set, and make a new set
+- [ ] Choose an icon, a character and a picture for an icon block, and the mark of the link launcher in Design › Menu
+- [ ] Choose a design for a block, for the footer and for «Back to top»: search, look at one, close with Escape, and choose one
+- [ ] Open a dropdown at the foot of a panel and one at the foot of a floating block menu: the list opens upwards, or is moved up, and stands inside the window
+- [ ] Open the Drafts window, drag it to each edge of the window: its whole edge is seen on all four sides. No empty strip stands at the admin's right edge
+- [ ] Open a panel with nothing in it, such as History without a connection, or Content on a site without collections: quiet words, and a box only where there is a button
+- [ ] The same pickers and the Drafts window on a phone
+- [ ] On a phone, press the «?» at «Orders» in Site › Legal, once with it at the foot of the window and once near the top: the card stands clear of the «?», scrolls inside, and closes at a second press on the «?»
+
 ### Test batch (0.7.43.5.18): the panels on the kit's rows
 
 In the admin, once with a light «Colour theme» and once with a dark one:

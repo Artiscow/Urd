@@ -17,12 +17,12 @@ const DRAWN = [
   ['lib/CanvasBar.svelte', 'tool.html', 'the drawing of a tool on the canvas bar, the canvas button\'s own markup sent by the canvas (toolOf in preview-edit.js)'],
   ['lib/CanvasBar.svelte', 'step.icon', 'an ICONS drawing chosen for a size step'],
   ['lib/CanvasCover.svelte', 'coverArt(look)', 'a canvas cover look\'s drawing from the editor\'s own constant strings (canvas-cover.js), any other look read as the rune circle'],
-  ['lib/DesignPicker.svelte', 'source.thumb(d.id)', 'a design\'s picture, drawn by its design source (design-sources.js)'],
-  ['lib/GlyphPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id (icons.js), null for any other id'],
-  ['lib/GlyphPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
-  ['lib/GlyphPicker.svelte', 'blank', 'a drawing handed in by the picker\'s caller'],
-  ['lib/MarkPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id'],
-  ['lib/MarkPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
+  ['lib/kit/DesignPicker.svelte', 'source.thumb(d.id)', 'a design\'s picture, drawn by its design source (design-sources.js)'],
+  ['lib/kit/GlyphPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id (icons.js), null for any other id'],
+  ['lib/kit/GlyphPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
+  ['lib/kit/GlyphPicker.svelte', 'blank', 'a drawing handed in by the picker\'s caller'],
+  ['lib/kit/MarkPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id'],
+  ['lib/kit/MarkPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
   ['lib/SavedRows.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[row.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked (preset-thumb.js safeColor), or a kind\'s ICONS drawing'],
   ['lib/TextToolbar.svelte', 'icon', 'an ICONS drawing of the text bar\'s own tools'],
   ['lib/kit/Button.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
@@ -55,9 +55,9 @@ const DRAWN = [
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
   'BACK', 'BURGER_TILE_ICONS', 'CAP_ICONS', 'CARET', 'CHECK', 'CLEAR', 'DESC_ICON', 'GLOBE', 'GLYPH', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS',
-  'HL_A', 'ICONS', 'INDENT', 'KEY_ICONS', 'KINDS', 'LAUNCHER_DOTS', 'LAUNCHER_VIEW_ICONS', 'LINK', 'LOCK', 'MINUS', 'NAV_BORDER_ICONS', 'NAV_VARIANT_ICONS', 'NEXT',
+  'HL_A', 'ICONS', 'INDENT', 'KEY_ICONS', 'KINDS', 'LAUNCHER_DOTS', 'LAUNCHER_VIEW_ICONS', 'LINK', 'MINUS', 'NAV_BORDER_ICONS', 'NAV_VARIANT_ICONS', 'NEXT',
   'NEXT_ICON', 'OL', 'OUTDENT', 'PALETTE', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'QUOTE', 'RIBBON_SEP_ICONS', 'SPACING', 'SUB', 'SUB_ICON', 'SUB_STYLE_ICONS',
-  'SUP', 'UL', 'UNLOCK', 'WAY_ICONS',
+  'SUP', 'UL', 'WAY_ICONS',
 ]);
 
 /** Whether a file binds a name to a value of its run (a $state, a $derived, a prop, or an {@const}), which a name of CONSTANTS must never be there. */

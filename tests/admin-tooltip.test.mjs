@@ -54,7 +54,8 @@ test('the tooltip shows after 500 ms of rest, after 100 ms from another and on k
   assert.match(TIP, /const FIRST_MS = 500;\s*const NEXT_MS = 100;/);
   assert.match(TIP, /if \(event\.pointerType !== 'mouse'\) return;/, 'a touch is no hover');
   assert.match(TIP, /if \(event\.buttons\) \{\s*if \(shown \|\| pending\) hide\(\);\s*return;\s*\}/, 'a drag shows no tooltip');
-  assert.match(TIP, /if \(holder && byKeys && target\.matches\(':focus-visible'\)\) show\(holder\);/, 'a keyboard focus shows it at once, a field focused by a click does not');
+  assert.match(TIP, /if \(!holder \|\| !byKeys \|\| !target\.matches\(':focus-visible'\)\) return;/, 'a keyboard focus shows it, a field focused by a click does not');
+  assert.match(TIP, /timer = win\.setTimeout\(\(\) => \{ if \(holder\.contains\(doc\.activeElement\)\) show\(holder\); \}\);/, 'at once, though never while a closing pop-up gives the focus back');
   assert.match(TIP, /byKeys = true;\s*hide\(\);\s*\}, true\);/, 'a key typed or moving on closes it');
   assert.match(TIP, /addEventListener\('pointerdown', \(event\) => \{\s*byKeys = false;/);
   assert.match(TIP, /if \(event\.key === 'Escape'\) \{\s*if \(!shown\) return;\s*hide\(\);\s*event\.preventDefault\(\);\s*event\.stopPropagation\(\);/, 'Escape closes the tooltip alone');
@@ -82,6 +83,17 @@ test('the gap between a control and its tooltip is crossed: below or above, wher
   assert.ok(inGap(button, above, 110, 7), 'in the gap above the control');
   const row = { left: 0, right: 300, top: 10, bottom: 50 };
   assert.ok(inGap(row, { left: 120, right: 180, top: 56, bottom: 72 }, 150, 53), 'from a wide row, under the tooltip\'s own span');
+});
+
+test('a shortcut last in brackets, or alone, is drawn after the words with a space between its keys, and every other bracket stays in the words', async () => {
+  const { tipParts } = await engineImport('tip.js');
+  assert.deepEqual(tipParts('Undo (Ctrl+Z)'), { words: 'Undo', keys: 'Ctrl Z' });
+  assert.deepEqual(tipParts('Til bakerst (Ctrl+Shift+Ned)'), { words: 'Til bakerst', keys: 'Ctrl Shift Ned' });
+  assert.deepEqual(tipParts('Clear the selection (Esc)'), { words: 'Clear the selection', keys: 'Esc' });
+  assert.deepEqual(tipParts('Zoom in (Ctrl++)'), { words: 'Zoom in', keys: 'Ctrl +' });
+  assert.deepEqual(tipParts('Ctrl+S'), { words: '', keys: 'Ctrl S' });
+  for (const words of ['Delete the page (Ctrl+Z undoes)', 'Page (3)', 'Drag to rotate (15° steps; Shift = free)', 'Entry', 'Alternatives']) assert.deepEqual(tipParts(words), { words, keys: '' });
+  assert.match(TIP, /tip\.textContent = keys && name \? `\$\{name\} ` : name;/, 'a screen reader reads a space between the words and the keys');
 });
 
 test('the admin and the canvas\'s editing layer install the tooltip, the admin with the row rules as its filter', () => {

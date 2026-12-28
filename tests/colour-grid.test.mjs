@@ -89,7 +89,7 @@ test('the picker opens on the tab its colour comes from, and a pick reopens in t
   const shared = colourGrid('pastel').flat().find((c) => vivid.has(c.code));
   assert.deepEqual(start(shared.code, 'pastel'), { tab: 'palette', strength: 'pastel' });
   assert.deepEqual(start(shared.code, null), { tab: 'palette', strength: 'vivid' }, 'with nothing kept, the first that holds it');
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
+  const picker = readFileSync(new URL('../editor/src/lib/kit/ColorPicker.svelte', import.meta.url), 'utf8');
   assert.match(picker, /onclick=\{\(\) => \{ setStrength\(strength\); pick\(cell\.code\); \}\}/, 'a pick keeps the strength it came from');
 });
 
@@ -102,16 +102,16 @@ test('the picker opens on the tab last chosen where it has that tab, the strengt
   assert.deepEqual(start('#123457', 'theme'), { tab: 'theme', strength: 'vivid' });
   assert.deepEqual(start('#123457', 'theme', { themed: false }), { tab: 'custom', strength: 'vivid' }, 'Theme kept, where the picker has no theme colours: the tab the colour comes from');
   assert.deepEqual(start(code, 'nonsense'), { tab: 'palette', strength: 'vivid' }, 'nothing usable kept: the tab the colour comes from');
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
+  const picker = readFileSync(new URL('../editor/src/lib/kit/ColorPicker.svelte', import.meta.url), 'utf8');
   assert.match(picker, /<Tabs small [^\n]* onpick=\{setTab\}/, 'a tab pressed is kept');
   assert.match(readFileSync(new URL('../editor/src/lib/kit/Tabs.svelte', import.meta.url), 'utf8'), /const to = tabStep\([^\n]*\n[^\n]*\n[^\n]*\n\s*onpick\(to\);/, 'a tab reached by the arrows is kept the same way');
   assert.match(picker, /keptTab = localStorage\.getItem\(TAB_KEY\);/);
 });
 
 test('the picker stays open while a file dialog has the window, and closes when the focus goes into a frame', () => {
-  const picker = readFileSync(new URL('../editor/src/lib/ColorPicker.svelte', import.meta.url), 'utf8');
-  assert.match(picker, /const onBlur = \(\) => setTimeout\(\(\) => \{\s*if \(open && document\.activeElement instanceof HTMLIFrameElement\) close\(\);\s*\}\);/);
-  assert.doesNotMatch(picker, /const onBlur = \(\) => close\(\);/, 'a blur alone closes nothing');
+  const pop = readFileSync(new URL('../editor/src/lib/kit/PopUp.svelte', import.meta.url), 'utf8');
+  assert.match(pop, /const onBlur = \(\) => setTimeout\(\(\) => \{ if \(document\.activeElement instanceof HTMLIFrameElement\) close\(\); \}\);/);
+  assert.doesNotMatch(pop, /const onBlur = \(\) => close\(\);/, 'a blur alone closes nothing');
 });
 
 test('the text bar\'s pickers open on the colour and the highlight the selected words have, as the preview tells them', () => {

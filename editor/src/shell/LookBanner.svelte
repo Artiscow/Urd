@@ -74,7 +74,7 @@
     width: 9.5rem;
   }
 
-  .look-act:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-overlay *, .step-field *, .kit, .kit *)) {
+  .look-act:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     flex: none;
     min-height: 1.9rem;
     padding: 0 0.7rem;

@@ -110,7 +110,7 @@
 
   /* The list holds the space at the sides, so every row in it stands at the fields' own edges */
   .body > :global(.row),
-  .body > :global(.cp:not(.cp-pop *) > .row) {
+  .body > :global(.cp:not(.pop *) > .row) {
     padding-inline: 0;
   }
 </style>

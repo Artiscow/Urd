@@ -19,7 +19,7 @@
   import { partsState } from './lib/parts.svelte.js';
   import { calDesign, calPhoneView, calCardDesign } from '$engine/calendar-designs.js';
   import { calendarDesignSource, blockDesignSource, blockDesigns, footerPresetSource, toTopDesignSource, blockPhoneDesignSource, SAME_DESIGN } from './lib/design-sources.js';
-  import ColorPicker from './lib/ColorPicker.svelte';
+  import ColorPicker from './lib/kit/ColorPicker.svelte';
   import FloatingMenu from './menu/FloatingMenu.svelte';
   import TextToolbar from './lib/TextToolbar.svelte';
   import CanvasBar from './lib/CanvasBar.svelte';

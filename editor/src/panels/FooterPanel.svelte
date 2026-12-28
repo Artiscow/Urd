@@ -12,6 +12,7 @@
   import SliderRow from '../lib/kit/SliderRow.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
+  import HelpMark from '../lib/kit/HelpMark.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import ListEditor from '../lib/kit/ListEditor.svelte';
   import CardList from '../lib/kit/CardList.svelte';
@@ -21,8 +22,6 @@
   import { ta } from '$engine/i18n.js';
   import { siteContact, contactParts, legalParts } from '$engine/contact-model.js';
   import { ICONS } from '../lib/icons.js';
-  import { adminIcon } from '$engine/admin-icons.js';
-  import { toggleHintCard } from '$engine/hint.js';
   import BackgroundEditor from '../section/BackgroundEditor.svelte';
   import LinkRow from '../lib/kit/LinkRow.svelte';
   import { linkOf, setLinkOn } from '../lib/link-edit.js';
@@ -297,9 +296,7 @@
     </CardList>
     <Setting key="columnsAlign">
       {#snippet splitHelp()}
-        {@const how = ta('hint.how', { title: `«${ta('lbl.splitColumnAlign')}»` })}
-        <button type="button" class="help-chip" data-tip={how} aria-label={how}
-          onclick={(e) => toggleHintCard(e.currentTarget, { title: ta('lbl.splitColumnAlign'), lines: [ta('hint.splitColumn')] })}>{@html adminIcon('help')}</button>
+        <HelpMark title={ta('lbl.splitColumnAlign')} lines={[ta('hint.splitColumn')]} />
       {/snippet}
       <ChoiceRow label={ta('lbl.splitColumnAlign')} aside={splitHelp} value={siteDraft.footer?.columnsAlign ?? 'left'}
         options={[['left', ta('common.left')], ['center', ta('common.center')]]}
