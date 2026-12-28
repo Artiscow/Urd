@@ -18,13 +18,13 @@ export const freePort = () => new Promise((resolve, reject) => {
  * Closes the browser `command` started on `port`, and says so where it may still run. The command may be a starter that the browser
  * outlives, such as Flatpak's, so the browser itself is asked to close, and the command ends with it.
  * @param {import('node:child_process').ChildProcess} command
- * @param {number} port The DevTools port it was started on
+ * @param {number|null} port The DevTools port it answers on, or null where it never told one
  */
 export async function closeBrowser(command, port) {
   const over = command.exitCode !== null || command.signalCode !== null;
   const seen = (what, event) => once(what, event, { signal: AbortSignal.timeout(5000) }).then(() => true, () => false);
   let ended = over || seen(command, 'exit');
-  const url = await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(2000) })
+  const url = port && await fetch(`http://127.0.0.1:${port}/json/version`, { signal: AbortSignal.timeout(2000) })
     .then((r) => r.json()).then((v) => v.webSocketDebuggerUrl).catch(() => null);
   if (over && !url) return;
   if (url) {
@@ -34,5 +34,5 @@ export async function closeBrowser(command, port) {
     if (await ended) return;
   }
   command.kill();
-  console.warn(`The browser on port ${port} did not answer when it was asked to close, and may still be running.`);
+  console.warn(`The browser ${port ? `on port ${port} did not answer when it was asked to close` : 'told no port to ask it to close on'}, and may still be running.`);
 }

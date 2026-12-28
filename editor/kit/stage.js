@@ -1,5 +1,5 @@
 /** The pieces the editor lays over the canvas, drawn from what the canvas tells it, in the scene the address names. */
-import { asked, look, tokens, phone, drawn } from './scene.js';
+import { asked, askedScene, look, tokens, phone, drawn } from './scene.js';
 import { flushSync, mount, tick } from 'svelte';
 import { initAdminLocale, ta } from '$engine/i18n.js';
 import { installTips } from '$engine/tip.js';
@@ -60,6 +60,6 @@ initAdminLocale('en-GB').then(async () => {
     const { left, top, right, bottom } = el.getBoundingClientRect();
     return [el.dataset.part, { left: left - canvas.left, top: top - canvas.top, right: right - canvas.left, bottom: bottom - canvas.top }];
   }));
-  await SCENES[asked.get('scene')](parts);
+  await askedScene(SCENES)(parts);
   drawn();
 });

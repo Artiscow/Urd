@@ -41,11 +41,13 @@ test('the test server: this machine\'s names only, no dot path, and loopback add
   writeFileSync(join(dir, '.git', 'config'), '[core]');
   const port = await freePort();
   const server = spawn('python3', [join(dir, 'dev-server.py'), String(port)], { stdio: ['ignore', 'pipe', 'pipe'] });
+  let said = '';
+  for (const out of [server.stdout, server.stderr]) out.setEncoding('utf8').on('data', (words) => { said += words; });
   try {
     await new Promise((resolve, reject) => {
-      const timer = setTimeout(() => reject(new Error('the server did not start')), 8000);
-      server.stdout.on('data', (chunk) => { if (String(chunk).includes('Urd test server')) { clearTimeout(timer); resolve(); } });
-      server.on('exit', (code) => { clearTimeout(timer); reject(new Error(`the server stopped (${code})`)); });
+      const timer = setTimeout(() => reject(new Error(`the server did not start in 60 s: ${said}`)), 60_000);
+      server.stdout.on('data', () => { if (said.includes('Urd test server')) { clearTimeout(timer); resolve(); } });
+      server.on('close', (code) => { clearTimeout(timer); reject(new Error(`the server stopped (${code}): ${said}`)); });
     });
     assert.equal(await get('127.0.0.1', port, '/'), 200);
     assert.equal(await get('127.0.0.1', port, '/', `127.0.0.1:${port}`), 200);

@@ -8,6 +8,20 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.121 - Bug Fixes: CodeQL's three alerts, and a browser test that gave up while its browser was starting - 28 December 2026
+
+- CodeQL raised two «Unvalidated dynamic method call» alerts: the pages that show the canvas's pieces on the UI kit's page ran whatever name stood as the scene in their address. They run only a scene they have, and name one they have not (`askedScene` in `editor/kit/scene.js`).
+- Its third alert, «Incomplete multi-character sanitization», was a test that took the tags out of a button to read its words. `tests/app-render.test.mjs` reads the words themselves.
+- `tests/choice-widths.test.mjs` failed in CI because its browser did not answer within ten seconds, and the error did not say why. The browser has a minute to start and finds its port itself, so no other program can take it first, and the error tells what the browser said (`tests/_browser.mjs`).
+
+The independent review before the commit found these:
+
+1. A browser whose profile folder the test cannot see, as in a sandbox, was left running, since its port was read from that folder. The port is read from what the browser says when it starts, and a page the browser cannot open is told as that.
+2. Where a browser never told its port, `scripts/browser.mjs` warned about «port null». It says that no port was told.
+3. A browser that opened its page and then went silent would have held CI until GitHub's own limit. It has a minute to answer.
+4. `tests/dev-server.test.mjs` gave its server eight seconds to start, and did not tell what the server said when it stopped. It has a minute, and the error tells it.
+5. The comment on `askedScene` told why the check is there. It says what the function does.
+
 ### 0.7.43.5.22 - Raised to press, sunk to type, in the whole admin - 28 December 2026
 
 - The buttons, fields and tick boxes the admin still drew by hand looked different from place to place: outlined in the top bar, dashed where a block's extras are added, flat in menus, pickers and lists. They are the UI kit's pieces now, raised where they are pressed and sunk where they are typed in, in the top bar, the panels, the windows, the import, the collections, the text toolbar and the pickers.

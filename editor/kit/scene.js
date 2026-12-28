@@ -15,5 +15,13 @@ Object.defineProperty(window, 'localStorage', {
   value: { getItem: (key) => kept.get(key) ?? null, setItem: (key, value) => kept.set(key, String(value)), removeItem: (key) => kept.delete(key) },
 });
 
+/** The scene the address asks for among a page's own, by its name; one that is not there is told. */
+export function askedScene(scenes) {
+  const name = asked.get('scene');
+  const scene = new Map(Object.entries(scenes)).get(name);
+  if (typeof scene !== 'function') throw new Error(`There is no scene «${name}»`);
+  return scene;
+}
+
 /** Marks the page as drawn, which a picture of the kit's page waits for. */
 export const drawn = () => requestAnimationFrame(() => requestAnimationFrame(() => { document.documentElement.dataset.drawn = ''; }));

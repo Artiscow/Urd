@@ -1,5 +1,5 @@
 /** The pieces the engine draws on the canvas, each by the engine's own module and stylesheet, in the scene the address names. */
-import { asked, tokens, phone, drawn } from './scene.js';
+import { asked, askedScene, tokens, phone, drawn } from './scene.js';
 import '$engine/preview.css';
 import { initAdminLocale, ta } from '$engine/i18n.js';
 import { installTips } from '$engine/tip.js';
@@ -161,6 +161,6 @@ for (const [key, value] of Object.entries(canvasColours(tokens))) document.docum
 initAdminLocale('en-GB').then(() => {
   installTips(document);
   if (asked.has('form')) choose('form', asked.get('form'));
-  SCENES[asked.get('scene')]();
+  askedScene(SCENES)();
   drawn();
 });

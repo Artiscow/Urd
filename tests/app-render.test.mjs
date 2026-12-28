@@ -60,7 +60,7 @@ test('the shell draws the rail of destinations, «Help» and «Urd settings» at
   body = render(App).body;
   assert.match(body, /<aside class="panel(?![^"]*\bover\b)/, 'a press pins the panel beside the page');
   assert.match(body, /class="rail-dest[^"]*\bactive\b[^"]*"[^>]*>[\s\S]*?shell\.design/, 'its destination is marked');
-  const keep = () => body.match(/<button[^>]*\bcolumn-fold\b[^]*?<\/button>/g).map((one) => one.replace(/<[^>]*>/g, ''));
+  const keep = () => body.match(/<button[^>]*\bcolumn-fold\b[^]*?<\/button>/g).map((one) => [...one.matchAll(/>([^<]+)/g)].map(([, words]) => words).join(''));
   assert.deepEqual(keep(), ['ui.fold']);
   assert.equal([...body.matchAll(/role="tab"/g)].length, 4, 'Design\'s four tabs');
   assert.match(body, /aria-selected="true"[^>]*>panel\.theme</, 'on its first tab');
