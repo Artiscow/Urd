@@ -8,6 +8,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.21 - The UI kit held by a test, and its rule - 28 December 2026
+
+- Nothing stopped a button, a field or a menu from being built by hand beside the UI kit's. `tests/kit-pieces.test.mjs` finds one in every file of the admin and in the engine's `preview-edit.js`, and in the admin's files a rule outside the kit that draws a piece's look or changes one. Its message names what the kit has instead.
+- What is still built by hand stands by its file in `tests/kit-pieces-left.json`: 410 buttons, links and pressed rows, 23 fields, 14 tick boxes and radio buttons, 47 menus, windows and other floating parts, and 107 style rules, in 101 files. The list only shrinks, and its totals in the test come down with it.
+- Three pieces are used in one place alone and are named in the test: a destination in the rail, a colour's stop on the gradient's line, and the edge that sizes the page.
+- The tooltip, the help card, the dropdown and the colour picker could be taken off the kit's page unseen. `tests/kit-page.test.mjs` finds it.
+- `editor/ADMIN-RULES.md` has a rule that every piece is taken from the UI kit, and its rule on tooltips names the kit's `IconButton` and `HelpMark`, and `attachHint` on the canvas.
+- BACKLOG: the step is delivered, and with it the UI kit. The menus that no other step rebuilds stand under «Every panel held by a test, and walked», without the top bar's Help menu, which is not there. The old look of the segmented choice, which nothing uses, stands under «Raised to press, sunk to type, in the rest of the admin».
+
+The independent review before the commit found these:
+
+1. The new test did not know the kinds of the kit's button, so a rule that restyled the accent button alone passed it. It reads the kit's own styles for the classes of its pieces.
+2. A rule in a component that reached a piece of the kit by its tag was not found. It is, and two such rules came onto the list: one narrows the parts of a segmented choice in the shape window, and one makes room in the address field of the page settings.
+3. A menu built by hand inside a window built by hand was not reported. It is, and only the window's own card is left out.
+4. A piece used in one place could not have its look in `app.css`, where two of the three have theirs. It can.
+5. The list could grow back to its first totals once it had shrunk. The totals in the test are the list's own, and come down with it.
+6. BACKLOG said that 47 files still hold corners of their own. They are 37.
+
 ### 0.7.43.5.20 - The canvas's bars, menus and handles on the kit's page - 28 December 2026
 
 - What stands over the page on the canvas was seen only in the admin, on a page with the right block selected. The kit's page shows it under «On the canvas», in twelve pieces: the bars, the menu, the text toolbar, the handles, the grip between two sections, the dropdown, the help card and the colour picker. Each is drawn by the code the admin uses, in the page's look (`editor/kit/Canvas.svelte`).

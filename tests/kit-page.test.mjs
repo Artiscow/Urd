@@ -72,6 +72,8 @@ test('every piece of the kit stands on the page, and a piece names a component t
   const piecesIn = (folder) => readdirSync(at(`editor/src/lib/${folder}/`)).filter((name) => name.endsWith('.svelte'));
   assert.ok(piecesIn('kit').length >= 35);
   assert.deepEqual(piecesIn('kit').filter((name) => !drawn.has(`lib/kit/${name}`)), []);
+  // What the engine opens at a control, for the admin, the canvas and the plugins alike.
+  assert.deepEqual(['tip.js', 'hint.js', 'dropdown.js', 'color-picker.js'].filter((name) => !drawn.has(`${name}, in the engine`)), []);
   const page = readdirSync(at('editor/kit/')).filter((name) => name.endsWith('.svelte')).map((name) => text(`editor/kit/${name}`)).join('\n');
   for (const from of [...drawn].filter((file) => file.endsWith('.svelte'))) {
     const name = page.match(new RegExp(`import (\\w+) from '\\.\\./src/${from.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}';`))?.[1];
