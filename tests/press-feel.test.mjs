@@ -19,6 +19,9 @@ test('pressFeelOf: the six feels, Ripple for anything else', () => {
 test('the stylesheet holds a rule for every feel, moves by translate and scale and never by transform', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   for (const feel of PRESS_FEELS) assert.ok(css.includes(`[data-press='${feel}']`), feel);
+  for (const [, feel] of css.matchAll(/\[data-press(?:='(\w+)')?\] button/g)) {
+    assert.ok(css.includes(`${feel ? `[data-press='${feel}']` : '[data-press]'} :is(.ghost, .btn, .icontile)`), `${feel ?? 'reduced motion'}: a button of the kit that is a link or chooses a file answers a press too`);
+  }
   const rules = css.slice(css.indexOf('/* The press feel'), css.indexOf('/* End of the press feel */'));
   assert.ok(rules.length > 0, 'the press rules stand together');
   assert.ok(!/transform\s*:/.test(rules), 'a press never replaces a control\'s own transform');

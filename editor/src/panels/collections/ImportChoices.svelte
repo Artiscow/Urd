@@ -2,6 +2,7 @@
   /* The waiting import's choices for matching rows and for unnamed entries, each shown only where it applies, then Cancel and Import. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
+  import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
 
   const ed = getContext('urd-editor');
@@ -27,8 +28,8 @@
         onchange={(v) => ed.setCsvImport({ missing: v })} />
     {/if}
     <span class="ic-actions">
-      <button type="button" class="ic-btn" data-tip={ta('tip.csv.cancel')} onclick={() => ed.cancelCsvImport()}>{ta('confirm.cancel')}</button>
-      <button type="button" class="ic-btn ic-primary" disabled={!storable} data-tip={ta('tip.csv.apply')} onclick={() => ed.applyCsvImport()}>{ta('csv.apply')}</button>
+      <Button data-tip={ta('tip.csv.cancel')} onclick={() => ed.cancelCsvImport()}>{ta('confirm.cancel')}</Button>
+      <Button kind="accent" disabled={!storable} data-tip={ta('tip.csv.apply')} onclick={() => ed.applyCsvImport()}>{ta('csv.apply')}</Button>
     </span>
   </div>
 {/if}
@@ -51,29 +52,4 @@
     justify-content: flex-end;
     gap: 0.5rem;
   }
-
-  .ic-btn {
-    min-height: 2rem;
-    padding: 0 0.9rem;
-    font: inherit;
-    font-size: 0.82rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 8px;
-  }
-
-  .ic-primary {
-    font-weight: 600;
-    color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent);
-    border-color: transparent;
-  }
-
-  .ic-btn:disabled {
-    cursor: default;
-    opacity: 0.45;
-  }
-
 </style>

@@ -4,6 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import { entryPosition, afterRemoval, entryMatches } from '../lib/collection-layout.js';
@@ -47,7 +48,7 @@
   function openCollection(id) {
     if (ed.panelCollection !== id) { ed.panelEntry = null; ed.panelQuery = ''; }
     ed.panelCollection = id;
-    if (ed.collectionsLayout === 'columns') focusAfter('.panel-head .coll-heading-up');
+    if (ed.collectionsLayout === 'columns') focusAfter('.panel .column-back');
     else if (ed.collectionsLayout !== 'table') focusAfter('.coll-panel .coll-crumb button');
   }
 
@@ -56,7 +57,7 @@
     ed.panelCollection = null;
     ed.panelEntry = null;
     ed.panelQuery = '';
-    focusAfter(`.cl-collection[data-collection-id="${CSS.escape(left)}"]`);
+    focusAfter(`.cl-collection[data-collection-id="${CSS.escape(left)}"] .press`);
   }
 
   /** Stepping in to one entry, and back out to its row. */
@@ -149,7 +150,7 @@
 {#snippet search()}
   <span class="toolbar-row coll-search">
     <SearchField bind:value={() => ed.panelQuery, (v) => (ed.panelQuery = v)} label={ta('ph.collections.find')} />
-    <button class="ghost action" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
+    <Button icon={ICONS.plus} data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</Button>
   </span>
   {#if ticks.length}
     <SelectionBar id={ed.panelCollection} {ticks} {shownIds} onticks={setTicks} />
@@ -191,7 +192,7 @@
           <EntryList id={ed.panelCollection} {view} {query} selected={ed.panelEntry} chevron={false} onselect={chooseEntry} {ticks} onticks={setTicks} />
         </div>
         <div class="coll-list-foot">
-          <button class="ghost action coll-new" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
+          <Button class="coll-new" icon={ICONS.plus} data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</Button>
         </div>
       </div>
       <div class="coll-detail">
@@ -335,15 +336,8 @@
     border-top: 1px solid var(--urd-wash-2);
   }
 
-  .coll-list-foot .coll-new {
-    box-sizing: border-box;
-    height: 2rem;
-    min-height: 0;
-  }
-
-  .coll-list-foot .coll-new {
+  .coll-list-foot > :global(.coll-new) {
     width: 100%;
-    justify-content: center;
   }
 
   /* The chosen entry: its head held at the top on the panel's surface, level with the search beside it, its fields scrolling under it */

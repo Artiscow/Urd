@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../../lib/icons.js';
+  import Button from '../../lib/kit/Button.svelte';
 
   const ed = getContext('urd-editor');
   let { id } = $props();
@@ -14,40 +15,13 @@
 </script>
 
 {#if entry}
-  <button type="button" class="hide-btn" class:on={hidden} disabled={front} aria-pressed={hidden} data-tip={tip} aria-label={tip}
-    onclick={() => ed.setPageHidden(entry, !hidden)}>{@html hidden ? ICONS.eyeOff : ICONS.eye}<span>{hidden ? ta('ui.hidden') : ta('ui.hide')}</span></button>
+  <Button class={hidden ? 'hide-btn on' : 'hide-btn'} icon={hidden ? ICONS.eyeOff : ICONS.eye} pressed={hidden} disabled={front} data-tip={tip} aria-label={tip}
+    onclick={() => ed.setPageHidden(entry, !hidden)}>{hidden ? ta('ui.hidden') : ta('ui.hide')}</Button>
 {/if}
 
 <style>
-  .hide-btn {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    gap: 0.4rem;
-    height: 1.9rem;
-    padding: 0 0.65rem;
-    font: inherit;
-    font-size: 0.82rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
-  }
-
-  .hide-btn:hover:not(:disabled) {
-    background: var(--urd-wash-2);
-  }
-
-  .hide-btn:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  /* Hidden: pressed in amber, the state the page is in */
-  .hide-btn.on {
-    color: var(--urd-color-mark);
-    border-color: color-mix(in srgb, var(--urd-color-mark) 60%, transparent);
-    background: color-mix(in srgb, var(--urd-color-mark) 12%, transparent);
+  /* Hidden: its words and icon in amber, the state the page is in */
+  :global(.hide-btn.on) {
+    --urd-color-text: var(--urd-color-mark);
   }
 </style>

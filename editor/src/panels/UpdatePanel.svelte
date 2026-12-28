@@ -1,8 +1,10 @@
 <script>
   /* The Update panel: the engine version against the template's tag, the changes an update brings, the update itself, and the tidy of media/. */
+  import Link from '../lib/kit/Link.svelte';
   import { getContext } from 'svelte';
   import { ta, taApiError } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import Fold from '../lib/kit/Fold.svelte';
   import Row from '../lib/kit/Row.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
@@ -11,6 +13,7 @@
   import ReleaseNotes from '../lib/ReleaseNotes.svelte';
   import ReadingWindow from '../lib/ReadingWindow.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
+  import Switch from '../lib/kit/Switch.svelte';
   import { TEST_CASES } from '../lib/test-update.js';
   import HeadersWindow from './update/HeadersWindow.svelte';
   import { releaseLabel, parseNotes, plainText } from '../lib/release-notes.js';
@@ -206,7 +209,7 @@
     <EmptyState text={ta('update.checking')} />
   {:else if updateError}
     <ErrorLine text={updateError} />
-    <button class="ghost" onclick={loadUpdateCheck}>{ta('update.retry')}</button>
+    <Button onclick={loadUpdateCheck}>{ta('update.retry')}</Button>
   {:else if updateInfo}
     {#if updateInfo.test}
       <!-- The test update on the local server, and the case it shows -->
@@ -222,9 +225,7 @@
     </div>
     <!-- The release on offer, or the one installed: its name and version, a link to its page on GitHub where the check found one -->
     {#if updateInfo.release?.url}
-      <a class="update-release" href={updateInfo.release.url} target="_blank" rel="noopener noreferrer" data-tip={ta('update.releaseOnGitHub')}>
-        <span>{releaseLabel(updateInfo.release.name, updateInfo.target)}</span>{@html ICONS.external}
-      </a>
+      <Link class="update-out" href={updateInfo.release.url} target="_blank" rel="noopener noreferrer" data-tip={ta('update.releaseOnGitHub')}>{releaseLabel(updateInfo.release.name, updateInfo.target)}{@html ICONS.external}</Link>
     {:else if updateInfo.release?.name}
       <p class="update-release">{releaseLabel(updateInfo.release.name, updateInfo.target)}</p>
     {/if}
@@ -251,18 +252,14 @@
           <span class="update-name" class:skipped={withKeep && ed.updateSkip.has('_headers')}>{ta('update.headersTitle')}</span>
           {#if withKeep}
             <span class="update-flags">
-              <input type="checkbox" checked={ed.updateSkip.has('_headers')}
-                onchange={() => toggleUpdateSkip('_headers')}
-                data-tip={ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
+              <Switch checked={ed.updateSkip.has('_headers')} onchange={() => toggleUpdateSkip('_headers')} data-tip={ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
             </span>
           {/if}
         </div>
         {@render headersLines()}
-        <button type="button" class="ghost update-read" onclick={() => (reading = 'headers')}>{@html ICONS.expand}{ta('update.seeChanges')}</button>
+        <Button icon={ICONS.expand} class="update-read" onclick={() => (reading = 'headers')}>{ta('update.seeChanges')}</Button>
         {#if !withKeep}
-          <button class="primary update-run" onclick={runHeaders}
-            disabled={ed.updateBusy || !mayUpdate}
-            data-tip={mayUpdate ? undefined : ta('tip.history.needsAccess')}>{ta('update.headersRun')}</button>
+          <Button kind="accent" class="update-run" onclick={runHeaders} disabled={ed.updateBusy || !mayUpdate} data-tip={mayUpdate ? undefined : ta('tip.history.needsAccess')}>{ta('update.headersRun')}</Button>
         {/if}
       </div>
     {/snippet}
@@ -280,7 +277,7 @@
         <section class="update-notes-card">
           <SubHeading text={ta('update.whatsNew')} />
           {#if excerpt}<p class="update-excerpt">{excerpt}</p>{/if}
-          <button type="button" class="ghost update-read" onclick={() => (reading = 'notes')}>{@html ICONS.book}{ta('update.readNotes')}</button>
+          <Button icon={ICONS.book} class="update-read" onclick={() => (reading = 'notes')}>{ta('update.readNotes')}</Button>
         </section>
       {/if}
       {#if handNeeded}
@@ -291,7 +288,7 @@
             <span class="update-warn" role="img" aria-label={ta(headers?.site === null ? 'update.headersMissingShort' : 'update.headersByHandShort')} data-tip={ta(headers?.site === null ? 'update.headersMissingShort' : 'update.headersByHandShort')}>{@html ICONS.warn}</span>
           </div>
           {@render headersLines()}
-          <button type="button" class="ghost update-read" onclick={() => (reading = 'headers')}>{@html ICONS.expand}{ta('update.seeByHand')}</button>
+          <Button icon={ICONS.expand} class="update-read" onclick={() => (reading = 'headers')}>{ta('update.seeByHand')}</Button>
         </div>
       {/if}
       <!-- Hand-edited engine files stand in view; the rest of the atom group is one swap, folded away. -->
@@ -313,11 +310,7 @@
         {/each}
       </Fold>
       <!-- The update itself under the engine files, above the optional files, which may run long -->
-      <button class="primary update-run" onclick={runUpdate}
-        disabled={ed.updateBusy || !mayUpdate}
-        data-tip={mayUpdate ? ta('update.run.title') : ta('tip.history.needsAccess')}>
-        {ta('update.run', { target: updateInfo.target })}
-      </button>
+      <Button kind="accent" class="update-run" onclick={runUpdate} disabled={ed.updateBusy || !mayUpdate} data-tip={mayUpdate ? ta('update.run.title') : ta('tip.history.needsAccess')}>{ta('update.run', { target: updateInfo.target })}</Button>
       {#if headersWritten || updateInfo.changes.some((c) => !c.atom)}
         <div class="update-opt-head">
           <SubHeading text={ta('update.optionalTitle')} />
@@ -332,9 +325,7 @@
             <span class="update-flags">
               {#if c.action === 'delete'}<span class="chip">{ta('update.actionDelete')}</span>{/if}
               {#if c.conflict}<span class="update-warn" data-tip={ta(`update.conflict.${c.conflict}`)}>{@html ICONS.warn}</span>{/if}
-              <input type="checkbox" checked={ed.updateSkip.has(c.path)}
-                onchange={() => toggleUpdateSkip(c.path)}
-                data-tip={also.length ? ta(ed.updateSkip.has(c.path) ? 'update.keepMine.tiedIn' : 'update.keepMine.tied', { files: also.join(', ') }) : ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
+              <Switch checked={ed.updateSkip.has(c.path)} onchange={() => toggleUpdateSkip(c.path)} data-tip={also.length ? ta(ed.updateSkip.has(c.path) ? 'update.keepMine.tiedIn' : 'update.keepMine.tied', { files: also.join(', ') }) : ta('update.keepMine.title')} aria-label={ta('update.keepMine')} />
             </span>
           </div>
         {/each}
@@ -345,13 +336,13 @@
     <ReadingWindow title={releaseLabel(updateInfo.release?.name, updateInfo.target)} onclose={() => (reading = null)}>
       {#snippet lead()}
         {#if released}<span>{ta('update.notes.released', { date: released })}</span>{/if}
-        {#if updateInfo.release?.url}<a class="update-github" href={updateInfo.release.url} target="_blank" rel="noopener noreferrer">{ta('update.notes.onGitHub')}{@html ICONS.external}</a>{/if}
+        {#if updateInfo.release?.url}<Link class="update-out" href={updateInfo.release.url} target="_blank" rel="noopener noreferrer">{ta('update.notes.onGitHub')}{@html ICONS.external}</Link>{/if}
       {/snippet}
       <ReleaseNotes text={updateInfo.notes} large />
       {#snippet foot(close)}
-        <button type="button" class="ghost" onclick={() => close()}>{ta('ui.close')}</button>
+        <Button onclick={() => close()}>{ta('ui.close')}</Button>
         {#if !updateInfo.upToDate}
-          <button type="button" class="primary" disabled={ed.updateBusy || !mayUpdate} data-tip={mayUpdate ? undefined : ta('tip.history.needsAccess')} onclick={() => close(runUpdate)}>{ta('update.run', { target: updateInfo.target })}</button>
+          <Button kind="accent" disabled={ed.updateBusy || !mayUpdate} data-tip={mayUpdate ? undefined : ta('tip.history.needsAccess')} onclick={() => close(runUpdate)}>{ta('update.run', { target: updateInfo.target })}</Button>
         {/if}
       {/snippet}
     </ReadingWindow>
@@ -366,18 +357,10 @@
   {#if ed.mediaRootCount}
   <Fold id="media" surface="update" title={ta('group.siteMedia')} tip={ta('tip.site.media')} value={ta('site.mediaRootShort', { n: ed.mediaRootCount })}>
     <Row label={ta('lbl.mediaRoot')} title={ta('tip.site.mediaRoot')} value={`${ed.mediaRootCount}`} />
-    <button class="ghost action tidy-media" class:armed={tidyArmed} disabled={ed.mediaBusy || ed.updateBusy || !ed.auth?.allowed}
+    <!-- Waiting for its second press it stands on the accent, which names what it will do -->
+    <Button kind={tidyArmed ? 'accent' : 'plain'} disabled={ed.mediaBusy || ed.updateBusy || !ed.auth?.allowed}
       data-tip={ed.dirty ? ta('tip.media.tidyDirty') : ta('tip.media.tidy')} onclick={pressTidy}
-      onpointerleave={(e) => { if (e.pointerType === 'mouse') disarmTidy(); }} onblur={disarmTidy}
-      >{tidyArmed ? ta(ed.unpublished.length === 1 ? 'ui.tidyMediaWith.one' : 'ui.tidyMediaWith', { n: ed.unpublished.length }) : ta('ui.tidyMedia')}</button>
+      onpointerleave={(e) => { if (e.pointerType === 'mouse') disarmTidy(); }} onblur={disarmTidy}>{tidyArmed ? ta(ed.unpublished.length === 1 ? 'ui.tidyMediaWith.one' : 'ui.tidyMediaWith', { n: ed.unpublished.length }) : ta('ui.tidyMedia')}</Button>
   </Fold>
   {/if}
 </div>
-
-<style>
-  /* The tidy waiting for its second press stands in the accent, which names what it will do */
-  .tidy-media.armed {
-    color: var(--urd-color-accent);
-    border-color: var(--urd-color-accent);
-  }
-</style>

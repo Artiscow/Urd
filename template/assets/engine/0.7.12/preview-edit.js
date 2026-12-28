@@ -3015,6 +3015,8 @@ function initTextToolbar() {
     link: () => editLink(),
     unlink: () => { exec('unlink'); activeText.dispatchEvent(new Event('input', { bubbles: true })); },
     clear: () => clearFormatting(),
+    // The focus alone, back to the text.
+    focus: () => {},
   };
 
   textCommandRun = (cmd, value, focus) => {

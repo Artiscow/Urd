@@ -1,5 +1,6 @@
 <script>
   /* What a waiting CSV import will do: the rows grouped by what becomes of them, the ones that need the owner first, with chips that narrow the list. */
+  import Button from '../../lib/kit/Button.svelte';
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { groupsOf, chipsOf, changeOf, summaryOf } from '../../lib/csv-preview.js';
@@ -22,11 +23,10 @@
 {#if plan}
   <div class="ip-chips" role="group" aria-label={ta('csv.filter')}>
     {#each chips as c (c.status)}
-      <button type="button" class="ip-chip" class:on={filter === c.status} aria-pressed={filter === c.status}
-        data-tip={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
+      <Button small round pressed={filter === c.status} data-tip={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
         {#if c.status !== 'all'}<span class="ip-dot ip-d-{c.status}" aria-hidden="true"></span>{/if}
         {ta(`csv.status.${c.status}`)} <span class="ip-n">{c.n}</span>
-      </button>
+      </Button>
     {/each}
   </div>
   <div class="ip-rows">
@@ -77,33 +77,13 @@
     gap: 6px;
   }
 
-  .ip-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-    font: inherit;
-    font-size: 0.78rem;
-    color: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 999px;
-  }
-
-  .ip-chip.on {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
   .ip-n {
-    font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
   .ip-dot {
+    display: inline-block;
+    margin-right: 4px;
     width: 7px;
     height: 7px;
     border-radius: 50%;

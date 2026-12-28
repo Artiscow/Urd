@@ -3,6 +3,7 @@
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../../lib/icons.js';
+  import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
@@ -134,10 +135,7 @@
     <Row over label={ta('lbl.ogImage')} title={ta('tip.seo.ogImage')}>
       <span class="ps-image">
         {#if meta.ogImage}<img class="ps-thumb" src={meta.ogImage} alt={ta('lbl.ogImage')} />{/if}
-        <label class="ghost filepick ps-pick" data-tip={ta('tip.seo.ogImage')}>
-          {meta.ogImage ? ta('ui.changeImage') : ta('ui.chooseImage')}
-          <input type="file" accept="image/*" onchange={(e) => ed.uploadPageOgImage(id, e)} />
-        </label>
+        <Button class="ps-pick" files={{ accept: 'image/*', onchange: (e) => ed.uploadPageOgImage(id, e) }} data-tip={ta('tip.seo.ogImage')}>{meta.ogImage ? ta('ui.changeImage') : ta('ui.chooseImage')}</Button>
         {#if meta.ogImage}
           <IconButton icon={ICONS.pencil} label={ta('tip.seo.editOgImage')} onclick={() => ed.editPageOgImage(id)} />
           <IconButton icon={ICONS.bin} danger label={ta('tip.seo.removeOgImage')} onclick={() => ed.setPageShareImage(id, '', null)} />
@@ -153,12 +151,12 @@
 {#snippet thePage()}
   <div class="ps-actions">
     {#if !front}
-      <button class="ghost action" data-tip={ta('tip.pages.makeFront')} onclick={makeFront}>{@html ICONS.home} {ta('ui.makeFrontPage')}</button>
+      <Button icon={ICONS.home} data-tip={ta('tip.pages.makeFront')} onclick={makeFront}>{ta('ui.makeFrontPage')}</Button>
     {/if}
-    <button class="ghost action" data-tip={ta('tip.pages.duplicate')} onclick={() => ed.duplicatePage(entry)}>{@html ICONS.copy} {ta('ui.duplicatePage')}</button>
-    <button class="ghost action" data-tip={ta('tip.pages.saveTemplate')} onclick={saveTemplate}>{@html ICONS.bookmark} {ta('ui.savePageTemplate')}</button>
+    <Button icon={ICONS.copy} data-tip={ta('tip.pages.duplicate')} onclick={() => ed.duplicatePage(entry)}>{ta('ui.duplicatePage')}</Button>
+    <Button icon={ICONS.bookmark} data-tip={ta('tip.pages.saveTemplate')} onclick={saveTemplate}>{ta('ui.savePageTemplate')}</Button>
     {#if !front}
-      <button class="ghost action danger" data-tip={ta('tip.pages.delete')} onclick={deletePage}>{@html ICONS.bin} {ta('ui.deletePage')}</button>
+      <Button kind="danger" icon={ICONS.bin} data-tip={ta('tip.pages.delete')} onclick={deletePage}>{ta('ui.deletePage')}</Button>
     {/if}
   </div>
 {/snippet}
@@ -292,13 +290,8 @@
     border-radius: 6px;
   }
 
-  .ps-pick {
-    display: flex;
+  .ps-image > :global(.ps-pick) {
     flex: 1;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    height: var(--urd-control);
   }
 
   .ps-actions {
@@ -306,11 +299,4 @@
     flex-wrap: wrap;
     gap: 0.4rem;
   }
-
-  .ps-actions .action {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4em;
-  }
-
 </style>

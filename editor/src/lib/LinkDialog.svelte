@@ -8,6 +8,7 @@
   import { searchLangs } from './search-langs.svelte.js';
   import { pageSpots } from '$engine/anchor-model.js';
   import { LINK_RELS } from '$engine/nav-model.js';
+  import Button from './kit/Button.svelte';
   import ChoiceRow from './kit/ChoiceRow.svelte';
   import TextRow from './kit/TextRow.svelte';
   import SwitchRow from './kit/SwitchRow.svelte';
@@ -305,10 +306,7 @@
       {/each}
     </div>
     {#if offerUpload}
-      <label class="ghost filepick" data-tip={ta('tip.link.upload')}>
-        {ta('link.upload')}
-        <input type="file" accept="application/pdf,.pdf" onchange={takePdf} />
-      </label>
+      <Button files={{ accept: 'application/pdf,.pdf', onchange: takePdf }} data-tip={ta('tip.link.upload')}>{ta('link.upload')}</Button>
       {#if fileNote}
         <p class="ld-note" class:error={fileNote.error} role={fileNote.error ? 'alert' : 'status'}>{fileNote.text}</p>
       {/if}
@@ -358,11 +356,11 @@
       <div class="ld-actions">
         {@render newTab()}
         {#if removable}
-          <button type="button" class="ghost ld-small action danger" onclick={remove}>{@html ICONS.bin} {ta('link.remove')}</button>
+          <Button kind="danger" icon={ICONS.bin} onclick={remove}>{ta('link.remove')}</Button>
         {/if}
         <span class="ld-gap"></span>
-        <button type="button" class="ghost ld-small" onclick={leave}>{ta('confirm.cancel')}</button>
-        <button type="submit" class="primary ld-small" disabled={!linkReady(link)}>{ta('link.useShort')}</button>
+        <Button onclick={leave}>{ta('confirm.cancel')}</Button>
+        <Button kind="accent" type="submit" disabled={!linkReady(link)}>{ta('link.useShort')}</Button>
       </div>
     </form>
   </dialog>
@@ -391,11 +389,11 @@
         <h2 id="ld-title">{ta('link.title')}</h2>
         <span class="ld-gap"></span>
         {@render newTab()}
-        {#if removable}
-          <button type="button" class="ghost ld-small action danger" onclick={remove}>{@html ICONS.bin} {ta('link.remove')}</button>
-        {/if}
-        <button type="button" class="ghost ld-small" onclick={leave}>{ta('confirm.cancel')}</button>
-        <button type="submit" class="primary ld-small" disabled={!linkReady(link)}>{ta('link.use')}</button>
+        <div class="ld-acts">
+          {#if removable}<Button kind="danger" icon={ICONS.bin} onclick={remove}>{ta('link.remove')}</Button>{/if}
+          <Button onclick={leave}>{ta('confirm.cancel')}</Button>
+          <Button kind="accent" type="submit" disabled={!linkReady(link)}>{ta('link.use')}</Button>
+        </div>
       </div>
       <div class="ld-body panel-body">
         {#if link.kind === 'page'}
@@ -583,21 +581,23 @@
     border-color: var(--urd-color-accent);
   }
 
-  .ld-head {
+  /* The buttons stand together, under the name and the switch where one line has no room for them all */
+  .ld-head,
+  .ld-acts {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
+  }
+
+  .ld-acts {
+    justify-content: flex-end;
+    margin-left: auto;
   }
 
   .ld-head h2 {
     margin: 0;
     font-size: 1.05rem;
-  }
-
-  .ld-small {
-    padding: 0.35rem 0.7rem;
-    font-size: 0.85rem;
-    white-space: nowrap;
   }
 
   .ld-body {

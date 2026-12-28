@@ -42,7 +42,7 @@ test('the shell renders before the site has loaded', async () => {
   assert.match(body, /class="topbar/, 'the top bar is drawn');
 });
 
-test('the shell draws the rail of destinations, «Help» and «Urd settings» at its foot, and a panel pinned with «Close» or over the page with «Keep open»', async () => {
+test('the shell draws the rail of destinations, «Help» and «Urd settings» at its foot, and a panel pinned with «Fold» or over the page with «Keep open»', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
   const { siteState } = await import('../editor/src/state/site.svelte.js');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
@@ -60,17 +60,18 @@ test('the shell draws the rail of destinations, «Help» and «Urd settings» at
   body = render(App).body;
   assert.match(body, /<aside class="panel(?![^"]*\bover\b)/, 'a press pins the panel beside the page');
   assert.match(body, /class="rail-dest[^"]*\bactive\b[^"]*"[^>]*>[\s\S]*?shell\.design/, 'its destination is marked');
-  assert.match(body, /class="ghost panel-keep"[^>]*>ui\.close</);
+  const keep = () => body.match(/<button[^>]*\bcolumn-fold\b[^]*?<\/button>/g).map((one) => one.replace(/<[^>]*>/g, ''));
+  assert.deepEqual(keep(), ['ui.fold']);
   assert.equal([...body.matchAll(/role="tab"/g)].length, 4, 'Design\'s four tabs');
   assert.match(body, /aria-selected="true"[^>]*>panel\.theme</, 'on its first tab');
   shellState.openDestination('pages', { pin: false });
   body = render(App).body;
   assert.match(body, /<aside class="panel[^"]*\bover\b/, 'a rest lays the panel over the page');
-  assert.match(body, /class="ghost panel-keep"[^>]*>shell\.keepOpen</);
+  assert.deepEqual(keep(), ['shell.keepOpen']);
   assert.doesNotMatch(body, /role="tablist"/, 'Pages is one list, with no tabs');
   shellState.activePanel = 'history';
   body = render(App).body;
-  assert.match(body, /<h2[^>]*>panel\.history</, 'a loose panel stands under its own name');
+  assert.match(body, /<h2[^>]*>(?:<!---->)*panel\.history</, 'a loose panel stands under its own name');
   assert.doesNotMatch(body, /class="rail-dest[^"]*\bactive\b/, 'with no destination marked');
   shellState.closePanel();
 });
@@ -152,7 +153,7 @@ test('the Collections panel steps in, widens to two columns, or opens a table ov
   let body = render(App).body;
   assert.match(body, /class="cl-row/, 'stepping in: the entries');
   assert.doesNotMatch(body, /coll-entry/, 'no entry yet');
-  assert.match(body, /class="cl-tick tick-box/, 'each row has its tick box');
+  assert.match(body, /class="kit tick-box cl-tick/, 'each row has its tick box');
   assert.doesNotMatch(body, /class="sb[ "]/, 'no bar while nothing is ticked');
   collectionsState.panelTicks = ['a'];
   assert.match(render(App).body, /class="sb[ "]/, 'a tick brings the bar under the search');
@@ -161,7 +162,7 @@ test('the Collections panel steps in, widens to two columns, or opens a table ov
   body = render(App).body;
   assert.match(body, /coll-entry/, 'stepping in: one entry with its fields');
   assert.match(body, /coll-place/, 'its place among the entries');
-  assert.match(body, /class="sp-btn/, 'a product\'s sizes have their presets');
+  assert.match(body, /ui\.presets/, 'a product\'s sizes have their presets');
   assert.match(body, /data-field="quantity"/, 'and the quantity switch');
   assert.match(body, /tip.collections.duplicateEntry/, 'the entry can be duplicated');
 
@@ -216,7 +217,7 @@ test('Drafts opens from the save state and from its row in the Publish menu, Sav
   assert.match(render(App).body, /aria-label="drafts\.backToTab"/, 'dragged, the way back by its tab');
   draftsState.resetDraftsPlace();
   assert.equal(draftsState.draftsPlace, null, 'and it lets the dragged place go');
-  assert.match(body, /aria-selected="true"[^>]*data-tab="browser"/, 'at the tab asked for');
+  assert.match(body, /data-tab="browser"[^>]*aria-selected="true"/, 'at the tab asked for');
   draftsState.foldDraftsToPill();
   body = render(App).body;
   assert.doesNotMatch(body, /drafts-window/);
@@ -298,23 +299,23 @@ test('the bar: the person as a round mark with a menu of the name and «Log out�
   siteState.siteDraft = structuredClone(site);
   shellState.auth = null;
   let body = render(App).body;
-  assert.doesNotMatch(body, /person-btn|api\/github\/login/, 'the local server shows no person and no login');
+  assert.doesNotMatch(body, /person-mark|api\/github\/login/, 'the local server shows no person and no login');
   assert.match(body, /class="save-long[^"]*">save\.published</, 'nothing waits: everything published');
   assert.match(body, />ui\.preview</);
   shellState.auth = { loggedIn: false };
-  assert.match(render(App).body, /<a class="bar-btn" href="\/api\/github\/login">ui\.loginGitHub</, 'signed out: the way to log in');
+  assert.match(render(App).body, /<a href="\/api\/github\/login" class="kit btn btn-plain[^>]*>[^]*?ui\.loginGitHub/, 'signed out: the way to log in');
   shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
   shellState.attentionCount = 2;
   body = render(App).body;
-  assert.match(body, /class="person-mark[^"]*"[^>]*><span[^>]*>K</, 'the name\'s first letter');
+  assert.match(body, /class="kit person-mark[^"]*"[^>]*><span[^>]*>K</, 'the name\'s first letter');
   assert.match(body, /aria-label="person\.signedInAs"/);
-  assert.match(body, /class="seg-count" aria-hidden="true"><span>2</, 'the review count on Phone');
+  assert.match(body, /class="seg-count[^"]*" aria-hidden="true"><span>2</, 'the review count on Phone');
   assert.match(body, /class="sr-only">ui\.attentionMany</, 'its words for a screen reader, read once');
   assert.doesNotMatch(body, /badge attention|update-pill/, 'no badge and no pill of their own in the bar');
   shellState.toolMenu = 'person';
   body = render(App).body;
   assert.match(body, /person\.withGitHub/);
-  assert.match(body, /class="person-out[^"]*"[^>]*>[\s\S]*?ui\.signOut/, 'Log out on the removal\'s red');
+  assert.match(body, /class="kit btn btn-danger person-out[^"]*"[^>]*>[\s\S]*?ui\.signOut/, 'Log out on the removal\'s red');
   updaterState.historyList = [{ sha: 'a', date: new Date().toISOString(), author: 'kari' }, { sha: 'b', date: new Date(Date.now() - 86_400_000).toISOString(), author: 'ola' }, { sha: 'c', date: new Date(Date.now() - 3 * 86_400_000).toISOString(), author: 'per' }];
   shellState.toolMenu = 'publish';
   body = render(App).body;
@@ -348,7 +349,7 @@ test('a press in a panel over the page pins it, the legal mark stands on Site an
   shellState.holdPanel({ target: { closest: () => null } });
   assert.equal(shellState.panelPinned, true, 'a press or the focus inside pins it');
   shellState.openDestination('site', { pin: false });
-  shellState.holdPanel({ target: { closest: (sel) => (sel === '.panel-keep' ? {} : null) } });
+  shellState.holdPanel({ target: { closest: (sel) => (sel === '.column-fold' ? {} : null) } });
   assert.equal(shellState.panelPinned, false, '«Keep open» pins it by its own click');
   let body = render(App).body;
   assert.match(body, /class="save-short[^"]*">save\.publishedShort</, 'the short words are read where they show');
@@ -391,14 +392,14 @@ test('the search stands in the bar\'s middle, or on its left after the page\'s n
   shellState.setSearchPlace('left');
   body = render(App).body;
   const left = body.slice(body.indexOf('<header'), body.indexOf('</header>'));
-  assert.ok(left.indexOf('page-btn') < left.indexOf('class="ss') && left.indexOf('class="ss') < left.indexOf('device-seg'), 'on the left, after the page\'s name');
+  assert.ok(left.indexOf('page-btn') < left.indexOf('class="ss') && left.indexOf('class="ss') < left.indexOf('tabs views'), 'on the left, after the page\'s name');
   assert.match(left, /<header class="topbar search-left"/);
   shellState.setSearchPlace('middle');
   searchState.searchOpen = true;
   // In node the words are their keys, so a key's word is typed.
   searchState.searchQuery = 'group';
   body = render(App).body;
-  assert.equal([...body.matchAll(/class="ss-tab[ "]/g)].length, 5, 'All, Settings, Pages, Add, Actions');
+  assert.equal([...body.matchAll(/data-tab="(?:all|setting|page|add|action)"/g)].length, 5, 'All, Settings, Pages, Add, Actions');
   assert.match(body, /class="ss-head[^"]*"[^>]*>search\.group\.setting</, 'the settings found');
   assert.doesNotMatch(body, /search\.keys/, 'no words on the keys under the list');
   searchState.searchOpen = false;

@@ -1,9 +1,11 @@
 <script>
   /* The live phone: the page as a phone draws it beside the desktop canvas, as a column or a floating phone, following each change after a short pause. */
+  import Segments from '../lib/kit/Segments.svelte';
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { PHONE_FILL_WIDTH } from '../lib/preview-width.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import Dropdown from '../lib/kit/Dropdown.svelte';
   import { scrollMap, mapScroll } from '../lib/scroll-map.js';
@@ -495,12 +497,7 @@
     <!-- The bar it is dragged by: its size, back into the column, and closed -->
     <div class="lp-bar lp-grip" onpointerdown={moveDown} role="toolbar" tabindex="-1" aria-label={ta('lbl.view.livePhone')}>
       <span class="lp-handle" data-tip={ta('tip.livePhoneMove')} aria-hidden="true">{@html ICONS.grip}</span>
-      <span class="lp-seg" role="group" aria-label={ta('lbl.livePhoneSize')}>
-        {#each Object.keys(FLOAT_W) as id (id)}
-          <button type="button" class:on={look.size === id} aria-pressed={look.size === id} aria-label={ta(`tip.livePhoneSize.${id}`)} data-tip={ta(`tip.livePhoneSize.${id}`)}
-            onclick={() => setLook({ size: id })}>{ta(`opt.livePhoneSize.${id}`)}</button>
-        {/each}
-      </span>
+      <Segments label={ta('lbl.livePhoneSize')} value={look.size} options={Object.keys(FLOAT_W).map((id) => [id, ta(`opt.livePhoneSize.${id}`), ta(`tip.livePhoneSize.${id}`), ta(`tip.livePhoneSize.${id}`)])} onchange={(size) => setLook({ size })} />
       <span class="lp-grow"></span>
       <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet onclick={toggleFollow} />
       <IconButton icon={ICONS.liveDock} label={ta('ui.livePhoneDock')} quiet onclick={() => setLook({ form: 'column' })} />
@@ -513,7 +510,7 @@
     <div class="lp-bar">
       <Dropdown compact fit value={ed.phonePref.size} options={sizes} title={ta('tip.livePhoneSize')} onchange={pickSize} />
       <span class="lp-grow"></span>
-      <button type="button" class="ghost lp-edit" onclick={ed.toPhoneView}>{ta('ui.livePhoneEdit')}</button>
+      <Button small class="lp-edit" onclick={ed.toPhoneView}>{ta('ui.livePhoneEdit')}</Button>
       <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet onclick={toggleFollow} />
       <IconButton icon={ICONS.liveFloat} label={ta('ui.livePhoneFloat')} quiet onclick={() => setLook({ form: 'float' })} />
       <IconButton icon={ICONS.cross} label={ta('ui.livePhoneOff')} quiet onclick={ed.toggleLivePhone} />
@@ -579,7 +576,7 @@
     display: flex;
     flex: none;
     align-items: center;
-    gap: 0.35rem;
+    gap: 2px;
     padding: 0.35rem 0.5rem;
     font-size: 0.82rem;
     border-bottom: 1px solid var(--urd-wash-2);
@@ -589,9 +586,9 @@
     flex: 1;
   }
 
-  .lp-edit {
-    padding: 0.2rem 0.5rem;
-    font-size: 0.8rem;
+  .lp-bar > :global(.lp-edit) {
+    flex: none;
+    margin-right: 4px;
     white-space: nowrap;
   }
 
@@ -631,32 +628,6 @@
     display: inline-flex;
     padding: 0 0.15rem;
     opacity: 0.6;
-  }
-
-  .lp-seg {
-    display: inline-grid;
-    grid-auto-columns: 1fr;
-    grid-auto-flow: column;
-    overflow: hidden;
-    border: 1px solid var(--urd-wash-3);
-    border-radius: 6px;
-  }
-
-  .lp-seg button {
-    min-width: 1.6rem;
-    padding: 0.1rem 0.4rem;
-    font-size: var(--urd-text-small);
-    color: inherit;
-    background: transparent;
-    border: 0;
-    cursor: pointer;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .lp-seg button.on {
-    color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
   }
 
   /* The phone in its bezel, as the phone view draws it, the page scaled into it from its top left corner */

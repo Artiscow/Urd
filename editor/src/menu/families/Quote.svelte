@@ -1,6 +1,7 @@
 <script>
   /* The quote block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -51,13 +52,10 @@
       onchange={(e) => setBlockProp('role', e.target.value)} />
     <!-- The short quote's portrait, framed in its circle in the image editor -->
     {#if selectedBlock.props.variant === 'short'}
-      <label data-tip={ta('tip.quote.portrait')} class="ghost filepick">
-        {ta('ui.quotePortrait')}
-        <input type="file" accept="image/*" onchange={setQuotePortrait} />
-      </label>
+      <Button files={{ accept: 'image/*', onchange: setQuotePortrait }} data-tip={ta('tip.quote.portrait')}>{ta('ui.quotePortrait')}</Button>
       {#if selectedBlock.props.image}
-        <button class="ghost" data-tip={ta('tip.quote.editPortrait')} onclick={openImageEditor}>{ta('ui.quotePortraitEdit')}</button>
-        <button class="ghost action danger" onclick={() => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.image = ''; delete b.props.imageStyle; })}>{@html ICONS.bin} {ta('ui.quotePortraitRemove')}</button>
+        <Button data-tip={ta('tip.quote.editPortrait')} onclick={openImageEditor}>{ta('ui.quotePortraitEdit')}</Button>
+        <Button kind="danger" icon={ICONS.bin} onclick={() => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.image = ''; delete b.props.imageStyle; })}>{ta('ui.quotePortraitRemove')}</Button>
       {/if}
     {/if}
   {/snippet}

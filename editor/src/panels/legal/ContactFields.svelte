@@ -1,6 +1,7 @@
 <script>
   /* The site's contact details (site.contact), the Legal panel's «Who you are»: the country, the names and numbers, the address and its point, and the contacts. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -314,7 +315,7 @@
         </Row>
       </div>
     {:else}
-      <button class="ghost action" data-tip={ta('tip.site.findOnMap')} disabled={geoBusy} onclick={findContactOnMap}>{ta('ui.findOnMap')}</button>
+      <Button data-tip={ta('tip.site.findOnMap')} disabled={geoBusy} onclick={findContactOnMap}>{ta('ui.findOnMap')}</Button>
     {/if}
     {#if geoStatus}
       <ErrorLine tone={geoStatus.err ? 'error' : 'note'} text={geoStatus.text} />

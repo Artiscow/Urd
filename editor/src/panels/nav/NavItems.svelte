@@ -4,6 +4,8 @@
   import { pressThenHome } from '../../lib/focus-home.js';
   import { RowDrag, slotOut } from '../../lib/kit/row-drag.svelte.js';
   import { navRowAt as rowAt, navKeyOf as keyOf, navDropAt, navDropOrNull, canonicalDrop, parentKey } from '../../lib/nav-drop.js';
+  import Button from '../../lib/kit/Button.svelte';
+  import Tile from '../../lib/kit/Tile.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -251,7 +253,7 @@
         onchange={(v) => setNavLook(Number(key), v)} />
     {/if}
     {#if level < NAV_DEPTH}
-      <button class="ghost action" onclick={() => addNavChild(key)}>{level === 0 ? ta('ui.addMenuChild') : ta('ui.addMenuGrandchild')}</button>
+      <Button icon={ICONS.plus} onclick={() => addNavChild(key)}>{level === 0 ? ta('ui.addMenuChild') : ta('ui.addMenuGrandchild')}</Button>
     {/if}
   </ListCard>
 {/snippet}
@@ -270,13 +272,13 @@
 <div class="items" role="list" aria-label={ta('group.menuItems')} bind:this={listEl} {@attach drag.list}>
   {@render navRows(siteDraft.nav.items, null, 0)}
 </div>
-<button class="ghost action" onclick={addNavItem}>{ta('ui.addMenuItem')}</button>
+<Button icon={ICONS.plus} onclick={addNavItem}>{ta('ui.addMenuItem')}</Button>
 <!-- A new blank page that goes straight into the menu -->
 <span class="toolbar-row" data-tip={ta('tip.nav.newPageAsItem')}>
   <TextField class="tb-grow" placeholder={ta('ph.nav.newPageTitle')} value={navNewPageTitle} oninput={(e) => { navNewPageTitle = e.target.value; navNewPageError = null; }}
     data-tip={navNewPageError ?? undefined} aria-label={navNewPageError ?? ta('ph.nav.newPageTitle')} invalid={Boolean(navNewPageError)}
     onkeydown={(e) => { if (e.key === 'Enter') addPageAsNavItem(); }} />
-  <button class="ghost action" disabled={!navNewPageTitle.trim()} onclick={addPageAsNavItem}>{ta('ui.newPageAsItem')}</button>
+  <Button disabled={!navNewPageTitle.trim()} onclick={addPageAsNavItem}>{ta('ui.newPageAsItem')}</Button>
 </span>
 <!-- The submenus' look and behaviour, once an item has a submenu; the side variant offers no card frame, flat surface or flyout -->
 {#if siteDraft.nav.items?.some((item) => item.children?.length)}
@@ -284,10 +286,9 @@
   <!-- The designs as small drawings of the submenu hanging under its item -->
   <Setting key="subStyle">
     <Row over label={ta('lbl.design')}>
-      <div class="tile-grid" class:cols-5={!sideVariant} class:cols-3={sideVariant} role="group" aria-label={ta('lbl.design')}>
+      <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.design')}>
         {#each subStyleOptions as [v, text] (v)}
-          <button type="button" class="tile" class:on={(siteDraft.nav.style?.subStyle ?? 'card') === v} aria-pressed={(siteDraft.nav.style?.subStyle ?? 'card') === v}
-            onclick={() => setNavStyle('subStyle', v === 'card' ? undefined : v)}>{@html SUB_STYLE_ICONS[v]}<span>{text}</span></button>
+          <Tile icon={SUB_STYLE_ICONS[v]} chosen={(siteDraft.nav.style?.subStyle ?? 'card') === v} onclick={() => setNavStyle('subStyle', v === 'card' ? undefined : v)}>{text}</Tile>
         {/each}
       </div>
     </Row>

@@ -18,12 +18,17 @@
   import Tabs from '../src/lib/kit/Tabs.svelte';
   import TextField from '../src/lib/kit/TextField.svelte';
   import TickBox from '../src/lib/kit/TickBox.svelte';
+  import PersonMark from '../src/lib/kit/PersonMark.svelte';
+  import RichLine from '../src/lib/kit/RichLine.svelte';
+  import WordsField from '../src/lib/kit/WordsField.svelte';
+  import Tile from '../src/lib/kit/Tile.svelte';
   import ErrorLine from '../src/lib/kit/ErrorLine.svelte';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
 
   setContext('kit-level', 'controls');
 
+  const nothing = () => {};
   const WIDTHS = [['narrow', 'Narrow'], ['normal', 'Normal'], ['wide', 'Wide']];
   const WITH_NOTES = [['all', 'Everyone', 'The page is in the menu and the search engines find it.'], ['link', 'Those with the link', 'The page is in no menu and asks not to be found.']];
   const FONTS = [['georgia', 'Georgia', undefined, { font: 'Georgia, serif' }], ['courier', 'Courier New', undefined, { font: '"Courier New", monospace' }]];
@@ -47,6 +52,10 @@
   <State name="Outlined"><Button kind="outlined">Reset group</Button></State>
   <State name="Quiet"><Button kind="quiet" icon={ICONS.undo}>Undo</Button></State>
   <State name="In a list, its words at the left"><div class="row"><Button start>Opening hours</Button></div></State>
+  <State name="With a number, plain and on the accent"><div class="side"><Button count={3}>Redirects</Button><Button kind="accent" count={2} iconAfter={ICONS.chevronDown}>Publish</Button></div></State>
+  <State name="Round, with a mark before its icon" value={false}>{#snippet children(open, set)}<div class="side"><Button round iconAfter={ICONS.chevronDown} expanded={open} aria-label="Kari Nordmann" onclick={() => set(!open)}>{#snippet lead()}<PersonMark name="Kari Nordmann" />{/snippet}</Button></div>{/snippet}</State>
+  <State name="Small and round, one pressed" value="b">{#snippet children(id, set)}<div class="side">{#each [['a', '16:9'], ['b', '4:3'], ['c', '1:1']] as [one, words] (one)}<Button small round pressed={id === one} onclick={() => set(one)}>{words}</Button>{/each}</div>{/snippet}</State>
+  <State name="That picks a file, and that is a link"><div class="side"><Button icon={ICONS.upload} files={{ accept: 'image/*' }} data-tip="An image from this computer">Choose image</Button><Button href="#controls-button" iconAfter={ICONS.external}>Open on GitHub</Button></div></State>
   <State name="Plain and on the accent, side by side"><div class="side"><Button>Cancel</Button><Button kind="accent">Done</Button></div></State>
 </Piece>
 
@@ -54,7 +63,9 @@
   <State name="At rest"><IconButton icon={ICONS.copy} label="Duplicate" /></State>
   <State name="Pressed" value={true}>{#snippet children(on, set)}<IconButton icon={on ? ICONS.pinOn : ICONS.pin} label="Pin" pressed={on} onclick={() => set(!on)} />{/snippet}</State>
   <State name="Disabled"><IconButton icon={ICONS.up} label="Move up" disabled /></State>
+  <State name="Small"><IconButton small icon={ICONS.copy} label="Duplicate" /></State>
   <State name="Quiet"><IconButton icon={ICONS.cross} label="Close" quiet /></State>
+  <State name="On the accent, opening a list" value={false}>{#snippet children(open, set)}<IconButton accent icon={ICONS.plus} label="Add a setting" expanded={open} onclick={() => set(!open)} />{/snippet}</State>
   <State name="Quiet, pressed" value={true}>{#snippet children(on, set)}<IconButton icon={on ? ICONS.eyeOff : ICONS.eye} label="Hide" quiet pressed={on} onclick={() => set(!on)} />{/snippet}</State>
   <State name="Quiet, disabled"><IconButton icon={ICONS.redo} label="Redo" quiet disabled /></State>
   <State name="A removal"><IconButton icon={ICONS.bin} label="Delete" danger /></State>
@@ -71,8 +82,18 @@
     <ErrorLine id="kit-address-error" polite text="An address has no spaces. Write winter-market." />
   </State>
   <State name="Disabled"><TextField value="Winter market" aria-label="Title" disabled /></State>
+  <State name="An address"><TextField mono value="/winter-market" aria-label="Address" /></State>
   <State name="Several lines, empty"><TextField lines={3} placeholder="Description" aria-label="Description" /></State>
   <State name="Several lines, with a value"><TextField lines={3} value="Stalls, music and warm drinks in the square, the first weekend of December." aria-label="Description" /></State>
+</Piece>
+
+<Piece name="Field with formatted words" from="lib/kit/RichLine.svelte">
+  <State name="Bold in one of the words" value="Winter <b>market</b> on the quay">{#snippet children(html, set)}<RichLine value={html} label="Title" onchange={set} />{/snippet}</State>
+</Piece>
+
+<Piece name="Field of several values" from="lib/kit/WordsField.svelte">
+  <State name="Empty"><WordsField label="Sizes" placeholder="Add a size" removeLabel="Remove the size" onadd={nothing} onremove={nothing} /></State>
+  <State name="With values, one added with Enter" value={['S', 'M', 'L', 'Extra large']}>{#snippet children(all, set)}<WordsField values={all} label="Sizes" placeholder="Add a size" removeLabel="Remove the size" onadd={(words) => set([...all, words])} onremove={(at) => set(all.filter((_, i) => i !== at))} />{/snippet}</State>
 </Piece>
 
 <Piece name="Search field" from="lib/kit/SearchField.svelte">
@@ -103,6 +124,8 @@
 <Piece name="Tabs" from="lib/kit/Tabs.svelte">
   <State name="With a tab open" value="design">{#snippet children(id, set)}<Tabs label="Settings" tabs={SETTINGS} value={id} onpick={set} />{/snippet}</State>
   <State name="Small, inside a window" value="custom">{#snippet children(id, set)}<Tabs small label="Colour" tabs={PICKER} value={id} onpick={set} />{/snippet}</State>
+  <State name="Views in a bar, two with a menu" wide value={{ on: 'desktop', open: null }}>{#snippet children(now, set)}<div class="side"><Tabs views label="View" tabs={[['desktop', 'Desktop'], ['phone', 'Phone'], ['both', 'Both']]} value={now.on} menus={['desktop', 'phone']} opened={now.open}
+    onpick={(id) => set({ on: id, open: id === now.on && id !== 'both' && !now.open ? id : null })}>{#snippet menu(id)}<div class="kit under">{#each id === 'phone' ? ['360', '390', '430'] : ['1280', '1440', '1920'] as size (size)}<Button small round>{size}</Button>{/each}</div>{/snippet}</Tabs></div>{/snippet}</State>
   <State name="Small, that need two rows" value="page">{#snippet children(id, set)}<div style="max-width: 296px"><Tabs small label="Goes to" tabs={KINDS} value={id} onpick={set} /></div>{/snippet}</State>
 </Piece>
 
@@ -161,6 +184,17 @@
   <State name="The arrow before its name, open"><details open><FoldRow arrow="start">System pages</FoldRow><p>Its pages</p></details></State>
 </Piece>
 
+<Piece name="Person's mark" from="lib/kit/PersonMark.svelte">
+  <State name="On a button, and large beside the whole name"><div class="side"><PersonMark name="Kari Nordmann" /><PersonMark name="Kari Nordmann" large /></div></State>
+</Piece>
+
+<Piece name="Tile" from="lib/kit/Tile.svelte">
+  <State name="In a grid, a long name whole"><div class="tiles">{#each [['Text', 'textLines'], ['Gallery with images', 'gallery'], ['Button', 'button']] as [words, icon] (words)}<Tile icon={adminIcon(icon)}>{words}</Tile>{/each}</div></State>
+  <State name="One chosen" value="left">{#snippet children(id, set)}<div class="tiles">{#each [['left', 'Beside'], ['over', 'Over'], ['under', 'Under']] as [one, words] (one)}<Tile icon={ICONS.panel_nav} chosen={id === one} onclick={() => set(one)}>{words}</Tile>{/each}</div>{/snippet}</State>
+  <State name="A sample in the icon's place" value="line">{#snippet children(id, set)}<div class="tiles">{#each [['plain', 'Standard', ''], ['line', 'Underline', 'text-decoration: underline; text-underline-offset: 3px'], ['bold', 'Bold', 'font-weight: 700']] as [one, words, style] (one)}<Tile chosen={id === one} onclick={() => set(one)}>{#snippet lead()}<span {style}>Home</span>{/snippet}{words}</Tile>{/each}</div>{/snippet}</State>
+  <State name="One that picks a file, and one disabled"><div class="tiles"><Tile icon={ICONS.image} files={{ accept: 'image/*' }} data-tip="An image from this computer">Image</Tile><Tile icon={ICONS.panel_nav} disabled>Menu</Tile></div></State>
+</Piece>
+
 <Piece name="Card" from="lib/kit/Card.svelte">
   <State name="At rest"><Card name="Blank page" detail="An empty page to build on" /></State>
   <State name="With an icon"><Card name="Collection" detail="Entries shown as a list">{#snippet lead()}{@html ICONS.panel_collections}{/snippet}</Card></State>
@@ -176,6 +210,26 @@
 
   .row {
     display: grid;
+  }
+
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .under {
+    position: absolute;
+    z-index: 1;
+    top: calc(100% + 6px);
+    left: 0;
+    display: flex;
+    gap: 6px;
+    padding: 8px;
+    background: var(--urd-color-float);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-float);
+    box-shadow: var(--urd-shadow-float);
   }
 
   .sizes {

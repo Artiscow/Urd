@@ -64,7 +64,7 @@ function imageOrAdder(entry, className) {
     return img;
   }
   if (!editCtx) return null;
-  const adder = el2('button', 'urd-collection-image-adder', ta('ui.addImages'));
+  const adder = el2('button', 'urd-collection-image-adder', `+ ${ta('ui.addImages')}`);
   adder.type = 'button';
   wireImageEdit(adder, entry);
   return adder;

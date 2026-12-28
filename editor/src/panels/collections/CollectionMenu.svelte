@@ -6,9 +6,12 @@
   import { nativeAnchoring, anchorName } from '$engine/anchored.js';
   import { currencyWord } from '$engine/shop.js';
   import { ICONS } from '../../lib/icons.js';
+  import Button from '../../lib/kit/Button.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
   import { dismiss } from '../../lib/dismiss.js';
   import DatePicker from '../../lib/kit/DatePicker.svelte';
+  import NumberField from '../../lib/kit/NumberField.svelte';
+  import TextField from '../../lib/kit/TextField.svelte';
   import { kindChoices, entriesFit, settableFields, fieldSummary, valuesInUse } from '../../lib/collection-bulk.js';
   import { collectionActions } from './actions.js';
   import { zoomOf } from '../../lib/chrome-zoom.js';
@@ -145,7 +148,7 @@
   function pickField(name) {
     cancelFieldClose();
     setField3(name);
-    tick().then(() => fieldEl?.querySelector('input, .dp button, button.cm-chip')?.focus());
+    tick().then(() => fieldEl?.querySelector('input, .dp button, .cm-chips button')?.focus());
   }
 
   function fieldRowKey(event, name) {
@@ -416,25 +419,26 @@
                   {#if chosenField.input === 'date'}
                     <DatePicker value={value} title={ta('tip.entry.date')} onchange={(v) => (value = v)} />
                   {:else}
-                    <span class="cm-value">
-                      <input class="cm-input" type={chosenField.input === 'number' ? 'number' : 'text'} min="0" step="0.01" bind:value
-                        aria-label={ta(chosenField.labelKey)} data-tip={ta('tip.collections.setField')}
-                        onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setField(false); } }} />
-                      {#if chosenField.input === 'number' && unit}<span class="cm-unit" aria-hidden="true">{unit}</span>{/if}
+                    <!-- Enter sets the value on the ticked entries -->
+                    <!-- svelte-ignore a11y_no_static_element_interactions -->
+                    <span class="cm-value" onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); setField(false); } }}>
+                      {#if chosenField.input === 'number'}
+                        <NumberField wide value={value} empty="" min={0} decimals={2} {unit} label={ta(chosenField.labelKey)} title={ta('tip.collections.setField')} oninput={(n) => (value = n ?? '')} onchange={(n) => (value = n ?? '')} />
+                      {:else}
+                        <TextField value={value} oninput={(e) => (value = e.currentTarget.value)} aria-label={ta(chosenField.labelKey)} data-tip={ta('tip.collections.setField')} />
+                      {/if}
                     </span>
                   {/if}
                   {#if inUse.length}
                     <span class="cm-chips" role="group" aria-label={ta('collections.inUse')}>
                       {#each inUse as v (v)}
-                        <button type="button" class="cm-chip" class:on={value === v} aria-pressed={value === v} data-tip={ta('tip.collections.inUse')} onclick={() => (value = v)}>{v}</button>
+                        <Button small round pressed={value === v} data-tip={ta('tip.collections.inUse')} onclick={() => (value = v)}>{v}</Button>
                       {/each}
                     </span>
                   {/if}
                   <span class="cm-pair">
-                    <button type="button" class="cm-plain cm-clear" disabled={fieldSummary(selected, chosenField.field).state === 'none'} data-tip={ta('tip.collections.clearField')}
-                      onclick={() => setField(true)}>{ta('ui.clearField', { field: lower(chosenField) })}</button>
-                    <button type="button" class="cm-primary" disabled={String(value).trim() === ''} data-tip={ta('tip.collections.setField')}
-                      onclick={() => setField(false)}>{ta('ui.setTheField', { field: lower(chosenField) })}</button>
+                    <Button kind="danger" icon={ICONS.bin} disabled={fieldSummary(selected, chosenField.field).state === 'none'} data-tip={ta('tip.collections.clearField')} onclick={() => setField(true)}>{ta('ui.clearField', { field: lower(chosenField) })}</Button>
+                    <Button kind="accent" class="cm-go" disabled={String(value).trim() === ''} data-tip={ta('tip.collections.setField')} onclick={() => setField(false)}>{ta('ui.setTheField', { field: lower(chosenField) })}</Button>
                   </span>
                 </div>
               {/if}
@@ -455,19 +459,17 @@
               <!-- A new collection of the same kind, named here, takes the entries -->
               <span class="cm-new">
                 <span class="cm-new-mark" aria-hidden="true">{@html PLUS}</span>
-                <input class="cm-input" type="text" bind:value={newName} placeholder={ta('ph.collections.newFor')} aria-label={ta('lbl.newCollectionName')} data-tip={ta('tip.collections.newFor')}
-                  onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); carryNew(copy); } }} />
+                <TextField value={newName} oninput={(e) => (newName = e.currentTarget.value)} placeholder={ta('ph.collections.newFor')} aria-label={ta('lbl.newCollectionName')} data-tip={ta('tip.collections.newFor')} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); carryNew(copy); } }} />
               </span>
-              <button type="button" class="cm-primary" disabled={!newName.trim()} onclick={() => carryNew(copy)}>{ta('ui.createCollection')}</button>
+              <Button kind="accent" class="cm-go" disabled={!newName.trim()} onclick={() => carryNew(copy)}>{ta('ui.createCollection')}</Button>
             {/if}
           </div>
         {/if}
       {:else if page === 'rename'}
         <button type="button" class="cm-back" data-tip={ta('ui.back')} onclick={() => go('main')}>{@html BACK}<span>{ta('ui.rename')}</span></button>
         <!-- The name changes alone: the collection's id, its file, its feed and the blocks that show it stay -->
-        <input type="text" class="cm-input" bind:value={name} aria-label={ta('lbl.collectionName')} data-tip={ta('tip.collections.rename')}
-          onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); rename(); } }} />
-        <button type="button" class="cm-primary" disabled={!name.trim()} onclick={rename}>{ta('ui.save')}</button>
+        <TextField class="cm-input" value={name} oninput={(e) => (name = e.currentTarget.value)} aria-label={ta('lbl.collectionName')} data-tip={ta('tip.collections.rename')} onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); rename(); } }} />
+        <Button kind="accent" class="cm-go" disabled={!name.trim()} onclick={rename}>{ta('ui.save')}</Button>
       {/if}
     </div>
   {/if}
@@ -685,25 +687,10 @@
     word-spacing: var(--urd-small-word);
   }
 
-  /* The value field with the currency word inside its right edge */
   .cm-value {
     position: relative;
     display: grid;
     margin: 2px 0.3rem;
-  }
-
-  .cm-value .cm-input {
-    padding-right: 2.4rem;
-  }
-
-  .cm-unit {
-    position: absolute;
-    top: 50%;
-    right: 0.6rem;
-    font-size: 0.78rem;
-    color: var(--urd-color-quiet);
-    transform: translateY(-50%);
-    pointer-events: none;
   }
 
   .cm-chips {
@@ -713,52 +700,7 @@
     padding: 2px 0.4rem;
   }
 
-  .cm-chip {
-    padding: 3px 9px;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 999px;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .cm-chip.on,
-  .cm-chip:hover {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
-  /* Clearing in red, apart from setting */
-  .cm-card .cm-clear {
-    color: var(--urd-color-error);
-    border-color: color-mix(in srgb, var(--urd-color-error) 45%, transparent);
-  }
-
-  .cm-card .cm-clear:disabled {
-    cursor: default;
-    opacity: 0.45;
-  }
-
-  .cm-input {
-    box-sizing: border-box;
-    width: 100%;
-    min-width: 0;
-    height: 2rem;
-    padding: 0 0.5rem;
-    font: inherit;
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: 6px;
-  }
-
-  .cm-card > .cm-input,
+  .cm-card > :global(.cm-input),
   .cm-sub > :global(.dp) {
     width: auto;
     margin: 2px 0.3rem;
@@ -785,41 +727,18 @@
   }
 
   .cm-pair {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
+    display: flex;
+    flex-wrap: wrap;
     gap: 0.4rem;
     margin: 2px 0.3rem;
   }
 
-  .cm-plain,
-  .cm-card .cm-primary {
-    min-height: 2rem;
-    padding: 0 0.5rem;
-    font: inherit;
-    font-size: 0.8rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
+  .cm-pair > :global(*) {
+    flex: 1 0 auto;
   }
 
-  .cm-card .cm-primary {
-    justify-content: center;
-    font-weight: 600;
-    color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent);
-    border-color: transparent;
-  }
-
-  .cm-card > .cm-primary,
-  .cm-sub > .cm-primary {
+  :is(.cm-card, .cm-sub) > :global(.cm-go) {
     margin: 2px 0.3rem;
-  }
-
-  .cm-card .cm-primary:disabled {
-    cursor: default;
-    opacity: 0.45;
   }
 
   .cm-check {

@@ -2,6 +2,7 @@
   /* The Nav panel's Mobile fold in three parts (`part`): the bar on a phone, the logo on a phone, and the menu the burger opens. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Tile from '../../lib/kit/Tile.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -191,10 +192,9 @@
 <!-- The burger's drawing and the word beside it; the bare tile only once the word is on -->
 <Setting key="icon">
   <Row over label={ta('lbl.burgerIcon')} title={ta('tip.nav.burgerIcon')}>
-    <div class="tile-grid" class:cols-5={burgerLook.showLabel} class:cols-4={!burgerLook.showLabel} role="group" aria-label={ta('lbl.burgerIcon')}>
+    <div class="tile-grid" class:cols-3={burgerLook.showLabel} class:cols-4={!burgerLook.showLabel} role="group" aria-label={ta('lbl.burgerIcon')}>
       {#each burgerOptions as [v, text] (v)}
-        <button type="button" class="tile" class:on={burgerLook.icon === v} aria-pressed={burgerLook.icon === v}
-          onclick={() => setNavBurger('icon', v === 'lines' ? undefined : v)}>{@html BURGER_TILE_ICONS[v]}<span>{text}</span></button>
+        <Tile icon={BURGER_TILE_ICONS[v]} chosen={burgerLook.icon === v} onclick={() => setNavBurger('icon', v === 'lines' ? undefined : v)}>{text}</Tile>
       {/each}
     </div>
   </Row>

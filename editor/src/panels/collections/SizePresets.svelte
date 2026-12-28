@@ -1,6 +1,7 @@
 <script>
   /* The Sizes label with «Presets» beside it, and the card it opens, which adds a set of sizes in one press and one undo step, each size once (lib/size-presets.js). */
   import { lingering, menuMotion } from '../../lib/motion.svelte.js';
+  import Button from '../../lib/kit/Button.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import { getContext, tick } from 'svelte';
@@ -115,14 +116,14 @@
   {#if numbered.length}
     <span class="sp-preview" aria-live="polite">{#each numbered as size (size)}<span class="sp-chip">{size}</span>{/each}</span>
   {/if}
-  <button type="button" class="sp-add" disabled={!numbered.length} onclick={() => apply(numbered)}>{ta('ui.addSizes', { n: String(numbered.length) })}</button>
+  <Button kind="accent" class="sp-go" disabled={!numbered.length} onclick={() => apply(numbered)}>{ta('ui.addSizes', { n: String(numbered.length) })}</Button>
 {/snippet}
 
 <Row {label} title={tip}>
   {#if native}
-    <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} data-tip={ta('tip.entry.sizePresets')} popovertarget={popId} style="anchor-name: {anchor}">{ta('ui.presets')}{@html CARET}</button>
+    <Button iconAfter={CARET} bind:el={opener} expanded={open} data-tip={ta('tip.entry.sizePresets')} popovertarget={popId} style="anchor-name: {anchor}">{ta('ui.presets')}</Button>
   {:else}
-    <button type="button" class="sp-btn" bind:this={opener} aria-expanded={open} data-tip={ta('tip.entry.sizePresets')} onclick={toggle}>{ta('ui.presets')}{@html CARET}</button>
+    <Button iconAfter={CARET} bind:el={opener} expanded={open} data-tip={ta('tip.entry.sizePresets')} onclick={toggle}>{ta('ui.presets')}</Button>
   {/if}
 </Row>
 {#if native}
@@ -142,28 +143,6 @@
 {/if}
 
 <style>
-  .sp-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    height: 1.6rem;
-    padding: 0 0.5rem;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 6px;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .sp-btn[aria-expanded='true'] {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-  }
-
   .sp-card {
     display: grid;
     gap: 2px;
@@ -276,21 +255,7 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .sp-add {
+  .sp-fields ~ :global(.sp-go) {
     margin: 0.3rem 0.3rem 0.1rem;
-    min-height: 1.9rem;
-    font: inherit;
-    font-size: 0.8rem;
-    font-weight: 600;
-    color: var(--urd-color-accent-text);
-    cursor: pointer;
-    background: var(--urd-color-accent);
-    border: 0;
-    border-radius: 6px;
-  }
-
-  .sp-add:disabled {
-    opacity: 0.45;
-    cursor: default;
   }
 </style>

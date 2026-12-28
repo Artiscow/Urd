@@ -3,7 +3,6 @@
   import { setContext } from 'svelte';
   import { adminIcon } from '$engine/admin-icons.js';
   import nb from '$engine/locales/admin/nb.js';
-  import { iconSvg } from '$engine/icons.js';
   import { ICONS } from '../src/lib/icons.js';
   import { toTopDesignSource } from '../src/lib/design-sources.js';
   import Button from '../src/lib/kit/Button.svelte';
@@ -27,6 +26,7 @@
   import PanelHead from '../src/lib/kit/PanelHead.svelte';
   import PopUp from '../src/lib/kit/PopUp.svelte';
   import RemoveRow from '../src/lib/kit/RemoveRow.svelte';
+  import Dropdown from '../src/lib/kit/Dropdown.svelte';
   import Row from '../src/lib/kit/Row.svelte';
   import ScrollArea from '../src/lib/kit/ScrollArea.svelte';
   import SearchList from '../src/lib/kit/SearchList.svelte';
@@ -160,7 +160,13 @@
   </State>
   <State name="Of the settings at the right, folding to the right"><PanelHead side="right" name="Button" detail="Changes this button" onfold={nothing} /></State>
   <State name="With its name alone, and a «?»"><PanelHead name="Content" help={HELP} onfold={nothing} /></State>
+  <State name="Over the page, to be kept open"><PanelHead name="Content" help={HELP} onkeep={nothing} /></State>
+  <State name="Over the page, to be kept open or folded"><PanelHead name="Content" help={HELP} onkeep={nothing} onfold={nothing} /></State>
   <State name="With the way back"><PanelHead name="Nyheter" detail="News" back={{ name: 'Collections', go: nothing }} onfold={nothing}>{#snippet tools()}{@render kebab({}, 'More for Nyheter')}{/snippet}</PanelHead></State>
+  <State name="With the way back, its name chosen from a list" value="news">{#snippet children(id, set)}<PanelHead name="Nyheter" back={{ name: 'Collections', go: nothing }} onfold={nothing}>
+    {#snippet picker()}<Dropdown compact fit value={id} options={[['news', 'Nyheter'], ['shop', 'Butikk']]} title="Another collection" onchange={set} />{/snippet}
+    {#snippet tools()}{@render kebab({}, 'More for Nyheter')}{/snippet}
+  </PanelHead>{/snippet}</State>
 </Piece>
 
 <Piece name="Panel" from="lib/kit/Panel.svelte">
@@ -275,10 +281,16 @@
 
 <Piece name="Mark picker" from="lib/kit/MarkPicker.svelte">
   <State name="With an icon" value="calendar">
-    {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} klass="lbtn-mark" label="Icon" onpick={(mark) => set(mark.icon)}>{#if v}{@html iconSvg(v)}{/if}</MarkPicker></span>{/snippet}
+    {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} label="Icon" onpick={(mark) => set(mark.icon)} /></span>{/snippet}
   </State>
   <State name="With no icon" value="">
-    {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} klass="lbtn-mark" label="Icon" onpick={(mark) => set(mark.icon)}>{#if v}{@html iconSvg(v)}{/if}</MarkPicker></span>{/snippet}
+    {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} label="Icon" onpick={(mark) => set(mark.icon)} /></span>{/snippet}
+  </State>
+  <State name="A tile, the mark over its name" value="calendar">
+    {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} name="Calendar" label="Icon" onpick={(mark) => set(mark.icon)} /></span>{/snippet}
+  </State>
+  <State name="A button with words" value="calendar">
+    {#snippet children(v, set)}<span><MarkPicker iconsOnly icon={v} label="Icon" onpick={(mark) => set(mark.icon)}>Change the mark</MarkPicker></span>{/snippet}
   </State>
 </Piece>
 

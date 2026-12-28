@@ -4,6 +4,7 @@
   import { ADMIN_DESIGNS } from '../lib/admin-designs.js';
   import { ICONS } from '../lib/icons.js';
   import { applyDesign, canUndo, undoDesign, partLabel, inWindowOrder } from '../state/admin-design.svelte.js';
+  import Button from '../lib/kit/Button.svelte';
 
   let { c } = $props();
   const designs = $derived(c.designs);
@@ -29,10 +30,10 @@
     {#if changed.length}<span class="ad-diff">{ta('adminDesign.differs', { parts: joined(changed) })}</span>{/if}
   </span>
   {#if changed.length}
-    <button type="button" class="ad-act" data-tip={ta('tip.adminDesign.back', { name })} onclick={() => applyDesign(standing, c)}>{@html ICONS.reset}<span>{ta('adminDesign.back', { name })}</span></button>
+    <Button icon={ICONS.reset} data-tip={ta('tip.adminDesign.back', { name })} onclick={() => applyDesign(standing, c)}>{ta('adminDesign.back', { name })}</Button>
   {/if}
   {#if undoable}
-    <button type="button" class="ad-act" data-tip={ta('tip.adminDesign.undo')} onclick={() => undoDesign(c)}>{@html ICONS.undo}<span>{ta('ui.undo')}</span></button>
+    <Button icon={ICONS.undo} data-tip={ta('tip.adminDesign.undo')} onclick={() => undoDesign(c)}>{ta('ui.undo')}</Button>
   {/if}
 </div>
 
@@ -62,23 +63,4 @@
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
-
-  .ad-act {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.3rem 0.7rem;
-    font: inherit;
-    font-size: 0.78rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: 999px;
-  }
-
-  .ad-act:hover {
-    border-color: var(--urd-color-accent);
-  }
-
 </style>

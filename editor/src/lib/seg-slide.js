@@ -30,7 +30,7 @@ function segOf(target) {
   const button = target instanceof Element ? target.closest('button') : null;
   const row = button?.parentElement;
   const seg = row?.matches('.pair') ? row.parentElement : row;
-  return seg?.matches('.seg, .choice-seg') ? seg : null;
+  return seg?.matches('.choice-seg') ? seg : null;
 }
 
 /**

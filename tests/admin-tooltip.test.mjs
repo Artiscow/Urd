@@ -23,14 +23,14 @@ const WORDS = (await engineImport('locales/admin/en-GB.js')).default.strings;
 /** The tips still longer than a name, each made a name or moved behind a «?» as its panel's stage rebuilds it; the list only shrinks. */
 const LEFT = new Set(JSON.parse(readFileSync(new URL('./admin-tips-left.json', import.meta.url), 'utf8')));
 
-/** The elements in a component's markup that carry a title, a frame's apart. */
+/** The elements in a component's markup that carry a title, a frame's apart, and an empty one, which keeps the browser's own tooltip off a field for a file. */
 function titled(source) {
   const found = [];
   const visit = (node) => {
     if (!node || typeof node !== 'object') return;
     if (Array.isArray(node)) return node.forEach(visit);
     if ((node.type === 'RegularElement' || node.type === 'SvelteElement') && node.name !== 'iframe'
-      && node.attributes?.some((a) => a.type === 'Attribute' && a.name === 'title')) found.push(`<${node.name}> line ${source.slice(0, node.start).split('\n').length}`);
+      && node.attributes?.some((a) => a.type === 'Attribute' && a.name === 'title' && !(Array.isArray(a.value) && a.value.every((part) => part.type === 'Text' && !part.data)))) found.push(`<${node.name}> line ${source.slice(0, node.start).split('\n').length}`);
     for (const [key, value] of Object.entries(node)) if (key !== 'metadata' && key !== 'loc' && value && typeof value === 'object') visit(value);
   };
   visit(parse(source, { modern: true }).fragment);
@@ -38,7 +38,7 @@ function titled(source) {
 }
 
 test('no element in the admin carries the browser\'s title text, a frame\'s title, its name to a screen reader, apart', () => {
-  assert.deepEqual(titled('<button title="x">a</button><iframe title="y"></iframe>'), ['<button> line 1']);
+  assert.deepEqual(titled('<button title="x">a</button><iframe title="y"></iframe><input type="file" title="" />'), ['<button> line 1']);
   const found = FILES.filter((f) => f.endsWith('.svelte')).flatMap((f) => titled(readFileSync(SRC + f, 'utf8')).map((at) => `${f} ${at}`));
   assert.deepEqual(found, []);
 });

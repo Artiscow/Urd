@@ -22,6 +22,7 @@
   import NumberRow from '../lib/kit/NumberRow.svelte';
   import TextRow from '../lib/kit/TextRow.svelte';
   import ActionRow from '../lib/kit/ActionRow.svelte';
+  import Button from '../lib/kit/Button.svelte';
   import MenuArea from '../menu/MenuArea.svelte';
   import { onlyGroup } from '../lib/only-group.js';
   import { ICONS } from '../lib/icons.js';
@@ -162,7 +163,7 @@
       options={ENTRANCE_OPTIONS} onchange={(v) => setSectionAnimation(v || null)} />
     {#if isEntrance(sectionAnim)}
       <!-- Plays the entrance once on the canvas -->
-      <button type="button" class="ghost action" onclick={() => ed.bridge?.sendDemoAnim(activeSectionId)}>{ta('ui.playEntrance')}</button>
+      <Button onclick={() => ed.bridge?.sendDemoAnim(activeSectionId)}>{ta('ui.playEntrance')}</Button>
       <NumberRow label={ta('lbl.duration')} title={ta('tip.anim.duration')} value={sectionAnim.props.duration} min={100} max={4000} step={100} unit="ms"
         onchange={(v) => setSectionAnimProp('duration', v)} />
       <NumberRow label={ta('lbl.delay')} title={ta('tip.anim.delay')} value={sectionAnim.props.delay ?? 0} min={0} max={4000} step={100} unit="ms"

@@ -4,6 +4,8 @@
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
 
   const ed = getContext('urd-editor');
@@ -117,8 +119,7 @@
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
 <span class="toolmenu page-switch" bind:this={wrapEl} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)}>
-  <button type="button" class="ghost page-btn topbar-tall" class:open bind:this={buttonEl} aria-haspopup="true" aria-expanded={open}
-    onclick={toggle}><span class="page-btn-name">{current?.title ?? ''}</span>{@html ICONS.caret}</button>
+  <Button class="page-btn" bind:el={buttonEl} iconAfter={ICONS.chevronDown} aria-haspopup="true" expanded={open} onclick={toggle}>{current?.title ?? ''}</Button>
   {#if open}
     <div class="tool-pop page-pop" transition:menuMotion role="dialog" aria-label={ta('tip.switchPage')}>
       <SearchField class="page-find" label={ta('ph.findPage')} bind:el={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; byPointer = false; }} onkeydown={onSearchKey} />
@@ -134,7 +135,7 @@
               {#if drafted.has(p.id)}<span class="page-dot" data-tip={ta('tip.pageDraft')}></span>{/if}
               <span class="page-path">{p.path}</span>
             </button>
-            <button type="button" class="ghost page-gear" data-tip={ta('tip.pageSettingsOf', { page: p.title || p.id })} aria-label={ta('tip.pageSettingsOf', { page: p.title || p.id })} onclick={() => settings(p.id)}>{@html ICONS.gear}</button>
+            <IconButton quiet icon={ICONS.gear} label={ta('tip.pageSettingsOf', { page: p.title || p.id })} onclick={() => settings(p.id)} />
           </div>
         {:else}
           <span class="page-none">{ta('page.noneFound')}</span>
@@ -153,32 +154,16 @@
     flex: 0 1 auto;
   }
 
-  /* The page's name and its arrow in one button, bold in its frame on the bar's own ground; the name is the part that shrinks */
-  .page-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
+  /* The name is the part that shrinks */
+  .page-switch > :global(.page-btn) {
     min-width: 3rem;
     max-width: 14rem;
-    padding-inline: 10px;
-    background: transparent;
-    font-weight: 600;
   }
 
-  .page-btn.open {
-    background: var(--urd-wash-3);
-  }
-
-  .page-btn-name {
-    min-width: 0;
+  .page-switch > :global(.page-btn > .words) {
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-
-  .page-btn :global(svg) {
-    flex: none;
-    opacity: 0.7;
   }
 
   .page-pop {
@@ -283,19 +268,8 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .page-gear {
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    padding: 0;
-    background: transparent;
-    border-color: transparent;
+  .page-row-sw > :global(.btn-icon:not(:hover)) {
     opacity: 0.7;
-  }
-
-  .page-gear:hover {
-    opacity: 1;
   }
 
   .page-none {
@@ -317,8 +291,7 @@
     background: transparent;
   }
 
-  .page-act:hover,
-  .page-gear:hover {
+  .page-act:hover {
     background: var(--urd-wash-2);
     border-color: transparent;
   }

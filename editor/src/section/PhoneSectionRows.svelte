@@ -8,6 +8,7 @@
   import { phoneMark, phoneLayouts, phoneLayoutChange, phoneLayoutSketch, phoneSameWidths, PHONE_ROWS, ownLayoutFits } from '$engine/phone-layouts.js';
   import { makeId } from '$engine/sections/presets.js';
   import { rowMotion } from '../lib/motion.svelte.js';
+  import Button from '../lib/kit/Button.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import Row from '../lib/kit/Row.svelte';
   import Setting from '../lib/kit/Setting.svelte';
@@ -185,26 +186,26 @@
       {#each composing.rows as row, i (i)}
         <div class="po-row">
           <span class="po-row-n" aria-hidden="true">{i + 1}</span>
-          <div class="po-row-shapes" role="radiogroup" aria-label={ta('phone.ownLayout.row', { n: i + 1 })}>
+          <div class="po-row-shapes" role="group" aria-label={ta('phone.ownLayout.row', { n: i + 1 })}>
             {#each PHONE_ROWS as shape (shape)}
-              <button type="button" role="radio" aria-checked={row === shape} class:on={row === shape} data-tip={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} aria-label={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} onclick={() => setRow(i, shape)}>{@html rowPicture(shape)}</button>
+              <IconButton icon={rowPicture(shape)} label={ta(`opt.phoneRow.${ROW_KEYS[shape]}`)} pressed={row === shape} onclick={() => setRow(i, shape)} />
             {/each}
           </div>
           <IconButton danger icon={ICONS.bin} label={ta('phone.ownLayout.removeRow')} disabled={composing.rows.length < 2} onclick={() => { composing.rows = composing.rows.filter((_, k) => k !== i); }} />
         </div>
       {/each}
-      <button type="button" class="ghost action po-add-row" onclick={() => { composing.rows = [...composing.rows, 'two']; }}>{@html ICONS.plus}<span>{ta('phone.ownLayout.addRow')}</span></button>
+      <Button icon={ICONS.plus} onclick={() => { composing.rows = [...composing.rows, 'two']; }}>{ta('phone.ownLayout.addRow')}</Button>
     </div>
     <TextField placeholder={ta('phone.ownLayout.unnamed')} aria-label={ta('phone.ownLayout.name')} value={composing.name} oninput={(e) => (composing.name = e.target.value)} />
     <div class="po-compose-act">
-      <button type="button" class="po-use" disabled={!ownFits} onclick={() => finish(false)}>{ta('phone.ownLayout.use')}</button>
-      <button type="button" class="po-save" disabled={!ownFits} onclick={() => finish(true)}>{ta('phone.ownLayout.keep')}</button>
+      <Button disabled={!ownFits} onclick={() => finish(false)}>{ta('phone.ownLayout.use')}</Button>
+      <Button kind="accent" disabled={!ownFits} onclick={() => finish(true)}>{ta('phone.ownLayout.keep')}</Button>
     </div>
   </div>
 {/if}
 <!-- The blocks side by side made alike, once, at a press; the heights are measured as the phone shows them, so «Same height» is greyed in the desktop view -->
 <div class="po-match">
-  <button type="button" disabled={ed.viewMode !== 'mobile'} data-tip={ta(ed.viewMode === 'mobile' ? 'tip.canvas.phoneSameHeight' : 'tip.phoneSameHeightView')} onclick={sameHeight}>{@html ICONS.sameHeight}<span>{ta('canvas.phoneSameHeight')}</span></button>
-  <button type="button" data-tip={ta('tip.canvas.phoneSameWidth')} onclick={sameWidth}>{@html ICONS.sameWidth}<span>{ta('canvas.phoneSameWidth')}</span></button>
+  <Button icon={ICONS.sameHeight} disabled={ed.viewMode !== 'mobile'} data-tip={ta(ed.viewMode === 'mobile' ? 'tip.canvas.phoneSameHeight' : 'tip.phoneSameHeightView')} onclick={sameHeight}>{ta('canvas.phoneSameHeight')}</Button>
+  <Button icon={ICONS.sameWidth} data-tip={ta('tip.canvas.phoneSameWidth')} onclick={sameWidth}>{ta('canvas.phoneSameWidth')}</Button>
 </div>
 {/if}

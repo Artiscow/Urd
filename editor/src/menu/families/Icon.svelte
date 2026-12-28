@@ -1,6 +1,7 @@
 <script>
   /* The icon block in the element menu: its Content and Style areas, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
   import GlyphPicker from '../../lib/kit/GlyphPicker.svelte';
@@ -43,15 +44,14 @@
           <TextField value={selectedBlock.props.glyph ?? ''} maxlength="4" data-tip={ta('tip.icon.typeGlyph')} aria-label={ta('tip.icon.typeGlyph')}
             onchange={(e) => setBlockProp('glyph', e.target.value || '★')} />
         {:else}
-          <button class="ghost action danger" data-tip={ta('tip.icon.backToGlyph')}
-            onclick={() => setBlockProp('icon', null)}>{@html ICONS.bin} {ta('ui.removeDrawnIcon')}</button>
+          <Button kind="danger" icon={ICONS.bin} data-tip={ta('tip.icon.backToGlyph')} onclick={() => setBlockProp('icon', null)}>{ta('ui.removeDrawnIcon')}</Button>
         {/if}
       </span>
     </Row>
     {#if selectedBlock.props.image}
       <span class="toolbar-row" data-tip={ta('hint.icon.ownImage')}>
         <img class="site-icon-preview" src={selectedBlock.props.image} alt={ta('gp.ownIcon')} />
-        <button class="ghost action danger" onclick={() => setBlockProp('image', null)}>{@html ICONS.bin} {ta('ui.removeOwnIcon')}</button>
+        <Button kind="danger" icon={ICONS.bin} onclick={() => setBlockProp('image', null)}>{ta('ui.removeOwnIcon')}</Button>
       </span>
     {/if}
   {/snippet}

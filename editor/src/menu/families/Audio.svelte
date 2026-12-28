@@ -2,6 +2,7 @@
   /* The audio block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import { WARN_BYTES } from '$engine/imageTools.js';
+  import Button from '../../lib/kit/Button.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
@@ -35,12 +36,9 @@
 
 {#if area === 'content'}
   {#snippet audioFile()}
-    <label class="ghost filepick" data-tip={ta('tip.blocks.audioFile')}>
-      {ta('ui.chooseAudio')}
-      <input type="file" accept="audio/*" onchange={setAudioFile} />
-    </label>
+    <Button files={{ accept: 'audio/*', onchange: setAudioFile }} data-tip={ta('tip.blocks.audioFile')}>{ta('ui.chooseAudio')}</Button>
     {#if selectedBlock.props.src}
-      <button class="ghost action danger" onclick={() => setBlockProp('src', '')}>{@html ICONS.bin} {ta('ui.removeAudio')}</button>
+      <Button kind="danger" icon={ICONS.bin} onclick={() => setBlockProp('src', '')}>{ta('ui.removeAudio')}</Button>
     {/if}
     <TextRow label={ta('lbl.audioTitle')} title={ta('tip.audio.title')} value={selectedBlock.props.title ?? ''}
       onchange={(e) => setBlockProp('title', e.target.value)} />

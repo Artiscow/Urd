@@ -569,6 +569,7 @@ async function deletePage(entry) {
       title: ta('confirm.deletePage', { page: entry.title }),
       lead: ta('dest.leadDelete', { path: published }),
       okLabel: ta('ui.deletePage'),
+      removes: true,
       options: destinationsFor(entry),
     });
     if (!answer) return;

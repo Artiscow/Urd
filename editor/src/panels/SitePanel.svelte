@@ -7,6 +7,7 @@
   import SitePhoneGap from './site/SitePhoneGap.svelte';
   import SiteToTop from './site/SiteToTop.svelte';
   import { TOTOP_COUNT, TOTOP_ICON_SIZE } from '$engine/totop.js';
+  import Button from '../lib/kit/Button.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import TextRow from '../lib/kit/TextRow.svelte';
   import Fold from '../lib/kit/Fold.svelte';
@@ -231,10 +232,7 @@
         {#if siteDraft.site.icon}
           <img class="site-icon-preview" src={siteDraft.site.icon} alt={ta('lbl.siteIcon')} />
         {/if}
-        <label class="ghost filepick tb-grow" data-tip={ta('tip.site.icon')}>
-          {siteDraft.site.icon ? ta('ui.changeIcon') : ta('ui.chooseIcon')}
-          <input type="file" accept="image/*" onchange={uploadSiteIcon} />
-        </label>
+        <Button class="tb-grow" files={{ accept: 'image/*', onchange: uploadSiteIcon }} data-tip={ta('tip.site.icon')}>{siteDraft.site.icon ? ta('ui.changeIcon') : ta('ui.chooseIcon')}</Button>
         {#if siteDraft.site.icon}
           <IconButton icon={ICONS.pencil} label={ta('tip.site.editIcon')} onclick={editSiteIcon} />
           <IconButton icon={ICONS.bin} danger label={ta('tip.site.removeIcon')} onclick={() => ed.setSiteIcon('', null)} />
@@ -316,7 +314,7 @@
 
   <!-- The site's calendars, registered once and picked by the calendar blocks; one card open at a time, a new one with the caret in its name -->
   <Fold id="calendars" surface={S} title={ta('group.siteCalendars')} tip={ta('tip.site.calendars')} value={FOLD_VALUES.site.calendars(ed)}>
-    <button type="button" class="ghost action" onclick={() => addSiteCalendar()}>{@html ICONS.plus}{ta('ui.addSiteCalendar')}</button>
+    <Button icon={ICONS.plus} onclick={() => addSiteCalendar()}>{ta('ui.addSiteCalendar')}</Button>
     {#if siteCalendars().length}
       <CardList items={siteCalendars()} label={ta('group.siteCalendars')} key={(cal) => cal.id} card={calendarCard}
         isOpen={(i) => ed.openSiteCalendar === siteCalendars()[i]?.id}

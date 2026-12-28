@@ -1,6 +1,7 @@
 <script>
   /* The product block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
@@ -8,6 +9,7 @@
   import { pinnedNow } from '../pinned.js';
   import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
+  import { ICONS } from '../../lib/icons.js';
   import { makeGroupHelpers } from '../groups.js';
   import ShopLinks from '../ShopLinks.svelte';
   const ed = getContext('urd-editor');
@@ -29,14 +31,11 @@
     {#if selectedBlock.props.collection && collectionsView[selectedBlock.props.collection]?.kind === 'products'}
       <!-- The two actions stacked, each on one line across the column -->
       <span class="menu-stack">
-        <button class="ghost action" data-tip={ta('tip.product.addProduct')}
-          onclick={() => addCollectionEntry(selectedBlock.props.collection)}>{ta('ui.addProduct')}</button>
-        <button class="ghost action" data-tip={ta('tip.product.editCatalog')}
-          onclick={() => ed.openCollection(selectedBlock.props.collection)}>{ta('ui.editCatalog')}</button>
+        <Button icon={ICONS.plus} data-tip={ta('tip.product.addProduct')} onclick={() => addCollectionEntry(selectedBlock.props.collection)}>{ta('ui.addProduct')}</Button>
+        <Button data-tip={ta('tip.product.editCatalog')} onclick={() => ed.openCollection(selectedBlock.props.collection)}>{ta('ui.editCatalog')}</Button>
       </span>
     {:else if !ed.collectionsUnavailable && !collectionIds.some((id) => collectionsView[id]?.kind === 'products')}
-      <button class="ghost action" data-tip={ta('tip.product.createCatalog')}
-        onclick={createCatalogForBlock}>{ta('ui.createCatalog')}</button>
+      <Button icon={ICONS.plus} data-tip={ta('tip.product.createCatalog')} onclick={createCatalogForBlock}>{ta('ui.createCatalog')}</Button>
     {/if}
     <Setting key="limit">
       <NumberRow label={ta('lbl.maxCount')} title={ta('tip.collection.limit')} min={0} max={100} value={selectedBlock.props.limit || null} empty={ta('common.all')} onchange={(v) => setBlockProp('limit', v ?? 0)} />

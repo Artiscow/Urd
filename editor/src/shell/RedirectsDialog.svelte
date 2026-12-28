@@ -7,8 +7,10 @@
   import { HOST_LIMITS, REDIRECT_KINDS, normalizeFrom, normalizeTo, redirectIssues, hostLines, kindOf, parseList, rulesFromCsv, rulesToCsv, mergeRules } from '../lib/redirects-model.js';
   import { pageSpots } from '$engine/anchor-model.js';
   import PlaceField from './PlaceField.svelte';
+  import Button from '../lib/kit/Button.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import Segments from '../lib/kit/Segments.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
@@ -178,22 +180,19 @@
         <IconButton icon={ICONS.cross} label={ta('tip.redirects.close')} bind:el={closeEl} onclick={() => dialogEl.close()} />
       </div>
       <div class="rd-tools">
-        <button type="button" class="ghost rd-tool" class:on={pasting} aria-expanded={pasting} data-tip={ta('tip.redirects.paste')} onclick={() => (pasting = !pasting)}>{@html ICONS.paste}<span>{ta('redirects.paste')}</span></button>
-        <label class="ghost rd-tool filepick" data-tip={ta('tip.redirects.importCsv')}>
-          {@html ICONS.upload}<span>{ta('redirects.importCsv')}</span>
-          <input type="file" accept=".csv,text/csv" onchange={importCsv} />
-        </label>
-        <button type="button" class="ghost rd-tool" disabled={!rules.length} data-tip={ta('tip.redirects.exportCsv')} onclick={exportCsv}>{@html ICONS.download}<span>{ta('redirects.exportCsv')}</span></button>
+        <Button icon={ICONS.paste} expanded={pasting} data-tip={ta('tip.redirects.paste')} onclick={() => (pasting = !pasting)}>{ta('redirects.paste')}</Button>
+        <Button icon={ICONS.upload} files={{ accept: '.csv,text/csv', onchange: importCsv }} data-tip={ta('tip.redirects.importCsv')}>{ta('redirects.importCsv')}</Button>
+        <Button icon={ICONS.download} disabled={!rules.length} data-tip={ta('tip.redirects.exportCsv')} onclick={exportCsv}>{ta('redirects.exportCsv')}</Button>
         <span class="rd-count" class:over={counts.static > HOST_LIMITS.static || counts.dynamic > HOST_LIMITS.dynamic} data-tip={ta('tip.redirects.count')}>
           {ta('redirects.count', { static: counts.static, staticMax: HOST_LIMITS.static.toLocaleString(), dynamic: counts.dynamic, dynamicMax: HOST_LIMITS.dynamic })}
         </span>
       </div>
       {#if pasting}
         <div class="rd-paste" transition:rowMotion>
-          <textarea rows="4" bind:value={pasted} placeholder={ta('ph.redirects.paste')} aria-label={ta('redirects.paste')} data-tip={ta('tip.redirects.paste')}></textarea>
+          <TextField mono lines={4} value={pasted} oninput={(e) => (pasted = e.currentTarget.value)} placeholder={ta('ph.redirects.paste')} aria-label={ta('redirects.paste')} data-tip={ta('tip.redirects.paste')} />
           <span class="rd-paste-acts">
-            <button type="button" class="ghost" data-tip={ta('tip.redirects.closePaste')} onclick={() => { pasted = ''; pasting = false; }}>{ta('confirm.cancel')}</button>
-            <button type="button" class="primary" disabled={!pasted.trim()} data-tip={ta('tip.redirects.addPasted')} onclick={addPasted}>{ta('redirects.addPasted')}</button>
+            <Button data-tip={ta('tip.redirects.closePaste')} onclick={() => { pasted = ''; pasting = false; }}>{ta('confirm.cancel')}</Button>
+            <Button kind="accent" disabled={!pasted.trim()} data-tip={ta('tip.redirects.addPasted')} onclick={addPasted}>{ta('redirects.addPasted')}</Button>
           </span>
         </div>
       {/if}
@@ -311,18 +310,6 @@
     padding: 0.75rem 1.1rem 0.25rem;
   }
 
-  .rd-tool {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    font-size: 0.84rem;
-  }
-
-  .rd-tool.on {
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
   /* The host's limits, counted in the lines publishing writes; amber past them */
   .rd-count {
     margin-left: auto;
@@ -348,22 +335,6 @@
     --urd-color-quiet: var(--urd-color-quiet-field);
     border: 1px solid var(--urd-wash-3);
     border-radius: 9px;
-  }
-
-  .rd-paste textarea {
-    box-sizing: border-box;
-    width: 100%;
-    min-height: 5.5rem;
-    padding: 0.5rem 0.6rem;
-    font-family: var(--urd-font-mono);
-    font-size: 0.82rem;
-    line-height: 1.5;
-    color: inherit;
-    resize: vertical;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    box-shadow: var(--urd-shadow-sunk);
   }
 
   .rd-paste-acts {

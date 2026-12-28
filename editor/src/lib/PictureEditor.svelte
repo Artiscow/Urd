@@ -2,6 +2,7 @@
   /* The image editor: a modal dialog with the picture large at its true shape, its crop window and focus point, and the tools in a column at the right. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
+  import Button from './kit/Button.svelte';
   import ChosenTick from './kit/ChosenTick.svelte';
   import Handle from './kit/Handle.svelte';
   import SliderRow from './kit/SliderRow.svelte';
@@ -11,6 +12,8 @@
   import { cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
   import { ICONS } from './icons.js';
   import ColorPicker from './kit/ColorPicker.svelte';
+  import IconButton from './kit/IconButton.svelte';
+  import Link from './kit/Link.svelte';
   import { zoomOf } from './chrome-zoom.js';
 
   const ed = getContext('urd-editor');
@@ -365,16 +368,13 @@
       <header class="pe-head">
         <b id="pe-title">{ta(`pic.title.${target.kind}`)}</b>
         <span class="pe-acts">
-          <button type="button" class="ghost pe-icon" disabled={!ed.pictureCanUndo} data-tip={ta('pic.undo')} aria-label={ta('pic.undo')} onclick={() => ed.undoPicture()}>{@html ICONS.undo}</button>
-          <button type="button" class="ghost pe-icon" disabled={!ed.pictureCanRedo} data-tip={ta('pic.redo')} aria-label={ta('pic.redo')} onclick={() => ed.redoPicture()}>{@html ICONS.redo}</button>
-          <button type="button" class="ghost pe-hold" data-tip={ta('tip.pic.compare')} aria-pressed={ed.pictureComparing}
-            onpointerdown={() => (ed.pictureComparing = true)} onpointerup={() => (ed.pictureComparing = false)} onpointerleave={() => (ed.pictureComparing = false)}
-            onkeydown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ed.pictureComparing = true; } }}
-            onkeyup={() => (ed.pictureComparing = false)}>{@html ICONS.eye}{ta('pic.compare')}</button>
+          <IconButton icon={ICONS.undo} label={ta('pic.undo')} disabled={!ed.pictureCanUndo} onclick={() => ed.undoPicture()} />
+          <IconButton icon={ICONS.redo} label={ta('pic.redo')} disabled={!ed.pictureCanRedo} onclick={() => ed.redoPicture()} />
+          <Button icon={ICONS.eye} data-tip={ta('tip.pic.compare')} pressed={ed.pictureComparing} onpointerdown={() => (ed.pictureComparing = true)} onpointerup={() => (ed.pictureComparing = false)} onpointerleave={() => (ed.pictureComparing = false)} onkeydown={(e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); ed.pictureComparing = true; } }} onkeyup={() => (ed.pictureComparing = false)}>{ta('pic.compare')}</Button>
           {#if sectionChanged(pic.style, 'all')}
-            <button type="button" class="ghost" data-tip={ta('tip.pic.resetAll')} onclick={() => ed.resetPicture('all')}>{ta('pic.resetAll')}</button>
+            <Button data-tip={ta('tip.pic.resetAll')} onclick={() => ed.resetPicture('all')}>{ta('pic.resetAll')}</Button>
           {/if}
-          <button type="button" class="ghost pe-icon" data-tip={ta('ui.close')} aria-label={ta('ui.close')} onclick={() => ed.cancelPicture()}>{@html ICONS.cross}</button>
+          <IconButton icon={ICONS.cross} label={ta('ui.close')} onclick={() => ed.cancelPicture()} />
         </span>
       </header>
 
@@ -403,25 +403,23 @@
           </div>
         {:else if !shown.src}
           <!-- No picture yet: the stage offers one -->
-          <label class="ghost filepick pe-choose" data-tip={ta('tip.pic.upload')} onpointerdown={(e) => e.stopPropagation()}>{@html ICONS.image}{ta('ui.chooseImage')}
-            <input type="file" accept="image/*" onchange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; ed.replacePicture(f); }} /></label>
+          <Button class="pe-choose" icon={ICONS.image} files={{ accept: 'image/*', onchange: (e) => { const f = e.target.files?.[0]; e.target.value = ''; ed.replacePicture(f); } }} data-tip={ta('tip.pic.upload')} onpointerdown={(e) => e.stopPropagation()}>{ta('ui.chooseImage')}</Button>
         {/if}
       </div>
 
       <div class="pe-under">
         {#if tools.ratios}
-          <div class="pe-chips" role="radiogroup" aria-label={ta('pic.shape')} data-tip={ta('tip.pic.ratio')}>
+          <div class="pe-chips" role="group" aria-label={ta('pic.shape')} data-tip={ta('tip.pic.ratio')}>
             {#each tools.ratios as r (r)}
-              <button type="button" class="pe-chip" class:on={pic.ratio === r} role="radio" aria-checked={pic.ratio === r}
-                disabled={r === 'original' && !ed.pictureNatural}
-                onclick={() => ed.changePicture({ ratio: r })}>{ratioLabel(r)}</button>
+              <Button small round pressed={pic.ratio === r} disabled={r === 'original' && !ed.pictureNatural} onclick={() => ed.changePicture({ ratio: r })}>{ratioLabel(r)}</Button>
             {/each}
           </div>
         {/if}
         {#if tools.fit}
-          <div class="pe-chips" role="radiogroup" aria-label={ta('lbl.imageFit')}>
-            <button type="button" class="pe-chip" class:on={pic.fit === 'cover'} role="radio" aria-checked={pic.fit === 'cover'} data-tip={ta('opt.fitFrame.cover')} onclick={() => ed.changePicture({ fit: 'cover' })}>{ta('pic.fit.cover')}</button>
-            <button type="button" class="pe-chip" class:on={pic.fit === 'contain'} role="radio" aria-checked={pic.fit === 'contain'} data-tip={ta('opt.fitFrame.contain')} onclick={() => ed.changePicture({ fit: 'contain' })}>{ta('pic.fit.contain')}</button>
+          <div class="pe-chips" role="group" aria-label={ta('lbl.imageFit')}>
+            {#each ['cover', 'contain'] as fit (fit)}
+              <Button small round pressed={pic.fit === fit} data-tip={ta(`opt.fitFrame.${fit}`)} onclick={() => ed.changePicture({ fit })}>{ta(`pic.fit.${fit}`)}</Button>
+            {/each}
           </div>
         {/if}
         {#if !tools.frameless && tools.zoom !== false}
@@ -432,7 +430,7 @@
       <aside class="pe-tools">
         {#if tools.look !== false}
           <section class="pe-sec">
-            <div class="pe-sec-t"><span>{ta('pic.sec.look')}</span>{#if sectionChanged(pic.style, 'look')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('look')}>{ta('pic.reset')}</button>{/if}</div>
+            <div class="pe-sec-t"><span>{ta('pic.sec.look')}</span>{#if sectionChanged(pic.style, 'look')}<Link data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('look')}>{ta('pic.reset')}</Link>{/if}</div>
             <div class="pe-looks" role="radiogroup" aria-label={ta('pic.sec.look')}>
               {#each tools.looks ?? PICTURE_LOOKS as look (look)}
                 <button type="button" class="pe-look" class:on={pic.style.look === look} role="radio" aria-checked={pic.style.look === look} onclick={() => ed.changePicture({ style: { look } })}>
@@ -469,12 +467,12 @@
 
         {#if tools.turn !== false}
           <section class="pe-sec">
-            <div class="pe-sec-t"><span>{ta('pic.sec.turn')}</span>{#if sectionChanged(pic.style, 'turn')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('turn')}>{ta('pic.reset')}</button>{/if}</div>
+            <div class="pe-sec-t"><span>{ta('pic.sec.turn')}</span>{#if sectionChanged(pic.style, 'turn')}<Link data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('turn')}>{ta('pic.reset')}</Link>{/if}</div>
             <div class="pe-row">
-              <button type="button" class="ghost pe-icon" data-tip={ta('pic.rotateLeft')} aria-label={ta('pic.rotateLeft')} onclick={() => ed.changePicture({ style: { rotate: turned(pic.style.rotate, -1) } })}>{@html ICONS.rotateLeft}</button>
-              <button type="button" class="ghost pe-icon" data-tip={ta('pic.rotateRight')} aria-label={ta('pic.rotateRight')} onclick={() => ed.changePicture({ style: { rotate: turned(pic.style.rotate, 1) } })}>{@html ICONS.rotateRight}</button>
-              <button type="button" class="ghost pe-icon" class:on={pic.style.flipX} aria-pressed={pic.style.flipX} data-tip={ta('pic.flipX')} aria-label={ta('pic.flipX')} onclick={() => ed.changePicture({ style: { flipX: !pic.style.flipX } })}>{@html ICONS.flipX}</button>
-              <button type="button" class="ghost pe-icon" class:on={pic.style.flipY} aria-pressed={pic.style.flipY} data-tip={ta('pic.flipY')} aria-label={ta('pic.flipY')} onclick={() => ed.changePicture({ style: { flipY: !pic.style.flipY } })}>{@html ICONS.flipY}</button>
+              <IconButton icon={ICONS.rotateLeft} label={ta('pic.rotateLeft')} onclick={() => ed.changePicture({ style: { rotate: turned(pic.style.rotate, -1) } })} />
+              <IconButton icon={ICONS.rotateRight} label={ta('pic.rotateRight')} onclick={() => ed.changePicture({ style: { rotate: turned(pic.style.rotate, 1) } })} />
+              <IconButton icon={ICONS.flipX} label={ta('pic.flipX')} pressed={pic.style.flipX} onclick={() => ed.changePicture({ style: { flipX: !pic.style.flipX } })} />
+              <IconButton icon={ICONS.flipY} label={ta('pic.flipY')} pressed={pic.style.flipY} onclick={() => ed.changePicture({ style: { flipY: !pic.style.flipY } })} />
             </div>
             <SliderRow inline label={ta('pic.straighten')} title={ta('tip.pic.straighten')} min={PICTURE_BOUNDS.straighten.min} max={PICTURE_BOUNDS.straighten.max} step={0.5} unit="°" value={pic.style.straighten} oninput={slide('straighten')} onchange={rest} />
           </section>
@@ -482,7 +480,7 @@
 
         {#if tools.adjust !== false}
           <section class="pe-sec">
-            <div class="pe-sec-t"><span>{ta('pic.sec.adjust')}</span>{#if sectionChanged(pic.style, 'adjust')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('adjust')}>{ta('pic.reset')}</button>{/if}</div>
+            <div class="pe-sec-t"><span>{ta('pic.sec.adjust')}</span>{#if sectionChanged(pic.style, 'adjust')}<Link data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('adjust')}>{ta('pic.reset')}</Link>{/if}</div>
             {#each [['brightness', 'lbl.brightness'], ['contrast', 'lbl.contrast'], ['saturate', 'lbl.saturate']] as [key, label] (key)}
               <SliderRow inline label={ta(label)} title={ta(`tip.image.${key}`)} min={0} max={2} step={0.01} scale={100} unit="%" value={pic.style[key]} oninput={slide(key)} onchange={rest} />
             {/each}
@@ -493,9 +491,9 @@
         {#if tools.corners && pic.ratio !== 'circle'}
           <section class="pe-sec">
             <div class="pe-sec-t"><span>{ta('pic.sec.corners')}</span></div>
-            <div class="pe-chips" role="radiogroup" aria-label={ta('pic.sec.corners')}>
+            <div class="pe-chips" role="group" aria-label={ta('pic.sec.corners')}>
               {#each [['', 'common.none'], ['sm', 'opt.size.sm'], ['md', 'opt.radius.md']] as [r, label] (r)}
-                <button type="button" class="pe-chip" class:on={pic.radius === r} role="radio" aria-checked={pic.radius === r} onclick={() => ed.changePicture({ radius: r })}>{ta(label)}</button>
+                <Button small round pressed={pic.radius === r} onclick={() => ed.changePicture({ radius: r })}>{ta(label)}</Button>
               {/each}
             </div>
           </section>
@@ -503,7 +501,7 @@
 
         {#if tools.overlay}
           <section class="pe-sec">
-            <div class="pe-sec-t"><span>{ta('pic.sec.overlay')}</span>{#if sectionChanged(pic.style, 'overlay')}<button type="button" class="linkish" data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('overlay')}>{ta('pic.reset')}</button>{/if}</div>
+            <div class="pe-sec-t"><span>{ta('pic.sec.overlay')}</span>{#if sectionChanged(pic.style, 'overlay')}<Link data-tip={ta('tip.pic.reset')} onclick={() => ed.resetPicture('overlay')}>{ta('pic.reset')}</Link>{/if}</div>
             <div class="pe-row" role="radiogroup" aria-label={ta('pic.sec.overlay')}>
               <button type="button" class="pe-swatch pe-none pic" class:on={!pic.style.overlay} role="radio" aria-checked={!pic.style.overlay} data-tip={ta('common.none')} aria-label={ta('common.none')} onclick={() => ed.changePicture({ style: { overlay: null } })}>{#if !pic.style.overlay}<ChosenTick small />{/if}</button>
               {#each OVERLAY_COLORS as color (color)}
@@ -541,7 +539,7 @@
                 <span class="pe-meter" aria-hidden="true"><span style:width="{Math.min(100, (fileBytes / budget) * 100)}%"></span></span>
               </div>
               {#if overBudget && !drawing}
-                <button type="button" class="ghost pe-shrink" data-tip={ta('tip.pic.shrink')} onclick={() => ed.shrinkPicture()}>{ta('pic.shrink')}</button>
+                <Button class="pe-shrink" data-tip={ta('tip.pic.shrink')} onclick={() => ed.shrinkPicture()}>{ta('pic.shrink')}</Button>
               {/if}
             {/if}
             {#if drawing}
@@ -555,15 +553,14 @@
 
       <footer class="pe-foot">
         {#if pic.src && !tools.handed && tools.removable !== false && !(tools.bake && target.fresh)}
-          <button type="button" class="ghost action danger" onclick={() => ed.removePicture()}>{@html ICONS.bin} {ta('ui.remove')}</button>
+          <Button kind="danger" icon={ICONS.bin} onclick={() => ed.removePicture()}>{ta('ui.remove')}</Button>
         {/if}
         {#if target.kind === 'gallery' && ed.pictureGalleryCount > 1}
-          <button type="button" class="ghost" data-tip={ta('tip.pic.applyAll')} onclick={() => ed.applyPictureToAll()}>{ta('pic.applyAll')}</button>
+          <Button data-tip={ta('tip.pic.applyAll')} onclick={() => ed.applyPictureToAll()}>{ta('pic.applyAll')}</Button>
         {/if}
-        <label class="ghost filepick pe-upload" data-tip={ta('tip.pic.upload')}>{@html ICONS.upload}{pic.src ? ta('pic.upload') : ta('ui.chooseImage')}
-          <input type="file" accept="image/*" onchange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; ed.replacePicture(f); }} /></label>
-        <button type="button" class="ghost pe-cancel" onclick={() => ed.cancelPicture()}>{ta('confirm.cancel')}</button>
-        <button type="button" class="primary pe-done" disabled={ed.pictureBaking} onclick={() => ed.donePicture()}>{ta('pic.done')}</button>
+        <Button icon={ICONS.upload} files={{ accept: 'image/*', onchange: (e) => { const f = e.target.files?.[0]; e.target.value = ''; ed.replacePicture(f); } }} data-tip={ta('tip.pic.upload')}>{pic.src ? ta('pic.upload') : ta('ui.chooseImage')}</Button>
+        <Button class="pe-cancel" onclick={() => ed.cancelPicture()}>{ta('confirm.cancel')}</Button>
+        <Button kind="accent" class="pe-done" disabled={ed.pictureBaking} onclick={() => ed.donePicture()}>{ta('pic.done')}</Button>
       </footer>
     </div>
   </dialog>
@@ -626,30 +623,6 @@
     display: flex;
     align-items: center;
     gap: 0.4rem;
-  }
-
-  .pe-icon {
-    display: grid;
-    place-items: center;
-    width: 2.1rem;
-    height: 2.1rem;
-    padding: 0;
-  }
-
-  .pe-icon.on {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
-  }
-
-  .pe-hold {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .pe-hold[aria-pressed='true'] {
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The stage: a checked ground the picture stands on, the picture as large as it allows */
@@ -716,15 +689,11 @@
     border-radius: 50%;
   }
 
-  .pe-choose {
+  .pe-stage > :global(.pe-choose) {
     position: absolute;
     left: 50%;
     top: 50%;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
     transform: translate(-50%, -50%);
-    cursor: pointer;
   }
 
   .pe-handle {
@@ -786,17 +755,6 @@
     gap: 0.35rem;
   }
 
-  .pe-chip {
-    padding: 0.3rem 0.7rem;
-    font-size: 0.85rem;
-    border-radius: 999px;
-  }
-
-  .pe-chip.on {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
-  }
-
   /* The zoom stands under the picture, its name no wider than its words */
   .pe-under :global(.row-slider) {
     grid-template-columns: auto minmax(14rem, 20rem);
@@ -842,12 +800,6 @@
     letter-spacing: var(--urd-small-track);
     color: var(--urd-color-quiet);
     word-spacing: var(--urd-small-word);
-  }
-
-  .pe-sec-t .linkish {
-    font-size: 0.8rem;
-    letter-spacing: 0;
-    text-transform: none;
   }
 
   .pe-row {
@@ -959,7 +911,7 @@
     background: var(--urd-color-error);
   }
 
-  .pe-shrink {
+  .pe-card :global(.pe-shrink) {
     justify-self: start;
   }
 
@@ -989,18 +941,11 @@
     border-top: 1px solid var(--urd-wash-3);
   }
 
-  .pe-foot > :first-child {
+  .pe-foot > :global(:first-child) {
     margin-right: auto;
   }
 
-  .pe-upload {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-  }
-
-  .pe-done,
-  .pe-cancel {
+  .pe-foot > :global(:is(.pe-done, .pe-cancel)) {
     min-width: 6rem;
   }
 

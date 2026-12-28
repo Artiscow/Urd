@@ -1,6 +1,7 @@
 <script>
   /* The table block's Content and Style areas in the element menu. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { pinnedNow } from '../pinned.js';
@@ -45,12 +46,12 @@
   {#snippet tableShape()}
     <!-- The cells are typed directly on the canvas; the menu owns the grid's shape. -->
     <span class="toolbar-row">
-      <button class="ghost" onclick={() => tableResize(1, 0)}>{ta('ui.addRow')}</button>
-      <button class="ghost action danger" onclick={() => tableResize(-1, 0)}>{@html ICONS.bin} {ta('ui.removeRow')}</button>
+      <Button icon={ICONS.plus} onclick={() => tableResize(1, 0)}>{ta('ui.addRow')}</Button>
+      <Button kind="danger" icon={ICONS.bin} onclick={() => tableResize(-1, 0)}>{ta('ui.removeRow')}</Button>
     </span>
     <span class="toolbar-row">
-      <button class="ghost" onclick={() => tableResize(0, 1)}>{ta('ui.addColumn')}</button>
-      <button class="ghost action danger" onclick={() => tableResize(0, -1)}>{@html ICONS.bin} {ta('ui.removeColumn')}</button>
+      <Button icon={ICONS.plus} onclick={() => tableResize(0, 1)}>{ta('ui.addColumn')}</Button>
+      <Button kind="danger" icon={ICONS.bin} onclick={() => tableResize(0, -1)}>{ta('ui.removeColumn')}</Button>
     </span>
     <Setting key="header">
       <SwitchRow label={ta('lbl.tableHeader')} title={ta('tip.table.header')} checked={selectedBlock.props.header !== false} onchange={(on) => setBlockProp('header', on)} />

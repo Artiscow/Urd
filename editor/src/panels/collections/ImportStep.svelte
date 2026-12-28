@@ -3,6 +3,7 @@
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import ImportSummary from './ImportSummary.svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
   import ImportChoices from './ImportChoices.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -33,7 +34,7 @@
     <span class="is-crumb">
       <IconButton icon={BACK_ICON} label={ta('tip.csv.cancel')} bind:el={backEl} onclick={() => ed.cancelCsvImport()} />
       <span class="is-words"><span class="is-up">{name}</span><span class="is-name">{ta('csv.step')}</span></span>
-      <button type="button" class="is-cells" data-tip={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'panel' })}>{ta('csv.cellsShort')}</button>
+      <Button data-tip={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'panel' })}>{ta('csv.cellsShort')}</Button>
     </span>
     <span class="is-file" data-tip={session.read.ignored.length ? ta('csv.ignored', { list: session.read.ignored.join(', ') }) : ''}>
       <span class="is-filename">{session.fileName}</span> · {ta(session.read.rows.length === 1 ? 'csv.rows.one' : 'csv.rows', { n: session.read.rows.length })} · {ta(`csv.sep.${session.read.sep === ';' ? 'semicolon' : session.read.sep === '\t' ? 'tab' : 'comma'}`)}
@@ -77,21 +78,6 @@
   .is-name {
     font-size: 0.95rem;
     font-weight: 600;
-  }
-
-  .is-cells {
-    flex: none;
-    height: 1.8rem;
-    padding: 0 0.6rem;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 7px;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
   }
 
   .is-file {

@@ -1,10 +1,10 @@
 <script>
   /* A raised button that is its icon alone, named by `label` to a screen reader and in its tooltip; `tip={false}` leaves the tooltip out. */
-  // `quiet` has no fill of its own and lies flat, `armed` is a removal that waits for its second press, and `children` draws a picture in the icon's place.
-  let { icon = '', label, quiet = false, tip = true, danger = false, armed = false, pressed = undefined, expanded = undefined, class: own = '', el = $bindable(null), children = undefined, ...rest } = $props();
+  // `quiet` lies flat, `small` is as high as a part of a choice, `armed` is a removal waiting for its second press, and `children` is a picture in the icon's place.
+  let { icon = '', label, accent = false, quiet = false, small = false, tip = true, danger = false, armed = false, pressed = undefined, expanded = undefined, class: own = '', el = $bindable(null), children = undefined, ...rest } = $props();
 </script>
 
-<button type="button" bind:this={el} class="kit btn-icon {own}" class:quiet class:danger class:armed data-tip={tip ? label : undefined} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} {...rest}>{#if children}{@render children()}{:else}{@html icon}{/if}</button>
+<button type="button" bind:this={el} class="kit btn-icon {own}" class:accent class:quiet class:small class:danger class:armed data-tip={tip ? label : undefined} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} {...rest}>{#if children}{@render children()}{:else}{@html icon}{/if}</button>
 
 <style>
   .btn-icon {
@@ -24,6 +24,11 @@
     cursor: pointer;
   }
 
+  .btn-icon.small {
+    width: var(--urd-part);
+    height: var(--urd-part);
+  }
+
   .btn-icon:hover {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-raised-hover);
@@ -41,6 +46,17 @@
   .btn-icon.btn-icon:is([aria-pressed='true'], [aria-expanded='true']) {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-chosen);
+  }
+
+  .btn-icon.accent {
+    --urd-line: currentColor;
+    --urd-line-in: -4px;
+    color: var(--urd-color-accent-text);
+    background: var(--urd-color-accent);
+  }
+
+  .btn-icon.btn-icon.accent:is(:hover, [aria-expanded='true']) {
+    background: var(--urd-color-accent-hover);
   }
 
   .btn-icon.danger {

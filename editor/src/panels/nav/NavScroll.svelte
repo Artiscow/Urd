@@ -153,7 +153,7 @@
     {#if tabOwn}
       <Row label={ta('blocks.icon')} title={ta('tip.nav.tabMark')}>
         <MarkPicker icon={siteDraft.nav.tab?.icon ?? ''} image={siteDraft.nav.tab?.image ?? ''} images={[...launcherImages(), siteDraft.nav.tab?.image].filter(Boolean)}
-          klass="linkish" label={ta('tip.nav.tabMark')}
+          label={ta('tip.nav.tabMark')}
           onpick={setNavTabMark} onfile={uploadNavTabImage}>
           {ta('mp.changeMark')}
         </MarkPicker>

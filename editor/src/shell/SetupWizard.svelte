@@ -1,6 +1,7 @@
 <script>
   /* The setup wizard: the site's name and two colours on the first visit of a fresh clone. */
   import { getContext } from 'svelte';
+  import Button from '../lib/kit/Button.svelte';
   import TextRow from '../lib/kit/TextRow.svelte';
   import ColourRow from '../lib/kit/ColourRow.svelte';
   import { ta } from '$engine/i18n.js';
@@ -21,9 +22,9 @@
       <p class="dialog-line">{ta('setup.outro')}</p>
       <span class="setup-actions">
         <!-- The editor's keys stand in the shortcut sheet, one press away -->
-        <button class="ghost setup-keys" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span></button>
-        <button class="ghost" onclick={ed.closeSetup}>{ta('setup.skip')}</button>
-        <button class="primary" onclick={ed.applySetup} disabled={!ed.setupName.trim()}>{ta('setup.start')}</button>
+        <Button kind="quiet" icon={ICONS.keyboard} class="setup-keys" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{ta('shortcuts.title')}</Button>
+        <Button onclick={ed.closeSetup}>{ta('setup.skip')}</Button>
+        <Button kind="accent" onclick={ed.applySetup} disabled={!ed.setupName.trim()}>{ta('setup.start')}</Button>
       </span>
     </div>
   </div>

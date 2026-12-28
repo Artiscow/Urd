@@ -62,7 +62,7 @@ test('the kit and the shared windows set no text size of their own', () => {
 });
 
 test('the shell\'s frame in app.css stands on the tokens: the top bar, the rail, a destination\'s tabs, the panel and its title, and its fields', () => {
-  const frame = /^(?:\.topbar|\.rail|\.dest-tab|\.device-seg|\.panel(?: h2)?$|\.panel-body (?:label|input|textarea)|\.zoom-readout)/;
+  const frame = /^(?:\.topbar|\.rail|\.dest-tab|\.panel(?: h2)?$|\.panel-body (?:label|input|textarea)|\.zoom-readout)/;
   const found = rulesOf('app.css').filter(([sel]) => sel.split(',').some((s) => frame.test(s.trim()))).flatMap(([sel, body]) => ownSizes(body).map((size) => `${sel}: ${size}`));
   assert.deepEqual(found, []);
 });

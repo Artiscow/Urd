@@ -1,5 +1,6 @@
 <script>
   /* The Nav panel's «Logo» fold: whether the bar shows the logo, as words, a picture or both, with the words' font and the picture's heights. */
+  import Button from '../../lib/kit/Button.svelte';
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
@@ -105,10 +106,7 @@
         {#if logoSrc}<img src={logoSrc} alt="" />{/if}
       </span>
       <span class="logo-pick-col">
-        <label class="ghost filepick" data-tip={ta('tip.webpAuto')}>
-          {logoSrc ? ta('ui.changeImage') : ta('ui.chooseImage')}
-          <input type="file" accept="image/*" onchange={uploadLogoImage} />
-        </label>
+        <Button files={{ accept: 'image/*', onchange: uploadLogoImage }} data-tip={ta('tip.webpAuto')}>{logoSrc ? ta('ui.changeImage') : ta('ui.chooseImage')}</Button>
         {#if logoSrc}
           <span class="toolbar-row">
             <span class="logo-file tb-grow">{logoSrc.startsWith('data:') ? '' : logoSrc.split('/').pop()}</span>

@@ -7,6 +7,7 @@
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import AddedGroup from '../../lib/kit/AddedGroup.svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
   import SliderRow from '../../lib/kit/SliderRow.svelte';
@@ -67,14 +68,8 @@
       <TextRow label={ta('lbl.videoUrl')} title={ta('hint.video')} value={selectedBlock.props.url ?? ''} placeholder={ta('ph.videoUrl')}
         onchange={(e) => setBlockProp('url', e.target.value)} />
     {:else}
-      <label class="ghost action filepick" data-tip={ta('tip.video.file')}>
-        {selectedBlock.props.src ? ta('ui.changeVideo') : ta('ui.chooseVideo')}
-        <input type="file" accept="video/mp4,video/webm" onchange={setBlockVideoFile} />
-      </label>
-      <label class="ghost action filepick" data-tip={ta('tip.bg.poster')}>
-        {selectedBlock.props.poster ? ta('ui.changeImage') : ta('ui.choosePoster')}
-        <input type="file" accept="image/*" onchange={setBlockVideoPoster} />
-      </label>
+      <Button files={{ accept: 'video/mp4,video/webm', onchange: setBlockVideoFile }} data-tip={ta('tip.video.file')}>{selectedBlock.props.src ? ta('ui.changeVideo') : ta('ui.chooseVideo')}</Button>
+      <Button files={{ accept: 'image/*', onchange: setBlockVideoPoster }} data-tip={ta('tip.bg.poster')}>{selectedBlock.props.poster ? ta('ui.changeImage') : ta('ui.choosePoster')}</Button>
     {/if}
     <TextRow label={ta('lbl.videoTitle')} title={ta('tip.video.title')} value={selectedBlock.props.title ?? ''}
       onchange={(e) => setBlockProp('title', e.target.value)} />
@@ -87,13 +82,10 @@
         {#if askFirst}
           <!-- The cover's own picture; once chosen it is framed, adjusted, swapped or removed in the image editor -->
           {#if selectedBlock.props.poster}
-            <button type="button" class="ghost action" data-tip={ta('tip.video.coverEdit')} onclick={openImageEditor}>{ta('ui.editCover')}</button>
-            <button type="button" class="ghost action danger" data-tip={ta('tip.video.coverRemove')} onclick={() => ed.mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.poster = ''; delete b.props.coverStyle; })}>{@html ICONS.bin} {ta('ui.removeCover')}</button>
+            <Button data-tip={ta('tip.video.coverEdit')} onclick={openImageEditor}>{ta('ui.editCover')}</Button>
+            <Button kind="danger" icon={ICONS.bin} data-tip={ta('tip.video.coverRemove')} onclick={() => ed.mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.props.poster = ''; delete b.props.coverStyle; })}>{ta('ui.removeCover')}</Button>
           {:else}
-            <label class="ghost action filepick" data-tip={ta('tip.video.cover')}>
-              {ta('ui.chooseCover')}
-              <input type="file" accept="image/*" onchange={setBlockVideoPoster} />
-            </label>
+            <Button files={{ accept: 'image/*', onchange: setBlockVideoPoster }} data-tip={ta('tip.video.cover')}>{ta('ui.chooseCover')}</Button>
           {/if}
           <!-- Whether the press on the cover also starts the video -->
           <Setting key="playOnPress">

@@ -1,23 +1,25 @@
 <script>
-  /* The head of a column at the window's edge: its name with a quiet line under it, its `help` and `tools`, and «Fold» pointing to the `side` it stands at. */
-  // `back` is the way back over the name, as { name, go }.
+  /* The head of a column at the window's edge: its name, a quiet line, its `help` and `tools`, and «Fold», or «Keep open» (`onkeep`) while it lies over the page. */
+  // `back` is the way back over the name, as { name, go, tip? }, and `picker` a choice in the name's place, the name kept for a screen reader.
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { adminIcon } from '$engine/admin-icons.js';
   import Button from './Button.svelte';
   import HelpMark from './HelpMark.svelte';
   import Link from './Link.svelte';
-  let { name, detail = '', side = 'left', help = undefined, back = undefined, tools = undefined, onfold = undefined } = $props();
+  let { name, detail = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined } = $props();
 </script>
 
 <header class="kit column-head">
-  {#if back}<Link plain class="column-back" onclick={back.go}>{@html adminIcon('chevronLeft')}{back.name}</Link>{/if}
+  {#if back}<Link plain class="column-back" data-tip={back.tip} onclick={back.go}>{@html adminIcon('chevronLeft')}{back.name}</Link>{/if}
   <div class="line">
     <div class="names">
-      <h2>{name}{#if help}<HelpMark {...help} />{/if}</h2>
+      <h2 class:unseen={picker}>{name}{#if help}<HelpMark {...help} />{/if}</h2>
+      {@render picker?.()}
       {#if detail}<p>{detail}</p>{/if}
     </div>
     {@render tools?.()}
+    {#if onkeep}<Button kind="outlined" class="column-fold" onclick={onkeep}>{ta('shell.keepOpen')}</Button>{/if}
     {#if onfold}<Button kind="outlined" class="column-fold" iconAfter={side === 'left' ? ICONS.awayLeft : ICONS.awayRight} onclick={onfold}>{ta('ui.fold')}</Button>{/if}
   </div>
 </header>
@@ -58,6 +60,26 @@
     font-size: var(--urd-text-title);
     font-weight: 600;
     overflow-wrap: anywhere;
+  }
+
+  .unseen {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* A choice in the name's place is written as the name */
+  .names > :global(.dd .dd-btn) {
+    margin-left: -8px;
+    padding: 2px 8px;
+    font-size: var(--urd-text-title);
+    font-weight: 600;
+    letter-spacing: 0;
+    word-spacing: 0;
+    color: var(--urd-color-text);
   }
 
   p {

@@ -3,6 +3,7 @@
   import { getContext, setContext } from 'svelte';
   import { makeGroupHelpers } from '../groups.js';
   import { RIBBON_MOTION_STANDARD } from '../options.js';
+  import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SliderRow from '../../lib/kit/SliderRow.svelte';
@@ -17,8 +18,7 @@
 
 {#if motion !== 'none'}
   <!-- The band stands still while editing, so the words can be read and typed -->
-  <button class="ghost action" data-tip={ta('tip.ribbon.play')}
-    onclick={() => ed.bridge?.sendDemoMotion()}>{ta('ui.ribbonPlay')}</button>
+  <Button data-tip={ta('tip.ribbon.play')} onclick={() => ed.bridge?.sendDemoMotion()}>{ta('ui.ribbonPlay')}</Button>
   <Setting key="direction">
     <ChoiceRow label={ta('lbl.ribbonDirection')} value={selectedBlock.props.direction ?? 'left'}
       options={[['left', ta('opt.ribbonDir.left')], ['right', ta('opt.ribbonDir.right')]]}

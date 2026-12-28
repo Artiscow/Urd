@@ -73,6 +73,11 @@
     <Row label="Kakeklubben" onpress={() => {}} arrow>{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
     <Row label="Website" onpress={() => {}} arrow missing="No address">{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
   </State>
+  <State name="Raised, the one whose place stands open beside the list" value="news">{#snippet children(id, set)}
+    {#each [['news', 'Nyheter', 'News · 3 entries'], ['shop', 'Butikk', 'Products · 12 entries']] as [one, name, about] (one)}
+      <Row raised label={name} hint={about} arrow onpress={() => set(one)} press={{ 'aria-current': id === one ? 'true' : undefined }} />
+    {/each}
+  {/snippet}</State>
   <State name="With a «?» after its name"><Row label="Cloudflare" value="Told on the page" aside={help} /></State>
 </Piece>
 

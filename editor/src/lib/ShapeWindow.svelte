@@ -5,6 +5,7 @@
   import { shapeOf, shapeOutline, outlinePath, outlineMiddle, shapeToPoints, shapeLimits, shapeId, SHAPES, SHAPE_BLANK, SHAPE_SIDES, SHAPE_CORNERS, SHAPE_WAVES, SHAPE_RANGES, SHAPE_POINTS } from '$engine/shape-model.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { ICONS } from './icons.js';
+  import Button from './kit/Button.svelte';
   import ChosenTick from './kit/ChosenTick.svelte';
   import Handle from './kit/Handle.svelte';
   import SliderRow from './kit/SliderRow.svelte';
@@ -219,11 +220,11 @@
     <header class="sw-head">
       <h2 id="sw-title">{drawing ? ta('shapeWin.draw') : ta('lbl.shape')}</h2>
       {#if drawing}
-        <button type="button" class="ghost action danger" onclick={() => emit({ points: null })}>{@html ICONS.bin} {ta('shapeWin.removeDrawing')}</button>
+        <Button kind="danger" icon={ICONS.bin} onclick={() => emit({ points: null })}>{ta('shapeWin.removeDrawing')}</Button>
       {:else}
-        <button type="button" class="ghost action" onclick={manual}>{ta('shapeWin.manual')}</button>
+        <Button onclick={manual}>{ta('shapeWin.manual')}</Button>
       {/if}
-      <button type="button" class="primary" bind:this={doneEl} onclick={() => dialogEl.close()}>{ta('pic.done')}</button>
+      <Button kind="accent" bind:el={doneEl} onclick={() => dialogEl.close()}>{ta('pic.done')}</Button>
     </header>
     <div class="sw-body">
       <div class="sw-view">
@@ -245,7 +246,7 @@
             {/if}
           </div>
           {#if shape.icon}
-            <button type="button" class="ghost action" onclick={() => emit({ icon: null })}>{ta('shapeWin.centre')}</button>
+            <Button onclick={() => emit({ icon: null })}>{ta('shapeWin.centre')}</Button>
           {/if}
           {#if sizes.length}
             <div class="sw-sizes">
@@ -261,8 +262,8 @@
         {#if drawing}
           <div class="sw-row"><span>{ta('shapeWin.startFrom')}</span>
             <span class="sw-starts">
-              {#each STARTS as [key, make] (key)}<button type="button" class="ghost action" onclick={() => start(make())}>{ta(key)}</button>{/each}
-              <button type="button" class="ghost action" onclick={shuffle}>{@html ICONS.shuffle}{ta('shapeWin.shuffle')}</button>
+              {#each STARTS as [key, make] (key)}<Button onclick={() => start(make())}>{ta(key)}</Button>{/each}
+              <Button icon={ICONS.shuffle} onclick={shuffle}>{ta('shapeWin.shuffle')}</Button>
             </span>
           </div>
           <SwitchRow label={ta('shapeWin.mirror')} checked={mirror} onchange={(on) => (mirror = on)} />
@@ -308,7 +309,7 @@
                     {/each}
                     {#if id === 'extra' && shape.wobble}
                       <div class="sw-row"><span></span>
-                        <button type="button" class="ghost action sw-own" onclick={() => setValue('seed', 1 + Math.floor(Math.random() * 9999))}>{ta('shapeWin.randomise')}</button>
+                        <Button class="sw-own" onclick={() => setValue('seed', 1 + Math.floor(Math.random() * 9999))}>{ta('shapeWin.randomise')}</Button>
                       </div>
                     {/if}
                   </div>
@@ -608,7 +609,7 @@
     }
   }
 
-  .sw-own {
+  .sw-row > :global(.sw-own) {
     justify-self: start;
   }
 

@@ -8,6 +8,7 @@
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import AddedGroup from '../../lib/kit/AddedGroup.svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import { pinnedNow } from '../pinned.js';
   import Setting from '../../lib/kit/Setting.svelte';
   import { slugify } from '$engine/imageTools.js';
@@ -52,16 +53,13 @@
 
 {#snippet editorButton()}
   <!-- The image editor first in Content: framing, turn, look, adjustments and overlay in one place -->
-  <button type="button" class="ghost action pe-open" data-tip={ta('tip.image.openEditor')} onclick={openImageEditor}>{@html ICONS.pencil}{ta('ui.openImageEditor')}</button>
+  <Button icon={ICONS.pencil} data-tip={ta('tip.image.openEditor')} onclick={openImageEditor}>{ta('ui.openImageEditor')}</Button>
 {/snippet}
 
 {#if area === 'content'}
   {@render editorButton()}
   {#snippet imgImage()}
-    <label data-tip={ta('tip.image.change')} class="ghost filepick">
-      {ta('ui.changeImage')}
-      <input type="file" accept="image/*" onchange={replaceImage} />
-    </label>
+    <Button files={{ accept: 'image/*', onchange: replaceImage }} data-tip={ta('tip.image.change')}>{ta('ui.changeImage')}</Button>
     <TextRow label={ta('lbl.description')} title={ta('tip.image.alt')} value={selectedBlock.props.alt ?? ''} placeholder={ta('ph.altText')}
       onchange={(e) => setBlockProp('alt', e.target.value)} />
   {/snippet}
@@ -106,9 +104,3 @@
   <Fold id="img-look" title={ta('group.appearance')} value={`${selectedBlock.props.fit === 'contain' ? ta('opt.fitFrame.contain') : ta('opt.fitFrame.cover')} · ${{ '': ta('common.none'), sm: ta('opt.size.sm'), md: ta('opt.radius.md') }[selectedBlock.props.radius ?? '']}${blend === 'normal' ? '' : ` · ${ta(`opt.blend.${blend}`)}`}`}
     rows={1 + pinned.left('imgFit', 'radius')} group={groupOf('img-look', { fit: 'cover', radius: 'md', blend: undefined, blendStrength: undefined })}>{@render imgLook()}</Fold>
 {/if}
-
-<style>
-  .pe-open {
-    gap: 0.45rem;
-  }
-</style>

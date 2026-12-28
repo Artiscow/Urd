@@ -94,9 +94,9 @@
   <h2>{ta('lbl.phoneBlocks')}</h2>
   <span class="pc-tools">
     {#if sections.length > 1}
-      <button type="button" class="fold-all fold-toggle" class:collapse={allOpen} data-tip={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} aria-label={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} onclick={toggleAll}>{@html ICONS.foldToggle}</button>
+      <IconButton class={allOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(allOpen ? 'phone.foldAll' : 'phone.openAll')} onclick={toggleAll} />
     {/if}
-    <button type="button" class="pc-away" data-tip={ta('phone.dockFold')} aria-label={ta('phone.dockFold')} onclick={onfold}>{@html ICONS.foldRight}</button>
+    <IconButton icon={ICONS.foldRight} label={ta('phone.dockFold')} quiet onclick={onfold} />
   </span>
 </div>
 <div class="pc-scroll" class:pc-table={ed.phoneColumnPref === 'table'} class:pc-flat={ed.phoneColumnPref === 'flat'} bind:this={scroller}>
@@ -136,33 +136,13 @@
 
   .pc-head h2 {
     margin: 0;
-    font-size: 0.95rem;
+    font-size: var(--urd-text-body);
   }
 
   .pc-tools {
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-  }
-
-  .pc-away {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.55rem;
-    padding: 0;
-    line-height: 0;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 0;
-    border-radius: 6px;
-    opacity: 0.7;
-  }
-
-  .pc-away:hover {
-    background: var(--urd-wash-2);
-    opacity: 1;
   }
 
   /* The list scrolls under the column's head, the headings sticking at its top */

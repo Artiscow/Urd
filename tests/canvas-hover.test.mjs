@@ -26,9 +26,9 @@ test('a block whose own bar or handles stand topmost under the pointer stays rai
 
 test('the undo and redo caret opens the steps on a mouse\'s rest, keeps a list a press opened, and has no tooltip', () => {
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf8');
-  const caret = undo.slice(undo.indexOf('<button type="button" class="ghost undo-caret"'), undo.indexOf('</button>', undo.indexOf('class="ghost undo-caret"')));
-  assert.doesNotMatch(caret, /\btitle=/, 'a menu that opens on hover has no tooltip');
-  assert.match(caret, /aria-label=\{ta\('tip\.steps'\)\}/, 'the caret is named for a screen reader');
+  const caret = undo.match(/<IconButton quiet class="undo-caret"[^]*?\/>/)[0];
+  assert.match(caret, / tip=\{false\} /, 'a menu that opens on hover has no tooltip');
+  assert.match(caret, / label=\{ta\('tip\.steps'\)\}/, 'the caret is named for a screen reader');
   assert.match(caret, /onpointerenter=\{\(e\) => rest\(true, e\)\} onpointerleave=\{\(e\) => rest\(false, e\)\}/);
   assert.match(undo, /function rest\(on, event\) \{\s*if \(event\.pointerType !== 'mouse' \|\| ed\.looking\) return;/, 'a touch is no hover, and no list opens while a saved draft is looked at');
   assert.match(undo, /\} else if \(!on && open && restOpened && !pop\?\.contains\(document\.activeElement\)\) \{/, 'only a list a rest opened closes as the mouse leaves, unless the focus is in the list itself');

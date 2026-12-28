@@ -6,6 +6,8 @@
   import { ICONS } from '../../lib/icons.js';
   import ImportSummary from './ImportSummary.svelte';
   import ImportChoices from './ImportChoices.svelte';
+  import Button from '../../lib/kit/Button.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
@@ -42,8 +44,8 @@
             <p class="ip-ignored" data-tip={ta('tip.csv.ignored')}>{ta('csv.ignored', { list: session.read.ignored.join(', ') })}</p>
           {/if}
         </div>
-        <button type="button" class="ip-cells" data-tip={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'dialog' })}>{ta('csv.cells')}</button>
-        <button type="button" class="ip-x" bind:this={closeEl} data-tip={ta('tip.csv.cancel')} aria-label={ta('tip.csv.cancel')} onclick={() => dialogEl.close()}>{@html ICONS.cross}</button>
+        <Button data-tip={ta('tip.csv.cells')} onclick={() => ed.setCsvImport({ view: 'table', from: 'dialog' })}>{ta('csv.cells')}</Button>
+        <IconButton icon={ICONS.cross} label={ta('tip.csv.cancel')} quiet bind:el={closeEl} onclick={() => dialogEl.close()} />
       </div>
       <div class="ip-body"><ImportSummary /></div>
       <div class="ip-foot"><ImportChoices /></div>
@@ -115,35 +117,6 @@
     margin: 0.2rem 0 0;
     font-size: 0.78rem;
     color: var(--urd-color-quiet);
-  }
-
-  .ip-cells,
-  .ip-x {
-    flex: none;
-    height: 1.9rem;
-    font: inherit;
-    font-size: 0.78rem;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
-  }
-
-  .ip-cells {
-    padding: 0 0.7rem;
-  }
-
-  .ip-x {
-    display: grid;
-    place-items: center;
-    width: 1.9rem;
-    padding: 0;
-  }
-
-  .ip-cells:hover,
-  .ip-x:hover {
-    background: var(--urd-wash-2);
   }
 
   .ip-body {

@@ -90,27 +90,33 @@ test('the ladder is set by the shell, never by the window\'s own width, so «Tex
 
 test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the drawn order', () => {
   assert.match(NO_COMMENTS, /\.topbar \{[^}]*height: 48px;/);
-  assert.match(NO_COMMENTS, /\.topbar :is\(\.topbar-tall, \.bar-btn, \.publish-btn\):not\([^{]*\{\s*box-sizing: border-box;\s*height: 32px;/);
-  assert.match(NO_COMMENTS, /\.device-seg \{[^}]*height: 32px;/);
+  assert.match(NO_COMMENTS, /:root \{\s*--urd-control: 32px;/);
+  const kit = (name) => readFileSync(new URL(`../editor/src/lib/kit/${name}.svelte`, import.meta.url), 'utf-8');
+  assert.match(kit('Button'), /\.btn \{[^}]*min-height: var\(--urd-control\);/);
+  assert.match(kit('IconButton'), /\.btn-icon \{[^}]*height: var\(--urd-control\);/);
+  assert.match(kit('Tabs'), /\.tabs\.views \{[^}]*height: var\(--urd-control\);/);
   const topbar = readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8');
   const markup = topbar.slice(topbar.indexOf('<header'));
-  const order = ['<PageSwitcher', 'class="device-seg"', 'lbl.view.both', 'class="zoom-cap"', '{:else}<SearchBar />', '<UndoButtons', '<SaveState', "ta('ui.preview')", '<PersonMenu', 'publish-btn'];
+  const order = ['<PageSwitcher', '<Tabs views ', 'class="zoom-cap"', '{:else}<SearchBar />', '<UndoButtons', '<SaveState', "ta('ui.preview')", '<PersonMenu', '<Button kind="accent"'];
   const at = order.map((mark) => markup.indexOf(mark));
   assert.ok(markup.indexOf("{#if ed.searchPlace === 'left'}<SearchBar />{/if}") > markup.indexOf('<PageSwitcher'), 'on the left, after the page\'s name');
   assert.ok(at.every((i) => i >= 0), `every control stands: ${order.filter((_, i) => at[i] < 0)}`);
   assert.deepEqual([...at].sort((x, y) => x - y), at, 'in the drawn order');
-  assert.match(topbar, /class="bar-btn" disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
-  assert.match(readFileSync(new URL('../editor/src/shell/PageSwitcher.svelte', import.meta.url), 'utf-8'), /class="ghost page-btn topbar-tall"/, 'the page\'s name');
+  assert.match(topbar, /<Button disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
+  assert.match(readFileSync(new URL('../editor/src/shell/PageSwitcher.svelte', import.meta.url), 'utf-8'), /<Button class="page-btn"/, 'the page\'s name');
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf-8');
-  assert.match(undo, /\.undo-btn,\s*\.undo-caret \{\s*display: grid;\s*place-items: center;\s*box-sizing: border-box;\s*width: 32px;\s*height: 32px;/);
+  assert.equal((undo.match(/<IconButton quiet /g) ?? []).length, 3, 'undo, redo and their steps, flat');
   assert.doesNotMatch(undo.match(/\.undo-group \{[^}]*\}/)[0], /border:/, 'without a frame');
 });
 
 test('the Publish count is centred on its digits, and the Publish menu ends inside the window with what waits scrolling in a box of its own', () => {
-  assert.match(NO_COMMENTS, /\.publish-count \{\s*display: inline-grid;\s*place-items: center;\s*min-width: 1\.25rem;\s*height: 1\.25rem;/, 'a circle of one fixed height, whatever the font');
-  assert.match(NO_COMMENTS, /\.publish-count > span \{\s*text-box: trim-both cap alphabetic;\s*\}/, 'the number centred on its digits');
-  assert.match(readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8'), /<span class="publish-count" aria-hidden="true"><span>\{ed\.publishGoing\.size\}<\/span><\/span>/, 'the count of what goes: the parts ticked, with the parts they cannot go without');
-  assert.doesNotMatch(NO_COMMENTS.slice(NO_COMMENTS.indexOf('.publish-count {'), NO_COMMENTS.indexOf('}', NO_COMMENTS.indexOf('.publish-count {'))), /tabular-nums/, 'a 1 stands in the middle as a 6 does');
+  const button = readFileSync(new URL('../editor/src/lib/kit/Button.svelte', import.meta.url), 'utf-8');
+  const count = button.match(/\.count \{([^}]*)\}/)[1];
+  assert.match(count, /display: inline-grid;\s*place-items: center;[^}]*min-width: 20px;\s*height: 20px;/, 'a circle of one fixed height, whatever the font');
+  assert.match(button, /\.count > span \{\s*text-box: trim-both cap alphabetic;\s*\}/, 'the number centred on its digits');
+  assert.match(button, /<span class="count" aria-hidden="true"><span>\{count\}<\/span><\/span>/);
+  assert.match(readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8'), /<Button kind="accent" count=\{ed\.publishGoing\.size\}/, 'the count of what goes: the parts ticked, with the parts they cannot go without');
+  assert.doesNotMatch(count, /tabular-nums/, 'a 1 stands in the middle as a 6 does');
   assert.match(NO_COMMENTS, /\.tool-pop\.publish-pop \{[^}]*max-height: min\(40rem, calc\(calc\(100vh \/ var\(--urd-zoom-here\)\) - 5rem\)\);/);
   assert.match(NO_COMMENTS, /\.publish-pop > \.publish-rows \{\s*flex: 1 1 auto;\s*min-height: 4rem;\s*overflow-y: auto;/);
   assert.match(readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8'), /<div class="publish-rows"><UnpublishedRows /);

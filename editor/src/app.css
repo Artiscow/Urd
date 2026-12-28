@@ -107,7 +107,7 @@
   :where(:focus-visible, [data-focus-shown]:focus):where(:not(svg *, [type='file'])) { opacity: 1 !important; }
 
   /* On the accent, the mark and the removal's red the line stands 2 px inside the edge, in the colour of the button's own words */
-  :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head, .pp-way, .seg button.on, .ghost.action.danger, .page-template-del) {
+  .pp-way {
     --urd-line: currentColor;
     --urd-line-in: -4px;
   }
@@ -216,7 +216,6 @@
     input[type='checkbox'] { forced-color-adjust: none; border-color: CanvasText !important; background: Canvas !important; }
     input[type='checkbox']:is(:checked, :indeterminate) { border-width: 2px !important; }
     input[type='checkbox']:not(.tick-box)::after { background: CanvasText !important; }
-    input[type='checkbox'].tick-box::after { border-color: CanvasText !important; }
   }
   :root { --urd-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3.5 8.5l3 3 6-6.5'/%3E%3C/svg%3E"); }
   :root[data-admin-density="compact"] { --urd-part: 24px; --urd-row: 32px; --urd-row-pad: 2px; }
@@ -258,13 +257,6 @@
     top: 64px;
     right: 28px;
     z-index: 200;
-    font: inherit;
-    color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent);
-    border: 0;
-    border-radius: 999px;
-    padding: 0.4em 1em;
-    cursor: pointer;
     opacity: 0.55;
   }
 
@@ -316,9 +308,8 @@
     justify-content: flex-end;
   }
 
-  /* Buttons with an SVG icon: icon and text in line, vertically centered */
-  .topbar .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
-  .chrome-restore {
+  /* A menu's row in the bar: icon and text in line, vertically centered */
+  .topbar .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     display: inline-flex;
     align-items: center;
     gap: 0.4em;
@@ -359,22 +350,6 @@
     overflow-wrap: anywhere;
   }
 
-  .toast-act {
-    flex: none;
-    padding: 0.25em 0.7em;
-    font: inherit;
-    font-weight: 600;
-    color: var(--urd-color-text);
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-  }
-
-  .toast-act:hover {
-    border-color: var(--urd-color-accent);
-  }
-
   .toast.ok {
     border-color: color-mix(in srgb, var(--urd-color-ok) 45%, transparent);
     color: var(--urd-color-ok);
@@ -383,22 +358,6 @@
   .toast.error {
     border-color: color-mix(in srgb, var(--urd-color-error) 45%, transparent);
     color: var(--urd-color-error);
-  }
-
-  .toast-x {
-    flex: none;
-    align-self: flex-start;
-    display: inline-flex;
-    align-items: center;
-    border: 0;
-    padding: 0.15em 0.2em;
-    font-size: 1rem;
-    line-height: 1;
-    opacity: 0.6;
-  }
-
-  .toast-x:hover {
-    opacity: 1;
   }
 
   /* The workspace: the rail, the panel pinned beside the page or lying over it, and the stage */
@@ -592,30 +551,10 @@
     min-height: 0;
   }
 
-  .panel-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin: 0 0 0.8rem;
+  /* The head reaches over the panel's own room, its name in line with the rows */
+  .panel > .column-head {
+    margin: -0.9rem -0.6rem 0 -0.9rem;
   }
-  .panel-head-tools { display: inline-flex; align-items: center; gap: 0.3rem; }
-  /* «Keep open» on a panel over the page, «Close» on a pinned one */
-  .panel-keep:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    min-height: var(--urd-control);
-    padding: 0 10px;
-  }
-  /* The button that opens or folds every group: a box of its own size with the chevrons centred in it */
-  .fold-toggle:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.55rem;
-    padding: 0;
-    line-height: 0;
-  }
-  .fold-toggle svg { display: block; }
-
   .dest-tabs {
     margin: 0 0 12px;
   }
@@ -631,21 +570,22 @@
     vertical-align: middle;
   }
 
-  .panel h2 {
-    margin: 0;
-    font-size: var(--urd-text-title);
-  }
-
   /* The button that opens every fold inside a fold, in that fold's heading, which it never makes higher */
   .fold-sub {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: var(--urd-part);
-    height: var(--urd-part);
     margin: calc(var(--urd-row-pad) * -1) 0;
-    padding: 0;
-    line-height: 0;
+  }
+
+  /* «Keyboard shortcuts» in Urd settings, with its key at the end of the row */
+  .st-keys > kbd {
+    margin-left: auto;
+    padding: 0 0.4rem;
+    font: 600 var(--urd-text-small)/1.5 var(--urd-font-mono);
+    border: 1px solid var(--urd-color-edge);
+    border-bottom-width: 2px;
+    border-radius: var(--urd-radius-control);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
   }
 
   /* The fold-all toggle: the chevrons point out to expand and turn in to collapse, each about its own centre. */
@@ -655,8 +595,8 @@
     transition: transform var(--urd-motion-state) ease;
   }
 
-  .fold-toggle .ft-top { transform-origin: 12px 7px; }
-  .fold-toggle .ft-bot { transform-origin: 12px 17px; }
+  .fold-toggle .ft-top { transform-origin: 8px 4.5px; }
+  .fold-toggle .ft-bot { transform-origin: 8px 11.5px; }
 
   .fold-toggle.collapse .ft-top,
   .fold-toggle.collapse .ft-bot {
@@ -668,28 +608,6 @@
     .fold-toggle .ft-bot {
       transition: none;
     }
-  }
-
-  .fold-all,
-  .fold-sub {
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    color: inherit;
-    background: var(--urd-color-raised);
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-control);
-    box-shadow: var(--urd-shadow-raised);
-    cursor: pointer;
-  }
-
-  .fold-all.fold-all {
-    width: var(--urd-control);
-    height: var(--urd-control);
-  }
-
-  .fold-all:hover,
-  .fold-sub:hover {
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    background: var(--urd-color-raised-hover);
   }
 
   .panel-body {
@@ -879,28 +797,6 @@
     margin-bottom: 0.6rem;
   }
 
-  .emenu-chip {
-    padding: 0.25rem 0.7rem;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: 999px;
-  }
-
-  .emenu-chip:hover {
-    border-color: var(--urd-color-accent);
-  }
-
-  .emenu-chip.on {
-    color: var(--urd-color-accent-text);
-    background: var(--urd-color-accent);
-    border-color: var(--urd-color-accent);
-  }
-
   /* The forms with tabs: the three areas over one area in view, the area's own heading left out since the tab names it */
   .emenu-tabs {
     margin-bottom: 0.6rem;
@@ -1031,19 +927,6 @@
     border-bottom: 1px solid var(--urd-wash-3);
   }
 
-  .cap-add-head:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: inline-grid;
-    place-content: center;
-    width: var(--urd-control);
-    height: var(--urd-control);
-    padding: 0;
-    color: var(--urd-color-accent-text);
-    cursor: pointer;
-    background: var(--urd-color-accent);
-    border: 0;
-    border-radius: var(--urd-radius-control);
-  }
-
   /* The add list in the top layer, placed under its «+» by CapabilityAdd.svelte, without the browser's popover look or the head's weight and cursor. */
   .cap-pop {
     position: fixed;
@@ -1126,7 +1009,7 @@
     border-color: var(--urd-color-accent);
   }
 
-  /* The ways to add at an area's foot («Adding extras»): dashed chips under a small heading, or one dashed line that opens their list, dim until reached. */
+  /* The ways to add at an area's foot («Adding extras»): chips under a small heading, or one button that opens their list. */
   .cap-adds {
     display: grid;
     gap: 0.35rem;
@@ -1143,47 +1026,12 @@
     gap: 0.35rem;
   }
 
-  .emenu-area .cap-add-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    gap: 0.3rem;
-    height: 1.75rem;
-    min-height: 0;
-    padding: 0 0.65rem 0 0.45rem;
-    font-size: 0.82rem;
-    color: var(--urd-color-quiet);
-    background: transparent;
-    border: 1px dashed var(--urd-color-edge);
-    border-radius: 999px;
-  }
-
   .cap-add-line {
+    display: grid;
     margin-top: 0.4rem;
   }
 
-  .emenu-area .cap-add-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    justify-content: flex-start;
-    width: 100%;
-    height: 2rem;
-    min-height: 0;
-    padding: 0 0.6rem;
-    font-size: 0.84rem;
-    color: var(--urd-color-quiet);
-    background: transparent;
-    border: 1px dashed var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-  }
-
-  .emenu-area :is(.cap-add-chip, .cap-add-btn):is(:hover, [aria-expanded='true']):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    color: inherit;
-    background: transparent;
-    border-color: var(--urd-color-accent);
-  }
-
-  .emenu-area :is(.cap-add-chip, .cap-add-btn) svg {
-    flex: none;
-    color: var(--urd-color-accent);
-  }
-
-  /* A column of names: what an area can take, quiet names at its foot lit in the accent when reached; an added card stands in its name's place. */
+  /* A column of names: what an area can take, quiet names at its foot; an added card stands in its name's place. */
   .cap-names {
     display: grid;
     justify-items: start;
@@ -1195,59 +1043,12 @@
     justify-self: stretch;
   }
 
-  .emenu-area .cap-add-name:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    gap: 0.25rem;
-    height: auto;
-    min-height: 0;
-    margin-inline: -5px;
-    padding: 0.1rem 5px;
-    font-size: 0.8rem;
-    color: var(--urd-color-quiet);
-    background: transparent;
-    border: 0;
-  }
-
-  .emenu-area .cap-add-name:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    color: var(--urd-color-accent);
-    background: transparent;
-  }
-
-  .emenu-area .cap-add-name svg {
-    flex: none;
-  }
-
-  /* Icons in an area's heading: each capability's drawing in an accent box, dashed while unused and lit while in use, in the text's colour. */
+  /* Icons in an area's heading: each capability's drawing, pressed while it is in use. */
   .cap-icons {
     display: inline-flex;
     flex-wrap: wrap;
     gap: 0.25rem;
     margin-left: auto;
-  }
-
-  .emenu-head .cap-icon-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    min-height: 0;
-    padding: 0;
-    color: color-mix(in srgb, currentColor 60%, transparent);
-    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
-    border: 1px dashed color-mix(in srgb, var(--urd-color-accent) 50%, transparent);
-    border-radius: var(--urd-radius-control);
-  }
-
-  .emenu-head .cap-icon-btn.lit:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    color: inherit;
-    background: color-mix(in srgb, var(--urd-color-accent) 34%, transparent);
-    border-style: solid;
-    border-color: color-mix(in srgb, var(--urd-color-accent) 70%, transparent);
-  }
-
-  .emenu-head .cap-icon-btn:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    color: inherit;
-    background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
-    border-color: var(--urd-color-accent);
   }
 
   .cap-tile {
@@ -1320,12 +1121,6 @@
     display: grid;
     gap: 0.5rem;
     min-width: 0;
-  }
-
-  .menu-pinned-reset {
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
   }
 
   /* An area's heading (MenuArea): the title with the Placement area's «?» chip, and narrow the count of its groups */
@@ -1446,114 +1241,7 @@
     min-height: 0;
   }
 
-  /* Checkboxes as modern toggles: a pill with a sliding knob */
-  input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    appearance: none;
-    width: 2.1rem;
-    height: 1.2rem;
-    flex-shrink: 0;
-    position: relative;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 999px;
-    background: var(--urd-wash-3);
-    cursor: pointer;
-    transition: background var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease;
-  }
-
-  input[type='checkbox']:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *))::after{
-    content: '';
-    position: absolute;
-    top: 2px;
-    left: 2px;
-    width: calc(1.2rem - 6px);
-    height: calc(1.2rem - 6px);
-    border-radius: 50%;
-    background: var(--urd-color-text);
-    transition: transform var(--urd-motion-state) ease;
-  }
-
-  input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    background: var(--urd-color-accent);
-    border-color: var(--urd-color-accent);
-  }
-
-  input[type='checkbox']:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *))::after{
-    transform: translateX(0.9rem);
-    background: var(--urd-color-accent-text);
-  }
-
-  /* A tick box where a list ticks its rows (the Collections panel's entries and table), not a switch: a small square with a drawn tick, the half state a dash */
-  input[type='checkbox'].tick-box:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    width: 16px;
-    height: 16px;
-    margin: 0;
-    border: 1.5px solid var(--urd-color-edge);
-    border-radius: min(var(--urd-radius-control), 4px);
-    background: transparent;
-  }
-
-  input[type='checkbox'].tick-box:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *))::after{
-    top: 1px;
-    left: 4.5px;
-    width: 4px;
-    height: 8px;
-    border-radius: 0;
-    background: none;
-    border: solid var(--urd-color-bg);
-    border-width: 0 2px 2px 0;
-    transform: rotate(45deg) scale(0);
-  }
-
-  input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    background: var(--urd-color-accent);
-    border-color: var(--urd-color-accent);
-  }
-
-  input[type='checkbox'].tick-box:checked:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *))::after{
-    transform: rotate(45deg) scale(1);
-  }
-
-  input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    background: var(--urd-color-accent);
-    border-color: var(--urd-color-accent);
-  }
-
-  input[type='checkbox'].tick-box:indeterminate:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *))::after{
-    top: 5.5px;
-    left: 3px;
-    width: 7px;
-    height: 0;
-    border-width: 0 0 2px;
-    transform: none;
-  }
-
-  /* All the row buttons in a panel (blocks, groups, file picker) share one height and layout. */
-  .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    display: flex;
-    align-items: center;
-    min-height: var(--urd-row);
-    padding: var(--urd-row-pad) 0.8em;
-    box-sizing: border-box;
-  }
-
-  /* A panel's list buttons are left-aligned, as a list reads; its action buttons (.action) stay centred. */
-  .panel-body .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    justify-content: flex-start;
-  }
-
-  /* A button on a line with a field is as high as the field */
-  .panel-body .toolbar-row > .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    min-height: var(--urd-control);
-    padding-block: 0;
-  }
-
-  .panel-body .ghost.action:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    justify-content: center;
-    text-align: center;
-  }
-
-  .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
-  .panel-body .filepick {
+  .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     text-align: left;
   }
 
@@ -1562,32 +1250,11 @@
     pointer-events: none;
   }
 
-  /* Shared control height (--urd-control) and size in the panels and the Drafts window: fields and buttons must line up wherever they stand */
-  .panel-body input:not([type]):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
-  .drafts-window input:not([type]):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    font: inherit;
-    font-size: var(--urd-text-body);
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    height: var(--urd-control);
-    padding: 0 0.5em;
-    min-width: 0;
-    box-shadow: var(--urd-shadow-sunk);
-  }
-
-  /* A field whose value was turned down (a page's name or address): it keeps what was typed on the error's wash, the reason in its tooltip */
-  .panel-body input[aria-invalid='true'] {
-    border-color: var(--urd-color-error);
-    background: color-mix(in srgb, var(--urd-color-error) 14%, var(--urd-color-well));
-  }
-
   /* The page and nav rows: title/label takes the space, the tools are narrow */
   .page-row {
     display: flex;
     align-items: center;
-    gap: 0.35rem;
+    gap: 4px;
   }
 
   /* The hollow dot that points at a field left open or a state worth a look, with the words in its tooltip: not an error */
@@ -1671,64 +1338,6 @@
     object-fit: cover;
   }
 
-  /* The sizes as chips, each read whole, and the field that adds one */
-  .entry-chips {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 4px;
-    min-height: 2rem;
-    padding: 3px;
-    background: var(--urd-color-well);
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: min(var(--urd-radius-control), 12px);
-  }
-
-  .entry-chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 2px;
-    padding: 2px 2px 2px 8px;
-    font-size: 0.8rem;
-    border-radius: 999px;
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
-  }
-
-  /* A size's deletion in its chip: the bin on the removal's red every deletion draws, round in the chip's end */
-  .panel-body .entry-chip-x:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    --urd-line: currentColor;
-    --urd-line-in: -3px;
-    display: inline-grid;
-    place-items: center;
-    width: 1.2rem;
-    height: 1.2rem;
-    min-height: 0;
-    padding: 0;
-    border: 1px solid var(--urd-color-danger-edge);
-    border-radius: 999px;
-    color: var(--urd-color-on-danger);
-    background: var(--urd-color-danger);
-  }
-
-  .panel-body .entry-chip-x:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    background: var(--urd-color-danger-hover);
-    border-color: var(--urd-color-danger-edge-hover);
-  }
-
-  /* The add field is part of the chips' box, with no frame of its own: the box is the frame and takes the field's focus line (.field-frame) */
-  .panel-body .entry-chips .entry-chip-add:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    flex: 1 1 6rem;
-    min-width: 6rem;
-    height: 1.6rem;
-    border: 0;
-    outline: none;
-    box-shadow: none;
-    background: transparent;
-    padding: 0 4px;
-  }
-
   /* The entry's picture large enough to tell what it shows, its change and removal beside it */
   .entry-image {
     display: grid;
@@ -1757,14 +1366,9 @@
     justify-content: center;
   }
 
-  .panel-body .entry-add-color:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    justify-self: start;
-  }
-
-  /* The page open on the canvas: its name in the accent and bold */
+  /* The page open on the canvas: its name in the accent */
   .page-row.current .page-title {
-    color: var(--urd-color-accent);
-    font-weight: 600;
+    --urd-color-text: var(--urd-color-accent);
   }
 
   /* The pull tab's own mark, shown beside the picker's trigger */
@@ -1938,57 +1542,7 @@
   .lrow-body {
     display: grid;
     grid-template-columns: 5.2rem minmax(0, 1fr);
-    gap: 9px;
-  }
-
-  /* The live tile: the mark above the name, as in the menu's grid. */
-  .mp-trigger.lrow-tile {
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    display: grid;
-    align-self: start;
-    justify-items: center;
-    gap: 5px;
-    padding: 9px 5px;
-    background: var(--urd-color-raised);
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-float);
-    box-shadow: var(--urd-shadow-raised);
-  }
-
-  .mp-trigger.lrow-tile:hover {
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    background: var(--urd-color-raised-hover);
-  }
-
-  .lrow-tile-mark {
-    width: 2.6rem;
-    height: 2.6rem;
-    display: grid;
-    place-items: center;
-    border-radius: var(--urd-radius-float);
-    overflow: hidden;
-    color: var(--urd-admin-accent);
-    background: color-mix(in srgb, var(--urd-admin-accent) 18%, transparent);
-  }
-
-  .lrow-tile-mark { --urd-icon: 20px; --urd-icon-line: 1.2; }
-
-  .lrow-tile-mark img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .lrow-tile-name {
-    font-size: var(--urd-text-small);
-    line-height: 1.2;
-    text-align: center;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    max-width: 100%;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
+    padding-inline-start: 8px;
   }
 
   .lrow-fields {
@@ -2001,31 +1555,15 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    margin-inline: 8px;
   }
-
-  /* The text buttons on the open row and in the picker's trigger. */
-  .linkish {
-    background: none;
-    border: 0;
-    margin-inline: -5px;
-    padding: 2px 5px;
-    color: var(--urd-color-quiet);
-    font: inherit;
-    font-size: 0.78rem;
-    cursor: pointer;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .linkish:hover { color: var(--urd-color-text); }
-  .linkish.danger:hover { color: var(--urd-color-error); }
 
   /* The launcher button's own mark beside its name. */
   .lbtn-pick {
     display: flex;
     align-items: center;
     gap: 8px;
+    margin-inline: 8px;
   }
 
   /* A row that points at one of the site's calendars: its colour and name, read-only, on one line with the list's grip and cross */
@@ -2048,25 +1586,6 @@
   .cal-ref-name.muted {
     color: var(--urd-color-quiet);
   }
-  .mp-trigger.lbtn-mark {
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    width: var(--urd-control);
-    height: var(--urd-control);
-    background: var(--urd-color-raised);
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-control);
-    box-shadow: var(--urd-shadow-raised);
-    overflow: hidden;
-  }
-
-  .mp-trigger.lbtn-mark:hover {
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    background: var(--urd-color-raised-hover);
-  }
-
-  .lbtn-mark img { width: 100%; height: 100%; object-fit: cover; }
-  .lbtn-mark > svg { width: 20px; height: 20px; }
-
   .lbtn-name {
     font-size: 0.82rem;
   }
@@ -2105,7 +1624,7 @@
     min-width: 0;
   }
 
-  .page-row input.page-slug {
+  .page-row .page-slug {
     flex: 0 0 4.75rem;
     min-width: 0;
   }
@@ -2120,7 +1639,7 @@
       flex: 1 0 100%;
     }
 
-    .page-row input.page-slug {
+    .page-row .page-slug {
       flex: 1 1 4.75rem;
     }
 
@@ -2129,8 +1648,8 @@
     }
   }
 
-  .page-row input.page-slug:not([aria-invalid='true']) {
-    color: var(--urd-color-quiet);
+  .page-row .page-slug:not([aria-invalid='true']) {
+    --urd-color-text: var(--urd-color-quiet-field);
   }
 
   .page-path {
@@ -2140,7 +1659,7 @@
 
   .row-tools {
     display: flex;
-    gap: 0.2rem;
+    gap: 2px;
     flex-shrink: 0;
     /* Stretch to the row's height, so the buttons match the field's height */
     align-self: stretch;
@@ -2191,17 +1710,6 @@
   .grad-stop .cp-swatch:not(.pop *) {
     width: 1.7rem;
     height: 1.7rem;
-  }
-
-  /* A worded removal: the removal's red, lighter under the pointer */
-  .ghost.action.danger:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    color: var(--urd-color-on-danger);
-    background: var(--urd-color-danger);
-    border-color: transparent;
-  }
-
-  .ghost.action.danger:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-color-danger-hover);
   }
 
   /* The template grid for a new page: cards with a page thumbnail, the picked one what «+ Create page» starts from. */
@@ -2267,22 +1775,6 @@
     position: absolute;
     top: 0.3rem;
     right: 0.3rem;
-    width: 1.5rem;
-    height: 1.5rem;
-    padding: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 1px solid var(--urd-color-danger-edge);
-    border-radius: var(--urd-radius-control);
-    background: var(--urd-color-danger);
-    color: var(--urd-color-on-danger);
-    cursor: pointer;
-  }
-
-  .page-template-card > .page-template-del:hover {
-    background: var(--urd-color-danger-hover);
-    border-color: var(--urd-color-danger-edge-hover);
   }
 
   /* The section theme picker: live samples in the site's theme colours, a background with a line of text, a card chip and an accent dot. */
@@ -2593,149 +2085,23 @@
     gap: 0.25rem;
   }
 
-  .po-row-shapes > button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: grid;
-    place-items: center;
-    height: 2rem;
-    padding: 0;
-    color: inherit;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: var(--urd-radius-control);
-    opacity: 0.7;
-    cursor: pointer;
+  .po-row-shapes > * {
+    width: 100%;
   }
 
-  .po-row-shapes > button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    opacity: 1;
-  }
-
-  .po-row-shapes > button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    border-color: var(--urd-color-edge);
-    opacity: 1;
-  }
-
-  /* «Add a row»: a slim dashed row under the rows, lined up with their shapes between the number and the bin */
-  .po-compose .po-add-row.ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    min-height: 2rem;
-    margin-inline: 1.4rem 1.9rem;
-    padding: 0 0.5rem;
-    font-size: var(--urd-text-small);
-    font-weight: 600;
-    background: transparent;
-    border: 1px dashed var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    color: var(--urd-color-quiet);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .po-compose .po-add-row.ghost:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: var(--urd-color-quiet);
-    color: var(--urd-color-text);
-  }
-
-  .po-add-row svg {
-    flex: none;
-  }
-
-  /* «Use» and «Save and use», two even halves at the name field's height: «Use» outlined as the field, «Save and use» on a tint of the accent with its border */
+  /* «Use» and «Save and use», two even halves */
   .po-compose-act {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.35rem;
   }
 
-  .po-compose .po-compose-act > button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    min-height: var(--urd-control);
-    padding: 0.3rem 0.6rem;
-    font: inherit;
-    font-size: 0.78rem;
-    font-weight: 600;
-    line-height: 1.2;
-    color: inherit;
-    text-align: center;
-    text-wrap: balance;
-    background: transparent;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    cursor: pointer;
-  }
-
-  .po-compose .po-compose-act > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: var(--urd-color-quiet);
-  }
-
-  .po-compose .po-compose-act > .po-save:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
-    border-color: color-mix(in srgb, var(--urd-color-accent) 60%, transparent);
-  }
-
-  .po-compose .po-compose-act > .po-save:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, var(--urd-color-accent) 30%, transparent);
-    border-color: var(--urd-color-accent);
-  }
-
-  .po-compose .po-compose-act > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  /* «Same height» and «Same width» under the phone's presets: two tiles of the cards' own kind, each its drawing beside its name */
+  /* «Same height» and «Same width» under the phone's presets: two buttons beside each other, each its drawing beside its name */
   .po-match {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 0.35rem;
     margin-top: 0.35rem;
-  }
-
-  .po-match > button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.45rem;
-    min-width: 0;
-    min-height: 2.4rem;
-    padding: 0.35rem 0.5rem;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    font-weight: 600;
-    line-height: 1.2;
-    color: inherit;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: var(--urd-radius-float);
-    cursor: pointer;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .po-match > button:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, currentColor 6%, transparent);
-    border-color: var(--urd-color-quiet);
-  }
-
-  .po-match > button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  .po-match svg {
-    flex: none;
-    color: var(--urd-color-accent);
   }
 
   /* The phone order's list (panels/phone/PhoneOrder.svelte): one line per block, a stack's head over its blocks in a step, the stack one tinted card. */
@@ -2999,18 +2365,18 @@
   }
 
   /* What stands among the rows without being one is as far in as the rows' names are */
-  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows, .entry-body, .emenu-col) > :is(.ghost, .toolbar-row, .field-note, .logo-pick, .sample, .mini-label, .shop-links, .palcells, .theme-previews, .error-line, .kit.empty, .entry-image, .entry-chips, .entry-color) {
+  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows, .entry-body, .emenu-col) > :is(.btn, .toolbar-row, .field-note, .logo-pick, .sample, .mini-label, .shop-links, .palcells, .theme-previews, .error-line, .kit.empty, .entry-image, .words-field, .entry-color) {
     margin-inline: 8px;
   }
 
   /* So is a button, or an error line without a frame, under rows that stand in no group */
-  .panel-body > .row ~ .ghost,
+  .panel-body > .row ~ .btn,
   .row ~ .error-line:not(.framed) {
     margin-inline: 8px;
   }
 
-  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows) > .linkish {
-    margin-inline: 3px;
+  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows) > .text-link {
+    margin-inline: 4px;
   }
 
   /* Compact toolbar rows (word-processor style) in the panels */
@@ -3021,12 +2387,6 @@
     min-width: 0;
   }
 
-  .panel-body .toolbar-row .tb-num {
-    width: 3.4rem;
-    flex: 0 0 auto;
-    padding: 0 0.3em;
-    text-align: center;
-  }
   /* The pages the menu and the announcement strip show on, two to a row */
   .page-switches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
 
@@ -3075,9 +2435,6 @@
     font-weight: 600;
     overflow-wrap: anywhere;
   }
-  a.update-release { color: inherit; text-decoration: none; }
-  a.update-release:hover { color: var(--urd-color-accent); text-decoration: underline; text-underline-offset: 2px; }
-  .update-release svg { flex: none; opacity: 0.7; align-self: center; }
 
   .update-row {
     display: flex;
@@ -3111,7 +2468,7 @@
 
   .update-opt-head { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin-top: 0.4rem; }
 
-  .update-run { margin-top: 0.5rem; width: 100%; }
+  .panel-body .update-run.update-run { margin: 0.5rem 0 0; width: 100%; }
 
   /* The security headers the update writes: a card of their own on a tint of the accent, the kept additions listed */
   .update-headers-card {
@@ -3123,7 +2480,7 @@
     background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-field);
   }
-  .update-headers-card .update-run { margin-top: 0.2rem; }
+  .panel-body .update-headers-card .update-run.update-run { margin-top: 0.2rem; }
   .update-name { font-size: 0.8rem; font-weight: 600; overflow-wrap: anywhere; }
   .update-name.skipped { color: var(--urd-color-quiet); text-decoration: line-through; }
   /* A card's short version: a line per change with its mark, and the button that opens the window */
@@ -3133,7 +2490,7 @@
   .update-said-add, .update-said-kept { color: var(--urd-color-accent); }
   .update-said-more { padding-left: 1.45rem; color: var(--urd-color-quiet); }
   .update-headers-hand { background: color-mix(in srgb, var(--urd-color-mark) 8%, transparent); --urd-color-quiet: var(--urd-color-quiet-field); border-color: color-mix(in srgb, var(--urd-color-mark) 45%, transparent); }
-  .update-read { display: inline-flex; gap: 0.45rem; align-items: center; justify-content: center; width: 100%; }
+  .update-read { width: 100%; }
   .update-notes-card { display: grid; gap: 0.45rem; padding: 0.55rem 0.6rem; border: 1px solid var(--urd-wash-3); border-radius: var(--urd-radius-float); }
   .update-excerpt {
     display: -webkit-box;
@@ -3145,7 +2502,9 @@
     line-clamp: 3;
     -webkit-box-orient: vertical;
   }
-  .update-github { display: inline-flex; gap: 0.3rem; align-items: center; color: var(--urd-color-accent); }
+  /* A way out to GitHub, its mark after the words */
+  .update-out { display: inline-flex; align-items: center; justify-self: start; }
+  .update-out > svg { margin-left: 0.3rem; }
 
   /* A dialog's own words: a question's lines and the setup wizard's welcome, muted under the heading */
   .dialog-line {
@@ -3182,7 +2541,6 @@
   /* A warning's own way to act on it, under its lines */
   .confirm-section .confirm-act {
     justify-self: start;
-    font-size: 0.82rem;
   }
 
   .setup-overlay {
@@ -3200,7 +2558,7 @@
   .setup-card {
     display: grid;
     gap: 0.8rem;
-    width: min(26rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
+    width: min(29rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
     padding: 1.4rem;
     background: var(--urd-color-surface);
     border: 1px solid var(--urd-wash-4);
@@ -3221,19 +2579,6 @@
     font-size: 0.88rem;
   }
 
-  .setup-card input:not([type='color']):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    flex: 1 1 55%;
-    min-width: 0;
-    font: inherit;
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: var(--urd-radius-control);
-    height: var(--urd-control);
-    padding: 0 0.6em;
-  }
-
   /* The buttons keep their words on one line and move to a row of their own when the card is narrow */
   .setup-actions {
     display: flex;
@@ -3242,45 +2587,16 @@
     gap: 0.6rem;
   }
 
-  /* The wizard's way to the shortcut sheet: a quiet link at the left of Skip and Get started */
+  /* The wizard's way to the shortcut sheet, at the left of Skip and Get started */
   .setup-actions .setup-keys {
     margin-right: auto;
-    gap: 0.4rem;
-    padding-inline: 0.3rem;
-    font-size: 0.82rem;
-    border-color: transparent;
-    color: var(--urd-color-quiet);
   }
 
-  .setup-actions .setup-keys:hover {
-    color: var(--urd-color-text);
-  }
-
-  /* Picture choices: a grid of drawn tiles, the chosen one on the accent. */
+  /* The kit's tiles in even columns */
   .tile-grid { display: grid; gap: 6px; }
   .tile-grid.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .tile-grid.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .tile-grid.cols-5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .tile-grid.cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
-  .tile {
-    --urd-icon: 20px;
-    --urd-icon-line: 1.2;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5px;
-    padding: 8px 2px 6px; min-width: 0;
-    background: color-mix(in srgb, currentColor 5%, transparent);
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: var(--urd-radius-float); cursor: pointer; color: inherit;
-    font: 600 var(--urd-text-small) var(--urd-font-ui); text-align: center;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
-  }
-  .tile span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .tile.on { border-color: var(--urd-color-accent); background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent); }
-  /* The Blocks panel's palette: tiles that add a block rather than choose, at full strength, the name on up to two lines */
-  .palette-grid .tile { font-size: var(--urd-text-small); padding: 9px 4px 7px; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-  .palette-grid .tile span { white-space: normal; overflow-wrap: anywhere; line-height: 1.2; text-align: center; }
-  .palette-grid .tile:hover { border-color: var(--urd-color-accent); background: color-mix(in srgb, var(--urd-color-accent) 12%, transparent); }
   /* The hover samples draw the menu word with the style itself. */
   .hover-sample { display: inline-block; font: 13px Georgia, serif; color: var(--urd-color-accent); height: 22px; line-height: 22px; }
   .hover-sample.hover-underline { text-decoration: underline; text-underline-offset: 3px; }
@@ -3384,14 +2700,7 @@
   .theme-preset.sel small { font-weight: 600; color: var(--urd-color-text); }
   .theme-preset small { display: block; text-align: center; font-size: var(--urd-text-small); padding: 5px 0 3px; color: var(--urd-color-quiet); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
 
-  /* Colors: the segments and the palette rows (Light and Dark) */
-  .seg { display: inline-grid; grid-auto-columns: 1fr; grid-auto-flow: column; isolation: isolate; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); overflow: hidden; }
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){ border: 0; background: transparent; color: inherit; font: 600 var(--urd-text-small) var(--urd-font-ui); padding: 3px 11px; cursor: pointer; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
-  /* The chosen button's pill is a layer under every button's words, so lib/seg-slide.js can slide it from the old choice to the new. */
-  .seg button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){ position: relative; transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease; }
-  .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){ color: var(--urd-color-accent-text); }
-  .seg button.on:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){ background: transparent; }
-  .seg button.on:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *))::before{ content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: var(--urd-color-accent); }
+  /* Colors: the palette rows (Light and Dark) */
   .palcells { display: flex; gap: 6px; }
   .palcells .palcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
   .palcells .cp:not(.pop *) { display: block; width: 100%; }
@@ -3451,30 +2760,12 @@
   }
   /* "Cover" / "Show all" quick buttons for Size */
   .sizefill { display: flex; gap: 6px; margin: 0 0 8px; }
-  .sizefill button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    flex: 1;
-    padding: 5px 8px;
-    border: 1px solid color-mix(in srgb, currentColor 22%, transparent);
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    color: inherit;
-    font-size: max(0.85em, var(--urd-text-small));
-    cursor: pointer;
-  }
-  .sizefill button:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){ border-color: var(--urd-color-accent); }
+  .sizefill > * { flex: 1; }
 
   .gridmenu-divider {
     border: 0;
     border-top: 1px solid var(--urd-wash-3);
     margin: 0.2rem 0;
-  }
-
-  .filepick {
-    cursor: pointer;
-  }
-
-  .filepick input:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    display: none;
   }
 
   button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
@@ -3507,39 +2798,19 @@
     border-color: var(--urd-color-quiet);
   }
 
-  /* The admin's button with words stands raised: lighter than the panels, with a shadow and no drawn edge (ADR-0038 decision 3) */
-  .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    background: var(--urd-color-raised);
-    border-color: transparent;
-    box-shadow: var(--urd-shadow-raised);
-  }
-
-  .ghost:hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    background: var(--urd-color-raised-hover);
-    border-color: transparent;
-  }
-
   /* The filled buttons that hold quiet words at their end */
-  .zoom-row, .publish-act, .redirects-open, .setup-keys {
+  .zoom-row, .publish-act {
     --urd-color-quiet: var(--urd-color-quiet-field);
-  }
-
-  /* A button filled with the accent moves its fill a step away from its words' colour under the pointer */
-  :is(.primary, .emenu-chip.on, .chrome-restore, .cm-primary, .ic-primary, .sp-add, .cap-add-head):hover:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-color-accent-hover);
-    border-color: transparent;
   }
 
   /* The press feel (Urd settings «Button press», lib/press-feel.js): each button answers a press as data-press on the root says, Ripple by default. */
   :root button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-  :root .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+  :root :is(.ghost, .btn, .icontile):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
     transition: color var(--urd-motion-state) ease, background-color var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease, translate var(--urd-motion-state) ease-out, scale var(--urd-motion-state) ease-out, filter var(--urd-motion-state) ease, box-shadow var(--urd-motion-open) ease-out;
   }
 
   [data-press='sink'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-  [data-press='sink'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+  [data-press='sink'] :is(.ghost, .btn, .icontile):active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
     box-shadow: inset 0 2px 4px var(--urd-shade-3);
     filter: brightness(0.85);
     transition-duration: 0.05s;
@@ -3571,7 +2842,7 @@
   }
 
   [data-press='ring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-  [data-press='ring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+  [data-press='ring'] :is(.ghost, .btn, .icontile):active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 45%, transparent);
     transition-duration: 0.04s;
   }
@@ -3579,25 +2850,25 @@
   /* The moving feels, only where motion is welcome */
   @media (prefers-reduced-motion: no-preference) {
     [data-press='nudge'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-    [data-press='nudge'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+    [data-press='nudge'] :is(.ghost, .btn, .icontile):active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
       translate: 0 1px;
       transition-duration: 0.05s;
     }
 
     [data-press='press'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-    [data-press='press'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+    [data-press='press'] :is(.ghost, .btn, .icontile):active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
       scale: 0.96;
       transition-duration: 0.07s;
     }
 
     /* Spring: in quickly, back out on a curve that overshoots a little as the press lets go */
     [data-press='spring'] button:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-    [data-press='spring'] .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+    [data-press='spring'] :is(.ghost, .btn, .icontile):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
       transition: color var(--urd-motion-state) ease, background-color var(--urd-motion-state) ease, border-color var(--urd-motion-state) ease, scale var(--urd-motion-open) cubic-bezier(0.3, 1.6, 0.55, 1), filter var(--urd-motion-state) ease;
     }
 
     [data-press='spring'] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-    [data-press='spring'] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+    [data-press='spring'] :is(.ghost, .btn, .icontile):active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
       scale: 0.94;
       transition: scale 0.07s ease-in;
     }
@@ -3606,7 +2877,7 @@
   /* Under reduced motion the movements never apply, and a press darkens the control instead; the ripple is not drawn */
   @media (prefers-reduced-motion: reduce) {
     [data-press] button:active:not(:disabled):not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)),
-    [data-press] .ghost:active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
+    [data-press] :is(.ghost, .btn, .icontile):active:not(:where(.dd *, .cp *, .gp *, .mp *, .dp-tile, .choice-seg *, .step-field *)){
       filter: brightness(0.85);
     }
 
@@ -3638,12 +2909,6 @@
   button:disabled:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
     opacity: 0.4;
     cursor: default;
-  }
-
-  .primary:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    background: var(--urd-color-accent);
-    border-color: transparent;
-    color: var(--urd-color-accent-text);
   }
 
   /* A saved draft looked at in the canvas (shell/LookBanner.svelte): the canvas framed in the amber of a draft not this browser's */
@@ -3762,8 +3027,6 @@
     word-spacing: var(--urd-small-word);
   }
   /* The Phone device's size menu and the dragged width's chip in the Device cluster. */
-  /* A device's button: its icon and an arrow in one control, as the page switcher's name and arrow. */
-  .device-one { display: inline-flex; }
   /* The sizes: plain rows with the size in grey, the current one tinted. */
   .device-pop { min-width: 18rem; padding: 0.4rem; }
   .device-pop .mini-label { padding: 0.3rem 0.6rem 0.2rem; }
@@ -3796,21 +3059,6 @@
     font-size: 0.85rem;
   }
   .device-ratio-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .tool-pop .ghost.device-ratio-chip:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    width: auto;
-    min-height: 0;
-    padding: 0.2rem 0.55rem;
-    font-size: 0.78rem;
-    font-variant-numeric: tabular-nums;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 999px;
-    background: transparent;
-  }
-  .tool-pop .ghost.device-ratio-chip:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) { background: var(--urd-wash-2); }
-  .tool-pop .ghost.device-ratio-chip.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-  }
   .device-own {
     display: flex;
     align-items: center;
@@ -3825,17 +3073,6 @@
   .device-own.active { background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent); --urd-color-quiet: var(--urd-color-quiet-chosen); }
   .device-own > span:first-child { white-space: nowrap; }
   .device-own-fields { display: inline-flex; align-items: center; gap: 0.3rem; }
-  .device-own-fields .tb-num {
-    width: 3.6rem;
-    height: 1.8rem;
-    font: inherit;
-    font-size: 0.85rem;
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: var(--urd-radius-control);
-  }
   .free-chip {
     display: inline-flex;
     align-items: center;
@@ -3947,87 +3184,6 @@
     pointer-events: none;
   }
 
-  /* The bar's own buttons, the page's name, the zoom, Preview and Publish with its count, 32 px tall whatever they hold */
-  .topbar :is(.topbar-tall, .bar-btn, .publish-btn):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    box-sizing: border-box;
-    height: 32px;
-    min-height: 0;
-    padding-block: 0;
-  }
-
-  .topbar .bar-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding-inline: 10px;
-    background: transparent;
-    color: var(--urd-color-text);
-    text-decoration: none;
-  }
-
-  .topbar .bar-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-wash-3);
-  }
-
-  /* Desktop, Phone and Both: one framed control, the one shown filled and its word bold */
-  .device-seg {
-    display: inline-flex;
-    align-items: stretch;
-    box-sizing: border-box;
-    height: 32px;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-  }
-
-  .device-seg > :not(:first-child) {
-    border-left: 1px solid var(--urd-color-edge);
-  }
-
-  .device-seg .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    gap: 6px;
-    height: 100%;
-    padding: 0 11px;
-    border: 0;
-    border-radius: 0;
-    background: transparent;
-    color: var(--urd-color-text);
-  }
-
-  .device-seg .device-one .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    padding-right: 8px;
-  }
-
-  .device-seg > :first-child,
-  .device-seg > :first-child .seg-btn:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    border-start-start-radius: calc(var(--urd-radius-control) - 1px);
-    border-end-start-radius: calc(var(--urd-radius-control) - 1px);
-  }
-
-  .device-seg > :last-child,
-  .device-seg > .seg-btn:last-child:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    border-start-end-radius: calc(var(--urd-radius-control) - 1px);
-    border-end-end-radius: calc(var(--urd-radius-control) - 1px);
-  }
-
-  .device-seg .seg-btn:hover:not(:disabled, .active):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
-  .device-seg .seg-btn.open:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-wash-2);
-  }
-
-  .device-seg .seg-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    font-weight: 600;
-  }
-
-  /* «Small tabs» on the accent: the view in use with them (lib/kit/Tabs.svelte) */
-  :root[data-admin-small-tabs='accent'] .device-seg .seg-btn.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    background: var(--urd-color-accent);
-    color: var(--urd-color-accent-text);
-  }
-
   /* The count of sections that need a phone review, on Phone in the mark's amber */
   .seg-count {
     display: inline-grid;
@@ -4073,38 +3229,10 @@
     justify-content: space-between;
   }
 
-  /* Publish with its menu: the count of what waits inside the button, and the menu under its right edge with the acts, the rows of what waits and the last publish */
+  /* Publish with its menu: the menu under its right edge with the acts, the rows of what waits and the last publish */
   .publish-wrap {
     position: relative;
     display: inline-flex;
-  }
-
-  .publish-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
-  /* The count in its round badge of one fixed height, centred on its digits: proportional figures, so a 1 stands in the middle as a 6 does */
-  .publish-count {
-    display: inline-grid;
-    place-items: center;
-    min-width: 1.25rem;
-    height: 1.25rem;
-    padding: 0 0.35rem;
-    box-sizing: border-box;
-    border-radius: 999px;
-    box-shadow: inset 0 0 0 1.5px currentColor;
-    font-size: var(--urd-text-small);
-    font-weight: 600;
-    line-height: 1;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  /* The number's own box trimmed to the digits' cap height where the browser can, so the circle, one fixed height, centres the figure itself rather than its line */
-  .publish-count > span {
-    text-box: trim-both cap alphabetic;
   }
 
   /* The menu ends inside the window: what waits scrolls in a box of its own, and the acts and the last publish keep their place */
@@ -4155,17 +3283,6 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .publish-pop .publish-red:not(:disabled) {
-    color: var(--urd-color-error);
-  }
-
-  .publish-pop .publish-foot {
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    color: var(--urd-color-quiet);
-  }
-
   .publish-pop .publish-head {
     padding: 4px 8px 2px;
   }
@@ -4177,11 +3294,6 @@
   .toolmenu {
     position: relative;
     display: inline-flex;
-  }
-
-  .toolmenu > .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    gap: 0.25em;
-    padding: 0.35em 0.55em;
   }
 
   /* The zoom number keeps one width at two and three digits: a fixed minimum width and tabular figures. */
@@ -4225,22 +3337,14 @@
     background: var(--urd-wash-3);
   }
 
+  .tool-pop .ghost:hover:not(.active):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
+    border-color: transparent;
+  }
+
   .tool-pop .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
     border-color: var(--urd-color-accent);
     background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
-  /* The Desktop setting in a tool menu: the mode segment and the size fields on one compact row. */
-  .tool-pop .seg {
-    align-self: flex-start;
-    margin: 2px 4px 4px;
-  }
-
-  .tool-pop .tb-num {
-    width: 3.6rem;
-    padding: 0 0.3em;
-    text-align: center;
   }
 
   .tool-pop .mini-label {

@@ -9,6 +9,7 @@
   import { tickRun, withTicks } from '../../lib/collection-bulk.js';
   import { ICONS } from '../../lib/icons.js';
   import EmptyState from '../../lib/kit/EmptyState.svelte';
+  import TickBox from '../../lib/kit/TickBox.svelte';
   import { collectionActions } from './actions.js';
   import { adminIcon } from '$engine/admin-icons.js';
 
@@ -102,8 +103,7 @@
       <span class="cl-slot">
         <span class="cl-grip" class:stays={!canMove}>{@html GRIP_ICON}</span>
         {#if onticks}
-          <input type="checkbox" class="cl-tick tick-box" checked={ticked} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })}
-            data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })} onclick={(e) => tickRow(entry.id, e)} />
+          <TickBox class="cl-tick" checked={ticked} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })} data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(entry.title) })} onclick={(e) => tickRow(entry.id, e)} />
         {/if}
       </span>
       <div class="kit cl-head" role="button" tabindex="0" aria-keyshortcuts={canMove ? 'Alt+ArrowUp Alt+ArrowDown' : undefined}
@@ -203,17 +203,17 @@
     align-self: stretch;
   }
 
-  .cl-slot > * {
+  .cl-slot > :global(*) {
     grid-area: 1 / 1;
   }
 
-  .cl-tick {
+  .cl-slot > :global(.cl-tick) {
     opacity: 0;
   }
 
-  .cl-row:focus-within .cl-tick,
-  .cl-ticking .cl-tick,
-  .cl-tick:checked {
+  .cl-row:focus-within :global(.cl-tick),
+  .cl-ticking :global(.cl-tick),
+  .cl-slot > :global(.cl-tick:checked) {
     opacity: 1;
   }
 
@@ -223,7 +223,7 @@
   }
 
   @media (hover: hover) {
-    .cl-row:hover .cl-tick { opacity: 1; }
+    .cl-row:hover :global(.cl-tick) { opacity: 1; }
     .cl-row:hover .cl-grip { opacity: 0; }
   }
 

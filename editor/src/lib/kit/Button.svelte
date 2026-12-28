@@ -1,10 +1,20 @@
 <script>
   /* A button with words, raised where it is plain, on the accent or on the removal's red, and flat where it is outlined or quiet (`kind`). */
   // An icon stands before the words or after them, `start` puts them at the left, and `armed` is a removal that waits for its second press.
-  let { kind = 'plain', icon = '', iconAfter = '', start = false, armed = false, pressed = undefined, expanded = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  let { kind = 'plain', icon = '', iconAfter = '', count = 0, lead = undefined, start = false, small = false, round = false, armed = false, pressed = undefined, expanded = undefined, href = undefined, files = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
 </script>
 
-<button type="button" bind:this={el} class="kit btn btn-{kind} {own}" class:start class:armed aria-pressed={pressed} aria-expanded={expanded} {...rest}>{@html icon}<span class="words">{@render children?.()}</span>{@html iconAfter}</button>
+<!-- `lead` draws a mark before the words, and `count` is a number after them -->
+{#snippet inner()}{@render lead?.()}{@html icon}{#if children}<span class="words">{@render children()}</span>{/if}{#if count}<span class="count" aria-hidden="true"><span>{count}</span></span>{/if}{@html iconAfter}{/snippet}
+
+<!-- With `files`, as { accept, multiple, onchange }, it picks a file, the empty title keeping the browser's tooltip away, and with an `href` it is a link -->
+{#if files}
+  <label bind:this={el} class="kit btn btn-{kind} {own}" class:start class:small class:round class:led={lead} {...rest}>{@render inner()}<input type="file" title="" {...files} /></label>
+{:else if href}
+  <a {href} bind:this={el} class="kit btn btn-{kind} {own}" class:start class:small class:round class:led={lead} {...rest}>{@render inner()}</a>
+{:else}
+  <button type="button" bind:this={el} class="kit btn btn-{kind} {own}" class:start class:small class:round class:led={lead} class:armed aria-pressed={pressed} aria-expanded={expanded} {...rest}>{@render inner()}</button>
+{/if}
 
 <style>
   .btn {
@@ -27,11 +37,76 @@
     border: 1px solid transparent;
     border-radius: var(--urd-radius-control);
     box-shadow: var(--urd-shadow-raised);
+    text-decoration: none;
     cursor: pointer;
   }
 
   .words {
     min-width: 0;
+  }
+
+  /* As high as a part of a choice, for a row of short values */
+  .btn.small {
+    min-height: var(--urd-part);
+    padding: 2px 9px;
+  }
+
+  .btn.round {
+    padding-inline: 10px;
+    border-radius: 999px;
+  }
+
+  .btn.round.led {
+    padding: 2px 8px 2px 3px;
+  }
+
+  /* The number stands on a disc in the words' colour */
+  .count {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    min-width: 20px;
+    height: 20px;
+    box-sizing: border-box;
+    padding: 0 5px;
+    font-size: var(--urd-text-small);
+    line-height: 1;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    color: var(--urd-color-raised);
+    background: var(--urd-color-text);
+    border-radius: 999px;
+  }
+
+  .count > span {
+    text-box: trim-both cap alphabetic;
+  }
+
+  .btn-accent .count {
+    color: var(--urd-color-accent);
+    background: var(--urd-color-accent-text);
+  }
+
+  /* The field that takes the file lies unseen over the whole button, so a file can be dropped on it too */
+  label.btn {
+    position: relative;
+  }
+
+  label.btn > input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+
+  label.btn > input::file-selector-button {
+    cursor: pointer;
+  }
+
+  label.btn:has(> input:focus-visible) {
+    outline: 2px solid var(--urd-line, var(--urd-color-focus));
+    outline-offset: var(--urd-line-in, -2px);
   }
 
   .btn.start {

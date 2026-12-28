@@ -1,5 +1,6 @@
 <script>
   /* A release's notes in the Updates panel: Markdown read into blocks (release-notes.js) and drawn with the panel's own elements, never as HTML. */
+  import Link from './kit/Link.svelte';
   import { ta } from '$engine/i18n.js';
   import { parseNotes, plainText } from './release-notes.js';
   import Fold from './kit/Fold.svelte';
@@ -8,7 +9,7 @@
   const blocks = $derived(parseNotes(text));
 </script>
 
-{#snippet inline(nodes)}{#each nodes as n, i (i)}{#if n.kind === 'text'}{n.text}{:else if n.kind === 'strong'}<strong>{@render inline(n.children)}</strong>{:else if n.kind === 'em'}<em>{@render inline(n.children)}</em>{:else if n.kind === 'code'}<code>{n.text}</code>{:else if n.kind === 'br'}<br />{:else if n.kind === 'link'}<a href={n.href} target="_blank" rel="noopener noreferrer">{@render inline(n.children)}</a>{/if}{/each}{/snippet}
+{#snippet inline(nodes)}{#each nodes as n, i (i)}{#if n.kind === 'text'}{n.text}{:else if n.kind === 'strong'}<strong>{@render inline(n.children)}</strong>{:else if n.kind === 'em'}<em>{@render inline(n.children)}</em>{:else if n.kind === 'code'}<code>{n.text}</code>{:else if n.kind === 'br'}<br />{:else if n.kind === 'link'}<Link href={n.href} target="_blank" rel="noopener noreferrer">{@render inline(n.children)}</Link>{/if}{/each}{/snippet}
 
 {#snippet list(items, place)}
   {#each items as item, i (i)}

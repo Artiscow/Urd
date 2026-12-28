@@ -1,5 +1,7 @@
 <script>
   /* Adds a capability to the selected block (ADR-0031) in the form «Adding extras» chooses: the head's «+», a button, chips, a column or icons. */
+  import IconButton from '../lib/kit/IconButton.svelte';
+  import Button from '../lib/kit/Button.svelte';
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS, CAP_ICONS } from '../lib/icons.js';
@@ -187,15 +189,14 @@
 
 {#if offered.length && form === 'head'}
   <span class="cap-add-wrap">
-    <button type="button" class="cap-add-head" bind:this={opener} aria-expanded={open}
-      data-tip="" aria-label={ta('cap.add')} onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut}>{@html ICONS.plus}</button>
+    <IconButton accent class="cap-add-head" icon={ICONS.plus} label={ta('cap.add')} data-tip="" bind:el={opener} expanded={open}
+      onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut} />
     {#if open}{@render list()}{/if}
   </span>
 {:else if offered.length && form === 'button'}
-  <!-- One dashed line at the area's foot that opens the list of what this area can take -->
+  <!-- One button at the area's foot that opens the list of what this area can take -->
   <div class="cap-add-line">
-    <button type="button" class="cap-add-btn" bind:this={opener} aria-expanded={open}
-      onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut}>{@html ICONS.plus}<span>{addWords}</span></button>
+    <Button icon={ICONS.plus} bind:el={opener} expanded={open} onclick={toggle} onpointerenter={hoverIn} onpointerleave={hoverOut}>{addWords}</Button>
     {#if open}{@render list()}{/if}
   </div>
 {:else if column.length && form === 'folded'}
@@ -205,18 +206,18 @@
       {#if card}
         <div class="cap-placed" transition:rowMotion><AddedGroup id={cap.id} group={card.group} children={card.children} atFoot /></div>
       {:else}
-        <button type="button" class="cap-add-name" data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
+        <Button kind="quiet" small icon={ICONS.plus} data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{ta(`cap.${cap.id}`)}</Button>
       {/if}
     {/each}
   </div>
 {:else if all.length && form === 'icons'}
-  <!-- Each capability of the area as its drawing in the heading: dashed until the block uses it, lit while it does -->
+  <!-- Each capability of the area as its drawing in the heading, lit while the block uses it -->
   <span class="cap-icons" role="group" aria-label={addWords}>
     {#each all as [cap, lit] (cap.id)}
-      <button type="button" class="cap-icon-btn" class:lit data-cap-add={lit ? undefined : cap.id}
+      <IconButton icon={CAP_ICONS[cap.icon] ?? ''} pressed={lit} data-cap-add={lit ? undefined : cap.id}
         data-tip={lit ? ta(`cap.${cap.id}`) : `${ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })}: ${ta(`cap.about.${cap.id}`)}`}
-        aria-label={lit ? ta('cap.goTo', { name: ta(`cap.${cap.id}`) }) : ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })}
-        onclick={(e) => (lit ? toCard(cap, e) : pick(cap))}>{@html CAP_ICONS[cap.icon] ?? ''}</button>
+        label={lit ? ta('cap.goTo', { name: ta(`cap.${cap.id}`) }) : ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })}
+        onclick={(e) => (lit ? toCard(cap, e) : pick(cap))} />
     {/each}
   </span>
 {:else if offered.length && form === 'chips'}
@@ -225,7 +226,7 @@
     <p class="mini-label">{ta('cap.add')}</p>
     <div class="cap-chips" role="group" aria-label={addWords}>
       {#each offered[0][1] as cap (cap.id)}
-        <button type="button" class="cap-add-chip" data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} onclick={() => pick(cap)}>{@html ICONS.plus}<span>{ta(`cap.${cap.id}`)}</span></button>
+        <Button small round icon={ICONS.plus} data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} onclick={() => pick(cap)}>{ta(`cap.${cap.id}`)}</Button>
       {/each}
     </div>
   </div>

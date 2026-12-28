@@ -2,6 +2,7 @@
   /* The launcher's row in the Nav panel's Tools fold: its switch, design, sizes, title and mark, and its shortcuts as cards in the kit's card list. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Tile from '../../lib/kit/Tile.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import TextField from '../../lib/kit/TextField.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
@@ -123,9 +124,7 @@
     <Row over label={ta('lbl.design')}>
       <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.design')}>
         {#each launcherViewOptions as [v, text] (v)}
-          <button type="button" class="tile" class:on={(siteDraft.nav.launcher?.view ?? 'grid') === v}
-            aria-pressed={(siteDraft.nav.launcher?.view ?? 'grid') === v}
-            onclick={() => setLauncher('view', v === 'grid' ? undefined : v)}>{@html LAUNCHER_VIEW_ICONS[v]}<span>{text}</span></button>
+          <Tile icon={LAUNCHER_VIEW_ICONS[v]} chosen={(siteDraft.nav.launcher?.view ?? 'grid') === v} onclick={() => setLauncher('view', v === 'grid' ? undefined : v)}>{text}</Tile>
         {/each}
       </div>
     </Row>
@@ -160,16 +159,10 @@
   <SubHeading text={ta('lbl.launcherButton')} />
   <span class="lbtn-pick">
     <MarkPicker icon={siteDraft.nav.launcher?.icon ?? ''} image={siteDraft.nav.launcher?.image ?? ''}
-      images={launcherImages()} klass="lbtn-mark" noneLabel={ta('opt.launcherDots')}
+      images={launcherImages()} noneLabel={ta('opt.launcherDots')}
       label={ta('tip.nav.launcherIcon')}
       onpick={(mark) => setLauncherMark(null, mark)} onfile={(file) => uploadLauncherImage(file, null)}>
-      {#if siteDraft.nav.launcher?.image}
-        <img src={siteDraft.nav.launcher.image} alt="" />
-      {:else if siteDraft.nav.launcher?.icon}
-        {@html iconSvg(siteDraft.nav.launcher.icon) || ''}
-      {:else}
-        {@html LAUNCHER_DOTS}
-      {/if}
+      {#snippet none()}{@html LAUNCHER_DOTS}{/snippet}
     </MarkPicker>
     <span class="lbtn-name">
       {#if siteDraft.nav.launcher?.image}{ta('mp.ownImage')}
@@ -186,21 +179,18 @@
       <div class="lrow-body">
         <!-- The tile as the menu draws it, and the way to change the mark -->
         <MarkPicker icon={link.icon ?? ''} image={link.image ?? ''} images={launcherImages()}
-          klass="lrow-tile" label={ta('mp.pickMark')}
-          onpick={(mark) => setLauncherMark(i, mark)} onfile={(file) => uploadLauncherImage(file, i)}>
-          <span class="lrow-tile-mark">
-            {#if link.image}<img src={link.image} alt="" />{:else if link.icon}{@html iconSvg(link.icon) || ''}{/if}
-          </span>
-          <span class="lrow-tile-name">{link.label || ta('seed.link')}</span>
-        </MarkPicker>
+          name={link.label || ta('seed.link')} label={ta('mp.pickMark')}
+          onpick={(mark) => setLauncherMark(i, mark)} onfile={(file) => uploadLauncherImage(file, i)} />
         <div class="lrow-fields">
-          <TextField value={link.label} data-tip={ta('tip.nav.launcherLabel')} aria-label={ta('tip.nav.launcherLabel')} placeholder={ta('lbl.text')}
-            onchange={(e) => setLauncherLink(i, 'label', e.target.value)} />
+          <Row over bare label={ta('tip.nav.launcherLabel')}>
+            <TextField value={link.label} data-tip={ta('tip.nav.launcherLabel')} aria-label={ta('tip.nav.launcherLabel')} placeholder={ta('lbl.text')}
+              onchange={(e) => setLauncherLink(i, 'label', e.target.value)} />
+          </Row>
           <LinkRow bare scope="site" value={linkOf(link)} label={ta('tip.linkTarget')} title={ta('tip.link.field')} removable={false}
             onchange={(next) => siteMutate(`nav-launcher-link-${i}`, () => setLinkOn(siteDraft.nav.launcher.links[i], next))} />
           <span class="lrow-actions">
             <MarkPicker icon={link.icon ?? ''} image={link.image ?? ''} images={launcherImages()}
-              klass="linkish" label={ta('mp.pickMark')}
+              label={ta('mp.pickMark')}
               onpick={(mark) => setLauncherMark(i, mark)} onfile={(file) => uploadLauncherImage(file, i)}>
               {ta('mp.changeMark')}
             </MarkPicker>

@@ -1,5 +1,5 @@
 /**
- * An entry's title in the Collections panel (editor/src/lib/RichLine.svelte): rich text shown as it reads, never as its markup (ADR-0007 decision 4).
+ * An entry's title in the Collections panel (editor/src/lib/kit/RichLine.svelte): rich text shown as it reads, never as its markup (ADR-0007 decision 4).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -19,13 +19,13 @@ test('the Title field draws the title through the allowlist and never puts its H
   const fields = read('../editor/src/panels/collections/EntryFields.svelte');
   assert.match(fields, /<RichLine value=\{entry\.title\}/);
   assert.doesNotMatch(fields, /<(?:input|textarea)[^>]*value=\{entry\.title\}/);
-  const line = read('../editor/src/lib/RichLine.svelte');
+  const line = read('../editor/src/lib/kit/RichLine.svelte');
   assert.match(line, /setRichHtml\(line, html\)/);
   assert.doesNotMatch(line, /\{@html|\.innerHTML\s*=[^=]/, 'no markup is written past the allowlist');
 });
 
 test('the line gives its markup on when it changed, the empty name when it holds no words, and a pasted picture changes nothing', () => {
-  const line = read('../editor/src/lib/RichLine.svelte');
+  const line = read('../editor/src/lib/kit/RichLine.svelte');
   const part = (name) => {
     const start = line.indexOf(`  function ${name}(`);
     return line.slice(start, line.indexOf('\n  }\n', start) + 4);

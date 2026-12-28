@@ -4,6 +4,7 @@
   import { ta, taApiError, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { cancelWaitingDrafts } from '../lib/draftStore.js';
+  import Button from '../lib/kit/Button.svelte';
   import EmptyState from '../lib/kit/EmptyState.svelte';
   import ErrorLine from '../lib/kit/ErrorLine.svelte';
   import Fold from '../lib/kit/Fold.svelte';
@@ -116,7 +117,7 @@
       <UnpublishedRows parts={ed.savedRows} steps={ed.steps.undo} publishedAt={ed.publishedAtOf} onpick={(part) => ed.goToUnpublished(part)}
         bands={ed.savedAvailable} onuse={(part) => ed.useSaved(part.part)} whenSaved={ed.whenSaved}
         later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} />
-      <button type="button" class="ghost action discard-drafts" onclick={() => ed.askDiscard()}>{@html ICONS.restore}{ta('ui.discard')}</button>
+      <Button kind="danger" icon={ICONS.restore} onclick={() => ed.askDiscard()}>{ta('ui.discard')}</Button>
     </Fold>
     <SubHeading text={ta('history.published')} />
   {/if}
@@ -127,11 +128,9 @@
       <ErrorLine text={historyError} />
     {/if}
     {#if historyList.length > 0}
-      <button class="ghost revert-last" onclick={revertLast}
-        disabled={historyBusy || !auth?.allowed}
-        data-tip={auth?.allowed ? ta('tip.history.revert') : ta('tip.history.needsAccess')}>
-        {@html ICONS.undo}{ta('ui.revertLast')}
-      </button>
+      <!-- Undoing a publish takes the live site back, so it stands on the removal's red -->
+      <Button kind="danger" icon={ICONS.undo} onclick={revertLast} disabled={historyBusy || !auth?.allowed}
+        data-tip={auth?.allowed ? ta('tip.history.revert') : ta('tip.history.needsAccess')}>{ta('ui.revertLast')}</Button>
       {#each historyList as c, i (c.sha)}
         <div class="history-row" class:head={i === 0}>
           <span class="history-msg" data-tip={c.sha}>{c.message}</span>
@@ -143,36 +142,3 @@
     {/if}
   {/if}
 </div>
-
-<style>
-  /* Undoing a publish takes the live site back, so it stands on the removal's red */
-  .panel-body .ghost.revert-last {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    gap: 0.45rem;
-    border-color: var(--urd-color-danger-edge);
-    background: var(--urd-color-danger);
-    color: var(--urd-color-on-danger);
-  }
-
-  .panel-body .ghost.revert-last:hover:not(:disabled) {
-    background: var(--urd-color-danger-hover);
-    border-color: var(--urd-color-danger-edge-hover);
-  }
-
-  /* Discarding the drafts takes every unpublished change, so it stands under the rows on the removal's red, the revert's look */
-  .panel-body .ghost.discard-drafts {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    margin-top: 0.3rem;
-    gap: 0.4rem;
-    border-color: var(--urd-color-danger-edge);
-    background: var(--urd-color-danger);
-    color: var(--urd-color-on-danger);
-  }
-
-  .panel-body .ghost.discard-drafts:hover:not(:disabled) {
-    background: var(--urd-color-danger-hover);
-    border-color: var(--urd-color-danger-edge-hover);
-  }
-</style>

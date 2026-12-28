@@ -66,7 +66,7 @@
     </div>
     {#if drag.at(i, 'after')}{@render slot()}{/if}
   {/each}
-  {#if onadd}<Button icon={ICONS.plus} onclick={onadd}>{addLabel.replace(/^\+\s*/, '')}</Button>{/if}
+  {#if onadd}<Button icon={ICONS.plus} onclick={onadd}>{addLabel}</Button>{/if}
 </div>
 
 <style>

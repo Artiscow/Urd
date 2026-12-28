@@ -15,6 +15,10 @@
   import { PHONE_FILL_WIDTH, PHONE_WIDTH_MIN, PHONE_WIDTH_MAX, PHONE_HEIGHT_MIN, PHONE_HEIGHT_MAX } from '../lib/preview-width.js';
   import { SCREEN_WIDTH_MIN, SCREEN_WIDTH_MAX, SCREEN_HEIGHT_MIN, SCREEN_HEIGHT_MAX } from '../lib/own-screen.js';
   import { SCREEN_RATIOS, PHONE_RATIOS, RATIOS, ratioHeight, aspectOf, aspectText } from '../lib/aspect.js';
+  import Button from '../lib/kit/Button.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
+  import NumberField from '../lib/kit/NumberField.svelte';
+  import Tabs from '../lib/kit/Tabs.svelte';
   const ed = getContext('urd-editor');
 
   /** The latest publishes for the Publish menu, when and by whom, read from the history the menu loads as it opens. */
@@ -70,14 +74,21 @@
     ed.toolMenu = ed.toolMenu === id ? null : id;
   }
   $effect(() => () => Object.values(restTimers).forEach(clearTimeout));
-  /** Each device's button: the fold-out it opens once shown, and the name of its sizes. */
+  /** The views with sizes: the menu each opens once shown, and its heading. */
   const SPLITS = { desktop: { menu: 'screen', sizesKey: 'lbl.screenSizes' }, mobile: { menu: 'phone', sizesKey: 'lbl.phoneSizes' } };
 
   /** What the canvas shows: the desktop, the phone, or both, the desktop with the live phone beside it. */
   const showing = $derived(ed.freeWidth ? null : ed.deviceId === 'mobile' ? 'mobile' : ed.livePhoneOn ? 'both' : 'desktop');
 
-  /** A press on Desktop or Phone: another view switches to it, and the one shown opens its sizes. */
+  /** The views by name: Desktop and Phone, and the two together. */
+  const views = $derived([...ed.devices.map((d) => [d.id, ta(`lbl.device.${d.id}`)]), ['both', ta('lbl.view.both'), ta('tip.livePhone')]]);
+  /** The view whose sizes stand open. */
+  const sizesOf = $derived(Object.keys(SPLITS).find((id) => SPLITS[id].menu === ed.toolMenu) ?? null);
+  const reviewWords = $derived(ta(ed.attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: ed.attentionCount }));
+
+  /** A press on a view: another view switches to it, and Desktop or Phone while it is shown opens its sizes. */
   function pressDevice(id) {
+    if (id === 'both') return showBoth();
     if (showing === id) {
       pressMenu(SPLITS[id].menu);
       return;
@@ -141,13 +152,11 @@
   <div class="device-own" class:active={ed.deviceId === 'desktop' && !ed.freeWidth && ed.screenPref.size === 'own'}>
     <span>{ta('lbl.ownSize')}</span>
     <span class="device-own-fields">
-      <input type="number" class="tb-num" min={SCREEN_WIDTH_MIN} max={SCREEN_WIDTH_MAX} step="10" value={ed.screenPref.width} aria-label={ta('lbl.screen.w')}
-        data-tip={ta('tip.screen.width', { min: SCREEN_WIDTH_MIN, max: SCREEN_WIDTH_MAX })}
-        onchange={(e) => { ed.setScreenPref({ size: 'own', width: Number(e.target.value) }); ed.deviceId = 'desktop'; e.target.value = ed.screenPref.width; }} />
+      <NumberField min={SCREEN_WIDTH_MIN} max={SCREEN_WIDTH_MAX} step={10} value={ed.screenPref.width} label={ta('lbl.screen.w')} title={ta('tip.screen.width', { min: SCREEN_WIDTH_MIN, max: SCREEN_WIDTH_MAX })}
+        onchange={(n) => { ed.setScreenPref({ size: 'own', width: n }); ed.deviceId = 'desktop'; }} />
       <span aria-hidden="true">×</span>
-      <input type="number" class="tb-num" min="0" max={SCREEN_HEIGHT_MAX} step="10" placeholder="0" value={ed.screenPref.height || ''} aria-label={ta('lbl.screen.h')}
-        data-tip={ta('tip.screen.height', { min: SCREEN_HEIGHT_MIN, max: SCREEN_HEIGHT_MAX })}
-        onchange={(e) => { ed.setScreenPref({ size: 'own', height: Number(e.target.value) }); ed.deviceId = 'desktop'; e.target.value = ed.screenPref.height || ''; }} />
+      <NumberField min={0} max={SCREEN_HEIGHT_MAX} step={10} empty="0" value={ed.screenPref.height || ''} label={ta('lbl.screen.h')} title={ta('tip.screen.height', { min: SCREEN_HEIGHT_MIN, max: SCREEN_HEIGHT_MAX })}
+        onchange={(n) => { ed.setScreenPref({ size: 'own', height: n ?? 0 }); ed.deviceId = 'desktop'; }} />
     </span>
     <span class="device-ratio">{ratioOf(ed.screenPref.width, ed.screenPref.height)}</span>
   </div>
@@ -161,9 +170,7 @@
     <span class="device-ratio-chips">
       {#each list as r (r)}
         {@const on = ed.deviceId === id && !ed.freeWidth && pref.size === 'ratio' && pref.ratio === r}
-        <button type="button" class="ghost device-ratio-chip" class:active={on} aria-pressed={on}
-          data-tip={ta('tip.aspectRatio', { r: ratioName(r), w, h: ratioHeight(w, r, upright) })}
-          onclick={() => pick(r, w)}>{ratioName(r)}</button>
+        <Button small round pressed={on} data-tip={ta('tip.aspectRatio', { r: ratioName(r), w, h: ratioHeight(w, r, upright) })} onclick={() => pick(r, w)}>{ratioName(r)}</Button>
       {/each}
     </span>
   </div>
@@ -181,15 +188,29 @@
   <div class="device-own" class:active={ed.deviceId === 'mobile' && !ed.freeWidth && ed.phonePref.size === 'own'}>
     <span>{ta('lbl.ownSize')}</span>
     <span class="device-own-fields">
-      <input type="number" class="tb-num" min={PHONE_WIDTH_MIN} max={PHONE_WIDTH_MAX} step="1" value={ed.phonePref.width} aria-label={ta('lbl.screen.w')}
-        data-tip={ta('tip.phone.width', { min: PHONE_WIDTH_MIN, max: PHONE_WIDTH_MAX })}
-        onchange={(e) => { ed.setPhonePref({ size: 'own', width: Number(e.target.value) }); ed.deviceId = 'mobile'; e.target.value = ed.phonePref.width; }} />
+      <NumberField min={PHONE_WIDTH_MIN} max={PHONE_WIDTH_MAX} step={1} value={ed.phonePref.width} label={ta('lbl.screen.w')} title={ta('tip.phone.width', { min: PHONE_WIDTH_MIN, max: PHONE_WIDTH_MAX })}
+        onchange={(n) => { ed.setPhonePref({ size: 'own', width: n }); ed.deviceId = 'mobile'; }} />
       <span aria-hidden="true">×</span>
-      <input type="number" class="tb-num" min={PHONE_HEIGHT_MIN} max={PHONE_HEIGHT_MAX} step="1" value={ed.phonePref.height} aria-label={ta('lbl.screen.h')}
-        data-tip={ta('tip.phone.height', { min: PHONE_HEIGHT_MIN, max: PHONE_HEIGHT_MAX })}
-        onchange={(e) => { ed.setPhonePref({ size: 'own', height: Number(e.target.value) }); ed.deviceId = 'mobile'; e.target.value = ed.phonePref.height; }} />
+      <NumberField min={PHONE_HEIGHT_MIN} max={PHONE_HEIGHT_MAX} step={1} value={ed.phonePref.height} label={ta('lbl.screen.h')} title={ta('tip.phone.height', { min: PHONE_HEIGHT_MIN, max: PHONE_HEIGHT_MAX })}
+        onchange={(n) => { ed.setPhonePref({ size: 'own', height: n }); ed.deviceId = 'mobile'; }} />
     </span>
     <span class="device-ratio">{ratioOf(ed.phonePref.width, ed.phonePref.height)}</span>
+  </div>
+{/snippet}
+
+{#snippet toReview(id)}
+  <!-- On Phone, how many sections need a look there -->
+  {#if id === 'mobile' && ed.attentionCount > 0}<span class="seg-count" aria-hidden="true"><span>{ed.attentionCount}</span></span><span class="sr-only">{reviewWords}</span>{/if}
+{/snippet}
+
+{#snippet sizes(id)}
+  <div class="tool-pop device-pop" transition:menuMotion>
+    {#if id === 'mobile' && ed.attentionCount > 0}
+      <button type="button" class="ghost device-review" onclick={() => { ed.toolMenu = null; ed.jumpToAttention(); }}>{@html ICONS.phone}<span>{reviewWords}</span></button>
+      <hr class="gridmenu-divider" />
+    {/if}
+    <span class="mini-label">{ta(SPLITS[id].sizesKey)}</span>
+    {#if id === 'mobile'}{@render phoneSizes()}{:else}{@render screenSizes()}{/if}
   </div>
 {/snippet}
 
@@ -198,47 +219,22 @@
     <span class="topbar-group">
       <PageSwitcher />
       {#if ed.searchPlace === 'left'}<SearchBar />{/if}
-      <!-- Desktop, Phone and Both as one framed control; a press on another switches to it, and a press on the one shown, or a mouse's rest, opens its sizes -->
-      <span class="device-seg" role="group" aria-label={ta('lbl.group.device')}>
-        {#each ed.devices as d (d.id)}
-          {@const split = SPLITS[d.id]}
-          {@const on = showing === d.id}
-          {@const review = d.id === 'mobile' && ed.attentionCount > 0}
-          {@const reviewWords = ta(ed.attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: ed.attentionCount })}
-          <!-- svelte-ignore a11y_no_static_element_interactions -->
-          <span class="toolmenu device-one" onpointerenter={(e) => menuRest(split.menu, true, e)} onpointerleave={(e) => menuRest(split.menu, false, e)}>
-            <button type="button" class="seg-btn" class:active={on} class:open={ed.toolMenu === split.menu} aria-pressed={on}
-              aria-expanded={on ? ed.toolMenu === split.menu : undefined}
-              onclick={() => pressDevice(d.id)}>{ta(`lbl.device.${d.id}`)}{#if review}<span class="seg-count" aria-hidden="true"><span>{ed.attentionCount}</span></span><span class="sr-only">{reviewWords}</span>{/if}{@html ICONS.caret}</button>
-            {#if ed.toolMenu === split.menu}
-              <div class="tool-pop device-pop" transition:menuMotion>
-                {#if review}
-                  <button type="button" class="ghost device-review" onclick={() => { ed.toolMenu = null; ed.jumpToAttention(); }}>{@html ICONS.phone}<span>{reviewWords}</span></button>
-                  <hr class="gridmenu-divider" />
-                {/if}
-                <span class="mini-label">{ta(split.sizesKey)}</span>
-                {#if d.id === 'mobile'}{@render phoneSizes()}{:else}{@render screenSizes()}{/if}
-              </div>
-            {/if}
-          </span>
-        {/each}
-        <button type="button" class="seg-btn" class:active={showing === 'both'} aria-pressed={showing === 'both'} disabled={Boolean(ed.looking)}
-          data-tip={ta('tip.livePhone')} onclick={showBoth}>{ta('lbl.view.both')}</button>
-      </span>
+      <!-- Desktop, Phone and Both; a press on another switches to it, and a press on the one shown, or a mouse's rest, opens its sizes -->
+      <Tabs views tabs={views} value={showing} label={ta('lbl.group.device')} onpick={pressDevice} menus={Object.keys(SPLITS)} opened={sizesOf} menu={sizes} mark={toReview}
+        onrest={(id, on, event) => menuRest(SPLITS[id].menu, on, event)} off={ed.looking ? ['both'] : []} />
       {#if ed.freeWidth}
         <span class="free-chip" data-tip={ed.deviceTip(ed.device)}>{ta('lbl.ownWidth', { w: ed.freeWidth })}</span>
       {/if}
       <!-- The zoom as a bare percentage; its menu holds minus and plus, the fit, the sizes, and Grid and Guides -->
       <span class="toolmenu">
-        <button type="button" class="bar-btn" class:open={ed.toolMenu === 'zoom'} aria-haspopup="true" aria-expanded={ed.toolMenu === 'zoom'}
-          aria-label={`${ta('lbl.group.zoom')} ${percent(ed.scale)}%`}
-          onclick={() => pressMenu('zoom')}><span class="zoom-cap">{percent(ed.scale)}%</span>{@html ICONS.caret}</button>
+        <Button iconAfter={ICONS.chevronDown} aria-haspopup="true" expanded={ed.toolMenu === 'zoom'} aria-label={`${ta('lbl.group.zoom')} ${percent(ed.scale)}%`}
+          onclick={() => pressMenu('zoom')}><span class="zoom-cap">{percent(ed.scale)}%</span></Button>
         {#if ed.toolMenu === 'zoom'}
           <div class="tool-pop zoom-pop" transition:menuMotion role="group" aria-label={ta('lbl.group.zoom')}>
             <div class="tool-pop-row">
-              <button type="button" class="ghost" onclick={() => ed.stepZoom(-1)} data-tip={ta('tip.zoomOut')} aria-label={ta('tip.zoomOut')}>{@html ICONS.minus}</button>
+              <IconButton icon={ICONS.minus} label={ta('tip.zoomOut')} onclick={() => ed.stepZoom(-1)} />
               <span class="zoom-readout">{percent(ed.scale)}%</span>
-              <button type="button" class="ghost" onclick={() => ed.stepZoom(1)} data-tip={ta('tip.zoomIn')} aria-label={ta('tip.zoomIn')}>{@html ICONS.plus}</button>
+              <IconButton icon={ICONS.plus} label={ta('tip.zoomIn')} onclick={() => ed.stepZoom(1)} />
             </div>
             <button type="button" class="ghost zoom-row" class:active={ed.zoomMode === 'fit'} aria-pressed={ed.zoomMode === 'fit'} onclick={() => pickZoom('fit')}>
               <span>{ta('lbl.zoom.fit')}</span><small>{percent(ed.fitScale)}%</small></button>
@@ -263,17 +259,18 @@
     <span class="topbar-group topbar-right">
       <UndoButtons />
       <SaveState />
-      <button type="button" class="bar-btn" disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</button>
+      <Button disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</Button>
       {#if ed.auth?.loggedIn}
         <PersonMenu />
       {:else if ed.auth}
-        <a class="bar-btn" href="/api/github/login">{ta('ui.loginGitHub')}</a>
+        <Button href="/api/github/login">{ta('ui.loginGitHub')}</Button>
       {/if}
       <!-- Publish with its count, opening on a press or a mouse's rest: what waits, Drafts, the latest publishes and «Every publish». -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <span class="toolmenu publish-wrap" onpointerenter={(e) => menuRest('publish', true, e)} onpointerleave={(e) => menuRest('publish', false, e)}>
-        <button type="button" class="primary publish-btn" aria-expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
-          onclick={() => pressMenu('publish')}>{ta('ui.publish')}{#if ed.publishGoing.size}<span class="publish-count" aria-hidden="true"><span>{ed.publishGoing.size}</span></span>{/if}{#if ed.dirty}<span class="sr-only" id="publish-waiting">{goingWords}</span>{/if}{@html ICONS.caret}</button>
+        <Button kind="accent" count={ed.publishGoing.size} iconAfter={ICONS.chevronDown} expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
+          onclick={() => pressMenu('publish')}>{ta('ui.publish')}</Button>
+        {#if ed.dirty}<span class="sr-only" id="publish-waiting">{goingWords}</span>{/if}
         {#if ed.toolMenu === 'publish'}
           <div class="tool-pop publish-pop" transition:menuMotion role="group" aria-label={ta('publish.menu')}>
             <button type="button" class="ghost publish-act publish-main" disabled={!ed.publishGoing.size || !ed.auth?.allowed}

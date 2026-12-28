@@ -4,6 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { pageThumb } from '$engine/preset-thumb.js';
   import { PAGE_PRESETS, buildPagePreset } from '$engine/page-presets.js';
+  import Button from '../lib/kit/Button.svelte';
   import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import { thumbThemeStyle as themeStyleOf } from '../lib/thumb-theme.js';
   import { ICONS } from '../lib/icons.js';
@@ -62,13 +63,11 @@
   {:else}
   {#each siteDraft.pages as p (p.id)}
     <div class="page-row" class:current={p.id === pageId} class:page-hidden={p.hidden}>
-      <input class="page-title" value={ed.pageFieldValue(p, 'title')} data-tip={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-label={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-invalid={ed.pageFieldError(p.id, 'title') ? 'true' : undefined}
-        oninput={(e) => ed.typePageField(p.id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(p, 'title', e.target.value)} />
+      <TextField class="page-title" value={ed.pageFieldValue(p, 'title')} data-tip={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-label={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} invalid={Boolean(ed.pageFieldError(p.id, 'title'))} oninput={(e) => ed.typePageField(p.id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(p, 'title', e.target.value)} />
       {#if p.path === '/'}
         <span class="page-path" data-tip={ta('tip.pages.homeLocked')}>/</span>
       {:else}
-        <input class="page-slug" value={ed.pageFieldValue(p, 'slug')} data-tip={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} aria-label={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} aria-invalid={ed.pageFieldError(p.id, 'slug') ? 'true' : undefined}
-          oninput={(e) => ed.typePageField(p.id, 'slug', e.target.value)} onchange={(e) => ed.commitPageField(p, 'slug', e.target.value)} />
+        <TextField class="page-slug" value={ed.pageFieldValue(p, 'slug')} data-tip={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} aria-label={ed.pageFieldError(p.id, 'slug') ?? ta('tip.pages.slug')} invalid={Boolean(ed.pageFieldError(p.id, 'slug'))} oninput={(e) => ed.typePageField(p.id, 'slug', e.target.value)} onchange={(e) => ed.commitPageField(p, 'slug', e.target.value)} />
       {/if}
       <span class="row-tools">
         <!-- The parts of a template still to fill in on the page, marked on the page itself -->
@@ -83,17 +82,14 @@
     </div>
   {/each}
   <!-- Old addresses sent on: the Redirects dialog -->
-  <button type="button" class="ghost action redirects-open" data-tip={ta('tip.redirects.open')} onclick={() => ed.openRedirects()}>
-    {@html ICONS.redirect}<span>{ta('ui.redirects')}</span>
-    {#if ed.redirectRules.length}<span class="redirects-count">{ed.redirectRules.length}</span>{/if}
-  </button>
+  <Button icon={ICONS.redirect} count={ed.redirectRules.length} aria-label={ed.redirectRules.length ? `${ta('ui.redirects')}, ${ed.redirectRules.length}` : undefined}
+    data-tip={ta('tip.redirects.open')} onclick={() => ed.openRedirects()}>{ta('ui.redirects')}</Button>
   {/if}
   <hr class="gridmenu-divider" />
   <TextField data-new-page placeholder={ta('ph.newPageName')} value={ed.newPageTitle} oninput={(e) => { ed.newPageTitle = e.target.value; newPageError = null; }}
     data-tip={newPageError ?? ''} aria-label={newPageError ?? ta('ph.newPageName')} invalid={Boolean(newPageError)}
     onkeydown={(e) => e.key === 'Enter' && createPage()} />
-  <button class="ghost action" data-tip={ta('hint.pages.autoMenu')}
-    onclick={createPage} disabled={!ed.newPageTitle.trim()}>{ta('ui.createPage')}</button>
+  <Button icon={ICONS.plus} data-tip={ta('hint.pages.autoMenu')} onclick={createPage} disabled={!ed.newPageTitle.trim()}>{ta('ui.createPage')}</Button>
   <span class="mini-label">{ta('canvas.tabPresets')}</span>
   <div class="page-template-grid">
     <div class="page-template-card" class:picked={ed.newPageTemplate === null}>
@@ -123,8 +119,7 @@
             <span class="page-template-thumb pic"><span class="page-template-art" style={thumbThemeStyle}>{@html pageThumb(templateStores[id].data.page)}</span>{#if ed.newPageTemplate === id}<ChosenTick />{/if}</span>
             <span class="page-template-name">{templateStores[id].data.mal.name}</span>
           </button>
-          <button class="page-template-del danger" data-tip={ta('canvas.deleteTemplate')} aria-label={ta('canvas.deleteTemplate')}
-            onclick={() => handleDeleteTemplate({ id })}>{@html ICONS.bin}</button>
+          <IconButton icon={ICONS.bin} label={ta('canvas.deleteTemplate')} danger class="page-template-del" onclick={() => handleDeleteTemplate({ id })} />
         </div>
       {/each}
     </div>
@@ -134,7 +129,7 @@
 <style>
   /* A hidden page's row, dimmed, its eye in amber */
   .page-row.page-hidden:not(.current) :global(.page-title) {
-    color: var(--urd-color-quiet);
+    --urd-color-text: var(--urd-color-quiet-field);
   }
 
   .page-row :global(.row-hidden) {
@@ -153,22 +148,6 @@
     font-size: var(--urd-text-small);
     line-height: 1.2rem;
     text-align: center;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .redirects-open {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.3rem;
-  }
-
-  .redirects-count {
-    margin-left: auto;
-    font-family: var(--urd-font-mono);
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }

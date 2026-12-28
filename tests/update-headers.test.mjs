@@ -164,7 +164,7 @@ test('the Updates panel lists _headers first among the optional files and offers
   assert.ok(optional > 0 && optional < card && card < rest, 'first among the optional files');
   assert.match(PANEL, /\{#if headersWritten\}\{@render headersCard\(false\)\}\{\/if\}/, 'and at the installed version, with its own button');
   const engine = PANEL.indexOf('<Fold id="engine"');
-  const run = PANEL.indexOf('<button class="primary update-run" onclick={runUpdate}');
+  const run = PANEL.indexOf('<Button kind="accent" class="update-run" onclick={runUpdate}');
   assert.ok(engine > 0 && engine < run && run < optional, 'the update\'s button under the engine files, above the optional files');
   assert.match(PANEL, /headers\?\.state \? \(headers\.state === 'edited' \? headers\.text : null\) : headers\?\.upstream \?\? null/,
     'an updater without the plan sends the template\'s text alone, which stays a step by hand');

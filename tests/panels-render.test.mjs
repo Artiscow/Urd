@@ -187,7 +187,7 @@ for (const name of NAMES) {
 
 test('the Media group stands only while files wait at the root, and its tidy stays pressable while changes wait, since its first press says why and its second publishes them with it', () => {
   const tidy = (extra) => draw(panels.Update, 'update', structuredClone(site), { updateInfo: { upToDate: true, target: 'v0.7.4', changes: [] }, mediaRootCount: 19, mediaBusy: false, updateBusy: false, ...extra })
-    .match(/<button[^>]*class="[^"]*tidy-media[^"]*"[^>]*>/)?.[0];
+    .match(/<button[^>]*data-tip="tip\.media\.tidy(?:Dirty)?"[^>]*>/)?.[0];
   const waiting = tidy({ dirty: true, unpublished: [{ kind: 'page', id: 'hjem' }] });
   assert.ok(waiting, 'the tidy is drawn');
   assert.doesNotMatch(waiting, /\sdisabled/, 'pressable with a change waiting');
@@ -219,12 +219,12 @@ test('History\'s rows carry the publish ticks: a part kept for later unticked an
     draftsLater: ['page-hjem', 'site'], publishForced: new Map([['site', 'page-kaker']]), toggleLater: noop,
   });
   const item = (name) => body.match(new RegExp(`<div class="unpub-item[^"]*"[^>]*>(?:(?!unpub-item)[\\s\\S])*?>${name}<[\\s\\S]*?</button>`))?.[0] ?? '';
-  assert.match(item('Kaker'), /<input type="checkbox" class="tick-box unpub-tick[^"]*"[^>]*checked/, 'a ticked part');
+  assert.match(item('Kaker'), /<input type="checkbox"(?=[^>]* class="kit tick-box unpub-tick)[^>]*checked/, 'a ticked part');
   assert.doesNotMatch(item('Kaker'), /disabled/, 'which the owner can untick');
   assert.match(item('Hjem'), /class="unpub-item[^"]*\blater\b/, 'kept for later: dimmed');
   assert.doesNotMatch(item('Hjem'), /checked/, 'kept for later: unticked');
   assert.match(item('Hjem'), /class="unpub-kind[^"]*">drafts\.later</, 'and saying so');
-  const fixed = body.match(/<input type="checkbox" class="tick-box unpub-tick[^"]*"[^>]*disabled[^>]*>(?:(?!unpub-item)[\s\S])*?<\/button>/)?.[0] ?? '';
+  const fixed = body.match(/<input type="checkbox"(?=[^>]* class="kit tick-box unpub-tick)[^>]*disabled[^>]*>(?:(?!unpub-item)[\s\S])*?<\/button>/)?.[0] ?? '';
   assert.match(fixed, /checked/, 'the site settings, going with the new page: ticked and fixed');
   assert.match(fixed, /class="unpub-kind[^"]*">publish\.forced</, 'naming the part it goes with');
   const plain = draw(panels.History, 'history', structuredClone(site), { dirty: true, unpublished: rows, savedRows: rows, savedAvailable: false, historyList: [], steps: { undo: [], redo: [] } });
@@ -246,7 +246,7 @@ test('the Saved tab\'s rows: a page\'s picture, «New» where unseen, where and 
   assert.equal((closed.match(/class="saved-note[^"]*"[^>]*>New opening text</g) ?? []).length, 1, 'the note where one was written');
   assert.doesNotMatch(closed, /class="saved-acts/, 'closed, the acts wait');
   const open = (part) => render(SavedRows, { props: { ...props, opened: part } }).body;
-  assert.match(open('page-om-oss'), /class="ghost saved-open/, '«Open here» where this browser does not hold it as saved');
+  assert.match(open('page-om-oss'), /<button[^>]*class="kit btn btn-plain[^>]*>[^]*?>saved\.open</, '«Open here» where this browser does not hold it as saved');
   assert.match(open('site'), /class="saved-here/, 'a check where it is held as saved');
   for (const part of ['page-om-oss', 'site']) assert.equal((open(part).match(/btn-icon[^"]*danger/g) ?? []).length, 1, 'a bin in the open row');
 });

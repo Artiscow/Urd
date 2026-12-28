@@ -1,6 +1,7 @@
 <script>
   /* The gallery block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -50,10 +51,7 @@
         </div>
       {/snippet}
     </ListEditor>
-    <label class="ghost action filepick" data-tip={ta('tip.gallery.addImages')}>
-      {ta('ui.addImages')}
-      <input type="file" accept="image/*" multiple onchange={addGalleryImages} />
-    </label>
+    <Button icon={ICONS.plus} files={{ accept: 'image/*', multiple: true, onchange: addGalleryImages }} data-tip={ta('tip.gallery.addImages')}>{ta('ui.addImages')}</Button>
     <!-- What a press on a picture does: the lightbox, as on the image block -->
     <Setting key="lightbox">
       <SwitchRow label={ta('lbl.lightbox')} title={ta('tip.lightbox')} checked={selectedBlock.props.lightbox !== false} onchange={(on) => setBlockProp('lightbox', on)} />
@@ -118,10 +116,7 @@
         <SliderRow label={ta('lbl.galleryRowHeight')} title={ta('tip.gallery.rowHeight')} value={selectedBlock.props.rowHeight ?? MOSAIC_ROW.dflt} min={MOSAIC_ROW.min} max={MOSAIC_ROW.max} step={10}
           unit="px" oninput={(v) => setBlockProp('rowHeight', v)} />
       </Setting>
-      <button type="button" class="ghost action" data-tip={ta('tip.gallery.shuffleMosaic')}
-        onclick={() => setBlockProp('seed', newSeed())}>
-        {@html ICONS.shuffle} {ta('ui.shufflePhotos')}
-      </button>
+      <Button icon={ICONS.shuffle} data-tip={ta('tip.gallery.shuffleMosaic')} onclick={() => setBlockProp('seed', newSeed())}>{ta('ui.shufflePhotos')}</Button>
     {/if}
     {#if gview === 'polaroid'}
       <Setting key="tilt">
@@ -130,10 +125,7 @@
       </Setting>
       <!-- A new lean only where the cards lean at all -->
       {#if (selectedBlock.props.tilt ?? POLAROID_TILT.dflt) > 0}
-        <button type="button" class="ghost action" data-tip={ta('tip.gallery.shuffleTilt')}
-          onclick={() => setBlockProp('seed', newSeed())}>
-          {@html ICONS.shuffle} {ta('ui.shufflePhotos')}
-        </button>
+        <Button icon={ICONS.shuffle} data-tip={ta('tip.gallery.shuffleTilt')} onclick={() => setBlockProp('seed', newSeed())}>{ta('ui.shufflePhotos')}</Button>
       {/if}
       <Setting key="frameColor" source="theme">
         <ColourRow label={ta('lbl.frameColor')} title={ta('tip.gallery.frameColor')} value={selectedBlock.props.frameColor || '#ffffff'} tokens={themeSwatches()} allowClear

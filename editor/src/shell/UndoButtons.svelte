@@ -6,6 +6,8 @@
   import { ICONS } from '../lib/icons.js';
   import { timeAgo } from '../lib/time-ago.js';
   import { stepKind } from '../lib/history-model.js';
+  import Button from '../lib/kit/Button.svelte';
+  import IconButton from '../lib/kit/IconButton.svelte';
 
   const ed = getContext('urd-editor');
   const steps = $derived(ed.steps);
@@ -71,10 +73,10 @@
 </script>
 
 <span class="toolmenu undo-group" role="group" aria-label={ta('history.title')}>
-  <button type="button" class="ghost undo-btn" disabled={!steps.undo.length || Boolean(ed.looking)} data-tip={undoTip} aria-label={undoTip} onclick={() => ed.undo()}>{@html ICONS.undo}</button>
-  <button type="button" class="ghost undo-btn" disabled={!steps.redo.length || Boolean(ed.looking)} data-tip={redoTip} aria-label={redoTip} onclick={() => ed.redo()}>{@html ICONS.redo}</button>
-  <button type="button" class="ghost undo-caret" class:open disabled={(!steps.undo.length && !steps.redo.length) || Boolean(ed.looking)} aria-label={ta('tip.steps')} aria-expanded={open}
-    onclick={press} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)}>{@html ICONS.caret}</button>
+  <IconButton quiet icon={ICONS.undo} label={undoTip} disabled={!steps.undo.length || Boolean(ed.looking)} onclick={() => ed.undo()} />
+  <IconButton quiet icon={ICONS.redo} label={redoTip} disabled={!steps.redo.length || Boolean(ed.looking)} onclick={() => ed.redo()} />
+  <IconButton quiet class="undo-caret" icon={ICONS.chevronDown} label={ta('tip.steps')} tip={false} expanded={open} disabled={(!steps.undo.length && !steps.redo.length) || Boolean(ed.looking)}
+    onclick={press} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)} />
   {#if open}
     <div class="tool-pop steps-pop" transition:menuMotion role="dialog" tabindex="-1" aria-label={ta('history.title')} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)}>
       <span class="steps-head"><b>{ta('history.title')}</b><small>{ta('history.kept')}</small></span>
@@ -97,13 +99,9 @@
       <span class="steps-sep" aria-hidden="true"></span>
       <!-- The two ends: every draft discarded, and every undone step (or the discard) brought back -->
       <span class="steps-foot">
-        <button type="button" class="ghost step-row step-start" disabled={!ed.dirty} onclick={() => ed.askDiscard()}>
-          <span class="step-ico" aria-hidden="true">{@html ICONS.restore}</span><span class="step-words">{ta('ui.discard')}</span>
-        </button>
+        <Button kind="danger" icon={ICONS.restore} disabled={!ed.dirty} onclick={() => ed.askDiscard()}>{ta('ui.discard')}</Button>
         {#if redoCount || discardOnTop}
-          <button type="button" class="ghost step-row step-redo-all" data-tip={ta('tip.redoAll')} onclick={redoAll}>
-            <span class="step-ico">{@html ICONS.redo}</span><span class="step-words">{ta('ui.redoAll')}</span>
-          </button>
+          <Button icon={ICONS.redo} data-tip={ta('tip.redoAll')} onclick={redoAll}>{ta('ui.redoAll')}</Button>
         {/if}
       </span>
     </div>
@@ -118,36 +116,8 @@
     gap: 2px;
   }
 
-  /* 32 px square, as tall as the bar's other buttons; the caret 20 px wide */
-  .undo-btn,
-  .undo-caret {
-    display: grid;
-    place-items: center;
-    box-sizing: border-box;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    background: transparent;
-    border-color: transparent;
-  }
-
-  .undo-btn:hover:not(:disabled),
-  .undo-caret:hover:not(:disabled) {
-    background: var(--urd-wash-2);
-  }
-
-  .undo-caret {
-    width: 20px;
-  }
-
-  .undo-btn:disabled,
-  .undo-caret:disabled {
-    opacity: 0.35;
-    cursor: default;
-  }
-
-  .undo-caret.open {
-    background: var(--urd-wash-3);
+  .undo-group > :global(.undo-caret) {
+    width: 24px;
   }
 
   /* As wide as the longest step needs, from 21rem to 30rem; a longer one is cut short with an ellipsis */
@@ -250,45 +220,14 @@
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
-  /* «Discard drafts» takes every unpublished change, so it stands on the removal's red */
-  .step-row.step-start:not(:disabled) {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    background: var(--urd-color-danger);
-    --urd-color-quiet: currentColor;
-    color: var(--urd-color-on-danger);
-  }
-
-  .step-row.step-start:hover:not(:disabled) {
-    background: var(--urd-color-danger-hover);
-  }
-
-  .step-row.step-start:disabled {
-    opacity: 0.4;
-  }
-
   /* The foot: «Discard drafts» takes the row, «Redo everything» stands at its right while there is something to bring back */
   .steps-foot {
     display: flex;
-    gap: 4px;
+    gap: 6px;
   }
 
-  .steps-foot .step-start {
+  .steps-foot > :global(:first-child) {
     flex: 1 1 auto;
-    width: auto;
-    min-width: 0;
-  }
-
-  .step-row.step-redo-all {
-    flex: none;
-    width: auto;
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
-  .step-row.step-redo-all:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--urd-color-accent) 28%, transparent);
-    --urd-color-quiet: currentColor;
   }
 
   .steps-sep {

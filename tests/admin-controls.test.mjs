@@ -21,47 +21,33 @@ function rulesOf(name) {
 }
 const ruleOf = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((one) => one.trim() === sel)).map(([, b]) => b).join('\n');
 
-/** What is typed in, everywhere in the admin outside the kit: the panels' fields and the windows' own. */
-const FIELDS = [
-  ['app.css', '.panel-body input:not([type])'], ['app.css', '.drafts-window input:not([type])'],
-  ['app.css', ".setup-card input:not([type='color'])"], ['app.css', '.device-own-fields .tb-num'], ['app.css', '.entry-chips'],
-  ['lib/RichLine.svelte', '.rich-line'], ['lib/TextToolbar.svelte', '.tb-num'],
-  ['panels/collections/CollectionMenu.svelte', '.cm-input'], ['shell/RedirectsDialog.svelte', '.rd-paste textarea'], ['panels/pages/PageSettingsTable.svelte', '.pt-cell'],
+/** The rules outside the kit that draw the raised or the sunk look, each with what it draws: no button and no field. */
+const OUTSIDE = [
+  ['panels/collections/EntryList.svelte', '.cl-row', 'an entry in its list, a row with a grip, a tick box and a picture'],
+  ['panels/collections/EntryList.svelte', '.cl-row:hover', 'the same row under the pointer'],
+  ['lib/LinkDialog.svelte', ":global(:root[data-admin-small-tabs='accent']) .ld-kind.on", 'the open small tab, on the accent when «Small tabs» says so'],
 ];
-/** What is pressed with a fill of its own: what the kit does not draw yet, and the buttons that open the kit's pickers. */
-const PRESSED = [['app.css', '.ghost'], ['panels/collections/EntryList.svelte', '.cl-row'], ['lib/kit/DatePicker.svelte', '.dp-btn'], ['lib/kit/GlyphPicker.svelte', '.gp-swatch'], ['app.css', '.fold-all'], ['app.css', '.mp-trigger.lbtn-mark'], ['app.css', '.mp-trigger.lrow-tile']];
 
-test('outside the kit too, what is typed in stands sunk with an edge on all four sides, and a button and a row that opens something stand raised', () => {
-  for (const [name, sel] of FIELDS) {
-    const body = ruleOf(name, sel);
-    assert.match(body, /background: var\(--urd-color-well\);/, `${name} ${sel} stands on the well`);
-    assert.match(body, /border: 1px solid var\(--urd-color-edge\);/, `${name} ${sel} has its edge on all four sides`);
-    assert.match(body, /box-shadow: var\(--urd-shadow-sunk\);/, `${name} ${sel} has the inner shadow`);
-    assert.doesNotMatch(body, /border-radius: [^;]* 2px 2px;/, `${name} ${sel} has the same corners at its foot`);
-  }
-  for (const [name, sel] of PRESSED) {
-    const body = ruleOf(name, sel);
-    assert.match(body, /background: var\(--urd-color-raised\);/, `${name} ${sel} stands on the raised fill`);
-    assert.match(body, /border(?:-color)?: (?:1px solid )?transparent;/, `${name} ${sel} draws no edge`);
-    assert.match(body, /box-shadow: var\(--urd-shadow-raised\);/, `${name} ${sel} has the raised shadow`);
-  }
-  const framed = FIELDS.flatMap(([name, sel]) => rulesOf(name).filter(([s, b]) => s.startsWith(`${sel}:focus`) && /border(?:-bottom)?-color/.test(b)).map(([s]) => `${name} ${s}`));
-  assert.deepEqual(framed, [], 'the focus line is the frame a focused field shows');
+test('outside the kit no button and no field is drawn raised or sunk: the kit draws them, and what else has the look is named here', () => {
+  const drawn = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length)).filter((f) => !f.startsWith('lib/kit/'))
+    .flatMap((name) => rulesOf(name).filter(([s, b]) => s !== ':root' && /var\(--urd-(?:color-raised(?:-hover)?|shadow-raised|shadow-sunk)\)/.test(b)).map(([s]) => `${name} ${s}`));
+  assert.deepEqual(drawn.sort(), OUTSIDE.map(([name, sel]) => `${name} ${sel}`).sort());
+  const row = ruleOf('panels/collections/EntryList.svelte', '.cl-row');
+  assert.match(row, /background: var\(--urd-color-raised\);\s*border: 1px solid transparent;[^}]*box-shadow: var\(--urd-shadow-raised\);/, 'an entry stands raised as a closed card of the kit does');
 });
 
 test('a segmented choice shares its row evenly, and no part is narrower than its word', () => {
   assert.match(ruleOf('lib/kit/Segments.svelte', '.choice-seg'), /display: inline-grid;\s*grid-auto-columns: 1fr;\s*grid-auto-flow: column;/, 'a choice of its own row: an even grid as wide as the widest word');
   assert.match(ruleOf('lib/kit/Segments.svelte', '.choice-seg.fill'), /display: grid;/, 'a choice that fills: the same even grid, stretched over its row (measured in tests/choice-widths.test.mjs)');
   assert.match(ruleOf('lib/kit/Segments.svelte', '.choice-seg.wrap button'), /flex: 1 1 0;\s*min-width: max-content;/, 'a choice that stacks: even parts that wrap rather than shrink');
-  assert.match(ruleOf('shell/LivePhone.svelte', '.lp-seg'), /display: inline-grid;\s*grid-auto-columns: 1fr;/);
   const files = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length));
-  const squeezed = files.flatMap((name) => rulesOf(name).filter(([s, b]) => /(?:choice-seg|lp-seg)[^,]*button/.test(s) && /min-width:\s*0\b/.test(b)).map(([s]) => `${name} ${s}`));
+  const squeezed = files.flatMap((name) => rulesOf(name).filter(([s, b]) => /choice-seg[^,]*button/.test(s) && /min-width:\s*0\b/.test(b)).map(([s]) => `${name} ${s}`));
   assert.deepEqual(squeezed, [], 'no rule lets a part shrink under its word');
 });
 
 /** What is pressed in the kit, and what is typed in or holds the parts of a choice. */
-const RAISED = [['Button', '.btn'], ['IconButton', '.btn-icon'], ['Dropdown', '.dd-btn'], ['FoldRow', '.fold-row'], ['Card', '.card']];
-const SUNK = [['TextField', '.text-field'], ['SearchField', '.search-field'], ['NumberField', '.step-field'], ['Tabs', '.tabs'], ['Segments', '.choice-seg']];
+const RAISED = [['Button', '.btn'], ['IconButton', '.btn-icon'], ['Dropdown', '.dd-btn'], ['FoldRow', '.fold-row'], ['Card', '.card'], ['Tile', '.icontile'], ['Row', '.row.raised'], ['DatePicker', '.dp-btn'], ['GlyphPicker', '.gp-swatch']];
+const SUNK = [['TextField', '.text-field'], ['SearchField', '.search-field'], ['NumberField', '.step-field'], ['Tabs', '.tabs'], ['Segments', '.choice-seg'], ['RichLine', '.rich-line'], ['WordsField', '.words-field']];
 const kitRule = (name, sel) => ruleOf(`lib/kit/${name}.svelte`, sel);
 
 test('in the kit, what is pressed stands raised with no drawn edge, and what is typed in and a choice\'s track stand sunk inside an edge on all four sides', () => {
@@ -77,6 +63,8 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
     assert.match(body, /border: 1px solid var\(--urd-color-edge\);/, `${name} has its edge on all four sides`);
     assert.match(body, /box-shadow: var\(--urd-shadow-sunk\);/, `${name} has the inner shadow`);
   }
+  const framed = SUNK.flatMap(([name, sel]) => rulesOf(`lib/kit/${name}.svelte`).filter(([one, b]) => one.startsWith(`${sel}:focus`) && /border(?:-bottom)?-color/.test(b)).map(([one]) => `${name} ${one}`));
+  assert.deepEqual(framed, [], 'the focus line is the frame a focused field shows');
   assert.match(rulesOf('lib/kit/Button.svelte').find(([s]) => s === '.btn:is(.btn-outlined, .btn-quiet)')?.[1] ?? '', /background: transparent;\s*box-shadow: none;/, 'an outlined button and a quiet one lie flat');
   assert.match(kitRule('Button', '.btn-outlined'), /border-color: var\(--urd-color-edge\);/);
   assert.match(kitRule('Tabs', '.tabs button.on'), /font-weight: 700;[^}]*background: var\(--urd-color-chosen\);/, 'the open tab is bold on the fill of what is chosen');
@@ -85,18 +73,18 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
 });
 
 /** What swaps the rows under it or the view shown, outside the kit's own tabs: the open one's rule. */
-const SMALL_TABS = [['app.css', '.device-seg .seg-btn.active'], ['shell/SearchBar.svelte', '.ss-tab.on'], ['lib/LinkDialog.svelte', '.ld-kind.on']];
+const SMALL_TABS = [['lib/LinkDialog.svelte', '.ld-kind.on']];
 /** The controls drawn as small tabs, each by its component and the words that name it. */
 const DRAWN_SMALL = [
   ['lib/LinkDialog.svelte', 'lbl.goesTo'], ['lib/kit/ColorPicker.svelte', 'cp.tab.'], ['lib/kit/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
-  ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'],
+  ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'], ['shell/SearchBar.svelte', 'search.tab.'], ['shell/DraftsWindow.svelte', 'drafts.tab'],
 ];
 
 test('an open tab that swaps the rows under it stands on the fill of what is chosen, or on the accent when «Small tabs» says so, and a panel\'s own tabs and a set value never change', () => {
   const onAccent = ":root[data-admin-small-tabs='accent']";
-  const swapped = (name, sel) => rulesOf(name).filter(([s]) => s.replace(/:global\((:root\[[^\]]*\])\)/g, '$1') === `${onAccent} ${sel}`).map(([, b]) => b).join('\n');
-  for (const [name, sel] of [['lib/kit/Tabs.svelte', '.tabs.small button.on'], ...SMALL_TABS]) {
-    const grey = ruleOf(name, sel.replace('.small', ''));
+  const swapped = (name, sel) => rulesOf(name).filter(([s]) => s.replace(/:global\((:root\[[^\]]*\])\)/g, '$1').split(', ').includes(`${onAccent} ${sel}`)).map(([, b]) => b).join('\n');
+  for (const [name, sel] of [['lib/kit/Tabs.svelte', '.tabs.small button.on'], ['lib/kit/Tabs.svelte', '.tabs.views button.on'], ...SMALL_TABS]) {
+    const grey = ruleOf(name, sel.replace(/\.small|\.views/, ''));
     assert.match(grey, /background: var\(--urd-color-chosen\);/, `${name} ${sel} at first`);
     assert.doesNotMatch(grey, /--urd-color-accent/, `${name} ${sel} at first`);
     assert.match(swapped(name, sel), /background: var\(--urd-color-accent\);/, `${name} ${sel} on the accent`);
@@ -191,10 +179,43 @@ test('a press on the chosen part of a segmented choice writes nothing', () => {
   assert.match(readFileSync(`${SRC}lib/kit/Segments.svelte`, 'utf8'), /onclick=\{\(\) => \{ if \(!on\) onchange\(v\); \}\}/);
 });
 
+test('a tick box and a switch of the kit draw the value they are given and keep none of their own', () => {
+  for (const name of ['TickBox', 'Switch']) {
+    const src = readFileSync(`${SRC}lib/kit/${name}.svelte`, 'utf8');
+    assert.match(src, /<input type="checkbox"[^>]* \{checked\} /, name);
+    assert.doesNotMatch(src, /bind:checked|checked = \$bindable/, name);
+  }
+});
+
+test('Enter in a menu\'s or a panel\'s search goes to the first thing Tab would reach after it, never to its own cross', () => {
+  assert.match(readFileSync(`${SRC}menu/MenuSearch.svelte`, 'utf8'), /\.find\(\(el\) => el\.tabIndex >= 0 && el !== field/);
+  assert.match(readFileSync(`${SRC}lib/kit/SearchField.svelte`, 'utf8'), /<IconButton quiet class="empties" tabindex="-1"/);
+});
+
+test('a rule that sets the place of a piece of the kit names more than the class it was given, so the kit\'s own rule does not win over it', () => {
+  const bare = walk(SRC).filter((f) => f.endsWith('.svelte')).map((f) => f.slice(SRC.length)).flatMap((name) => rulesOf(name).filter(([sel]) => sel.split(',').some((one) => /^:global\(\.[\w-]+\)$/.test(one.trim()))).map(([sel]) => `${name} ${sel}`));
+  assert.deepEqual(bare, []);
+});
+
 test('a text field of the kit takes its value and never binds it', () => {
   for (const name of ['TextField', 'TextRow']) {
     const src = readFileSync(`${SRC}lib/kit/${name}.svelte`, 'utf8');
     assert.match(src, /\bvalue = ''/, name);
     assert.doesNotMatch(src, /bind:value/, name);
   }
+});
+
+test('every button that chooses a file is reached with Tab: the field of the kit\'s own can have the focus, and one that is out of sight has a button that opens it', () => {
+  const HIDES = /display:\s*none|visibility:\s*hidden/;
+  const markup = walk(SRC).filter((f) => f.endsWith('.svelte')).map((f) => [f.slice(SRC.length), readFileSync(f, 'utf8')]);
+  const fields = markup.flatMap(([name, text]) => [...text.matchAll(/<input\b(?:=>|[^>])*?type="file"(?:=>|[^>])*>/g)].map(([tag]) => [name, tag]));
+  assert.ok(fields.length >= 5);
+  const own = fields.filter(([, tag]) => !/\shidden\b|tabindex="-1"/.test(tag)).map(([name]) => name);
+  assert.deepEqual(own.sort(), ['lib/kit/Button.svelte', 'lib/kit/Tile.svelte']);
+  for (const [name, tag] of fields.filter(([one]) => own.includes(one))) assert.match(tag, / title=""/, `${name}: the browser's own tooltip stays away`);
+  for (const name of own) assert.deepEqual(rulesOf(name).filter(([sel, body]) => /\binput\b/.test(sel) && HIDES.test(body)), [], `${name}: a field that is not drawn is passed over by Tab`);
+  for (const [name] of fields.filter(([one]) => !own.includes(one))) {
+    assert.match(markup.find(([one]) => one === name)[1], /onclick=\{[^\n]*\.click\(\)/, `${name}: a button opens the field that is out of sight`);
+  }
+  assert.deepEqual(rulesOf('app.css').filter(([sel, body]) => /\binput(?![\w-])(?!\[type='(?:checkbox|radio)'\])/.test(sel) && HIDES.test(body)), [], 'app.css takes no field out of the page');
 });

@@ -94,7 +94,7 @@ async function saveTemplate(kind, payload) {
 async function handleDeleteTemplate(msg) {
   const tpl = templateStores[msg.id]?.data?.mal;
   if (!tpl) return;
-  const ok = await shellState.askConfirm({ title: ta('confirm.deleteTemplate', { name: tpl.name }) });
+  const ok = await shellState.askConfirm({ title: ta('confirm.deleteTemplate', { name: tpl.name }), okLabel: ta('canvas.deleteTemplate'), removes: true });
   if (!ok) return;
   historyState.pushHistory('templates');
   if (siteState.newPageTemplate === msg.id) siteState.newPageTemplate = null;

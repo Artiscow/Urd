@@ -13,7 +13,7 @@
       const root = e.currentTarget.closest('.block-menu') ?? e.currentTarget.closest('.panel-body');
       const field = e.currentTarget;
       const next = [...(root?.querySelectorAll('input, button, textarea, [tabindex="0"]') ?? [])]
-        .find((el) => el !== field && el.offsetParent !== null && !el.disabled && (field.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
+        .find((el) => el.tabIndex >= 0 && el !== field && el.offsetParent !== null && !el.disabled && (field.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_FOLLOWING));
       next?.focus();
       return;
     }

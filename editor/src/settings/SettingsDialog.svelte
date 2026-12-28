@@ -9,6 +9,7 @@
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import { visibleGroups, inBands } from '../lib/settings-model.js';
@@ -148,7 +149,7 @@
 </script>
 
 {#snippet keys()}
-  <button type="button" class="st-keys" data-tip={ta('tip.shortcuts.open')} onclick={openKeys}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
+  <Button start class="st-keys" icon={ICONS.keyboard} iconAfter="<kbd>?</kbd>" data-tip={ta('tip.shortcuts.open')} onclick={openKeys}>{ta('shortcuts.title')}</Button>
 {/snippet}
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
@@ -261,7 +262,7 @@
   /* The dialog: the sections down the left on the darker ground, the rows at the right in their own scroll */
   .st-dialog {
     display: grid;
-    grid-template-columns: 15rem minmax(0, 1fr);
+    grid-template-columns: 17rem minmax(0, 1fr);
     width: min(1040px, 100%);
     height: min(720px, 100%);
   }
@@ -430,44 +431,6 @@
     flex: 1;
   }
 
-  .st-keys {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    min-height: var(--urd-row);
-    padding: 0 0.6rem;
-    font: inherit;
-    font-size: var(--urd-text-body);
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    background: var(--urd-color-raised);
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-control);
-    box-shadow: var(--urd-shadow-raised);
-    --urd-color-quiet: var(--urd-color-quiet-field);
-  }
-
-  .st-keys:hover {
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    background: var(--urd-color-raised-hover);
-  }
-
-  .st-keys span {
-    flex: 1;
-  }
-
-  .st-keys kbd {
-    padding: 0 0.4rem;
-    font: 600 var(--urd-text-small)/1.5 var(--urd-font-mono);
-    border: 1px solid var(--urd-color-edge);
-    border-bottom-width: 2px;
-    border-radius: var(--urd-radius-control);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
-  }
-
   .st-version {
     padding: 0.5rem 0.6rem 0;
     font-size: var(--urd-text-small);
@@ -539,7 +502,7 @@
     --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
-  .st-col-plain .st-keys {
+  .st-col-plain > :global(.st-keys) {
     margin-top: auto;
   }
 

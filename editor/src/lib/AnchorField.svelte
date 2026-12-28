@@ -6,6 +6,7 @@
   import { slugText } from '$engine/imageTools.js';
   import { ICONS } from './icons.js';
   import IconButton from './kit/IconButton.svelte';
+  import Link from './kit/Link.svelte';
   import Row from './kit/Row.svelte';
   import SubHeading from './kit/SubHeading.svelte';
   import TextField from './kit/TextField.svelte';
@@ -83,13 +84,13 @@
   </span>
 </Row>
 {#if suggestion}
-  <button type="button" class="linkish anchor-suggest" data-tip={ta('tip.anchorSuggest')} onclick={useSuggestion}>{ta('ui.useName', { name: suggestion })}</button>
+  <Link class="anchor-suggest" data-tip={ta('tip.anchorSuggest')} onclick={useSuggestion}>{ta('ui.useName', { name: suggestion })}</Link>
 {/if}
 {#if uses.length}
   <SubHeading text={ta('link.usedBy')} />
   <div class="anchor-uses">
     {#each uses as use, i (i)}
-      <button type="button" class="linkish anchor-use" data-tip={ta('tip.link.use')} onclick={() => goToUse(use)}>{useText(use)}</button>
+      <Link class="anchor-use" data-tip={ta('tip.link.use')} onclick={() => goToUse(use)}>{useText(use)}</Link>
     {/each}
   </div>
 {/if}
@@ -101,11 +102,10 @@
   }
 
   /* The suggestion keeps its own width at the row's start, in a grid or a column alike */
-  .anchor-suggest {
+  :global(.kit.text-link.anchor-suggest) {
     margin-inline-start: 3px;
     justify-self: start;
     align-self: flex-start;
-    text-align: left;
   }
 
   .anchor-uses {
@@ -116,10 +116,9 @@
     min-width: 0;
   }
 
-  .anchor-use {
+  .anchor-uses > :global(.anchor-use) {
     max-width: 100%;
     overflow: hidden;
-    text-align: left;
     text-overflow: ellipsis;
     white-space: nowrap;
   }

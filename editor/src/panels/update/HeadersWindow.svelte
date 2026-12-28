@@ -5,6 +5,8 @@
   import ReadingWindow from '../../lib/ReadingWindow.svelte';
   import { headerChanges, keptWords, policyTable, otherRules, handEdits } from '../../lib/headers-words.js';
   import { say, changeText, keptText } from '../../lib/headers-text.js';
+  import Button from '../../lib/kit/Button.svelte';
+  import Link from '../../lib/kit/Link.svelte';
 
   /** `headers` is the update check's; `primary` the action that writes it, `{ label, run, disabled, title }`, or none where it is changed by hand. */
   let { headers, primary = null, onclose } = $props();
@@ -68,7 +70,7 @@
 {#snippet copyBox(text, index)}
   <span class="hw-copy">
     <code>{text.trim()}</code>
-    <button type="button" class="ghost hw-button" onclick={() => copy(text, index)}>{@html copied === index ? ICONS.check : ICONS.copy}{ta(copied === index ? 'hdr.copied' : 'hdr.copy')}</button>
+    <Button icon={copied === index ? ICONS.check : ICONS.copy} onclick={() => copy(text, index)}>{ta(copied === index ? 'hdr.copied' : 'hdr.copy')}</Button>
     {#if failed === index}<span class="hw-failed">{ta('hdr.copyFailed')}</span>{/if}
   </span>
 {/snippet}
@@ -81,7 +83,7 @@
     <div class="hw-words">
       {#if byHand}
         <p class="hw-warn"><span aria-hidden="true">{@html ICONS.warn}</span><span>{ta(missing ? 'hdr.missing.lead' : 'update.headersByHandShort')}</span></p>
-        <button type="button" class="ghost hw-button" onclick={() => copy(headers.text, 0)}>{@html copied === 0 ? ICONS.check : ICONS.copy}{ta(copied === 0 ? 'hdr.copied' : 'hdr.copy')}</button>
+        <Button icon={copied === 0 ? ICONS.check : ICONS.copy} onclick={() => copy(headers.text, 0)}>{ta(copied === 0 ? 'hdr.copied' : 'hdr.copy')}</Button>
         {#if failed === 0}<span class="hw-failed">{ta('hdr.copyFailed')}</span>{/if}
       {/if}
       <pre class="hw-file">{headers.text}</pre>
@@ -121,7 +123,7 @@
           <ol class="hw-steps">
             <li><div class="hw-step">
               <span>{ta('hdr.step.open')}</span>
-              {#if editUrl}<a class="ghost hw-button" href={editUrl} target="_blank" rel="noopener noreferrer">{ta('hdr.openGitHub')}{@html ICONS.external}</a>{/if}
+              {#if editUrl}<Button href={editUrl} iconAfter={ICONS.external} target="_blank" rel="noopener noreferrer">{ta('hdr.openGitHub')}</Button>{/if}
             </div></li>
             {#if edits.length}
               <li><div class="hw-step">
@@ -161,10 +163,10 @@
     </div>
   {/if}
   {#snippet foot(close)}
-    {#if worded}<button type="button" class="hw-switch" onclick={() => (asWritten = !asWritten)}>{ta(asWritten ? 'hdr.inWords' : byHand ? 'hdr.wholeFile' : 'hdr.asWritten')}</button>{/if}
+    {#if worded}<Link onclick={() => (asWritten = !asWritten)}>{ta(asWritten ? 'hdr.inWords' : byHand ? 'hdr.wholeFile' : 'hdr.asWritten')}</Link>{/if}
     <span class="hw-gap"></span>
-    <button type="button" class="ghost" onclick={() => close()}>{ta('ui.close')}</button>
-    {#if primary}<button type="button" class="primary" disabled={primary.disabled} data-tip={primary.title} onclick={() => close(primary.run)}>{primary.label}</button>{/if}
+    <Button onclick={() => close()}>{ta('ui.close')}</Button>
+    {#if primary}<Button kind="accent" disabled={primary.disabled} data-tip={primary.title} onclick={() => close(primary.run)}>{primary.label}</Button>{/if}
   {/snippet}
 </ReadingWindow>
 
@@ -343,15 +345,8 @@
     border-radius: 8px;
   }
 
-  .hw-words > .hw-button {
+  .hw-words > :global(.btn) {
     justify-self: start;
-  }
-
-  .hw-button {
-    display: inline-flex;
-    gap: 0.4rem;
-    align-items: center;
-    text-decoration: none;
   }
 
   .hw-file {
@@ -376,18 +371,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-
-  .hw-switch {
-    padding: 0.3rem 0.1rem;
-    color: var(--urd-color-accent);
-    font: inherit;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    cursor: pointer;
-    background: none;
-    border: 0;
   }
 
   .hw-gap {

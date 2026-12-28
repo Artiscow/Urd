@@ -8,6 +8,39 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.22 - Raised to press, sunk to type, in the whole admin - 28 December 2026
+
+- The buttons, fields and tick boxes the admin still drew by hand looked different from place to place: outlined in the top bar, dashed where a block's extras are added, flat in menus, pickers and lists. They are the UI kit's pieces now, raised where they are pressed and sunk where they are typed in, in the top bar, the panels, the windows, the import, the collections, the text toolbar and the pickers.
+- The kit has the pieces that were missing: a tile (`Tile.svelte`), a field that holds several values (`WordsField.svelte`), the mark of a person (`PersonMark.svelte`), and a button with a count, with a picture before its words, as a link, or for choosing a file. All stand on the kit's page.
+- A panel's head had «Close» in words of its own. It has «Fold», as the settings have, and «Keep open» where the panel lies over the page; the panel's introduction is behind a «?».
+- A question about deleting something had the same button as any other question. The button is red, with a bin, and so is the one that clears a field on the entries that are selected.
+- A plus was a sign in the words of some buttons («+ New entry»). It is an icon, and gone from the texts of every language.
+- The number of changes on «Publish» and the letter in a person's mark stood a little off the middle. They are centred.
+- With Urd settings in the panel, five choices beside each other ran past its edge. They take two lines there.
+- The two arrows on the button that opens and folds every group lay on top of each other once it was pressed. They point at each other.
+- A button that chooses a file was passed over by Tab. Tab comes to it, and Enter and the space bar open the computer's window for choosing a file (`tests/admin-controls.test.mjs`).
+- The names of the burger's drawings ended in «...», and «Inherit» was cut in the text toolbar's field for the letter spacing. Both are read whole.
+- What is built by hand in `tests/kit-pieces-left.json` is down from 410 buttons, 23 fields, 14 tick boxes and 107 style rules, in 101 files, to 126, 2, 2 and 44, in 53 files.
+- `editor/ADMIN-RULES.md` has the rule «Raised to press, sunk to type», and `docs/AGENTS-RULES.md` no longer holds its draft. `tests/admin-controls.test.mjs` finds a button or a field drawn raised or sunk outside the kit.
+- The top bar is 45 px wider, since its buttons are raised and its menus have arrows: 1085 px in English while someone is signed in. BACKLOG has the new widths under «The top bar in a narrow window and at a large «Text size»».
+- BACKLOG: the step is delivered, and with it «The visual language» (0.7.43.5). Two older faults stand under Bugs: a text's own size stays when its field is emptied, and the focus is lost when Urd settings closes.
+
+The independent review before the commit found these:
+
+1. In the table of a collection, and in the one of page settings, a tick box or a switch kept a state of its own: once the selection was cleared elsewhere the box stayed ticked, and «Delete ticked» took other entries than those it showed. Both draw what they are given.
+2. Enter in the search of a menu or a panel went to the search's own cross, and a second Enter emptied it. It goes to the first setting found.
+3. The empty place for a picture in a collection's card on the canvas had lost its plus. It has it again.
+4. The field that lies over a button for choosing a file could show the browser's own tooltip beside the admin's. It shows none.
+5. Three tests named classes that nothing draws, two comments in `app.css` described what is no longer under them, and two lists took a plus away from words that have none. They are gone.
+6. In the text toolbar the letter spacing could not be given to other words in the same text without another number being typed first. Enter gives it to the words that are selected.
+7. «Choose image» in an image editor with no picture stood in the upper left corner. It stands in the middle.
+8. With «Button press» on Ring, Nudge, Press or Spring, a button that chooses a file or is a link did not answer the press. It does, and `tests/press-feel.test.mjs` holds it.
+9. The addresses in Redirects had lost their fixed-width letters. The kit's text field has a kind for an address.
+10. The sizes of the floating phone were named «S», «M» and «L» to a screen reader. They are «Small», «Medium» and «Large».
+11. The tick boxes in the Publish menu stood against the edge of the row. `tests/admin-controls.test.mjs` finds a rule that sets the place of a piece of the kit and is weaker than the kit's own.
+12. The button in a group that holds groups stayed in memory after its panel was closed. It is taken away with its panel.
+13. In the link editor in a narrow window «Cancel» lay over «Use this link», and with a link that can be removed the switch's words took three lines. The buttons stand together, on a line of their own where there is no room beside the name.
+
 ### 0.7.43.5.21 - The UI kit held by a test, and its rule - 28 December 2026
 
 - Nothing stopped a button, a field or a menu from being built by hand beside the UI kit's. `tests/kit-pieces.test.mjs` finds one in every file of the admin and in the engine's `preview-edit.js`, and in the admin's files a rule outside the kit that draws a piece's look or changes one. Its message names what the kit has instead.

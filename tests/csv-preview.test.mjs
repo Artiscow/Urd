@@ -105,6 +105,6 @@ test('a CSV import stores nothing while it waits, its choices and its cancel inc
     const asked = new Set([...source.matchAll(/\bed\.(\w+)\(/g)].map((m) => m[1]));
     assert.deepEqual([...asked].filter((name) => !['setCsvImport', 'cancelCsvImport', 'applyCsvImport', 'plainTitle'].includes(name)), [], part);
     assert.doesNotMatch(source, /from '[^']*\/state\//, `${part} imports no state module`);
-    if (asked.has('applyCsvImport')) assert.match(source, /onclick=\{\(\) => ed\.applyCsvImport\(\)\}>\{ta\('csv\.apply'\)\}<\/button>/, `${part}: Import alone stores`);
+    if (asked.has('applyCsvImport')) assert.match(source, /onclick=\{\(\) => ed\.applyCsvImport\(\)\}>\{ta\('csv\.apply'\)\}<\/Button>/, `${part}: Import alone stores`);
   }
 });

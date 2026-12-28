@@ -2,6 +2,7 @@
   /* The checkout block in the element menu: its Content and Style areas.
      The payment settings (ADR-0028) are one object, written whole through paymentsOf. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
@@ -84,7 +85,7 @@
       <SwitchRow label={ta('lbl.payPaypal')} title={ta('tip.checkout.payPaypal')} checked={pays.paypal} onchange={(on) => setPay({ paypal: on })} />
     </Setting>
     {#if providerOn}
-      <button type="button" class="ghost action" data-tip={ta('tip.testPayment')} onclick={ed.testPayment}>{ta('ui.testPayment')}</button>
+      <Button data-tip={ta('tip.testPayment')} onclick={ed.testPayment}>{ta('ui.testPayment')}</Button>
     {/if}
     <!-- The ways to pay without a provider: a label and a text each, shown above the order summary -->
     <SubHeading text={ta('lbl.payInstructions')} />
@@ -102,7 +103,7 @@
     <Setting key="seller">
       <SwitchRow label={ta('lbl.checkoutSeller')} title={ta('tip.checkout.seller')} checked={selectedBlock.props.seller !== false} onchange={(on) => setBlockProp('seller', on)} />
     </Setting>
-    <button class="ghost action" onclick={() => ed.openPanel('legal', { fold: 'who' })}>{ta('ui.editSiteContact')}</button>
+    <Button onclick={() => ed.openPanel('legal', { fold: 'who' })}>{ta('ui.editSiteContact')}</Button>
   {/snippet}
   <Fold id="checkout-order" title={ta('group.order')} value={selectedBlock.props.recipient || selectedBlock.props.endpoint || ta('common.none')} group={groupOf('checkout-order', { currency: 'kr' })}>{@render checkoutOrder()}</Fold>
   <Fold id="checkout-payment" title={ta('group.payment')} value={paymentValue} group={groupOf('checkout-payment', { payments: standardPayments(selectedBlock.props) })}>{@render checkoutPayment()}</Fold>

@@ -139,14 +139,6 @@
     line-height: 1.55;
   }
 
-  /* The footer's buttons stand at one size, a closing one beside the action, whatever the panel around the window gives its own */
-  .rw-foot :global(:is(.ghost, .primary)) {
-    box-sizing: border-box;
-    justify-content: center;
-    min-height: 2.4rem;
-    padding: 0.4em 1.1em;
-  }
-
   .rw-foot {
     display: flex;
     flex-wrap: wrap;

@@ -21,7 +21,7 @@ test('a name that stretches across its row counts where its words stand', () => 
 test('a control keeps the tooltip over all of itself, and a picture, a drawing or a preview shows it', () => {
   assert.equal(at({ control: true }), true, 'a button\'s padding');
   assert.equal(at({ picture: true }), true, 'a picture, a drawing or a swatch');
-  for (const kind of ['button', 'input', 'select', '[role="switch"]', '.ghost', '.filepick', '[data-tip-whole]']) assert.ok(CONTROL.includes(kind), kind);
+  for (const kind of ['button', 'input', 'select', '[role="switch"]', '.ghost', '.btn', '.icontile', '[data-tip-whole]']) assert.ok(CONTROL.includes(kind), kind);
 });
 
 test('a picture is an image or a drawing, a part of one, or a part named for one; a part that holds others is not', () => {

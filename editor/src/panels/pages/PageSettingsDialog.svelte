@@ -8,6 +8,7 @@
   import HideButton from './HideButton.svelte';
   import HiddenRow from './HiddenRow.svelte';
   import { keepScroll } from '../../lib/scroll-place.js';
+  import IconButton from '../../lib/kit/IconButton.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
@@ -60,7 +61,7 @@
             <span class="ps-path">{entry?.path ?? ''}</span>
           </span>
           {#if entry}<HideButton {id} />{/if}
-          <button type="button" class="ps-x" bind:this={closeEl} data-tip={ta('tip.pages.closeSettings')} aria-label={ta('tip.pages.closeSettings')} onclick={() => dialogEl.close()}>{@html ICONS.cross}</button>
+          <IconButton icon={ICONS.cross} label={ta('tip.pages.closeSettings')} quiet bind:el={closeEl} onclick={() => dialogEl.close()} />
         </div>
         {#if entry}<HiddenRow {id} />{/if}
         <!-- A page's settings open where they were left for that page (lib/scroll-place.js) -->
@@ -218,24 +219,6 @@
     color: var(--urd-color-quiet);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
-  }
-
-  .ps-x {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 1.9rem;
-    height: 1.9rem;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 8px;
-  }
-
-  .ps-x:hover {
-    background: var(--urd-wash-2);
   }
 
   .ps-body {

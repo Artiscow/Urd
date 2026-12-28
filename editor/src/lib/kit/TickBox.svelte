@@ -1,9 +1,9 @@
 <script>
   /* A tick box where a list ticks its rows; `some` draws the dash of a box over rows of which some are ticked. */
-  let { checked = $bindable(false), some = false, class: own = '', el = $bindable(null), ...rest } = $props();
+  let { checked = false, some = false, class: own = '', el = $bindable(null), ...rest } = $props();
 </script>
 
-<input type="checkbox" bind:this={el} bind:checked indeterminate={some} class="kit tick-box {own}" {...rest} />
+<input type="checkbox" bind:this={el} {checked} indeterminate={some} class="kit tick-box {own}" {...rest} />
 
 <style>
   .tick-box {

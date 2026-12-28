@@ -1,9 +1,9 @@
 <script>
   /* A switch for what is on or off, sunk while it is off. Whatever else it is given goes to the box itself. */
-  let { checked = $bindable(false), class: own = '', el = $bindable(null), ...rest } = $props();
+  let { checked = false, class: own = '', el = $bindable(null), ...rest } = $props();
 </script>
 
-<input type="checkbox" role="switch" bind:this={el} bind:checked class="kit switch {own}" {...rest} />
+<input type="checkbox" role="switch" bind:this={el} {checked} class="kit switch {own}" {...rest} />
 
 <style>
   /* Round, and square where «Corners» is None */

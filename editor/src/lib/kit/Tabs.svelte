@@ -2,8 +2,9 @@
   /* Word tabs in a sunk track, [id, words, tip?] each, the open one bold on the fill of what is chosen; `mark` draws what stands after a tab's words. */
   // `small` tabs swap the rows under them inside a window or a setting: they wrap, and take the accent when «Small tabs» says so.
   import { tick } from 'svelte';
+  import { ICONS } from '../icons.js';
   import { tabStep } from '../destinations.js';
-  let { tabs, value, label, onpick, small = false, idOf = undefined, controls = undefined, mark = undefined, class: own = '' } = $props();
+  let { tabs, value, label, onpick, small = false, idOf = undefined, controls = undefined, mark = undefined, views = false, menus = [], menu = undefined, opened = null, onrest = undefined, off = [], class: own = '' } = $props();
   let rowEl = $state(null);
 
   /** The row is one Tab stop: the arrow keys, Home and End move along it and open the tab they reach. */
@@ -17,6 +18,22 @@
   }
 </script>
 
+{#if views}
+<!-- What a bar shows in place of one another, each a button of its own. Only the buttons are `.kit`, so a menu under one keeps its own look -->
+<div class="tabs views {own}" role="group" aria-label={label}>
+  {#each tabs as [id, words, tip] (id)}
+    {@const on = id === value}
+    {@const opens = menus.includes(id)}
+    <!-- `menu` draws what opens under a view named in `menus`, `opened` is the open one, and `onrest` hears the pointer come and go -->
+    <!-- svelte-ignore a11y_no_static_element_interactions -->
+    <span class="view" onpointerenter={opens ? (e) => onrest?.(id, true, e) : undefined} onpointerleave={opens ? (e) => onrest?.(id, false, e) : undefined}>
+      <button type="button" class="kit" class:on aria-pressed={on} aria-expanded={opens && on ? opened === id : undefined} disabled={off.includes(id)} data-tip={tip ?? ''}
+        onclick={() => onpick(id)}>{words}{@render mark?.(id)}{#if opens}{@html ICONS.chevronDown}{/if}</button>
+      {#if opens && opened === id}{@render menu?.(id)}{/if}
+    </span>
+  {/each}
+</div>
+{:else}
 <div class="kit tabs {own}" class:small role="tablist" aria-label={label} bind:this={rowEl}>
   {#each tabs as [id, words, tip] (id)}
     {@const on = id === value}
@@ -24,6 +41,7 @@
       onclick={() => onpick(id)} onkeydown={onKey}>{words}{@render mark?.(id)}</button>
   {/each}
 </div>
+{/if}
 
 <style>
   .tabs {
@@ -75,7 +93,37 @@
     padding: 0 4px;
   }
 
-  :global(:root[data-admin-small-tabs='accent']) .tabs.small button.on {
+  .tabs.views {
+    display: inline-flex;
+    flex: none;
+    height: var(--urd-control);
+  }
+
+  .view {
+    position: relative;
+    display: flex;
+  }
+
+  .views button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 0;
+    padding: 0 10px;
+  }
+
+  .views button:has(> :global(svg)) {
+    padding-right: 6px;
+  }
+
+  .views button:disabled {
+    color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
+    background: transparent;
+    cursor: default;
+  }
+
+  :global(:root[data-admin-small-tabs='accent']) .tabs.small button.on,
+  :global(:root[data-admin-small-tabs='accent']) .tabs.views button.on {
     --urd-line: currentColor;
     --urd-line-in: -4px;
     --urd-color-quiet: currentColor;

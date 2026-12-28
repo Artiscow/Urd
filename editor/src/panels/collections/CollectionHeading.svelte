@@ -1,14 +1,15 @@
 <script>
-  /* The panel's heading in two columns while a collection is open: «Collections › name ▾», with the collection's ⋮ beside its name, never over the chosen entry. */
+  /* The panel's head in two columns while a collection is open: the way back to the collections, the collection picked by its name, and its ⋮. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';
   import { entryMatches } from '../../lib/collection-layout.js';
   import { liveTicks } from '../../lib/collection-bulk.js';
   import Dropdown from '../../lib/kit/Dropdown.svelte';
+  import PanelHead from '../../lib/kit/PanelHead.svelte';
   import CollectionMenu from './CollectionMenu.svelte';
-  import { adminIcon } from '$engine/admin-icons.js';
 
+  let { tools: panelTools = undefined, ...end } = $props();
   const ed = getContext('urd-editor');
   const view = $derived(ed.collectionsView[ed.panelCollection]);
   const options = $derived(ed.collectionIds.map((id) => [id, ed.collectionsView[id]?.name ?? id]));
@@ -20,7 +21,7 @@
     const left = ed.panelCollection;
     ed.panelCollection = null;
     ed.panelEntry = null;
-    queueMicrotask(() => document.querySelector(`.cl-collection[data-collection-id="${CSS.escape(left)}"]`)?.focus());
+    queueMicrotask(() => document.querySelector(`.cl-collection[data-collection-id="${CSS.escape(left)}"] .press`)?.focus());
   }
 
   function choose(id) {
@@ -30,74 +31,11 @@
   }
 </script>
 
-<!-- The heading itself stands for the screen reader; the controls around the name are a group of their own, since a heading holds no menu -->
-<h2 class="coll-heading-sr">{ta('panel.collections')}: {view?.name ?? ed.panelCollection}</h2>
-<div class="coll-heading" role="group" aria-label={ta('panel.collections')}>
-  <button type="button" class="coll-heading-up" data-tip={ta('tip.collections.back')} onclick={back}>{ta('panel.collections')}</button>
-  <span class="coll-heading-sep" aria-hidden="true">{@html adminIcon('chevronRight')}</span>
-  <span class="coll-heading-pick"><Dropdown compact value={ed.panelCollection} {options} title={ta('tip.collections.chooseCollection')} onchange={choose} /></span>
+<PanelHead name={view?.name ?? ed.panelCollection} back={{ name: ta('panel.collections'), go: back, tip: ta('tip.collections.back') }} {tools} {...end}>
+  {#snippet picker()}<Dropdown compact fit value={ed.panelCollection} {options} title={ta('tip.collections.chooseCollection')} onchange={choose} />{/snippet}
+</PanelHead>
+
+{#snippet tools()}
   <CollectionMenu id={ed.panelCollection} {ticks} {shownIds} onticks={(next) => (ed.panelTicks = next)} />
-</div>
-
-<style>
-  .coll-heading-sr {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    margin: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-
-  .coll-heading {
-    font-size: 0.95rem;
-    font-weight: 700;
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    min-width: 0;
-  }
-
-  /* «Collections» reads as the level above, small and dim, and leads back to it */
-  .coll-heading-up {
-    flex: none;
-    min-height: 0;
-    padding: 0.15em 0.3em;
-    font: inherit;
-    font-size: max(0.85em, var(--urd-text-small));
-    font-weight: 500;
-    color: var(--urd-color-quiet);
-    background: transparent;
-    border: 0;
-    border-radius: 5px;
-  }
-
-  .coll-heading-up:hover {
-    color: var(--urd-color-text);
-    background: var(--urd-wash-2);
-  }
-
-  .coll-heading-sep {
-    display: inline-flex;
-    flex: none;
-    color: var(--urd-color-quiet);
-  }
-
-  /* The collection's name as the heading's word, its arrow opening the picker */
-  .coll-heading-pick {
-    display: flex;
-    min-width: 0;
-  }
-
-  .coll-heading-pick :global(.dd-btn) {
-    font-size: inherit;
-    font-weight: 700;
-    border-radius: 6px;
-    padding: 0.15em 0.4em;
-  }
-
-  .coll-heading-pick :global(.dd-btn:hover) {
-    background: var(--urd-wash-2);
-  }
-</style>
+  {@render panelTools?.()}
+{/snippet}

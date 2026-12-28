@@ -249,7 +249,8 @@
     background: var(--urd-color-raised-hover);
   }
 
-  .row.pressed:has(> .press[aria-expanded='true']) {
+  /* The row whose menu is open, and the one whose place stands open beside the list (`aria-current` in `press`) */
+  .row.pressed:has(> .press:is([aria-expanded='true'], [aria-current='true'])) {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-chosen);
   }

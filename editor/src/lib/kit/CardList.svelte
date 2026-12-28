@@ -54,7 +54,7 @@
     </ListCard>
     {#if drag.at(i, 'after')}{@render slot()}{/if}
   {/each}
-  {#if onadd}<div><Button icon={ICONS.plus} onclick={onadd}>{addLabel.replace(/^\+\s*/, '')}</Button></div>{/if}
+  {#if onadd}<div><Button icon={ICONS.plus} onclick={onadd}>{addLabel}</Button></div>{/if}
 </div>
 
 <style>

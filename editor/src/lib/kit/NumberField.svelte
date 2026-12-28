@@ -1,11 +1,11 @@
 <script>
   /* A sunk field for a number to type or step, a `letter` or an `icon` before it and its unit after it; an arrow held down keeps stepping. */
-  // `scale` shows the number in another unit, while `onchange` gets the value's own; `field` marks the input for what looks it up by name.
+  // `scale` shows the number in another unit than `onchange` gets, `field` names the input, and `onstep` takes a step over, for several numbers at once.
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { typedNumber } from '../typed-number.js';
 
-  let { value, min = -Infinity, max = Infinity, step = 1, scale = 1, decimals = 0, unit = '', letter = '', icon = '', empty = undefined, label = '', title = undefined, disabled = false, wide = false, field = undefined, class: own = '', onchange = undefined } = $props();
+  let { value, min = -Infinity, max = Infinity, step = 1, scale = 1, decimals = 0, unit = '', letter = '', icon = '', empty = undefined, label = '', title = undefined, disabled = false, wide = false, field = undefined, class: own = '', onchange = undefined, oninput = undefined, onstep = undefined, onenter = undefined } = $props();
 
   let typing = $state(null);
 
@@ -20,24 +20,30 @@
   /** The most characters the field holds, its unit's among them, so that every number is read whole. */
   const chars = $derived(Math.max(Math.max(...[min, max].map((n) => (Number.isFinite(n) ? `${round(n * scale)}`.length : 0))) + (decimals ? decimals + 1 : 0) + unit.length + (letter || icon ? 2 : 0), empty?.length ?? 0));
 
-  /** A value in the display unit, held within the bounds, out in the value's own unit. */
+  /** A value in the display unit, held within the bounds, out in the value's own unit; says whether it was a new one. */
   function emit(display) {
     const clamped = Math.min(max * scale, Math.max(min * scale, display));
     const next = round(clamped) / scale;
-    if (next !== value) onchange?.(next);
+    if (next === value) return false;
+    onchange?.(next);
+    return true;
   }
 
   function stepBy(times) {
-    emit(round(from * scale) + times * step);
+    if (onstep) onstep(times);
+    else emit(round(from * scale) + times * step);
   }
 
+  /** Keeps what was typed; says whether it gave a new value. */
   function commitTyped() {
-    if (typing === null) return;
+    if (typing === null) return false;
     const words = typing;
     const n = typedNumber(words);
     typing = null;
-    if (n !== null) emit(n);
-    else if (empty !== undefined && !words.trim() && !none) onchange?.(null);
+    if (n !== null) return emit(n);
+    if (empty === undefined || words.trim() || none) return false;
+    onchange?.(null);
+    return true;
   }
 
   function onKey(event) {
@@ -47,7 +53,8 @@
       stepBy((event.key === 'ArrowUp' ? 1 : -1) * (event.shiftKey ? 10 : 1));
     } else if (event.key === 'Enter') {
       event.preventDefault();
-      commitTyped();
+      // `onenter` is told whether Enter gave a new value.
+      onenter?.(commitTyped());
     }
   }
 
@@ -76,7 +83,7 @@
 <span class="kit step-field field-frame {own}" class:wide class:off={disabled} style:--chars={chars}>
   {#if letter || icon}<span class="letter" aria-hidden="true">{#if icon}{@html icon}{:else}{letter}{/if}</span>{/if}
   <input type="text" inputmode="decimal" value={typing ?? shown} placeholder={empty} aria-label={label} data-tip={title ?? label} data-field={field} {disabled}
-    oninput={(e) => (typing = e.target.value)} onkeydown={onKey} onblur={commitTyped} />
+    oninput={(e) => { typing = e.target.value; oninput?.(typedNumber(typing)); }} onkeydown={onKey} onblur={commitTyped} />
   {#if unit && !none}<span class="unit" aria-hidden="true">{unit}</span>{/if}
   <span class="arrows">
     {@render arrow(1, ICONS.chevronUp, ta('ui.increase'))}

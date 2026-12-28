@@ -121,7 +121,7 @@
     <!-- Fallback when repo discovery is unavailable (local server / not logged in) -->
     <TextRow label={ta('lbl.pluginFolder')} placeholder={ta('ph.plugins.folder')} value={newPluginId} oninput={(e) => (newPluginId = e.target.value)} error={pluginError}
       onkeydown={(e) => e.key === 'Enter' && addPlugin()} />
-    <button class="ghost action" onclick={addPlugin} disabled={!newPluginId.trim()}>{ta('ui.addPlugin')}</button>
+    <Button icon={ICONS.plus} onclick={addPlugin} disabled={!newPluginId.trim()}>{ta('ui.addPlugin')}</Button>
   {/if}
 </div>
 

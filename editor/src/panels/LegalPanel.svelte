@@ -1,6 +1,7 @@
 <script>
   /* The Legal panel: who runs the site (site.contact), the privacy page and the terms of sale, a fold each with its state. */
   import { getContext, tick } from 'svelte';
+  import Button from '../lib/kit/Button.svelte';
   import Dropdown from '../lib/kit/Dropdown.svelte';
   import Fold from '../lib/kit/Fold.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
@@ -150,7 +151,7 @@
   <Fold id="privacy" surface="legal" title={ta('legal.group.privacy')} tip={ta('tip.legal.privacy')} value={privacyChip}>
     {@render pageChoice('privacy', ta('lbl.footerPrivacy'), ta('tip.footer.privacy'), siteDraft.footer?.privacyPage ?? '', setPrivacyPage, legal?.privacy.page)}
     {#if legal && !legal.privacy.page}
-      <button type="button" class="ghost action" data-tip={ta('tip.legal.makePage')} onclick={() => makePage('privacy')}>{@html ICONS.plus} {ta('ui.makePrivacyPage')}</button>
+      <Button icon={ICONS.plus} data-tip={ta('tip.legal.makePage')} onclick={() => makePage('privacy')}>{ta('ui.makePrivacyPage')}</Button>
     {/if}
     {#if legal?.privacy.cloudflare}
       <!-- Cloudflare counts the visits by itself: the privacy page tells it, and the «?» says how it is turned off -->
@@ -181,7 +182,7 @@
     <Fold id="terms" surface="legal" title={ta('legal.group.terms')} tip={ta('tip.legal.terms')} value={termsChip}>
       {@render pageChoice('terms', ta('settings.termsPage'), ta('tip.settings.termsPage'), siteDraft.site.commerce?.termsPage ?? '', setTermsPage, legal.terms.page)}
       {#if !legal.terms.page}
-        <button type="button" class="ghost action" data-tip={ta('tip.legal.makePage')} onclick={() => makePage('terms')}>{@html ICONS.plus} {ta('ui.makeTermsPage')}</button>
+        <Button icon={ICONS.plus} data-tip={ta('tip.legal.makePage')} onclick={() => makePage('terms')}>{ta('ui.makeTermsPage')}</Button>
       {/if}
     </Fold>
   {/if}

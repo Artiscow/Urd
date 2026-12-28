@@ -1,6 +1,7 @@
 <script>
   /* The Nav panel's «Announcement» fold: the strip above the menu, with its words, its link, how it goes away, its colours and its pages. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
@@ -71,8 +72,7 @@
   </Setting>
   <!-- The dismissal is remembered per browser, in the preview as on the published page, so the strip needs a way back while editing. -->
   {#if siteDraft.nav.announcement?.dismiss !== false}
-    <button class="ghost" data-tip={ta('tip.nav.announceShowAgain')}
-      onclick={() => bridge?.sendAnnounceReset()}>{ta('lbl.announceShowAgain')}</button>
+    <Button data-tip={ta('tip.nav.announceShowAgain')} onclick={() => bridge?.sendAnnounceReset()}>{ta('lbl.announceShowAgain')}</Button>
   {/if}
   <Setting key="color">
     <ColourRow label={ta('lbl.background')} title={ta('tip.nav.announceColor')} value={siteDraft.nav.announcement?.color ?? 'accent'} tokens={themeSwatches()}

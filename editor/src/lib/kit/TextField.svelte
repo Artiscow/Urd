@@ -1,13 +1,13 @@
 <script>
-  /* A sunk field to type words in, of one line, or of several with `lines`; `missing` marks one that waits to be filled in. The rest it is given goes to the field. */
+  /* A sunk field to type words in, of several lines with `lines`; `missing` marks one to fill in, and `mono` is for addresses. The rest goes to the field. */
   // The words typed stand until another `value` is given; `oninput` and `onchange` give them out.
-  let { value = '', lines = 1, invalid = false, missing = false, type = 'text', class: own = '', el = $bindable(null), ...rest } = $props();
+  let { value = '', lines = 1, invalid = false, missing = false, mono = false, type = 'text', class: own = '', el = $bindable(null), ...rest } = $props();
 </script>
 
 {#if lines > 1}
-  <textarea bind:this={el} {value} rows={lines} style:--lines={lines} class="kit text-field several {own}" class:missing aria-invalid={invalid || undefined} {...rest}></textarea>
+  <textarea bind:this={el} {value} rows={lines} style:--lines={lines} class="kit text-field several {own}" class:missing class:mono aria-invalid={invalid || undefined} {...rest}></textarea>
 {:else}
-  <input {type} bind:this={el} {value} class="kit text-field {own}" class:missing aria-invalid={invalid || undefined} {...rest} />
+  <input {type} bind:this={el} {value} class="kit text-field {own}" class:missing class:mono aria-invalid={invalid || undefined} {...rest} />
 {/if}
 
 <style>
@@ -26,6 +26,10 @@
     border: 1px solid var(--urd-color-edge);
     border-radius: var(--urd-radius-control);
     box-shadow: var(--urd-shadow-sunk);
+  }
+
+  .text-field.mono {
+    font-family: var(--urd-font-mono);
   }
 
   .text-field.several {

@@ -2,6 +2,7 @@
   /* The ribbon block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Tile from '../../lib/kit/Tile.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -146,9 +147,7 @@
       <Row over label={ta('lbl.ribbonSep')}>
         <div class="tile-grid cols-6" role="group" aria-label={ta('lbl.ribbonSep')}>
           {#each ribbonSepOptions() as [v, text] (v)}
-            <button type="button" class="tile" class:on={(selectedBlock.props.sep ?? 'dot') === v}
-              aria-pressed={(selectedBlock.props.sep ?? 'dot') === v} data-tip={text} aria-label={text}
-              onclick={() => setBlockProp('sep', v)}>{@html RIBBON_SEP_ICONS[v]}</button>
+            <Tile icon={RIBBON_SEP_ICONS[v]} chosen={(selectedBlock.props.sep ?? 'dot') === v} data-tip={text} aria-label={text} onclick={() => setBlockProp('sep', v)} />
           {/each}
         </div>
       </Row>

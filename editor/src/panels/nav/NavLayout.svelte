@@ -2,6 +2,7 @@
   /* The Nav panel's Layout and size fold: the menu's form, the floating form's look, where the items stand, the column, and the size step with its own values. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Tile from '../../lib/kit/Tile.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -84,8 +85,7 @@
   <Row over label={ta('lbl.navVariant')} title={ta('tip.nav.variant')}>
     <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.navVariant')}>
       {#each [['bar', ta('opt.navVariant.bar')], ['floating', ta('opt.navVariant.floating')], ['floating-square', ta('opt.navVariant.floatingSquare')], ['floating-tab', ta('opt.navVariant.floatingTab')], ['side-left', ta('opt.navVariant.sideLeft')], ['side-right', ta('opt.navVariant.sideRight')]] as [v, text] (v)}
-        <button type="button" class="tile" class:on={(siteDraft.nav.variant ?? 'bar') === v} aria-pressed={(siteDraft.nav.variant ?? 'bar') === v}
-          onclick={() => setNavVariant(v)}>{@html NAV_VARIANT_ICONS[v]}<span>{text}</span></button>
+        <Tile icon={NAV_VARIANT_ICONS[v]} chosen={(siteDraft.nav.variant ?? 'bar') === v} onclick={() => setNavVariant(v)}>{text}</Tile>
       {/each}
     </div>
   </Row>

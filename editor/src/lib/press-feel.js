@@ -12,8 +12,8 @@ export function pressFeelOf(raw) {
   return PRESS_FEELS.includes(raw) ? raw : 'ripple';
 }
 
-/** The controls a press reaches: a button or a ghost control, not disabled, outside the pickers that draw their own (as the shell's button rules). */
-export const PRESS_TARGET = 'button:not(:disabled), .ghost';
+/** The controls a press reaches: a button, or a label drawn as one for a file, not disabled, outside the pickers that draw their own (as the shell's button rules). */
+export const PRESS_TARGET = 'button:not(:disabled), .ghost, .btn, .icontile';
 const OWN_PRESS = '.dd, .cp, .gp, .mp, .dp-tile, .choice-seg';
 
 /** The control a pointer press landed on, or null. */

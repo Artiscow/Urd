@@ -4,9 +4,11 @@
   import { ta } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';
   import { ICONS } from '../../lib/icons.js';
+  import Button from '../../lib/kit/Button.svelte';
   import SearchField from '../../lib/kit/SearchField.svelte';
   import IconButton from '../../lib/kit/IconButton.svelte';
   import EmptyState from '../../lib/kit/EmptyState.svelte';
+  import TickBox from '../../lib/kit/TickBox.svelte';
   import { movable, entryMatches, entryPosition, afterRemoval, tableColumns, cellText } from '../../lib/collection-layout.js';
   import { liveTicks, tickRun, withTicks } from '../../lib/collection-bulk.js';
   import { reorderRows } from '../../lib/row-drag.js';
@@ -37,12 +39,6 @@
   const setTicks = (next) => { ed.panelTicks = next; };
   /** The row ticked last, where a run with Shift starts. */
   let anchor = null;
-  let headTick = $state(null);
-
-  // The head's box shows «some ticked» between none and all.
-  $effect(() => {
-    if (headTick) headTick.indeterminate = ticks.length > 0 && !allShown;
-  });
 
   function tickRow(entryId, event) {
     const on = !ticks.includes(entryId);
@@ -136,7 +132,7 @@
       <h2 class="ct-title">{view.name ?? id}</h2>
       <SearchField class="ct-search" bind:value={query} label={ta('ph.collections.find')} />
       <span class="ct-grow"></span>
-      <button class="ghost action ct-new" data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</button>
+      <Button icon={ICONS.plus} data-tip={ta('ui.addEntry')} onclick={newEntry}>{ta('ui.addEntry')}</Button>
       <CollectionMenu {id} {ticks} shownIds={rowIds} onticks={setTicks} />
       <IconButton icon={ICONS.cross} label={ta('tip.collections.closeTable')} onclick={close} />
     </div>
@@ -149,8 +145,7 @@
         <table class="ct-table">
           <thead>
             <tr>
-              <th class="ct-tick"><input type="checkbox" class="tick-box" bind:this={headTick} checked={allShown} aria-label={ta('tip.collections.tickShown')} data-tip={ta('tip.collections.tickShown')}
-                onclick={() => setTicks(allShown ? withTicks(ticks, rowIds, false) : withTicks(ticks, rowIds, true))} /></th>
+              <th class="ct-tick"><TickBox checked={allShown} some={ticks.length > 0 && !allShown} aria-label={ta('tip.collections.tickShown')} data-tip={ta('tip.collections.tickShown')} onclick={() => setTicks(allShown ? withTicks(ticks, rowIds, false) : withTicks(ticks, rowIds, true))} /></th>
               <th class="ct-pic"><span class="sr-only">{ta('collections.picture')}</span></th>
               <th>{ta('lbl.title')}</th>
               {#each columns as col (col.key)}<th class:num={col.numeric}>{ta(col.labelKey)}</th>{/each}
@@ -164,8 +159,7 @@
               <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
               <tr class:selected={entry?.id === en.id} class:ticked={ticks.includes(en.id)} data-entry-id={en.id} data-drag-id={canMove ? en.id : undefined}
                 data-tip={canMove ? ta('tip.collections.dragEntry') : undefined} {@attach drag.handle(en.id, canMove)} onclick={() => (ed.panelEntry = en.id)}>
-                <td class="ct-tick"><input type="checkbox" class="tick-box" checked={ticks.includes(en.id)} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })}
-                  data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })} onclick={(e) => { e.stopPropagation(); tickRow(en.id, e); }} /></td>
+                <td class="ct-tick"><TickBox checked={ticks.includes(en.id)} aria-label={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })} data-tip={ta('tip.collections.tickEntry', { name: ed.plainTitle(en.title) })} onclick={(e) => { e.stopPropagation(); tickRow(en.id, e); }} /></td>
                 <td class="ct-pic"><span class="ct-thumb" class:empty={!en.image}>{#if en.image}<img src={en.image} alt="" />{:else}{@html ICONS.image}{/if}</span></td>
                 <td class="ct-name"><button type="button" class="ct-open" data-entry-id={en.id} aria-current={entry?.id === en.id ? 'true' : undefined}
                   data-tip={ta('tip.collections.openEntry')} onkeydown={(e) => onRowKey(e, en.id)}
@@ -257,14 +251,6 @@
 
   /* An entry that moves is grabbed by its row */
   tr[data-drag-id] { cursor: grab; }
-
-  /* New entry stands as tall as the collection's menu and the close beside it, and as the search */
-  .ct-head .ct-new {
-    box-sizing: border-box;
-    height: 2rem;
-    min-height: 0;
-    padding: 0 0.8rem;
-  }
 
   .ct-body {
     display: grid;

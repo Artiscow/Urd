@@ -1,6 +1,7 @@
 <script>
   /* The contact block in the element menu: which of the Legal panel's contact details it shows, its design, the save button and the phone bar. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -43,7 +44,7 @@
         <SwitchRow label={ta(`contactPart.${part}`)} title={ta('tip.contact.part')} checked={shown.has(part)} onchange={(on) => togglePart(part, on)} />
       </Setting>
     {/each}
-    <button class="ghost action" onclick={editDetails}>{ta('ui.editSiteContact')}</button>
+    <Button onclick={editDetails}>{ta('ui.editSiteContact')}</Button>
     <!-- The map design's map: behind a cover until a visitor presses it, or with the page -->
     {#if design.geo}
       <Setting key="askFirst">

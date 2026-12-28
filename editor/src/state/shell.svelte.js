@@ -8,8 +8,9 @@ import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens,
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
 import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
-import { tick } from 'svelte';
+import { mount, tick, unmount } from 'svelte';
 import { ICONS } from '../lib/icons.js';
+import IconButton from '../lib/kit/IconButton.svelte';
 import { opensShortcuts, togglesGrid } from '../lib/shortcuts.js';
 import { GRID_LOOKS, gridLookOf } from '$engine/snap-model.js';
 import { GAP_LOOKS, GUIDE_COLOURS, GUIDE_STRENGTHS, SNAP_COLOURS, SHADES, gapLookOf, guideColourOf, guideStrengthOf, snapColourOf, siteColoursOf, schemeOf, nearColour, autoSnap } from '$engine/guide-colours.js';
@@ -366,10 +367,10 @@ async function init() {
 // The editor's own confirm(): a promise-based modal, one at a time.
 let confirmBox = $state(null);
 
-/** `sections`: several things to weigh, each under its heading ({heading, lines}); `danger`: the answer undoes much, and its button stands on the removal's red. */
-function askConfirm({ title, lines = [], sections = [], okLabel = ta('confirm.ok'), cancelLabel = ta('confirm.cancel'), danger = false }) {
+/** `sections` are things to weigh, each {heading, lines}; `danger` puts the answer on the removal's red, and `removes` draws the bin on it too. */
+function askConfirm({ title, lines = [], sections = [], okLabel = ta('confirm.ok'), cancelLabel = ta('confirm.cancel'), danger = false, removes = false }) {
   return new Promise((resolve) => {
-    confirmBox = { title, lines, sections, okLabel, cancelLabel, danger, resolve };
+    confirmBox = { title, lines, sections, okLabel, cancelLabel, danger, removes, resolve };
   });
 }
 
@@ -384,9 +385,9 @@ function askPrompt({ title, lines = [], value = '', placeholder = '', okLabel = 
  * Asks where the visitors of a deleted or hidden page's address go: the front page, a page from `options`, or nowhere.
  * Resolves with { to }, or null on cancel.
  */
-function askDestination({ title, lead, okLabel, options = [] }) {
+function askDestination({ title, lead, okLabel, removes = false, options = [] }) {
   return new Promise((resolve) => {
-    confirmBox = { title, lines: [], okLabel, cancelLabel: ta('confirm.cancel'), resolve, destination: { lead, choice: 'front', page: options[0]?.[0] ?? null, options } };
+    confirmBox = { title, lines: [], okLabel, removes, cancelLabel: ta('confirm.cancel'), resolve, destination: { lead, choice: 'front', page: options[0]?.[0] ?? null, options } };
   });
 }
 
@@ -545,7 +546,7 @@ function restKeep() {
 
 /** A press or the focus in a panel over the page pins it, so work in it is not closed by the pointer leaving; «Keep open» pins it by its own click. */
 function holdPanel(event) {
-  if (!activePanel || panelPinned || event?.target?.closest?.('.panel-keep')) return;
+  if (!activePanel || panelPinned || event?.target?.closest?.('.column-fold')) return;
   clearTimeout(restTimer);
   panelPinned = true;
 }
@@ -1168,34 +1169,39 @@ async function togglePanelGroups() {
   syncPanelFolds();
 }
 
+/** Each such button by the summary it stands in, taken away once its summary has left `root`, or every one without it. */
+const subFoldButtons = new Map();
+function dropSubFolds(root) {
+  for (const [summary, button] of subFoldButtons) {
+    if (root?.contains(summary)) continue;
+    subFoldButtons.delete(summary);
+    unmount(button);
+  }
+}
+
 // A group that holds sub-folds gets a fold-all button of its own in its summary row, kept up by an observer as groups come and go.
 function decorateSubFolds(root) {
+  dropSubFolds(root);
   for (const group of root.querySelectorAll('details.fold')) {
     const summary = group.querySelector(':scope > summary');
     if (!summary || summary.querySelector('.fold-sub')) continue;
     const subs = () => group.querySelectorAll(':scope > .fold-rows details.fold');
     if (!subs().length) continue;
-    const button = document.createElement('button');
-    button.type = 'button';
-    button.className = 'fold-sub fold-toggle';
-    button.innerHTML = ICONS.foldToggle;
-    const sync = () => {
-      const collapse = allOpen(subs());
-      button.classList.toggle('collapse', collapse);
-      button.dataset.tip = ta(collapse ? 'ui.collapseSub' : 'ui.expandSub');
-      button.setAttribute('aria-label', button.dataset.tip);
-    };
-    button.addEventListener('click', (event) => {
+    let collapse = $state(allOpen(subs()));
+    const sync = () => { collapse = allOpen(subs()); };
+    const onclick = (event) => {
       event.preventDefault();
       event.stopPropagation();
-      const open = !button.classList.contains('collapse');
+      const open = !collapse;
       group.open = true;
       subs().forEach((d) => { d.open = open; });
       sync();
-    });
+    };
     group.addEventListener('toggle', sync, true);
-    sync();
-    summary.querySelector('.turn').before(button);
+    subFoldButtons.set(summary, mount(IconButton, {
+      target: summary, anchor: summary.querySelector('.turn'),
+      props: { small: true, icon: ICONS.foldToggle, onclick, get class() { return `fold-sub fold-toggle${collapse ? ' collapse' : ''}`; }, get label() { return ta(collapse ? 'ui.collapseSub' : 'ui.expandSub'); } },
+    }));
   }
 }
 
@@ -1354,6 +1360,7 @@ export function effects() {
     return () => {
       observer.disconnect();
       el.removeEventListener('toggle', syncPanelFolds, true);
+      dropSubFolds();
       folds.spread = false;
     };
   });

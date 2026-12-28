@@ -98,7 +98,7 @@
     dropCapability(taken.blockId, id);
     await tick();
     const back = home.querySelector(`[data-cap-add="${id}"]`)
-      ?? (area ? home.querySelector(`.emenu-area[data-area="${area}"] .cap-add-btn`) : null)
+      ?? (area ? home.querySelector(`.emenu-area[data-area="${area}"] .cap-add-line > .btn`) : null)
       ?? home.querySelector('.cap-add-head');
     back?.focus();
   }

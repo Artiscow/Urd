@@ -332,7 +332,7 @@ test('every piece outside the kit stands on the list, and a file that has moved 
 });
 
 /** How many pieces the list holds of each kind, brought down with it. */
-const TOTALS = { button: 410, field: 23, tick: 14, opens: 47, look: 107 };
+const TOTALS = { button: 126, field: 2, tick: 2, opens: 47, look: 44 };
 
 test('the list only shrinks: its totals come down with it, and none goes up', () => {
   assert.deepEqual(totals(LEFT), TOTALS, 'fewer than TOTALS: bring them down; more: a piece was built by hand and written onto the list');

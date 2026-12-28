@@ -3,7 +3,7 @@
  */
 
 /** What is one thing to point at, whose tooltip covers all of it. */
-export const CONTROL = 'button, a[href], input, select, textarea, [role="button"], [role="switch"], [role="option"], [role="menuitem"], [role="tab"], [role="checkbox"], .ghost, .filepick, [data-tip-whole]';
+export const CONTROL = 'button, a[href], input, select, textarea, [role="button"], [role="switch"], [role="option"], [role="menuitem"], [role="tab"], [role="checkbox"], .ghost, .btn, .icontile, [data-tip-whole]';
 
 /**
  * Whether a row's tooltip shows for the pointer: anywhere on a control, a picture, a drawing or a preview, on words only where they stand, and nowhere else.

@@ -1,6 +1,7 @@
 <script>
   /* The background editor: the layers of a section, the nav or the footer, each with its settings; `bg` is the target (mutate, keyPrefix, keyId). */
   import { getContext } from 'svelte';
+  import Button from '../lib/kit/Button.svelte';
   import ColorPicker from '../lib/kit/ColorPicker.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
@@ -411,10 +412,7 @@
 
 {#snippet bgImageRows(bg, i, layer)}
   {#if (layer.props.source ?? 'upload') !== 'folder'}
-    <label class="ghost filepick" data-tip={ta('tip.bg.addImages')}>
-      {ta('ui.addImages')}
-      <input type="file" accept="image/*" multiple onchange={(e) => addBgGalleryImages(bg, i, e)} />
-    </label>
+    <Button icon={ICONS.plus} files={{ accept: 'image/*', multiple: true, onchange: (e) => addBgGalleryImages(bg, i, e) }} data-tip={ta('tip.bg.addImages')}>{ta('ui.addImages')}</Button>
     <ListEditor items={layer.props.images ?? []} label={ta('group.images')} key={(img, j) => j} card={(img) => ({ name: img.alt ?? '', src: img.src })}
       onmove={(from, to) => moveBgGalleryImage(bg, i, from, to)} onremove={(j) => removeBgGalleryImage(bg, i, j)}>
       {#snippet row(img, j)}
@@ -448,9 +446,7 @@
         : [['name', ta('opt.folderOrder.listed')], ['random', ta('opt.folderOrder.random')]]}
       onchange={(v) => setBgProp(bg, i, 'order', v)} />
     <NumberRow label={ta('lbl.folderMax')} title={ta('tip.bg.folderMax')} value={fp.folderMax ?? 24} min={1} max={60} onchange={(n) => setBgProp(bg, i, 'folderMax', n)} />
-    <button type="button" class="ghost action" disabled={!parsed} onclick={() => checkBgFolder(bg, i, layer)}>
-      {@html ICONS.eye} {ta('ui.checkFolder')}
-    </button>
+    <Button icon={ICONS.eye} disabled={!parsed} onclick={() => checkBgFolder(bg, i, layer)}>{ta('ui.checkFolder')}</Button>
     {#if folderStatus[folderKey(bg, i)]}
       <p class="folder-status" class:err={folderStatus[folderKey(bg, i)].err}>{folderStatus[folderKey(bg, i)].text}</p>
     {/if}
@@ -508,8 +504,7 @@
           {/if}
         </span>
       {/each}
-      <button class="ghost action" data-tip={ta('tip.bg.addStop')}
-        onclick={() => addGradStop(bg, i)}>{ta('ui.addStop')}</button>
+      <Button icon={ICONS.plus} data-tip={ta('tip.bg.addStop')} onclick={() => addGradStop(bg, i)}>{ta('ui.addStop')}</Button>
       {#if (g.kind ?? 'linear') === 'radial'}
         <SliderRow label={ta('lbl.centerX')} title={ta('tip.bg.centerX')} value={g.x ?? 0.5} min={0} max={1} step={0.01}
           scale={100} unit="%" oninput={(v) => setGradProp(bg, i, 'x', v)} />
@@ -557,10 +552,7 @@
       <SwitchRow label={ta('lbl.patternInvert')} title={ta('tip.bg.patternInvert')} checked={layer.props.invert === true} onchange={(on) => setBgProp(bg, i, 'invert', on)} />
     {:else if layer.type === 'image'}
       <span class="toolbar-row">
-        <label class="ghost filepick tb-grow" data-tip={ta('tip.webpAuto')}>
-          {layer.props.src ? ta('ui.changeImage') : ta('ui.chooseImage')}
-          <input type="file" accept="image/*" onchange={(e) => setBgImage(bg, i, e)} />
-        </label>
+        <Button class="tb-grow" files={{ accept: 'image/*', onchange: (e) => setBgImage(bg, i, e) }} data-tip={ta('tip.webpAuto')}>{layer.props.src ? ta('ui.changeImage') : ta('ui.chooseImage')}</Button>
         {#if layer.props.src}
           <IconButton icon={ICONS.pencil} label={ta('tip.bg.editImage')} onclick={() => editBgPicture(bg, i)} />
         {/if}
@@ -572,8 +564,8 @@
       <NumberRow label={ta('lbl.size')} title={ta('tip.bg.size')} value={layer.props.size ?? 1} min={0.1} max={4} step={5} scale={100} unit="%" onchange={(n) => setBgProp(bg, i, 'size', n)} />
       {#if !isTile}
         <div class="sizefill">
-          <button type="button" class="ghost" data-tip={ta('tip.bg.cover')} onclick={() => setBgFillSize(bg, i, layer, 'cover')}>{ta('ui.cover')}</button>
-          <button type="button" class="ghost" data-tip={ta('opt.fitFrame.contain')} onclick={() => setBgFillSize(bg, i, layer, 'contain')}>{ta('opt.fit.contain')}</button>
+          <Button data-tip={ta('tip.bg.cover')} onclick={() => setBgFillSize(bg, i, layer, 'cover')}>{ta('ui.cover')}</Button>
+          <Button data-tip={ta('opt.fitFrame.contain')} onclick={() => setBgFillSize(bg, i, layer, 'contain')}>{ta('opt.fit.contain')}</Button>
         </div>
         <Row over label={ta('lbl.position')} title={ta('tip.bg.position')}>
           <div class="focalpad" onpointerdown={(e) => startFocalDrag(e, bg, i, 'xy')}
@@ -636,10 +628,7 @@
             options={[['random', ta('opt.galleryPlace.random')], ['fixed', ta('opt.galleryPlace.fixed')]]}
             onchange={(v) => setBgProp(bg, i, 'seed', v === 'fixed' ? newSeed() : 0)} />
           {#if fixedSeed}
-            <button type="button" class="ghost action" data-tip={ta('tip.bg.photoSeed')}
-              onclick={() => setBgProp(bg, i, 'seed', newSeed())}>
-              {@html ICONS.shuffle} {ta('ui.shufflePhotos')}
-            </button>
+            <Button icon={ICONS.shuffle} data-tip={ta('tip.bg.photoSeed')} onclick={() => setBgProp(bg, i, 'seed', newSeed())}>{ta('ui.shufflePhotos')}</Button>
           {/if}
         {/if}
         <SliderRow label={ta('lbl.size')} title={ta('tip.bg.photoSize')} value={frameSize(gp.size, gstyle)} min={60} max={400} step={2}
@@ -690,14 +679,8 @@
       <SliderRow label={ta('lbl.strength')} title={ta('tip.bg.strength')} value={gp.opacity ?? 0.85} min={0.05} max={1} step={0.01}
         scale={100} unit="%" oninput={(v) => setBgProp(bg, i, 'opacity', v)} />
     {:else if layer.type === 'video'}
-      <label class="ghost filepick" data-tip={ta('tip.bg.videoFile')}>
-        {layer.props.src ? ta('ui.changeVideo') : ta('ui.chooseVideo')}
-        <input type="file" accept="video/mp4,video/webm" onchange={(e) => setBgVideo(bg, i, e)} />
-      </label>
-      <label class="ghost filepick" data-tip={ta('tip.bg.poster')}>
-        {layer.props.poster ? ta('ui.changeImage') : ta('ui.choosePoster')}
-        <input type="file" accept="image/*" onchange={(e) => setBgPoster(bg, i, e)} />
-      </label>
+      <Button files={{ accept: 'video/mp4,video/webm', onchange: (e) => setBgVideo(bg, i, e) }} data-tip={ta('tip.bg.videoFile')}>{layer.props.src ? ta('ui.changeVideo') : ta('ui.chooseVideo')}</Button>
+      <Button files={{ accept: 'image/*', onchange: (e) => setBgPoster(bg, i, e) }} data-tip={ta('tip.bg.poster')}>{layer.props.poster ? ta('ui.changeImage') : ta('ui.choosePoster')}</Button>
       <ChoiceRow label={ta('lbl.imageFit')} title={ta('tip.bg.fit')} value={layer.props.fit ?? 'cover'}
         options={[['cover', ta('opt.fit.cover')], ['contain', ta('opt.fit.contain')]]}
         onchange={(v) => setBgProp(bg, i, 'fit', v)} />
@@ -718,4 +701,4 @@
 <DropdownRow label={ta('lbl.newLayer')} title={ta('tip.bg.newLayer')} value={newBgType}
   options={BG_TYPES.map(([id, def]) => [id, def.labelKey ? ta(def.labelKey) : def.label])}
   onchange={(v) => (newBgType = v)} />
-<button class="ghost action" onclick={() => addBgLayer(bg, newBgType)}>{ta('ui.addLayer')}</button>
+<Button icon={ICONS.plus} onclick={() => addBgLayer(bg, newBgType)}>{ta('ui.addLayer')}</Button>

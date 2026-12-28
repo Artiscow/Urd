@@ -25,9 +25,10 @@
   import MarkPicker from '../../lib/kit/MarkPicker.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import AddedGroup from '../../lib/kit/AddedGroup.svelte';
+  import Button from '../../lib/kit/Button.svelte';
+  import Link from '../../lib/kit/Link.svelte';
   import { CAL_GRID_VIEWS, calShowsWeek } from '../capabilities.js';
   import { calDesign, calView, calOptionDefs, calOptions, calOptionShown, calStripe, calHasExcerpt, calDescription, calSwitcherViews, CAL_SWITCH_VIEWS, CAL_SWITCH_WEEKS, CAL_SWITCH_MONTHS, CAL_FIELDS, CAL_SIZE, calHasTextOverrides, calResetTexts, calPhoneView, calPhoneDesignDef, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
-  import { iconSvg } from '$engine/icons.js';
   import { fontChoices } from '$engine/fonts.js';
   import { ta, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { swatchCss } from '../../lib/swatch.js';
@@ -206,8 +207,7 @@
         <Setting own={Boolean(cal.color)} reset={() => setCalendarSource(i, { color: '' })}>
           <ColourRow label={ta('lbl.color')} title={ta('tip.calendar.sourceColor')} value={cal.color || 'accent'} tokens={themeSwatches()} onchange={(hex) => setCalendarSource(i, { color: hex ?? '' })} />
         </Setting>
-        <button type="button" class="ghost action" data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()}
-          onclick={() => saveCalendarToSite(i)}>{ta('calendar.saveToSite')}</button>
+        <Button data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()} onclick={() => saveCalendarToSite(i)}>{ta('calendar.saveToSite')}</Button>
       {/if}
     {/snippet}
   </ListEditor>
@@ -219,7 +219,7 @@
   {#if !siteCalendars().length}
     <span class="field-note">{ta('calendar.siteSourcesNone')}</span>
   {/if}
-  <button type="button" class="linkish" onclick={() => ed.openPanel('site', { calendars: true })}>{ta('calendar.editSiteCalendars')}</button>
+  <Link onclick={() => ed.openPanel('site', { calendars: true })}>{ta('calendar.editSiteCalendars')}</Link>
   {/snippet}
   {#snippet calViewGroup()}
   <!-- A design with a view of its own (Style) fixes the view -->
@@ -347,10 +347,7 @@
   <Setting own={selectedBlock.props.emptyIcon != null && selectedBlock.props.emptyIcon !== 'calendar'} reset={() => setBlockProp('emptyIcon', undefined)}>
     <Row label={ta('calendar.emptyIcon')}>
       <MarkPicker iconsOnly icon={selectedBlock.props.emptyIcon === 'none' ? '' : (selectedBlock.props.emptyIcon ?? 'calendar')}
-        klass="lbtn-mark" label={ta('tip.calendar.emptyIcon')}
-        onpick={(mark) => setBlockProp('emptyIcon', mark.icon || 'none')}>
-        {#if selectedBlock.props.emptyIcon !== 'none'}{@html iconSvg(selectedBlock.props.emptyIcon ?? 'calendar') || iconSvg('calendar')}{/if}
-      </MarkPicker>
+        label={ta('tip.calendar.emptyIcon')} onpick={(mark) => setBlockProp('emptyIcon', mark.icon || 'none')} />
     </Row>
   </Setting>
   {/snippet}
@@ -395,7 +392,7 @@
   <AddedGroup id="cal-notice">{@render calNotice()}</AddedGroup>
   <!-- The design's words are rewritten by clicking them in the preview; this puts the defaults back and the removed lines too, keeping the announcement's own words -->
   {#if calHasTextOverrides(calDesign(selectedBlock.props.design), selectedBlock.props.texts)}
-    <AreaFoot><button type="button" class="ghost action" data-tip={ta('tip.calendar.resetTexts')} onclick={() => setBlockProp('texts', calResetTexts(selectedBlock.props.texts))}>{ta('calendar.resetTexts')}</button></AreaFoot>
+    <AreaFoot><Button data-tip={ta('tip.calendar.resetTexts')} onclick={() => setBlockProp('texts', calResetTexts(selectedBlock.props.texts))}>{ta('calendar.resetTexts')}</Button></AreaFoot>
   {/if}
 {:else if area === 'style'}
   {@const calDef = calDesign(selectedBlock.props.design)}

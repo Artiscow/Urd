@@ -6,6 +6,7 @@
   import { ICONS } from './icons.js';
   import { PART_KINDS } from './part-kinds.js';
   import { rowMotion } from './motion.svelte.js';
+  import Button from './kit/Button.svelte';
   import IconButton from './kit/IconButton.svelte';
   let { rows, docOf = () => null, whenOf = (iso) => iso, themeStyle = '', onopen, onremove, onlook = null, ontab = null, onkeep = null, online = null, changesOf = null, lineText = (line) => line.kind, opened = $bindable(null) } = $props();
   /** The most lines of what changed a row lists; the rest are counted. */
@@ -78,22 +79,22 @@
             <div class="saved-both">
               <span>{ta('drafts.changedHere', { name: nameOf(row) })}</span>
               <span class="saved-acts">
-                {#if lookable(row)}<button type="button" class="ghost saved-act" onclick={() => onlook(row, { both: true })}>{ta('drafts.lookBoth')}</button>{/if}
-                {#if onkeep && row.kind === 'page'}<button type="button" class="ghost saved-act" onclick={() => onkeep(row)}>{ta('drafts.keepBoth')}</button>{/if}
-                <button type="button" class="ghost saved-act" data-tip={ta('tip.saved.openMine')} onclick={() => onopen(row)}>{row.device ? ta('drafts.useFrom', { from: row.device }) : ta('saved.use')}</button>
+                {#if lookable(row)}<Button onclick={() => onlook(row, { both: true })}>{ta('drafts.lookBoth')}</Button>{/if}
+                {#if onkeep && row.kind === 'page'}<Button onclick={() => onkeep(row)}>{ta('drafts.keepBoth')}</Button>{/if}
+                <Button data-tip={ta('tip.saved.openMine')} onclick={() => onopen(row)}>{row.device ? ta('drafts.useFrom', { from: row.device }) : ta('saved.use')}</Button>
               </span>
             </div>
           {/if}
           <div class="saved-acts">
             {#if lookable(row)}
-              <button type="button" class="ghost saved-act" onclick={() => onlook(row, {})}>{ta('drafts.look')}</button>
-              <button type="button" class="ghost saved-act" onclick={() => onlook(row, { phone: true })}>{ta('drafts.lookPhone')}</button>
+              <Button onclick={() => onlook(row, {})}>{ta('drafts.look')}</Button>
+              <Button onclick={() => onlook(row, { phone: true })}>{ta('drafts.lookPhone')}</Button>
             {/if}
-            {#if ontab && row.kind === 'page'}<button type="button" class="ghost saved-act" onclick={() => ontab(row)}>{ta('drafts.newTab')}</button>{/if}
+            {#if ontab && row.kind === 'page'}<Button onclick={() => ontab(row)}>{ta('drafts.newTab')}</Button>{/if}
             {#if row.here === 'same'}
               <span class="saved-here">{@html ICONS.check}{ta('saved.heldHere')}</span>
             {:else if row.here === 'none' || row.here === 'behind'}
-              <button type="button" class="ghost saved-open" data-tip={ta('tip.saved.open')} onclick={() => onopen(row)}>{ta('saved.open')}</button>
+              <Button data-tip={ta('tip.saved.open')} onclick={() => onopen(row)}>{ta('saved.open')}</Button>
             {/if}
             <IconButton icon={ICONS.bin} danger armed={armed === row.part} label={armed === row.part ? ta('saved.removeArmed') : ta('saved.remove', { name: nameOf(row) })} onclick={() => pressBin(row)} />
           </div>
@@ -288,15 +289,6 @@
     padding: 0.5rem;
     border: 1px dashed color-mix(in srgb, var(--urd-color-mark) 55%, transparent);
     border-radius: 8px;
-    font-size: 0.8rem;
-  }
-
-  .saved-act:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)),
-  .saved-open:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    flex: none;
-    width: auto;
-    min-height: 1.8rem;
-    padding: 0 0.7rem;
     font-size: 0.8rem;
   }
 

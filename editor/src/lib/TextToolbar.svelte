@@ -5,8 +5,11 @@
   import { fontChoices } from '$engine/fonts.js';
   import { SIZE_MIN, SIZE_MAX, LINE_HEIGHTS } from '$engine/text-typo.js';
   import { GLYPH_CATEGORIES, readRecentGlyphs, saveRecentGlyph } from '$engine/glyphs.js';
+  import Button from './kit/Button.svelte';
   import Dropdown from './kit/Dropdown.svelte';
   import ColorPicker from './kit/ColorPicker.svelte';
+  import IconButton from './kit/IconButton.svelte';
+  import NumberField from './kit/NumberField.svelte';
   import { placeClearOf } from './menu-place.js';
   import { chromeZoom } from './chrome-zoom.js';
   import { textBarState as bar } from '../state/text-bar.svelte.js';
@@ -17,8 +20,6 @@
 
   const ed = getContext('urd-editor');
 
-  const MINUS = adminIcon('minus');
-  const PLUS = adminIcon('plus');
   const PALETTE = adminIcon('textColour');
   const SPACING = adminIcon('lineHeight');
   const OUTDENT = adminIcon('outdent');
@@ -48,9 +49,8 @@
   let h = $state(0);
   /** The sub-row standing open under the bar's rows: the colours, the spacing or the glyphs. */
   let sub = $state(null);
-  /** Whether the size field is being typed in, and the size it showed as it took the focus, kept while it is typed in so the selection's size does not write over it. */
-  let sizeFocus = $state(false);
-  let sizeHeld = $state('');
+  /** The letter spacing last given here, for the field to step from; the selection's own is not known. */
+  let letterSpacing = $state(null);
   /** The colour and the highlight last picked here, which the pickers open on where the selection's own are not known. */
   let ownColour = $state('#ffffff');
   let ownHighlight = $state('#ffe066');
@@ -143,6 +143,7 @@
   $effect(() => {
     void bar.blockId;
     sub = null;
+    letterSpacing = null;
   });
 
   $effect(() => {
@@ -180,17 +181,10 @@
   const toggle = (name) => { sub = sub === name ? null : name; };
   const pressed = (cmd) => Boolean(sel?.marks?.[cmd]);
 
-  function sizeKey(event) {
-    if (event.key !== 'Enter') return;
-    event.preventDefault();
-    bar.run('size', event.currentTarget.value.trim(), true);
-  }
-
-  function letterKey(event) {
-    if (event.key !== 'Enter') return;
-    event.preventDefault();
-    bar.run('letterSpacing', event.currentTarget.value.trim(), true);
-  }
+  /** Whether the focus stands in the bar, where a step by the keys leaves it; an arrow pressed with the mouse leaves it in the text. */
+  const inBar = () => Boolean(barEl?.contains(document.activeElement));
+  /** The focus back to the text, for the owner to go on typing. */
+  const toText = () => bar.run('focus', null, true);
 
   function glyph(value) {
     bar.run('glyph', value, true);
@@ -211,47 +205,43 @@
         <span class="tb-pick"><Dropdown value={sel.font} options={fonts} title={ta('tt.fontTitle')} onchange={(v) => bar.run('font', v, true)} /></span>
       </span>
       <span class="tb-group">
-        <button type="button" data-tip={ta('tt.sizeMinus')} aria-label={ta('tt.sizeMinus')} onclick={() => bar.run('sizeStep', -1, true)}>{@html MINUS}</button>
-        <input class="tb-num tb-size" type="number" min={SIZE_MIN} max={SIZE_MAX} step="1" data-tip={ta('tt.sizeTitle')} aria-label={ta('tt.sizeTitle')}
-          value={sizeFocus ? sizeHeld : (sel.size ?? '')}
-          onfocus={() => { sizeHeld = sel.size ?? ''; sizeFocus = true; }} onblur={() => (sizeFocus = false)}
-          onchange={(e) => bar.run('size', e.currentTarget.value.trim())} onkeydown={sizeKey} />
-        <button type="button" data-tip={ta('tt.sizePlus')} aria-label={ta('tt.sizePlus')} onclick={() => bar.run('sizeStep', 1, true)}>{@html PLUS}</button>
+        <NumberField min={SIZE_MIN} max={SIZE_MAX} empty="" value={sel.size} label={ta('tt.sizeTitle')}
+          onchange={(n) => bar.run('size', n ?? '')} onstep={(n) => bar.run('sizeStep', n, !inBar())} onenter={toText} />
       </span>
     </div>
     <div class="tb-row">
       <span class="tb-group">
-        <button type="button" class:on={pressed('bold')} aria-pressed={pressed('bold')} data-tip={ta('tt.bold')} aria-label={ta('tt.bold')} onclick={() => bar.run('mark', 'bold', true)}>{@html adminIcon('bold')}</button>
-        <button type="button" class:on={pressed('italic')} aria-pressed={pressed('italic')} data-tip={ta('tt.italic')} aria-label={ta('tt.italic')} onclick={() => bar.run('mark', 'italic', true)}>{@html adminIcon('italic')}</button>
-        <button type="button" class:on={pressed('underline')} aria-pressed={pressed('underline')} data-tip={ta('tt.underline')} aria-label={ta('tt.underline')} onclick={() => bar.run('mark', 'underline', true)}>{@html adminIcon('underline')}</button>
-        <button type="button" class:on={pressed('strikeThrough')} aria-pressed={pressed('strikeThrough')} data-tip={ta('tt.strike')} aria-label={ta('tt.strike')} onclick={() => bar.run('mark', 'strikeThrough', true)}>{@html adminIcon('strike')}</button>
-        <button type="button" class:on={pressed('superscript')} aria-pressed={pressed('superscript')} data-tip={ta('tt.superscript')} aria-label={ta('tt.superscript')} onclick={() => bar.run('mark', 'superscript', true)}>{@html SUP}</button>
-        <button type="button" class:on={pressed('subscript')} aria-pressed={pressed('subscript')} data-tip={ta('tt.subscript')} aria-label={ta('tt.subscript')} onclick={() => bar.run('mark', 'subscript', true)}>{@html SUB}</button>
+        <IconButton quiet icon={adminIcon('bold')} label={ta('tt.bold')} pressed={pressed('bold')} onclick={() => bar.run('mark', 'bold', true)} />
+        <IconButton quiet icon={adminIcon('italic')} label={ta('tt.italic')} pressed={pressed('italic')} onclick={() => bar.run('mark', 'italic', true)} />
+        <IconButton quiet icon={adminIcon('underline')} label={ta('tt.underline')} pressed={pressed('underline')} onclick={() => bar.run('mark', 'underline', true)} />
+        <IconButton quiet icon={adminIcon('strike')} label={ta('tt.strike')} pressed={pressed('strikeThrough')} onclick={() => bar.run('mark', 'strikeThrough', true)} />
+        <IconButton quiet icon={SUP} label={ta('tt.superscript')} pressed={pressed('superscript')} onclick={() => bar.run('mark', 'superscript', true)} />
+        <IconButton quiet icon={SUB} label={ta('tt.subscript')} pressed={pressed('subscript')} onclick={() => bar.run('mark', 'subscript', true)} />
       </span>
       <span class="tb-group">
-        <button type="button" class:on={sub === 'colour'} data-tip={ta('tt.colors')} aria-label={ta('tt.colors')} aria-expanded={sub === 'colour'} onclick={() => toggle('colour')}>{@html PALETTE}</button>
+        <IconButton quiet icon={PALETTE} label={ta('tt.colors')} expanded={sub === 'colour'} onclick={() => toggle('colour')} />
       </span>
       <span class="tb-group">
         {#each ALIGNS as [cmd, key, icon] (cmd)}
-          <button type="button" class:on={pressed(cmd)} aria-pressed={pressed(cmd)} data-tip={ta(key)} aria-label={ta(key)} onclick={() => bar.run('mark', cmd, true)}>{@html icon}</button>
+          <IconButton quiet icon={icon} label={ta(key)} pressed={pressed(cmd)} onclick={() => bar.run('mark', cmd, true)} />
         {/each}
-        <button type="button" class:on={sub === 'spacing'} data-tip={ta('tt.spacing')} aria-label={ta('tt.spacing')} aria-expanded={sub === 'spacing'} onclick={() => toggle('spacing')}>{@html SPACING}</button>
+        <IconButton quiet icon={SPACING} label={ta('tt.spacing')} expanded={sub === 'spacing'} onclick={() => toggle('spacing')} />
       </span>
     </div>
     <div class="tb-row">
       <span class="tb-group">
-        <button type="button" class:on={pressed('insertUnorderedList')} aria-pressed={pressed('insertUnorderedList')} data-tip={ta('tt.ul')} aria-label={ta('tt.ul')} onclick={() => bar.run('mark', 'insertUnorderedList', true)}>{@html UL}</button>
-        <button type="button" class:on={pressed('insertOrderedList')} aria-pressed={pressed('insertOrderedList')} data-tip={ta('tt.ol')} aria-label={ta('tt.ol')} onclick={() => bar.run('mark', 'insertOrderedList', true)}>{@html OL}</button>
-        <button type="button" data-tip={ta('tt.outdent')} aria-label={ta('tt.outdent')} onclick={() => bar.run('indent', -1, true)}>{@html OUTDENT}</button>
-        <button type="button" data-tip={ta('tt.indent')} aria-label={ta('tt.indent')} onclick={() => bar.run('indent', 1, true)}>{@html INDENT}</button>
+        <IconButton quiet icon={UL} label={ta('tt.ul')} pressed={pressed('insertUnorderedList')} onclick={() => bar.run('mark', 'insertUnorderedList', true)} />
+        <IconButton quiet icon={OL} label={ta('tt.ol')} pressed={pressed('insertOrderedList')} onclick={() => bar.run('mark', 'insertOrderedList', true)} />
+        <IconButton quiet icon={OUTDENT} label={ta('tt.outdent')} onclick={() => bar.run('indent', -1, true)} />
+        <IconButton quiet icon={INDENT} label={ta('tt.indent')} onclick={() => bar.run('indent', 1, true)} />
       </span>
       <span class="tb-group">
-        <button type="button" class:on={sel.quote} aria-pressed={Boolean(sel.quote)} data-tip={ta('tt.quote')} aria-label={ta('tt.quote')} onclick={() => bar.run('quote', null, true)}>{@html QUOTE}</button>
-        <button type="button" class:on={sub === 'glyph'} data-tip={ta('tt.glyphs')} aria-label={ta('tt.glyphs')} aria-expanded={sub === 'glyph'} onclick={() => toggle('glyph')}>{@html GLYPH}</button>
+        <IconButton quiet icon={QUOTE} label={ta('tt.quote')} pressed={Boolean(sel.quote)} onclick={() => bar.run('quote', null, true)} />
+        <IconButton quiet icon={GLYPH} label={ta('tt.glyphs')} expanded={sub === 'glyph'} onclick={() => toggle('glyph')} />
       </span>
       <span class="tb-group">
-        <button type="button" data-tip={ta('tt.link')} aria-label={ta('tt.link')} disabled={!sel.linkable} onclick={() => bar.run('link')}>{@html LINK}</button>
-        <button type="button" data-tip={ta('tt.clearFormat')} aria-label={ta('tt.clearFormat')} onclick={() => bar.run('clear', null, true)}>{@html CLEAR}</button>
+        <IconButton quiet icon={LINK} label={ta('tt.link')} disabled={!sel.linkable} onclick={() => bar.run('link')} />
+        <IconButton quiet icon={CLEAR} label={ta('tt.clearFormat')} onclick={() => bar.run('clear', null, true)} />
       </span>
     </div>
     </div>
@@ -262,34 +252,35 @@
         <button type="button" class="tb-swatch pic" style="background: {swatch('accent')}" data-tip={ta('tt.accentColorTheme')} aria-label={ta('tt.accentColorTheme')} onclick={() => bar.run('colour', 'accent', true)}></button>
         <ColorPicker value={sel.colour || ownColour} tokens={ed.themeSwatches()} label={ta('tt.customTextColor')} onchange={(v) => { ownColour = v; bar.run('colour', v); }} />
         <span class="tb-sep" aria-hidden="true"></span>
-        <button type="button" data-tip={ta('tt.hlAccent')} aria-label={ta('tt.hlAccent')} onclick={() => bar.run('highlight', 'accent', true)}><span class="tb-hl" style="background: {swatch('accent')}; color: {accentInk()}">{@html HL_A}</span></button>
+        <IconButton quiet label={ta('tt.hlAccent')} onclick={() => bar.run('highlight', 'accent', true)}><span class="tb-hl" style="background: {swatch('accent')}; color: {accentInk()}">{@html HL_A}</span></IconButton>
         <ColorPicker value={sel.highlight || ownHighlight} tokens={ed.themeSwatches()} label={ta('tt.hlCustom')} onchange={(v) => { ownHighlight = v; bar.run('highlight', v); }} />
-        <button type="button" data-tip={ta('tt.hlNone')} aria-label={ta('tt.hlNone')} onclick={() => bar.run('highlight', '', true)}><span class="tb-hl tb-hl-none">{@html HL_A}</span></button>
+        <IconButton quiet label={ta('tt.hlNone')} onclick={() => bar.run('highlight', '', true)}><span class="tb-hl tb-hl-none">{@html HL_A}</span></IconButton>
       </div>
     {:else if sub === 'spacing'}
       <div class="tb-sub tb-spacing" transition:rowMotion>
         <span class="tb-label">{ta('tt.lineHeight')}</span>
         {#each LINE_HEIGHTS as [value] (value)}
           {@const label = value ? lhFormat.format(Number(value)) : ta('common.inherit')}
-          <button type="button" class="tb-lh" data-tip={value ? ta('tt.lineHeightN', { label }) : ta('tt.inheritLh')} onclick={() => bar.run('lineHeight', value, true)}>{label}</button>
+          <Button small data-tip={value ? ta('tt.lineHeightN', { label }) : ta('tt.inheritLh')} onclick={() => bar.run('lineHeight', value, true)}>{label}</Button>
         {/each}
         <span class="tb-sep" aria-hidden="true"></span>
         <span class="tb-label">{ta('tt.letterSpacing')}</span>
-        <input class="tb-num" type="number" min="-2" max="10" step="0.1" placeholder={ta('common.inherit')} data-tip={ta('tt.letterSpacingTitle')} aria-label={ta('tt.letterSpacingTitle')}
-          onchange={(e) => bar.run('letterSpacing', e.currentTarget.value.trim())} onkeydown={letterKey} />
+        <!-- The number stays as the selection moves on, so Enter gives it to the words selected now -->
+        <NumberField min={-2} max={10} step={0.1} decimals={1} empty={ta('common.inherit')} value={letterSpacing} label={ta('tt.letterSpacingTitle')}
+          onchange={(n) => { letterSpacing = n; bar.run('letterSpacing', n ?? ''); }} onenter={(isNew) => (isNew ? toText() : bar.run('letterSpacing', letterSpacing ?? '', true))} />
       </div>
     {:else if sub === 'glyph'}
       <div class="tb-sub tb-glyphs" transition:rowMotion>
         {#if recent.length}
           <div class="tb-glyphhead">{ta('common.recent')}</div>
           <div class="tb-glyphgrid">
-            {#each recent as g, i (`${g}-${i}`)}<button type="button" data-tip={ta('tt.insert')} onclick={() => glyph(g)}>{g}</button>{/each}
+            {#each recent as g, i (`${g}-${i}`)}<Button kind="quiet" data-tip={ta('tt.insert')} onclick={() => glyph(g)}>{g}</Button>{/each}
           </div>
         {/if}
         {#each GLYPH_CATEGORIES as [name, glyphs] (name)}
           <div class="tb-glyphhead">{ta(name)}</div>
           <div class="tb-glyphgrid">
-            {#each glyphs.split(' ') as g, i (`${g}-${i}`)}<button type="button" data-tip={ta('tt.insert')} onclick={() => glyph(g)}>{g}</button>{/each}
+            {#each glyphs.split(' ') as g, i (`${g}-${i}`)}<Button kind="quiet" data-tip={ta('tt.insert')} onclick={() => glyph(g)}>{g}</Button>{/each}
           </div>
         {/each}
       </div>
@@ -355,36 +346,6 @@
     border-left-color: transparent;
   }
 
-  .text-bar button {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 26px;
-    height: 26px;
-    padding: 0 5px;
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    border: 0;
-    border-radius: 5px;
-    cursor: pointer;
-  }
-
-  .text-bar button:hover:not(:disabled) {
-    background: color-mix(in srgb, currentColor 12%, transparent);
-  }
-
-  .text-bar button:disabled {
-    opacity: 0.4;
-    cursor: default;
-  }
-
-  /* A tool the selection stands in (bold, an alignment, a list) or a sub-row standing open: the admin's accent rings it */
-  .text-bar button.on {
-    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-accent) 75%, currentColor);
-  }
-
   /* A choice in the bar shows its whole name, never cut short */
   .tb-pick {
     flex: none;
@@ -392,39 +353,6 @@
 
   .tb-pick :global(.dd-btn) {
     width: max-content;
-    min-height: 26px;
-    padding: 0.3em 0.5em;
-    font: 600 var(--urd-text-small)/1.2 var(--urd-font-ui);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
-  }
-
-  /* The number fields (size, letter spacing): an empty field takes the theme's */
-  .tb-num {
-    width: 4em;
-    padding: 3px 4px;
-    font: 400 var(--urd-text-small)/1.3 var(--urd-font-ui);
-    color: inherit;
-    background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
-    box-shadow: var(--urd-shadow-sunk);
-    border-radius: 5px;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .tb-size {
-    width: 3.2em;
-    text-align: center;
-    appearance: textfield;
-  }
-
-  .tb-size::-webkit-outer-spin-button,
-  .tb-size::-webkit-inner-spin-button {
-    appearance: none;
-    margin: 0;
   }
 
   .tb-colours,
@@ -435,14 +363,14 @@
     gap: 4px 6px;
   }
 
-  .text-bar .tb-swatch {
+  .tb-swatch {
     width: 20px;
-    min-width: 20px;
     height: 20px;
     padding: 0;
     border-radius: 50%;
     border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
     --pic-edge: 1px;
+    cursor: pointer;
   }
 
   .tb-hl {
@@ -474,12 +402,6 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .text-bar .tb-lh {
-    min-width: 0;
-    padding: 0 6px;
-    font-weight: 400;
-  }
-
   .tb-glyphs {
     max-height: 220px;
     overflow-y: auto;
@@ -491,12 +413,7 @@
 
   .tb-glyphgrid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(28px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
     gap: 2px;
-  }
-
-  .tb-glyphgrid button {
-    font-size: 15px;
-    font-weight: 400;
   }
 </style>

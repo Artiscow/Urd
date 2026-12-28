@@ -9,19 +9,20 @@
   import { timeAgo } from '../lib/time-ago.js';
   import { thumbThemeStyle } from '../lib/thumb-theme.js';
   import { menuMotion, rowMotion } from '../lib/motion.svelte.js';
+  import Button from '../lib/kit/Button.svelte';
   import Window from '../lib/kit/Window.svelte';
   import SavedRows from '../lib/SavedRows.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import EmptyState from '../lib/kit/EmptyState.svelte';
+  import Link from '../lib/kit/Link.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
+  import Tabs from '../lib/kit/Tabs.svelte';
+  import TickBox from '../lib/kit/TickBox.svelte';
   const ed = getContext('urd-editor');
 
-  /** The three tabs, each with the colour of where its changes stand. */
-  const TABS = [
-    { id: 'browser', word: 'drafts.tab.browser', tone: 'browser' },
-    { id: 'saved', word: 'saved.band.saved', tone: 'saved' },
-    { id: 'live', word: 'drafts.tab.live', tone: 'live' },
-  ];
+  /** The three tabs, by where a change stands. */
+  const TABS = [['browser', ta('drafts.tab.browser')], ['saved', ta('saved.band.saved')], ['live', ta('drafts.tab.live')]];
 
   let windowEl = $state(null);
   /** The parts that stand in this browser alone. */
@@ -67,17 +68,6 @@
     const with_ = by && ed.savedRows.find((r) => r.part === by);
     if (by) words.push(by === 'moves' ? ta('publish.forced.moves') : ta('publish.forced', { name: with_ ? nameOf(with_) : by }));
     return words.filter(Boolean).join(' · ');
-  }
-
-  /** The tabs: the arrow keys move between them, as a tab list's do. */
-  function tabKeys(event) {
-    const at = TABS.findIndex((t) => t.id === ed.draftsTab);
-    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
-    if (!step) return;
-    event.preventDefault();
-    const next = TABS[(at + step + TABS.length) % TABS.length];
-    ed.showDraftsTab(next.id);
-    tick().then(() => windowEl?.querySelector(`[data-tab="${next.id}"]`)?.focus());
   }
 
   /** «Save ticked…» opens the note's field in its place; as it closes, the focus returns to the button, or to the window's tab when nothing is left. */
@@ -230,6 +220,12 @@
   });
 </script>
 
+{#snippet standing(id)}
+  <!-- How many changes stand there, and the mark while a saved draft is new -->
+  {@const n = id === 'browser' ? ed.draftsWaiting : id === 'saved' ? ed.draftsSaved : 0}
+  {#if n}<span class="dw-n">{n}</span>{/if}{#if id === 'saved' && ed.draftsFresh}<span class="update-dot legal-dot update-dot-inline" aria-hidden="true"></span>{/if}
+{/snippet}
+
 {#if ed.draftsOpen}
   <Window name={ta('panel.drafts')} place={ed.draftsPlace} anchor={ed.draftsAnchor} onmove={ed.moveDrafts} onclose={() => ed.closeDrafts()} bare class="drafts-window" bind:el={windowEl}>
     {#snippet aside()}<span class="wip-tag" data-tip={ta('drafts.wipTip')}>{ta('drafts.wip')}</span>{/snippet}
@@ -252,23 +248,14 @@
           <div class="dw-name-row">
             <span class="dw-name-sign" aria-hidden="true">{@html ICONS.device_laptop}</span>
             <span class="dw-name-word" aria-hidden="true">{ta('drafts.thisBrowser')}</span>
-            <input bind:this={nameEl} bind:value={nameText} maxlength="40" placeholder={ta('drafts.namePlaceholder')} aria-label={ta('drafts.thisBrowser')} onblur={keepName}
-              onkeydown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); nameText = ed.browserName; nameEl?.blur(); } }} />
+            <TextField class="dw-name-field" bind:el={nameEl} value={nameText} oninput={(e) => (nameText = e.currentTarget.value)} maxlength="40" placeholder={ta('drafts.namePlaceholder')} aria-label={ta('drafts.thisBrowser')} onblur={keepName} onkeydown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); nameText = ed.browserName; nameEl?.blur(); } }} />
           </div>
         </form>
         <div class="dw-switch"><SwitchRow label={ta('drafts.autoSave')} title={ta('tip.drafts.autoSave')} checked={ed.autoSave} onchange={(v) => ed.setAutoSave(v)} /></div>
       </div>
     {/if}
 
-    <div class="dw-tabs" role="tablist" aria-label={ta('drafts.tabs')} tabindex="-1" onkeydown={tabKeys}>
-      {#each TABS as t (t.id)}
-        {@const on = ed.draftsTab === t.id}
-        <button type="button" role="tab" class="dw-tab tone-{t.tone}" class:on aria-selected={on} aria-controls="drafts-tab-body" tabindex={on ? 0 : -1} data-tab={t.id}
-          onclick={() => ed.showDraftsTab(t.id)}>
-          <i aria-hidden="true"></i>{ta(t.word)}{#if t.id === 'browser' && ed.draftsWaiting}<span class="dw-n">{ed.draftsWaiting}</span>{:else if t.id === 'saved' && ed.draftsSaved}<span class="dw-n">{ed.draftsSaved}</span>{/if}{#if t.id === 'saved' && ed.draftsFresh}<span class="update-dot legal-dot update-dot-inline" aria-hidden="true"></span>{/if}
-        </button>
-      {/each}
-    </div>
+    <Tabs small class="dw-tabs" tabs={TABS} value={ed.draftsTab} label={ta('drafts.tabs')} controls="drafts-tab-body" mark={standing} onpick={(id) => ed.showDraftsTab(id)} />
 
     <div class="dw-body" id="drafts-tab-body" role="tabpanel">
       {#if ed.savedAvailable === false && ed.draftsTab !== 'live'}
@@ -276,14 +263,14 @@
       {:else if ed.draftsTab === 'browser'}
         {#if here.length}
           <div class="dw-label"><span class="dw-band tone-browser"><i aria-hidden="true"></i>{ta('saved.band.browser')}</span>
-            <button type="button" class="dw-link" onclick={() => ed.tickAll(here.map((r) => r.part))}>{ta(allTicked ? 'drafts.untickAll' : 'drafts.tickAll')}</button></div>
+            <Link onclick={() => ed.tickAll(here.map((r) => r.part))}>{ta(allTicked ? 'drafts.untickAll' : 'drafts.tickAll')}</Link></div>
           <div class="dw-rows" role="list">
             {#each here as part (part.part)}
               {@const on = ticked(part)}
               {@const doc = hereDocs[part.part]}
               <div class="dw-item" class:later={!on} role="listitem">
                 <div class="dw-row">
-                  <input type="checkbox" class="tick-box dw-tick" checked={on} aria-label={nameOf(part)} data-tip={ta('tip.drafts.tick')} onchange={() => ed.toggleLater(part.part)} />
+                  <TickBox checked={on} aria-label={nameOf(part)} data-tip={ta('tip.drafts.tick')} onchange={() => ed.toggleLater(part.part)} />
                   <button type="button" class="dw-go" data-tip={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => ed.goToUnpublished(part)}>
                     <span class="saved-pic dw-pic" class:drawn={Boolean(doc)} style={doc ? thumbStyle : undefined} aria-hidden="true">{@html doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')}</span>
                     <span class="dw-words"><b>{nameOf(part)}</b><small>{lineOf(part)}</small></span>
@@ -292,7 +279,7 @@
                 {#if part.elsewhere}
                   <div class="dw-elsewhere">
                     <span>{ta('saved.elsewhere', { when: ed.whenSaved(part.elsewhere.savedAt), who: part.elsewhere.saver ?? '' })}</span>
-                    <button type="button" class="ghost" data-tip={ta('tip.saved.use')} onclick={() => ed.useSaved(part.part)}>{ta('saved.use')}</button>
+                    <Button data-tip={ta('tip.saved.use')} onclick={() => ed.useSaved(part.part)}>{ta('saved.use')}</Button>
                   </div>
                 {/if}
               </div>
@@ -329,42 +316,40 @@
       <div class="dw-foot">
         {#if noteOpen}
           <form class="dw-note" transition:rowMotion onsubmit={(e) => { e.preventDefault(); void saveWithNote(); }}>
-            <input bind:this={noteEl} bind:value={note} maxlength="200" placeholder={ta('drafts.notePlaceholder')} data-tip={ta('tip.drafts.note')} aria-label={ta('drafts.notePlaceholder')}
-              onkeydown={noteKeys} />
+            <TextField bind:el={noteEl} value={note} oninput={(e) => (note = e.currentTarget.value)} maxlength="200" placeholder={ta('drafts.notePlaceholder')} data-tip={ta('tip.drafts.note')} aria-label={ta('drafts.notePlaceholder')} onkeydown={noteKeys} />
             <div class="dw-acts">
-              <button type="button" class="ghost" onclick={() => void closeNote()}>{ta('confirm.cancel')}</button>
-              <button type="submit" class="primary" disabled={!ed.draftsTicked.length || ed.savedBusy || !ed.savedAvailable}>{saveLabel}</button>
+              <Button onclick={() => void closeNote()}>{ta('confirm.cancel')}</Button>
+              <Button kind="accent" type="submit" disabled={!ed.draftsTicked.length || ed.savedBusy || !ed.savedAvailable}>{saveLabel}</Button>
             </div>
           </form>
         {:else}
           <div class="dw-acts">
-            <button type="button" class="ghost dw-save" data-tip={ta('tip.save')} disabled={!ed.draftsTicked.length || ed.savedBusy || !ed.savedAvailable} onclick={openNote}>{@html ICONS.save}<span>{ta('drafts.saveTicked')}</span></button>
-            <button type="button" class="ghost dw-publish" disabled={!ed.publishGoing.size || !ed.auth?.allowed} data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={() => ed.publishTicked()}>{@html ICONS.upload}<span>{ta('drafts.publishTicked')}</span></button>
+            <Button icon={ICONS.save} class="dw-save" data-tip={ta('tip.save')} disabled={!ed.draftsTicked.length || ed.savedBusy || !ed.savedAvailable} onclick={openNote}>{ta('drafts.saveTicked')}</Button>
+            <Button icon={ICONS.upload} disabled={!ed.publishGoing.size || !ed.auth?.allowed} data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={() => ed.publishTicked()}>{ta('drafts.publishTicked')}</Button>
           </div>
         {/if}
       </div>
     {:else if ed.draftsTab === 'live'}
       <div class="dw-foot">
-        <button type="button" class="ghost dw-history" onclick={openHistory}>{@html ICONS.panel_history}<span>{ta('drafts.openHistory')}</span></button>
+        <Button icon={ICONS.panel_history} onclick={openHistory}>{ta('drafts.openHistory')}</Button>
       </div>
     {/if}
   </Window>
 {:else if ed.draftsPill}
   <!-- Folded: the counts and the dot in the canvas's corner; a press opens the window where it stood -->
-  <button type="button" class="drafts-pill" data-tip={ta('drafts.pillOpen')} aria-label={[ta('drafts.pillOpen'), ed.draftsWaiting ? ta(ed.draftsWaiting === 1 ? 'save.waiting.one' : 'save.waiting', { n: ed.draftsWaiting }) : '', ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'saved.news.one' : 'saved.news', { n: ed.draftsFresh }) : ''].filter(Boolean).join(', ')}
-    onclick={() => ed.openDrafts()} transition:menuMotion>
-    <span class="dp-count tone-browser" aria-hidden="true"><i></i>{ed.draftsWaiting}</span>
-    <span class="dp-count tone-saved" aria-hidden="true"><i></i>{ed.draftsSaved}</span>
-    {#if ed.draftsFresh}<span class="update-dot legal-dot update-dot-inline" aria-hidden="true"></span>{/if}
-    <span class="dp-open" aria-hidden="true">{@html ICONS.chevronUp}</span>
-  </button>
+  <span class="drafts-pill" transition:menuMotion>
+    <Button round iconAfter={ICONS.chevronUp} data-tip={ta('drafts.pillOpen')} aria-label={[ta('drafts.pillOpen'), ed.draftsWaiting ? ta(ed.draftsWaiting === 1 ? 'save.waiting.one' : 'save.waiting', { n: ed.draftsWaiting }) : '', ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'saved.news.one' : 'saved.news', { n: ed.draftsFresh }) : ''].filter(Boolean).join(', ')} onclick={() => ed.openDrafts()}>
+      <span class="dp-count tone-browser" aria-hidden="true"><i></i>{ed.draftsWaiting}</span>
+      <span class="dp-count tone-saved" aria-hidden="true"><i></i>{ed.draftsSaved}</span>
+      {#if ed.draftsFresh}<span class="update-dot legal-dot update-dot-inline" aria-hidden="true"></span>{/if}
+    </Button>
+  </span>
 {/if}
 
 <style>
-  /* The colours of where a change stands: this browser's amber, the saved accent, the live green */
+  /* The colours of where a change stands: this browser's amber and the saved accent */
   .tone-browser { --tone: var(--urd-color-mark); }
   .tone-saved { --tone: var(--urd-color-accent); }
-  .tone-live { --tone: var(--urd-color-ok); }
 
   /* While Drafts is being finished: a striped tag after its name */
   .wip-tag {
@@ -439,42 +424,17 @@
     white-space: nowrap;
   }
 
-  .dw-name-row input {
+  .dw-name-row > :global(.dw-name-field) {
     flex: 1 1 0;
     width: 0;
-    min-width: 0;
-    box-sizing: border-box;
   }
 
-  /* The tabs, each marked by the colour of where its changes stand */
-  .dw-tabs {
-    display: flex;
-    gap: 2px;
-    padding: 0 0.5rem 0.4rem;
-    border-bottom: 1px solid var(--urd-wash-3);
+  /* The tabs keep their height and the room of the window's rows */
+  :global(.drafts-window .dw-tabs) {
+    flex: none;
+    margin: 0 0.6rem 0.5rem;
   }
 
-  .dw-tab:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    padding: 0.4rem 0.55rem;
-    border: 0;
-    border-radius: var(--urd-radius-control);
-    background: none;
-    color: var(--urd-color-quiet);
-    font: inherit;
-    font-size: 0.82rem;
-    cursor: pointer;
-  }
-
-  .dw-tab.on:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    color: var(--urd-color-text);
-  }
-
-  .dw-tab i,
   .dw-band i,
   .dp-count i {
     width: 7px;
@@ -484,6 +444,7 @@
   }
 
   .dw-n {
+    margin-inline-start: 6px;
     font-variant-numeric: tabular-nums;
     color: var(--urd-color-quiet);
   }
@@ -515,16 +476,6 @@
     word-spacing: var(--urd-small-word);
   }
 
-  .dw-link:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    padding: 0.1rem 0.3rem;
-    border: 0;
-    background: none;
-    color: var(--urd-color-accent);
-    font: inherit;
-    font-size: 0.76rem;
-    cursor: pointer;
-  }
-
   .dw-rows {
     display: grid;
     gap: 2px;
@@ -542,10 +493,6 @@
   .dw-row:hover:not(:has(> .dw-go:hover)) {
     background: var(--urd-wash-1);
     --urd-color-quiet: var(--urd-color-quiet-field);
-  }
-
-  .dw-tick {
-    flex: none;
   }
 
   .dw-go:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
@@ -648,14 +595,6 @@
     gap: 0.4rem;
   }
 
-  .dw-save,
-  .dw-publish,
-  .dw-history {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
-
   /* The note in place of «Save ticked…»: the owner's words for this save, then the save */
   .dw-note {
     display: grid;
@@ -665,29 +604,16 @@
     border-radius: 9px;
   }
 
-  .dw-note input {
-    width: 100%;
-  }
-
   /* Folded: a pill in the canvas's corner */
-  .drafts-pill:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
+  .drafts-pill {
     position: fixed;
     right: 16px;
     bottom: 16px;
     z-index: 310;
     display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    height: 2.2rem;
-    padding: 0 0.35rem 0 0.8rem;
     border: 1px solid var(--urd-wash-3);
     border-radius: 999px;
-    background: var(--urd-color-surface);
     box-shadow: var(--urd-shadow-menu);
-    color: inherit;
-    font: inherit;
-    font-size: 0.8rem;
-    cursor: pointer;
   }
 
   .dp-count {
@@ -695,14 +621,5 @@
     align-items: center;
     gap: 0.3rem;
     font-variant-numeric: tabular-nums;
-  }
-
-  .dp-open {
-    display: inline-grid;
-    place-items: center;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 50%;
-    background: var(--urd-wash-2);
   }
 </style>

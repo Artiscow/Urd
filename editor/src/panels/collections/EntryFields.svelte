@@ -3,6 +3,7 @@
   import { getContext, tick } from 'svelte';
   import { drawPicture } from '$engine/picture.js';
   import { ta } from '$engine/i18n.js';
+  import Button from '../../lib/kit/Button.svelte';
   import DatePicker from '../../lib/kit/DatePicker.svelte';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
@@ -10,7 +11,8 @@
   import SubHeading from '../../lib/kit/SubHeading.svelte';
   import TextField from '../../lib/kit/TextField.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
-  import RichLine from '../../lib/RichLine.svelte';
+  import WordsField from '../../lib/kit/WordsField.svelte';
+  import RichLine from '../../lib/kit/RichLine.svelte';
   import { linkOf } from '../../lib/link-edit.js';
   import { sameColorName } from '../../lib/collection-layout.js';
   import { ICONS } from '../../lib/icons.js';
@@ -105,12 +107,11 @@
       <button type="button" class="entry-image-edit pic" data-tip={ta('tip.entry.editPicture')} aria-label={ta('tip.entry.editPicture')} onclick={editPicture}>
         <img class="entry-image-thumb" src={entry.image} alt="" use:drawThumb={entry.imageStyle} /></button>
       <span class="entry-image-actions">
-        <button type="button" class="ghost" data-tip={ta('tip.entry.editPicture')} onclick={editPicture}>{ta('ui.editPicture')}</button>
+        <Button data-tip={ta('tip.entry.editPicture')} onclick={editPicture}>{ta('ui.editPicture')}</Button>
       </span>
     {:else}
       <span class="entry-image-actions">
-        <label class="ghost filepick" data-tip={ta('tip.entry.image')}>{ta('ui.addImage')}
-          <input type="file" accept="image/*" onchange={addPicture} /></label>
+        <Button icon={ICONS.plus} files={{ accept: 'image/*', onchange: addPicture }} data-tip={ta('tip.entry.image')}>{ta('ui.addImage')}</Button>
       </span>
     {/if}
   </div>
@@ -132,15 +133,8 @@
         onchange={(on) => act.setEntryField(id, entry.id, 'requireSize', on || '')} />
       {#if entry.requireSize === true}{@render holdSwitch()}{/if}
     {/if}
-    <div class="field-frame entry-chips">
-      {#each entry.sizes ?? [] as size, si (si)}
-        <span class="entry-chip">{size}<button type="button" class="entry-chip-x danger" data-tip={ta('tip.entry.removeSize')} aria-label={ta('tip.entry.removeSize')}
-          onclick={() => act.removeEntrySize(id, entry.id, si)}>{@html ICONS.bin}</button></span>
-      {/each}
-      <input class="entry-chip-add" placeholder={ta('ph.addSize')} data-tip={ta('tip.entry.sizes')} aria-label={ta('tip.entry.sizes')} data-field="sizes"
-        onkeydown={(e) => { if (e.key === 'Enter') { e.preventDefault(); act.addEntrySizes(id, entry.id, e.currentTarget.value); e.currentTarget.value = ''; } }}
-        onchange={(e) => { act.addEntrySizes(id, entry.id, e.currentTarget.value); e.currentTarget.value = ''; }} />
-    </div>
+    <WordsField values={entry.sizes ?? []} label={ta('lbl.sizes')} placeholder={ta('ph.addSize')} removeLabel={ta('tip.entry.removeSize')} data-tip={ta('tip.entry.sizes')} data-field="sizes"
+      onadd={(words) => act.addEntrySizes(id, entry.id, words)} onremove={(at) => act.removeEntrySize(id, entry.id, at)} />
     <!-- The colours: the switch and «+ Colour» first, then the colours, a new one at the top; each with its name, its picture and its removal -->
     <SubHeading text={ta('lbl.colors')} title={ta('tip.entry.colors')} />
     {#if entry.colors?.some((c) => c?.name)}
@@ -150,7 +144,7 @@
       <!-- The one grey-out switch stands under the first requirement that is on: here when the size asks for nothing -->
       {#if entry.requireColor === true && !(entry.sizes?.length && entry.requireSize === true)}{@render holdSwitch()}{/if}
     {/if}
-    <button class="ghost action entry-add-color" data-tip={ta('tip.entry.colors')} data-field="colors" onclick={addColor}>{ta('ui.addColor')}</button>
+    <Button class="entry-add-color" icon={ICONS.plus} data-tip={ta('tip.entry.colors')} data-field="colors" onclick={addColor}>{ta('ui.addColor')}</Button>
     {#each entry.colors ?? [] as color, ci (ci)}
       {@const twice = sameColorName(entry.colors, ci)}
       <!-- A name another colour has too is marked: the page keeps the two apart, but a buyer reads the same words and the order names the colour by them -->

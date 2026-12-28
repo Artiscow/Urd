@@ -1,6 +1,7 @@
 <script>
   /* The links block's (type id share) Content and Style areas in the element menu. */
   import { getContext } from 'svelte';
+  import Button from '../../lib/kit/Button.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
@@ -53,7 +54,7 @@
             {#snippet lead()}<span class="footer-soc-preview" aria-hidden="true">{#if link.image}<img src={link.image} alt="">{:else}{@html iconSvg(link.icon) || ''}{/if}</span>{/snippet}
           </SwitchRow>
         {/each}
-        <button class="ghost action" onclick={() => { ed.siteLinksOpen = true; ed.openPanel('site'); }}>{ta('ui.editSiteLinks')}</button>
+        <Button onclick={() => { ed.siteLinksOpen = true; ed.openPanel('site'); }}>{ta('ui.editSiteLinks')}</Button>
       {/if}
     </Setting>
     <SubHeading text={ta('lbl.ownLinks')} />

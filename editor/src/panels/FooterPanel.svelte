@@ -1,5 +1,6 @@
 <script>
   /* Design's Footer tab: each part of the footer a fold of the kit. */
+  import Button from '../lib/kit/Button.svelte';
   import { getContext } from 'svelte';
   import { FOLD_VALUES, footerAlignDefault, footerSharedParts } from '../lib/fold-values.js';
   import Fold from '../lib/kit/Fold.svelte';
@@ -250,10 +251,7 @@
       <div class="logo-pick">
         <span class="logo-thumb" {@attach squareBeside}>{#if logo}<img src={logo} alt="" />{/if}</span>
         <span class="logo-pick-col">
-          <label class="ghost filepick" data-tip={ta('tip.webpAutoPublish')}>
-            {logo ? ta('ui.changeLogo') : ta('ui.uploadLogo')}
-            <input type="file" accept="image/*" onchange={uploadFooterLogo} />
-          </label>
+          <Button files={{ accept: 'image/*', onchange: uploadFooterLogo }} data-tip={ta('tip.webpAutoPublish')}>{logo ? ta('ui.changeLogo') : ta('ui.uploadLogo')}</Button>
           {#if logo}
             <span class="toolbar-row">
               <span class="logo-file tb-grow">{logo.startsWith('data:') ? '' : logo.split('/').pop()}</span>

@@ -2,6 +2,34 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.22): raised to press, sunk to type, in the whole admin
+
+On the kit's page (`npm run kit` in `editor/`):
+
+- [ ] Go through «Controls» and «Composite pieces» in some themes, light and dark: the tiles, the field that holds several values, the person's mark, and the buttons with a count, with a picture and for choosing a file. What is pressed stands raised, what is typed in stands sunk, and every word can be read
+
+In the admin, once with a light «Colour theme» and once with a dark one:
+
+- [ ] The top bar: open the page's name, Desktop, Phone, the zoom, the steps beside undo, the person's menu and Publish, one after the other. Each opens and closes as before, and the number on «Publish» stands in the middle of its circle
+- [ ] Open each panel in the rail: its head has «Fold» with an arrow, which closes the panel, and a «?» that opens its introduction
+- [ ] With no panel open, rest the mouse on a destination in the rail: its panel lies over the page, with «Keep open» in its head. It closes as the mouse goes away, and a press on «Keep open» puts it beside the page
+- [ ] Add › Blocks and Design › Menu: every tile has its whole name under its picture, also in Norwegian. A press on a tile in Add places the block, and in Menu the chosen one has a frame and a tick
+- [ ] Walk Add › Blocks and Site › The site with Tab: the line comes to «Image» and «Change icon» as to any other button, and Enter and the space bar open the computer's window for choosing a file
+- [ ] A product in Content: add a size with Enter, add several with commas between them, take one away with its bin, and take in a saved list of sizes. The sizes on the page follow
+- [ ] Content: open a collection and go back. The focus is on the collection you came from
+- [ ] Design › Menu › Link launcher: the launcher's mark, and that of a shortcut, is chosen as before, from the icons, from your own pictures and from a file
+- [ ] Import a CSV file into a collection: the numbers at the top, the ticks and «Import» work as before
+- [ ] The Drafts window: its tabs, saving, opening and deleting a draft, and folding the window to its pill and back
+- [ ] The text toolbar: type a size, step it with the arrows in the field and with the arrow keys, and set the letter spacing. The text follows, and the caret stays where it was. Then mark other words, press the letter spacing's field and Enter: they get the same spacing
+- [ ] A link that is there already, opened from a text and from a button's settings: the switch and the three buttons in the link editor are read whole, in a wide and in a narrow window, and «Remove the link» removes it
+- [ ] Redirects: the addresses are in letters of even width. Choose one from the list the arrow opens, add a rule, paste a list and remove a rule
+- [ ] With each choice of «Button press» in Urd settings: «Change icon» in Site and the image tile in Add answer the press as the other buttons do
+- [ ] Add an extra to a block with each choice of «Adding extras» in Urd settings, and take it away with its bin
+- [ ] Press the button with two arrows in a panel's head and in a group that holds groups: it opens and folds them all, and the arrows turn to point away from and at each other
+- [ ] In Urd settings, set «Settings window» to «In the panel»: the settings stand beside the page, and nothing in them runs past the edge
+- [ ] Delete a page and a collection: the question has a red button with a bin, and Cancel leaves everything as it was. The button that clears a field on several selected entries is red with a bin too
+- [ ] The same panels at a phone's width and with «Density» on Compact: nothing is cut or lies on something else
+
 ### Test batch (0.7.43.5.20): the canvas's bars, menus and handles
 
 On the kit's page (`npm run kit` in `editor/`), under «On the canvas»:

@@ -3,10 +3,12 @@
    * The mark picker for a launcher shortcut: the drawn icons and the owner's own images in one menu, which stays open after a choice.
    */
   import { ICON_CATEGORIES, ICON_LIBRARY, iconSvg } from '$engine/icons.js';
-  import { ICONS } from '../icons.js';
+  import Button from './Button.svelte';
+  import IconButton from './IconButton.svelte';
   import PopUp from './PopUp.svelte';
   import SearchField from './SearchField.svelte';
   import Tabs from './Tabs.svelte';
+  import Tile from './Tile.svelte';
   import ChosenTick from './ChosenTick.svelte';
   import { cellWalker } from '../cell-walk.js';
   import { tick } from 'svelte';
@@ -15,8 +17,8 @@
   import { searchLangs } from '../search-langs.svelte.js';
   import { adminIcon } from '$engine/admin-icons.js';
 
-  // `iconsOnly` is the picker for a mark that can only be a drawn icon: the Images tab is left out.
-  let { icon = '', image = '', images = [], label = ta('mp.pickMark'), noneLabel = ta('common.none'), klass = '', iconsOnly = false, onpick, onfile, children } = $props();
+  // The button is the mark alone (`none` while there is none), with `name` a tile, with words in it a worded one. `iconsOnly` leaves the images out.
+  let { icon = '', image = '', images = [], label = ta('mp.pickMark'), noneLabel = ta('common.none'), name = '', none = undefined, iconsOnly = false, onpick, onfile, children } = $props();
 
   const uid = $props.id();
   let fileEl = $state(null);
@@ -74,15 +76,15 @@
   }
 </script>
 
-<span class="kit mp">
+{#snippet mark()}{#if image}<img class="mp-own" src={image} alt="" />{:else if icon && ICON_LIBRARY[icon]}<span class="mp-mark">{@html iconSvg(icon)}</span>{:else}{@render none?.()}{/if}{/snippet}
+{#snippet onAccent()}<span class="mp-tint">{@render mark()}</span>{/snippet}
+
+<span class="kit mp" class:named={name}>
   <PopUp width={286} onopen={onOpen}>
     {#snippet trigger(press)}
-      <button type="button" class="mp-trigger {klass}" data-tip={label} aria-label={label} {...press}>
-        {#if children}{@render children()}
-        {:else if image}<img class="mp-own" src={image} alt="" />
-        {:else if icon && ICON_LIBRARY[icon]}<span class="mp-svg">{@html iconSvg(icon)}</span>
-        {:else}<span class="mp-empty" aria-hidden="true">{@html ICONS.plus}</span>{/if}
-      </button>
+      {#if name}<Tile lead={onAccent} data-tip={label} aria-label={label} {...press}>{name}</Tile>
+      {:else if children}<Button data-tip={label} aria-label={label} {...press}>{@render children()}</Button>
+      {:else}<IconButton {label} {...press}>{@render mark()}</IconButton>{/if}
     {/snippet}
     {#if !iconsOnly}
     <div class="mp-tabs"><Tabs small {label} tabs={[['icons', ta('mp.icons')], ['images', ta('mp.images')]]} value={tab} onpick={(id) => (tab = id)} idOf={(id) => `${uid}-tab-${id}`} controls="{uid}-pane">
@@ -133,30 +135,51 @@
     min-width: 0;
   }
 
-  /* The trigger carries no look of its own: the caller's content decides. */
-  .mp-trigger {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: inherit;
-    font: inherit;
-    cursor: pointer;
+  .mp.named {
+    display: grid;
+    align-self: start;
   }
 
-  .mp-own,
-  .mp-svg {
-    width: 1.1rem;
-    height: 1.1rem;
+  .mp-mark {
     display: inline-flex;
+    width: 20px;
+    height: 20px;
   }
 
-  .mp-own { object-fit: cover; border-radius: min(var(--urd-radius-control), 4px); }
-  .mp-svg :global(svg) { width: 100%; height: 100%; }
-  .mp-empty { color: var(--urd-color-quiet); }
+  .mp-own {
+    width: 24px;
+    height: 24px;
+    border-radius: min(var(--urd-radius-control), 4px);
+    object-fit: cover;
+  }
+
+  :is(.mp-mark, .mp-svg) :global(svg) {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* On the tile the mark lies on the accent's tint, as the site's own menu draws a shortcut, and a picture fills it */
+  .mp-tint {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    overflow: hidden;
+    color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
+    border-radius: var(--urd-radius-float);
+  }
+
+  .mp-tint > .mp-mark {
+    width: 60%;
+    height: 60%;
+  }
+
+  .mp-tint > .mp-own {
+    width: 100%;
+    height: 100%;
+    border-radius: 0;
+  }
 
   .mp-tabs {
     margin-bottom: 8px;
@@ -212,11 +235,6 @@
   }
 
   .mp-cell .mp-svg {
-    width: 1.05rem;
-    height: 1.05rem;
-  }
-
-  .mp-cell svg:not(.urd-i) {
     width: 1.05rem;
     height: 1.05rem;
   }

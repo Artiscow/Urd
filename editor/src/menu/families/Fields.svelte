@@ -9,6 +9,7 @@
 
 <script>
   /* The field contract: the settings of a core block in CORE_FIELDS and of a plugin block with `fields`, or the button to a plugin block's own config panel. */
+  import Button from '../../lib/kit/Button.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import { getContext } from 'svelte';
@@ -115,7 +116,7 @@
         {@const k = `${selectedBlock.blockId}:${f.key}`}
         <TextRow label={f.label} title={f.hint || f.label} placeholder={f.placeholder} value={placeDrafts[k] ?? selectedBlock.props[f.key] ?? ''}
           oninput={(e) => { placeDrafts[k] = e.target.value; }} onblur={() => leavePlace(f)} onkeydown={(e) => { if (e.key === 'Enter') searchPlace(f); }} />
-        <button class="ghost" disabled={placeBusy} onclick={() => searchPlace(f)}>{ta('props.place.search')}</button>
+        <Button disabled={placeBusy} onclick={() => searchPlace(f)}>{ta('props.place.search')}</Button>
         {#if placeStatus[k]?.err}
           <ErrorLine text={placeStatus[k].text} />
         {:else if placeStatus[k]}
@@ -156,7 +157,6 @@
   {:else if pluginFields.length}
     {@render fieldList()}
   {:else if pluginBlocks.some((b) => b.type === selectedBlock.type)}
-    <button class="ghost" data-tip={ta('hint.pluginBlock')}
-      onclick={() => ed.bridge?.sendOpenConfig(selectedBlock.blockId)}>{ta('ui.settings')}</button>
+    <Button data-tip={ta('hint.pluginBlock')} onclick={() => ed.bridge?.sendOpenConfig(selectedBlock.blockId)}>{ta('ui.settings')}</Button>
   {/if}
 {/if}

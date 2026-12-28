@@ -99,7 +99,7 @@ test('the tools and the values the search leaves out are named by the classes th
   const [, values] = src.match(/const VALUE_TEXT = '([^']+)';/);
   for (const selector of ['.btn-icon.quiet', '.btn-icon.danger', '.step-field button']) assert.ok(tools.split(', ').includes(selector), selector);
   for (const selector of ['.fold-row .value', '.step-field .unit']) assert.ok(values.split(', ').includes(selector), selector);
-  assert.match(kit('IconButton'), /class="kit btn-icon \{own\}" class:quiet class:danger/);
+  assert.match(kit('IconButton'), /class="kit btn-icon \{own\}" class:accent class:quiet class:small class:danger/);
   assert.match(kit('NumberField'), /class="kit step-field [^]*<span class="unit"/);
   assert.match(kit('FoldRow'), /class="kit fold-row [^]*<span class="value"[ >]/);
 });

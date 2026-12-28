@@ -102,19 +102,18 @@ const COLOUR = /(?<![-\w])color:\s*([^;]+);/;
 const ACCENT_TEXT = /^var\(--urd-(?:color|admin)-accent-text(?:,[^)]*)?\)$/;
 
 test('a button filled with the accent moves its fill one step under the pointer, away from its words, and stays on the accent', () => {
-  const keep = adminRules().find((rule) => rule.file === 'app.css' && /^:is\([^)]*\):hover:not\(:disabled\)/.test(rule.selector));
-  assert.ok(keep, 'the rule stands in app.css');
-  for (const cls of ['.primary', '.emenu-chip.on', '.chrome-restore', '.cm-primary', '.ic-primary', '.sp-add', '.cap-add-head']) assert.ok(keep.selector.includes(cls), `${cls} keeps to the accent`);
-  assert.match(keep.body, /background: var\(--urd-color-accent-hover\);/);
-  assert.doesNotMatch(keep.body, /box-shadow|outline/, 'the step is the fill\'s, with no line drawn');
+  for (const [name, cls] of [['Button', '.btn.btn-accent'], ['IconButton', '.btn-icon.btn-icon.accent']]) {
+    const keep = adminRules().find((rule) => rule.file === `lib/kit/${name}.svelte` && rule.selector.startsWith(`${cls}:is(:hover`));
+    assert.match(keep?.body ?? '', /background: var\(--urd-color-accent-hover\);/, `${name} keeps to the accent`);
+    assert.doesNotMatch(keep.body, /box-shadow|outline/, 'the step is the fill\'s, with no line drawn');
+  }
   for (const id of THEME_IDS) for (const v of ['dark', 'light']) {
     const t = deriveTokens(THEMES[id][v]);
     assert.ok(contrast(t.accentHover, t.accent) >= 1.24, `${id} ${v}: the step is seen, ${contrast(t.accentHover, t.accent).toFixed(2)}:1`);
     assert.ok(contrast(t.onAccent, t.accentHover) >= contrast(t.onAccent, t.accent), `${id} ${v}: the words read no worse`);
   }
-  const count = adminRules().find((rule) => rule.file === 'app.css' && rule.selector === '.publish-count');
-  assert.doesNotMatch(count.body, /background/, 'the count stands on the accent itself, ringed in the words\' colour');
-  assert.match(count.body, /box-shadow: inset 0 0 0 1\.5px currentColor;/);
+  const count = adminRules().find((rule) => rule.file === 'lib/kit/Button.svelte' && rule.selector === '.btn-accent .count');
+  assert.match(count.body, /color: var\(--urd-color-accent\);\s*background: var\(--urd-color-accent-text\);/, 'the count is the accent on a disc in the words\' colour');
   assert.match(readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8'), /background: var\(--urd-admin-accent, #5f6a75\);\s*color: var\(--urd-admin-accent-text, #fff\);/, 'the canvas\'s pin badge draws its pin in the accent\'s text colour');
 });
 
@@ -254,10 +253,10 @@ const plain = (selector) => selector.replace(/:not\(:where\([^)]*\)\)/g, '');
 test('words are made quiet by their colour, never by opacity: a rule that fades is a sign\'s, a picture\'s, a disabled control\'s or a drag\'s', () => {
   const SIGN = /(?:-(?:grip|chev|caret|mark|icon|ico|sign|dot|arrow|handle|gear)|\bsvg\)?)(?::hover)?$/;
   /** What fades with no such name: icon buttons and icons, pictures, a line, a wash, a drag, what cannot be used, and the button left on the page while the tools are hidden. */
-  const FADES = new Set(['.chrome-restore', '.toast-x', '.phone-dock-tab', '.pc-away', '.pp-flag',
+  const FADES = new Set(['.chrome-restore', '.page-row-sw > :global(.btn-icon:not(:hover))', '.phone-dock-tab', '.pp-flag',
     '.ip-d-missing', '.ip-d-same', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button',
     '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '.palcells.autopal .palcol > :not(.palcap, .palhex)', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
-    '.step-field.off', '.search-field.off', '.row.off', '.row-slider.off', '.emenu-head .cap-icon-btn', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', 'from']);
+    '.step-field.off', '.search-field.off', '.row.off', '.row-slider.off', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', 'from']);
   const wrong = [];
   for (const { file, selector, body } of adminRules()) {
     const faded = /(?<![-\w])opacity:\s*(?:0?\.\d+|[1-9]\d?%)/.test(body);
@@ -275,7 +274,7 @@ test('a ground in one of the theme\'s fills names its step of quiet text beside 
   assert.match(CSS, /(?:^|\s)::placeholder \{ color: var\(--urd-color-quiet\); opacity: 1; \}/);
   const STEPS = { chosen: 'chosen', bg: 'field', fill: 'field', well: 'field', raised: 'field', 'raised-hover': 'chosen', 'fill-hover': '(?:field|chosen)' };
   /** A field typed in has the shared rule's step. */
-  const FIELD = /(?:^|\s)(?:input|textarea|\.tb-num|\.cm-input|\.pt-cell)(?=$|[:[])/;
+  const FIELD = /(?:^|\s)(?:input|textarea|\.cm-input|\.pt-cell)(?=$|[:[])/;
   /** Pictures, a switch and a tick box, and grounds that hold only words at full strength. */
   const NO_QUIET = ['.row-picture', '.look-picture', '.row-drag-line::before', '.saved-pic.drawn', '.dw-pic.drawn', '.section-tile', '.section-tile:hover', '.rich-line', '.switch', '.tick-box'];
   const wrong = [];

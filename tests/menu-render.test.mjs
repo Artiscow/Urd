@@ -405,7 +405,7 @@ test('the way into a block\'s own editor stands first in Content, and a text, wr
     for (const wide of [true, false]) {
       const content = menuOf(type, props, wide).areas[0].children.filter((n) => !hasClass(n, 'emenu-head'));
       assert.equal(content[0]?.tag, 'button', `${type}: a button first in Content`);
-      assert.match(content[0].text, new RegExp(words.replace('.', '\\.')), type);
+      assert.match(find(content[0], (n) => hasClass(n, 'words'))[0]?.text ?? '', new RegExp(words.replace('.', '\\.')), type);
     }
   }
 });
@@ -710,24 +710,24 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
   try {
     // The head: its «+» and no area's.
     assert.equal(named(draw(), 'cap-add-head').length, 1);
-    assert.equal(named(draw({ form: 'chips', area: 'style' }), 'cap-add-chip').length, 0, 'no chips while the head is chosen');
+    assert.equal(named(draw({ form: 'chips', area: 'style' }), 'cap-chips').length, 0, 'no chips while the head is chosen');
     // Chips: the area's own capabilities named at its foot, each added at a press, its line in its tooltip; the head draws none.
     setCapAddPref('chips');
     assert.equal(named(draw(), 'cap-add-head').length, 0, 'no «+» in the head while the chips are chosen');
     const style = draw({ form: 'chips', area: 'style' });
     assert.deepEqual(offeredIn(style), ['motion'], 'the text\'s Style takes motion; its box stands in Pinned, which holds it');
-    assert.ok(named(style, 'cap-add-chip').every((chip) => chip.attrs['data-tip']), 'each chip says what it does');
+    assert.ok(find(style, (n) => n.attrs?.['data-cap-add']).every((chip) => chip.attrs['data-tip']), 'each chip says what it does');
     assert.ok(!offeredIn(draw({ form: 'chips', area: 'placement' })).includes('motion'), 'an area offers only its own');
-    // The add button: one dashed line per area that names the area, and opens its list; no title, since it opens on hover.
+    // The add button: one per area that names the area, and opens its list; no tooltip, since it opens on hover.
     setCapAddPref('button');
-    const button = named(draw({ form: 'button', area: 'placement' }), 'cap-add-btn');
+    const button = named(draw({ form: 'button', area: 'placement' }), 'cap-add-line').flatMap((line) => named(line, 'btn'));
     assert.equal(button.length, 1);
     assert.equal(button[0].attrs['data-tip'], undefined, 'a button that opens on hover has no tooltip');
-    assert.equal(named(draw({ form: 'chips', area: 'placement' }), 'cap-add-chip').length, 0);
+    assert.equal(named(draw({ form: 'chips', area: 'placement' }), 'cap-chips').length, 0);
     // Folded cards: the area's capabilities as a quiet column of names at its foot.
     setCapAddPref('folded');
     assert.deepEqual(offeredIn(draw({ form: 'folded', area: 'style' })), ['motion']);
-    assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-add-name').every((n) => n.attrs['data-tip']), 'each name says what it does');
+    assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-names').flatMap((names) => named(names, 'btn')).every((n) => n.attrs['data-tip']), 'each name says what it does');
     // A column in the catalogue's order, where a capability added from it stands as its card in its name's place.
     const names = offeredIn(draw({ form: 'folded', area: 'placement' }));
     assert.ok(names.length >= 3, 'the text\'s Placement offers several');
@@ -744,12 +744,12 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
       dropCapability('b1', picked);
     }
     assert.match(readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8'), /\.cap-names \{\s*display: grid;/, 'the names stand under each other');
-    // Icons in the headings: every capability of the area as its drawing, dashed and added at a press while unused, lit and leading to its card while used.
+    // Icons in the headings: every capability of the area as its drawing, added at a press while unused, lit and leading to its card while used.
     setCapAddPref('icons');
-    const icons = named(draw({ form: 'icons', area: 'placement' }), 'cap-icon-btn');
-    assert.ok(icons.length >= 3 && icons.every((n) => !hasClass(n, 'lit') && n.attrs['data-cap-add'] && n.attrs['aria-label']), 'unused: dashed, each added at a press, each named');
+    const icons = named(draw({ form: 'icons', area: 'placement' }), 'btn-icon');
+    assert.ok(icons.length >= 3 && icons.every((n) => n.attrs['aria-pressed'] === 'false' && n.attrs['data-cap-add'] && n.attrs['aria-label']), 'unused: each added at a press, each named');
     const usedContext = new Map([['urd-editor', handleFor(block('text', {}, { anchor: 'priser' }))]]);
-    const lit = find(parseHtml(render(CapabilityAdd, { context: usedContext, props: { form: 'icons', area: 'placement' } }).body), (n) => hasClass(n, 'cap-icon-btn') && hasClass(n, 'lit'));
+    const lit = find(parseHtml(render(CapabilityAdd, { context: usedContext, props: { form: 'icons', area: 'placement' } }).body), (n) => hasClass(n, 'btn-icon') && n.attrs['aria-pressed'] === 'true');
     assert.equal(lit.length, 1, 'the link name in use stands lit');
     assert.equal(lit[0].attrs['data-cap-add'], undefined, 'and is not offered again');
   } finally {

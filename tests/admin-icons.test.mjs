@@ -53,14 +53,12 @@ const BADGES = {
 /** The rules that size a picture's drawing to its box, by sheet and selector. */
 const PICTURE_RULES = [
   'app.css .footer-soc-preview svg, .footer-soc-preview img',
-  'app.css .lbtn-mark > svg',
   'app.css .page-template-thumb svg',
   'app.css .frame-wrap.mobile .phone-status svg',
   'lib/CanvasCover.svelte .cc-art :global(svg)',
   'lib/kit/DesignPicker.svelte .dp-pic > img, .dp-pic > :global(svg)',
   'lib/kit/GlyphPicker.svelte .gp-svg :global(svg)',
-  'lib/kit/MarkPicker.svelte .mp-svg :global(svg)',
-  'lib/kit/MarkPicker.svelte .mp-cell svg:not(.urd-i)',
+  'lib/kit/MarkPicker.svelte :is(.mp-mark, .mp-svg) :global(svg)',
   'lib/SavedRows.svelte .saved-pic :global(svg)',
   'lib/ShapeWindow.svelte .sw-canvas > svg',
   'panels/SectionsPanel.svelte .section-pic :global(svg)',
@@ -216,14 +214,13 @@ test('a search\'s glass is one drawing with a thick handle, and Â«not in searchÂ
   assert.ok(on.includes(handle) && off.includes(handle));
 });
 
-test('the parts that show icons at 20 px: the rail\'s icons, the Blocks panel\'s tiles, a large tile\'s mark, the large bars on the canvas, and the kit\'s icon button on touch', () => {
+test('the parts that show icons at 20 px: the rail\'s icons, the large bars on the canvas, and the kit\'s tile and its icon button on touch', () => {
   const at20 = SHEETS.flatMap((where) => rulesOf(where).filter(([, body]) => /--urd-icon:\s*20px;/.test(body)).map(([sel]) => `${where} ${sel}`));
   assert.deepEqual(at20.sort(), [
-    'app.css .lrow-tile-mark',
     'app.css .rail',
-    'app.css .tile',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
     'lib/kit/IconButton.svelte .btn-icon',
+    'lib/kit/Tile.svelte .icontile',
   ]);
 });
 

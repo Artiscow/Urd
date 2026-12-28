@@ -4,6 +4,8 @@
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { zoomOf } from '../lib/chrome-zoom.js';
+  import IconButton from '../lib/kit/IconButton.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
 
   /** places: [{ group, label, path }]; the field's own events go to oninput, onchange and onkeydown, a pick to onpick. */
   let { value = '', places = [], placeholder = '', title = '', label = '', invalid = false, warn = false, inputEl = $bindable(null), oninput, onchange, onkeydown, onpick } = $props();
@@ -53,9 +55,8 @@
 </script>
 
 <span class="pf" bind:this={wrapEl}>
-  <input class="rd-field pf-input" class:warn bind:this={inputEl} {value} {placeholder} data-tip={title} aria-label={label} aria-invalid={invalid ? 'true' : undefined}
-    oninput={(e) => oninput?.(e.target.value)} onchange={(e) => onchange?.(e.target.value)} {onkeydown} />
-  <button type="button" class="pf-caret" class:open popovertarget={uid} data-tip={ta('tip.redirects.places')} aria-label={ta('tip.redirects.places')} aria-expanded={open} tabindex="-1">{@html ICONS.caret}</button>
+  <TextField mono missing={warn} bind:el={inputEl} {value} {placeholder} data-tip={title} aria-label={label} {invalid} oninput={(e) => oninput?.(e.target.value)} onchange={(e) => onchange?.(e.target.value)} {onkeydown} />
+  <IconButton icon={ICONS.chevronDown} label={ta('tip.redirects.places')} popovertarget={uid} expanded={open} tabindex="-1" />
 </span>
 <div class="pf-pop" id={uid} popover="auto" bind:this={popEl} ontoggle={onToggle}>
   {#if drawn.shown}
@@ -75,61 +76,9 @@
 
 <style>
   .pf {
-    position: relative;
     display: flex;
+    gap: 6px;
     min-width: 0;
-  }
-
-  /* An address in the panels' field look, monospaced, the arrow inside its frame at the right end */
-  .pf .pf-input {
-    flex: 1;
-    width: 100%;
-    min-width: 0;
-    padding-right: 1.9rem;
-    font-family: var(--urd-font-mono);
-    font-size: 0.8rem;
-  }
-
-  /* A warning: amber, the reason in the tooltip; an error takes the error colour (aria-invalid) */
-  .pf .pf-input.warn {
-    border-color: color-mix(in srgb, var(--urd-color-mark) 70%, transparent);
-  }
-
-  /* The arrow inside the field's frame at its right end, on a faint fill of its own, kept in the field under the shell's hover and press */
-  .pf .pf-caret {
-    position: absolute;
-    top: 0;
-    right: 0.3rem;
-    bottom: 0;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 1.55rem;
-    height: 1.55rem;
-    margin-block: auto;
-    padding: 0;
-    color: inherit;
-    cursor: pointer;
-    background: var(--urd-wash-2);
-    border: 0;
-    border-radius: 5px;
-    opacity: 0.85;
-    transform: none;
-  }
-
-  .pf .pf-caret:hover,
-  .pf .pf-caret.open {
-    background: var(--urd-wash-4);
-    border-color: transparent;
-    opacity: 1;
-  }
-
-  .pf .pf-caret:active {
-    transform: none;
-  }
-
-  .pf-caret :global(svg) {
-    display: block;
   }
 
   .pf-pop {

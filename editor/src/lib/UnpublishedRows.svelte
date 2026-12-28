@@ -7,6 +7,8 @@
   import { PART_KINDS } from './part-kinds.js';
   import { timeAgo } from './time-ago.js';
   import { rowMotion } from './motion.svelte.js';
+  import Button from './kit/Button.svelte';
+  import TickBox from './kit/TickBox.svelte';
   let { parts, steps = [], publishedAt = 0, onpick, bands = false, onuse = null, whenSaved = (iso) => iso, later = [], forced = new Map(), ontick = null } = $props();
   /** The rows in their bands, or one band of them all where the drafts are not saved. */
   const groups = $derived(bands
@@ -66,7 +68,7 @@
     <div class="unpub-item" class:later={kept} role="listitem">
       <div class="unpub-row">
         {#if ontick}
-          <input type="checkbox" class="tick-box unpub-tick" checked={goes(part.part)} disabled={fixed} aria-label={nameOf(part)} data-tip={fixed ? undefined : ta('tip.drafts.tick')} onchange={(e) => pressTick(e, part.part)} />
+          <TickBox class="unpub-tick" checked={goes(part.part)} disabled={fixed} aria-label={nameOf(part)} data-tip={fixed ? undefined : ta('tip.drafts.tick')} onchange={(e) => pressTick(e, part.part)} />
         {/if}
         <button type="button" class="unpub-go" data-tip={ta('tip.unpublished.go', { name: nameOf(part) })} onclick={() => onpick(part)}>
           <span class="unpub-sign">{@html KINDS[part.kind].icon}</span>
@@ -88,7 +90,7 @@
       {#if part.elsewhere && onuse}
         <div class="unpub-elsewhere">
           <span>{ta('saved.elsewhere', { when: whenSaved(part.elsewhere.savedAt), who: part.elsewhere.saver ?? '' })}</span>
-          <button type="button" class="ghost" data-tip={ta('tip.saved.use')} onclick={() => onuse(part)}>{ta('saved.use')}</button>
+          <Button data-tip={ta('tip.saved.use')} onclick={() => onuse(part)}>{ta('saved.use')}</Button>
         </div>
       {/if}
     </div>
@@ -135,12 +137,6 @@
   .unpub-elsewhere span {
     flex: 1 1 10rem;
     min-width: 0;
-  }
-
-  .unpub-elsewhere .ghost {
-    min-height: 1.7rem;
-    padding: 0 0.55rem;
-    font-size: 0.76rem;
   }
 
   .unpub-row {
@@ -214,16 +210,9 @@
   }
 
   /* The tick before the row, as the Drafts window's rows have it; a part kept for later stands dimmed */
-  .unpub-tick:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    flex: none;
+  .unpub-row > :global(.unpub-tick) {
     align-self: center;
     margin: 0 0.1rem 0 0.35rem;
-  }
-
-  /* A part that goes anyway with another: its tick stands fixed, dimmed */
-  .unpub-tick:disabled {
-    opacity: 0.45;
-    cursor: default;
   }
 
   .later .unpub-go {

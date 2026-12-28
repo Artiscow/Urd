@@ -1,14 +1,14 @@
 <script>
-  /* A choice between a few values in a sunk track, [value, words, tip?] each, the chosen one raised on the accent; `mark` stands after a part's words. */
+  /* A choice between a few values in a sunk track, [value, words, tip?, name?] each, the chosen one raised on the accent; `mark` stands after a part's words. */
   // `fill` spans the row, `wrap` lets the parts wrap, four of them two and two, and `vertical` stands them under each other.
   let { label, value, options, onchange, fill = false, wrap = false, vertical = false, disabled = false, mark = undefined } = $props();
   const key = (v) => `${v ?? ''}`;
   const pairs = $derived(wrap && !vertical && options.length === 4 ? [options.slice(0, 2), options.slice(2)] : null);
 </script>
 
-{#snippet part([v, words, tip])}
+{#snippet part([v, words, tip, name])}
   {@const on = key(v) === key(value)}
-  <button type="button" class:on aria-pressed={on} {disabled} data-tip={tip ?? ''} onclick={() => { if (!on) onchange(v); }}>{words}{@render mark?.(v)}</button>
+  <button type="button" class:on aria-pressed={on} {disabled} data-tip={tip ?? ''} aria-label={name} onclick={() => { if (!on) onchange(v); }}>{words}{@render mark?.(v)}</button>
 {/snippet}
 
 <div class="kit choice-seg" class:fill class:wrap class:vertical class:off={disabled} role="group" aria-label={label}>

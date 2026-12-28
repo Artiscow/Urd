@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import Tabs from '../lib/kit/Tabs.svelte';
   const ed = getContext('urd-editor');
   const look = $derived(ed.looking);
@@ -24,9 +25,9 @@
       <span class="look-choice"><Tabs small label={ta('drafts.lookBoth')} value={look.showing} tabs={[['saved', ta('look.saved')], ['mine', ta('look.mine')]]} onpick={(v) => ed.showLooked(v)} /></span>
     {/if}
     <span class="look-choice"><Tabs small label={ta('look.view')} value={ed.deviceId === 'mobile' ? 'mobile' : 'desktop'} tabs={[['desktop', ta('look.screen')], ['mobile', ta('look.phone')]]} onpick={(v) => { ed.deviceId = v; }} /></span>
-    {#if look.part.startsWith('page-')}<button type="button" class="ghost look-act" onclick={() => ed.openSavedInTab(look.part)}>{ta('drafts.newTab')}</button>{/if}
-    <button type="button" class="ghost look-act" onclick={() => ed.endLook()}>{ta('look.back')}</button>
-    {#if row && row.here !== 'same'}<button type="button" class="primary look-act" onclick={openHere}>{ta('saved.open')}</button>{/if}
+    {#if look.part.startsWith('page-')}<Button onclick={() => ed.openSavedInTab(look.part)}>{ta('drafts.newTab')}</Button>{/if}
+    <Button onclick={() => ed.endLook()}>{ta('look.back')}</Button>
+    {#if row && row.here !== 'same'}<Button kind="accent" onclick={openHere}>{ta('saved.open')}</Button>{/if}
   </div>
 {/if}
 
@@ -72,12 +73,5 @@
   .look-choice {
     flex: none;
     width: 9.5rem;
-  }
-
-  .look-act:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    flex: none;
-    min-height: 1.9rem;
-    padding: 0 0.7rem;
-    font-size: 0.8rem;
   }
 </style>

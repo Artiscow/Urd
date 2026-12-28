@@ -29,7 +29,7 @@
 {:else if setting.kind === 'choice'}
   <Dropdown {value} {options} labelledby={nameId} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'seg'}
-  <Segments fill {label} {value} {options} onchange={(v) => setting.set(c, v)} />
+  <Segments fill wrap={compact} {label} {value} {options} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'range'}
   <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} unit={setting.unit}
     oninput={setting.onRelease ? undefined : (v) => setting.set(c, v)} onchange={setting.onRelease ? (v) => setting.set(c, v) : undefined} /></div>

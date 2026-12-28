@@ -2,9 +2,12 @@
   /* The confirmation and prompt dialog asked before a step that cannot be undone, a modal that stands above another modal; Escape cancels. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
+  import { ICONS } from '../lib/icons.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
   import { showFocus } from '../lib/shown-focus.js';
+  import Button from '../lib/kit/Button.svelte';
   import Dropdown from '../lib/kit/Dropdown.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
 
   const ed = getContext('urd-editor');
   let dialogEl = $state(null);
@@ -43,7 +46,7 @@
           {/each}
           {#if section.action}
             <!-- A way to act on what the warning says, in place of publishing: the dialog closes as cancelled, and the action runs -->
-            <button type="button" class="ghost confirm-act" onclick={() => { ed.answerConfirm(false); section.action.run(); }}>{section.action.label}</button>
+            <Button class="confirm-act" onclick={() => { ed.answerConfirm(false); section.action.run(); }}>{section.action.label}</Button>
           {/if}
         </section>
       {/each}
@@ -67,30 +70,17 @@
         </div>
       {/if}
       {#if box.prompt}
-        <!-- svelte-ignore a11y_autofocus (single-field modal: focus belongs in the field) -->
-        <input autofocus bind:value={box.value} placeholder={box.placeholder}
-          onkeydown={(e) => e.key === 'Enter' && box.value.trim() && ed.answerConfirm(true)} />
+        <TextField autofocus value={box.value} oninput={(e) => (box.value = e.currentTarget.value)} placeholder={box.placeholder} onkeydown={(e) => e.key === 'Enter' && box.value.trim() && ed.answerConfirm(true)} />
       {/if}
       <span class="setup-actions">
-        <button class="ghost" onclick={() => ed.answerConfirm(false)}>{box.cancelLabel}</button>
-        <button class="primary" class:danger={box.danger} onclick={() => ed.answerConfirm(true)}>{box.okLabel}</button>
+        <Button onclick={() => ed.answerConfirm(false)}>{box.cancelLabel}</Button>
+        <Button kind={box.danger || box.removes ? 'danger' : 'accent'} icon={box.removes ? ICONS.bin : ''} onclick={() => ed.answerConfirm(true)}>{box.okLabel}</Button>
       </span>
     </div>
   </dialog>
 {/if}
 
 <style>
-  /* An answer that undoes much: the removal's red, not the accent */
-  .setup-actions .primary.danger {
-    background: var(--urd-color-danger);
-    border-color: var(--urd-color-danger-edge);
-    color: var(--urd-color-on-danger);
-  }
-
-  .setup-actions .primary.danger:hover {
-    background: var(--urd-color-danger-hover);
-  }
-
   /* The card is the dialog's face; the dialog itself covers the window and centres it over a dimmed backdrop, so a press beside the card lands on the dialog */
   .confirm-dialog {
     position: fixed;

@@ -2,6 +2,7 @@
   /* The Nav panel's «Colours and frame» fold: the hover style and its colours, the text colours and blur, the bar's background, border and shadow. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
+  import Tile from '../../lib/kit/Tile.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -60,10 +61,9 @@
 <!-- The hover styles as samples of a menu word drawn with each style -->
 <Setting key="hover">
   <Row over label={ta('lbl.navHover')}>
-    <div class="tile-grid cols-5" role="group" aria-label={ta('lbl.navHover')}>
+    <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.navHover')}>
       {#each [['standard', ta('opt.hover.standard')], ['underline', ta('opt.hover.underline')], ['pill', ta('opt.hover.pill')], ['lift-plain', ta('opt.hover.liftPlain')], ['lift', ta('opt.hover.lift')]] as [v, text] (v)}
-        <button type="button" class="tile" class:on={(siteDraft.nav.style?.hover ?? 'standard') === v} aria-pressed={(siteDraft.nav.style?.hover ?? 'standard') === v}
-          onclick={() => setNavHover(v)}><span class="hover-sample hover-{v}">{ta('seed.home')}</span><span>{text}</span></button>
+        <Tile chosen={(siteDraft.nav.style?.hover ?? 'standard') === v} onclick={() => setNavHover(v)}>{#snippet lead()}<span class="hover-sample hover-{v}">{ta('seed.home')}</span>{/snippet}{text}</Tile>
       {/each}
     </div>
   </Row>
@@ -101,10 +101,9 @@
   <!-- Border on the bar: the side as drawn tiles, then its width and colour once a side is chosen -->
   <Setting key="border">
     <Row over label={ta('lbl.navBorder')} title={ta('tip.nav.border')}>
-      <div class="tile-grid cols-5" role="group" aria-label={ta('lbl.navBorder')}>
+      <div class="tile-grid cols-3" role="group" aria-label={ta('lbl.navBorder')}>
         {#each [['', ta('common.none')], ['bottom', ta('opt.navBorder.bottom')], ['top', ta('opt.navBorder.top')], ['both', ta('opt.navBorder.both')], ['all', ta('opt.navBorder.all')]] as [v, text] (v)}
-          <button type="button" class="tile" class:on={(siteDraft.nav.style?.border?.side ?? '') === v} aria-pressed={(siteDraft.nav.style?.border?.side ?? '') === v}
-            onclick={() => setNavStyle('border', v ? { ...(siteDraft.nav.style?.border ?? {}), side: v } : undefined)}>{@html NAV_BORDER_ICONS[v]}<span>{text}</span></button>
+          <Tile icon={NAV_BORDER_ICONS[v]} chosen={(siteDraft.nav.style?.border?.side ?? '') === v} onclick={() => setNavStyle('border', v ? { ...(siteDraft.nav.style?.border ?? {}), side: v } : undefined)}>{text}</Tile>
         {/each}
       </div>
     </Row>

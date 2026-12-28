@@ -5,6 +5,9 @@
   import { rankLabel } from '$engine/palette-search.js';
   import { rankAny } from '$engine/search-langs.js';
   import { ICONS } from '../lib/icons.js';
+  import IconButton from '../lib/kit/IconButton.svelte';
+  import SearchField from '../lib/kit/SearchField.svelte';
+  import Tabs from '../lib/kit/Tabs.svelte';
   import { rowMotion } from '../lib/motion.svelte.js';
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { canPin } from '../lib/command-palette.js';
@@ -89,8 +92,9 @@
 
   function onKey(e) {
     if (e.key === 'Escape') {
-      if (!open) return;
+      // The words stay while the list closes: the browser's own Escape empties a search field.
       e.preventDefault();
+      if (!open) return;
       e.stopPropagation();
       ed.searchOpen = false;
       return;
@@ -115,30 +119,15 @@
   }
 </script>
 
-<!-- The slot in the bar holds one box: the field, and the list it grows to hold while open, one edge around both -->
+<!-- The slot in the bar holds one box: the field, and the list it grows to hold while open -->
 <div class="ss" bind:this={boxEl} class:left={ed.searchPlace === 'left'}>
-  <div class="field-frame ss-box" class:open>
-    <div class="ss-field">
-      <span class="ss-glass" aria-hidden="true">{@html ICONS.search}</span>
-      <input type="text" bind:this={fieldEl} value={query} placeholder={ta('search.field')} aria-label={ta('search.field')} role="combobox" aria-autocomplete="list"
-        aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined} autocomplete="off" spellcheck="false"
-        oninput={(e) => { ed.searchQuery = e.currentTarget.value; ed.searchOpen = true; }}
-        onclick={() => (ed.searchOpen = true)} onkeydown={onKey} />
-      {#if query}
-        <button type="button" class="ss-clear" aria-label={ta('search.clear')}
-          onclick={() => { ed.searchQuery = ''; fieldEl?.focus(); }}>{@html ICONS.cross}</button>
-      {:else}
-        <kbd class="ss-key" aria-hidden="true">{ta('search.key')}</kbd>
-      {/if}
-    </div>
+  <div class="ss-box" class:open>
+    <SearchField label={ta('search.field')} hint={ta('search.key')} bind:el={fieldEl} bind:value={() => query, (v) => { ed.searchQuery = v; ed.searchOpen = true; }}
+      role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined}
+      autocomplete="off" spellcheck="false" onclick={() => (ed.searchOpen = true)} onkeydown={onKey} />
     {#if open}
       <div class="ss-list" id="ss-list" transition:rowMotion>
-        <div class="ss-tabs" role="group" aria-label={ta('search.tabs')}>
-          {#each SEARCH_TABS as id (id)}
-            <button type="button" class="ss-tab" class:on={tab === id} aria-pressed={tab === id} tabindex="-1"
-              onclick={() => { ed.searchTab = id; fieldEl?.focus(); }}>{ta(`search.tab.${id}`)}</button>
-          {/each}
-        </div>
+        <Tabs small class="ss-tabs" tabs={SEARCH_TABS.map((id) => [id, ta(`search.tab.${id}`)])} value={tab} label={ta('search.tabs')} onpick={(id) => { ed.searchTab = id; fieldEl?.focus(); }} />
         <div class="ss-rows">
           <!-- The field reads the marked option through aria-activedescendant; each group is named by its heading -->
           <div class="ss-results" id="ss-results" role="listbox" aria-label={ta('search.field')}>
@@ -159,9 +148,8 @@
                 </button>
                 <!-- A pin writes the entry into the site's shared shortcuts, shown first for everyone who edits the site; it is the pointer's alone -->
                 {#if item.pin && ed.siteDraft && (isPinned || canPin(item.id))}
-                  <button type="button" class="ss-pin" class:on={isPinned} tabindex="-1" aria-hidden="true"
-                    aria-label={ta(isPinned ? 'search.unpin' : 'search.pin')} data-tip={ta(isPinned ? 'search.unpin' : 'search.pin')}
-                    onpointerdown={(e) => e.preventDefault()} onclick={() => ed.toggleShortcut(item.id)}>{@html ICONS.pin}</button>
+                  <span class="ss-pin" class:on={isPinned}><IconButton quiet tabindex="-1" aria-hidden="true" icon={isPinned ? ICONS.pinOn : ICONS.pin} label={ta(isPinned ? 'search.unpin' : 'search.pin')}
+                    onpointerdown={(e) => e.preventDefault()} onclick={() => ed.toggleShortcut(item.id)} /></span>
                 {/if}
               </div>
             {/each}
@@ -209,11 +197,6 @@
     z-index: 100003;
     display: flex;
     flex-direction: column;
-    box-sizing: border-box;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: var(--urd-radius-control);
-    background: var(--urd-color-surface);
-    overflow: hidden;
     white-space: normal;
   }
 
@@ -222,131 +205,29 @@
     left: calc((100% - max(100%, 340px)) / 2);
     right: auto;
     width: max(100%, 340px);
-    border: 1px solid var(--urd-color-quiet);
-    border-end-start-radius: var(--urd-radius-float);
-    border-end-end-radius: var(--urd-radius-float);
+    border-radius: var(--urd-radius-control) var(--urd-radius-control) var(--urd-radius-float) var(--urd-radius-float);
+    background: var(--urd-color-surface);
     box-shadow: var(--urd-shadow-menu);
   }
 
-  /* Where the words are typed: darker than the list, as a field stands in the admin */
-  .ss-field {
-    position: relative;
-    flex: none;
-    display: flex;
-    align-items: center;
-    height: 30px;
-    background: var(--urd-color-bg);
-    --urd-color-quiet: var(--urd-color-quiet-field);
-  }
-
-  .ss-box.open .ss-field {
-    border-bottom: 1px solid var(--urd-wash-3);
-  }
-
-  .ss-glass {
-    flex: none;
-    display: grid;
-    padding-left: 10px;
-    color: var(--urd-color-quiet);
-    pointer-events: none;
-  }
-
-  .ss-field input {
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    padding: 0 58px 0 8px;
-    border: 0;
-    background: transparent;
-    color: var(--urd-color-text);
-    font: inherit;
-  }
-
-  .ss-key {
-    position: absolute;
-    right: 8px;
-    font-family: var(--urd-font-mono);
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    color: var(--urd-color-quiet);
-    pointer-events: none;
-  }
-
-  .ss-clear {
-    position: absolute;
-    right: 2px;
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    color: var(--urd-color-quiet);
-    cursor: pointer;
-  }
-
-  .ss-clear:hover {
-    background: var(--urd-wash-2);
-    color: var(--urd-color-text);
-  }
-
-  /* The list: the tabs in a framed strip, then the rows in groups, scrolling under the tabs */
+  /* The list hangs from the field: the tabs, then the rows in groups, scrolling under the tabs */
   .ss-list {
     display: flex;
     flex-direction: column;
     max-height: min(560px, calc(calc(100vh / var(--urd-zoom-here)) - 80px));
+    border: solid var(--urd-color-edge);
+    border-width: 0 1px 1px;
+    border-radius: 0 0 var(--urd-radius-float) var(--urd-radius-float);
   }
 
-  .ss-tabs {
+  .ss-list > :global(.ss-tabs) {
     flex: none;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px;
     margin: 8px 8px 6px;
-    padding: 3px;
-    border: 1px solid var(--urd-wash-3);
-    border-radius: var(--urd-radius-float);
-    background: var(--urd-wash-1);
-    --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
-  .ss-tab {
-    flex: 1 1 auto;
-    height: 30px;
-    padding: 0 6px;
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    color: var(--urd-color-quiet);
-    font: inherit;
-    font-weight: 600;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .ss-tab:not(.on):hover:not(:disabled) {
-    background: var(--urd-wash-2);
-    color: var(--urd-color-text);
-  }
-
-  .ss-tab.on {
-    border-color: var(--urd-wash-4);
-    background: var(--urd-color-chosen);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    color: var(--urd-color-text);
-  }
-
-  /* «Small tabs» on the accent: the open tab with them (lib/kit/Tabs.svelte) */
-  :global(:root[data-admin-small-tabs='accent']) .ss-tab.on {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    border-color: transparent;
-    background: var(--urd-color-accent);
-    color: var(--urd-color-accent-text);
-    box-shadow: var(--urd-shadow-raised);
+  /* The words share the row by their length, with the same room between them */
+  .ss-list > :global(.ss-tabs button) {
+    flex-basis: auto;
   }
 
   .ss-rows {
@@ -454,27 +335,14 @@
   .ss-pin {
     flex: none;
     display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    margin-right: 4px;
-    padding: 0;
-    border: 0;
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    color: var(--urd-color-quiet);
+    margin-right: 2px;
     opacity: 0;
-    cursor: pointer;
   }
 
   /* The pin shows on the marked row and on what is pinned; the pointer at rest chooses nothing */
   .ss-line:is(.marked, .key-marked) .ss-pin,
   .ss-pin.on {
     opacity: 1;
-  }
-
-  .ss-pin.on {
-    color: var(--urd-color-accent);
   }
 
   .ss-none {

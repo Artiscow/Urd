@@ -5,6 +5,7 @@
   import { csvCell } from '$engine/collections-csv.js';
   import { chipsOf, cellOf } from '../../lib/csv-preview.js';
   import ImportChoices from './ImportChoices.svelte';
+  import Button from '../../lib/kit/Button.svelte';
 
   const ed = getContext('urd-editor');
   let filter = $state('all');
@@ -50,16 +51,15 @@
       </span>
       <span class="it-chips" role="group" aria-label={ta('csv.filter')}>
         {#each chips as c (c.status)}
-          <button type="button" class="it-chip" class:on={shown === c.status} aria-pressed={shown === c.status}
-            data-tip={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
+          <Button small round pressed={shown === c.status} data-tip={ta(c.status === 'all' ? 'tip.csv.all' : `tip.csv.status.${c.status}`)} onclick={() => (filter = c.status)}>
             {#if c.status !== 'all'}<span class="it-dot it-d-{c.status}" aria-hidden="true"></span>{/if}
-            {ta(`csv.status.${c.status}`)} <b>{c.n}</b>
-          </button>
+            {ta(`csv.status.${c.status}`)} <span class="it-n">{c.n}</span>
+          </Button>
         {/each}
       </span>
       <span class="it-grow"></span>
       {#if fromSummary}
-        <button type="button" class="it-btn" data-tip={ta('tip.csv.summary')} onclick={() => ed.setCsvImport({ view: fromSummary })}>{ta('csv.summary')}</button>
+        <Button data-tip={ta('tip.csv.summary')} onclick={() => ed.setCsvImport({ view: fromSummary })}>{ta('csv.summary')}</Button>
       {/if}
       <ImportChoices inline />
     </div>
@@ -141,35 +141,13 @@
     gap: 6px;
   }
 
-  .it-chip,
-  .it-btn {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 3px 10px;
-    font: inherit;
-    font-size: 0.78rem;
-    color: inherit;
-    white-space: nowrap;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid var(--urd-wash-4);
-    border-radius: 999px;
-  }
-
-  .it-btn {
-    min-height: 2rem;
-    padding: 0 0.9rem;
-    border-radius: 8px;
-  }
-
-  .it-chip.on {
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
+  .it-n {
+    font-variant-numeric: tabular-nums;
   }
 
   .it-dot {
+    display: inline-block;
+    margin-right: 4px;
     width: 7px;
     height: 7px;
     border-radius: 50%;

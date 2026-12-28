@@ -8,6 +8,7 @@
   import NumberRow from '../lib/kit/NumberRow.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
   import ColourRow from '../lib/kit/ColourRow.svelte';
+  import Link from '../lib/kit/Link.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
   import LinkRow from '../lib/kit/LinkRow.svelte';
@@ -310,7 +311,7 @@
       <header class="emenu-head">
         <span class="emenu-head-title"><span class="emenu-head-name">{ta('menu.pinned')}</span></span>
         {#if choiceChanged(quickChoice(selectedBlock.type))}
-          <button type="button" class="linkish menu-pinned-reset" onclick={() => setQuickChoice(selectedBlock.type, NO_CHOICE)}>{ta('menu.quickReset')}</button>
+          <Link onclick={() => setQuickChoice(selectedBlock.type, NO_CHOICE)}>{ta('menu.quickReset')}</Link>
         {/if}
       </header>
       <div class="emenu-pinned-rows" class:tiles={shortcuts === 'tiles'}>
@@ -393,7 +394,7 @@
     {#if shortcuts === 'chips' && layout !== 'tabs'}
       <div class="emenu-chips" role="group" aria-label={ta('menu.areas')}>
         {#each AREA_TABS as [area, word] (area)}
-          <button type="button" class="emenu-chip" class:on={menu.tab === area} aria-current={menu.tab === area ? 'true' : undefined} onclick={(e) => chooseArea(area, e.currentTarget.closest('.block-menu') ?? e.currentTarget.closest('.panel-body'))}>{word}</button>
+          <Button small round pressed={menu.tab === area} onclick={(e) => chooseArea(area, e.currentTarget.closest('.block-menu') ?? e.currentTarget.closest('.panel-body'))}>{word}</Button>
         {/each}
       </div>
     {/if}

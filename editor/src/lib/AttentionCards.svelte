@@ -8,6 +8,7 @@
   import { ICONS } from './icons.js';
   import { menuMotion } from './motion.svelte.js';
   import { chromeZoomState } from './zoom-state.svelte.js';
+  import Button from './kit/Button.svelte';
 
   const ed = getContext('urd-editor');
 
@@ -129,9 +130,7 @@
     <span class="rc-name" data-tip={card.name}>{card.name}</span>
     <span class="rc-text">{card.text}</span>
     {#if card.when}<span class="rc-when">{card.when}</span>{/if}
-    <button type="button" class="rc-done" data-tip={ta('canvas.mobileReviewed')} onclick={() => ed.reviewSection(card.id)}>
-      {@html ICONS.check}<span>{ta('canvas.mobileReviewedShort')}</span>
-    </button>
+    <Button icon={ICONS.check} data-tip={ta('canvas.mobileReviewed')} onclick={() => ed.reviewSection(card.id)}>{ta('canvas.mobileReviewedShort')}</Button>
   </div>
 {/each}
 
@@ -175,28 +174,4 @@
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
-
-  .rc-done {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    margin-top: 2px;
-    border: 0;
-    border-radius: 999px;
-    padding: 4px 12px;
-    background: var(--urd-color-mark);
-    color: var(--urd-color-on-mark);
-    font: 600 var(--urd-text-small) var(--urd-font-ui);
-    cursor: pointer;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .rc-done:hover {
-    background: color-mix(in srgb, var(--urd-color-mark) 85%, var(--urd-color-text));
-  }
-
 </style>

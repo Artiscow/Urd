@@ -19,7 +19,10 @@
   import { partsState } from './lib/parts.svelte.js';
   import { calDesign, calPhoneView, calCardDesign } from '$engine/calendar-designs.js';
   import { calendarDesignSource, blockDesignSource, blockDesigns, footerPresetSource, toTopDesignSource, blockPhoneDesignSource, SAME_DESIGN } from './lib/design-sources.js';
+  import Button from './lib/kit/Button.svelte';
   import ColorPicker from './lib/kit/ColorPicker.svelte';
+  import IconButton from './lib/kit/IconButton.svelte';
+  import PanelHead from './lib/kit/PanelHead.svelte';
   import FloatingMenu from './menu/FloatingMenu.svelte';
   import TextToolbar from './lib/TextToolbar.svelte';
   import CanvasBar from './lib/CanvasBar.svelte';
@@ -115,15 +118,28 @@
   const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsLayout === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
   /** The panel's title: its destination's word, or a loose panel's own name. */
   const headTitle = $derived(ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  /** What the panel says of itself behind its «?». */
+  const headHelp = $derived(ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
+  /** What stands at the head's end: «Fold» on a pinned panel or «Keep open» on one that lies over the page. */
+  const headEnd = $derived(ed.panelPinned ? { onfold: ed.closePanel } : { onkeep: () => (ed.panelPinned = true) });
   onMount(() => { ed.init(); });
 </script>
+
+{#snippet headTools()}
+  <!-- The docked menu's actions for the selected block and its way to add a capability to it (ADR-0031), as in the floating menu's head -->
+  {#if ed.activePanel === 'properties' && ed.selectedBlock}<BlockActions />{/if}
+  {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.propsQuery.trim()}<CapabilityAdd />{/if}
+  {#if ed.panelHasGroups}
+    <IconButton class={ed.panelAllOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')} onclick={ed.togglePanelGroups} />
+  {/if}
+{/snippet}
 
 <svelte:window onkeydown={ed.onKeydown} onpointerdown={ed.onPointerdownWindow} />
 
 <div class="editor" data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
-    <button class="chrome-restore" onclick={ed.toggleChrome}>{@html ICONS.pencil} {ta('ui.backToEditing')}</button>
+    <Button kind="accent" round class="chrome-restore" icon={ICONS.pencil} onclick={ed.toggleChrome}>{ta('ui.backToEditing')}</Button>
   {/if}
 
   <TopBar />
@@ -142,30 +158,11 @@
           class:panel-wide={ed.activePanel === 'collections' && ed.collectionsLayout === 'columns' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)}
           class:panel-still={collectionHeading} aria-label={headTitle}
           onpointerenter={ed.restKeep} onpointerleave={ed.restOff} onpointerdown={ed.holdPanel} onfocusin={ed.holdPanel}>
-          <div class="panel-head">
-            {#if collectionHeading}
-              <!-- The two columns name the open collection in the heading's place, with its menu beside the name -->
-              <CollectionHeading />
-            {:else}
-              <h2 data-tip={ed.PANEL_INTROS[ed.activePanel]?.map((k) => ta(k)).join('\n')}>{headTitle}</h2>
-            {/if}
-            <span class="panel-head-tools">
-              <!-- The docked menu's actions for the selected block and its way to add a capability to it (ADR-0031), as in the floating menu's head -->
-              {#if ed.activePanel === 'properties' && ed.selectedBlock}<BlockActions />{/if}
-              {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.propsQuery.trim()}<CapabilityAdd />{/if}
-              {#if ed.panelHasGroups}
-                <button type="button" class="fold-all fold-toggle" class:collapse={ed.panelAllOpen}
-                  data-tip={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')}
-                  aria-label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')}
-                  onclick={ed.togglePanelGroups}>{@html ICONS.foldToggle}</button>
-              {/if}
-              {#if ed.panelPinned}
-                <button type="button" class="ghost panel-keep" onclick={ed.closePanel}>{ta('ui.close')}</button>
-              {:else}
-                <button type="button" class="ghost panel-keep" onclick={() => (ed.panelPinned = true)}>{ta('shell.keepOpen')}</button>
-              {/if}
-            </span>
-          </div>
+          {#if collectionHeading}
+            <CollectionHeading tools={headTools} {...headEnd} />
+          {:else}
+            <PanelHead name={headTitle} help={headHelp} tools={headTools} {...headEnd} />
+          {/if}
           <DestTabs />
 
           <!-- The open panel; under a destination's tabs it is their tab panel -->
@@ -309,9 +306,9 @@
       <span>{ed.status}</span>
       {#if ed.statusAction}
         <!-- The one action the status offers, such as «Undo» after a delete of several entries -->
-        <button type="button" class="toast-act" onclick={() => { const run = ed.statusAction.run; ed.setStatus(''); run(); }}>{ed.statusAction.label}</button>
+        <Button onclick={() => { const run = ed.statusAction.run; ed.setStatus(''); run(); }}>{ed.statusAction.label}</Button>
       {/if}
-      <button class="toast-x" onclick={() => ed.setStatus('')} data-tip={ta('ui.close')} aria-label={ta('ui.close')}>{@html ICONS.cross}</button>
+      <IconButton icon={ICONS.cross} label={ta('ui.close')} quiet onclick={() => ed.setStatus('')} />
     </div>
   {/if}
 </div>

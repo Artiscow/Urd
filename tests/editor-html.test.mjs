@@ -24,29 +24,24 @@ const DRAWN = [
   ['lib/kit/MarkPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id'],
   ['lib/kit/MarkPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
   ['lib/SavedRows.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[row.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked (preset-thumb.js safeColor), or a kind\'s ICONS drawing'],
-  ['lib/TextToolbar.svelte', 'icon', 'an ICONS drawing of the text bar\'s own tools'],
   ['lib/kit/Button.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/Button.svelte', 'iconAfter', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/IconButton.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
+  ['lib/kit/Tile.svelte', 'icon', 'a drawing handed in by the tile\'s caller: one of the editor\'s, or a block\'s from the block palette (PALETTE_KINDS in block-palette.js)'],
   ['lib/kit/MenuRow.svelte', 'icon', 'a drawing handed in by the menu'],
   ['lib/kit/NumberField.svelte', 'icon', 'the ICONS drawing of an arrow up or down'],
   ['lib/kit/ListCard.svelte', 'card.icon', 'a drawing handed in by the list\'s caller'],
   ['menu/FloatingMenu.svelte', 'onlyIcon', 'the drawing of the group the menu shows alone, from the engine\'s bar tools (BAR_ICONS in bar-tools.js)'],
-  ['menu/families/Calendar.svelte', "iconSvg(selectedBlock.props.emptyIcon ?? 'calendar') || iconSvg('calendar')", 'an icon of the engine\'s set by the id the calendar keeps'],
   ['menu/families/Share.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],
-  ['panels/BlocksPanel.svelte', 'def.picture', 'a block\'s drawing from the block palette (PALETTE_KINDS in block-palette.js)'],
   ['panels/SectionsPanel.svelte', 'preset.picture', 'a section template\'s schematic picture, drawn from Urd\'s own templates (presetThumb in preset-thumb.js)'],
   ['panels/SectionsPanel.svelte', 'presetThumb(entry.section)', 'a plugin\'s section template\'s schematic picture, its colours checked (preset-thumb.js safeColor)'],
   ['panels/SectionsPanel.svelte', 'presetThumb($state.snapshot(tpl.section))', 'a saved section template\'s schematic picture, its colours checked (preset-thumb.js safeColor)'],
   ['panels/PagesPanel.svelte', 'pageThumb({ sections: [] })', 'the empty page\'s schematic picture'],
   ['panels/PagesPanel.svelte', 'builtinPageThumbs[p.id]', 'the schematic pictures of Urd\'s own page templates'],
   ['panels/PagesPanel.svelte', 'pageThumb(templateStores[id].data.page)', 'a saved page template\'s schematic picture, its colours checked'],
-  ['panels/nav/NavLauncher.svelte', "iconSvg(siteDraft.nav.launcher.icon) || ''", 'an icon of the engine\'s set by the id the menu keeps'],
-  ['panels/nav/NavLauncher.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],
   ['panels/nav/NavScroll.svelte', "iconSvg(siteDraft.nav.tab.icon) || ''", 'an icon of the engine\'s set by the id the menu keeps'],
   ['panels/phone/PhoneOrder.svelte', 'icon', 'an ICONS drawing chosen for a row'],
   ['shell/Rail.svelte', 'adminIcon(dest.icon, 20)', 'a destination\'s drawing from the set, named in DESTINATIONS (destinations.js)'],
-  ['section/PhoneSectionRows.svelte', 'rowPicture(shape)', 'a phone layout\'s picture from the constant shapes (ROW_PICTURES)'],
   ['settings/SettingControl.svelte', 'settingPicture(setting.look, id, setting.pictureState?.(c))', 'a setting\'s picture from the editor\'s own drawings'],
   ['shell/DraftsWindow.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked, or a kind\'s ICONS drawing'],
   ['shell/UndoButtons.svelte', 'l.icon', 'the ICONS drawing of a step\'s kind'],
@@ -54,10 +49,8 @@ const DRAWN = [
 
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
-  'BACK', 'BURGER_TILE_ICONS', 'CAP_ICONS', 'CARET', 'CHECK', 'CLEAR', 'DESC_ICON', 'GLOBE', 'GLYPH', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS',
-  'HL_A', 'ICONS', 'INDENT', 'KEY_ICONS', 'KINDS', 'LAUNCHER_DOTS', 'LAUNCHER_VIEW_ICONS', 'LINK', 'MINUS', 'NAV_BORDER_ICONS', 'NAV_VARIANT_ICONS', 'NEXT',
-  'NEXT_ICON', 'OL', 'OUTDENT', 'PALETTE', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'QUOTE', 'RIBBON_SEP_ICONS', 'SPACING', 'SUB', 'SUB_ICON', 'SUB_STYLE_ICONS',
-  'SUP', 'UL', 'WAY_ICONS',
+  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GLOBE', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS', 'HL_A', 'ICONS', 'KEY_ICONS',
+  'KINDS', 'LAUNCHER_DOTS', 'NEXT', 'NEXT_ICON', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'SUB_ICON', 'WAY_ICONS',
 ]);
 
 /** Whether a file binds a name to a value of its run (a $state, a $derived, a prop, or an {@const}), which a name of CONSTANTS must never be there. */
@@ -162,7 +155,7 @@ test('the rule tells a constant from a value', () => {
 
 test('every {@html} in the editor draws a constant or what its listing names, and the listing holds nothing that has gone', () => {
   const uses = rawMarkup();
-  assert.ok(uses.length > 200, 'the raw markup is found');
+  assert.ok(uses.length > 100, 'the raw markup is found');
   const listed = new Set(DRAWN.map(([file, expr]) => `${file} :: ${expr}`));
   const values = uses.filter(([, expr, text]) => !isConstant(expr, (name) => CONSTANTS.has(name) && !boundAtRuntime(text, name))).map(([file, expr]) => `${file} :: ${expr}`);
   const drawnNames = new Set(uses.flatMap(([, expr]) => [...expr.matchAll(/(?<![\w$.])[A-Z][A-Z0-9_]*(?![\w$])/g)].map((m) => m[0])));

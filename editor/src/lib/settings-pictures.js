@@ -194,13 +194,13 @@ const SHORTCUTS = {
 /** The ways to add a capability, each over the menu's groups: a «+» in its head, chips, an add button, a column of names, or drawings in the headings. */
 const groupLines = (y, n) => Array.from({ length: n }, (_, i) => line(17, y + i * 5, 28, 3, 1)).join('');
 const plusMark = (x, y) => acc(x, y + 1.5, 4, 1, 0.3) + acc(x + 1.5, y, 1, 4, 0.3);
-const dashed = (x, y, w, h, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${ACCENT}" stroke-width="0.6" stroke-dasharray="1.2 0.8"/>`;
+const framed = (x, y, w, h, r) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" stroke="${ACCENT}" stroke-width="0.6"/>`;
 const CAP_ADD_PICS = {
   head: menuBox() + line(17, 5.5, 14, 2) + plusMark(43, 4.5) + groupLines(11, 5),
-  chips: menuBox() + line(17, 5.5, 14, 2) + groupLines(10, 3) + line(17, 25.5, 10, 1.2) + dashed(17, 28.5, 8.5, 3.6, 1.8) + dashed(27, 28.5, 8.5, 3.6, 1.8) + dashed(37, 28.5, 8.5, 3.6, 1.8),
-  button: menuBox() + line(17, 5.5, 14, 2) + groupLines(10, 3) + dashed(17, 27.5, 28, 5, 1) + plusMark(19, 28),
-  folded: menuBox() + line(17, 5.5, 14, 2) + groupLines(10, 2) + line(17, 20.5, 10, 1.2) + `<rect x="17" y="23.5" width="28" height="4" rx="1" stroke="${ACCENT}" stroke-width="0.6"/>` + line(19, 24.7, 9, 1.6) + line(37, 24.7, 6, 1.6) + line(17, 30.5, 8, 1.2) + line(17, 34, 11, 1.2),
-  icons: menuBox() + line(17, 5.5, 10, 2) + dashed(32, 4.5, 4, 4, 0.8) + dashed(37.5, 4.5, 4, 4, 0.8) + acc(43, 4.5, 4, 4, 0.8) + groupLines(11, 5),
+  chips: menuBox() + line(17, 5.5, 14, 2) + groupLines(10, 3) + line(17, 25.5, 10, 1.2) + framed(17, 28.5, 8.5, 3.6, 1.8) + framed(27, 28.5, 8.5, 3.6, 1.8) + framed(37, 28.5, 8.5, 3.6, 1.8),
+  button: menuBox() + line(17, 5.5, 14, 2) + groupLines(10, 3) + framed(17, 27.5, 28, 5, 1) + plusMark(19, 28),
+  folded: menuBox() + line(17, 5.5, 14, 2) + groupLines(10, 2) + line(17, 20.5, 10, 1.2) + framed(17, 23.5, 28, 4, 1) + line(19, 24.7, 9, 1.6) + line(37, 24.7, 6, 1.6) + line(17, 30.5, 8, 1.2) + line(17, 34, 11, 1.2),
+  icons: menuBox() + line(17, 5.5, 10, 2) + framed(32, 4.5, 4, 4, 0.8) + framed(37.5, 4.5, 4, 4, 0.8) + acc(43, 4.5, 4, 4, 0.8) + groupLines(11, 5),
 };
 
 /** How a look is chosen, each over the groups below: buttons side by side with a picture and the names under it, or the designs' pictures under a heading. */

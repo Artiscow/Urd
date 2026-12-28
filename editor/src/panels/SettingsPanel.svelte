@@ -4,6 +4,7 @@
   import UpdatesLink from '../settings/UpdatesLink.svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
   import SettingsBody from '../settings/SettingsBody.svelte';
   import { keepPlace } from '../settings/keep-place.js';
@@ -21,7 +22,7 @@
 <div class="panel-body st-panel" {@attach keepPlace('panel', query, (el) => el.closest('.panel'))}>
   <SearchField label={ta('settings.find')} bind:value={query} bind:el={searchEl} />
   <SettingsBody place="panel" {query} />
-  <button type="button" class="ghost st-keys" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{@html ICONS.keyboard}<span>{ta('shortcuts.title')}</span><kbd>?</kbd></button>
+  <Button start class="st-keys" icon={ICONS.keyboard} iconAfter="<kbd>?</kbd>" data-tip={ta('tip.shortcuts.open')} onclick={ed.openShortcuts}>{ta('shortcuts.title')}</Button>
   <UpdatesLink />
   <p class="st-version">{ta('settings.version', { version: ed.pluginEngine })}</p>
 </div>
@@ -30,27 +31,6 @@
   .st-panel {
     display: grid;
     gap: 0.7rem;
-  }
-
-  .st-keys {
-    justify-content: flex-start;
-    gap: 0.5rem;
-  }
-
-  .st-keys span {
-    flex: 1;
-    text-align: left;
-  }
-
-  .st-keys kbd {
-    padding: 0 0.4rem;
-    font: 600 var(--urd-text-small)/1.5 var(--urd-font-mono);
-    border: 1px solid var(--urd-color-edge);
-    border-bottom-width: 2px;
-    border-radius: 5px;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
   }
 
   .st-version {

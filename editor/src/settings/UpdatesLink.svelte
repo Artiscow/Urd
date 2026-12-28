@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   const ed = getContext('urd-editor');
 
   /** The settings close and the Updates panel opens. */
@@ -12,21 +13,14 @@
   }
 </script>
 
-<button type="button" class="ghost st-updates" onclick={open}>
-  {@html ICONS.panel_update}<span>{ta('panel.update')}</span>
+<Button start class="st-updates" icon={ICONS.panel_update} onclick={open}>{ta('panel.update')}
   {#if ed.updateNotice}<span class="st-mark" aria-hidden="true"></span><span class="sr-only">{ta(ed.updateAvailable ? 'shell.updateReady' : 'tip.headersOut')}</span>{/if}
-</button>
+</Button>
 
 <style>
-  .st-updates {
-    justify-content: flex-start;
-    gap: 8px;
-    min-height: var(--urd-row);
-    padding-inline: 0.6rem;
-    font-size: var(--urd-text-body);
-  }
-
   .st-mark {
+    display: inline-block;
+    margin-left: 4px;
     width: 8px;
     height: 8px;
     border-radius: 50%;

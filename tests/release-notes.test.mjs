@@ -72,7 +72,7 @@ test('a link leads only to an http or https address, and no tag in the notes bec
   assert.ok(para.inline.every((n) => n.kind === 'text'), 'any other tag stands as the words it is');
   const notes = readFileSync(new URL('../editor/src/lib/ReleaseNotes.svelte', import.meta.url), 'utf8');
   assert.doesNotMatch(notes, /\{@html/, 'the panel draws the notes with its own elements, never as HTML');
-  assert.match(notes, /<a href=\{n\.href\} target="_blank" rel="noopener noreferrer">/);
+  assert.match(notes, /<Link href=\{n\.href\} target="_blank" rel="noopener noreferrer">/);
   assert.match(notes, /<Fold id=\{`\$\{place\}-\$\{i\}`\} surface="update" title=\{plainText\(b\.summary\) \|\| /, 'a fold in the notes is the kit\'s Fold');
   assert.equal(plainText(parseInline('<b>The phone</b> and `code`')), 'The phone and code');
 });
@@ -123,7 +123,7 @@ test('the update check names and links the release on offer and the one installe
   assert.match(action, /TITLE="\$\{NAME:-Urd \$TAG\}"/);
   assert.match(action, /gh release edit "\$TAG" --repo "\$REPO" --title "\$TITLE" --notes "\$BODY"/);
   const panel = readFileSync(new URL('../editor/src/panels/UpdatePanel.svelte', import.meta.url), 'utf8');
-  assert.match(panel, /<a class="update-release" href=\{updateInfo\.release\.url\} target="_blank" rel="noopener noreferrer" data-tip=\{ta\('update\.releaseOnGitHub'\)\}>/);
+  assert.match(panel, /<Link class="update-out" href=\{updateInfo\.release\.url\} target="_blank" rel="noopener noreferrer" data-tip=\{ta\('update\.releaseOnGitHub'\)\}>/);
   assert.match(panel, /releaseLabel\(updateInfo\.release\.name, updateInfo\.target\)/);
 });
 
