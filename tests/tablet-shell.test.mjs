@@ -65,7 +65,7 @@ test('the tablet layout keeps the rail, with «Store» last and no «Help», ove
   inWindow(820, 1180);
   const html = body();
   assert.doesNotMatch(html, /class="topbar|class="phone-bar|class="tab-bar|<aside|class="[^"]*\bpop-in/);
-  inOrder(rail(html), ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.shop', 'settings.title']);
+  inOrder(rail(html), ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.shop', 'settings.railWord']);
   assert.doesNotMatch(rail(html), /shell\.help/, 'it is in «More»');
   assert.match(rail(html), /\bcoming\b[^"]*\bstacked\b[^]*?v1\.1/, 'an outline that is no button');
   inOrder(bar(html), ['phone-page', 'data-opens-sheet="search"', 'more.showAs: lbl.device.desktop', 'aria-label="tip.undoNone"', 'aria-label="tip.redoNone"', 'data-opens-sheet="more"', 'data-opens-sheet="publish"']);

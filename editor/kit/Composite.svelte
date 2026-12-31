@@ -176,6 +176,8 @@
   </PanelHead>{/snippet}</State>
   <State name="Beside the page in the phone layout, closed by its cross"><PanelHead name="Content" help={HELP} onclose={nothing} /></State>
   <State name="Over the page in the tablet layout, closed by «Close»"><PanelHead name="Content" help={HELP} onclose={nothing} inWords /></State>
+  <State name="As high as the top bar beside it"><PanelHead bar name="Settings" onclose={nothing} inWords /></State>
+  <State name="As high as the top bar, with the way back"><PanelHead bar name="Size" back={{ name: 'Settings', go: nothing }} /></State>
 </Piece>
 
 <Piece name="Tip of a sheet" from="lib/kit/SheetTip.svelte">
@@ -203,6 +205,9 @@
   </State>
   <State name="Over the page beside the tablet layout's rail">
     <div class="phone wide"><Sheet from="left" over aria-label="Content"><PanelHead name="Content" help={HELP} onclose={nothing} inWords /><ScrollArea class="sheet-body"><Row label="Nyheter" onpress={nothing} arrow /></ScrollArea></Sheet></div>
+  </State>
+  <State name="In the page's place beside the tablet layout's rail">
+    <div class="phone wide"><Sheet from="left" over fill as="section" aria-label="Settings"><PanelHead bar name="Settings" onclose={nothing} inWords /><ScrollArea class="sheet-body"><Row raised bold arrow label="Look" onpress={nothing} press={{ 'aria-current': 'true' }} /></ScrollArea></Sheet></div>
   </State>
   <State wide name="At its right">
     <div class="phone wide end"><Sheet from="right" aria-label="Publish"><PanelHead name="Publish" /><ScrollArea class="sheet-body"><Row label="Every publish" onpress={nothing} arrow /></ScrollArea></Sheet></div>

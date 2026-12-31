@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.15 - Urd settings on a tablet - 31 December 2026
+
+- On a tablet, Urd settings was a window over the page, with every setting in one long scroll beside the list of groups. It takes the page's place: the groups in a list, each with its values, and the open group's page beside it (`SettingsTablet.svelte`).
+- In a window under 760 px wide a group opens in the list's place, and «‹ Settings», Escape and the device's back lead to the list again. A larger «Text size» counts as a narrower window.
+- «Updates» opens as a page there too, and «Reset group» stands at the foot of a group that holds a value of its own.
+- «Find a setting» on a tablet lists what it finds, as on a computer and a phone, and a press opens the setting's group with the setting in view.
+- When the window changes between a tablet's, a phone's and a computer's, what stands open in Urd settings follows (`carrySettings` in `touch.svelte.js`).
+- «Urd settings» is named «Settings» in the admin, in all its languages and the Swedish pack, and in the guides (`settings.title`). Where the word is longer than the rail it breaks where the language does, as «Innstil-linger» (`settings.railWord`).
+- In the kit, a panel's head can be as high as the top bar beside it, a column can fill the page's place, and what stands after a row's name keeps to the name's line over a hint (`PanelHead`, `Sheet`, `Row`).
+- The user guides in English, Norwegian and Turkish, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+1. «Preview» from «More» with the settings open filled the window with a page that took no press or scroll. The page is free in Preview, and the settings stand there again afterwards (`settingsOver` in `touch.svelte.js`).
+2. A section to review, «Look on the phone», a view or its size, and a page in the Publish menu changed a page the settings covered. The settings close (`showPage` in `shell.svelte.js`).
+3. One press of Escape closed the settings and also ended a look at a saved draft under them. The settings do not open while a saved draft is looked at.
+4. The words in «Find a setting» went by themselves as the window changed between a computer's and a tablet's. They stay, and the search is empty the next time the settings open.
+5. The focus was lost as a narrow window with a group's page open was made wide. It goes to the group's row in the list.
+6. G showed or hid the grid under the settings, and «?» closed them. Both rest while the settings lie over the page.
+7. A status line was squeezed to about 170 px over the settings in a narrow window. It has the window's width.
+8. ADR-0030 decision 4 had «Reset group» in a group's head alone. It says where it stands on a tablet.
+9. The settings' name stood on two places inside one another for a screen reader. The list has none of its own.
+10. Escape, the device's back, the focus and the check for updates had no tests on a tablet. They have (`layout-change.test.mjs`, `panel-data.test.mjs`).
+
 ### 0.7.43.1.14 - The Access tab in Site - 31 December 2026
 
 - Nothing in the admin showed who could publish the site. Site has a last tab, Access: the GitHub logins in `ALLOWED_LOGINS`, each with when it last published among the 15 latest publishes, the three steps that change the list at Cloudflare and on GitHub, who owns the repository, «Access log» and the way to the guide (`AccessPanel.svelte`). The tab only reads.

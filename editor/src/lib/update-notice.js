@@ -1,5 +1,5 @@
 /**
- * Whether a new Urd is marked in the admin: the yellow mark on «Urd settings» (`site.admin.updateNotice`), a stored «pill» read as the mark.
+ * Whether a new Urd is marked in the admin: the yellow mark on «Settings» (`site.admin.updateNotice`), a stored «pill» read as the mark.
  */
 
 /** The choices the setting offers: the mark, or none. */

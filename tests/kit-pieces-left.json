@@ -59,7 +59,7 @@
   "section/PhoneSectionRows.svelte": { "button": 4 },
   "section/SectionMenu.svelte": { "button": 1 },
   "settings/CustomTheme.svelte": { "button": 1 },
-  "settings/SettingsDialog.svelte": { "button": 2, "opens": ["st-overlay dx dx-large"] },
+  "settings/SettingsDialog.svelte": { "opens": ["st-overlay dx dx-large"] },
   "shell/ConfirmDialog.svelte": { "button": 3, "opens": ["confirm-dialog dx"], "look": [".dest-choice :global(.dd-btn)", ".dest-choice:not(.on) :global(.dd-btn)"] },
   "shell/DraftsWindow.svelte": { "button": 1, "opens": ["dw-more", "drafts-pill"], "look": [".dw-switch :global(.row-switch)"] },
   "shell/LivePhone.svelte": { "button": 1, "opens": ["lp-bar lp-grip"] },

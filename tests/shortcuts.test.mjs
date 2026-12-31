@@ -57,7 +57,7 @@ test('the sheet is reached from the page, the panels, Help and the setup wizard'
   assert.match(page, /event\.key === '\?' && !ctrl && !event\.altKey && !\(target instanceof Element && target\.closest\('dialog, \[role="dialog"\]'\)\)\) \{\s*event\.preventDefault\(\);\s*post\(\{ type: 'urd-shortcuts' \}\);/);
   assert.match(read('../editor/src/lib/previewBridge.js'), /msg\?\.type === 'urd-shortcuts'\) handlers\.onShortcuts/);
   assert.match(read('../editor/src/state/preview.svelte.js'), /onShortcuts: \(\) => shellState\.openShortcuts\(\)/);
-  assert.match(read('../editor/src/state/shell.svelte.js'), /if \(opensShortcuts\(e, typed\)\) \{/);
+  assert.match(read('../editor/src/state/shell.svelte.js'), /if \(opensShortcuts\(e, rests\)\) \{/);
   assert.match(read('../editor/src/shell/Rail.svelte'), /ed\.openShortcuts\(\);/);
   assert.match(read('../editor/src/shell/MoreRows.svelte'), /leave\(ed\.openShortcuts\)/);
   const wizard = read('../editor/src/shell/SetupWizard.svelte');

@@ -1,13 +1,13 @@
 <script>
   /* What the phone and the tablet layout open: a sheet over the page's lower half or down from the window's top, or a column at its left or right, as `from` says. */
-  // A sheet is held by its tip, named by `tip`: it stands `down` px from its place while a finger holds it (`held`). A column `over` the page lies on it.
+  // Its tip is named by `tip`, and `down` is how far a finger holds it (`held`) from its place. A column `over` the page lies on it, `fill` over all of it.
   import { sheetMotion } from '../motion.svelte.js';
   import SheetTip from './SheetTip.svelte';
-  let { from = 'bottom', over = false, as = 'aside', tip = '', tall = undefined, height = undefined, down = 0, held = false, hidden = false, onpull = undefined, onend = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  let { from = 'bottom', over = false, fill = false, as = 'aside', tip = '', tall = undefined, height = undefined, down = 0, held = false, hidden = false, onpull = undefined, onend = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
   const wide = $derived(from === 'left' || from === 'right');
 </script>
 
-<svelte:element this={as} bind:this={el} class="sheet from-{from} {own}" class:over class:held class:hidden {...rest} transition:sheetMotion={{ from, held }}
+<svelte:element this={as} bind:this={el} class="sheet from-{from} {own}" class:over class:fill class:held class:hidden {...rest} transition:sheetMotion={{ from, held }}
   style:height={!wide && height ? `${height}px` : undefined} style:translate={!wide && down ? `0 ${down}px` : undefined}>
   {#if from === 'bottom'}<SheetTip label={tip} expanded={tall} {onpull} {onend} />{/if}
   {@render children()}
@@ -72,6 +72,14 @@
     border: solid var(--urd-color-edge);
     border-width: 0 1px 0 0;
     box-shadow: var(--urd-shadow-window);
+  }
+
+  .from-left.fill {
+    right: 0;
+    z-index: 299;
+    width: auto;
+    border-width: 0;
+    box-shadow: none;
   }
 
   .from-right {

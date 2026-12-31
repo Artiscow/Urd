@@ -1,12 +1,13 @@
 <script>
-  /* A reset that acts at its second press, on the removal's red while it waits, with «Undo» in its place once `done`; `quiet` in a fold's head. */
+  /* A reset that acts at its second press, on the removal's red while it waits, with «Undo» in its place once `done`. */
+  // It is `quiet` in a fold's head, and `outlined` at the foot of a group's page.
   import { tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { pressReset } from '../reset-twice.js';
   import Button from './Button.svelte';
   import Link from './Link.svelte';
-  let { label, again, done = false, quiet = false, onreset, onundo, class: own = '' } = $props();
+  let { label, again, done = false, quiet = false, outlined = false, onreset, onundo, class: own = '' } = $props();
   let armed = $state(false);
   let el = $state(null);
   /** Set while one button takes another's place, when the focus leaves by itself. */
@@ -35,7 +36,7 @@
   {#if done}<Button kind="outlined" icon={ICONS.undo} bind:el onclick={press}>{ta('ui.undo')}</Button>
   {:else if armed}<Button kind="danger" armed icon={ICONS.reset} bind:el onclick={press}>{again}</Button>
   {:else if quiet}<Link plain class="reset-quiet" bind:el onclick={press}>{label}</Link>
-  {:else}<Button kind="danger" icon={ICONS.reset} bind:el onclick={press}>{label}</Button>{/if}
+  {:else}<Button kind={outlined ? 'outlined' : 'danger'} icon={ICONS.reset} bind:el onclick={press}>{label}</Button>{/if}
 </span>
 
 <style>

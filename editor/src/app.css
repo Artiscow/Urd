@@ -683,6 +683,20 @@
     left: 80px;
   }
 
+  /* Where the window has no room for the list beside a page, Urd settings stand over the bar and the rail too */
+  .editor.tablet-layout .workspace > .sheet.settings-alone {
+    position: fixed;
+    left: 0;
+  }
+
+  .over-canvas {
+    display: contents;
+  }
+
+  .over-canvas.covered {
+    visibility: hidden;
+  }
+
   /* The settings of the selection stand in a column as wide as a panel's */
   .tablet-layout .sheet.from-bottom > .column-head,
   .tablet-layout .sheet.from-bottom > .sheet-body > * {

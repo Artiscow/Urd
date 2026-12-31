@@ -17,7 +17,10 @@ globalThis.location = { search: '', origin: 'http://localhost', href: 'http://lo
 globalThis.history = { state: null, pushState() {}, replaceState() {} };
 globalThis.Node = class { get firstChild() { return null; } get nextSibling() { return null; } };
 globalThis.Element = class extends Node {};
+globalThis.HTMLElement = class extends Element {};
 globalThis.Text = class extends Node {};
+globalThis.MutationObserver = class { observe() {} disconnect() {} };
+globalThis.requestAnimationFrame = () => 0;
 const heard = {};
 globalThis.addEventListener = (type, run) => { (heard[type] ??= new Set()).add(run); };
 globalThis.removeEventListener = (type, run) => heard[type]?.delete(run);
@@ -31,10 +34,13 @@ const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { layoutState } = await import('../editor/src/state/layout.svelte.js');
 const { touchState } = await import('../editor/src/state/touch.svelte.js');
 const { previewState } = await import('../editor/src/state/preview.svelte.js');
+const { historyState } = await import('../editor/src/state/history.svelte.js');
+const { searchState } = await import('../editor/src/state/search.svelte.js');
+const { folds } = await import('../editor/src/lib/folds.svelte.js');
 const { menu } = await import('../editor/src/menu/state.svelte.js');
 const { runEffects } = await import('./_effects.svelte.js');
 
-siteState.siteDraft = { breakpoints: { mobile: 640 } };
+siteState.siteDraft = { breakpoints: { mobile: 640 }, pages: [] };
 const stop = runEffects(layoutState.effects, touchState.effects, shellState.effects, previewState.effects);
 test.after(stop);
 
@@ -86,6 +92,162 @@ test('«More» and «Publish» stay open between the phone and the tablet layout
   flushSync();
   resize(500, 900);
   assert.equal(touchState.sheetView, null);
+});
+
+test('on a tablet Urd settings take an open panel\'s place, show Look beside the list, and leave for the next panel', () => {
+  clear(820, 1180);
+  shellState.activePanel = 'pages';
+  shellState.showSettings(true);
+  flushSync();
+  assert.deepEqual([shellState.activePanel, shellState.settingsPage, touchState.settingsOver, touchState.settingsAlone], [null, 'look', true, false]);
+  shellState.openSettingsPage('editing');
+  flushSync();
+  assert.equal(shellState.settingsPage, 'editing');
+  shellState.activePanel = 'history';
+  flushSync();
+  assert.deepEqual([shellState.activePanel, shellState.settingsOpen], ['history', false]);
+});
+
+test('in a tablet window under 760 px a page stands in the list\'s place, and one that stood beside it stays as the window narrows', () => {
+  clear(700, 900);
+  shellState.showSettings(true);
+  flushSync();
+  assert.deepEqual([shellState.settingsPage, touchState.settingsAlone], [null, true], 'the list alone');
+  shellState.openSettingsPage('size');
+  flushSync();
+  assert.equal(shellState.settingsPage, 'size');
+  shellState.leaveSettingsPage();
+  flushSync();
+  assert.deepEqual([shellState.settingsPage, shellState.settingsOpen], [null, true]);
+
+  resize(820, 1180);
+  assert.equal(shellState.settingsPage, 'size', 'beside the list again');
+  resize(700, 900);
+  assert.equal(shellState.settingsPage, 'size');
+});
+
+test('Updates is a page of Urd settings on a tablet, and its panel or its sheet in the other layouts', () => {
+  clear(820, 1180);
+  shellState.activePanel = 'update';
+  flushSync();
+  assert.deepEqual([shellState.activePanel, shellState.settingsOpen, shellState.settingsPage], [null, true, 'update']);
+  resize(1300, 800);
+  assert.deepEqual([shellState.activePanel, shellState.panelPinned, shellState.settingsOpen], ['update', true, false]);
+  resize(820, 1180);
+  assert.equal(shellState.settingsPage, 'update');
+  resize(500, 900);
+  assert.deepEqual([shellState.activePanel, shellState.settingsOpen], ['update', false]);
+});
+
+test('a group open on a tablet is unfolded in the panel, and a setting gone to opens its group\'s page', (t) => {
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  clear(820, 1180);
+  folds.set('settings', 'guides', false);
+  shellState.showSettings(true);
+  shellState.openSettingsPage('guides');
+  flushSync();
+  resize(1300, 800);
+  assert.deepEqual([shellState.activePanel, folds.isOpen('settings', 'guides')], ['settings', true]);
+  clear(700, 900);
+  shellState.openSettingsAt('textSize');
+  flushSync();
+  assert.equal(shellState.settingsPage, 'size');
+  clear(1300, 800);
+});
+
+test('Escape and the device\'s back leave a page that stands in the list\'s place, then Urd settings, and the focus goes to what opens them', async () => {
+  const { addEventListener, removeEventListener, querySelector } = document;
+  const keys = new Set();
+  Object.assign(document, {
+    addEventListener: (type, run) => type === 'keydown' && keys.add(run),
+    removeEventListener: (type, run) => keys.delete(run),
+  });
+  const escape = () => { [...keys].forEach((run) => run({ key: 'Escape', defaultPrevented: false, target: null, preventDefault() {} })); flushSync(); };
+  const back = (to) => { press('popstate', { state: { urdSheet: to } }); flushSync(); };
+  const stands = () => [shellState.settingsOpen, shellState.settingsPage];
+  const open = () => { shellState.showSettings(true); flushSync(); shellState.openSettingsPage('size'); flushSync(); };
+  try {
+    clear(700, 900);
+    for (const leave of [escape, null]) {
+      open();
+      (leave ?? (() => back(1)))();
+      assert.deepEqual(stands(), [true, null], 'the list');
+      (leave ?? (() => back(0)))();
+      assert.deepEqual(stands(), [false, null]);
+    }
+    let focused = null;
+    document.querySelector = (selector) => ({ focus() { focused = selector; } });
+    open();
+    shellState.panelEl = { contains: () => true, querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} };
+    touchState.closeSettings();
+    await tick();
+    assert.equal(focused, '[data-opens-sheet="settings"]');
+  } finally {
+    shellState.panelEl = null;
+    Object.assign(document, { addEventListener, removeEventListener, querySelector });
+    clear(1300, 800);
+  }
+});
+
+test('what is to be seen on the page takes Urd settings away on a tablet, and Preview until it ends', () => {
+  canvas();
+  const over = (act) => {
+    clear(820, 1180);
+    shellState.showSettings(true);
+    flushSync();
+    assert.equal(touchState.settingsOver, true);
+    act();
+    flushSync();
+    return touchState.settingsOver;
+  };
+  assert.equal(over(() => shellState.jumpToAttention()), false, 'a section to review');
+  previewState.deviceId = 'desktop';
+  assert.equal(over(() => historyState.goToUnpublished({ kind: 'page', id: 'gone' })), false, 'a page that waits to be published');
+  assert.equal(over(() => { searchState.searchOpen = true; }), false, 'the search');
+  searchState.searchOpen = false;
+  assert.equal(over(() => previewState.startLook({ part: 'page', name: 'Draft', page: {} })), false, 'a saved draft');
+  shellState.showSettings(true);
+  flushSync();
+  assert.equal(shellState.settingsOpen, false, 'nor do they open over one');
+  previewState.endLook();
+  assert.equal(over(() => previewState.toggleChrome()), false, 'Preview leaves the page free');
+  previewState.toggleChrome();
+  flushSync();
+  assert.equal(touchState.settingsOver, true, 'and they stand there afterwards');
+  clear(1300, 800);
+});
+
+test('Urd settings over the page keep G and «?» from what lies under them', () => {
+  const key = (name) => {
+    let taken = false;
+    shellState.onKeydown({ key: name, target: null, preventDefault() { taken = true; } });
+    return taken;
+  };
+  clear(820, 1180);
+  shellState.showSettings(true);
+  flushSync();
+  assert.deepEqual([key('g'), key('?'), shellState.settingsOpen], [false, false, true]);
+  clear(820, 1180);
+  assert.equal(key('g'), true);
+  key('g');
+  clear(1300, 800);
+});
+
+test('what is typed in «Find a setting» follows a change of layout, and is gone the next time Urd settings open', () => {
+  clear(1300, 800);
+  shellState.showSettings(true);
+  flushSync();
+  shellState.settingsQuery = 'corn';
+  resize(820, 1180);
+  assert.deepEqual([touchState.settingsOver, shellState.settingsQuery], [true, 'corn']);
+  resize(1300, 800);
+  assert.equal(shellState.settingsQuery, 'corn');
+  shellState.showSettings(false);
+  flushSync();
+  shellState.showSettings(true);
+  flushSync();
+  assert.equal(shellState.settingsQuery, '');
+  clear(1300, 800);
 });
 
 test('Urd settings go from the panel to their window in the phone layout and back in the computer\'s, and docked settings are pinned in the computer\'s', () => {

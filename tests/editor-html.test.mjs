@@ -52,7 +52,7 @@ const DRAWN = [
 
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
-  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS', 'HL_A', 'ICONS', 'KEY_ICONS',
+  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GRIP', 'GRIP_ICON', 'HL_A', 'ICONS', 'KEY_ICONS',
   'KINDS', 'LAUNCHER_DOTS', 'NEXT', 'NEXT_ICON', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'SUB_ICON', 'WAY_ICONS',
 ]);
 
@@ -148,7 +148,7 @@ function rawMarkup() {
 
 test('the rule tells a constant from a value', () => {
   const known = (name) => CONSTANTS.has(name);
-  for (const e of ['ICONS.bin', 'ICONS[name]', 'ICONS[GROUP_ICONS[group.id]] ?? \'\'', 'KINDS[part.kind].icon', 'PART_KINDS[row.kind]?.icon ?? \'\'', 'open ? ICONS.up : ICONS.down', 'ICONS[step.icon] ?? ICONS.pencil', "adminIcon('bin')", "adminIcon('gear', 20)", 'adminIcon(KINDS[token])']) assert.ok(isConstant(e, known), e);
+  for (const e of ['ICONS.bin', 'ICONS[name]', 'ICONS[KEY_ICONS[group.id]] ?? \'\'', 'KINDS[part.kind].icon', 'PART_KINDS[row.kind]?.icon ?? \'\'', 'open ? ICONS.up : ICONS.down', 'ICONS[step.icon] ?? ICONS.pencil', "adminIcon('bin')", "adminIcon('gear', 20)", 'adminIcon(KINDS[token])']) assert.ok(isConstant(e, known), e);
   for (const e of ['icon', 'def.picture', 'iconSvg(id)', 'text', 'ICONS.bin + label', 'open ? ICONS.up : label', 'ICONS[a] ?? name', 'Icons.bin', 'BLOCK_LABELS[type]', 'ICONSX', 'ICON', 'adminIcon(name)', 'adminIcon(name, 20)', "adminIcon('a', 24)", "adminIcon('a' + b)"]) assert.ok(!isConstant(e, known), e);
   assert.ok(boundAtRuntime('const KINDS = $derived([1]);', 'KINDS'));
   assert.ok(boundAtRuntime('{@const ICON = block.props.svg}', 'ICON'));

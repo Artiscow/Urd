@@ -11,12 +11,14 @@
   let { name, detail = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined,
     /* Closes it: a cross on what stands beside the page in the phone layout, or the word on what lies over it in the tablet's (`inWords`). */
     onclose = undefined, inWords = false,
+    /* As high as the top bar beside it, with a line under it. */
+    bar = false,
     /* The name for a screen reader alone, where the content shows whose it is. */
     unseen = false,
   } = $props();
 </script>
 
-<header class="kit column-head">
+<header class="kit column-head" class:bar>
   {#if back}<Link plain class="column-back" data-tip={back.tip} onclick={back.go}>{@html adminIcon('chevronLeft')}{back.name}</Link>{/if}
   <div class="line">
     <div class="names">
@@ -52,6 +54,29 @@
     position: relative;
     min-height: 44px;
     margin-block: -8px 0;
+  }
+
+  .column-head.bar {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 56px;
+    box-sizing: border-box;
+    padding: 0 8px 0 16px;
+    border-bottom: 1px solid var(--urd-wash-2);
+  }
+
+  .bar > .line {
+    width: 100%;
+  }
+
+  .bar:has(> :global(.column-back)) {
+    padding-bottom: 10px;
+  }
+
+  .bar > :global(.column-back.column-back) {
+    margin-block: 0 -8px;
   }
 
   .line {

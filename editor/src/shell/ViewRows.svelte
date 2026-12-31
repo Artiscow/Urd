@@ -12,8 +12,14 @@
   const ed = getContext('urd-editor');
   let { sizes = false, of, review = false, heading = '', onsizes = undefined, onclose } = $props();
 
-  function show(id) {
+  /** A view or a size chosen is seen on the page. */
+  function seen() {
     onclose();
+    ed.showPage();
+  }
+
+  function show(id) {
+    seen();
     ed.showView(id);
   }
 </script>
@@ -37,7 +43,7 @@
     <MenuDivider />
   {/if}
   {#if heading}<SubHeading text={heading} />{/if}
-  <DeviceSizes id={of} onpick={onclose} />
+  <DeviceSizes id={of} onpick={seen} />
 {:else}
   {@render view('desktop')}
   {@render view('mobile')}

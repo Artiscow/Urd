@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0030](../0030-admin-designs.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2026-12-31 (2)
+
+Decision 4 amended 31 December 2026 («Reset group» at the foot of a group's page in the tablet layout; decided 21 December 2026 on the canvas «Round 7 · The windows»). Its wording before:
+
+4. **«Restore defaults» sets every one back at once, and one step takes it back.** It stands at the right at the foot of «You» on the removal's red ([ADR-0038](../0038-the-admins-visual-language.md)) and sets every setting there to its default, Language included, which then follows the browser's; «Custom»'s five colours are kept, so choosing «Custom» again brings them back, and «Layout» is reset in this browser alone, another browser keeping its own. «Reset group», in the head of an open group that holds a value of its own, does the same for that group. Both act at their second press, and «Undo» then stands in the button's place, since a phone has no Ctrl+Z. The values before it are written back by the step's undo, which lives with the settings panel, not in the site's undo history.
+
 ## Until 2026-12-31
 
 Decision 2 amended 31 December 2026 («Small tabs» in the group «Size» until v1.0; decided 31 December 2026 as the «Urd settings» panel was built). Its wording before:

@@ -5,7 +5,7 @@ import { nodeAt, pathTo } from '$engine/caret-path.js';
 
 /** What holds the search's field, and a panel's own fields, in each layout: the panel's or the sheet's content, the floating menu's, and Urd settings' window. */
 const SEARCH = '.search-list';
-const BODY = `#dest-panel, .block-menu-body, .st-card, ${SEARCH}`;
+const BODY = `#dest-panel, .block-menu-body, .st-card, .st-two, ${SEARCH}`;
 /** How many frames a panel is waited for. */
 const FRAMES = 30;
 

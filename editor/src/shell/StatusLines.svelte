@@ -62,7 +62,7 @@
   }
 
   /* In the tablet layout a panel lies over the page at its left side, and leaves the lines the room beside it */
-  :global(.editor:has(.sheet.from-left)) .on-tablet:not(.in-preview) {
+  :global(.editor:has(.sheet.from-left:not(.settings-alone))) .on-tablet:not(.in-preview) {
     left: 336px;
   }
 

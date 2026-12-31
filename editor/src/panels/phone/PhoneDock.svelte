@@ -9,13 +9,13 @@
 </script>
 
 {#if ed.phoneDockOpen}
-  <aside class="phone-dock" aria-label={ta('lbl.phoneBlocks')} inert={Boolean(ed.looking)} transition:dockMotion>
+  <aside class="phone-dock" aria-label={ta('lbl.phoneBlocks')} inert={Boolean(ed.looking) || ed.settingsOver} transition:dockMotion>
     <div class="phone-dock-body">
       <PhoneOutline onfold={() => ed.setPhoneDockOpen(false)} />
     </div>
   </aside>
 {:else}
-  <button type="button" class="phone-dock-tab" data-tip={ta('phone.dockOpen')} aria-label={ta('phone.dockOpen')} inert={Boolean(ed.looking)} onclick={() => ed.setPhoneDockOpen(true)}>{@html ICONS.foldLeft}</button>
+  <button type="button" class="phone-dock-tab" data-tip={ta('phone.dockOpen')} aria-label={ta('phone.dockOpen')} inert={Boolean(ed.looking) || ed.settingsOver} onclick={() => ed.setPhoneDockOpen(true)}>{@html ICONS.foldLeft}</button>
 {/if}
 
 <style>

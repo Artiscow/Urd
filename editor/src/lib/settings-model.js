@@ -149,6 +149,9 @@ export const SETTINGS_GROUPS = [
   },
 ];
 
+/** A setting's name, and where it acts. */
+export const nameOf = (setting, c) => [setting.labelKey, setting.whereKey].filter(Boolean).map((key) => c.ta(key)).join(' · ');
+
 /** The group a row stands in. */
 export const groupOfRow = (id) => SETTINGS_GROUPS.find((g) => g.settings.some((s) => s.id === id)) ?? null;
 

@@ -26,6 +26,7 @@ const LOADERS = {
   DesignPicker: () => import('./kit/DesignPicker.svelte'),
   LinkDialog: () => import('./LinkDialog.svelte'),
   SettingsDialog: () => import('../settings/SettingsDialog.svelte'),
+  SettingsTablet: () => import('../settings/SettingsTablet.svelte'),
   ShortcutSheet: () => import('./ShortcutSheet.svelte'),
   RedirectsDialog: () => import('../shell/RedirectsDialog.svelte'),
   PictureEditor: () => import('./PictureEditor.svelte'),

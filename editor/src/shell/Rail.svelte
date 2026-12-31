@@ -1,5 +1,5 @@
 <script>
-  /* The rail: the destinations, each an icon with its word, «Store» to come, then «Help» and «Urd settings» at its foot; in the tablet layout «Help» is in «More». */
+  /* The rail: the destinations, each an icon with its word, «Store» to come, then «Help» and «Settings» at its foot; in the tablet layout «Help» is in «More». */
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { adminIcon } from '$engine/admin-icons.js';
@@ -24,8 +24,8 @@
   }
 </script>
 
-<nav class="rail" class:low={ed.tabletLayout && railLow(ed.windowH)} class:hidden={!ed.chromeVisible} aria-label={ta('rail.panels')} onpointerleave={ed.restOff}>
-  <!-- The destinations scroll in a part of their own where the window is short, «Help» and «Urd settings» staying at the foot -->
+<nav class="rail" class:low={ed.tabletLayout && railLow(ed.windowH)} class:hidden={!ed.chromeVisible} aria-label={ta('rail.panels')} inert={ed.settingsAlone} onpointerleave={ed.restOff}>
+  <!-- The destinations scroll in a part of their own where the window is short, «Help» and «Settings» staying at the foot -->
   <div class="rail-dests">
     {#each DESTINATIONS as dest (dest.id)}
       {@const on = ed.activeDestination === dest.id}
@@ -51,9 +51,10 @@
       </div>
     {/if}
   </div>{/if}
-  <button type="button" class="rail-dest" class:active={ed.settingsShown} aria-expanded={ed.settingsShown} onclick={toggleSettings}>
+  <button type="button" class="rail-dest" class:active={ed.settingsShown} aria-expanded={ed.settingsShown} data-opens-sheet="settings" disabled={ed.tabletLayout && Boolean(ed.looking)} onclick={toggleSettings}>
     <span class="rail-mark-at">{@html adminIcon('gear', 20)}{#if ed.updateNotice}<span class="rail-mark" aria-hidden="true"></span>{/if}</span>
-    <span class="rail-word">{ta('settings.title')}</span>
+    <!-- Its word says where a long one breaks -->
+    <span class="rail-word">{ta('settings.railWord')}</span>
     {#if ed.updateNotice}<span class="sr-only">{ta(ed.updateAvailable ? 'shell.updateReady' : 'tip.headersOut')}</span>{/if}
   </button>
 </nav>

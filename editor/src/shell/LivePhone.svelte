@@ -489,7 +489,7 @@
 
 <svelte:window onmessage={onMessage} onstorage={onStorage} />
 
-<aside bind:this={root} bind:clientWidth={rootW} bind:clientHeight={rootH} class="live-phone" class:floating class:docked={!floating} aria-label={ta('lbl.view.livePhone')} transition:liveMotion
+<aside bind:this={root} bind:clientWidth={rootW} bind:clientHeight={rootH} class="live-phone" class:floating class:docked={!floating} aria-label={ta('lbl.view.livePhone')} inert={ed.settingsOver} transition:liveMotion
   style:width={floating ? null : `${look.width}px`}
   style:left={place.left ?? null} style:right={place.right ?? null} style:top={place.top ?? null} style:bottom={place.bottom ?? null}
   data-side={floating ? look.corner.split('-')[1] : null}>

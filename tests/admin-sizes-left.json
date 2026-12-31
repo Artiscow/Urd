@@ -26,7 +26,6 @@
   "panels/phone/PhoneOrder.svelte",
   "panels/phone/PhoneOutline.svelte",
   "panels/update/HeadersWindow.svelte",
-  "settings/SettingsDialog.svelte",
   "shell/DraftsWindow.svelte",
   "shell/LivePhone.svelte",
   "shell/LookBanner.svelte",

@@ -86,7 +86,7 @@
 
 {#snippet publishRows()}<div class="publish-pop"><PublishMenu onclose={ed.closeView} /></div>{/snippet}
 
-<header class="tablet-bar" class:hidden={!ed.chromeVisible} bind:clientWidth={barW}>
+<header class="tablet-bar" class:hidden={!ed.chromeVisible} inert={ed.settingsAlone} bind:clientWidth={barW}>
   {#if ed.site}
     <Button kind="outlined" class="phone-page" iconAfter={ICONS.chevronDown} expanded={ed.sheetOf === 'pages'} aria-label={ta('phone.pageButton', { page })}
       disabled={Boolean(ed.looking)} onclick={() => ed.pressDestination('pages')}>{page}</Button>

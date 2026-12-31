@@ -18,7 +18,8 @@ globalThis.Node = class { get firstChild() { return null; } get nextSibling() { 
 globalThis.Element = class extends Node {};
 globalThis.Text = class extends Node {};
 globalThis.CSS = { escape: String };
-globalThis.addEventListener = () => {};
+const resized = [];
+globalThis.addEventListener = (type, run) => { if (type === 'resize') resized.push(run); };
 globalThis.removeEventListener = () => {};
 const root = { clientWidth: 1300, clientHeight: 800, dataset: {}, style: { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' }, classList: { add() {}, remove() {}, toggle() {} } };
 globalThis.document = { documentElement: root, body: {}, activeElement: null, visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null };
@@ -51,7 +52,8 @@ const { accessState } = await import('../editor/src/state/access.svelte.js');
 const { runEffects } = await import('./_effects.svelte.js');
 const settled = async () => { flushSync(); await new Promise((r) => setTimeout(r, 20)); };
 
-test.after(runEffects(shellState.effects));
+const { layoutState } = await import('../editor/src/state/layout.svelte.js');
+test.after(runEffects(shellState.effects, layoutState.effects));
 
 test('a panel remembered from the last visit asks for its data once, when the sign-in has been read', async () => {
   assert.equal(shellState.activePanel, 'history');
@@ -168,4 +170,18 @@ test('going to a setting empties «Find a setting», so its row is drawn whateve
   shellState.settingsQuery = 'corners';
   shellState.openSettingsAt('spellCheck');
   assert.equal(shellState.settingsQuery, '');
+});
+
+test('«Updates» asks as a page of Urd settings on a tablet too', async () => {
+  shellState.closePanel();
+  await settled();
+  const before = times('/api/github/update');
+  Object.assign(root, { clientWidth: 820, clientHeight: 1180 });
+  resized.forEach((run) => run({}));
+  shellState.showSettings(true);
+  await settled();
+  assert.equal(times('/api/github/update'), before, 'a group shows');
+  shellState.openSettingsPage('update');
+  await settled();
+  assert.deepEqual([shellState.settingsPage, times('/api/github/update')], ['update', before + 1]);
 });

@@ -128,8 +128,8 @@ test('nothing in the admin draws a line along one side of a control, and the col
   assert.deepEqual(files.filter((f) => readFileSync(SRC + f, 'utf8').includes('--urd-color-line')), []);
   const bordered = (body) => /(?:^|[;\s])border-(?:top|right|bottom|left)(?:-color)?\s*:(?!\s*(?:0|none)\s*;)/.test(body);
   assert.ok(bordered('border-bottom: 1px solid red;'));
-  /** The lines that part two parts of a frame: a panel's rows from its foot, the search's field from its list, and the head of a window over the whole screen from its rows. */
-  const PARTS = ['Panel.svelte footer', 'SearchList.svelte .open:not(.within) > .field', 'Window.svelte .full > .float-head'];
+  /** The lines that part two parts of a frame: a panel's rows from its foot, the search's field from its list, and the head of a window over the whole screen, or one as high as a bar, from its rows. */
+  const PARTS = ['Panel.svelte footer', 'PanelHead.svelte .column-head.bar', 'SearchList.svelte .open:not(.within) > .field', 'Window.svelte .full > .float-head'];
   const kit = readdirSync(`${SRC}lib/kit/`).flatMap((file) => rulesOf(`lib/kit/${file}`).filter(([, body]) => bordered(body)).map(([sel]) => `${file} ${sel}`));
   assert.deepEqual(kit, PARTS, 'and no control or row of the kit has a border on one side alone');
 });

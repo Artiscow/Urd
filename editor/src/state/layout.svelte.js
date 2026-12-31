@@ -2,7 +2,7 @@
  * The admin's layout, read from its window in the admin's own px (ADR-0041, lib/layout.js), «Text size», and whether targets stand at touch sizes.
  */
 import { untrack } from 'svelte';
-import { TEXT_SIZE, barsSlide, countAlone, fitsComputer, layoutOf, layoutWaits, opensBeside, textSizeIn, textSizeMost } from '../lib/layout.js';
+import { TEXT_SIZE, barsSlide, countAlone, fitsComputer, layoutOf, layoutWaits, opensBeside, settingsBeside, textSizeIn, textSizeMost } from '../lib/layout.js';
 
 const fingerQuery = globalThis.matchMedia?.('(pointer: coarse)');
 
@@ -150,6 +150,8 @@ export const layoutState = {
   get fitsBoth() { return layout === 'computer' || fitsComputer(counted); },
   /** In the phone layout: whether what opens stands beside the page at full height, not as a sheet over its lower half. */
   get opensBeside() { return layout === 'phone' && opensBeside(counted); },
+  /** In the tablet layout: whether Urd settings show their list beside the open group's page, and not one in the other's place. */
+  get settingsBeside() { return layout === 'tablet' && settingsBeside(counted); },
   /** In the phone layout: whether the bars slide away while the page is scrolled down. */
   get barsSlide() { return layout === 'phone' && barsSlide(counted); },
   /** In the phone layout: whether Publish shows its count alone. */

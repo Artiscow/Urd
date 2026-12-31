@@ -5,16 +5,21 @@
   import { ICONS } from '../lib/icons.js';
   import Row from '../lib/kit/Row.svelte';
   const ed = getContext('urd-editor');
+  let { onopen = undefined, current = false } = $props();
 
-  /** The settings close and the Updates panel opens. */
+  /** The settings close and the Updates panel opens; with `onopen` Updates opens as the groups' pages do. */
   function open() {
+    if (onopen) {
+      onopen('update');
+      return;
+    }
     ed.settingsOpen = false;
     ed.openPanel('update');
   }
 </script>
 
 <div class="st-updates">
-  <Row bold label={ta('panel.update')} aside={ed.updateNotice ? mark : undefined} value={ed.updateWord || ta('settings.version', { version: ed.pluginEngine })} onpress={open} arrow>
+  <Row bold label={ta('panel.update')} aside={ed.updateNotice ? mark : undefined} value={ed.updateWord || ta('settings.version', { version: ed.pluginEngine })} press={{ 'aria-current': current ? 'true' : undefined }} onpress={open} arrow data-st-page="update">
     {#snippet lead()}{@html ICONS.panel_update}{/snippet}
   </Row>
 </div>

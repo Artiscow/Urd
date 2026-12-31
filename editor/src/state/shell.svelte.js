@@ -206,15 +206,22 @@ function toPhoneView() {
   previewState.deviceId = 'mobile';
 }
 
+/** Urd settings over the page in the tablet layout make room for it, as something is to be seen there. */
+function showPage() {
+  if (layoutState.tabletLayout) settingsOpen = false;
+}
+
 /** The review badge: the phone view, scrolled to the first section that needs review once the view has changed. */
 function jumpToAttention() {
   const target = pageState.store?.data.sections.find((s) => s.responsive?.mobile?.attention?.needed);
+  showPage();
   toPhoneView();
   if (target) setTimeout(() => previewState.bridge?.sendScrollSection(target.id), 0);
 }
 
 /** «Look on the phone» from the phone check: the phone view at the section, on this page or on another page once its canvas is ready. */
 async function lookOnPhone(id, sectionId) {
+  showPage();
   toPhoneView();
   if (id === pageState.pageId) {
     setTimeout(() => previewState.bridge?.sendScrollSection(sectionId), 0);
@@ -254,20 +261,22 @@ function onKeydown(e) {
     && (focus.isContentEditable || focus.tagName === 'TEXTAREA' || focus.tagName === 'SELECT'
       || (focus.tagName === 'INPUT' && !['checkbox', 'radio', 'range', 'color'].includes(focus.type))
       || Boolean(focus.closest('dialog, [role="dialog"]')));
-  if (opensShortcuts(e, typed)) {
+  // Urd settings over the page keep both keys from what lies under them.
+  const rests = typed || settingsOpen;
+  if (opensShortcuts(e, rests)) {
     e.preventDefault();
     openShortcuts();
     return;
   }
   // G shows or hides the grid, as the top bar's Grid button does, wherever in the panels it is not typed.
-  if (togglesGrid(e, typed)) {
+  if (togglesGrid(e, rests)) {
     e.preventDefault();
     toggleGrid();
     return;
   }
   if (!(e.ctrlKey || e.metaKey)) return;
-  // A dialog over the editor (the link editor, the design picker) keeps its keys: the page behind it is not changed.
-  if (e.target instanceof Element && e.target.closest('dialog')) return;
+  // A dialog over the editor (the link editor, the design picker) keeps its keys, as Urd settings over the whole window do: the page behind is not changed.
+  if ((e.target instanceof Element && e.target.closest('dialog')) || (settingsOpen && !layoutState.settingsBeside)) return;
   const key = e.key.toLowerCase();
   // Ctrl+S anywhere in the admin saves the ticked drafts (state/drafts.svelte.js), in place of the browser's saving of the page.
   if (key === 's' && !e.altKey && !e.shiftKey) {
@@ -288,7 +297,7 @@ function onKeydown(e) {
     const inTextField = t instanceof HTMLElement
       && (t.isContentEditable || t.tagName === 'TEXTAREA'
         || (t.tagName === 'INPUT' && !['number', 'checkbox', 'range', 'color'].includes(t.type)));
-    if (inTextField || !pageState.selectedBlock || previewState.viewMode === 'mobile') return;
+    if (inTextField || settingsOpen || !pageState.selectedBlock || previewState.viewMode === 'mobile') return;
     e.preventDefault();
     previewState.bridge?.sendDuplicate();
     return;
@@ -466,7 +475,7 @@ let activePanel = $state(null);
 /** Whether the open panel is drawn: a panel loaded on demand once its code is in, so what reaches into it waits for it. */
 const panelDrawn = $derived(!PANEL_PARTS[activePanel] || Boolean(partsState.loaded[PANEL_PARTS[activePanel]]));
 
-/** The update notice drawn now (lib/update-notice.js): the yellow mark on «Urd settings», null while nothing is offered. */
+/** The update notice drawn now (lib/update-notice.js): the yellow mark on «Settings», null while nothing is offered. */
 const updateNotice = $derived(updateNoticeForm(updaterState.updateAvailable, siteState.siteDraft?.admin?.updateNotice, updaterState.headersOffered));
 
 const UPDATE_NOTICE_OPTIONS = $derived(UPDATE_NOTICES.map((id) => [id, ta(`opt.updateNotice.${id}`)]));
@@ -526,9 +535,9 @@ function pressDestination(dest) {
   else openDestination(dest, { pin: true });
 }
 
-/** A mouse resting on a destination opens its panel over the page after a short wait, unless a panel is pinned or the rest is turned off. */
+/** A mouse resting on a destination opens its panel over the page after a short wait, unless a panel is pinned, Urd settings stand open or the rest is turned off. */
 function restOnDestination(dest, event) {
-  if (event?.pointerType !== 'mouse' || panelHover === 'off' || panelPinned) return;
+  if (event?.pointerType !== 'mouse' || panelHover === 'off' || panelPinned || settingsOpen) return;
   clearTimeout(restTimer);
   restTimer = setTimeout(() => openDestination(dest, { pin: false }), activePanel ? 0 : REST_OPEN_MS);
 }
@@ -650,7 +659,7 @@ function setAdminLang(v) {
   else localStorage.setItem('urd-admin-lang', v);
   // A language switch is a reload: the dictionaries are read at startup, and settings that stand open open again.
   try {
-    if (settingsShown) sessionStorage.setItem(SETTINGS_AGAIN_KEY, '1');
+    if (settingsShown) sessionStorage.setItem(SETTINGS_AGAIN_KEY, settingsPage ?? 'list');
   } catch {
     // Storage refused: the settings stay closed.
   }
@@ -667,7 +676,7 @@ const mayPublish = $derived(auth?.allowed === true);
 function loadPanelData() {
   if (activePanel === 'access') accessState.loadAccess();
   if (activePanel === 'history') updaterState.loadHistory();
-  if (activePanel === 'update' && !updaterState.updateBusy) updaterState.loadUpdateCheck();
+  if ((activePanel === 'update' || settingsPage === 'update') && !updaterState.updateBusy) updaterState.loadUpdateCheck();
 }
 
 /** Reduced motion: exit transitions (the draft cluster) become a plain cut. */
@@ -809,25 +818,36 @@ function showView(id) {
   if (id !== 'mobile' && layoutState.fitsBoth) setLivePhone(id === 'both');
 }
 
-/** Whether the Urd settings stand open as the dialog or the sheet (settings/SettingsDialog.svelte); the panel form is `settings` in activePanel. */
+/** Whether the Urd settings stand open in the phone or the tablet layout (settings/); on a computer they are the panel `settings` in activePanel. */
 let settingsOpen = $state(false);
 
-/** Whether the settings stood open as a changed language loaded the admin again, kept in this tab for that one load. */
+/** The page the tablet layout's Urd settings were left on, a group's id or `update`, and whether it was opened from the list. */
+let settingsGroup = $state('look');
+let settingsInside = $state(false);
+
+/** The page the settings stood on as a changed language loaded the admin again, kept in this tab for that one load. */
 const SETTINGS_AGAIN_KEY = 'urd-settings-again';
 
 try {
-  if (sessionStorage.getItem(SETTINGS_AGAIN_KEY)) {
+  const again = sessionStorage.getItem(SETTINGS_AGAIN_KEY);
+  if (again) {
     sessionStorage.removeItem(SETTINGS_AGAIN_KEY);
     showSettings(true);
+    if (layoutState.tabletLayout && again !== 'list') openSettingsPage(again);
   }
 } catch {
   // Storage refused: the settings stay closed.
 }
 
-/** Opens or closes the Urd settings: a panel beside the rail, or in the phone and the tablet layout a window. */
+/** Opens or closes the Urd settings: a panel beside the rail, a window in the phone layout, and in the tablet layout over the page in an open panel's place. */
 function showSettings(on) {
-  if (layoutState.touchLayout) settingsOpen = on;
-  else {
+  if (layoutState.touchLayout) {
+    if (on && layoutState.tabletLayout) {
+      closePanel();
+      settingsInside = false;
+    }
+    settingsOpen = on;
+  } else {
     activePanel = on ? 'settings' : null;
     panelPinned = on;
   }
@@ -835,6 +855,21 @@ function showSettings(on) {
 
 /** What stands in «Find a setting» in the panel. */
 let settingsQuery = $state('');
+
+/** Opens a page of the tablet layout's Urd settings: beside the list, or in its place. */
+function openSettingsPage(id) {
+  if (!settingsOpen) showSettings(true);
+  settingsGroup = id;
+  settingsInside = true;
+}
+
+/** The way back from a page that stands in the list's place. */
+function leaveSettingsPage() {
+  settingsInside = false;
+}
+
+/** The page of the tablet layout's Urd settings that shows, null while the list stands alone. */
+const settingsPage = $derived(settingsOpen && layoutState.tabletLayout && (settingsInside || layoutState.settingsBeside) ? settingsGroup : null);
 
 /** Whether they stand open. */
 const settingsShown = $derived(settingsOpen || activePanel === 'settings');
@@ -1057,8 +1092,10 @@ function showFold(panel, fold, { press = false, part = null, row = null } = {}) 
 function openSettingsAt(row) {
   toolMenu = null;
   settingsQuery = '';
-  folds.set('settings', groupOfRow(row)?.id, true);
+  const group = groupOfRow(row)?.id;
+  folds.set('settings', group, true);
   showSettings(true);
+  if (layoutState.tabletLayout && group) openSettingsPage(group);
   const find = (tries) => {
     const el = document.querySelector(`[data-st-row="${CSS.escape(row)}"]`);
     if (!el) {
@@ -1234,8 +1271,14 @@ export function effects() {
 
   $effect(() => feelPresses(pressFeel));
 
-  // Every way of opening a panel sets activePanel, so its data is asked for here, once the sign-in has been read.
+  // A page that stood beside the list stays open where the window gets too narrow for both.
   $effect(() => {
+    if (settingsOpen && layoutState.settingsBeside) settingsInside = true;
+  });
+
+  // Every way of opening a panel sets activePanel, and Updates in the tablet layout settingsPage, so the data is asked for here, once the sign-in has been read.
+  $effect(() => {
+    void settingsPage;
     // Access is asked for anew as the sign-in comes or goes under it.
     if (activePanel === 'access') void mayPublish;
     if (signInRead) untrack(loadPanelData);
@@ -1264,10 +1307,11 @@ export function effects() {
   });
 
 
-  // The layout is read again as Urd settings closes.
+  // Urd settings open with nothing in their search, and the layout is read again as they close.
   let stoodOpen = false;
   $effect(() => {
     const open = settingsShown;
+    if (open && !stoodOpen) settingsQuery = '';
     if (stoodOpen && !open) untrack(layoutState.settingsClosed);
     stoodOpen = open;
   });
@@ -1376,6 +1420,7 @@ export const shellState = {
   get reviewWords() { return attentionCount ? ta(attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: attentionCount }) : ''; },
   updateAttention,
   jumpToAttention,
+  showPage,
   toPhoneView,
   lookOnPhone,
   onPointerdownWindow,
@@ -1489,6 +1534,11 @@ export const shellState = {
   setPhoneDockOpen,
   showSettings,
   get settingsShown() { return settingsShown; },
+  get settingsGroup() { return settingsGroup; },
+  get settingsPage() { return settingsPage; },
+  get settingsInside() { return settingsInside; },
+  openSettingsPage,
+  leaveSettingsPage,
   get toolMenu() { return toolMenu; },
   set toolMenu(v) { toolMenu = v; },
   get toolMenuEl() { return toolMenuEl; },

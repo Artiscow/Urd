@@ -241,6 +241,13 @@
         </aside>
       {/if}
 
+      {#if ed.settingsOver}
+        <!-- Urd settings in the tablet layout: over the page beside the rail, and in a narrower window over the bar and the rail too -->
+        <Sheet class={ed.settingsAlone ? 'settings-alone' : ''} from="left" over fill as="section" bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={ta('settings.title')}>
+          <LazyPart name="SettingsTablet" />
+        </Sheet>
+      {/if}
+
       <!-- The stage: the preview stays mounted under a collections table or a CSV import's table standing over it -->
       <div class="stage-area">
         <!-- The page's own room, with the status line at its foot, in the middle whatever stands beside it -->
@@ -327,8 +334,8 @@
     <LazyPart name="ImportDialog" />
   {/if}
 
-  {#if ed.settingsOpen}
-    <!-- Urd's own settings over the admin in the phone and the tablet layout; on a computer they stand in the panel column -->
+  {#if ed.settingsOpen && ed.phoneLayout}
+    <!-- Urd's own settings over the admin in the phone layout; on a computer they stand in the panel column -->
     <LazyPart name="SettingsDialog" onclose={() => (ed.settingsOpen = false)} />
   {/if}
 
@@ -346,12 +353,15 @@
 {#if ed.blockMenu && (ed.selectedBlock || (ed.blockMenu.section && ed.activeSectionId))}
   <FloatingMenu pos={ed.blockMenu} />
 {/if}
-<!-- The text bar: the tools of a text written on the canvas, over the stage -->
-<TextToolbar />
-{#if !ed.phoneLayout}
-  <CanvasBar />
-  <AttentionCards />
-{/if}
+<!-- What floats over the canvas goes out of sight with it, under the tablet layout's Urd settings -->
+<div class="over-canvas" class:covered={ed.settingsOver} inert={ed.settingsOver}>
+  <!-- The text bar: the tools of a text written on the canvas, over the stage -->
+  <TextToolbar />
+  {#if !ed.phoneLayout}
+    <CanvasBar />
+    <AttentionCards />
+  {/if}
+</div>
 
 {#if ed.site && ed.chromeVisible}
   <!-- The Drafts window over the canvas, or its pill, opened from «Drafts» in the Publish menu or in «More» (state/drafts.svelte.js) -->

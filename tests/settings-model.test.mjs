@@ -147,3 +147,9 @@ test('«Custom» shows its colours and hides «Light and dark», and a theme of 
   row('customColours').set(ctx({ setCustomColour: (...a) => calls.push(a) }), [2, '#eeeeee']);
   assert.deepEqual(calls, [[2, '#eeeeee']]);
 });
+
+test('the rail\'s word for the settings is their name in every language, with no more than a place to break it', async () => {
+  const plugin = (await import('../template/plugins/lang-sv/locales/admin/sv.js')).default;
+  const dicts = await Promise.all(['nb', 'nn', 'se', 'en-GB', 'tr'].map(async (lang) => (await engineImport(`locales/admin/${lang}.js`)).default));
+  for (const { strings } of [...dicts, plugin]) assert.equal(strings['settings.railWord'].replaceAll('\u00ad', ''), strings['settings.title']);
+});

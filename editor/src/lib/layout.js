@@ -135,12 +135,13 @@ export function swipeEnd({ up, room }) {
   return up > room * 0.7 ? 'tall' : 'rest';
 }
 
-/** What can stand open over the page in the phone and the tablet layout, uppermost first: `inner` is a view opened inside another. */
-const OVER_PAGE = ['search', 'settings', 'drafts', 'inner', 'popUp', 'sheet'];
+/** What can stand open over the page in the phone and the tablet layout, uppermost first. */
+// `inner` is a view opened inside another, `settingsPage` a group's page in the list's place.
+const OVER_PAGE = ['search', 'drafts', 'inner', 'popUp', 'settingsPage', 'settings', 'sheet'];
 
 /**
  * What stands open over the page, in the order the device's Back closes it.
- * @param {Partial<Record<'search'|'settings'|'drafts'|'inner'|'popUp'|'sheet', boolean>>} stands
+ * @param {Partial<Record<'search'|'drafts'|'inner'|'popUp'|'settingsPage'|'settings'|'sheet', boolean>>} stands
  */
 export const openOver = (stands) => OVER_PAGE.filter((part) => stands[part]);
 
@@ -150,8 +151,11 @@ export const openOver = (stands) => OVER_PAGE.filter((part) => stands[part]);
  */
 export const leftOpen = ({ open, from, to }) => Math.max(0, Math.min(open, to, to < from ? open - 1 : open));
 
-/** Whether the tablet layout's rail draws its rows low, so «Store» and «Urd settings» stand whole: in a window lower than this, in px. */
+/** Whether the tablet layout's rail draws its rows low, so «Store» and «Settings» stand whole: in a window lower than this, in px. */
 export const railLow = (height) => height < 528;
+
+/** Whether the tablet layout has room for Urd settings' list beside a group's page: the rail's 80 px, the list's 300 and a page as wide as a phone. */
+export const settingsBeside = ({ width }) => width >= 760;
 
 /** Whether the tablet layout has room for the blocks in their order beside the phone view's phone: in a window from this width, in px. */
 export const dockFits = (width) => width >= 800;

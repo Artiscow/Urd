@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BARS, COMPUTER_BAR, TABLET_BAR, barsAfterScroll, barsSlide, computerBar, countAlone, dockFits, fitsComputer, layoutOf, layoutWaits, layoutsFor, leftOpen, openOver, opensBeside, pageIsWide, pullEnd, railLow, searchAlone, sheetHeight, swipeEnd, textSizeIn, textSizeMost } from '../editor/src/lib/layout.js';
+import { BARS, COMPUTER_BAR, TABLET_BAR, barsAfterScroll, barsSlide, computerBar, countAlone, dockFits, fitsComputer, layoutOf, layoutWaits, layoutsFor, leftOpen, openOver, opensBeside, pageIsWide, pullEnd, railLow, searchAlone, settingsBeside, sheetHeight, swipeEnd, textSizeIn, textSizeMost } from '../editor/src/lib/layout.js';
 
 test('a window under 600 px wide or under 500 px high takes the phone layout, one under 1024 px wide the tablet\'s, and one a finger points in no other', () => {
   for (const [width, height, layout] of [
@@ -195,9 +195,13 @@ test('a swipe up from the tab bar opens the sheet, or lets go of it', () => {
   assert.equal(swipeEnd({ up: 520, room: 724 }), 'tall');
 });
 
-test('the device\'s Back closes what stands uppermost: the search, Urd settings, Drafts, a view inside another, a pop-up, then the sheet', () => {
+test('Urd settings show their list beside a page from 760 px wide', () => {
+  assert.deepEqual([600, 759, 760, 820].map((width) => settingsBeside({ width })), [false, false, true, true]);
+});
+
+test('the device\'s Back closes what stands uppermost: the search, Drafts, a view inside another, a pop-up, a page of Urd settings, Urd settings, then the sheet', () => {
   assert.deepEqual(openOver({}), []);
-  assert.deepEqual(openOver({ sheet: true, popUp: true, inner: true, drafts: true, settings: true, search: true }), ['search', 'settings', 'drafts', 'inner', 'popUp', 'sheet']);
+  assert.deepEqual(openOver({ sheet: true, popUp: true, inner: true, drafts: true, settings: true, settingsPage: true, search: true }), ['search', 'drafts', 'inner', 'popUp', 'settingsPage', 'settings', 'sheet']);
   assert.deepEqual(openOver({ sheet: true, popUp: false, inner: true }), ['inner', 'sheet'], 'a view inside the phone\'s sheet');
 });
 

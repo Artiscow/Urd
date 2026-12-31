@@ -3,6 +3,7 @@
  */
 import { tick, untrack } from 'svelte';
 import { BARS, barsAfterScroll, leftOpen, openOver, pullEnd, sheetHeight, swipeEnd } from '../lib/layout.js';
+import { folds } from '../lib/folds.svelte.js';
 import { holdFocus } from '../lib/keep-focus.js';
 import { menuDocked } from '../menu/state.svelte.js';
 import { draftsState } from './drafts.svelte.js';
@@ -119,6 +120,17 @@ function closeSheet() {
   if (shellState.activePanel) shellState.closePanel();
 }
 
+/** Whether Urd settings lie over the page in the tablet layout, but in Preview, and whether over the whole window. */
+const settingsOver = $derived(layoutState.tabletLayout && shellState.settingsOpen && previewState.chromeVisible);
+const settingsAlone = $derived(settingsOver && !layoutState.settingsBeside);
+
+/** Closes Urd settings; the focus, where it stood in them, goes back to the button that opens them. */
+function closeSettings() {
+  const inside = settingsOver && shellState.panelEl?.contains(document.activeElement);
+  shellState.settingsOpen = false;
+  if (inside) tick().then(() => document.querySelector('[data-opens-sheet="settings"]')?.focus({ preventScroll: true }));
+}
+
 /** The sheet follows the finger on its tip. */
 function pullSheet(by) {
   pull = by / layoutState.chrome;
@@ -216,26 +228,54 @@ const draftsOver = $derived(draftsState.draftsOpen && !draftsState.draftsPinned)
 /** What stands open over the page, uppermost first, each a step back to it. */
 const over = $derived(!layoutState.touchLayout ? [] : openOver({
   search: searchState.searchOpen,
-  settings: shellState.settingsOpen,
   drafts: draftsOver,
   inner: openedFrom !== null,
   popUp: popOf !== null,
+  settingsPage: settingsAlone && shellState.settingsInside,
+  settings: shellState.settingsOpen,
   sheet: sheetOf !== null,
 }));
 
 /** How each closes, a view opened inside another by going back out of it. */
 const CLOSES = {
   search: () => { searchState.searchOpen = false; },
-  settings: () => { shellState.settingsOpen = false; },
   drafts: () => draftsState.closeDrafts(),
   inner: stepOut,
   popUp: closeView,
+  settingsPage: () => shellState.leaveSettingsPage(),
+  settings: closeSettings,
   sheet: closeSheet,
 };
 
 /** One step back: what stands uppermost closes. */
 function stepBack() {
   CLOSES[over[0]]?.();
+}
+
+/**
+ * Urd settings and Updates in the layout's form: a panel, a phone's window or sheet, or a tablet's pages, which any other panel takes the place of.
+ */
+function carrySettings(layout, before) {
+  const { settingsOpen, activePanel } = shellState;
+  if (layout === 'tablet') {
+    if (activePanel === 'update') untrack(() => shellState.openSettingsPage('update'));
+    else if (activePanel === 'settings') untrack(() => shellState.showSettings(true));
+    else if (settingsOpen && (activePanel || searchState.searchOpen)) shellState.settingsOpen = false;
+    return;
+  }
+  untrack(() => {
+    const page = before === 'tablet' && settingsOpen && shellState.settingsInside ? shellState.settingsGroup : null;
+    if (page === 'update') {
+      shellState.settingsOpen = false;
+      Object.assign(shellState, { activePanel: 'update', panelPinned: true });
+      return;
+    }
+    if (page) folds.set('settings', page, true);
+    if (layout === 'computer' ? settingsOpen : activePanel === 'settings') {
+      Object.assign(shellState, { settingsOpen: false, activePanel: null });
+      shellState.showSettings(true);
+    }
+  });
 }
 
 /** The effects of this module, run once by the shell at its start. */
@@ -247,7 +287,7 @@ export function effects() {
     if (layout === drawnAs) return;
     drawnAs = layout;
     const focus = holdFocus();
-    if (focus) tick().then(() => focus.back(untrack(() => sheetOf ?? shellState.activeDestination)));
+    if (focus) tick().then(() => focus.back(untrack(() => sheetOf ?? (settingsOver ? 'settings' : shellState.activeDestination))));
   });
 
   // A panel opened from anywhere takes the phone layout's sheet; a view the phone's and the tablet's layout share goes with a change between them.
@@ -257,11 +297,7 @@ export function effects() {
     const changed = layout !== stands;
     if ((changed && (layout === 'computer' || !SHARED.includes(untrack(() => view)))) || (layout === 'phone' && shellState.activePanel)) view = null;
     if (changed) shellState.toolMenu = null;
-    // Urd settings go from their panel to a window in the phone and the tablet layout, and back.
-    if (layout === 'computer' ? shellState.settingsOpen : shellState.activePanel === 'settings') untrack(() => {
-      Object.assign(shellState, { settingsOpen: false, activePanel: null });
-      shellState.showSettings(true);
-    });
+    carrySettings(layout, stands);
     stands = layout;
   });
 
@@ -283,6 +319,9 @@ export function effects() {
   // While a saved draft is looked at no panel stands over it.
   $effect(() => {
     if (layoutState.touchLayout && previewState.looking && shellState.activePanel) untrack(closeSheet);
+  });
+  $effect(() => {
+    if (previewState.looking && settingsOver) untrack(closeSettings);
   });
 
   // A window that becomes a phone's or a tablet's takes the open menu into the sheet, and a computer's leaves the sheet's settings to the menu's own place.
@@ -339,9 +378,9 @@ export function effects() {
     }
   });
 
-  // Escape takes one step back, unless something over the sheet answers it first.
+  // Escape takes one step back, unless something over the sheet or the tablet layout's Urd settings answers it first.
   $effect(() => {
-    if (sheetOf === null) return;
+    if (sheetOf === null && !settingsOver) return;
     const onKey = (event) => {
       if (event.key !== 'Escape' || event.defaultPrevented || shellState.confirmBox || pageState.blockMenu || searchState.searchOpen || draftsOver) return;
       if (event.target instanceof Element && event.target.closest('dialog, .drafts-window') || shellState.panelEl?.querySelector(':popover-open')) return;
@@ -362,6 +401,9 @@ export const touchState = {
   get popEl() { return popEl; },
   set popEl(v) { popEl = v; },
   get sheetOf() { return sheetOf; },
+  get settingsOver() { return settingsOver; },
+  get settingsAlone() { return settingsAlone; },
+  closeSettings,
   get sheetTall() { return tall; },
   get sheetBox() { return sheetBox; },
   /** Whether a finger holds the sheet, which then follows it at once; one let go to close slides out from where it stands. */

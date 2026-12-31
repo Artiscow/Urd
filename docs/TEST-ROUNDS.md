@@ -2,6 +2,28 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.15): Urd settings on a tablet, and their name
+
+On every device:
+
+- [ ] «Urd settings» is named «Settings» in the rail, under «More» on a phone, at the top of the settings and in the search, and in the rail in Norwegian «Innstillinger» stands whole or breaks as «Innstil-linger». The batches under this one still say «Urd settings»
+
+On a tablet, or in a window with the tablet layout:
+
+- [ ] Press «Settings» at the foot of the rail: the list of groups stands beside the rail, with «Find a setting» and «Close» at its top, and Look's page beside it. Press another group: only the page changes, and the group in the list is marked. This replaces the window in the batch 0.7.43.1.12
+- [ ] Press «Updates» at the list's foot: it opens beside the list
+- [ ] Change «Moving rows» in «Editing»: «Reset group» stands at the page's foot, sets the group back at the second press, and leaves «Undo»
+- [ ] Type «text» in «Find a setting» and press «Text size»: «Size» opens with the setting in view and marked, and the search is empty
+- [ ] Turn the tablet on its side and back: the same page stands open
+- [ ] «Close», Escape on a keyboard and the tablet's back all land on the page you edit. A press on «Pages» or another place in the rail closes the settings and opens that place
+- [ ] With the settings open, press «More», «Preview»: the page can be scrolled and pressed, and «Back to editing» brings the settings back
+- [ ] With the settings open, choose «Phone» in the button for the views: the settings close and the page stands in the phone view
+- [ ] Drag «Text size» up until the list and the page no longer have room beside each other: the page «Size» stays, and the slider can be dragged on
+
+In a narrow tablet window, such as 600 × 500 px:
+
+- [ ] «Settings» opens on the list alone. A group opens in the list's place, and «‹ Settings» goes back to it. The tablet's back does the same, and from the list it closes the settings
+
 ### Test batch (0.7.43.1.14): the Access tab in Site
 
 On a published site, signed in as someone who can publish:

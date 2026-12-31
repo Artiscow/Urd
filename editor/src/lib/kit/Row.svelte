@@ -53,7 +53,7 @@
     {@render children?.()}
     {#if missing || error}{@render note()}{/if}
   {:else}
-    <span class="names" class:waits={missing}><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{@render named()}</span>{#if hint}<span class="hint">{#if typeof hint === 'function'}{@render hint()}{:else}{hint}{/if}</span>{/if}</span>{@render beside()}
+    <span class="names" class:waits={missing}><span class="name-line"><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{@render named()}</span>{#if hint}{@render beside()}{/if}</span>{#if hint}<span class="hint">{#if typeof hint === 'function'}{@render hint()}{:else}{hint}{/if}</span>{/if}</span>{#if !hint}{@render beside()}{/if}
     <span class="at-end">
       {#if children || pressed}{@render way()}{/if}
       {#if missing}{@render note()}{:else}{@render words()}{/if}
@@ -92,8 +92,17 @@
   }
 
   .row-label,
-  .hint {
+  .hint,
+  .name-line {
     display: block;
+  }
+
+  /* Over a hint, what stands right after the name keeps to the name's line */
+  .name-line:has(> .aside) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0 8px;
   }
 
   .names:has(+ .aside),
@@ -289,7 +298,7 @@
     background: var(--urd-color-chosen);
   }
 
-  .row:not(.over):has(> .at-end :global([data-menu])) > .names > .row-label {
+  .row:not(.over):has(> .at-end :global([data-menu])) > .names .row-label {
     font-weight: 600;
   }
 

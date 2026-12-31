@@ -101,6 +101,7 @@ function updateDirty() {
 /** Takes the owner to a part that waits to be published: the page onto the canvas, the rest to the panel or the dialog that holds it. */
 function goToUnpublished(part) {
   if (part.kind === 'page') {
+    shellState.showPage();
     // A page saved elsewhere that this browser's site settings do not list has nowhere to go to.
     if (siteState.siteDraft.pages.some((p) => p.id === part.id)) pageState.selectPage(part.id);
   }

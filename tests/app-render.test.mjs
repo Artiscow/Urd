@@ -42,7 +42,7 @@ test('the shell renders before the site has loaded', async () => {
   assert.match(body, /class="topbar/, 'the top bar is drawn');
 });
 
-test('the shell draws the rail of destinations, «Help» and «Urd settings» at its foot, and a panel pinned with «Fold» or over the page with «Keep open»', async () => {
+test('the shell draws the rail of destinations, «Help» and «Settings» at its foot, and a panel pinned with «Fold» or over the page with «Keep open»', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
   const { siteState } = await import('../editor/src/state/site.svelte.js');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
@@ -55,7 +55,7 @@ test('the shell draws the rail of destinations, «Help» and «Urd settings» at
   let body = render(App).body;
   assert.equal([...body.matchAll(/class="rail-dest[ "]/g)].length, 7, 'five destinations, Help and Urd settings');
   assert.match(body, /class="kit coming [^"]*stacked[^]*?shell\.shop[^]*?v1\.1[^]*?shell\.help/, 'and «Store» to come over them');
-  for (const word of ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.help', 'settings.title']) assert.match(body, new RegExp(`class="rail-word">${word.replace('.', '\\.')}<`), word);
+  for (const word of ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.help', 'settings.railWord']) assert.match(body, new RegExp(`class="rail-word">${word.replace('.', '\\.')}<`), word);
   assert.doesNotMatch(body, /<aside class="panel/, 'no panel until one is opened');
   shellState.openDestination('design');
   body = render(App).body;
@@ -77,7 +77,7 @@ test('the shell draws the rail of destinations, «Help» and «Urd settings» at
   shellState.closePanel();
 });
 
-test('a new Urd puts the yellow mark on «Urd settings» while it is ready, and nothing while up to date', async () => {
+test('a new Urd puts the yellow mark on «Settings» while it is ready, and nothing while up to date', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
   const { updaterState } = await import('../editor/src/state/updater.svelte.js');
@@ -112,11 +112,6 @@ test('the shell renders the workspace with every panel open in turn, from the mo
     assert.match(body, /class="frame-wrap/, `${panel}: the preview stage is drawn`);
   }
   shellState.activePanel = null;
-  shellState.settingsOpen = true;
-  const dialog = render(App).body;
-  assert.match(dialog, /class="st-overlay/, 'on a tablet the Urd settings open as a window');
-  assert.match(dialog, /\bst-dialog\b/, 'with their groups down the left');
-  shellState.settingsOpen = false;
   shellState.showSettings(true);
   assert.deepEqual([shellState.activePanel, shellState.settingsOpen, shellState.settingsShown], ['settings', false, true], 'on a computer they open in the panel');
   shellState.showSettings(false);
@@ -341,8 +336,8 @@ test('what the law asks marks Site on the rail and its Legal tab, each told to a
   assert.match(rail, /\{@const legal = dest\.id === 'site' && ed\.legal\?\.dot === true\}/);
   assert.match(rail, /\{#if legal\}<span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
   assert.match(src('shell/DestTabs.svelte'), /\{#if id === 'legal' && ed\.legal\?\.dot === true\}<span class="dest-mark" aria-hidden="true"><\/span><span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
-  assert.match(src('settings/SettingsDialog.svelte'), /<UpdatesRow \/>/, 'the tablet\'s window');
-  assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesRow \/>/, 'and the panel, which a phone draws over the whole screen');
+  assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesRow \{onopen\}/, 'the panel');
+  for (const holds of ['SettingsDialog', 'SettingsTablet']) assert.match(src(`settings/${holds}.svelte`), /<SettingsPanel /, `${holds} draws it too`);
   assert.match(src('settings/UpdatesRow.svelte'), /ed\.settingsOpen = false;\s*ed\.openPanel\('update'\);/);
 });
 

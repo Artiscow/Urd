@@ -74,7 +74,7 @@
 
 <!-- The stage's press is the pointer's way to deselect; the keyboard's is Esc on the canvas. -->
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="frame-wrap" data-phone={ed.phoneView} class:mobile={ed.phoneFrame} class:pan={ed.canPan} class:fold={ed.targetH > 0} class:looking={Boolean(ed.looking)} bind:this={ed.frameWrapEl} onpointerdown={onStagePress} onwheel={onStageWheel}>
+<div class="frame-wrap" data-phone={ed.phoneView} class:mobile={ed.phoneFrame} class:pan={ed.canPan} class:fold={ed.targetH > 0} class:looking={Boolean(ed.looking)} inert={ed.settingsOver} bind:this={ed.frameWrapEl} onpointerdown={onStagePress} onwheel={onStageWheel}>
   <!-- A saved draft looked at: its banner over the canvas, the canvas framed in amber -->
   <LookBanner />
   <!-- .stage has the scaled size, so the frame scrolls and centres a real box. -->

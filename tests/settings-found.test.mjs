@@ -1,6 +1,7 @@
 /**
  * The Urd settings (editor/src/settings/), rendered in node through tests/_svelte-loader.mjs: a search answers with the same list on a phone and a computer, each setting found with its place,
- * a closed group says its values under its name on a phone, and a row that acts in one layout only says where after its name.
+ * a closed group says its values under its name on a phone, a row that acts in one layout only says where after its name,
+ * and on a tablet the groups are rows beside the open group's page, or alone.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -15,6 +16,7 @@ const { render } = await import('svelte/server');
 const { default: SettingsBody } = await import('../editor/src/settings/SettingsBody.svelte');
 const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { ta } = await engineImport('i18n.js');
+const { default: SettingsTablet } = await import('../editor/src/settings/SettingsTablet.svelte');
 
 /** The settings drawn with `query` typed, in the phone layout or a computer's. */
 function drawn(query, phoneLayout) {
@@ -54,4 +56,37 @@ test('the site\'s own settings are found under their group alone', () => {
 test('a closed group says its values under its name on a phone, and beside it on a computer', () => {
   assert.match(drawn('', true), /<summary class="kit fold-row [^"]*\bbelow\b/);
   assert.doesNotMatch(drawn('', false), /<summary class="kit fold-row [^"]*\bbelow\b/);
+});
+
+/** The tablet layout's settings at a group, beside its page, or `alone` with the page in the list's place where `inside`. */
+function onTablet(group, { alone = false, inside = false, own = {} } = {}) {
+  const ed = Object.create(shellState, {
+    touchLayout: { value: true }, phoneLayout: { value: false }, settingsAlone: { value: alone }, settingsInside: { value: inside }, settingsGroup: { value: group },
+    settingsPage: { value: alone && !inside ? null : group }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] },
+    ...Object.fromEntries(Object.entries(own).map(([key, value]) => [key, { value }])),
+  });
+  return render(SettingsTablet, { context: new Map([['urd-editor', ed]]) }).body.replace(/<!--.*?-->/g, '');
+}
+const marked = (html) => [...html.matchAll(/data-st-page="(\w+)"[^>]*><button[^>]*?(aria-current="true")?[^>]*>/g)].filter(([row]) => row.includes('aria-current="true"')).map(([, id]) => id);
+
+test('on a tablet the groups stand as rows beside the open group\'s page, whose row alone is marked, Updates among them', () => {
+  const html = onTablet('size');
+  assert.deepEqual(marked(html), ['size']);
+  assert.match(html, /data-st-row="density"/);
+  assert.doesNotMatch(html, /data-st-row="corners"|<details/, 'no other group\'s settings, and no fold');
+  assert.deepEqual(marked(onTablet('update')), ['update']);
+});
+
+test('«Reset group» stands at the page\'s foot while the group holds a value of its own', () => {
+  assert.doesNotMatch(onTablet('editing'), /st-page-foot/);
+  assert.match(plain(onTablet('editing', { own: { dragMark: 'line' } }).split('st-page-foot')[1]), new RegExp(ta('menu.reset')));
+});
+
+test('in a narrower window the list stands alone with no row marked, and a page in its place with the way back', () => {
+  const list = onTablet('look', { alone: true });
+  assert.deepEqual(marked(list), []);
+  assert.doesNotMatch(list, /class="st-page |column-back/);
+  const page = onTablet('look', { alone: true, inside: true });
+  assert.match(page, /<div class="st-side[^"]*\bout\b[^>]*inert/);
+  assert.match(plain(page.slice(page.indexOf('class="st-page '))), new RegExp(`^[^>]*> ${ta('settings.title')}`));
 });

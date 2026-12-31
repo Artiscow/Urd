@@ -82,6 +82,7 @@
   {/snippet}</State>
   <State name="Going to a page elsewhere"><Row label="The guide" href="https://github.com/Artiscow/Urd" /></State>
   <State name="With words on where it acts"><Row label="Search in the bar" where="on a computer" value="In the middle" aside={help} /></State>
+  <State name="With a «?» after its name, and a line under it"><Row raised arrow label="Cloudflare" hint="Told on the page" aside={help} onpress={() => {}} /></State>
   <State name="With a «?» after its name"><Row label="Cloudflare" value="Told on the page" aside={help} /></State>
 </Piece>
 
@@ -192,6 +193,7 @@
 <Piece name="Reset that acts at its second press" from="lib/kit/ResetTwice.svelte">
   <State name="Under a list of settings" value={false}>{#snippet children(v, set)}<ResetTwice label="Restore defaults" again="Press again to restore defaults" done={v} onreset={() => set(true)} onundo={() => set(false)} />{/snippet}</State>
   <State name="Once it has acted"><ResetTwice label="Restore defaults" again="Press again to restore defaults" done onundo={() => {}} /></State>
+  <State name="At the foot of a group's page"><ResetTwice outlined label="Reset group" again="Press again to reset" onreset={() => {}} /></State>
 </Piece>
 
 <Piece name="Head of a group" from="lib/kit/GroupHead.svelte">
