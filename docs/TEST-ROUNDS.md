@@ -2,6 +2,34 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.8): the layout by window
+
+On a computer, in a wide window:
+
+- [ ] Drag the window's edge from wide to narrow with Content open: at 1024 px the tablet layout comes with Content over the page, at 600 px the phone layout, and dragged back the computer's layout with the same panel
+- [ ] The same with the caret in a text on the page, half a word typed: go on typing after the change, and the letters come where the caret was
+- [ ] The same with a half typed name in Pages, and with a few letters in the search
+- [ ] The same with Urd settings open and a few letters in «Find a setting»: go on typing at each width
+- [ ] Scroll far down the page before the window is made narrow: the same section stands at the top
+- [ ] Make the window low, about 500 px high and 1100 px wide: «Store · v1.1», «Help» and «Urd settings» stand whole down the side. Lower still, and the phone layout comes
+- [ ] Urd settings, «Text size»: move it to 150 %. The admin's text and the page grow at once, and the layout stands until Urd settings is closed. On a small laptop it is then the phone layout
+- [ ] With «Text size» 120 % and no panel open, the zoom reads a little under 100 %, and 100 % in its menu shows the page at the admin's own size. Zoom in and out, and drag the page's edge: both follow the hand
+- [ ] «Desktop» › a laptop's size, «Phone» and «Both» at «Text size» 100 and 130 %: the page fits the room it has
+
+On a phone:
+
+- [ ] Turn it on its side: the page stands in its desktop form, at the place it was scrolled to. Open Content: it stands beside the page, which shrinks and keeps its form
+- [ ] On its side, «More» › «Show the page as» › «Phone»: the phone form. Turn it upright and on its side again: the choice holds
+- [ ] Upright, look at a saved draft from Drafts, turn the phone on its side and press «Back to mine»: the page stands in its desktop form
+- [ ] Urd settings, «Text size»: it stops before the phone's text breaks the layout, at 120 % on most phones
+- [ ] Write a text and turn the phone while the keys are up: nothing changes until the text is left, and nothing written is lost
+
+On a tablet:
+
+- [ ] Write a text on the page and in a panel: the keys come up, and the layout stays
+- [ ] Open «More» or «Publish» and turn the tablet: it is still open
+- [ ] With a keyboard or a mouse attached, or taken off, while the admin is open: the layout stays
+
 ### Test batch (0.7.43.1.7): the shell on a tablet, and «Store»
 
 On a tablet, or in a browser window 820 px wide, signed in where a point says so:

@@ -3845,7 +3845,7 @@ export default {
     'settings.smallTabs': 'Små faner',
     'tip.settings.smallTabs': 'Den åpne fanen i et vindu og i topplinjen',
     'settings.textSize': 'Tekststørrelse',
-    'tip.settings.textSize': 'Adminens egen tekst og kontroller, større, uten å endre siden på lerretet',
+    'tip.settings.textSize': 'Adminens tekst og kontroller, og siden mens du redigerer den, større. De besøkende ser ingen endring',
     'settings.density': 'Tetthet',
     'tip.settings.density': 'Hvor høye radene i admin er: luftige, eller tettere for mer på skjermen',
     'density.comfortable': 'Komfortabel',

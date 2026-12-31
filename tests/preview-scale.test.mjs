@@ -1,6 +1,6 @@
 /**
  * The scale math for the editing canvas (editor/src/lib/preview-scale.js):
- * width-driven fitScale, previewScale clamps "fit" to <=1 and gives "full"
+ * width-driven fitScale, previewScale clamps "fit" to its largest scale and gives "full"
  * exactly 1, with a floor and safe answers for unmeasured dimensions. Pure
  * functions.
  */
@@ -58,4 +58,11 @@ test('targetH 0 is fill mode: the scale stays purely width-driven', () => {
 
 test('full is 1:1 regardless of the height target', () => {
   assert.equal(previewScale(400, 1600, 'full', 200, 800), 1);
+});
+
+test('previewScale fit: up to the admin\'s «Text size», and the whole room for a page as wide as its room', () => {
+  assert.equal(previewScale(1366, 911, 'fit', 0, 0, 1.2), 1.2);
+  assert.ok(Math.abs(previewScale(1280, 1138, 'fit', 0, 0, 1.2) - 1280 / 1138) < 1e-9);
+  assert.ok(Math.abs(previewScale(1366, 911, 'fit', 0, 0, Infinity) - 1366 / 911) < 1e-9);
+  assert.equal(previewScale(0, 911, 'fit', 0, 0, Infinity), 1, 'unmeasured');
 });

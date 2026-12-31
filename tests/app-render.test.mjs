@@ -54,6 +54,7 @@ test('the shell draws the rail of destinations, «Help» and «Urd settings» at
   shellState.closePanel();
   let body = render(App).body;
   assert.equal([...body.matchAll(/class="rail-dest[ "]/g)].length, 7, 'five destinations, Help and Urd settings');
+  assert.match(body, /class="kit coming [^"]*stacked[^]*?shell\.shop[^]*?v1\.1[^]*?shell\.help/, 'and «Store» to come over them');
   for (const word of ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.help', 'settings.title']) assert.match(body, new RegExp(`class="rail-word">${word.replace('.', '\\.')}<`), word);
   assert.doesNotMatch(body, /<aside class="panel/, 'no panel until one is opened');
   shellState.openDestination('design');

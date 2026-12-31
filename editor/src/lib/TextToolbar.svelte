@@ -66,6 +66,13 @@
   /** The site's own text on its accent, or black or white by the accent's contrast where the theme sets none. */
   const accentInk = () => ed.themeSwatches().find(([token]) => token === 'accent-text')?.[1] ?? ed.readableOn(swatch('accent'));
 
+  /** The stage's box on screen, short of a panel that lies over its left side in the tablet layout. */
+  function stageOf(wrap) {
+    const { left, top, right, bottom } = wrap.getBoundingClientRect();
+    const over = ed.tabletLayout && ed.activePanel && ed.activePanel !== 'properties' ? (ed.panelEl?.getBoundingClientRect().width ?? 0) : 0;
+    return { left: left + over, top, right, bottom, width: right - left - over };
+  }
+
   /** The bar's place in the window: the block's box from the canvas's px through the canvas's place and zoom, beside the canvas or above the block. */
   const place = $derived.by(() => {
     void resized;
@@ -73,7 +80,7 @@
     const wrap = ed.frameWrapEl;
     if (!open || !frame || !wrap) return null;
     const ir = frame.getBoundingClientRect();
-    const stage = wrap.getBoundingClientRect();
+    const stage = stageOf(wrap);
     const s = ed.scale || 1;
     const z = zoom.value;
     const r = bar.rect;
@@ -94,7 +101,7 @@
     const wrap = ed.frameWrapEl;
     if (!open || !frame || !wrap) return BESIDE_MIN;
     const ir = frame.getBoundingClientRect();
-    const stage = wrap.getBoundingClientRect();
+    const stage = stageOf(wrap);
     const z = zoom.value;
     // The room placeTextBar asks of a bar beside the canvas: its box, the gap to the canvas and the margin to the stage's edge, a pixel to spare.
     const beside = Math.floor(Math.max(Math.max(ir.left, stage.left) - stage.left, stage.right - Math.min(ir.right, stage.right)) - 22);

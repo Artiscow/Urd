@@ -4,9 +4,30 @@ Every notable change to Urd is documented in this file.
 
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [semantic versioning](https://semver.org/), with more numbers after the three for a release between two patch numbers (see [DEVELOPMENT.md](DEVELOPMENT.md)).
 
-## [Unreleased]
-
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
+
+### 0.7.43.1.8 - The layout by window - 31 December 2026
+
+- The layout went by the window's own px, so with a large «Text size» the bars ran past the window's edge. The window's width and height are divided by «Text size» first: a laptop window of 1366 × 650 px keeps the computer layout at 120 % and takes the phone layout at 150 % (`layoutOf` in `lib/layout.js`).
+- The page in the canvas grows with «Text size» as the admin does, and the zoom reads 100 % there. Visitors see no change, and the setting's help says so.
+- «Text size» stops where the window would count under 320 px wide, at 120 % on a 390 px phone. The size chosen is kept for a wider window. While Urd settings is open the size changes and the layout stands; it is read as they close.
+- The layout changes as the window changes its size. It waits through a drag, and while a text is written, so the keys on the screen leave it as it is; a mouse that makes the window narrower or wider gets the new layout at once (`state/layout.svelte.js`).
+- A change of layout keeps the text half typed and its caret, on the page, in a panel and in the search, and the open panel, «More» or «Publish», the page's place and the panel's (`lib/keep-focus.js`).
+- On a phone on its side, and in any phone layout wider than the site's phone breakpoint, the page stands in its desktop form, as a visitor's does, and shrinks while a panel stands beside it. «Show the page as» in «More» shows the other form.
+- The computer's rail shows «Store · v1.1» too, and its rows give way in a low window, to 44 px at 500 px high, so «Urd settings» stands whole.
+- With a panel open over the page in the tablet layout, the text bar lay over the panel. It stands clear of it.
+- [ADR-0041](adr/0041-the-admins-layout-follows-the-window.md) decisions 1, 7 and 8 and [ADR-0038](adr/0038-the-admins-visual-language.md) decision 5 are amended, and with them what [ADR-0018](adr/0018-bound-content-width.md) says of «My window». BACKLOG: the step is delivered, and what the open steps and the comparison maps say exists today follows it.
+
+The independent review before the commit found these:
+
+1. «Back to mine» after a look at a saved draft kept the view the window had given as if it was picked, so a phone turned on its side during the look stayed in the phone form. The views picked before the look come back.
+2. With Urd settings open, the focus was lost behind their window as the phone layout came or went. It stays on the same field or button.
+3. An address half typed in Pages was dropped as the window passed through two layouts, since the panel on its way out emptied the fields it shares with the new one. The last panel to close does that (`showPageFields`).
+4. A right press whose release the browser's own menu takes held the layout until the next click. Only the main button does.
+5. A field found again but not drawn left the focus nowhere. It goes to the button that opens the panel.
+6. A block's floating menu threw an error as the window became narrow, from before this step.
+7. ADR-0041 decision 8 said more than is built of the phone form beside a panel, and ARCHITECTURE and two comparison maps told the layout's reading as it was.
+8. Much of the change of layout had no test. `tests/layout-change.test.mjs` runs the state modules with their effects.
 
 ### 0.7.43.1.7 - The shell on a tablet - 31 December 2026
 

@@ -27,3 +27,11 @@ test('the phone order column stands through the phone view, on the desktop while
   const app = readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf8');
   assert.match(app, /\{#if ed\.chromeVisible && !ed\.phoneLayout && !stageTable && \(ed\.phoneInView \|\| ed\.activePanel === 'phone'\)\}\s*<PhoneDock \/>/);
 });
+
+test('«Text size» goes no farther than the window takes, and rests where it takes no more than 100 %', () => {
+  const setting = SETTINGS_GROUPS.flatMap((g) => g.settings).find((s) => s.id === 'textSize');
+  const drawn = (adminTextSize, adminTextSizeMost) => render(SettingControl, { props: { setting, c: { ed: { adminTextSize, adminTextSizeMost }, ta: (k) => k }, label: 'Text size', nameId: 'n' } }).body;
+  assert.match(drawn(120, 120), /<input type="range" min="100" max="120" step="10" value="120"/);
+  assert.doesNotMatch(drawn(120, 120), /<input type="range"[^>]*disabled/);
+  assert.match(drawn(100, 100), /<input type="range" min="100" max="100"[^>]*disabled/);
+});

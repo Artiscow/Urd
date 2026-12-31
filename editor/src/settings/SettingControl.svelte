@@ -13,6 +13,8 @@
   let { setting, c, pictures = 'pictures', compact = false, nameId, label = '' } = $props();
   const options = $derived(setting.options ? setting.options(c) : []);
   const value = $derived(setting.get(c));
+  /** The largest number a range takes here. */
+  const most = $derived(setting.most?.(c) ?? setting.max);
   /* The tiles stand in one row where they fit; the panel's column takes four at most and wraps the rest. */
   const cols = $derived(compact && options.length > 5 ? 4 : options.length);
 </script>
@@ -31,7 +33,7 @@
 {:else if setting.kind === 'seg'}
   <Segments fill wrap={compact} {label} {value} {options} onchange={(v) => setting.set(c, v)} />
 {:else if setting.kind === 'range'}
-  <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={setting.max} step={setting.step ?? 1} unit={setting.unit}
+  <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={most} step={setting.step ?? 1} unit={setting.unit} disabled={most <= setting.min}
     oninput={setting.onRelease ? undefined : (v) => setting.set(c, v)} onchange={setting.onRelease ? (v) => setting.set(c, v) : undefined} /></div>
 {:else if setting.kind === 'custom'}
   <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => setting.set(c, [index, hex])} />

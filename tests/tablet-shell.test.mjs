@@ -41,7 +41,7 @@ shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
 function inWindow(width, height, { finger = true } = {}) {
   coarse.matches = finger;
   Object.assign(page, { clientWidth: width, clientHeight: height });
-  layoutState.read();
+  layoutState.windowChanged();
   previewState.frameH = height - 56;
   touchState.closeSheet();
   searchState.searchOpen = false;
@@ -173,7 +173,7 @@ test('Desktop is the site at the window\'s width, and Both the phone form beside
   assert.deepEqual([shellState.viewShown, shellState.livePhoneBeside, previewState.device.width], ['both', true, 1376]);
   coarse.matches = true;
   Object.assign(page, { clientWidth: 960, clientHeight: 1376 });
-  layoutState.read();
+  layoutState.windowChanged();
   assert.deepEqual([shellState.viewShown, shellState.livePhoneBeside, previewState.device.width], ['desktop', false, 960], 'turned upright it keeps the choice for later');
   shellState.showView('mobile');
   assert.deepEqual([shellState.viewShown, previewState.phoneInView], ['mobile', true]);

@@ -83,8 +83,7 @@ test('the bar folds in steps, the save state\'s short words first while the sear
 test('the ladder is set by the shell, never by the window\'s own width, so «Text size» folds it sooner', () => {
   assert.doesNotMatch(FOLD.slice(0, FOLD.indexOf('.toolmenu {')), /@media/, 'no step asks the window');
   for (const key of cssKeys()) assert.ok(key in jsSteps(), `the ladder names a fold «${key}» the shell does not set`);
-  assert.match(SRC, /const room = window\.innerWidth \/ zoom;/, 'the room is the chrome\'s own');
-  assert.match(SRC, /folded\[key\] = room <= px;/, 'each step folds at its own width');
+  assert.match(SRC, /folded\[key\] = layoutState\.windowW <= px;/, 'the room is the chrome\'s own');
   assert.match(readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf-8'), /data-fold=\{Object\.keys\(ed\.folded\)\.filter\(\(key\) => ed\.folded\[key\]\)\.join\(' '\)\}/);
 });
 

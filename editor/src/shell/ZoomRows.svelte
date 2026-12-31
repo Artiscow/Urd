@@ -13,7 +13,7 @@
 
   /** The sizes, in per cent. */
   const ZOOMS = [100, 75, 50];
-  const percent = (scale) => Math.round(scale * 100);
+  const percent = (zoom) => Math.round(zoom * 100);
 
   function pick(value) {
     if (value === 'fit') ed.zoomMode = 'fit';
@@ -24,12 +24,12 @@
 
 <div class="step">
   <IconButton icon={ICONS.minus} label={ta('tip.zoomOut')} onclick={() => ed.stepZoom(-1)} />
-  <span>{percent(ed.scale)}%</span>
+  <span>{percent(ed.zoom)}%</span>
   <IconButton icon={ICONS.plus} label={ta('tip.zoomIn')} onclick={() => ed.stepZoom(1)} />
 </div>
-<MenuRow chosen={ed.zoomMode === 'fit'} end={`${percent(ed.fitScale)}%`} onclick={() => pick('fit')}>{ta('lbl.zoom.fit')}</MenuRow>
+<MenuRow chosen={ed.zoomMode === 'fit'} end={`${percent(ed.fitZoom)}%`} onclick={() => pick('fit')}>{ta('lbl.zoom.fit')}</MenuRow>
 {#each ZOOMS as z (z)}
-  <MenuRow chosen={ed.zoomMode === 'manual' && percent(ed.scale) === z} onclick={() => pick(z)}>{z}%</MenuRow>
+  <MenuRow chosen={ed.zoomMode === 'manual' && percent(ed.zoom) === z} onclick={() => pick(z)}>{z}%</MenuRow>
 {/each}
 <MenuDivider />
 <SubHeading text={ta('lbl.zoom.show')} />

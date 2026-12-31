@@ -57,7 +57,7 @@
     else ed.showView(id);
   }
 
-  const percent = (scale) => Math.round(scale * 100);
+  const percent = (zoom) => Math.round(zoom * 100);
   const closeMenu = () => (ed.toolMenu = null);
 </script>
 
@@ -90,8 +90,8 @@
       {/if}
       <!-- The zoom as a bare percentage; its menu holds minus and plus, the fit, the sizes, and Grid and Guides -->
       <span class="toolmenu">
-        <Button iconAfter={ICONS.chevronDown} aria-haspopup="true" expanded={ed.toolMenu === 'zoom'} aria-label={`${ta('lbl.group.zoom')} ${percent(ed.scale)}%`}
-          onclick={() => pressMenu('zoom')}><span class="zoom-cap">{percent(ed.scale)}%</span></Button>
+        <Button iconAfter={ICONS.chevronDown} aria-haspopup="true" expanded={ed.toolMenu === 'zoom'} aria-label={`${ta('lbl.group.zoom')} ${percent(ed.zoom)}%`}
+          onclick={() => pressMenu('zoom')}><span class="zoom-cap">{percent(ed.zoom)}%</span></Button>
         {#if ed.toolMenu === 'zoom'}
           <div class="tool-pop" transition:menuMotion role="group" aria-label={ta('lbl.group.zoom')}>
             <ZoomRows onpick={closeMenu} />

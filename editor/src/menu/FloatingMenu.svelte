@@ -26,9 +26,9 @@
   const zoom = chromeZoomState();
   const { moveBlockMenu, menuBackToBlock } = ed;
   const layout = $derived(menuLayout());
-  const only = $derived(pos.only ?? null);
+  const only = $derived(pos?.only ?? null);
   /** Where the floating menu was left, for its block or section, as a string (lib/scroll-place.js); a small panel keeps none. */
-  const menuPlace = $derived(only ? null : pos.section ? (ed.activeSectionId ? `menu:float:section:${ed.activeSectionId}` : null) : selectedBlock ? `menu:float:${selectedBlock.blockId}` : null);
+  const menuPlace = $derived(only || !pos ? null : pos.section ? (ed.activeSectionId ? `menu:float:section:${ed.activeSectionId}` : null) : selectedBlock ? `menu:float:${selectedBlock.blockId}` : null);
   const searchFirst = $derived(!only && menu.shortcutsPref === 'search');
   /** The block's actions step down to a line of their own under the head where the search field stands in a narrow head with them. */
   const actionsBelow = $derived(!only && !searchFirst && layout !== 'wide');
@@ -55,7 +55,7 @@
   let rootEl;
   onMount(() => rootEl?.querySelector('.menu-search input')?.focus());
   /* A small panel is placed by its own size, measured as it opens (`opened`) and as it grows or shrinks (fitSmallMenu in state/page.svelte.js). */
-  const opened = $derived(pos.opened);
+  const opened = $derived(pos?.opened);
   $effect(() => {
     if (!only || !rootEl) return;
     void opened;

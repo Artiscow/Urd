@@ -3844,7 +3844,7 @@ export default {
     'settings.smallTabs': 'Küçük sekmeler',
     'tip.settings.smallTabs': 'Penceredeki ve üst çubuktaki açık sekme',
     'settings.textSize': 'Metin boyutu',
-    'tip.settings.textSize': 'Yönetimin kendi metni ve denetimleri daha büyük, tuvaldeki sayfa değişmeden',
+    'tip.settings.textSize': 'Yönetimin metni ve denetimleri ile düzenlerken sayfa daha büyük. Ziyaretçiler bir değişiklik görmez',
     'settings.density': 'Yoğunluk',
     'tip.settings.density': 'Yönetimdeki satırların yüksekliği: ferah ya da ekrana daha çok sığacak kadar sık',
     'density.comfortable': 'Rahat',

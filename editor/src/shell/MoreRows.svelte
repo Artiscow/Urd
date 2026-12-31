@@ -58,7 +58,7 @@
     <Coming strong name={ta('shell.shop')} version="v1.1" />
     <Row label={ta('settings.title')} value={ed.updateNotice ? update : undefined} onpress={() => leave(() => (ed.settingsOpen = true))} arrow />
   {:else}
-    <div data-inside="zoom"><Row label={ta('lbl.group.zoom')} value={`${Math.round(ed.scale * 100)}%`} onpress={() => ed.openInside('zoom')} arrow /></div>
+    <div data-inside="zoom"><Row label={ta('lbl.group.zoom')} value={`${Math.round(ed.zoom * 100)}%`} onpress={() => ed.openInside('zoom')} arrow /></div>
   {/if}
   <div data-inside="help"><Row label={ta('shell.help')} onpress={() => ed.openInside('help')} arrow /></div>
   {#if ed.auth}

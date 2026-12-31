@@ -1,11 +1,10 @@
 <script>
-  /* The rail: the destinations, each an icon with its word, then «Help» and «Urd settings» at its foot; in the tablet layout «Store» is there, and «Help» in «More». */
+  /* The rail: the destinations, each an icon with its word, «Store» to come, then «Help» and «Urd settings» at its foot; in the tablet layout «Help» is in «More». */
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { adminIcon } from '$engine/admin-icons.js';
   import { DESTINATIONS } from '../lib/destinations.js';
   import { guideUrl, notesUrl } from '../lib/help-links.js';
-  import { inChrome } from '../lib/chrome-zoom.js';
   import Coming from '../lib/kit/Coming.svelte';
   import { railLow } from '../lib/layout.js';
   import { menuMotion } from '../lib/motion.svelte.js';
@@ -27,7 +26,7 @@
   }
 </script>
 
-<nav class="rail" class:low={ed.tabletLayout && railLow(inChrome(ed.windowH))} class:hidden={!ed.chromeVisible} aria-label={ta('rail.panels')} onpointerleave={ed.restOff}>
+<nav class="rail" class:low={ed.tabletLayout && railLow(ed.windowH)} class:hidden={!ed.chromeVisible} aria-label={ta('rail.panels')} onpointerleave={ed.restOff}>
   <!-- The destinations scroll in a part of their own where the window is short, «Help» and «Urd settings» staying at the foot -->
   <div class="rail-dests">
     {#each DESTINATIONS as dest (dest.id)}
@@ -39,7 +38,7 @@
         {#if legal}<span class="sr-only">{ta('legal.dotLabel')}</span>{/if}
       </button>
     {/each}
-    {#if ed.tabletLayout}<Coming icon={adminIcon('destShop', 20)} name={ta('shell.shop')} version="v1.1" />{/if}
+    <Coming icon={adminIcon('destShop', 20)} name={ta('shell.shop')} version="v1.1" />
   </div>
   {#if !ed.tabletLayout}<div class="rail-help">
     <button type="button" class="rail-dest" class:active={helpOpen} aria-expanded={helpOpen} aria-haspopup="true"

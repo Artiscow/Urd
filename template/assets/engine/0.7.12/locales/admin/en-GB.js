@@ -3844,7 +3844,7 @@ export default {
     'settings.smallTabs': 'Small tabs',
     'tip.settings.smallTabs': 'The open tab in a window and the top bar',
     'settings.textSize': 'Text size',
-    'tip.settings.textSize': 'The admin\'s own text and controls, larger, without changing the page on the canvas',
+    'tip.settings.textSize': 'The admin\'s text and controls, and the page while you edit it, larger. Visitors see no change',
     'settings.density': 'Density',
     'tip.settings.density': 'How tall the admin\'s rows are: airy, or closer for more on the screen',
     'density.comfortable': 'Comfortable',

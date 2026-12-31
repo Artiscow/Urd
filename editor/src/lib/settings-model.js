@@ -1,6 +1,7 @@
 /**
  * The Urd settings as data, drawn by each window they open in: the groups, their sections, and each setting's kind and the fields it reads and writes.
  */
+import { TEXT_SIZE } from './layout.js';
 import { MENU_FORMS, FOLDS_MODES, EXTRA_MODES, SHORTCUTS_MODES, DESIGN_CHOICES, TOOLBAR_FORMS, TOOLBAR_LOOKS, AREA_LOOKS, TOOL_FORMS, TOOLBAR_SIZES, TOOLBAR_DESIGNS, TOOLBAR_PHONE_PLACES, CAP_LISTS, CAP_ADD_FORMS, CAP_ADD_LISTS } from '../menu/forms.js';
 
 /** The element menu's forms as the settings show them: the three beside the block, then the two docked. */
@@ -147,7 +148,8 @@ export const SETTINGS_GROUPS = [
         get: (c) => c.ed.adminCustom ?? c.ed.adminFive, set: (c, [index, hex]) => c.ed.setCustomColour(index, hex) },
       { id: 'scheme', parent: 'theme', labelKey: 'settings.scheme', tipKey: 'tip.settings.scheme', kind: 'seg', when: (c) => c.ed.adminTheme !== 'custom',
         options: (c) => c.ed.ADMIN_SCHEMES, get: (c) => c.ed.adminScheme, set: (c, v) => { c.ed.adminScheme = v; } },
-      { id: 'textSize', labelKey: 'settings.textSize', tipKey: 'tip.settings.textSize', kind: 'range', min: 100, max: 200, step: 10, unit: '%', onRelease: true,
+      { id: 'textSize', labelKey: 'settings.textSize', tipKey: 'tip.settings.textSize', kind: 'range', min: TEXT_SIZE.min, max: TEXT_SIZE.max, step: TEXT_SIZE.step, unit: '%', onRelease: true,
+        most: (c) => c.ed.adminTextSizeMost,
         get: (c) => c.ed.adminTextSize, set: (c, v) => { c.ed.adminTextSize = v; } },
       { id: 'density', labelKey: 'settings.density', tipKey: 'tip.settings.density', kind: 'seg',
         options: (c) => c.ed.DENSITY_OPTIONS, get: (c) => c.ed.adminDensity, set: (c, v) => { c.ed.adminDensity = v; } },

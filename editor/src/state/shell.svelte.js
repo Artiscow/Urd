@@ -93,11 +93,6 @@ let smallTabs = $state(storedChoice('urd-admin-small-tabs', ['grey', 'accent'], 
 let adminDensity = $state(storedChoice('urd-admin-density', ['comfortable', 'compact'], 'comfortable'));
 let adminCorners = $state(storedChoice('urd-admin-corners', ['none', 'small', 'medium', 'large', 'full'], 'medium'));
 let phoneView = $state(storedChoice('urd-admin-phone-view', PHONE_VIEWS, 'outline'));
-/** «Text size» from 100 to 200 %, in steps of ten. */
-let adminTextSize = $state((() => {
-  const n = Number(localStorage.getItem('urd-admin-text-size'));
-  return n >= 100 && n <= 200 && n % 10 === 0 ? n : 100;
-})());
 
 const darkQuery = window.matchMedia('(prefers-color-scheme: dark)');
 const moreQuery = window.matchMedia('(prefers-contrast: more)');
@@ -114,7 +109,7 @@ const adminTokens = $derived(deriveTokens(adminFive, { more: adminMore }));
 
 /** Draws the admin's root with the tokens and the owner's choices of look. */
 function applyAdminTokens(tokens) {
-  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: adminTextSize, touch: layoutState.touch });
+  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: layoutState.adminTextSize, touch: layoutState.touch });
 }
 if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
@@ -917,7 +912,7 @@ const PHONE_DOCK_STATES = ['open', 'folded'];
 let phoneDockOpen = $state(storedOf('urd-phone-dock', PHONE_DOCK_STATES) === 'open');
 /** Whether the column was opened in a tablet's window too narrow for it beside the phone, where it starts folded and its fold is not kept. */
 let phoneDockHere = $state(false);
-const phoneDockFits = $derived(!layoutState.tabletLayout || dockFits(layoutState.windowW / (adminTextSize / 100)));
+const phoneDockFits = $derived(!layoutState.tabletLayout || dockFits(layoutState.windowW));
 const setPhoneDockOpen = (open) => {
   if (phoneDockFits) keepPhoneDock(open);
   else phoneDockHere = open;
@@ -1288,7 +1283,7 @@ export function effects() {
       keepChoice('urd-admin-contrast', moreContrast, 'system');
       keepChoice('urd-admin-selection', selectionColour, 'blue');
       keepChoice('urd-admin-small-tabs', smallTabs, 'grey');
-      keepChoice('urd-admin-text-size', String(adminTextSize), '100');
+      layoutState.keepTextSize();
       keepChoice('urd-admin-density', adminDensity, 'comfortable');
       keepChoice('urd-admin-corners', adminCorners, 'medium');
       keepChoice('urd-admin-phone-view', phoneView, 'outline');
@@ -1340,14 +1335,15 @@ export function effects() {
 
   // The steps are measured in the chrome's own pixels, so a larger «Text size» folds the top bar sooner.
   $effect(() => {
-    const zoom = adminTextSize / 100;
-    const sync = () => {
-      const room = window.innerWidth / zoom;
-      for (const [key, px] of Object.entries(FOLD_MQ)) folded[key] = room <= px;
-    };
-    sync();
-    window.addEventListener('resize', sync);
-    return () => window.removeEventListener('resize', sync);
+    for (const [key, px] of Object.entries(FOLD_MQ)) folded[key] = layoutState.windowW <= px;
+  });
+
+  // The layout is read again as Urd settings closes.
+  let stoodOpen = false;
+  $effect(() => {
+    const open = settingsOpen || activePanel === 'settings';
+    if (stoodOpen && !open) untrack(layoutState.settingsClosed);
+    stoodOpen = open;
   });
 
   /* A panel over the page closes on Escape and on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. The tablet layout answers Escape itself. */
@@ -1437,8 +1433,6 @@ export const shellState = {
   get PHONE_VIEW_OPTIONS() { return PHONE_VIEW_OPTIONS; },
   get phoneView() { return phoneView; },
   set phoneView(v) { phoneView = PHONE_VIEWS.includes(v) ? v : 'outline'; },
-  get adminTextSize() { return adminTextSize; },
-  set adminTextSize(v) { adminTextSize = Math.min(200, Math.max(100, Math.round(Number(v) / 10) * 10)) || 100; },
   set selectionColour(v) { selectionColour = v; },
   set smallTabs(v) { smallTabs = v; },
   sendAdminTheme,

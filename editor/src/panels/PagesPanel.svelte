@@ -26,7 +26,7 @@
   }
 
   // The panel closed: a name or an address left turned down refills with what stands.
-  $effect(() => () => ed.dropTypedPageFields());
+  $effect(() => ed.showPageFields());
 
   /* The parts of a template each page still has to fill in: the open page's after every change, the others' read from their drafts. */
   const openHere = $derived.by(() => {

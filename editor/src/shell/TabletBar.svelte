@@ -4,7 +4,6 @@
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { adminIcon } from '$engine/admin-icons.js';
-  import { inChrome } from '../lib/chrome-zoom.js';
   import { BARS, searchAlone } from '../lib/layout.js';
   import { undoWords, redoWords } from '../lib/step-words.js';
   import Button from '../lib/kit/Button.svelte';
@@ -31,7 +30,7 @@
   const alone = $derived(barW > 0 && searchAlone({ bar: barW, rest: restW }));
 
   /** A pop-up is at most as high as the room under the bar, less 8 px at each end. */
-  const max = $derived(inChrome(ed.windowH) - BARS.top - 16);
+  const max = $derived(ed.windowH - BARS.top - 16);
 
   /** What each pop-up shows, kept while it fades out. */
   const kept = { views: 'views', more: 'more' };

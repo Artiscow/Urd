@@ -1,5 +1,5 @@
 /**
- * «Text size» (ADR-0038 decision 5) zooms the admin's chrome and never the canvas.
+ * «Text size» (ADR-0038 decision 5) zooms the admin's chrome, and the page by the canvas's own scale.
  * The parts app.css zooms are the ones lib/chrome-zoom.js measures by, and every length of the window in the admin's styles is divided by the zoom it is drawn at.
  */
 import { test } from 'node:test';
@@ -56,11 +56,10 @@ test('the helpers turn screen px into the chrome\'s own by the zoom, and read 1 
   }
 });
 
-test('the stored size is read in steps of ten from 100 to 200, and the canvas is sent its zoom over the size', () => {
-  const shell = readFileSync(`${SRC}state/shell.svelte.js`, 'utf8');
-  assert.match(shell, /return n >= 100 && n <= 200 && n % 10 === 0 \? n : 100;/);
+test('the canvas is sent its zoom over «Text size», which its scale is counted in', () => {
   const preview = readFileSync(`${SRC}state/preview.svelte.js`, 'utf8');
-  assert.match(preview, /const z = scale \/ \(shellState\.adminTextSize \/ 100\);/, 'the engine\'s bars grow with the size');
-  assert.match(preview, /bridge\?\.sendZoom\(scale \/ \(shellState\.adminTextSize \/ 100\)\);/, 'from the first handshake');
+  assert.match(preview, /const whole = \$derived\(layoutState\.chrome\);/);
+  assert.match(preview, /const zoom = \$derived\(scale \/ whole\);/);
+  assert.equal(preview.match(/bridge\?\.sendZoom\((?:zoom|now)\);/g).length, 2, 'from the first handshake, and as it changes');
   assert.match(CSS, /@supports \(zoom: 1\) \{/, 'a browser without zoom keeps the end state');
 });

@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BARS, TABLET_BAR, barsAfterScroll, barsSlide, countAlone, dockFits, fitsComputer, layoutOf, leftOpen, openOver, opensBeside, pullEnd, railLow, searchAlone, sheetHeight, swipeEnd } from '../editor/src/lib/layout.js';
+import { BARS, TABLET_BAR, barsAfterScroll, barsSlide, countAlone, dockFits, fitsComputer, layoutOf, layoutWaits, layoutsFor, leftOpen, openOver, opensBeside, pageIsWide, pullEnd, railLow, searchAlone, sheetHeight, swipeEnd, textSizeIn, textSizeMost } from '../editor/src/lib/layout.js';
 
 test('a window under 600 px wide or under 500 px high takes the phone layout, one under 1024 px wide the tablet\'s, and one a finger points in no other', () => {
   for (const [width, height, layout] of [
@@ -15,6 +15,69 @@ test('a window under 600 px wide or under 500 px high takes the phone layout, on
   for (const [width, height, layout] of [[390, 844, 'phone'], [1376, 499, 'phone'], [820, 1180, 'tablet'], [1024, 500, 'tablet'], [1376, 960, 'tablet']]) {
     assert.equal(layoutOf({ width, height, finger: true }), layout, `${width} × ${height}, a finger`);
   }
+});
+
+/* The windows of LY1.2, in the browser's px and with the keys down: the window, «Text size», and the layout it gets. */
+const WINDOWS = {
+  finger: [
+    [375, 555, 100, 'phone'], [440, 840, 100, 'phone'], [830, 390, 100, 'phone'], [344, 770, 100, 'phone'], [382, 580, 100, 'phone'], [594, 368, 100, 'phone'],
+    [385, 571, 100, 'phone'], [320, 1000, 100, 'phone'], [390, 760, 150, 'phone'],
+    [690, 720, 100, 'tablet'], [829, 600, 100, 'tablet'], [836, 730, 100, 'tablet'], [669, 867, 100, 'tablet'], [951, 585, 100, 'tablet'], [600, 900, 100, 'tablet'],
+    [960, 505, 100, 'tablet'], [744, 1050, 100, 'tablet'], [1133, 660, 100, 'tablet'], [820, 1100, 100, 'tablet'], [1180, 750, 100, 'tablet'], [1280, 700, 100, 'tablet'],
+    [1032, 1300, 100, 'tablet'], [1376, 960, 100, 'tablet'], [1368, 800, 100, 'tablet'], [1536, 730, 100, 'tablet'],
+  ],
+  mouse: [
+    [390, 760, 100, 'phone'], [640, 325, 100, 'phone'], [320, 256, 100, 'phone'], [960, 485, 100, 'phone'], [1366, 650, 150, 'phone'],
+    [960, 970, 100, 'tablet'],
+    [1024, 600, 100, 'computer'], [1024, 500, 100, 'computer'], [1280, 640, 100, 'computer'], [1366, 650, 100, 'computer'], [1366, 650, 120, 'computer'],
+    [1280, 750, 100, 'computer'], [1536, 730, 100, 'computer'], [1920, 970, 100, 'computer'],
+  ],
+};
+
+test('each window that was drawn gets its layout, by its size over «Text size» and the main pointer', () => {
+  for (const [pointer, rows] of Object.entries(WINDOWS)) {
+    for (const [width, height, textSize, layout] of rows) {
+      assert.equal(layoutOf({ width, height, finger: pointer === 'finger', textSize }), layout, `${width} × ${height} at ${textSize} %, a ${pointer}`);
+    }
+  }
+});
+
+test('the owner\'s choice stands where the window has room for it, and the window decides where it has not', () => {
+  assert.deepEqual(layoutsFor({ width: 390, height: 844 }), ['phone']);
+  assert.deepEqual(layoutsFor({ width: 900, height: 900 }), ['phone', 'tablet']);
+  assert.deepEqual(layoutsFor({ width: 1376, height: 960 }), ['phone', 'tablet', 'computer']);
+  for (const [win, choice, layout] of [
+    [{ width: 1376, height: 960, finger: true }, 'computer', 'computer'],
+    [{ width: 1440, height: 900 }, 'tablet', 'tablet'],
+    [{ width: 1440, height: 900 }, 'phone', 'phone'],
+    [{ width: 900, height: 900, finger: true }, 'computer', 'tablet'],
+    [{ width: 390, height: 844, finger: true }, 'tablet', 'phone'],
+    [{ width: 1440, height: 900, textSize: 150 }, 'computer', 'tablet'],
+  ]) assert.equal(layoutOf({ ...win, choice }), layout, `${choice} in ${JSON.stringify(win)}`);
+});
+
+test('«Text size» stops at the last step where the window still counts 320 px wide, and a phone on its side gets its choice back', () => {
+  assert.deepEqual([320, 351, 352, 384, 390, 480, 639, 640, 1366].map(textSizeMost), [100, 100, 110, 120, 120, 150, 190, 200, 200]);
+  assert.equal(textSizeMost(300), 100, 'and never under 100 %');
+  assert.equal(textSizeIn(150, 390), 120);
+  assert.equal(textSizeIn(150, 844), 150);
+  assert.equal(textSizeIn(110, 390), 110);
+});
+
+test('the layout waits through a drag and while a text is written, but a mouse that changes the window\'s width gets it at once', () => {
+  const now = { dragging: false, writing: false, finger: false, widened: true };
+  assert.equal(layoutWaits(now), false);
+  assert.equal(layoutWaits({ ...now, dragging: true }), true);
+  assert.equal(layoutWaits({ ...now, writing: true }), false);
+  assert.equal(layoutWaits({ ...now, writing: true, widened: false }), true, 'keys on the screen make the window lower alone');
+  assert.equal(layoutWaits({ ...now, writing: true, finger: true }), true);
+  assert.equal(layoutWaits({ ...now, finger: true, widened: false }), false, 'a window only made lower counts too');
+});
+
+test('the phone layout shows the page as a visitor\'s window of that width does', () => {
+  assert.equal(pageIsWide(640, 640), false);
+  assert.equal(pageIsWide(641, 640), true);
+  assert.equal(pageIsWide(830, 900), false, 'by the site\'s own breakpoint');
 });
 
 test('«Both» has room from 1024 px, and the blocks in their order beside the phone view from 800 px', () => {

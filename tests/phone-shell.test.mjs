@@ -39,7 +39,7 @@ shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
 /** The admin drawn in a window of this size, nothing open. */
 function inWindow(width, height) {
   Object.assign(page, { clientWidth: width, clientHeight: height });
-  layoutState.read();
+  layoutState.windowChanged();
   previewState.frameH = height - 120;
   touchState.closeSheet();
   searchState.searchOpen = false;
@@ -348,4 +348,72 @@ test('the canvas: in the phone layout a pressed block\'s bar is its name, «Desi
   assert.ok(/\.urd-bar-phone button \{\s*height: 100%;\s*min-width: 44px;/.test(css));
   assert.ok(/\.urd-admin-touch \.urd-ctx-item \{\s*min-height: 44px;/.test(css), 'the menu\'s rows');
   assert.ok(/\.urd-section-toolbar\.urd-bar-size-touch button \{\s*height: 44px;\s*min-width: 44px;/.test(css), 'the section\'s tools');
+});
+
+test('the page has the form a visitor\'s window of that width gives it, at the window\'s width in the admin\'s px, and «Show the page as» another', () => {
+  previewState.deviceId = 'mobile';
+  inWindow(390, 844);
+  previewState.frameW = 390;
+  assert.deepEqual([previewState.deviceId, previewState.viewMode, previewState.device.width, previewState.zoom], ['mobile', 'mobile', 390, 1]);
+  inWindow(830, 390);
+  previewState.frameW = 830;
+  assert.deepEqual([previewState.deviceId, previewState.viewMode, previewState.device.width], ['desktop', 'desktop', 830], 'on its side it has the desktop\'s');
+  previewState.frameW = 510;
+  assert.deepEqual([previewState.viewMode, previewState.device.width], ['desktop', 830], 'and keeps it while a panel stands beside it');
+  assert.ok(Math.abs(previewState.scale - 510 / 830) < 1e-9);
+  previewState.frameW = 830;
+  previewState.deviceId = 'mobile';
+  assert.deepEqual([previewState.viewMode, previewState.device.width, previewState.scale], ['mobile', 640, 1], '«Phone» shows its phone form, as wide as one gets');
+  previewState.deviceId = 'desktop';
+  inWindow(390, 844);
+  assert.equal(previewState.deviceId, 'mobile', 'the form the window gives is no choice of the owner\'s');
+});
+
+test('«Text size» draws the page larger too, laid out in the width that leaves, and stops where the window would count under 320 px', () => {
+  inWindow(390, 844);
+  previewState.frameW = 390;
+  layoutState.adminTextSize = 150;
+  try {
+    assert.deepEqual([layoutState.adminTextSize, previewState.device.width, previewState.scale, previewState.zoom], [120, 325, 1.2, 1]);
+    inWindow(1366, 650);
+    previewState.frameW = 1366;
+    assert.deepEqual([layoutState.layout, layoutState.adminTextSize, previewState.device.width], ['phone', 150, 911], 'a wider window draws the size chosen');
+    layoutState.adminTextSize = 100;
+    assert.equal(layoutState.layout, 'phone', 'the layout stands while the size is moved');
+    layoutState.settingsClosed();
+    assert.equal(layoutState.layout, 'computer', 'and is read as Urd settings closes');
+  } finally {
+    layoutState.adminTextSize = 100;
+  }
+});
+
+test('the layout waits while a text is written, for the keys on the screen and for a finger, and through a drag', () => {
+  const { document } = globalThis;
+  inWindow(820, 1180);
+  try {
+    document.activeElement = { tagName: 'IFRAME', contentDocument: { activeElement: { tagName: 'DIV', isContentEditable: true } } };
+    inWindow(820, 460);
+    assert.deepEqual([layoutState.layout, layoutState.windowH], ['tablet', 460], 'the keys take their room, and the layout stands');
+    inWindow(560, 460);
+    assert.equal(layoutState.layout, 'phone', 'a mouse that makes the window narrower gets the layout at once');
+    document.activeElement = { tagName: 'INPUT', type: 'range' };
+    inWindow(820, 1180);
+    assert.equal(layoutState.layout, 'tablet', 'a slider is no text');
+    const heard = {};
+    const stop = layoutState.followHand({ addEventListener: (type, run) => { heard[type] = run; }, removeEventListener: (type) => { delete heard[type]; } });
+    heard.pointerdown({ button: 0 });
+    inWindow(390, 844);
+    assert.equal(layoutState.layout, 'tablet', 'never under a drag');
+    for (const end of ['pointerup', 'pointercancel']) assert.equal(typeof heard[end], 'function');
+    heard.pointerup();
+    inWindow(390, 844);
+    assert.equal(layoutState.layout, 'phone');
+    heard.pointerdown({ button: 2 });
+    inWindow(820, 1180);
+    assert.equal(layoutState.layout, 'tablet', 'a right press, whose release the browser\'s own menu takes, holds nothing');
+    stop();
+    assert.deepEqual(heard, {});
+  } finally {
+    document.activeElement = null;
+  }
 });

@@ -41,7 +41,7 @@
   :where(input, textarea) { --urd-color-quiet: var(--urd-color-quiet-field); }
   ::placeholder { color: var(--urd-color-quiet); opacity: 1; }
 
-  /* «Text size» scales the chrome whole, never the canvas; a help card on the body takes it as the chrome scale (hint.js), a chip inside the chrome by its zoom */
+  /* «Text size» scales the chrome here and the page by its own scale; a help card on the body by the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
     .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
@@ -444,11 +444,14 @@
     border-right: 1px solid var(--urd-wash-2);
   }
 
+  .rail :is(.rail-dest, .coming) {
+    width: 60px;
+  }
+
   .rail-dest:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
     position: relative;
     flex-direction: column;
     gap: 5px;
-    width: 60px;
     min-height: 54px;
     padding: 6px 0;
     border: 0;
@@ -472,6 +475,27 @@
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     font-weight: 700;
+  }
+
+  /* In a computer's low window the rows give way as far as it lacks room, down to 43 px, so «Store» and «Urd settings» stand whole */
+  .editor:not(.tablet-layout) .rail :is(.rail-dests > .rail-dest, .rail-help) {
+    flex: 0 1 54px;
+    min-height: min-content;
+    padding: 0;
+  }
+
+  .editor:not(.tablet-layout) .rail .rail-help > .rail-dest {
+    min-height: 100%;
+    padding: 0;
+  }
+
+  .editor:not(.tablet-layout) .rail > .rail-dest {
+    flex: none;
+    padding: 4px 0;
+  }
+
+  .editor:not(.tablet-layout) .rail .coming {
+    flex: none;
   }
 
   .rail-word {

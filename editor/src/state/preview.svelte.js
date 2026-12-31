@@ -6,9 +6,10 @@ import { contentBand } from '../lib/content-width.js';
 import { ta } from '$engine/i18n.js';
 import { previewScale } from '../lib/preview-scale.js';
 import { PHONE_SIZES, phoneSetting, phoneViewport, snapWidth } from '../lib/preview-width.js';
+import { pageIsWide } from '../lib/layout.js';
 import { resolveThemeMode } from '$engine/theme.js';
 import { createPreviewBridge } from '../lib/previewBridge.js';
-import { tick } from 'svelte';
+import { tick, untrack } from 'svelte';
 import { blocksState } from './blocks.svelte.js';
 import { bridgeState } from './bridge.svelte.js';
 import { collectionsState } from './collections.svelte.js';
@@ -36,7 +37,9 @@ let iframeEl = $state(null);
 let chromeVisible = $state(true);
 
 /** The owner's browser window width, the Desktop's default size beside a common screen size or an own size (ADR-0018, lib/own-screen.js). */
-let ownWidth = $state(ownWindowWidthOf(typeof window !== 'undefined' ? window : null) ?? 1920);
+let innerW = $state(ownWindowWidthOf(typeof window !== 'undefined' ? window : null) ?? 1920);
+/** The same in the admin's px: the page grows with «Text size» as the chrome does. */
+let ownWidth = $derived(Math.max(1, Math.round(innerW / layoutState.chrome)));
 
 /** The Desktop preference, per browser like the admin theme and language. */
 const SCREEN_PREF_KEY = 'urd-admin-screen';
@@ -78,16 +81,19 @@ function setPhonePref(patch, { keepWidth = false } = {}) {
 
 let phoneTarget = $derived(phoneViewport(phonePref));
 
+/** The site's phone breakpoint, in px. */
+const breakpoint = $derived(siteState.siteDraft?.breakpoints?.mobile ?? 640);
+
 let devices = $derived([
   { id: 'desktop', width: screenTarget.width, height: screenTarget.height || null, viewport: 'desktop' },
-  { id: 'mobile', width: phoneTarget.width, height: phoneTarget.height || null, viewport: phoneTarget.width <= (siteState.siteDraft?.breakpoints?.mobile ?? 640) ? 'mobile' : 'desktop' },
+  { id: 'mobile', width: phoneTarget.width, height: phoneTarget.height || null, viewport: phoneTarget.width <= breakpoint ? 'mobile' : 'desktop' },
 ]);
 
 /** A width dragged at the canvas's edge, in canvas px; null while a device stands. A reload of the tab keeps it (lib/reload-place.js). */
 let freeWidth = $state(null);
 
 /** The widths a dragged edge snaps to: the devices', the desktop and phone sizes' and the site's phone breakpoint. */
-const dragStops = $derived([...devices.map((d) => d.width), ...SCREEN_SIZES.map((s) => s.width), ...PHONE_SIZES.map((p) => p.width), siteState.siteDraft?.breakpoints?.mobile ?? 640]);
+const dragStops = $derived([...devices.map((d) => d.width), ...SCREEN_SIZES.map((s) => s.width), ...PHONE_SIZES.map((p) => p.width), breakpoint]);
 
 /** The sections that need a phone review, with where each stands in the canvas (urd-attention-cards), drawn beside the phone by AttentionCards.svelte. */
 let attentionCards = $state([]);
@@ -131,9 +137,12 @@ function deviceTip(d) {
 let stood = stoodOf(readStood(), ['desktop', 'mobile']);
 
 let deviceId = $state(stood.device ?? 'desktop');
-/** What the phone layout shows the page as, a choice of its own: `mobile` at the window's width by default, or `desktop` small. */
-let phoneShows = $state(stood.shows ?? 'mobile');
-/** The width the phone layout draws the desktop's page at, in px. */
+/** The form the phone layout's window gives the page. */
+const byWindow = $derived(pageIsWide(layoutState.pageW, breakpoint) ? 'desktop' : 'mobile');
+/** The form the owner picked for the phone layout, a choice of its own; null goes by the window. */
+let phonePick = $state(stood.shows ?? null);
+const phoneShows = $derived(phonePick ?? byWindow);
+/** The width the phone layout draws the desktop's page at in a window with a phone's page, in px. */
 const SMALL_DESKTOP_W = 1280;
 /** The view chosen in the layout that stands. */
 const shownId = $derived(layoutState.phoneLayout ? phoneShows : deviceId);
@@ -142,7 +151,7 @@ if (stood.width) freeWidth = stood.width;
 
 /** Shows the page as a device, in the layout that stands; a dragged width goes. */
 function showDevice(id) {
-  if (layoutState.phoneLayout) phoneShows = id;
+  if (layoutState.phoneLayout) phonePick = id === byWindow ? null : id;
   else {
     deviceId = id;
     freeWidth = null;
@@ -153,17 +162,27 @@ function showDevice(id) {
 let canvasPlace = null;
 let canvasPlaceTimer = 0;
 
+/** The page as a visitor with this window gets it, at the window's width in the admin's px; `fills`: the page has the width of its room at any scale. */
+const inWindow = $derived({ width: Math.round(layoutState.pageW), height: null, viewport: 'desktop', fills: true });
+
+/** The page in the phone layout: in the form its window gives, or small in the desktop's, or in the phone's as wide as a phone's page gets. */
+const inPhone = $derived.by(() => {
+  if (phoneShows === byWindow && byWindow === 'desktop') return { id: 'desktop', ...inWindow };
+  if (phoneShows === 'desktop') return { id: 'desktop', width: SMALL_DESKTOP_W, height: null, viewport: 'desktop' };
+  const room = Math.round(frameW / layoutState.chrome) || phoneTarget.width;
+  return { id: 'mobile', width: Math.min(room, breakpoint), height: null, viewport: 'mobile', fills: room <= breakpoint };
+});
+
 let device = $derived(layoutState.phoneLayout
-  ? { id: phoneShows, width: phoneShows === 'mobile' ? (frameW || phoneTarget.width) : SMALL_DESKTOP_W, height: null, viewport: phoneShows }
-  // The tablet layout's Desktop is the site at the window's width, as a visitor with that window sees it.
+  ? inPhone
   : layoutState.tabletLayout && deviceId === 'desktop'
-  ? { id: 'desktop', width: layoutState.windowW, height: null, viewport: 'desktop' }
+  ? { id: 'desktop', ...inWindow }
   : freeWidth && !layoutState.tabletLayout
   ? { id: 'free', width: freeWidth, height: null, viewport: 'desktop' }
   : devices.find((d) => d.id === deviceId) ?? devices[0]);
 
 /** The engine's viewport, which all that asks "are we on mobile" reads: a width at or under the site's phone breakpoint is mobile, as on the published page. */
-let viewMode = $derived(device.viewport === 'mobile' || device.width <= (siteState.siteDraft?.breakpoints?.mobile ?? 640) ? 'mobile' : 'desktop');
+let viewMode = $derived(device.viewport === 'mobile' || device.width <= breakpoint ? 'mobile' : 'desktop');
 
 // Scaled canvas: the iframe draws the page in a full window viewport, scaled to fit .frame-wrap, so only the display size changes (lib/preview-scale.js).
 let frameWrapEl = $state(null);
@@ -174,6 +193,8 @@ let frameH = $state(0);
 /** Zoom for the editing canvas: 'fit' adapts to the window, 'manual' is stepped with + and -. */
 let zoomMode = $state('fit');
 let manualZoom = $state(1);
+/** The page's scale on screen at 100 %: «Text size», which the page grows with as the chrome does. */
+const whole = $derived(layoutState.chrome);
 
 let targetW = $derived(device.width);
 
@@ -181,8 +202,10 @@ let targetW = $derived(device.width);
 let targetH = $derived(device.height ?? 0);
 
 // A pinned height fits both axes; otherwise the width drives the scale (see iframeH).
-let fitScale = $derived(previewScale(frameW, targetW, 'fit', frameH, targetH));
-let scale = $derived(zoomMode === 'manual' && !layoutState.phoneLayout ? manualZoom : fitScale);
+let fitScale = $derived(previewScale(frameW, targetW, 'fit', frameH, targetH, device.fills ? Infinity : whole));
+let scale = $derived(zoomMode === 'manual' && !layoutState.phoneLayout ? manualZoom * whole : fitScale);
+/** The zoom as the owner reads it, 1 where the page stands at «Text size». */
+const zoom = $derived(scale / whole);
 
 /** A zoom chosen in the zoom's menu, in per cent. */
 function setZoom(percent) {
@@ -192,13 +215,13 @@ function setZoom(percent) {
 
 /** The zoom steppers: 10 percentage-point steps from the current view, clamped 10-400 %. */
 function stepZoom(dir) {
-  const next = Math.min(400, Math.max(10, (Math.round(Math.round(scale * 100) / 10) + dir) * 10));
+  const next = Math.min(400, Math.max(10, (Math.round(Math.round(zoom * 100) / 10) + dir) * 10));
   manualZoom = next / 100;
   zoomMode = 'manual';
 }
 
-/** Whether the canvas shows the phone view: not as the tablet layout's Desktop, in a window as narrow as a phone's page. */
-const phoneInView = $derived(viewMode === 'mobile' && !(layoutState.tabletLayout && deviceId === 'desktop'));
+/** Whether the canvas shows the phone view: not as Desktop at the window's width, in a window as narrow as a phone's page. */
+const phoneInView = $derived(viewMode === 'mobile' && !(device.fills && shownId === 'desktop'));
 
 /** Whether the page stands in a drawn phone: in the phone view, but not in the phone layout, where it fills the room between the bars. */
 const phoneFrame = $derived(phoneInView && !layoutState.phoneLayout);
@@ -240,9 +263,10 @@ function onIframeLoad() {
   clearTimeout(coverWait);
   coverWait = setTimeout(() => { if (round === canvasRound) liftCover(); }, CANVAS_WAIT);
   const win = iframeEl?.contentWindow;
+  if (win) layoutState.followHand(win);
   win?.addEventListener('scroll', () => {
-    // The phone layout's bars follow the page's scroll, measured on screen.
-    if (layoutState.phoneLayout) touchState.pageScrolled({ top: win.scrollY * scale, max: (win.document.documentElement.scrollHeight - win.innerHeight) * scale });
+    // The phone layout's bars follow the page's scroll, in the admin's px.
+    if (layoutState.phoneLayout) touchState.pageScrolled({ top: win.scrollY * zoom, max: (win.document.documentElement.scrollHeight - win.innerHeight) * zoom });
     clearTimeout(canvasPlaceTimer);
     canvasPlaceTimer = setTimeout(() => {
       const top = canvasTop(iframeEl?.contentDocument);
@@ -418,7 +442,7 @@ async function answerReady() {
   // The view, site and page sent here are marked as the handshake's: the preview drew them as it booted, and draws again only where they differ.
   bridge?.sendViewport(viewMode, { startup: true });
   // The zoom is sent on every ready handshake, so the handles are counter-scaled to admin size from the first render.
-  bridge?.sendZoom(scale / (shellState.adminTextSize / 100));
+  bridge?.sendZoom(zoom);
   bridge?.sendAdminLayout(touchState.canvasLayout);
   collectionsState.pushCollectionsToPreview();
   templatesState.pushTemplatesToPreview();
@@ -521,7 +545,7 @@ function sendLooked() {
 }
 
 /**
- * Starts looking at a saved draft, on the phone where asked; the menus close, and the device the canvas showed comes back as the look ends.
+ * Starts looking at a saved draft, on the phone where asked; the menus close, and the views the owner had picked come back as the look ends.
  * @param {{part: string, name: string, from?: string, when?: string, page?: object|null, site?: object|null, mine?: object|null, both?: boolean, phone?: boolean}} what
  */
 function startLook({ part, name, from = '', when = '', page = null, site = null, mine = null, both = false, phone = false }) {
@@ -530,7 +554,7 @@ function startLook({ part, name, from = '', when = '', page = null, site = null,
   shellState.toolMenu = null;
   pageState.dropFits();
   lookTurns += 1;
-  look = { part, name, from, when, page, site, mine, both, showing: 'saved', pageId: pageState.pageId, device: look?.device ?? shownId };
+  look = { part, name, from, when, page, site, mine, both, showing: 'saved', pageId: pageState.pageId, picks: look?.picks ?? { deviceId, phonePick } };
   if (phone) showDevice('mobile');
   sendLooked();
 }
@@ -545,7 +569,8 @@ function showLooked(showing) {
 /** «Back to mine»: this browser's version in the canvas again, with its handles as the Clean view has them. */
 function endLook() {
   if (!look) return;
-  if (shownId !== look.device) showDevice(look.device);
+  if (deviceId !== look.picks.deviceId) freeWidth = null;
+  ({ deviceId, phonePick } = look.picks);
   look = null;
   lookTurns += 1;
   bridge?.setLooking(false);
@@ -579,7 +604,7 @@ export function effects() {
     const keep = () => keepStood({
       page: pageState.pageId,
       device: deviceId,
-      shows: phoneShows,
+      shows: phonePick,
       width: freeWidth,
       sectionId: pageState.activeSectionId ?? null,
       blockId: pageState.selectedBlock?.blockId ?? null,
@@ -606,15 +631,26 @@ export function effects() {
     bridge?.sendViewport(mode);
   });
 
+  // A change of layout, or of the form the window gives the page, keeps the page's place: the section at its top, once it is drawn in its new form.
+  const formNow = () => `${layoutState.layout} ${byWindow}`;
+  let stoodAs = formNow();
+  $effect(() => {
+    const as = formNow();
+    if (as === stoodAs) return;
+    stoodAs = as;
+    const at = canvasPlace;
+    if (at?.page === pageState.pageId) untrack(() => bridge)?.sendScrollTo(at.sectionId, at.offset);
+  });
+
   // The zoom is reported over «Text size», so the editing handles stand at the admin panels' size (urd-zoom in previewBridge).
   $effect(() => {
-    const z = scale / (shellState.adminTextSize / 100);
-    bridge?.sendZoom(z);
+    const now = zoom;
+    bridge?.sendZoom(now);
   });
 
   // The own window width follows the browser's resizes and zoom changes.
   $effect(() => {
-    const onResize = () => { ownWidth = ownWindowWidthOf(window) ?? ownWidth; };
+    const onResize = () => { innerW = ownWindowWidthOf(window) ?? innerW; };
     window.addEventListener('resize', onResize);
     return () => window.removeEventListener('resize', onResize);
   });
@@ -671,7 +707,6 @@ export const previewState = {
   endLook,
   set chromeVisible(v) { chromeVisible = v; },
   get ownWidth() { return ownWidth; },
-  set ownWidth(v) { ownWidth = v; },
   SCREEN_PREF_KEY,
   readScreenPref,
   get screenPref() { return screenPref; },
@@ -701,7 +736,7 @@ export const previewState = {
   set frameW(v) { frameW = v; },
   get frameH() { return frameH; },
   set frameH(v) { frameH = v; },
-  get fitScale() { return fitScale; },
+  get fitZoom() { return fitScale / whole; },
   setZoom,
   get zoomMode() { return zoomMode; },
   set zoomMode(v) { zoomMode = v; },
@@ -712,7 +747,7 @@ export const previewState = {
   get targetH() { return targetH; },
   set targetH(v) { targetH = v; },
   get scale() { return scale; },
-  set scale(v) { scale = v; },
+  get zoom() { return zoom; },
   stepZoom,
   get iframeH() { return iframeH; },
   get statusH() { return statusH; },

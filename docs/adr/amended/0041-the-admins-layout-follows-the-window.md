@@ -2,6 +2,14 @@
 
 The earlier wording of [ADR-0041](../0041-the-admins-layout-follows-the-window.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2026-12-31
+
+Decisions 1, 7 and 8 amended 31 December 2026 (the window's height counts, the layout while a text is written, the page following «Text size», and the page's form in the phone layout; decided 31 December 2026 as the step was built).
+
+1. **The layout follows the window, counted in the admin's own units.** The window's width and height are divided by «Text size» and read with the on-screen keys down. The layout is read when the admin opens, when the width changes and when the device is turned, and never while a text is typed or a drag is under way.
+7. **«Text size» counts, and stops before the phone layout breaks.** The text grows at once while «Text size» is moved; the layout is read again when Urd settings closes or when the admin next opens; and on any device the size stops where the window would count narrower than 320 px.
+8. **The views follow the room.** «Both», the page at desktop width beside its phone form, stands from 1024 px, in the tablet layout too, and greyed below. In a tablet or computer frame the page is the site laid out at the window's width and fitted to the canvas, the zoom saying its scale.
+
 ## Until 2026-12-26
 
 Decision 5 amended 26 December 2026 (the layout button shown for six seconds; decided 25 and 26 December 2026 in the check of the whole canvas).

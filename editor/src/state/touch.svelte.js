@@ -3,7 +3,7 @@
  */
 import { tick, untrack } from 'svelte';
 import { BARS, barsAfterScroll, leftOpen, openOver, pullEnd, sheetHeight, swipeEnd } from '../lib/layout.js';
-import { chromeZoom } from '../lib/chrome-zoom.js';
+import { holdFocus } from '../lib/keep-focus.js';
 import { menuDocked } from '../menu/state.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -14,6 +14,9 @@ import { shellState } from './shell.svelte.js';
 
 /** The views opened inside another, each by the one it is opened from, which is the way back over its name. */
 const OPENED_FROM = { steps: 'more', zoom: 'more', help: 'more', person: 'more', sizes: 'views' };
+
+/** The views both layouts have. */
+const SHARED = ['publish', 'more', 'steps', 'help', 'person'];
 
 /** The layouts' own view that stands open: `publish`, `more`, the tablet layout's `views`, or one of OPENED_FROM. */
 let view = $state(null);
@@ -46,9 +49,8 @@ let pull = $state(null);
 
 /** What the sheet has to stand in, in its own px, drawn at «Text size»: the height between the phone layout's bars, or under the tablet layout's. */
 const sheetIn = $derived.by(() => {
-  const zoom = shellState.adminTextSize && chromeZoom();
-  if (layoutState.tabletLayout) return { room: layoutState.windowH / zoom - BARS.top, as: 'tablet' };
-  return { room: previewState.frameH / zoom, as: ofSelection ? 'settings' : 'other' };
+  if (layoutState.tabletLayout) return { room: layoutState.windowH - BARS.top, as: 'tablet' };
+  return { room: previewState.frameH / layoutState.chrome, as: ofSelection ? 'settings' : 'other' };
 });
 
 /** The sheet's height and how far down it is held, in its own px. */
@@ -119,12 +121,12 @@ function closeSheet() {
 
 /** The sheet follows the finger on its tip. */
 function pullSheet(by) {
-  pull = by / chromeZoom();
+  pull = by / layoutState.chrome;
 }
 
 /** Where the pull leaves the sheet; a tap on the tip changes between its two heights. */
 function endPull(by) {
-  const end = pullEnd({ by: by / chromeZoom(), tall });
+  const end = pullEnd({ by: by / layoutState.chrome, tall });
   if (end === 'closed') {
     closeSheet();
     return;
@@ -145,12 +147,12 @@ function startSwipe(open) {
 
 /** The sheet follows the finger, `up` px above the tab bar. */
 function swipeSheet(up) {
-  pull = swiped - up / chromeZoom();
+  pull = swiped - up / layoutState.chrome;
 }
 
 /** Where the swipe leaves the sheet. */
 function endSwipe(up) {
-  const end = swipeEnd({ up: up / chromeZoom(), room: sheetIn.room });
+  const end = swipeEnd({ up: up / layoutState.chrome, room: sheetIn.room });
   swiped = 0;
   if (end === 'closed') {
     closeSheet();
@@ -186,10 +188,9 @@ const UNDER_PAGE = 12;
 
 /** What the canvas is told of the layout: how its bars and menus stand and a tap is read, and the room to scroll its last part above an open sheet. */
 const canvasLayout = $derived.by(() => {
-  const zoom = shellState.adminTextSize && chromeZoom();
   const { phoneLayout: phone, tabletLayout: tablet, touchLayout: touch } = layoutState;
   const over = tablet ? ofSelection : sheetOf !== null && !layoutState.opensBeside;
-  const covered = over ? zoom * sheetHeight(sheetIn) - (tablet ? UNDER_PAGE : 0) : 0;
+  const covered = over ? layoutState.chrome * sheetHeight(sheetIn) - (tablet ? UNDER_PAGE : 0) : 0;
   return { touch, phone, covered: Math.round(covered / (previewState.scale || 1)), settings: ofSelection };
 });
 
@@ -239,11 +240,28 @@ function stepBack() {
 
 /** The effects of this module, run once by the shell at its start. */
 export function effects() {
-  // A panel opened from anywhere takes the phone layout's sheet, and another layout starts with no view open.
+  // What is in focus is found again in the form another layout gives it, before the one it stood in goes.
+  let drawnAs = layoutState.layout;
+  $effect.pre(() => {
+    const { layout } = layoutState;
+    if (layout === drawnAs) return;
+    drawnAs = layout;
+    const focus = holdFocus();
+    if (focus) tick().then(() => focus.back(untrack(() => sheetOf ?? shellState.activeDestination)));
+  });
+
+  // A panel opened from anywhere takes the phone layout's sheet; a view the phone's and the tablet's layout share goes with a change between them.
   let stands = layoutState.layout;
   $effect(() => {
     const { layout } = layoutState;
-    if (layout !== stands || (layout === 'phone' && shellState.activePanel)) view = null;
+    const changed = layout !== stands;
+    if ((changed && (layout === 'computer' || !SHARED.includes(untrack(() => view)))) || (layout === 'phone' && shellState.activePanel)) view = null;
+    if (changed) shellState.toolMenu = null;
+    // The phone layout's Urd settings fill the window.
+    if (layout === 'phone' && shellState.activePanel === 'settings') {
+      shellState.settingsOpen = true;
+      shellState.activePanel = null;
+    }
     stands = layout;
   });
 
@@ -277,7 +295,10 @@ export function effects() {
         pageState.blockMenu = null;
         shellState.activePanel = 'properties';
       }
-      if (wasTouch && !touch && ofSelection && !menuDocked()) shellState.closePanel();
+      if (wasTouch && !touch && ofSelection) {
+        if (menuDocked()) shellState.panelPinned = true;
+        else shellState.closePanel();
+      }
     });
     wasTouch = touch;
   });

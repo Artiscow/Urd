@@ -468,6 +468,18 @@ function dropTypedPageFields() {
   if (Object.keys(typedPageFields).length) typedPageFields = {};
 }
 
+/** How many Pages panels show the fields: one on its way out stands beside the one another layout opened in its place. */
+let panelsShown = 0;
+
+/** A Pages panel shows the fields; the answer closes it, and as the last one closes they refill with what stands. */
+function showPageFields() {
+  panelsShown += 1;
+  return () => {
+    panelsShown -= 1;
+    if (panelsShown === 0) dropTypedPageFields();
+  };
+}
+
 /** The names and addresses typed but turned down, as publishing asks about them (lib/page-settings.js). */
 function refusedPageFields() {
   return listRefused(typedPageFields, siteDraft.pages);
@@ -1031,6 +1043,7 @@ export const siteState = {
   typePageField,
   commitPageField,
   dropTypedPageFields,
+  showPageFields,
   refusedPageFields,
   deletePage,
   setSiteIcon,

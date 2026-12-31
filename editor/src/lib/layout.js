@@ -1,4 +1,4 @@
-/** The layout the admin takes from its window (ADR-0041), and what the phone layout's bars, the sheet and the tablet layout's bar go by. */
+/** The layout the admin takes from its window (ADR-0041), counted in the admin's own px, and what the bars, the sheet and the rail go by. */
 
 /** The phone layout stands in a window narrower or lower than this, in px. */
 export const PHONE_UNDER = { width: 600, height: 500 };
@@ -21,18 +21,53 @@ export const BACK_AFTER = 40;
 /** How long the page's scroll is at least, in px, for the bars to leave it: their own height and the way back. */
 const ROOM_TO_LEAVE = BARS.top + BARS.tabs + BACK_AFTER;
 
+/** «Text size» in per cent: its steps, its ends, and the width a window counts at the least, in px. */
+export const TEXT_SIZE = { min: 100, max: 200, step: 10 };
+const COUNTS_LEAST = 320;
+
+/** The largest «Text size» a window takes, in per cent: the last step at which it still counts 320 px wide. */
+export function textSizeMost(width) {
+  const steps = Math.floor((width / COUNTS_LEAST) * (100 / TEXT_SIZE.step) + 1e-9);
+  return Math.min(TEXT_SIZE.max, Math.max(TEXT_SIZE.min, steps * TEXT_SIZE.step));
+}
+
+/** The «Text size» drawn in a window of this width: the one chosen, or the largest it takes. */
+export const textSizeIn = (size, width) => Math.min(size, textSizeMost(width));
+
 /** Whether a window has room for the computer layout. */
 export const fitsComputer = ({ width }) => width >= COMPUTER_FROM;
 
 /**
- * The layout of a window: `phone` in a small one, else `computer` where it is wide enough and the main pointer is no finger, else `tablet`.
- * @param {{width: number, height: number, finger?: boolean}} win
+ * The layouts a window has room for, the smallest first.
+ * @param {{width: number, height: number}} win In the admin's px
+ * @returns {('phone'|'tablet'|'computer')[]}
+ */
+export function layoutsFor(win) {
+  if (win.width < PHONE_UNDER.width || win.height < PHONE_UNDER.height) return ['phone'];
+  return fitsComputer(win) ? ['phone', 'tablet', 'computer'] : ['phone', 'tablet'];
+}
+
+/**
+ * The layout of a window: the one chosen where the window has room for it, else the largest it has room for, a finger's no larger than the tablet's.
+ * @param {{width: number, height: number, finger?: boolean, textSize?: number, choice?: string|null}} win In the browser's px, `textSize` in per cent
  * @returns {'phone'|'tablet'|'computer'}
  */
-export function layoutOf(win) {
-  if (win.width < PHONE_UNDER.width || win.height < PHONE_UNDER.height) return 'phone';
-  return win.width < COMPUTER_FROM || win.finger ? 'tablet' : 'computer';
+export function layoutOf({ width, height, finger = false, textSize = 100, choice = null }) {
+  const size = textSizeIn(textSize, width) / 100;
+  const room = layoutsFor({ width: width / size, height: height / size });
+  if (room.includes(choice)) return choice;
+  const largest = room.at(-1);
+  return largest === 'computer' && finger ? 'tablet' : largest;
 }
+
+/**
+ * Whether the layout waits to be read again: through a drag, and while a text is written, unless a mouse changes the window's width.
+ * @param {{dragging: boolean, writing: boolean, finger: boolean, widened: boolean}} now `widened`: the window's width is another than the one last read
+ */
+export const layoutWaits = ({ dragging, writing, finger, widened }) => dragging || (writing && (finger || !widened));
+
+/** Whether the phone layout shows the page in its desktop form: in a window wider than the site's phone breakpoint, as its visitors get it. */
+export const pageIsWide = (width, breakpoint) => width > breakpoint;
 
 /** Whether what the phone layout opens stands beside the page at full height, not as a sheet over its lower half. */
 export const opensBeside = ({ width }) => width >= PHONE_UNDER.width;
