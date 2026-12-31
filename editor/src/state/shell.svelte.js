@@ -788,8 +788,11 @@ function setLivePhone(on) {
 /** Whether the live phone stands beside the desktop's page: turned on, in a window with room for both. */
 const livePhoneBeside = $derived(livePhoneOn && !layoutState.phoneLayout && layoutState.fitsBoth);
 
-/** What the canvas shows: `desktop`, `mobile`, or `both`, the desktop with the live phone beside it; null at a width dragged by hand. */
-const viewShown = $derived(previewState.freeWidth ? null : previewState.deviceId === 'mobile' ? 'mobile' : livePhoneBeside ? 'both' : 'desktop');
+/** What the canvas shows: `desktop`, `mobile`, or `both`, the desktop with the live phone beside it. */
+const viewShown = $derived(previewState.deviceId === 'mobile' ? 'mobile' : livePhoneBeside ? 'both' : 'desktop');
+
+/** A view by name. */
+const viewWords = (id) => ta(id === 'both' ? 'lbl.view.both' : `lbl.device.${id}`);
 
 /** Shows one of the views; a window without room for both leaves the live phone as it was set. */
 function showView(id) {
@@ -1428,6 +1431,8 @@ export const shellState = {
   set auth(v) { auth = v; },
   get attentionCount() { return attentionCount; },
   set attentionCount(v) { attentionCount = v; },
+  /** How many sections need a look on the phone, in words; empty while none does. */
+  get reviewWords() { return attentionCount ? ta(attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: attentionCount }) : ''; },
   updateAttention,
   jumpToAttention,
   toPhoneView,
@@ -1509,6 +1514,9 @@ export const shellState = {
   set guidesOn(v) { guidesOn = v; },
   get livePhoneBeside() { return livePhoneBeside; },
   get viewShown() { return viewShown; },
+  viewWords,
+  /** The name of the button that stands for the views: the one shown, the width it was dragged to, and what needs a look on the phone. */
+  get viewsLabel() { return [`${ta('more.showAs')}: ${viewWords(viewShown)}`, previewState.freeWidth && `${previewState.freeWidth} px`, shellState.reviewWords].filter(Boolean).join(', '); },
   showView,
   toggleLivePhone,
   get settingsOpen() { return settingsOpen; },

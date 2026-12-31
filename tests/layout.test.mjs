@@ -5,7 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BARS, TABLET_BAR, barsAfterScroll, barsSlide, countAlone, dockFits, fitsComputer, layoutOf, layoutWaits, layoutsFor, leftOpen, openOver, opensBeside, pageIsWide, pullEnd, railLow, searchAlone, sheetHeight, swipeEnd, textSizeIn, textSizeMost } from '../editor/src/lib/layout.js';
+import { BARS, COMPUTER_BAR, TABLET_BAR, barsAfterScroll, barsSlide, computerBar, countAlone, dockFits, fitsComputer, layoutOf, layoutWaits, layoutsFor, leftOpen, openOver, opensBeside, pageIsWide, pullEnd, railLow, searchAlone, sheetHeight, swipeEnd, textSizeIn, textSizeMost } from '../editor/src/lib/layout.js';
 
 test('a window under 600 px wide or under 500 px high takes the phone layout, one under 1024 px wide the tablet\'s, and one a finger points in no other', () => {
   for (const [width, height, layout] of [
@@ -87,6 +87,28 @@ test('«Both» has room from 1024 px, and the blocks in their order beside the p
 
 test('the tablet layout\'s rail keeps its rows down to a window 528 px high, and draws them low under it', () => {
   assert.deepEqual([500, 527, 528, 585].map(railLow), [true, true, false, false]);
+});
+
+test('the computer layout\'s bar gives way in the search, the page\'s name, the search again, and last in the views', () => {
+  const around = COMPUTER_BAR.sides + 4 * COMPUTER_BAR.gap;
+  /** The bar with this much room for the name and the search, all else at its longest. */
+  const at = (room, name = 300, more = {}) => computerBar({ bar: 700 + around + room, name, parts: 700, longest: 700, ...more });
+  assert.deepEqual(at(700), { one: false, name: 224, cut: true, search: 340 }, 'both at their widest');
+  assert.deepEqual(at(500), { one: false, name: 224, cut: true, search: 276 }, 'the search first');
+  assert.deepEqual(at(384), { one: false, name: 224, cut: true, search: 160 });
+  assert.deepEqual(at(300), { one: false, name: 140, cut: true, search: 160 }, 'then the name');
+  assert.deepEqual(at(232), { one: false, name: 72, cut: true, search: 160 });
+  assert.deepEqual(at(192), { one: false, name: 72, cut: true, search: 120 }, 'and the search again');
+  assert.equal(at(191).one, true, 'one button for the views');
+  assert.deepEqual(at(300, 100), { one: false, name: 101, cut: false, search: 199 }, 'a short name stands whole, with room for the part of a px its width was read without, and leaves the search the rest');
+  assert.deepEqual(at(700, 300, { left: true }), { one: false, name: 224, cut: true, search: 320 }, 'on the left at most 320 px');
+});
+
+test('beside the one button the page\'s name is at most 144 px, and what stands in the bar now never decides between one button and three', () => {
+  const bar = 1024;
+  assert.deepEqual(computerBar({ bar, name: 300, parts: 600, longest: 790 }), { one: true, name: 144, cut: true, search: 232 });
+  assert.equal(computerBar({ bar, name: 300, parts: 600, longest: 784 }).one, false);
+  assert.equal(computerBar({ bar, name: 80, parts: 700, longest: 784 }).one, false);
 });
 
 test('the tablet layout\'s search gives its word up only once the page\'s name is at its least', () => {

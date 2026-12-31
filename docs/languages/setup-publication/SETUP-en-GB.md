@@ -80,7 +80,7 @@ Only in these cases:
 
 ## 5. Check that it works
 
-1. Open `https://<name>.pages.dev/admin/`, press **Log in with GitHub**, and then **Authorize** on GitHub's page.
+1. Open `https://<name>.pages.dev/admin/`, press **Log in**, and then **Authorize** on GitHub's page.
 2. Your GitHub username appears in the top bar. If the admin says «This GitHub account does not have access to this site» instead, the username is not in `ALLOWED_LOGINS`: check the spelling, and deploy again.
 3. Change a text, press **Publish**, then **Publish now**. After a moment the change is saved in your repo, and about a minute later it is on the site.
 

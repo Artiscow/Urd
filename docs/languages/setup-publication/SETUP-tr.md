@@ -80,7 +80,7 @@ Yalnızca şu durumlarda:
 
 ## 5. Çalıştığını denetle
 
-1. `https://<ad>.pages.dev/admin/` adresini aç, **GitHub ile giriş yap** düğmesine, ardından GitHub'ın sayfasında **Authorize** düğmesine bas.
+1. `https://<ad>.pages.dev/admin/` adresini aç, **Giriş yap** düğmesine, ardından GitHub'ın sayfasında **Authorize** düğmesine bas.
 2. GitHub kullanıcı adın üst çubukta görünür. Bunun yerine yönetim paneli «Bu GitHub hesabının bu siteye erişimi yok» diyorsa, kullanıcı adı `ALLOWED_LOGINS` içinde değildir: yazımı denetle ve yeniden dağıt.
 3. Bir metni değiştir, **Yayımla** düğmesine, ardından **Şimdi yayımla** düğmesine bas. Bir an sonra değişiklik deponda kaydedilmiş olur, bir dakika sonra da sitededir.
 

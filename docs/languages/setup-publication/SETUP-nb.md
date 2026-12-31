@@ -78,7 +78,7 @@ Bare i disse tilfellene:
 
 ## 5. Sjekk at det virker
 
-1. Åpne `https://<navn>.pages.dev/admin/`, trykk **Logg inn med GitHub**, og så **Authorize** på GitHubs side.
+1. Åpne `https://<navn>.pages.dev/admin/`, trykk **Logg inn**, og så **Authorize** på GitHubs side.
 2. GitHub-brukernavnet ditt vises i topplinjen. Sier admin i stedet «Denne GitHub-kontoen har ikke tilgang til dette nettstedet», står ikke brukernavnet i `ALLOWED_LOGINS`: sjekk stavingen, og deploy på nytt.
 3. Endre en tekst, trykk **Publiser**, og så **Publiser nå**. Etter et øyeblikk er endringen lagret i repoet ditt, og et minutt senere er den på nettstedet.
 

@@ -1,11 +1,11 @@
 <script>
   /* A button with words, by its `kind`: raised where it is plain, on the accent or the removal's red, flat where outlined or quiet, sunk as the `field` it opens. */
   // An icon stands before the words or after them, `start` puts them at the left, and `armed` is a removal that waits for its second press.
-  let { kind = 'plain', icon = '', iconAfter = '', count = 0, lead = undefined, start = false, small = false, round = false, armed = false, pressed = undefined, expanded = undefined, href = undefined, files = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  let { kind = 'plain', icon = '', iconAfter = '', count = 0, mark = undefined, lead = undefined, start = false, small = false, round = false, armed = false, pressed = undefined, expanded = undefined, href = undefined, files = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
 </script>
 
-<!-- `lead` draws a mark before the words, and `count` is a number after them -->
-{#snippet inner()}{@render lead?.()}{@html icon}{#if children}<span class="words">{@render children()}</span>{/if}{#if count}<span class="count" aria-hidden="true"><span>{count}</span></span>{/if}{@html iconAfter}{/snippet}
+<!-- `lead` draws a mark before the words and `mark` one after them, and `count` is a number there -->
+{#snippet inner()}{@render lead?.()}{@html icon}{#if children}<span class="words">{@render children()}</span>{/if}{@render mark?.()}{#if count}<span class="count" aria-hidden="true"><span>{count}</span></span>{/if}{@html iconAfter}{/snippet}
 
 <!-- With `files`, as { accept, multiple, onchange }, it picks a file, the empty title keeping the browser's tooltip away, and with an `href` it is a link -->
 {#if files}

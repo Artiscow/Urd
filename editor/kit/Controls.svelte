@@ -54,6 +54,7 @@
   <State name="A field's place, whose press opens the search"><Button kind="field" icon={ICONS.search}>Search</Button></State>
   <State name="In a list, its words at the left"><div class="row"><Button start>Opening hours</Button></div></State>
   <State name="With a number, plain and on the accent"><div class="side"><Button count={3}>Redirects</Button><Button kind="accent" count={2} iconAfter={ICONS.chevronDown}>Publish</Button></div></State>
+  <State name="With a mark after its words"><Button iconAfter={ICONS.chevronDown}>Desktop{#snippet mark()}<span class="seg-count"><span>2</span></span>{/snippet}</Button></State>
   <State name="Round, with a mark before its icon" value={false}>{#snippet children(open, set)}<div class="side"><Button round iconAfter={ICONS.chevronDown} expanded={open} aria-label="Kari Nordmann" onclick={() => set(!open)}>{#snippet lead()}<PersonMark name="Kari Nordmann" />{/snippet}</Button></div>{/snippet}</State>
   <State name="Small and round, one pressed" value="b">{#snippet children(id, set)}<div class="side">{#each [['a', '16:9'], ['b', '4:3'], ['c', '1:1']] as [one, words] (one)}<Button small round pressed={id === one} onclick={() => set(one)}>{words}</Button>{/each}</div>{/snippet}</State>
   <State name="That picks a file, and that is a link"><div class="side"><Button icon={ICONS.upload} files={{ accept: 'image/*' }} data-tip="An image from this computer">Choose image</Button><Button href="#controls-button" iconAfter={ICONS.external}>Open on GitHub</Button></div></State>

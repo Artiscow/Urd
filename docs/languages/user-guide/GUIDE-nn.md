@@ -14,7 +14,7 @@ For deg som eig eller redigerer ei side bygd med Urd. Ingen kode, ingen git-kunn
 ## Kom i gang
 
 1. Gå til `/admin` på sida di (til dømes `disida.pages.dev/admin`).
-2. Logg inn med GitHub-kontoen din (knappen **Logg inn med GitHub** oppe til høgre). Du kan sjå og prøve editoren utan innlogging, men ikkje publisere.
+2. Logg inn med GitHub-kontoen din (knappen **Logg inn** oppe til høgre). Du kan sjå og prøve editoren utan innlogging, men ikkje publisere.
 3. Alt du endrar blir lagra som **utkast** i nettlesaren din med ein gong. Ingenting blir synleg for besøkjande før du trykkjer **Publiser**.
 
 ## Editoren

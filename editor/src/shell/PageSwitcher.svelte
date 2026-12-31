@@ -9,6 +9,8 @@
   import SearchField from '../lib/kit/SearchField.svelte';
 
   const ed = getContext('urd-editor');
+  /** `cut`: the bar has no room for the whole name, which then stands at the menu's top. */
+  let { cut = false } = $props();
   let query = $state('');
   let marked = $state(0);
   /** Whether the pointer set the mark: its row is lit then, and drawn as the focused one while the keys set it. */
@@ -122,6 +124,7 @@
   <Button class="page-btn" bind:el={buttonEl} iconAfter={ICONS.chevronDown} aria-haspopup="true" expanded={open} onclick={toggle}>{current?.title ?? ''}</Button>
   {#if open}
     <div class="tool-pop page-pop" transition:menuMotion role="dialog" aria-label={ta('tip.switchPage')}>
+      {#if cut}<p class="page-whole">{current?.title ?? ''}</p>{/if}
       <SearchField class="page-find" label={ta('ph.findPage')} bind:el={searchEl} bind:value={() => query, (v) => { query = v; marked = 0; byPointer = false; }} onkeydown={onSearchKey} />
       <div class="page-list" bind:this={listEl}>
         {#each shown as p, i (p.id)}
@@ -156,8 +159,7 @@
 
   /* The name is the part that shrinks */
   .page-switch > :global(.page-btn) {
-    min-width: 3rem;
-    max-width: 14rem;
+    max-width: var(--bar-name, 224px);
   }
 
   .page-switch > :global(.page-btn > .words) {
@@ -169,6 +171,15 @@
   .page-pop {
     width: 21rem;
     max-width: calc(calc(100vw / var(--urd-zoom-here)) - 2rem);
+  }
+
+  .page-whole {
+    margin: 0;
+    padding: 4px 8px 6px;
+    font-size: var(--urd-text-body);
+    font-weight: 600;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .page-pop :global(.page-find) {

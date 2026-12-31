@@ -780,7 +780,7 @@ export default {
     'ui.discarded': 'Utkasta er forkasta',
     'ui.galleryWithImages': 'Galleri med bilete',
     'ui.loading': 'Lastar…',
-    'ui.loginGitHub': 'Logg inn med GitHub',
+    'ui.logIn': 'Logg inn',
     'ui.previewTitle': 'Førehandsvising',
     'ui.publish': 'Publiser',
     'ui.removeDrawnIcon': 'Fjern teikna ikon',

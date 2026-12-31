@@ -166,6 +166,17 @@ test('the views\' menu: Desktop, Phone and Both, the last out of use under 1024 
   assert.equal(touchState.popOf, 'views');
 });
 
+test('the count of what needs a look on the phone stands on the views\' button, in its name, and on «Phone» in its menu', () => {
+  inWindow(820, 1180);
+  shellState.attentionCount = 2;
+  touchState.toggleView('views');
+  const html = body();
+  assert.match(html, /aria-label="more\.showAs: lbl\.device\.desktop, ui\.attentionMany"[^>]*>[^]*?seg-count[^>]*><span>2</);
+  assert.match(pop(html), /lbl\.device\.mobile[^]*?seg-count[^>]*><span>2</);
+  shellState.attentionCount = 0;
+  assert.doesNotMatch(bar(body()), /seg-count|attention/);
+});
+
 test('Desktop is the site at the window\'s width, and Both the phone form beside it from 1024 px', () => {
   inWindow(1376, 960);
   assert.deepEqual([shellState.viewShown, previewState.device.width], ['desktop', 1376]);

@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.11 - The top bar in a narrow window - 31 December 2026
+
+- The top bar ran past the window's edge in a narrow window, with «Publish» outside it. It stands whole in every window from 320 px wide, in English, Norwegian and Turkish, signed in and signed out.
+- The computer's bar measures its parts and lets them give way in a set order: the search, the page's name, the search again, and last one button for Desktop, Phone and Both (`computerBar` in `lib/layout.js`). The longest words the bar can hold decide it, so the bar never changes its form while a draft is saved or a page is published.
+- The one button's menu holds the three views, the sections that need a look on the phone and the sizes (`shell/ViewRows.svelte`, which the tablet's bar draws too).
+- A page's name has up to 224 px, at most 144 px beside the one button, and at most 113 px on a phone, where it could reach about 150. A name the computer's bar cuts stands whole at the top of its menu.
+- A width the page is dragged to stands in the button of the view shown, as «820 px», in place of a chip of its own. The chip's tooltip and its texts are gone.
+- On a tablet the button for the views says how many sections need a look on the phone.
+- «Log in with GitHub» in the top bar and in «More» reads «Log in» (`ui.logIn`).
+- The guides in every language, ARCHITECTURE, the open steps and the comparison maps follow it. BACKLOG: the step is delivered, and with it the finding that «Publish» fell outside the bar.
+
+The independent review before the commit found these:
+
+1. A short page's name was cut in a window with room for it, «Hjem» as «Hje…», since its width was read without the part of a px it had over. It has a px more (`computerBar`).
+2. Once a size had been chosen in the one button's menu, a mouse that only passed over the button opened the menu, and it stayed. It opens on a rest alone.
+3. The sizes of Phone began with a row for Phone while Desktop was the one dragged to a width of its own. Only the view that is dragged has the row.
+4. The menu of the one button came back by itself where the window was made wider and narrow again while it was open. It closes as the bar changes its form.
+5. The Northern Sami guides still named the button «Logge sisa GitHubain», and the kit's page did not show a button with a mark after its words.
+
 ### 0.7.43.1.10 - The status line at the foot of the page - 31 December 2026
 
 - What was saved and when stood as words in the top bar, with yellow marks for new saved drafts, and other messages came in a box of their own. The top bar holds neither. What happens is told by the status line, in the middle at the foot of the page (`shell/StatusLines.svelte`, the kit piece `StatusLine.svelte`).

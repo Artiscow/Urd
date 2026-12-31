@@ -156,6 +156,25 @@ export const railLow = (height) => height < 528;
 /** Whether the tablet layout has room for the blocks in their order beside the phone view's phone: in a window from this width, in px. */
 export const dockFits = (width) => width >= 800;
 
+/** The computer layout's bar, in px: its sides, its gaps, and the widths of the name and the search, which narrows to `first` before the name does. */
+export const COMPUTER_BAR = { sides: 24, gap: 6, name: { least: 72, most: 224, besideOne: 144 }, search: { least: 120, first: 160, most: 340, mostLeft: 320 } };
+
+/**
+ * How the computer layout's bar fits its window: one button or three for the views, the widths of the page's name and the search, and whether the name is cut.
+ * @param {{bar: number, name: number, parts: number, longest: number, left?: boolean}} widths In whole px, as read. `name`: the whole name;
+ *   `parts`: the rest but the search; `longest`: those with three views at their longest; `left`: the search's place
+ */
+export function computerBar({ bar, name, parts, longest, left = false }) {
+  const { sides, gap, name: n, search: s } = COMPUTER_BAR;
+  const inside = bar - sides - 4 * gap;
+  const one = inside - longest < n.least + s.least;
+  const room = inside - parts;
+  // A width is read in whole px and may be a part of one short, which would cut the name
+  const whole = name + 1;
+  const wide = Math.min(whole, one ? n.besideOne : n.most, Math.max(n.least, room - s.first));
+  return { one, name: wide, cut: wide < whole, search: Math.min(left ? s.mostLeft : s.most, Math.max(s.least, room - wide)) };
+}
+
 /** The tablet layout's bar, in px, as app.css draws it: its sides and the gaps round the name and the search, and the least width of each with its word. */
 export const TABLET_BAR = { around: 32, name: 94, search: 120 };
 

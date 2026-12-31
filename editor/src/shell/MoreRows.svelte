@@ -62,7 +62,7 @@
     <MenuDivider />
     <div class="out">
       {#if login}<Button onclick={() => leave(ed.signOut)}>{ta('ui.signOut')}</Button>
-      {:else}<Button href="/api/github/login">{ta('ui.loginGitHub')}</Button>{/if}
+      {:else}<Button href="/api/github/login">{ta('ui.logIn')}</Button>{/if}
     </div>
   {/if}
 {/if}

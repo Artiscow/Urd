@@ -2,7 +2,6 @@
  * The preview: the iframe and the bridge to it, the device and the zoom, the Desktop setting, the chrome, and the light or dark preview mode.
  */
 import { ownWindowWidthOf, screenSetting, screenViewport, SCREEN_SIZES } from '../lib/own-screen.js';
-import { contentBand } from '../lib/content-width.js';
 import { ta } from '$engine/i18n.js';
 import { previewScale } from '../lib/preview-scale.js';
 import { PHONE_SIZES, phoneSetting, phoneViewport, snapWidth } from '../lib/preview-width.js';
@@ -120,16 +119,6 @@ function showTooNarrow(msg) {
 /** Sets the dragged width, snapped to the stops within the tolerance given in canvas px. */
 function setFreeWidth(width, tolerance = 0) {
   freeWidth = snapWidth(width, dragStops, tolerance);
-}
-
-/** The device tooltip: the Desktop and the Phone name their size, a dragged width its number. */
-function deviceTip(d) {
-  const c = Math.round(contentBand(siteState.layoutWidth, siteState.layoutGutter, d.width).width);
-  const key = d.id === 'free' ? 'tip.view.free'
-    : d.id === 'mobile' ? (d.viewport === 'desktop' ? 'tip.view.tabletH' : d.height ? 'tip.view.mobileH' : 'tip.view.mobile')
-    : screenPref.size === 'window' ? 'tip.view.desktop'
-    : d.height ? 'tip.view.desktopSizeH' : 'tip.view.desktopSize';
-  return ta(key, { w: d.width, h: d.height ?? 0, c });
 }
 
 /** Where the admin stood before a reload of the tab (lib/reload-place.js): its device at once, its selection and scroll once the canvas stands (onReady). */
@@ -718,7 +707,6 @@ export const previewState = {
   set screenTarget(v) { screenTarget = v; },
   get devices() { return devices; },
   set devices(v) { devices = v; },
-  deviceTip,
   get deviceId() { return shownId; },
   set deviceId(v) { showDevice(v); },
   get phonePref() { return phonePref; },

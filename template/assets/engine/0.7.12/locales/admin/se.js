@@ -691,7 +691,7 @@ export default {
     'ui.discard': 'Hilggo evttohusaid',
     'ui.galleryWithImages': 'Galleriija govaiguin',
     'ui.loading': 'Viežžá…',
-    'ui.loginGitHub': 'Logge sisa GitHubain',
+    'ui.logIn': 'Logge sisa',
     'ui.previewTitle': 'Ovdačájeheapmi',
     'ui.publish': 'Almmut',
     'ui.removeDrawnIcon': 'Váldde sárgojuvvon ikona eret',

@@ -2,6 +2,25 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.11): the top bar in a narrow window
+
+On a computer, in a mouse's window:
+
+- [ ] Make the window narrower, from full width down to 1024 px: the search narrows first, then the page's name, and the bar stays whole inside the window with «Publish» in it
+- [ ] At 1024 px, in English, Norwegian and Turkish: signed in, Desktop, Phone and Both are three buttons. Signed out, English has three, and Norwegian and Turkish one button for them. On a computer whose font is wide, one button may stand signed in too
+- [ ] The one button: its menu opens as the mouse rests on it and at a press, and holds Desktop, Phone, Both and the sizes. Escape goes from the sizes back to the views, and then closes the menu with the focus on the button
+- [ ] Open a page with a long name in a narrow window: the name is cut in the bar, and stands whole at the top of its menu. In a wide window it stands whole in the bar, and the menu does not repeat it. Short names, as «Home», have no dots after them at any «Text size»
+- [ ] Drag the page's right edge: the width stands in the button of the view shown, as «820 px». Press it and choose «Desktop» at the top of its menu: the page takes its own width again
+- [ ] Undo, save a draft and publish at 1024 px: the bar keeps its form all the while
+- [ ] «Search in the bar» set to «On the left» in Urd settings: the bar stays inside the window at every width down to 1024 px
+- [ ] «Text size» at 120 % in a window 1366 px wide: the computer's bar, whole inside the window. At 150 %: the phone layout
+
+On a phone and a tablet:
+
+- [ ] With a section that needs a look on the phone, the tablet's button for the views has its number, and its menu leads there
+- [ ] On a phone the page's name is cut at the same width however wide the window is
+- [ ] Signed out, the top bar on a computer, and «More» on a phone and a tablet, say «Log in»
+
 ### Test batch (0.7.43.1.10): the status line
 
 On the local server, on a computer:

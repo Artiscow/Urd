@@ -5,6 +5,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { COMPUTER_BAR } from '../editor/src/lib/layout.js';
 
 /* The top bar's rules live in the admin's global stylesheet. */
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf-8');
@@ -19,9 +20,16 @@ function ruleBody(selector) {
   return match ? match[2] : null;
 }
 
-test('.topbar is one row of three columns, the search at its centre, and the groups beside it as they need', () => {
-  assert.match(ruleBody('.topbar'), /display:\s*grid;\s*grid-template-columns:\s*1fr minmax\(160px, 340px\) 1fr;/, 'the search 340 px where the bar has room, down to 160 px');
-  assert.match(ruleBody('.topbar.search-left'), /grid-template-columns:\s*auto 1fr auto;/);
+test('.topbar is one row, the search at its centre, and its sides and gaps are those it is fitted by', () => {
+  assert.match(ruleBody('.topbar'), /display:\s*grid;\s*grid-template-columns:\s*1fr auto 1fr;/);
+  assert.match(ruleBody('.topbar.search-left'), /grid-template-columns:\s*auto auto;\s*justify-content:\s*space-between;/);
+  for (const rule of ['.topbar', '.topbar-group']) assert.match(ruleBody(rule), new RegExp(`gap:\\s*${COMPUTER_BAR.gap}px;`), rule);
+  assert.match(ruleBody('.topbar'), new RegExp(`padding:\\s*0 ${COMPUTER_BAR.sides / 2}px;`));
+  const shell = (name) => readFileSync(new URL(`../editor/src/shell/${name}.svelte`, import.meta.url), 'utf-8');
+  assert.match(shell('PageSwitcher'), new RegExp(`max-width: var\\(--bar-name, ${COMPUTER_BAR.name.most}px\\);`));
+  assert.match(shell('SearchBar'), /width: var\(--bar-search, /);
+  assert.match(shell('TopBar'), /<PageSwitcher cut=\{fit\?\.cut\} \/>/, 'a name the bar cuts is told to its menu');
+  assert.match(shell('TopBar'), /onpointerleave=\{\(e\) => ed\.toolMenu !== 'viewSizes' && menuRest\('views', false, e\)\}/, 'the mouse leaving takes back a menu that is about to open, and leaves the sizes standing');
 });
 
 for (const selector of ['.topbar-group']) {
@@ -45,7 +53,7 @@ test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the dr
   assert.match(kit('Tabs'), /\.tabs\.views \{[^}]*height: var\(--urd-control\);/);
   const topbar = readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf-8');
   const markup = topbar.slice(topbar.indexOf('<header'));
-  const order = ['<PageSwitcher', '<Tabs views ', 'class="zoom-cap"', '{:else}<SearchBar />', '<UndoButtons', "ta('ui.preview')", '<PersonMenu', '<Button kind="accent"'];
+  const order = ['<PageSwitcher', '<Tabs views ', 'class="zoom-cap"', "!== 'left'}<SearchBar />", '<UndoButtons', "ta('ui.preview')", '<PersonMenu', '<Button kind="accent"'];
   const at = order.map((mark) => markup.indexOf(mark));
   assert.ok(markup.indexOf("{#if ed.searchPlace === 'left'}<SearchBar />{/if}") > markup.indexOf('<PageSwitcher'), 'on the left, after the page\'s name');
   assert.ok(at.every((i) => i >= 0), `every control stands: ${order.filter((_, i) => at[i] < 0)}`);

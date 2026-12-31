@@ -300,7 +300,7 @@ test('the bar: the person as a round mark with a menu of the name and Â«Log outÂ
   assert.doesNotMatch(body, /person-mark|api\/github\/login/, 'the local server shows no person and no login');
   assert.match(body, />ui\.preview</);
   shellState.auth = { loggedIn: false };
-  assert.match(render(App).body, /<a href="\/api\/github\/login" class="kit btn btn-plain[^>]*>[^]*?ui\.loginGitHub/, 'signed out: the way to log in');
+  assert.match(render(App).body, /<a href="\/api\/github\/login" class="kit btn btn-plain[^>]*>[^]*?ui\.logIn/, 'signed out: the way to log in');
   shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
   shellState.attentionCount = 2;
   body = render(App).body;
@@ -400,4 +400,25 @@ test('the search stands in the bar\'s middle, or on its left after the page\'s n
   assert.doesNotMatch(body, /search\.keys/, 'no words on the keys under the list');
   searchState.searchOpen = false;
   searchState.searchQuery = '';
+});
+
+test('the views\' rows: a dragged width stands beside the view shown and over its own sizes, and what needs a look on the phone comes first', async () => {
+  const { default: ViewRows } = await import('../editor/src/shell/ViewRows.svelte');
+  const ed = (more) => ({ viewShown: 'desktop', freeWidth: null, reviewWords: '', attentionCount: 0, fitsBoth: true, looking: null, viewWords: (id) => id, devices: [{ id: 'desktop', width: 1440 }], screenPref: { size: 'window', width: 1440, height: 0 }, SCREEN_SIZES: [], ownWidth: 1440, deviceId: 'desktop', ...more });
+  const rows = (more, props) => render(ViewRows, { props: { of: 'desktop', onclose() {}, ...props }, context: new Map([['urd-editor', ed(more)]]) }).body;
+  assert.match(rows({ freeWidth: 820 }), /aria-current="true"[^]*?desktop[^]*?lbl\.ownWidth[^]*?mobile[^]*?both[^]*?lbl\.screenSizes/);
+  assert.doesNotMatch(rows({}), /lbl\.ownWidth/);
+  assert.match(rows({ freeWidth: 820 }, { sizes: true, heading: 'its sizes' }), /desktop[^]*?lbl\.ownWidth[^]*?its sizes[^]*?lbl\.screen\.own/);
+  assert.doesNotMatch(rows({}, { sizes: true }), /lbl\.ownWidth|>both</, 'a view at one of its sizes has its sizes alone');
+  assert.doesNotMatch(rows({ freeWidth: 820, viewShown: 'both' }, { sizes: true }), /lbl\.ownWidth|>desktop/, 'nor does one that is not the view dragged');
+  assert.match(rows({ reviewWords: 'two to see', attentionCount: 2 }, { review: true }), /two to see[^]*?desktop/);
+  assert.match(rows({ looking: {} }), /disabled[^>]*>[^]*?both/, 'no live phone while a saved draft is looked at');
+});
+
+test('a page\'s name the bar has no room for stands whole at the top of its menu', async () => {
+  const { default: PageSwitcher } = await import('../editor/src/shell/PageSwitcher.svelte');
+  const page = { id: 'a', title: 'A long name', path: '/' };
+  const menu = (cut) => render(PageSwitcher, { props: { cut }, context: new Map([['urd-editor', { toolMenu: 'page', pageId: 'a', siteDraft: { pages: [page] }, unpublished: [] }]]) }).body;
+  assert.match(menu(true), /<p class="page-whole[^"]*">A long name<\/p>/);
+  assert.doesNotMatch(menu(false), /page-whole/);
 });

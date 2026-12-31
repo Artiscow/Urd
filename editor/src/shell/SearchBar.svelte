@@ -131,21 +131,19 @@
 {/if}
 
 <style>
-  /* In the bar's middle 340 px where the bar has room and down to 160 px where it has not; the open list is centred over it, or from its left edge on the left */
+  /* As wide as the bar has room for (lib/layout.js); the open list is centred over it, or from its left edge on the left */
   .search-slot {
     position: relative;
     display: flex;
     justify-content: center;
     flex: none;
-    width: 100%;
-    max-width: 340px;
+    width: var(--bar-search, 160px);
     height: 32px;
     white-space: normal;
   }
 
   .search-slot.left {
     justify-content: flex-start;
-    width: 320px;
   }
 
   .search-slot > :global(.search-list) {

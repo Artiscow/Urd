@@ -98,7 +98,7 @@ test('«More» holds the person, the page\'s view, Preview, Drafts, Steps, what 
   assert.match(more, /class="[^"]*\bcoming\b[^"]*"[^>]*>(?:<!---->|<[^b][^>]*>)*shell\.shop/, 'an outline');
   assert.doesNotMatch(more, /btn-danger/);
   shellState.auth = { loggedIn: false };
-  assert.match(sheet(body()), /ui\.loginGitHub/, 'signed out: the way to log in');
+  assert.match(sheet(body()), /ui\.logIn/, 'signed out: the way to log in');
   shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
 });
 

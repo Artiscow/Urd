@@ -8,21 +8,19 @@
   import { undoWords, redoWords } from '../lib/step-words.js';
   import Button from '../lib/kit/Button.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import MenuDivider from '../lib/kit/MenuDivider.svelte';
-  import MenuRow from '../lib/kit/MenuRow.svelte';
   import PanelHead from '../lib/kit/PanelHead.svelte';
   import PopUp from '../lib/kit/PopUp.svelte';
   import ScrollArea from '../lib/kit/ScrollArea.svelte';
-  import DeviceSizes from './DeviceSizes.svelte';
   import MoreRows from './MoreRows.svelte';
   import PublishMenu from './PublishMenu.svelte';
+  import ReviewCount from './ReviewCount.svelte';
   import SearchBar from './SearchBar.svelte';
+  import ViewRows from './ViewRows.svelte';
   const ed = getContext('urd-editor');
 
   const page = $derived(ed.siteDraft?.pages.find((p) => p.id === ed.pageId)?.title ?? '');
   const steps = $derived(ed.steps);
   const going = $derived(ed.publishGoing.size);
-  const reviewWords = $derived(ta(ed.attentionCount === 1 ? 'ui.attentionOne' : 'ui.attentionMany', { n: ed.attentionCount }));
 
   /** The bar's width and that of what stands at its right, which decide whether the search keeps its word. */
   let barW = $state(0);
@@ -44,13 +42,6 @@
     ed.stepOut();
     return true;
   }
-
-  const viewWords = (id) => ta(id === 'both' ? 'lbl.view.both' : `lbl.device.${id}`);
-
-  function show(id) {
-    ed.closeView();
-    ed.showView(id);
-  }
 </script>
 
 {#snippet pop(id, width, trigger, content, head = null, end = true)}
@@ -68,30 +59,16 @@
 {/snippet}
 
 {#snippet viewsButton(press)}
-  <Button kind="outlined" iconAfter={ICONS.chevronDown} aria-label={`${ta('more.showAs')}: ${viewWords(ed.viewShown)}`} disabled={Boolean(ed.looking)} {...press}>{viewWords(ed.viewShown)}</Button>
+  <Button kind="outlined" iconAfter={ICONS.chevronDown} mark={count} aria-label={ed.viewsLabel} disabled={Boolean(ed.looking)} {...press}>{ed.viewWords(ed.viewShown)}</Button>
 {/snippet}
+
+{#snippet count()}<ReviewCount />{/snippet}
 
 {#snippet viewsHead()}
   {#if views === 'sizes'}<PanelHead name={ta('lbl.phoneSizes')} back={{ name: ta('more.showAs'), go: ed.stepOut }} />{/if}
 {/snippet}
 
-{#snippet viewRows()}
-  {#if views === 'sizes'}
-    {#if ed.attentionCount > 0}
-      <MenuRow icon={ICONS.phone} onclick={() => { ed.closeView(); ed.jumpToAttention(); }}>{reviewWords}</MenuRow>
-      <MenuDivider />
-    {/if}
-    <DeviceSizes id="mobile" onpick={ed.closeView} />
-  {:else}
-    <MenuRow chosen={ed.viewShown === 'desktop'} onclick={() => show('desktop')}>{viewWords('desktop')}</MenuRow>
-    <MenuRow chosen={ed.viewShown === 'mobile'} end={ed.attentionCount > 0 ? toReview : ''} onclick={() => show('mobile')}>{viewWords('mobile')}</MenuRow>
-    <MenuRow chosen={ed.viewShown === 'both'} disabled={!ed.fitsBoth} onclick={() => show('both')}>{viewWords('both')}</MenuRow>
-    <MenuDivider />
-    <div data-inside="sizes"><MenuRow onclick={() => ed.openInside('sizes')}>{ta('lbl.phoneSizes')}{#snippet end()}{@html ICONS.chevronRight}{/snippet}</MenuRow></div>
-  {/if}
-{/snippet}
-
-{#snippet toReview()}<span class="seg-count" aria-hidden="true"><span>{ed.attentionCount}</span></span><span class="sr-only">{reviewWords}</span>{/snippet}
+{#snippet viewRows()}<ViewRows sizes={views === 'sizes'} of="mobile" review={views === 'sizes'} onsizes={() => ed.openInside('sizes')} onclose={ed.closeView} />{/snippet}
 
 {#snippet moreButton(press)}
   <IconButton quiet icon={adminIcon('destMore')} label={ta('shell.more')} data-opens-sheet="more" {...press} />
