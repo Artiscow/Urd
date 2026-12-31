@@ -312,7 +312,7 @@ function applyToAll() {
   const before = snapshot();
   const next = before.styles.map((stored, i) => (i === t.index ? stored : withShared(stored, pic.style)));
   if (sameStep(next, before.styles)) {
-    shellState.setStatus(ta('pic.appliedAll'));
+    shellState.setStatus(ta('pic.appliedAll'), 'ok');
     return;
   }
   pageState.mutateBlockAt(t.sectionId, t.blockId, key, (block) => {
@@ -322,7 +322,7 @@ function applyToAll() {
   });
   undoSteps = [...undoSteps, before];
   redoSteps = [];
-  shellState.setStatus(ta('pic.appliedAll'));
+  shellState.setStatus(ta('pic.appliedAll'), 'ok');
 }
 
 /** The picture's file as bytes: a picture in the draft from its data URL, one at a path read from the site. */
@@ -345,11 +345,14 @@ async function shrink() {
   const t = target;
   const from = pic?.src;
   if (!t || !from) return;
-  shellState.setStatus(ta('status.compressingImage'));
+  shellState.setStatus(ta('status.compressingImage'), 'busy');
   try {
     const blob = await pictureBlob(from);
     const img = await compressToWebp(blob, undefined, { budget: mediaState.budgetFor(KIND_TOOLS[t.kind].budget ?? t.kind) });
-    if (target !== t || pic?.src !== from) return;
+    if (target !== t || pic?.src !== from) {
+      shellState.setStatus('');
+      return;
+    }
     if (img.animated) {
       shellState.setStatus(ta('pic.budget.animated'));
       return;
@@ -414,7 +417,7 @@ function remove() {
     write(next);
   }
   close();
-  shellState.setStatus(ta('pic.removed'));
+  shellState.setStatus(ta('pic.removed'), 'ok');
 }
 
 /** A site colour's value for a token, as the site's theme gives it, for a baked picture's colours. */

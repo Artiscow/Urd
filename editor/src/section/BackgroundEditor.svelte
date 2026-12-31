@@ -362,7 +362,7 @@
     const files = [...(event.target.files ?? [])];
     event.target.value = '';
     if (!files.length) return;
-    setStatus(ta('status.compressingImages'));
+    setStatus(ta('status.compressingImages'), 'busy');
     const { images, failed, unsafe } = await compressMany(files, 'background');
     if (images.length) {
       bg.mutate(bg.keyPrefix, (t) => {

@@ -50,7 +50,7 @@ function handleStickyGroup(msg) {
   historyState.updateDirty();
   previewState.bridge?.sendSection(pageState.pageId, section);
   pageState.syncSelectedBlock();
-  shellState.setStatus(ta(msg.on ? 'status.stickyGrouped' : 'status.stickyUngrouped'));
+  shellState.setStatus(ta(msg.on ? 'status.stickyGrouped' : 'status.stickyUngrouped'), 'ok', null, { about: 'sticky' });
 }
 
 /** A block's words as the draft holds them, the desktop's and the phone's own, handed to the page's copy of its section without drawing it again (urd-block-words). */
@@ -79,7 +79,6 @@ function handleEdit(msg) {
     if (pageState.selectedBlock?.blockId === msg.blockId) pageState.syncSelectedBlock();
     // The page keeps the words in its own copy without drawing the block again, so the caret stays and a later drawing reads them.
     sendWords(section, block);
-    shellState.status = '';
     return;
   }
   historyState.pushHistory(`edit:${msg.blockId}`, { caret });
@@ -104,7 +103,6 @@ function handleEdit(msg) {
   sendWords(section, block);
   // The image editor asks for a redraw as an image is swapped; text editing never does, as it would lose the caret.
   if (msg.rerender) previewState.bridge?.sendSection(pageState.pageId, section);
-  shellState.status = '';
   // Typing in a block that follows its content changes its height; the fit comes back without drawing the section again, so the caret stays.
   pageState.fitBlockSoon(section.id, block);
 }
@@ -327,11 +325,11 @@ function handleClipboard(msg) {
   clipboard = clip;
   const cut = msg.cut === true;
   if (clip.kind === 'section') {
-    shellState.setStatus(ta(cut ? 'status.sectionCut' : 'status.sectionCopied'), 'ok');
+    shellState.setStatus(ta(cut ? 'status.sectionCut' : 'status.sectionCopied'), 'ok', null, { about: 'clipboard' });
     return;
   }
   const n = Array.isArray(clip.blocks) ? clip.blocks.length : 0;
-  shellState.setStatus(ta(`${cut ? 'status.blocksCut' : 'status.blocksCopied'}${n === 1 ? '.one' : ''}`, { n }), 'ok');
+  shellState.setStatus(ta(`${cut ? 'status.blocksCut' : 'status.blocksCopied'}${n === 1 ? '.one' : ''}`, { n }), 'ok', null, { about: 'clipboard' });
 }
 
 /** A section pasted from the clipboard, already with fresh ids: below the section named, or last, as a new section lands. */

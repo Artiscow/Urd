@@ -25,9 +25,6 @@
     ed.closeView();
     open();
   }
-
-  /** In the tablet layout the Drafts window stands by the button that opens «More». */
-  const openDrafts = () => ed.openDrafts({ from: ed.tabletLayout ? document.querySelector('[data-opens-sheet="more"]') : null });
 </script>
 
 {#if view === 'steps'}
@@ -52,7 +49,7 @@
   {/if}
   {#if ed.phoneLayout}<Row label={ta('more.showAs')}><Tabs views tabs={views} value={ed.deviceId} label={ta('more.showAs')} onpick={(id) => (ed.deviceId = id)} /></Row>{/if}
   <Row label={ta('ui.preview')} {...rests} onpress={() => leave(ed.toggleChrome)} arrow />
-  <Row label={ta('panel.drafts')} value={ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'more.newDrafts.one' : 'more.newDrafts', { n: ed.draftsFresh }) : undefined} onpress={() => leave(openDrafts)} arrow />
+  <Row label={ta('panel.drafts')} value={ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'more.newDrafts.one' : 'more.newDrafts', { n: ed.draftsFresh }) : undefined} onpress={() => leave(() => ed.openDrafts())} arrow />
   <div data-inside="steps"><Row label={ta('shell.steps')} {...rests} onpress={() => ed.openInside('steps')} arrow /></div>
   {#if ed.phoneLayout}
     <Coming strong name={ta('shell.shop')} version="v1.1" />

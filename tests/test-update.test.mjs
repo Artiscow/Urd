@@ -58,7 +58,7 @@ test('a check with no function runs locally where the local server marks its ans
 
 test('the admin shows the test update where the check runs locally, and its runs write nothing', () => {
   assert.match(UPDATER, /runsLocally\(res\.status, res\.headers\.get\('x-urd-local'\), location\.hostname\) \? await localTestUpdate\(\)/);
-  assert.equal(PANEL.match(/if \(updateInfo\.test\) \{\s*setStatus\(ta\('update\.test\.wrote'\), 'ok'\);\s*return;\s*\}/g)?.length, 2, 'neither the update nor the headers alone posts');
+  assert.equal(PANEL.match(/if \(updateInfo\.test\) \{\s*sayUpdate\(ta\('update\.test\.wrote'\), 'ok'\);\s*return;\s*\}/g)?.length, 2, 'neither the update nor the headers alone posts');
   assert.match(PANEL, /const mayUpdate = \$derived\(Boolean\(auth\?\.allowed \|\| updateInfo\?\.test\)\);/, 'its buttons answer without a sign-in, which the local server cannot give');
   for (const run of ['async function runUpdate()', 'async function runHeaders()']) {
     const body = PANEL.slice(PANEL.indexOf(run));

@@ -116,7 +116,7 @@ function readVideoFile(file, formatKey, done) {
   reader.onload = () => {
     done(String(reader.result ?? ''));
     if (file.size > VIDEO_WARN_BYTES) {
-      shellState.setStatus(ta('status.videoLarge', { mb: (file.size / 1_000_000).toFixed(1) }), 'error');
+      shellState.setStatus(ta('status.videoLarge', { mb: (file.size / 1_000_000).toFixed(1) }), 'warn');
     }
   };
   reader.onerror = () => shellState.setStatus(ta('status.imageReadError'), 'error');
@@ -158,7 +158,7 @@ async function compressMany(fileList, use = 'gallery') {
  * @returns {Promise<{ src: string, alt: string, width: number, height: number, bytes: number }|null>} null when the picture could not be read
  */
 async function imageForBlock(file) {
-  shellState.setStatus(ta('status.compressingImage'));
+  shellState.setStatus(ta('status.compressingImage'), 'busy');
   try {
     const img = await compressOrTrim(file, 'image');
     return { src: img.dataUrl, alt: slugify(file.name).replaceAll('-', ' '), width: img.width, height: img.height, bytes: img.bytes };

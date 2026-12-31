@@ -26,7 +26,7 @@
     reader.onload = () => {
       setBlockProp('src', String(reader.result ?? ''));
       if (file.size > WARN_BYTES) {
-        setStatus(ta('status.audioLarge', { kb: Math.round(file.size / 1024) }), 'error');
+        setStatus(ta('status.audioLarge', { kb: Math.round(file.size / 1024) }), 'warn');
       }
     };
     reader.onerror = () => setStatus(ta('status.imageReadError'), 'error');

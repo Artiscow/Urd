@@ -188,8 +188,15 @@ function scheduleKeep() {
   keepTimer = setTimeout(keep, 100);
 }
 
+/** What runs once, at the next change to the steps: a line's «Undo» stands while its step is the last. */
+let nextStep = [];
+function atNextStep(run) {
+  nextStep.push(run);
+}
+
 /** Marks the steps changed: the buttons and the list redraw, and the history is kept for a reload. */
 function stepsChanged() {
+  for (const run of nextStep.splice(0)) run();
   stepsTick += 1;
   scheduleKeep();
 }
@@ -516,7 +523,7 @@ function undo() {
   restoreView(step.view);
   lastHistoryKey = null;
   stepsChanged();
-  shellState.setStatus(ta('status.undone'));
+  shellState.setStatus(ta('status.undone'), 'ok', null, { about: 'step' });
 }
 
 function redo() {
@@ -530,7 +537,7 @@ function redo() {
   restoreView(step.view);
   lastHistoryKey = null;
   stepsChanged();
-  shellState.setStatus(ta('status.redone'));
+  shellState.setStatus(ta('status.redone'), 'ok', null, { about: 'step' });
 }
 
 /**
@@ -554,7 +561,7 @@ function goSteps(way, count) {
   restoreView(walk.view);
   lastHistoryKey = null;
   stepsChanged();
-  shellState.setStatus(ta(way === 'back' ? 'status.undone' : 'status.redone'));
+  shellState.setStatus(ta(way === 'back' ? 'status.undone' : 'status.redone'), 'ok', null, { about: 'step' });
 }
 
 /** What the other parts read and write through, and the effects the shell runs once. */
@@ -567,6 +574,7 @@ export const historyState = {
   publishedAtOf,
   markPublished,
   get edits() { return edits; },
+  atNextStep,
   updateDirty,
   history,
   redoStack,

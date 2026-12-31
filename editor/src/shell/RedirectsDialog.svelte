@@ -139,7 +139,7 @@
     if (incoming.length) {
       const merged = mergeRules(rules, incoming);
       ed.mutateRedirects(() => merged.rules);
-      ed.setStatus(ta('status.redirectsAdded', { added: merged.added, replaced: merged.replaced }) + (skipped ? ` ${ta('status.redirectsSkipped', { count: skipped })}` : ''));
+      ed.setStatus(ta('status.redirectsAdded', { added: merged.added, replaced: merged.replaced }) + (skipped ? ` ${ta('status.redirectsSkipped', { count: skipped })}` : ''), 'ok');
     } else {
       ed.setStatus(ta('status.redirectsNone'), 'error');
     }

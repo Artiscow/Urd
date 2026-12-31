@@ -3850,6 +3850,14 @@ document.addEventListener('click', (event) => {
   }
 });
 
+// Ctrl/⌘+S, in a text too, asks the editor to save the ticked drafts in place of the browser's saving of the page; a dialog on the page keeps the key.
+window.addEventListener('keydown', (event) => {
+  if (!(event.ctrlKey || event.metaKey) || event.altKey || event.shiftKey || event.key.toLowerCase() !== 's') return;
+  if (event.target instanceof Element && event.target.closest('dialog, [role="dialog"]')) return;
+  event.preventDefault();
+  post({ type: 'urd-save-key' });
+});
+
 // The keys on a selected block or set, never in text or fields: arrows move, Delete deletes, Esc deselects, and Ctrl+C, X, V and D copy, cut, paste and duplicate.
 window.addEventListener('keydown', (event) => {
   const target = event.target;
@@ -3895,13 +3903,6 @@ window.addEventListener('keydown', (event) => {
     && !(target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName) || target.closest('dialog, [role="dialog"]')))) {
     event.preventDefault();
     post({ type: 'urd-palette' });
-    return;
-  }
-
-  // Ctrl/⌘+S asks the editor to save the ticked drafts, in place of the browser's saving of the page; a dialog on the page keeps the key.
-  if (ctrl && !event.altKey && !event.shiftKey && event.key.toLowerCase() === 's' && !(target instanceof Element && target.closest('dialog, [role="dialog"]'))) {
-    event.preventDefault();
-    post({ type: 'urd-save-key' });
     return;
   }
 

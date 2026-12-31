@@ -158,10 +158,10 @@ const counted = (key, n, params = {}) => ta(n === 1 ? `${key}.one` : key, { ...p
 /** The status after a change of several entries, with «Undo» beside it, which undoes that step alone while it is the last. */
 function doneWithUndo(message) {
   const step = historyState.history.at(-1);
-  shellState.setStatus(message, 'ok', { label: ta('ui.undo'), run: () => {
+  historyState.atNextStep(shellState.setStatus(message, 'ok', { label: ta('ui.undo'), run: () => {
     if (historyState.history.at(-1) === step) historyState.undo();
     else shellState.setStatus(ta('status.undoLater'));
-  } });
+  } }));
 }
 
 /** A collection's own name; its id, its file, its feed and the blocks that show it stay as they are. */

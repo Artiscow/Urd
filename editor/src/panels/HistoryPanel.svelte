@@ -17,6 +17,8 @@
   const historyList = $derived(ed.historyList);
   const siteDraft = $derived(ed.siteDraft);
   const { askConfirm, loadHistory, refreshBaseSha, setStatus } = ed;
+  /** A line about the revert, which takes the place of the one before it about a publish or the revert. */
+  const sayRevert = (words, kind) => setStatus(words, kind, null, { about: 'publish' });
 
   let historyBusy = $state(false);
 
@@ -45,7 +47,8 @@
     });
     if (!ok) return;
     historyBusy = true;
-    setStatus(ta('status.reverting'));
+    sayRevert(ta('status.reverting'), 'busy');
+    ed.silenceDeploy();
     try {
       // A sign-in falling due is renewed first, so its planned renewal does not end it in the middle of the revert's calls.
       await ed.renewIfDue();
@@ -59,15 +62,15 @@
         if (sha) ed.baseSha = sha;
         else refreshBaseSha();
         ed.revertedSinceLoad = true;
-        setStatus(ta('status.revertDone'), 'ok');
+        sayRevert(ta('status.revertDone'), 'busy');
         awaitRevertDeploy();
       } else if (res.status === 409) {
-        setStatus(ta('status.revertConflict'), 'error');
+        sayRevert(ta('status.revertConflict'), 'error');
       } else {
-        setStatus(taApiError(await res.json().catch(() => null)) ?? ta('status.revertFailed'), 'error');
+        sayRevert(taApiError(await res.json().catch(() => null)) ?? ta('status.revertFailed'), 'error');
       }
     } catch {
-      setStatus(ta('status.publishLayerUnreachable'), 'error');
+      sayRevert(ta('status.publishLayerUnreachable'), 'error');
     }
     historyBusy = false;
     loadHistory();
@@ -94,7 +97,7 @@
       await new Promise((resolve) => setTimeout(resolve, 10_000));
       const now = await snap();
       if (paths.some((path) => now[path] !== null && before[path] !== null && now[path] !== before[path])) {
-        setStatus(ta('status.revertDeployed'), 'ok');
+        sayRevert(ta('status.revertDeployed'), 'ok');
         // The drafts describe the state before the revert, so they go, the person's own saved ones too (ADR-0032).
         await ed.discardSaved();
         cancelWaitingDrafts();
@@ -106,7 +109,7 @@
         return;
       }
     }
-    setStatus(ta('status.revertDeployTimeout'), 'error');
+    sayRevert(ta('status.revertDeployTimeout'), 'warn');
   }
 </script>
 

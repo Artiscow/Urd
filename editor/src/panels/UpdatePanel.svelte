@@ -26,21 +26,25 @@
   const updateError = $derived(ed.updateError);
   const updateInfo = $derived(ed.updateInfo);
   const { askConfirm, loadUpdateCheck, setStatus } = ed;
+  /** A line about the update, which takes the place of the one before it about the same update. */
+  const sayUpdate = (words, kind) => setStatus(words, kind, null, { about: 'update' });
   /** While changes wait to be published, the tidy acts at its second press, which publishes them and then tidies; a mouse or the focus leaving disarms it. */
   let tidyArmed = $state(false);
+  /** Takes the tidy's line away. */
+  let leaveTidy = null;
   function disarmTidy() {
     if (!tidyArmed) return;
     tidyArmed = false;
-    setStatus('');
+    leaveTidy?.();
   }
   function pressTidy() {
     const n = ed.unpublished.length;
     if (ed.dirty && !tidyArmed) {
       tidyArmed = true;
-      setStatus(ta(n === 1 ? 'media.tidyWaiting.one' : 'media.tidyWaiting', { n }));
+      leaveTidy = setStatus(ta(n === 1 ? 'media.tidyWaiting.one' : 'media.tidyWaiting', { n }));
       return;
     }
-    tidyArmed = false;
+    disarmTidy();
     ed.tidyMedia({ withChanges: ed.dirty });
   }
   $effect(() => {
@@ -111,11 +115,11 @@
     });
     if (!ok) return;
     if (updateInfo.test) {
-      setStatus(ta('update.test.wrote'), 'ok');
+      sayUpdate(ta('update.test.wrote'), 'ok');
       return;
     }
     ed.updateBusy = true;
-    setStatus(ta('update.running', { target: updateInfo.target }));
+    sayUpdate(ta('update.running', { target: updateInfo.target }), 'busy');
     try {
       // A due sign-in is renewed first; then binary files are copied in batches, one call each, until a call commits or copies nothing.
       await ed.renewIfDue();
@@ -131,20 +135,20 @@
         data = await res.json().catch(() => null);
         if (data?.code !== 'updateContinue' || !(data.copied > copied)) break;
         copied = data.copied;
-        setStatus(ta('update.copying', { copied: data.copied, total: data.total }));
+        sayUpdate(ta('update.copying', { copied: data.copied, total: data.total }), 'busy');
       }
       if (res.ok) {
-        setStatus(ta('update.committed', { target: updateInfo.target }), 'ok');
+        sayUpdate(ta('update.committed', { target: updateInfo.target }), 'busy');
         await awaitUpdateDeploy(updateInfo.target.replace(/^v/, ''));
       } else if (res.status === 409) {
-        setStatus(taApiError(data) ?? ta('update.checkFailed'), 'error');
+        sayUpdate(taApiError(data) ?? ta('update.checkFailed'), 'error');
         // Awaited, so the panel stays busy until the fresh check has answered.
         await loadUpdateCheck();
       } else {
-        setStatus(taApiError(data) ?? ta('update.failed'), 'error');
+        sayUpdate(taApiError(data) ?? ta('update.failed'), 'error');
       }
     } catch {
-      setStatus(ta('status.publishLayerUnreachable'), 'error');
+      sayUpdate(ta('status.publishLayerUnreachable'), 'error');
     }
     ed.updateBusy = false;
   }
@@ -160,11 +164,11 @@
     });
     if (!ok) return;
     if (updateInfo.test) {
-      setStatus(ta('update.test.wrote'), 'ok');
+      sayUpdate(ta('update.test.wrote'), 'ok');
       return;
     }
     ed.updateBusy = true;
-    setStatus(ta('update.headersRunning'));
+    sayUpdate(ta('update.headersRunning'), 'busy');
     let check = false;
     try {
       await ed.renewIfDue();
@@ -174,11 +178,11 @@
         body: JSON.stringify({ to: updateInfo.target, expect: updateInfo.head, headers: headers.text }),
       });
       const data = await res.json().catch(() => null);
-      if (res.ok) setStatus(ta(data?.sha ? 'update.headersDone' : 'update.upToDate'), 'ok');
-      else setStatus(taApiError(data) ?? ta('update.failed'), 'error');
+      if (res.ok) sayUpdate(ta(data?.sha ? 'update.headersDone' : 'update.upToDate'), 'ok');
+      else sayUpdate(taApiError(data) ?? ta('update.failed'), 'error');
       check = res.ok || res.status === 409;
     } catch {
-      setStatus(ta('status.publishLayerUnreachable'), 'error');
+      sayUpdate(ta('status.publishLayerUnreachable'), 'error');
     }
     ed.updateBusy = false;
     if (check) await loadUpdateCheck();
@@ -193,14 +197,14 @@
       try {
         const data = await (await fetch('/urd.json', { cache: 'no-store' })).json();
         if (data?.engine === version) {
-          setStatus(ta('update.deployed'), 'ok');
+          sayUpdate(ta('update.deployed'), 'ok');
           await new Promise((resolve) => setTimeout(resolve, 800));
           location.reload();
           return;
         }
       } catch { /* temporarily down during rollout: keep polling */ }
     }
-    setStatus(ta('update.deployTimeout'), 'error');
+    sayUpdate(ta('update.deployTimeout'), 'warn');
   }
 </script>
 

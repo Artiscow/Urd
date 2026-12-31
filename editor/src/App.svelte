@@ -39,6 +39,7 @@
   import CollectionHeading from './panels/collections/CollectionHeading.svelte';
   import DestTabs from './shell/DestTabs.svelte';
   import PreviewStage from './shell/PreviewStage.svelte';
+  import StatusLines from './shell/StatusLines.svelte';
   import ConfirmDialog from './shell/ConfirmDialog.svelte';
   import { mediaState } from './state/media.svelte.js';
   import { historyState } from './state/history.svelte.js';
@@ -187,7 +188,7 @@
 
 <svelte:window onkeydown={ed.onKeydown} onpointerdown={ed.onPointerdownWindow} />
 
-<div class="editor" class:phone-layout={ed.phoneLayout} class:tablet-layout={ed.tabletLayout} data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
+<div class="editor" class:phone-layout={ed.phoneLayout} class:tablet-layout={ed.tabletLayout}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
     <Button kind="accent" round class="chrome-restore" icon={ICONS.pencil} onclick={ed.toggleChrome}>{ta('ui.backToEditing')}</Button>
@@ -239,7 +240,8 @@
 
       <!-- The stage: the preview stays mounted under a collections table or a CSV import's table standing over it -->
       <div class="stage-area">
-        <PreviewStage />
+        <!-- The page's own room, with the status line at its foot, in the middle whatever stands beside it -->
+        <div class="page-room"><PreviewStage /><StatusLines /></div>
         <!-- The live phone beside the desktop canvas, in the desktop view only; not in Clean view, while a saved draft is looked at, or under a stage table -->
         {#if ed.livePhoneBeside && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
           <LazyPart name="LivePhone" />
@@ -336,17 +338,6 @@
   <ConfirmDialog />
 
   <LazyPart name="SetupWizard" when={ed.showSetup} />
-
-  {#if ed.status}
-    <div class="toast" class:ok={ed.statusKind === 'ok'} class:error={ed.statusKind === 'error'} style:--status-over={ed.statusOver ? `${ed.statusOver}px` : undefined}>
-      <span>{ed.status}</span>
-      {#if ed.statusAction}
-        <!-- The one action the status offers, such as «Undo» after a delete of several entries -->
-        <Button onclick={() => { const run = ed.statusAction.run; ed.setStatus(''); run(); }}>{ed.statusAction.label}</Button>
-      {/if}
-      <IconButton icon={ICONS.cross} label={ta('ui.close')} quiet onclick={() => ed.setStatus('')} />
-    </div>
-  {/if}
 </div>
 
 {#if ed.blockMenu && (ed.selectedBlock || (ed.blockMenu.section && ed.activeSectionId))}
@@ -360,7 +351,7 @@
 {/if}
 
 {#if ed.site && ed.chromeVisible}
-  <!-- The Drafts window over the canvas, or its pill, opened from the Drafts tab (state/drafts.svelte.js) -->
+  <!-- The Drafts window over the canvas, or its pill, opened from «Drafts» in the Publish menu or in «More» (state/drafts.svelte.js) -->
   <LazyPart name="DraftsWindow" when={ed.draftsOpen || ed.draftsPill} />
 {/if}
 

@@ -60,23 +60,37 @@ let historyList = $state(null);
 
 let historyError = $state('');
 
+/** Counts the readings of the history, of which the newest alone is shown. */
+let historyRead = 0;
+let historyReadAt = 0;
+
 async function loadHistory() {
+  const read = ++historyRead;
+  historyReadAt = Date.now();
   historyError = '';
+  let list = null;
+  let error = '';
   try {
     const res = await fetch('/api/github/history');
-    if (res.ok) {
-      historyList = (await res.json()).commits;
-    } else if (res.status === 401) {
-      historyList = [];
-      historyError = ta('status.historyLoginRequired');
-    } else {
-      historyList = [];
-      historyError = taApiError(await res.json().catch(() => null)) ?? ta('status.historyFetchFailed');
-    }
+    if (res.ok) list = (await res.json()).commits;
+    else if (res.status === 401) error = ta('status.historyLoginRequired');
+    else error = taApiError(await res.json().catch(() => null)) ?? ta('status.historyFetchFailed');
   } catch {
-    historyList = [];
-    historyError = ta('status.historyUnavailable');
+    error = ta('status.historyUnavailable');
   }
+  if (read !== historyRead) return;
+  // A reading that failed leaves the list as it was, and the next opening reads again.
+  if (error) historyReadAt = 0;
+  historyList = list ?? historyList ?? [];
+  historyError = error;
+}
+
+/** How old the history may be before the Publish menu reads it again as it opens. */
+const HISTORY_KEPT = 60_000;
+
+/** The history read as the Publish menu opens, where it is not read yet or is too old. */
+function freshenHistory() {
+  if (Date.now() - historyReadAt > HISTORY_KEPT) void loadHistory();
 }
 
 /**
@@ -84,23 +98,25 @@ async function loadHistory() {
  */
 let revertedSinceLoad = false;
 
-/** The publish whose deploy is awaited; a newer publish silences an older wait. */
+/** The publish whose deploy is awaited. */
 let publishWave = 0;
 
+/** A publish or a revert begins: how an earlier one's deploy went is left unsaid, as its words would read as the newer one's. */
+function silenceDeploy() {
+  publishWave += 1;
+}
+
 /**
- * After a publish: polls the committed files until the site serves them, and runs `onLive` then, even where a newer message has taken the status line.
+ * After a publish: polls the committed files until the site serves them, runs `onLive` then, and says in the status line how it went.
  * @param {Array<object>} files The committed files
  * @param {() => void} [onLive]
  */
 async function awaitPublishDeploy(files, onLive) {
   const wave = ++publishWave;
-  // The status line's count at the publish: a message shown since silences the wait.
-  const seq = shellState.statusSeq;
   const live = await awaitServed(deployTargets(files));
   if (live) onLive?.();
-  if (wave !== publishWave || seq !== shellState.statusSeq) return;
-  if (live) shellState.setStatus(ta('status.publishLive'), 'ok');
-  else shellState.setStatus(ta('status.publishDeployTimeout'), 'error');
+  if (wave !== publishWave) return;
+  shellState.setStatus(ta(live ? 'status.publishLive' : 'status.publishDeployTimeout'), live ? 'ok' : 'warn', null, { about: 'publish' });
 }
 
 /** The response from the GET check (null = not loaded yet). */
@@ -182,10 +198,10 @@ export const updaterState = {
   get historyError() { return historyError; },
   set historyError(v) { historyError = v; },
   loadHistory,
+  freshenHistory,
   get revertedSinceLoad() { return revertedSinceLoad; },
   set revertedSinceLoad(v) { revertedSinceLoad = v; },
-  get publishWave() { return publishWave; },
-  set publishWave(v) { publishWave = v; },
+  silenceDeploy,
   awaitPublishDeploy,
   get updateAvailable() { return updateAvailable; },
   get updateTarget() { return updateTarget; },

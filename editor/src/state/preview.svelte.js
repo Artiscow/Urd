@@ -104,17 +104,16 @@ function reviewSection(sectionId) {
   bridge?.sendAttention(sectionId, false);
 }
 
-/** The notice that says why a drag or a handle greys its block (ADR-0034), kept so it is taken away only while it is still the one shown. */
-let tooNarrowNotice = '';
+/** Takes away the notice that says why a drag or a handle greys its block (ADR-0034), while it stands. */
+let leaveTooNarrow = null;
 
 /** A block greyed as too narrow for its words (urd-too-narrow): the notice names the readable-text setting that stops it, and goes with the grey. */
 function showTooNarrow(msg) {
   if (msg?.screen === 'phone' || msg?.screen === 'desktop') {
-    tooNarrowNotice = ta(`status.tooNarrow.${msg.screen}`);
-    shellState.setStatus(tooNarrowNotice);
-  } else if (tooNarrowNotice && shellState.status === tooNarrowNotice) {
-    shellState.setStatus('');
-    tooNarrowNotice = '';
+    leaveTooNarrow = shellState.setStatus(ta(`status.tooNarrow.${msg.screen}`), 'warn', null, { about: 'tooNarrow' });
+  } else {
+    leaveTooNarrow?.();
+    leaveTooNarrow = null;
   }
 }
 

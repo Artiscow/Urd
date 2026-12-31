@@ -116,7 +116,7 @@ test('a field takes the line at 1 px, 2 px under more contrast, in the error\'s 
 
 /** What is filled with the accent, the mark or the removal's red and takes no focus: marks, dots, badges, meters and the parts of a drawing. */
 const MARKS = ['chosen-tick', 'badge', 'rail-mark', 'update-dot', 'dest-mark', 'row-drag-line', 'po-btn', 'hover-pill', 'cw-fill', 'fp-btn', 'seg-count', 'need', 'dot', 'legal-dot',
-  'dp-mark', 'pe-meter', 'saved-diff-line', 'hw-add', 'st-mark', 'page-dot', 'save-mark', 'unpub-band'];
+  'dp-mark', 'pe-meter', 'saved-diff-line', 'hw-add', 'st-mark', 'page-dot', 'unpub-band'];
 
 /** The kit's switch and tick box, whose line stands a gap outside the box (`input[type='checkbox']` in app.css). */
 const BOXES = ['.switch', '.tick-box'];

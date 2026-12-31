@@ -3,7 +3,7 @@
   // The head has its name, what stands after the name (`aside`), its `tools` and its cross; `bare` leaves the body's scrolling to its content.
   import { ta } from '$engine/i18n.js';
   import { followPointer } from '../follow-pointer.js';
-  import { clampPlace, placeByTab } from '../menu-place.js';
+  import { clampPlace, placeByButton } from '../menu-place.js';
   import { menuMotion } from '../motion.svelte.js';
   import { chromeZoomState } from '../zoom-state.svelte.js';
   import { ICONS } from '../icons.js';
@@ -20,7 +20,7 @@
   let view = $state({ w: typeof innerWidth === 'number' ? innerWidth : 1280, h: typeof innerHeight === 'number' ? innerHeight : 800 });
   let dragging = $state(false);
   const seen = $derived({ w: size.w * zoom.value, h: size.h * zoom.value });
-  const pos = $derived(place ? clampPlace(place, seen, view) : placeByTab(anchor, seen, view, { beside: anchor?.beside === true }));
+  const pos = $derived(place ? clampPlace(place, seen, view) : placeByButton(anchor, seen, view));
 
   $effect(() => {
     if (!el) return;

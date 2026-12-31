@@ -195,7 +195,7 @@ async function askDiscard() {
   // The person's own saved drafts go with this browser's (ADR-0032), and what was kept for later with them; an undo brings back this browser's drafts alone.
   void savedState.discardSaved();
   draftsState.clearLater();
-  shellState.setStatus(ta('ui.discarded'), 'info', { label: ta('ui.redoAll'), run: () => { if (historyState.steps.undo[0]?.key === 'discard') historyState.undo(); } });
+  historyState.atNextStep(shellState.setStatus(ta('ui.discarded'), 'ok', { label: ta('ui.redoAll'), run: () => { if (historyState.steps.undo[0]?.key === 'discard') historyState.undo(); } }));
   return true;
 }
 
@@ -206,7 +206,7 @@ async function askDiscard() {
 function discardDrafts() {
   try {
     discard();
-    shellState.setStatus(ta('ui.discarded'), 'info');
+    shellState.setStatus(ta('ui.discarded'), 'ok');
     return true;
   } catch (err) {
     // A failed discard is told, as the drafts may be half reset.
@@ -271,7 +271,6 @@ function discard() {
   siteState.linkSiteDraft();
   siteState.grid = { snap: true, ...siteState.siteDraft.grid };
   historyState.updateDirty();
-  shellState.status = '';
   // Discarding can remove the page you are on (an unpublished new page); otherwise the page as published goes with the site.
   if (!siteState.siteDraft.pages.some((p) => p.id === pageState.pageId)) {
     siteState.pushSiteToPreview();
@@ -311,6 +310,12 @@ function publishTicked() {
 /** Whether a publish is on its way, from the press until its commit lands: a second press meanwhile does nothing. */
 let publishing = false;
 
+/** A line about the publish, which takes the place of the one before it about the same publish. */
+const sayPublish = (words, kind) => shellState.setStatus(words, kind, null, { about: 'publish' });
+
+/** When this session last published, for the Publish menu's first row until the history names it. */
+let lastPublishAt = $state(0);
+
 /**
  * Publishes the parts waiting, or those named in `parts` with their ties, one at a time; the parts left behind keep their drafts and are saved to the branch.
  * @param {{parts?: Set<string>|null}} [opts]
@@ -327,19 +332,20 @@ async function publish(opts) {
 
 async function publishOnce({ parts = null } = {}) {
   // The status says the publish has begun while the saved drafts' index is awaited, for the saved copies this publish makes stale.
-  shellState.setStatus(ta('status.publishing'));
+  const leavePublishing = sayPublish(ta('status.publishing'), 'busy');
+  updaterState.silenceDeploy();
   // A sign-in due for renewal is renewed before publishing reaches GitHub.
   await shellState.renewIfDue();
   await savedState.loadMeeting;
   // What goes out is read from the stored drafts.
   flushDrafts();
   if (updaterState.revertedSinceLoad) {
-    shellState.setStatus(ta('status.revertReloadBeforePublish'), 'error');
+    sayPublish(ta('status.revertReloadBeforePublish'), 'error');
     return;
   }
   if (updaterState.updateBusy) {
     // Publishing waits while an update deploys, as the page copies are written from the served root index (ADR-0013).
-    shellState.setStatus(ta('update.publishBlocked'), 'error');
+    sayPublish(ta('update.publishBlocked'), 'error');
     return;
   }
   // What goes: a part named, or every part; the pages and collections not live yet that stay behind, and the parts that wait still.
@@ -643,8 +649,8 @@ async function publishOnce({ parts = null } = {}) {
     const ok = await shellState.askConfirm({ title: ta('confirm.beforePublish'), sections: warnings, okLabel: ta('confirm.publishAnyway') });
     if (!ok) {
       // The advice to reload belongs to someone else's publish; a page field alone is fixed where it stands; a look on the phone is no cancelled publish to report.
-      if (!lookedOnPhone) shellState.setStatus(ta(conflict.warning ? 'status.publishAborted' : 'status.publishCancelled'), 'error');
-      else shellState.status = '';
+      if (!lookedOnPhone) sayPublish(ta(conflict.warning ? 'status.publishAborted' : 'status.publishCancelled'), 'error');
+      else leavePublishing();
       return;
     }
   }
@@ -788,33 +794,34 @@ async function publishOnce({ parts = null } = {}) {
     void (async () => {
       await savedState.afterPublish(staleSaves);
       // The parts left behind that stand in this browser alone are saved, so they wait on the drafts branch as the rest goes live.
-      if (keptParts.length && savedState.savedAvailable) await savedState.saveDrafts({ names: keptParts, device: draftsState.browserName, quiet: true, auto: true });
+      if (keptParts.length && savedState.savedAvailable) await savedState.saveDrafts({ names: keptParts, device: draftsState.browserName, quiet: true, auto: true, published: true });
     })();
     // After every draft went out, nothing is kept for later; after the ticked ones, those still waiting stay unticked.
     if (parts) draftsState.keepLaterOf(keptParts);
     else draftsState.clearLater();
     const wave = pageState.held.hold(committed);
-    // The message stands until the site serves the commit or the wait gives up.
-    shellState.setStatus(ta('status.published'), 'info');
+    lastPublishAt = Date.now();
+    void updaterState.loadHistory();
+    sayPublish(ta('status.published'), 'busy');
     updaterState.awaitPublishDeploy(files, () => pageState.held.release(wave));
   } else if (res?.status === 401) {
     const data = await res.json().catch(() => null);
-    shellState.setStatus(data?.code === 'loginExpired'
+    sayPublish(data?.code === 'loginExpired'
       ? ta('status.loginExpired')
       : ta('status.loginRequired', { reason: taApiError(data) ?? ta('status.unknownReason') }), 'error');
     await shellState.checkAuth();
   } else if (res?.status === 403) {
-    shellState.setStatus(taApiError(await res.json().catch(() => null)) ?? ta('status.noPublishAccess'), 'error');
+    sayPublish(taApiError(await res.json().catch(() => null)) ?? ta('status.noPublishAccess'), 'error');
   } else if (res?.status === 409) {
     // Another publish came in meanwhile: the drafts and baseSha stand, so a retry checks for conflicts again.
-    shellState.setStatus(ta('status.publishRace'), 'error');
+    sayPublish(ta('status.publishRace'), 'error');
   } else if (res) {
     const data = await res.json().catch(() => null);
     // The files the moves name are not at the root: the moves are dropped, and the documents go with the next publish.
     if (data?.code === 'moveMissing') setMoves([]);
-    shellState.setStatus(taApiError(data) ?? ta('status.publishFailed'), 'error');
+    sayPublish(taApiError(data) ?? ta('status.publishFailed'), 'error');
   } else {
-    shellState.setStatus(ta('status.publishUnavailable'), 'error');
+    sayPublish(ta('status.publishUnavailable'), 'error');
   }
 }
 
@@ -827,6 +834,7 @@ const goingWords = $derived.by(() => {
 
 /** What the other parts read and write through. */
 export const publishState = {
+  get lastPublishAt() { return lastPublishAt; },
   materializeField,
   materializeEntryImages,
   materializeBackground,

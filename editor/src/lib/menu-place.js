@@ -119,16 +119,15 @@ export function placeClearOf(block, size, canvas, stage, held, { gap = 6 } = {})
 }
 
 /**
- * Where a window opened from a tab stands (the Drafts window): under a tab, beside a rail icon or a menu row (`beside`), or at the top right; inside the window.
- * @param {{left: number, top: number, right: number, bottom: number}|null} anchor The tab's box
+ * Where the Drafts window stands: under the button it stands by, or at the top right; inside the window.
+ * @param {{left: number, top: number, right: number, bottom: number}|null} anchor The button's box
  * @param {{w: number, h: number}} size
  * @param {{w: number, h: number}} view
- * @param {{beside?: boolean, gap?: number}} [opts]
+ * @param {number} [gap]
  */
-export function placeByTab(anchor, size, view, { beside = false, gap = 6 } = {}) {
+export function placeByButton(anchor, size, view, gap = 6) {
   if (!anchor) return clampPlace({ left: view.w - size.w - 16, top: 64 }, size, view);
-  const place = beside ? { left: anchor.right + gap, top: anchor.top } : { left: anchor.left, top: anchor.bottom + gap };
-  return clampPlace(place, size, view);
+  return clampPlace({ left: anchor.left, top: anchor.bottom + gap }, size, view);
 }
 
 /**

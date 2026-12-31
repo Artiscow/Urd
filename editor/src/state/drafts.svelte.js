@@ -1,5 +1,5 @@
 /**
- * The Drafts window (ADR-0032), opened from the Drafts tab over the canvas, with a tab for each place a change stands: This browser, Saved and Live.
+ * The Drafts window (ADR-0032), over the canvas, with a tab for each place a change stands: This browser, Saved and Live.
  */
 import { ta } from '$engine/i18n.js';
 import { tickedNames, firstTab } from '../lib/saved-model.js';
@@ -43,7 +43,7 @@ function readLater() {
   }
 }
 
-/** Where the window stood this session: the place it was dragged to and the tab's box it opened from, each kept only where its numbers are numbers. */
+/** Where the window stood this session: the place it was dragged to and the box of the button it stands by, each kept only where its numbers are numbers. */
 function readPlace() {
   const box = (value, keys) => (value && keys.every((k) => Number.isFinite(value[k])) ? value : null);
   try {
@@ -66,9 +66,9 @@ let pill = $state(read(PILL_KEY) === '1');
 /** A pinned window stands open from the load, unless it was folded to its pill or fills the phone layout's screen. */
 let open = $state(read(PINNED_KEY) === '1' && read(PILL_KEY) !== '1' && !layoutState.phoneLayout);
 let tab = $state('browser');
-/** Where the window was dragged to; null places it by its tab. */
+/** Where the window was dragged to; null places it by its button. */
 let place = $state(keptPlace.place);
-/** The tab's box the window opened from, and whether it stands beside it (a rail's icon, a sidebar's word, a menu's row) or under it (a tab). */
+/** The box of the button the window stands by. */
 let anchor = $state.raw(keptPlace.anchor);
 let later = $state.raw(readLater());
 let browserName = $state((read(NAME_KEY) ?? '').slice(0, NAME_MAX));
@@ -107,16 +107,22 @@ function unfold() {
   keep(PILL_KEY, null);
 }
 
+/** The button of the menu that holds «Drafts»: the top bar's «Publish», or a phone's or tablet's «More». */
+const opener = () => globalThis.document?.querySelector?.('[data-opens-publish], [data-opens-sheet="more"]') ?? null;
+
+/** The window stands by its button, where the button is drawn. */
+function standByOpener() {
+  const box = opener()?.getBoundingClientRect?.();
+  if (box) anchor = { left: box.left, top: box.top, right: box.right, bottom: box.bottom };
+  keepPlace();
+}
+
 /**
- * Opens the window at a tab, firstTab's by default, by the control it opened from; it takes the focus and ends the pill.
- * @param {{tab?: 'browser'|'saved'|'live', from?: Element|null, beside?: boolean}} [opts]
+ * Opens the window at a tab, firstTab's by default; it takes the focus and ends the pill.
+ * @param {{tab?: 'browser'|'saved'|'live'}} [opts]
  */
-function openDrafts({ tab: at, from = null, beside = false } = {}) {
-  if (from) {
-    const box = from.getBoundingClientRect();
-    anchor = { left: box.left, top: box.top, right: box.right, bottom: box.bottom, beside };
-    keepPlace();
-  }
+function openDrafts({ tab: at } = {}) {
+  standByOpener();
   unfold();
   shellState.toolMenu = null;
   focusAsked += 1;
@@ -124,18 +130,12 @@ function openDrafts({ tab: at, from = null, beside = false } = {}) {
   showTab(at ?? firstTab({ fresh, waiting, saved: savedCount }));
 }
 
-/** Closes the window; the focus, where it was in the window, goes back to the save state. */
+/** Closes the window; the focus, where it was in the window, goes to the button it stands by. */
 function closeDrafts() {
   if (!open) return;
   if (tab === 'saved') leaveSaved();
-  if (typeof document !== 'undefined' && document.activeElement?.closest?.('.drafts-window')) document.querySelector('[data-drafts-tab], [data-opens-sheet="more"]')?.focus({ preventScroll: true });
+  if (globalThis.document?.activeElement?.closest?.('.drafts-window')) opener()?.focus({ preventScroll: true });
   open = false;
-}
-
-/** A press on the save state: opens the window by it, or closes it; a press while it stands folded opens it. */
-function toggleDrafts(from = null, beside = false) {
-  if (open) closeDrafts();
-  else openDrafts({ from, beside });
 }
 
 function setPinned(value) {
@@ -157,15 +157,10 @@ function moveDrafts(next) {
   placeTimer = setTimeout(keepPlace, 200);
 }
 
-/** «Move back to the drafts tab»: the dragged place let go, the window standing by its tab again, measured anew where the tab is in sight. */
+/** The dragged place let go: the window stands by its button again. */
 function resetPlace() {
   place = null;
-  const tabEl = document.querySelector('[data-drafts-tab]');
-  if (tabEl) {
-    const box = tabEl.getBoundingClientRect();
-    anchor = { left: box.left, top: box.top, right: box.right, bottom: box.bottom, beside: tabEl.hasAttribute('data-beside') };
-  }
-  keepPlace();
+  standByOpener();
 }
 
 /** A part's tick: unticked, it is kept for later and left out of a save. */
@@ -223,9 +218,9 @@ function saveKey() {
   const names = tickedNames(savedState.savedRows, later, { quiet: true });
   if (!names.length) {
     const show = { label: ta('saved.show'), run: () => openDrafts({ tab: 'browser' }) };
-    if (ticked.length) shellState.setStatus(ta('drafts.keyHeld'), 'info', show);
-    else if (waiting) shellState.setStatus(ta('drafts.keyLater'), 'info', show);
-    else shellState.setStatus(ta('tip.save.nothing'), 'info');
+    if (ticked.length) shellState.setStatus(ta('drafts.keyHeld'), 'info', show, { about: 'saved' });
+    else if (waiting) shellState.setStatus(ta('drafts.keyLater'), 'info', show, { about: 'saved' });
+    else shellState.setStatus(ta('tip.save.nothing'), 'info', null, { about: 'saved' });
     return;
   }
   void savedState.saveDrafts({ names, device: browserName, quiet: true });
@@ -266,7 +261,6 @@ export const draftsState = {
   get draftsFresh() { return fresh; },
   openDrafts,
   closeDrafts,
-  toggleDrafts,
   showDraftsTab: showTab,
   setDraftsPinned: setPinned,
   foldDraftsToPill: foldToPill,

@@ -43,7 +43,7 @@
 
   /* «Text size» scales the chrome here and the page by its own scale; a help card on the body by the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
     :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel, .sheet) *) {
       zoom: var(--urd-text-size, 1);
@@ -273,7 +273,7 @@
     opacity: 1;
   }
 
-  /* The bar: 48 px, one row of three columns, the search at its centre; what does not fit folds away in the fold steps at the end of the file. */
+  /* The bar: 48 px, one row of three columns, the search at its centre. */
   .topbar {
     display: grid;
     grid-template-columns: 1fr minmax(160px, 340px) 1fr;
@@ -330,95 +330,6 @@
     border-radius: 999px;
     padding: 0.15em 0.7em;
     font-size: 0.78rem;
-  }
-
-  /* Status messages as a toast in the bottom right corner, clear of the top bar. */
-  .toast {
-    position: fixed;
-    bottom: 22px;
-    /* Clear of the preview's scrollbar and the right edge */
-    right: 34px;
-    z-index: 300;
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    max-width: 44ch;
-    max-height: calc(40vh / var(--urd-zoom-here));
-    overflow-y: auto;
-    padding: 0.6em 0.9em;
-    font-size: 0.85rem;
-    border-radius: var(--urd-radius-float);
-    background: var(--urd-color-surface);
-    border: 1px solid var(--urd-wash-4);
-    box-shadow: var(--urd-shadow-menu);
-  }
-
-  /* A long message wraps inside the toast, also an address or a reply from GitHub without spaces in it. */
-  .toast > span {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .toast.ok {
-    border-color: color-mix(in srgb, var(--urd-color-ok) 45%, transparent);
-    color: var(--urd-color-ok);
-  }
-
-  .toast.error {
-    border-color: color-mix(in srgb, var(--urd-color-error) 45%, transparent);
-    color: var(--urd-color-error);
-  }
-
-  /* In the phone layout the status line stands over the tab bar, an open sheet covering it */
-  .phone-layout > .toast {
-    right: 8px;
-    bottom: 72px;
-    left: 8px;
-    max-width: none;
-    transition: bottom var(--urd-motion-open) ease;
-  }
-
-  .phone-layout:has(.sheet.from-left) > .toast {
-    left: 328px;
-  }
-
-  .phone-layout > .toast > span {
-    flex: 1;
-  }
-
-  .phone-layout > .tab-bar:is(.away, .hidden) ~ .toast {
-    bottom: 8px;
-  }
-
-  /* In the tablet layout it stands in the middle of the page's room, beside an open panel, and on the sheet of settings */
-  .tablet-layout > .toast {
-    right: 16px;
-    bottom: calc(20px + var(--status-over, 0px));
-    left: 96px;
-    width: fit-content;
-    min-height: 48px;
-    box-sizing: border-box;
-    margin-inline: auto;
-    transition: bottom var(--urd-motion-open) ease;
-  }
-
-  .tablet-layout:has(.sheet.from-left) > .toast {
-    left: 416px;
-  }
-
-  /* In Preview it stands over the way back to editing, in the middle of the window in the tablet layout */
-  :is(.phone-layout, .tablet-layout):has(> .chrome-restore) > .toast.toast {
-    bottom: 68px;
-  }
-
-  .tablet-layout:has(> .chrome-restore) > .toast.toast {
-    left: 16px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    :is(.phone-layout, .tablet-layout) > .toast {
-      transition: none;
-    }
   }
 
   /* The workspace: the rail, the panel pinned beside the page or lying over it, and the stage */
@@ -835,6 +746,15 @@
 
   /* The stage's place in the workspace, holding the collections table over it */
   .stage-area {
+    position: relative;
+    flex: 1;
+    display: flex;
+    min-width: 0;
+    min-height: 0;
+  }
+
+  /* The page's room in the stage, beside the live phone and the blocks' order; the status line stands at its foot */
+  .page-room {
     position: relative;
     flex: 1;
     display: flex;
@@ -3556,8 +3476,24 @@
     padding: 4px 8px 2px;
   }
 
-  /* ---- The fold steps: the bar keeps one height and folds in steps the shell sets (FOLD_MQ), the save state's short words first (shell/SaveState.svelte). */
-  .editor[data-fold~="save"] .topbar { gap: 6px; }
+  /* The last thing done, the menu's first row, and at the right of «Drafts» how many are new */
+  .publish-done {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 36px;
+    padding: 0 12px;
+    color: var(--urd-color-quiet);
+    white-space: nowrap;
+  }
+
+  .publish-new {
+    margin-left: auto;
+    color: var(--urd-color-quiet);
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+  }
 
   /* The folded clusters: a button showing the current value over a popover, one open at a time. */
   .toolmenu {

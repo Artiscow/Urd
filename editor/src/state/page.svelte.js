@@ -1579,9 +1579,8 @@ function keepAddress() {
 }
 
 async function selectPage(id, { keepHistory = false } = {}) {
-  // The page left is written before another is read, and its status message goes with it; a message raised while the page loads stays.
+  // The page left is written before another is read.
   flushDrafts();
-  shellState.status = '';
   pageId = id;
   keepAddress();
   pageLoading = (async () => {
@@ -1725,7 +1724,7 @@ async function addGalleryImages(event) {
   const files = [...(event.target.files ?? [])];
   event.target.value = '';
   if (!files.length) return;
-  shellState.setStatus(ta('status.compressingImages'));
+  shellState.setStatus(ta('status.compressingImages'), 'busy');
   const { images, failed, unsafe } = await mediaState.compressMany(files, 'gallery');
   if (images.length) mutateBlock('gallery-add', (b) => { b.props.images.push(...images); });
   mediaState.reportUpload(images.length, failed, unsafe);

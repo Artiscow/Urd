@@ -1,20 +1,24 @@
 <script>
-  /* The Publish menu: «Publish now», what waits, Drafts, the latest publishes and «Every publish»; under the bar's button, or in the phone layout's sheet. */
+  /* The Publish menu: the last thing done, «Publish now», what waits, Drafts and the latest publishes; under the bar's button, or in a sheet. */
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import UnpublishedRows from '../lib/UnpublishedRows.svelte';
-  import { dayAndTime } from '../lib/time-ago.js';
-  import DraftsMarks from './DraftsMarks.svelte';
+  import { dayAndTime, whenDone } from '../lib/time-ago.js';
   const ed = getContext('urd-editor');
   /** `onclose` closes the menu before what a row of it opens. */
   let { onclose } = $props();
 
   /** The latest publishes, when and by whom, read from the history the menu loads as it opens. */
   const publishes = $derived((ed.historyList ?? []).filter((p) => p?.date).slice(0, 2)
-    .map((p) => ({ sha: p.sha, when: dayAndTime(new Date(p.date).getTime(), adminLang()), who: p.author })));
-  $effect(() => {
-    if (ed.historyList === null) ed.loadHistory();
+    .map((p) => ({ sha: p.sha, at: Date.parse(p.date), who: p.author })));
+  $effect(() => ed.freshenHistory());
+
+  /** The menu's first row: the last publish or this person's last save to drafts, the newer of the two; nothing on a site with neither. */
+  const done = $derived.by(() => {
+    const published = Math.max(ed.lastPublishAt, ...publishes.slice(0, 1).map((p) => p.at));
+    const at = Math.max(published, ed.lastSaveAt);
+    return at ? ta(published >= ed.lastSaveAt ? 'save.publishedAt' : 'save.toDraftsAt', { time: whenDone(at, adminLang()) }) : '';
   });
 
   /** Under «Publish now», where parts are kept for later: how many. */
@@ -33,6 +37,7 @@
   }
 </script>
 
+{#if done}<div class="publish-done">{@html ICONS.check}<span>{done}</span></div>{/if}
 <button type="button" class="ghost publish-act publish-main" disabled={!ed.publishGoing.size || !ed.auth?.allowed}
   data-tip={ed.auth?.allowed ? undefined : ta('tip.history.needsAccess')} onclick={publishNow}>{@html ICONS.upload}<span>{ta('publish.now')}</span>{#if ed.publishKept.length}<small class="publish-kept">{keptWords}</small>{/if}</button>
 {#if ed.savedRows.length}
@@ -43,13 +48,13 @@
     bands={ed.savedAvailable} onuse={(part) => { onclose(); ed.useSaved(part.part); }} whenSaved={ed.whenSaved}
     later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} /></div>
 {/if}
-<button type="button" class="ghost publish-act" data-drafts-tab onclick={() => { onclose(); ed.openDrafts({ from: document.querySelector('.save-state, [data-opens-sheet="more"]') }); }}>{@html ICONS.panel_drafts}<span>{ta('panel.drafts')}</span><DraftsMarks /></button>
+<button type="button" class="ghost publish-act" onclick={() => { onclose(); ed.openDrafts(); }}>{@html ICONS.panel_drafts}<span>{ta('panel.drafts')}</span>{#if ed.draftsFresh}<span class="publish-new">{ta(ed.draftsFresh === 1 ? 'more.newDrafts.one' : 'more.newDrafts', { n: ed.draftsFresh })}</span>{/if}</button>
 {#if publishes.length}
   <hr class="gridmenu-divider" />
   <span class="mini-label publish-head">{ta('publish.publishedHead')}</span>
-  {#each publishes as p (p.sha ?? p.when)}
+  {#each publishes as p (p.sha ?? p.at)}
     <button type="button" class="ghost publish-act publish-was" onclick={() => { onclose(); ed.openPanel('history'); }}>
-      <span>{p.when}</span>{#if p.who}<small>{ta('publish.by', { who: p.who })}</small>{/if}</button>
+      <span>{dayAndTime(p.at, adminLang())}</span>{#if p.who}<small>{ta('publish.by', { who: p.who })}</small>{/if}</button>
   {/each}
 {/if}
 <hr class="gridmenu-divider" />

@@ -104,7 +104,7 @@ test('a commit refused as another publish came in leaves every draft and the bas
   await publishState.publish();
   assert.ok(seen.file('content/site.json') && seen.file('content/pages/om-oss.json'), 'the commit was asked for with both');
   assert.equal(seen.body.expect, 'h1', 'held to the HEAD the check saw');
-  assert.equal(shellState.status, ta('status.publishRace'));
+  assert.equal(shellState.statusLines.at(-1).words, ta('status.publishRace'));
   assert.deepEqual([...memory], stored, 'every stored draft stands');
   assert.equal(updaterState.baseSha, 'h1', 'and so does the base, so a retry checks again');
   assert.equal(siteState.siteStore.hasDraft(), true);
@@ -168,7 +168,7 @@ test('a publish with more pictures than the commit\'s call takes sends the rest 
   seen = layer({ ahead: 502 });
   await publishState.publish();
   assert.equal(seen.body, null, 'no commit is asked for');
-  assert.equal(shellState.status, taApiError({ code: 'blobsFailed', detail: 'GitHub is down' }) ?? ta('status.publishFailed'), 'the failure is told as a failed publish');
+  assert.equal(shellState.statusLines.at(-1).words, taApiError({ code: 'blobsFailed', detail: 'GitHub is down' }) ?? ta('status.publishFailed'), 'the failure is told as a failed publish');
   assert.equal(memory.has('urd-draft-om-oss'), true, 'the draft stands');
 });
 
@@ -234,7 +234,7 @@ test('publishing waits while an update deploys, and after a revert until the adm
     }
     assert.equal(seen.body, null, `${flag}: nothing is committed`);
     assert.deepEqual(seen.calls, [], `${flag}: nothing is read for a commit`);
-    assert.equal(shellState.status, ta(message), flag);
+    assert.equal(shellState.statusLines.at(-1).words, ta(message), flag);
     assert.equal(siteState.siteStore.hasDraft(), true, `${flag}: the draft waits`);
   }
   // Only a revert sets the mark, and nothing in the editor clears it: a reload starts the module anew.
@@ -374,7 +374,7 @@ test('once a revert is live, the drafts here and the saved drafts are discarded 
       if (ms === 10_000 && live) served = 'after';
       resolve();
     };
-    const awaitRevertDeploy = new Function('siteDraft', 'fetch', 'setTimeout', 'setStatus', 'ta', 'ed', 'cancelWaitingDrafts', 'localStorage', 'location', `${source}\nreturn awaitRevertDeploy;`)(
+    const awaitRevertDeploy = new Function('siteDraft', 'fetch', 'setTimeout', 'sayRevert', 'ta', 'ed', 'cancelWaitingDrafts', 'localStorage', 'location', `${source}\nreturn awaitRevertDeploy;`)(
       { pages: [{ file: 'content/pages/hjem.json' }] }, async () => new Response(served), wait, (text, kind) => done.push(`status ${kind}`), (key) => key,
       { discardSaved: async () => { await null; done.push('discard saved'); } }, () => done.push('cancel waiting'), storage, { reload: () => done.push('reload') });
     await awaitRevertDeploy();
@@ -388,7 +388,7 @@ test('once a revert is live, the drafts here and the saved drafts are discarded 
   }
   assert.deepEqual(live.kept, ['urd-admin-theme'], 'only the drafts go');
   const late = await run({ live: false });
-  assert.deepEqual(late.done, ['status error'], 'past the deadline the drafts stay and nothing reloads');
+  assert.deepEqual(late.done, ['status warn'], 'past the deadline the drafts stay and nothing reloads');
   assert.equal(late.kept.length, 3);
 });
 

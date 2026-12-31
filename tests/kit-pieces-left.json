@@ -1,8 +1,7 @@
 {
-  "App.svelte": { "opens": ["panel", "toast"] },
+  "App.svelte": { "opens": ["panel"] },
   "app.css": {
     "look": [
-      ".toast",
       ".rail-menu",
       ".rail-menu :is(button, a)",
       ".rail-menu :is(button, a):hover",
@@ -73,7 +72,6 @@
   "shell/Rail.svelte": { "button": 3, "opens": ["rail-menu"] },
   "shell/PublishMenu.svelte": { "button": 5 },
   "shell/RedirectsDialog.svelte": { "opens": ["rd-overlay dx dx-large"] },
-  "shell/SaveState.svelte": { "button": 1 },
   "shell/SetupWizard.svelte": { "opens": ["setup-card"] },
   "shell/StepsList.svelte": { "button": 2 },
   "shell/TopBar.svelte": { "button": 1, "opens": ["tool-pop device-pop", "tool-pop", "tool-pop publish-pop"] },

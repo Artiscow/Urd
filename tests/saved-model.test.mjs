@@ -120,7 +120,7 @@ test('the Drafts window opens at what is new, then at what waits here', () => {
   assert.equal(firstTab({ fresh: 0, waiting: 0, saved: 0 }), 'live');
 });
 
-test('the Drafts tab\'s count never disagrees with the In this browser band', () => {
+test('the «This browser» tab\'s count never disagrees with the In this browser band', () => {
   for (const rows of [
     [],
     [{ band: 'browser', draft: true }, { band: 'saved', draft: true }],

@@ -19,6 +19,7 @@ import { SETTINGS_PLACES, settingsPlace as settingsPlaceOf, settingsPictures as 
 import { PANELS_PREFS, panelsPrefOf, startPanel, PANELS_START_DEFAULT } from '../lib/panels-start.js';
 import { DESTINATIONS, DESTINATION_PANELS, LOOSE_PANELS, destinationOf, tabOf } from '../lib/destinations.js';
 import { dockFits } from '../lib/layout.js';
+import { said, standing } from '../lib/status-lines.js';
 import { COLLECTION_LAYOUTS, collectionLayoutOf, CSV_PREVIEWS, csvPreviewOf } from '../lib/collection-layout.js';
 import { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf } from '../lib/page-settings.js';
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
@@ -141,35 +142,43 @@ function readableOn(bg) {
   return (contrastRatio(bg, '#ffffff') ?? 0) >= (contrastRatio(bg, '#000000') ?? 0) ? '#ffffff' : '#000000';
 }
 
-let status = $state('');
+/** The lines at the foot of the page, the oldest first: those that stand and those that wait (lib/status-lines.js). */
+let statusLines = $state.raw([]);
 
-/** 'info' | 'ok' | 'error' - controls the color of the status chip */
-let statusKind = $state('info');
+let lastLine = 0;
 
-/** Counts the messages, so one message is told from the next. */
-let statusSeq = $state(0);
+/** Takes a line away. */
+function endLine(id) {
+  statusLines = untrack(() => statusLines).filter((line) => line.id !== id);
+}
 
-/** The status line's one action beside its words, such as «Undo» after a delete of several entries; a new status clears it. */
-let statusAction = $state(null);
-
-/** How long an 'ok' message stands before it clears itself, in ms. */
-const STATUS_STANDS = 8000;
-
-/** Sets the status message; an 'ok' message clears itself after a while (effects). */
-function setStatus(msg, kind = 'info', action = null) {
-  status = msg;
-  statusKind = kind;
-  statusAction = msg && action && typeof action.run === 'function' ? { label: String(action.label ?? ''), run: action.run } : null;
+/**
+ * Says something in the status line; no words take away the line that tells of work under way.
+ * @param {string} words
+ * @param {'info'|'ok'|'warn'|'error'|'busy'} [kind] `busy` for work under way, whose place the line on its outcome takes
+ * @param {{label: string, run: () => void}|null} [action] The line's button
+ * @param {{about?: string, icon?: string}} [more] `about`: a line about the same thing takes the place of the one before it; `icon`: a mark in place of the kind's
+ * @returns {() => void} takes the line away
+ */
+function setStatus(words, kind = 'info', action = null, { about = '', icon = '' } = {}) {
+  const lines = untrack(() => statusLines);
+  if (!words) {
+    statusLines = lines.filter((line) => line.kind !== 'busy' || line.about);
+    return () => {};
+  }
+  const line = { id: ++lastLine, words, kind, about, icon, action: typeof action?.run === 'function' ? { label: String(action.label ?? ''), run: action.run } : null };
+  statusLines = said(lines, line);
   // A screen reader speaks the status where the browser has ariaNotify (ADR-0011); an error goes ahead of anything it has queued.
-  if (msg) globalThis.document?.ariaNotify?.(msg, { priority: kind === 'error' ? 'high' : 'normal' });
-  statusSeq = untrack(() => statusSeq) + 1;
+  globalThis.document?.ariaNotify?.(words, { priority: kind === 'error' ? 'high' : 'normal' });
+  const { id } = untrack(() => statusLines).find((l) => l.words === words);
+  return () => { if (untrack(() => statusLines).some((l) => l.id === id && l.words === words)) endLine(id); };
 }
 
 /** Shared error message when a draft does not fit in localStorage (used by all draftStores). */
 function draftSaveError() {
   const msg = ta('status.storageFull');
-  // Set once while it stands, so a screen reader does not speak it again at every save.
-  if (status === msg && statusKind === 'error') return;
+  // Said once while it stands, so a screen reader does not speak it again at every save.
+  if (untrack(() => statusLines).some((line) => line.words === msg)) return;
   setStatus(msg, 'error');
 }
 
@@ -1003,14 +1012,9 @@ function openShortcuts() {
   shortcutsOpen = true;
 }
 
-/* The widths at which the top bar folds a step, read by the ladder in app.css (tests/topbar-fold.test.mjs): the save state's short words first. */
-const FOLD_MQ = { save: 1399 };
-
 let toolMenu = $state(null);
 
 let toolMenuEl = $state(null);
-
-let folded = $state({ save: false });
 
 function toggleGuides() {
   guidesOn = !guidesOn;
@@ -1303,17 +1307,6 @@ export function effects() {
     return () => document.removeEventListener('keydown', onKey, true);
   });
 
-  // An 'ok' message stands its while from when it can be seen: one with a button waits while a sheet lies over it.
-  $effect(() => {
-    void statusSeq;
-    if (!status || statusKind !== 'ok' || (statusAction && touchState.statusCovered)) return;
-    const timer = setTimeout(() => {
-      status = '';
-      statusKind = 'info';
-    }, STATUS_STANDS);
-    return () => clearTimeout(timer);
-  });
-
   $effect(() => {
     // What lies over the page in the phone and the tablet layout leaves the remembered panel as it is.
     if (layoutState.touchLayout) return;
@@ -1326,11 +1319,6 @@ export function effects() {
     else localStorage.removeItem(PANEL_OPEN_KEY);
   });
 
-
-  // The steps are measured in the chrome's own pixels, so a larger «Text size» folds the top bar sooner.
-  $effect(() => {
-    for (const [key, px] of Object.entries(FOLD_MQ)) folded[key] = layoutState.windowW <= px;
-  });
 
   // The layout is read again as Urd settings closes.
   let stoodOpen = false;
@@ -1431,14 +1419,9 @@ export const shellState = {
   set smallTabs(v) { smallTabs = v; },
   sendAdminTheme,
   readableOn,
-  get status() { return status; },
-  set status(v) { status = v; },
-  get statusKind() { return statusKind; },
-  get statusAction() { return statusAction; },
-  set statusKind(v) { statusKind = v; },
-  get statusSeq() { return statusSeq; },
-  set statusSeq(v) { statusSeq = v; },
+  get statusLines() { return standing(statusLines); },
   setStatus,
+  endLine,
   draftSaveError,
   writeDraftKey,
   get auth() { return auth; },
@@ -1590,13 +1573,10 @@ export const shellState = {
   setSettingsPictures,
   get SETTINGS_PLACE_OPTIONS() { return SETTINGS_PLACE_OPTIONS; },
   get SETTINGS_PICTURES_OPTIONS() { return SETTINGS_PICTURES_OPTIONS; },
-  FOLD_MQ,
   get toolMenu() { return toolMenu; },
   set toolMenu(v) { toolMenu = v; },
   get toolMenuEl() { return toolMenuEl; },
   set toolMenuEl(v) { toolMenuEl = v; },
-  get folded() { return folded; },
-  set folded(v) { folded = v; },
   toggleGuides,
   get gridOn() { return gridOn; },
   set gridOn(v) { gridOn = v; },

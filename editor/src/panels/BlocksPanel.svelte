@@ -124,7 +124,7 @@
     const files = [...(event.target.files ?? [])];
     event.target.value = '';
     if (!files.length) return;
-    setStatus(ta('status.compressingImages'));
+    setStatus(ta('status.compressingImages'), 'busy');
     const { images, failed, unsafe } = await compressMany(files, 'gallery');
     if (!images.length) {
       reportUpload(0, failed, unsafe);

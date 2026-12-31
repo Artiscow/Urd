@@ -75,6 +75,7 @@ const DRAWINGS = {
   eye: '<path d="M1.25 8S3.63 4 8 4 14.63 8 14.75 8 12.38 12 8 12 1.38 8 1.25 8Z"/><circle cx="8" cy="8" r="1.75"/>',
   eyeOff: '<path d="M2 2L14 14M7 7A1.38 1.38 0 0 0 9 9"/><path d="M6.5 3.5A6.63 6.63 0 0 1 8 3.25C12.38 3.38 14.63 8 14.75 8A10.63 10.63 0 0 1 13 10.5M4.5 4.5A10.63 10.63 0 0 0 1.25 8S3.63 12.63 8 12.75A6.63 6.63 0 0 0 11 12"/>',
   warn: '<path d="M8 2L1.25 13.25L14.75 13.25L8 2Z"/><path d="M8 6.75L8 9.25"/><path d="M8 11.5L8 11.5"/>',
+  alert: '<circle cx="8" cy="8" r="5.5"/><path d="M8 5v3.5"/><circle cx="8" cy="11" r=".6" fill="currentColor" stroke="none"/>',
   stack: '<rect x="2.5" y="2.5" width="11" height="3.5" rx="1"/><rect x="2.5" y="7.5" width="11" height="2.5" rx="1"/><rect x="2.5" y="11.5" width="11" height="2" rx="1"/>',
   shuffle: '<path d="M10.75 2L14 2L14 5.25"/><path d="M2.75 13.25 14 2"/><path d="M14 10.75L14 14L10.75 14"/><path d="M10 10L14 14"/><path d="M2.75 2.75L6 6"/>',
   foldPill: '<path d="M8 2L8 7.25M5.75 5L8 7.25L10.25 5"/><rect x="2.5" y="10" width="11" height="4" rx="2"/>',

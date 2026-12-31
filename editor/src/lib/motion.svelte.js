@@ -2,6 +2,7 @@
  * The admin's motion for what a block of markup opens and closes, a pop-up kept drawn through its fade, and the dialogs' fade.
  * Reduced motion makes each instant.
  */
+import { flip } from 'svelte/animate';
 import { fly, slide } from 'svelte/transition';
 import { cubicOut } from 'svelte/easing';
 
@@ -44,6 +45,16 @@ export function dockMotion(node, params = {}) {
 /** A row that opens in a list: its body grows from nothing to its height, and shrinks back. */
 export function rowMotion(node, params = {}) {
   return slide(node, { duration: still() ? 0 : MOTION.open, ...params });
+}
+
+/** A line at the foot of the page (shell/StatusLines.svelte): it rises a little and fades in, and sinks and fades out. */
+export function lineMotion(node) {
+  return fly(node, { y: 10, duration: still() ? 0 : MOTION.open });
+}
+
+/** The line left standing falls down, or moves up for a new one, into its place. */
+export function lineShift(node, boxes) {
+  return flip(node, boxes, { duration: still() ? 0 : MOTION.open, easing: cubicOut });
 }
 
 /**

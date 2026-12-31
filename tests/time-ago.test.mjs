@@ -3,7 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { timeAgo, dayAndTime } from '../editor/src/lib/time-ago.js';
+import { timeAgo, dayAndTime, whenDone } from '../editor/src/lib/time-ago.js';
 
 const now = Date.UTC(2026, 10, 8, 12, 0, 0);
 const min = 60_000;
@@ -29,4 +29,12 @@ test('a day and its clock: today and yesterday by name, an earlier day by its da
   assert.match(dayAndTime(at(3, 9), 'en-GB', local), /5 Nov.*09:40/);
   assert.match(dayAndTime(at(0, 12), 'nb', local), /^I dag 12[.:]40$/);
   assert.ok(dayAndTime(at(0, 12), 'xx-not-a-code!', local).length > 0);
+});
+
+test('whenDone: the clock alone today, «yesterday» as a word inside a line, else the date with the clock', () => {
+  const now = new Date(2026, 5, 12, 20, 0).getTime();
+  assert.equal(whenDone(new Date(2026, 5, 12, 14, 2).getTime(), 'en-GB', now), '14:02');
+  assert.equal(whenDone(new Date(2026, 5, 11, 18, 40).getTime(), 'en-GB', now), 'yesterday 18:40');
+  assert.match(whenDone(new Date(2026, 5, 11, 18, 40).getTime(), 'nb', now), /^i går 18[.:]40$/);
+  assert.match(whenDone(new Date(2026, 4, 2, 9, 5).getTime(), 'en-GB', now), /2 May.*09:05/);
 });

@@ -110,7 +110,7 @@ export function standing({ parts, localHash, saved, seen }) {
 }
 
 /**
- * The Drafts tab's count: what stands in this browser alone. Publish counts the parts ticked to go (lib/publish-pick.js).
+ * The «This browser» tab's count: what stands in this browser alone. Publish counts the parts ticked to go (lib/publish-pick.js).
  * @param {ReturnType<typeof standing>} rows
  */
 export function counts(rows) {

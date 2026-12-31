@@ -214,7 +214,7 @@ test('a search\'s glass is one drawing with a thick handle, and Â«not in searchÂ
   assert.ok(on.includes(handle) && off.includes(handle));
 });
 
-test('the parts that show icons at 20 px: the rail\'s icons and the phone layout\'s two bars, the first of them the tablet layout\'s too, the large bars on the canvas, and the kit\'s tile and its icon button on touch', () => {
+test('the parts that show icons at 20 px: the rail\'s icons and the phone layout\'s two bars, the first of them the tablet layout\'s too, the large bars on the canvas, and the kit\'s tile, its icon button and its status line on touch', () => {
   const at20 = SHEETS.flatMap((where) => rulesOf(where).filter(([, body]) => /--urd-icon:\s*20px;/.test(body)).map(([sel]) => `${where} ${sel}`));
   assert.deepEqual(at20.sort(), [
     'app.css .phone-bar, .tablet-bar',
@@ -222,6 +222,7 @@ test('the parts that show icons at 20 px: the rail\'s icons and the phone layout
     'app.css .tab-bar',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
     'lib/kit/IconButton.svelte :global([data-admin-touch=\'on\']) .btn-icon',
+    'lib/kit/StatusLine.svelte :global([data-admin-touch=\'on\']) .status-line',
     'lib/kit/Tile.svelte .icontile',
   ]);
 });

@@ -379,7 +379,7 @@ async function handleRequestBlock(msg) {
     block.frames.desktop.h = Math.max(40, Math.round((img.height / img.width) * (block.frames.desktop.w / 100) * (previewState.iframeEl?.clientWidth ?? 1280)));
     report = () => shellState.setStatus('');
   } else if (files.length && msg.kind === 'gallery') {
-    shellState.setStatus(ta('status.compressingImages'));
+    shellState.setStatus(ta('status.compressingImages'), 'busy');
     const { images, failed, unsafe } = await mediaState.compressMany(files, 'gallery');
     if (!images.length) {
       mediaState.reportUpload(0, failed, unsafe);
@@ -395,8 +395,8 @@ async function handleRequestBlock(msg) {
   }
   placeInSection(block, msg.sectionId, msg.at, phoneOf(msg));
   report?.();
-  if (!files.length && msg.kind === 'image') shellState.setStatus(ta('status.imageBlockAdded'));
-  if (!files.length && msg.kind === 'gallery') shellState.setStatus(ta('status.galleryBlockAdded'));
+  if (!files.length && msg.kind === 'image') shellState.setStatus(ta('status.imageBlockAdded'), 'ok');
+  if (!files.length && msg.kind === 'gallery') shellState.setStatus(ta('status.galleryBlockAdded'), 'ok');
 }
 
 /** What the other parts read and write through, and the effects the shell runs once. */

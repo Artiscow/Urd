@@ -33,6 +33,7 @@
   import SearchList from '../src/lib/kit/SearchList.svelte';
   import Sheet from '../src/lib/kit/Sheet.svelte';
   import SheetTip from '../src/lib/kit/SheetTip.svelte';
+  import StatusLine from '../src/lib/kit/StatusLine.svelte';
   import SubMenu from '../src/lib/kit/SubMenu.svelte';
   import SwitchRow from '../src/lib/kit/SwitchRow.svelte';
   import Tabs from '../src/lib/kit/Tabs.svelte';
@@ -424,7 +425,25 @@
   <State name="A note"><ErrorLine tone="note" text="The change shows once the site is published." /></State>
 </Piece>
 
+<Piece name="Status line" from="lib/kit/StatusLine.svelte">
+  <State name="Done"><div class="fit"><StatusLine kind="ok" words="Saved to drafts 14:02" /></div></State>
+  <State name="Under way"><div class="fit"><StatusLine kind="busy" words="Publishing…" /></div></State>
+  <State name="A note"><div class="fit"><StatusLine words="Nothing to save" /></div></State>
+  <State name="With a button"><div class="fit"><StatusLine icon={ICONS.panel_pages} words="1 draft saved on another device" action="Show" onaction={nothing} onclose={nothing} /></div></State>
+  <State name="A warning"><div class="fit"><StatusLine kind="warn" words="The publish is saved, but the build is taking its time" /></div></State>
+  <State name="An error"><div class="fit"><StatusLine kind="error" words="Wait until the update has been deployed before publishing" /></div></State>
+  <State name="In a narrow room"><div class="narrow"><StatusLine kind="ok" words="Imported: 12 new products and 3 changed products" action="Undo" onaction={nothing} onclose={nothing} /></div></State>
+</Piece>
+
 <style>
+  .fit {
+    width: fit-content;
+  }
+
+  .narrow {
+    width: 300px;
+  }
+
   .tall {
     display: flex;
     height: 340px;

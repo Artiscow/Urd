@@ -59,7 +59,7 @@
 
   function copyLink() {
     const link = `${path}#${value || own}`;
-    // Without a clipboard (an address that is not secure) the toast gives the link to copy by hand.
+    // Without a clipboard (an address that is not secure) the status line gives the link to copy by hand.
     const fail = () => ed.setStatus(ta('status.linkCopyFailed', { url: link }), 'info');
     if (!navigator.clipboard) {
       fail();

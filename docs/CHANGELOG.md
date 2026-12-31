@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.10 - The status line at the foot of the page - 31 December 2026
+
+- What was saved and when stood as words in the top bar, with yellow marks for new saved drafts, and other messages came in a box of their own. The top bar holds neither. What happens is told by the status line, in the middle at the foot of the page (`shell/StatusLines.svelte`, the kit piece `StatusLine.svelte`).
+- Two lines stand at a time, the newest at the bottom, and a third waits. A line leaves by itself after some six seconds, one with a button after ten, and waits while the pointer or the focus is on it. A line about the same thing takes the place of the one before it (`lib/status-lines.js`).
+- On a phone the line stands over the tab bar and an open sheet covers it. On a tablet it stands beside an open panel and over the sheet of what is selected.
+- The Publish menu's first row tells the last thing done, «Published» or «Saved to drafts», with the time, and «Drafts» in it says «1 new» in words.
+- A saved draft from another device is told by a line with «Show», which opens Drafts. Drafts opens under «Publish», and under «More» on a tablet.
+- No line comes as autosave saves. The menu's first row tells of it.
+- Ctrl+S did nothing while the caret stood in a text on the page. It saves from there too (`preview-edit.js`).
+- The step that folded the top bar's words in a narrow window, and the texts nothing uses any longer, are gone.
+- The guides in English and Norwegian, ARCHITECTURE, the open steps and the comparison maps follow it. BACKLOG: the step is delivered.
+
+The independent review before the commit found these:
+
+1. After a publish with a part kept for later, the menu began with «Saved to drafts», the save the publish itself makes of that part. That save is passed over, also after a reload.
+2. A publish that was refused had its error replaced by «Live» from the publish before it, and a revert could have the same. How an earlier deploy went is left unsaid once a new publish or a revert has begun.
+3. An error was gone before it could be read where a phone's sheet or a window such as Redirects lay over it. An error or a warning waits, as a line with a button does, and no line leaves while the browser's tab is out of sight.
+4. «Undo» and «Redo everything» stood on after the next change, and then did nothing. Such a line leaves at the next change.
+5. One failed reading of the history emptied the Publish menu's list of publishes for a minute. The list stands, and is read again the next time the menu opens.
+6. The explanation of the media tidy stood on over «Publishing…» after the second press. It leaves at the press.
+7. A line's time, what holds it, the last save and the reading of the history had no tests. `tests/status-lines.test.mjs` and `tests/publish-said.test.mjs` hold them.
+
 ### 0.7.43.1.9 - The search's list as drawn - 31 December 2026
 
 - With nothing typed, the search offered actions for what is selected, such as «Duplicate». It offers three ways into it, the same each time for its kind: for a button «Change design», «Colours» and «Goes to», for an image «Edit image», «Corners» and «Alt text», with nothing selected «All colours», «Fonts» and the page's «Search title», for a plugin's block its first three fields, and with several blocks selected none (`lib/search-suggestions.js`).

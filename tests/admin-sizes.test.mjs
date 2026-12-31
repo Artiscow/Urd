@@ -57,7 +57,7 @@ test('text stands on three sizes: 16 px for titles, 14 px for labels, values and
 });
 
 test('the kit and the shared windows set no text size of their own', () => {
-  const shared = FILES.filter((f) => f.startsWith('lib/kit/') || ['shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/SaveState.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
+  const shared = FILES.filter((f) => f.startsWith('lib/kit/') || ['shell/ConfirmDialog.svelte', 'shell/TopBar.svelte', 'shell/PageSwitcher.svelte', 'shell/StatusLines.svelte', 'shell/PersonMenu.svelte', 'shell/DestTabs.svelte'].includes(f));
   assert.deepEqual(shared.flatMap((f) => sizesIn(f).map((hit) => `${f} ${hit}`)), []);
 });
 

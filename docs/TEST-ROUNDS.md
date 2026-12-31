@@ -2,6 +2,33 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.10): the status line
+
+On the local server, on a computer:
+
+- [ ] Change a word on the page: nothing about saving stands in the top bar, and no line comes over the page
+- [ ] Undo and redo a few times: one line in the middle at the foot of the page, «Undone» or «Redone», which leaves by itself after some six seconds
+- [ ] Delete two entries in a collection: the line has «Undo» and a cross. It stands while the pointer is over it, or the focus is in it, and leaves some ten seconds after
+- [ ] Delete two entries again and change something else: the line with «Undo» leaves at once
+- [ ] In Redirects, import a file with no redirects in it: the line that says so is still there when the window is closed, and leaves some six seconds after
+- [ ] Copy a block while a line with a button stands: two lines, the newest at the bottom. As the lower one leaves, the other falls into its place
+- [ ] Open a panel, and «Both»: the line stands in the middle of the page's room, whatever stands beside it
+- [ ] With «Text size» at 150 %, and with reduced motion on in the computer's settings: the line stands whole, and comes and goes without moving
+
+On the deployed site, signed in:
+
+- [ ] Open the Publish menu: its first row tells the last publish and when, also while changes wait
+- [ ] Write in a text and press Ctrl+S with the caret in it: «Saved to drafts» with the time comes at the foot of the page, and the browser's own window for saving the page does not. The Publish menu then begins with the same words
+- [ ] Save a draft in one browser and open the admin in another: «1 draft saved on another device» with «Show», no yellow mark in the top bar, and «1 new» on «Drafts» in the Publish menu. «Show» opens Drafts under «Publish», and once «Saved» has been looked at, «1 new» is gone
+- [ ] Publish: «Publishing…», then that the site is being built, then that it is live, each in the place of the one before. The menu's first row says «Published» with the time, also where a part is kept for later, and after a reload
+- [ ] With autosave on, no line comes as it saves, and the menu's first row tells of it
+
+On a phone and a tablet:
+
+- [ ] The line stands over the tab bar on a phone, and an open sheet covers it. A line with a button, or one that tells of a fault, is still there when the sheet closes
+- [ ] On a tablet it stands in the room beside an open panel, and over the sheet of a selected block's settings
+- [ ] In Preview it stands over the way back to editing
+
 ### Test batch (0.7.43.1.9): the search's list
 
 On a computer:

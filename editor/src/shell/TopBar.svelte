@@ -1,12 +1,11 @@
 <script>
-  /* The top bar: the page's name, Desktop, Phone and Both, and the zoom; undo, the save state, Preview, the person and Publish on the right. */
+  /* The top bar: the page's name, Desktop, Phone and Both, and the zoom; undo, Preview, the person and Publish on the right. */
   import { menuMotion } from '../lib/motion.svelte.js';
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import PageSwitcher from './PageSwitcher.svelte';
   import UndoButtons from './UndoButtons.svelte';
-  import SaveState from './SaveState.svelte';
   import PersonMenu from './PersonMenu.svelte';
   import PublishMenu from './PublishMenu.svelte';
   import SearchBar from './SearchBar.svelte';
@@ -105,7 +104,6 @@
 
     <span class="topbar-group topbar-right">
       <UndoButtons />
-      <SaveState />
       <Button data-opens-preview disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</Button>
       {#if ed.auth?.loggedIn}
         <PersonMenu />
@@ -115,7 +113,7 @@
       <!-- Publish with its count, opening on a press or a mouse's rest: what waits, Drafts, the latest publishes and «Every publish». -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->
       <span class="toolmenu publish-wrap" onpointerenter={(e) => menuRest('publish', true, e)} onpointerleave={(e) => menuRest('publish', false, e)}>
-        <Button kind="accent" count={ed.publishGoing.size} iconAfter={ICONS.chevronDown} expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
+        <Button kind="accent" data-opens-publish count={ed.publishGoing.size} iconAfter={ICONS.chevronDown} expanded={ed.toolMenu === 'publish'} aria-haspopup="true" aria-describedby={ed.dirty ? 'publish-waiting' : undefined}
           onclick={() => pressMenu('publish')}>{ta('ui.publish')}</Button>
         {#if ed.dirty}<span class="sr-only" id="publish-waiting">{ed.goingWords}</span>{/if}
         {#if ed.toolMenu === 'publish'}

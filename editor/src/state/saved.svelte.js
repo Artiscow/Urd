@@ -5,7 +5,8 @@ import { ta, taApiError, adminLang } from '$engine/i18n.js';
 import { flushDrafts, dropDraft } from '../lib/draftStore.js';
 import { contentHash } from '$engine/imageTools.js';
 import { keysByPart, partCanon, partOfName, meet, standing, counts, savedList, overwrites, publishedSaves } from '../lib/saved-model.js';
-import { timeAgo } from '../lib/time-ago.js';
+import { timeAgo, whenDone } from '../lib/time-ago.js';
+import { ICONS } from '../lib/icons.js';
 import { historyState } from './history.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { pageState } from './page.svelte.js';
@@ -20,6 +21,7 @@ import { pageDiff } from '../lib/page-diff.js';
 
 const SEEN_KEY = 'urd-saved-seen';
 const NOTICED_KEY = 'urd-saved-noticed';
+const LEFT_KEY = 'urd-saved-left';
 /** How often a tab that comes back into view reads the index again, at most. */
 const REREAD_EVERY = 60_000;
 const ENDPOINT = '/api/github/drafts';
@@ -29,8 +31,6 @@ const LOAD_WAIT = 5000;
 const TITLE_MAX = 200;
 const NOTE_MAX = 200;
 const DEVICE_MAX = 40;
-/** How long the Drafts tab says a save is done. */
-const JUST_SAVED = 3000;
 /** How long a saved draft handed over to a new tab waits for the tab to take it. */
 const HAND_OVER_KEPT = 60_000;
 /** The answers that say saving cannot be done here: no sign-in, no access, no publishing layer, or one not set up. */
@@ -47,10 +47,9 @@ let login = $state('');
 let seen = $state.raw(readKept(SEEN_KEY));
 /** The hash of each saved part as the Saved tab last showed it, which ends its being new here. */
 let noticed = $state.raw(readKept(NOTICED_KEY));
+/** When the parts a publish left behind were saved with it, in ms, by part: a save of the publish's own. */
+let savedLeft = $state.raw(readKept(LEFT_KEY));
 let busy = $state(false);
-/** A save just done: the Drafts tab says so for a few seconds. */
-let justSaved = $state(false);
-let justTimer = 0;
 /** The saved pages' documents, by part, read as the Saved tab first opens, for their pictures: kept while their hash stands. */
 let docs = $state.raw({});
 /** The new parts the status line has already told of this session. */
@@ -79,6 +78,13 @@ function keepNoticed(next) {
   try {
     localStorage.setItem(NOTICED_KEY, JSON.stringify(next));
   } catch { /* the storage is full: the dot stands until it fits */ }
+}
+
+function keepLeft(next) {
+  savedLeft = next;
+  try {
+    localStorage.setItem(LEFT_KEY, JSON.stringify(next));
+  } catch { /* the storage is full: it holds for this session */ }
 }
 
 /** A call to the drafts function, with a time limit; a reply that is not JSON reads as a failure. */
@@ -208,7 +214,7 @@ function noticeNew() {
   const news = list.filter((r) => r.fresh && !told.has(`${r.part}:${r.hash}`));
   if (!news.length) return;
   for (const r of news) told.add(`${r.part}:${r.hash}`);
-  shellState.setStatus(ta(news.length === 1 ? 'saved.news.one' : 'saved.news', { n: news.length }), 'info', { label: ta('saved.show'), run: () => draftsState.openDrafts({ tab: 'saved' }) });
+  shellState.setStatus(ta(news.length === 1 ? 'saved.news.one' : 'saved.news', { n: news.length }), 'info', { label: ta('saved.show'), run: () => draftsState.openDrafts({ tab: 'saved' }) }, { about: 'news', icon: ICONS.panel_pages });
 }
 
 /** As the tab comes back into view, the index is read again, at most once a minute, and anything new is told. */
@@ -253,10 +259,10 @@ async function readAgain() {
 
 /**
  * A save of the parts named, or every part in this browser alone, asking first where one was saved elsewhere since; `quiet` leaves such a part out.
- * @param {{names?: string[]|null, note?: string, device?: string, quiet?: boolean, auto?: boolean}} [opts]
+ * @param {{names?: string[]|null, note?: string, device?: string, quiet?: boolean, auto?: boolean, published?: boolean}} [opts] `published`: the parts a publish left behind
  * @returns {Promise<boolean>} Whether anything was saved
  */
-async function save({ names = null, note = '', device = '', quiet = false, auto = false } = {}) {
+async function save({ names = null, note = '', device = '', quiet = false, auto = false, published = false } = {}) {
   if (busy || available === false) return false;
   busy = true;
   try {
@@ -312,12 +318,11 @@ async function save({ names = null, note = '', device = '', quiet = false, auto 
       const next = { ...seen };
       for (const w of writes) next[w.name] = w.hash;
       keepSeen(next);
-      const n = writes.length;
-      clearTimeout(justTimer);
-      justSaved = true;
-      justTimer = setTimeout(() => { justSaved = false; }, JUST_SAVED);
+      const timeOf = (name) => new Date(index.parts[name]?.savedAt ?? Date.now()).getTime();
+      const savedAt = Math.max(...writes.map((w) => timeOf(w.name)));
+      if (published) keepLeft(Object.fromEntries(writes.map((w) => [w.name, timeOf(w.name)])));
       if (left) tellLeft();
-      else if (!auto) shellState.setStatus(ta(n === 1 ? 'saved.done.one' : 'saved.done', { n }), 'ok');
+      else if (!auto) shellState.setStatus(ta('save.toDraftsAt', { time: whenDone(savedAt, adminLang()) }), 'ok', null, { about: 'saved' });
       return true;
     }
     return false;
@@ -638,6 +643,9 @@ async function afterPublish(names, again = true) {
 /** The parts this person saved last: the ones a discard takes, another person's never among them. */
 const ownSaved = $derived(available && login ? Object.keys(index.parts).filter((name) => index.parts[name].saver === login) : []);
 
+/** When this person last saved something this browser knows, in ms, or 0: one from another device once seen here, and none a publish made of what it left. */
+const lastSaveAt = $derived(Date.parse(list.find((r) => login && r.saver === login && !r.fresh && Date.parse(r.savedAt) !== savedLeft[r.part])?.savedAt ?? '') || 0);
+
 /** After Discard drafts, or a revert of the last publish: the parts this person saved go too. */
 async function discardSaved() {
   await loadMeeting;
@@ -665,14 +673,13 @@ export const savedState = {
   /** The meeting as the editor loaded, settled once the index it read is known (or could not be read). */
   get loadMeeting() { return loadMeeting; },
   get savedBusy() { return busy; },
-  /** A save just done, for the Drafts tab's mark. */
-  get savedJust() { return justSaved; },
   /** Every part with where it stands, for the Publish menu's and History's bands. */
   get savedRows() { return rows; },
   get saveCount() { return available ? tally.save : 0; },
   /** The Saved tab's rows, and how many of them are new here. */
   get savedList() { return list; },
   get savedFresh() { return fresh; },
+  get lastSaveAt() { return lastSaveAt; },
   savedDoc: (name) => docs[name]?.doc ?? null,
   /** How many saved parts a discard takes, for its question. */
   get savedCount() { return ownSaved.length; },

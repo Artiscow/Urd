@@ -182,19 +182,19 @@
     ed.openPanel('history');
   }
 
-  /** Unpinned, a press outside the window, its tab or its questions closes it, as Escape does; Escape first closes an open «⋯» menu. */
+  /** Unpinned, a press outside the window or its questions closes it, as Escape does; Escape first closes an open «⋯» menu. */
   $effect(() => {
     if (!ed.draftsOpen) return;
     const onDown = (e) => {
       const target = e.target instanceof Element ? e.target : null;
       if (moreOpen && !target?.closest('.dw-more, .dw-more-btn')) closeMore();
       if (target?.closest('.dw-more')) moreByRest = false;
-      if (ed.draftsPinned || !target || target.closest('.drafts-window, [data-drafts-tab], dialog, .confirm-dialog')) return;
+      if (ed.draftsPinned || !target || target.closest('.drafts-window, dialog, .confirm-dialog')) return;
       ed.closeDrafts();
     };
     const onKey = (e) => {
       if (e.key !== 'Escape' || e.defaultPrevented || ed.confirmBox || ed.looking || (e.target instanceof Element && e.target.closest('dialog'))) return;
-      const inside = e.target instanceof Element && e.target.closest('.drafts-window, [data-drafts-tab]');
+      const inside = e.target instanceof Element && e.target.closest('.drafts-window');
       if (!inside && (ed.toolMenu || ed.blockMenu)) return;
       if (!moreOpen && ed.draftsPinned) return;
       e.preventDefault();

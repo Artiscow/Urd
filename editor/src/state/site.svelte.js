@@ -314,9 +314,8 @@ async function duplicatePage(entry, { source = null, title = null } = {}) {
   }, { pages: [slug] });
   shellState.writeDraftKey(`urd-draft-${slug}`, JSON.stringify(fresh));
   historyState.updateDirty();
-  // The page switch clears the status line, so the word about the copy comes after it.
   await pageState.selectPage(slug);
-  shellState.setStatus(ta('status.pageDuplicated', { title: name }));
+  shellState.setStatus(ta('status.pageDuplicated', { title: name }), 'ok');
 }
 
 /** A page's new name; turned down, the reason for its field to show, otherwise null. */
@@ -540,7 +539,7 @@ async function setPageHidden(entry, hide) {
   if (!hide) {
     siteMutate('pages', () => { delete entry.hidden; });
     redirectsState.mutateRedirects((rules) => withoutFrom(rules, entry.path), { push: false });
-    shellState.setStatus(ta('status.pageShown', { page: entry.title }));
+    shellState.setStatus(ta('status.pageShown', { page: entry.title }), 'ok', null, { about: 'pageHidden' });
     return;
   }
   let to = null;
@@ -556,7 +555,7 @@ async function setPageHidden(entry, hide) {
   }
   siteMutate('pages', () => { entry.hidden = true; });
   redirectsState.mutateRedirects((rules) => (to ? withRule(rules, entry.path, to, 302) : withoutFrom(rules, entry.path)), { push: false });
-  shellState.setStatus(ta('status.pageHidden', { page: entry.title }));
+  shellState.setStatus(ta('status.pageHidden', { page: entry.title }), 'ok', null, { about: 'pageHidden' });
 }
 
 /** Where a hidden page's address sends its visitors: a path, or null for «not found». */
@@ -611,7 +610,7 @@ async function deletePage(entry) {
   }, { push: false });
   // The page's own draft is kept: Ctrl+Z restores everything.
   if (entry.id === pageState.pageId) pageState.selectPage(siteDraft.pages[0].id);
-  shellState.setStatus(ta('status.pageRemoved'));
+  shellState.setStatus(ta('status.pageRemoved'), 'ok');
 }
 
 /**
