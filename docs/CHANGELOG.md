@@ -13,8 +13,8 @@ Commits are numbered in ascending order. Each entry inherits the number of the b
 - The chosen one of Desktop, Phone and Both had 4 px over it and 3 px under it at some screen scales. The room is as many whole pixels on both sides at every scale, and the track's shadow is even all round (`Tabs.svelte`, `--urd-shadow-track`).
 - ADR-0038 decisions 3 and 4, «Raised to press, sunk to type» in `editor/ADMIN-RULES.md`, rule 3 in `docs/AGENTS-RULES.md`, the comparison maps and the record of 0.7.43 follow it.
 - BACKLOG: more contrast on the fields Urd draws on the page stands under URGENT, and the edge of a field against WCAG 1.4.11 in 0.7.49.
-- The editor's build tools are Svelte 5.63.0, Vite 8.4.6 and @sveltejs/vite-plugin-svelte 7.4.0, with the bundle built by them.
-- Two tests read past the tags in a text with patterns of the kind `docs/CODE-RULES.md` warns of: one left words joined, the other had two parts that could take the same characters. Both are rewritten (`phone-shell.test.mjs`, `search-list.test.mjs`).
+- Dependabot's #50 (the dev-minor group: svelte 5.62.0 → 5.63.0, vite 8.4.4 → 8.4.6, @sveltejs/vite-plugin-svelte 7.3.3 → 7.4.0) is taken in with the bundle built by them, since a bot cannot rebuild it.
+- CodeQL had alerts on the patterns two tests read past the tags in a text with: one took the tags out in a single pass, the other had two parts that could take the same characters. Both are rewritten (`phone-shell.test.mjs`, `search-list.test.mjs`).
 
 A check of the rules against the code found these:
 
