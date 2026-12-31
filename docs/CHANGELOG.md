@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.5.23 - Faint edges on the admin's fields and tracks - 31 December 2026
+
+- Every text field, number, search, tab strip and segmented choice, and the box of an empty list, had an edge at 3:1, which made the panels busy. They have the faint edge a menu has, and the clear one under more contrast (`--urd-sunk-edge` in `app.css`). Outlined buttons, tick boxes and switches keep the clear edge.
+- The top bar's search had a white line round it while its list was open. The list has the edge, corners and shadow of the bar's menus (`SearchList.svelte`).
+- The chosen one of Desktop, Phone and Both had 4 px over it and 3 px under it at some screen scales. The room is as many whole pixels on both sides at every scale, and the track's shadow is even all round (`Tabs.svelte`, `--urd-shadow-track`).
+- ADR-0038 decisions 3 and 4, «Raised to press, sunk to type» in `editor/ADMIN-RULES.md`, rule 3 in `docs/AGENTS-RULES.md`, the comparison maps and the record of 0.7.43 follow it.
+- BACKLOG: more contrast on the fields Urd draws on the page stands under URGENT, and the edge of a field against WCAG 1.4.11 in 0.7.49.
+- The editor's build tools are Svelte 5.63.0, Vite 8.4.6 and @sveltejs/vite-plugin-svelte 7.4.0, with the bundle built by them.
+- Two tests read past the tags in a text with patterns of the kind `docs/CODE-RULES.md` warns of: one left words joined, the other had two parts that could take the same characters. Both are rewritten (`phone-shell.test.mjs`, `search-list.test.mjs`).
+
+A check of the rules against the code found these:
+
+1. In forced colours the open search no longer showed where the focus was. Its list is framed in the system's highlight.
+2. ADR-0038 said that all that floats over the page has the clear edge, while the top bar's menus have the faint one. It says which has which, and that only the clear edge rises under more contrast.
+
+The independent review before the commit found these:
+
+1. In forced colours the room over and under Desktop, Phone and Both covered parts of the track's round frame. The room is a margin there.
+2. With more contrast on, the top bar's search went from a clear edge to a faint one as its list opened. The list keeps the clear edge.
+3. The contrast of a field's edge in BACKLOG was given the wrong way round for dark and light. It is measured against the panel.
+4. A comment and a test's name still said that all that floats over the page has the clear edge. They say what ADR-0038 says.
+5. The box of an empty list and the views' own shadow were not among what the tests hold. They are (`admin-controls.test.mjs`, `kit-pieces.test.mjs`).
+6. The test list had nothing on the new build tools. It has an item for them.
+
 ### 0.7.43.1.11 - The top bar in a narrow window - 31 December 2026
 
 - The top bar ran past the window's edge in a narrow window, with «Publish» outside it. It stands whole in every window from 320 px wide, in English, Norwegian and Turkish, signed in and signed out.

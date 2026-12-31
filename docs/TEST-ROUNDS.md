@@ -2,6 +2,18 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.5.23): faint edges on fields and tracks
+
+- [ ] Open Site with «The site» and «Content width» open, in a dark theme and in a light one: every text field, number, tab strip and choice has the same faint edge, and an empty field can still be found
+- [ ] «Fold» at the top of a panel, a tick box and a switch have a clear edge, as before
+- [ ] Turn on «More contrast» in Urd settings: the fields, the tab strips and the choices get a clear edge, in the top bar too. Turn it off: the edge is faint again
+- [ ] Press in a text field: a thin line shows round it while you type
+- [ ] Open the search in the top bar: its list has the same edge, round corners and shadow as the menu under «Desktop», with no white line. Press Escape: the list closes, and the field shows the thin line while the caret stands in it
+- [ ] Desktop, Phone and Both: the room over and under the chosen one looks the same, also with the browser at 110 %, 125 % and 150 %
+- [ ] On a phone and a tablet: the fields and the tab strips have the faint edge, and «Show the page as» in More on a phone looks as the other choices do
+- [ ] On a computer with a contrast theme on (Windows: Settings, Accessibility, Contrast themes): fields have an edge, Desktop, Phone and Both stand in a whole frame with round corners, and the open search has a frame in the highlight colour
+- [ ] The admin loads, and the element menu, the panels, the dialogs, undo and the canvas work as before (Svelte 5.63.0 and Vite 8.4.6)
+
 ### Test batch (0.7.43.1.11): the top bar in a narrow window
 
 On a computer, in a mouse's window:

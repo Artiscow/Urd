@@ -138,7 +138,7 @@
     font-weight: 400;
     color: var(--urd-color-quiet);
     background: var(--urd-color-well);
-    border-color: var(--urd-color-edge);
+    border-color: var(--urd-sunk-edge);
     box-shadow: var(--urd-shadow-sunk);
     cursor: text;
   }

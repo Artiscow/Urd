@@ -95,7 +95,7 @@ test('«More» holds the person, the page\'s view, Preview, Drafts, Steps, what 
   const shop = between(more, 'shell.shop', 'settings.title');
   assert.match(shop, /v1\.1/);
   assert.match(between(more, 'more.showAs', 'ui.preview'), /class="tabs views[^]*aria-pressed="true"[^>]*>(?:<!---->)*lbl\.device\.mobile/, 'the views as the top bar has them');
-  assert.match(more, /class="[^"]*\bcoming\b[^"]*"[^>]*>(?:<!---->|<[^b][^>]*>)*shell\.shop/, 'an outline');
+  assert.match(more, /class="[^"]*\bcoming\b[^"]*"[^>]*>(?:<[^b>][^>]*>)*shell\.shop/, 'an outline');
   assert.doesNotMatch(more, /btn-danger/);
   shellState.auth = { loggedIn: false };
   assert.match(sheet(body()), /ui\.logIn/, 'signed out: the way to log in');

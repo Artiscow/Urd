@@ -21,10 +21,14 @@
   /* The admin's own page never scrolls, so it keeps no room for a scrollbar as the site's pages do */
   :root { scrollbar-gutter: auto; }
 
-  /* The edge of what floats: faint over the admin's panels, and clear over the page, whose colours the admin does not set */
+  /* The edge of what floats: faint where it opens from the admin's panels and bars, clear where it stands on the page, whose colours the admin does not set */
   :root { --urd-float-edge: var(--urd-wash-3); }
   .block-menu,
   .text-bar { --urd-float-edge: var(--urd-color-edge); }
+
+  /* The edge of what is typed in and of the track behind tabs and segments: faint, and clear under more contrast */
+  :root { --urd-sunk-edge: var(--urd-wash-3); }
+  :root[data-admin-contrast="more"] { --urd-sunk-edge: var(--urd-color-edge); }
 
   /* The washes: the theme's text laid over a surface at set strengths, the hovers, lines and wells the admin draws (lib/admin-themes.js sets the rest). */
   :root {
@@ -283,6 +287,8 @@
     box-sizing: border-box;
     height: 48px;
     padding: 0 12px;
+    /* As deep as the line under it, so what stands in the bar begins on a whole px */
+    padding-top: 1px;
     background: var(--urd-color-surface);
     border-bottom: 1px solid var(--urd-wash-2);
     font-size: var(--urd-text-body);

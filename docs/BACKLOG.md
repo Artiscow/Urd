@@ -61,7 +61,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
     Drawing: page «Read first», the overview of every part and the rounds in their order.
     Done when: a reader who opens the canvas «Urd admin, the agreed design» finds that its main overview, on the page «Read first», lists no part as to be drawn or as owing a redraw.
 
-  - [x] 0.7.43.5 **The visual language** DELIVERED 0.7.43.5.1 to 0.7.43.5.22. Decisions and what was not taken: [backlog/0.7.43-admin-redesign.md](backlog/0.7.43-admin-redesign.md#07435-the-visual-language) · Full text: [backlog/delivered-0.7.md](backlog/delivered-0.7.md#07435-the-visual-language)
+  - [x] 0.7.43.5 **The visual language** DELIVERED 0.7.43.5.1 to 0.7.43.5.23. Decisions and what was not taken: [backlog/0.7.43-admin-redesign.md](backlog/0.7.43-admin-redesign.md#07435-the-visual-language) · Full text: [backlog/delivered-0.7.md](backlog/delivered-0.7.md#07435-the-visual-language)
 
   - [ ] 0.7.43.1 **The shell** ([comparison/ELEMENTS.md](comparison/ELEMENTS.md#open) E49, E53, E58, E60, E61; [ADR-0030](adr/0030-admin-designs.md), [ADR-0041](adr/0041-the-admins-layout-follows-the-window.md)): the frame every other stage is built inside. A rail of destinations stands in place of the fourteen panel tabs: a column down the left edge where each destination is an icon with its word (Pages, Add, Design, Content, Site) and opens its panel. The top bar holds the page's name, the views (Desktop, Phone and Both: the page at desktop width, at phone width, or the two together), undo, one search across the site and Publish. What is being saved or published is said by the status line at the foot of the page, never in the bar. The Urd settings, the owner's own settings for the admin, open in a panel docked at the left beside the rail. The same shell stands at phone and tablet width, the layout following the window, and on a deployed site a sign-in window stands before the admin. It is built in `editor/src/shell/`, one component for each part.
     Done when: the steps below are delivered, and what a later milestone brings to the shell stands in its place, marked as coming, as item 3 of «How it is worked» under 0.7.43 says.
@@ -1387,7 +1387,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
     Exists today: in forced colours, a mode in which the system draws the page in a small set of colours the user has chosen, the admin's own controls and the bars and menus on the canvas show their focus as an outline in the system's colour, and what is chosen has a thicker border, with a tick in the admin's own (`editor/src/app.css`, `preview.css`, `tests/admin-focus.test.mjs`); in the admin's own controls what is open has the thicker border too; «Single-key shortcuts» is not yet a row in Urd settings.
     Needs: 0.7.43 built.
     Drawing: page «The look», KF9 (every kind of control in forced colours); the rest is decided there in words only.
-    Done when: the seven steps below are delivered.
+    Done when: the eight steps below are delivered.
     - [ ] The single-key shortcuts, those pressed with one key alone, can be turned off in Urd settings (WCAG 2.1.4), and by the same switch at the foot of the keyboard shortcuts sheet (SK6a, decided 21 December 2026).
       Done when: with «Single-key shortcuts» off, in either place, a letter typed on the canvas does nothing but type, and the sheet shows the keys it turns off dimmed, marked «Off». «/» typed first on an empty line of a text still opens its list, and its row in the sheet is not dimmed (decided 26 December 2026).
     - [ ] A way that is not a drag for every drag in the admin and on the canvas (WCAG 2.5.7).
@@ -1398,6 +1398,8 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       Done when: when the owner pauses the motion on the canvas, no animation on the canvas moves while it stays paused.
     - [ ] Keyboard focus never covered by a bar or a panel (WCAG 2.4.11).
       Done when: a focused control is never hidden behind a bar.
+    - [ ] The edge of a field weighed against WCAG 1.4.11, which asks 3:1 of what shows where a control is. A field in the admin has a faint edge in the regular view, about 1.3:1 against the panel in dark and 1.4:1 in light, and an edge of at least 4.5:1 under more contrast (0.7.43.5.23, ADR-0038 decision 3).
+      Done when: it is decided whether «More contrast» is enough for the admin to be said to meet WCAG 2.2 AA, or whether an empty field needs more in the regular view, and ADR-0038 says which.
     - [ ] The admin working in forced colours.
       Done when: in forced colours every admin control stays visible as KF9 draws it: its focus an outline just inside its edge, what is chosen a thicker border with a tick, and what is open the thicker border.
     - [ ] The admin usable at 400 % zoom: on a short window a CSS media query on the window's height turns the bars static, so they scroll away with the page instead of staying fixed over it (WCAG 1.4.10).
@@ -1592,6 +1594,10 @@ At any time, beside the drawing and the building:
   Exists today: `docs/backlog/v0.8/`, a file per stage, with one line for each in this file.
   Needs: the changes other sessions have in this file committed first, since every step moves.
   Done when: this file has one line for each open stage of v0.7, leading to a file that holds its steps word for word; every link and reference to a moved step leads to its new place; and the introduction says where the steps stand.
+- [ ] **More contrast on the fields Urd draws on the page**: with «More contrast» on, in Urd settings or asked for by the computer, the fields in the admin's panels get a clear edge, but the fields of the tools Urd draws on the page itself keep their soft one. These are the search in the «+ New block» menu, the search among the section presets, and the number and colour code fields in the colour picker on the page.
+  Exists today: the panels' edge, faint in the regular view and clear under more contrast (`--urd-sunk-edge` in `editor/src/app.css`, [ADR-0038](adr/0038-the-admins-visual-language.md) decision 3). The fields on the page have an edge of the admin's text colour at 20 % (`.urd-cp-fields input`, `.urd-block-search` and `.urd-preset-search` in the engine's `preview.css`). The page is sent the clear edge's colour already (`--urd-admin-edge`), but not whether more contrast is on.
+  Needs: nothing first.
+  Done when: with «More contrast» on, the owner opens «+ New block», the section presets and the colour picker on the page and sees the clear edge round each field, on a light and on a dark admin theme; with it off, the fields look as they do today; and a test holds both.
 
 ## Known Limitations (documented, no fix planned)
 

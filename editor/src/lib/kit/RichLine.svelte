@@ -75,7 +75,7 @@
     overflow-wrap: anywhere;
     cursor: text;
     background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
+    border: 1px solid var(--urd-sunk-edge);
     border-radius: var(--urd-radius-control);
     box-shadow: var(--urd-shadow-sunk);
   }

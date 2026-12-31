@@ -77,7 +77,7 @@ test('one opened by a script has its contents at once, and one opened in another
   assert.match(POP, /const inside = el\?\.contains\(document\.activeElement\);\n {4}shut\(\);\n {4}if \(inside\) at\?\.focus\(\);/, 'without the browser\'s popover too, for a row chosen and for Escape');
 });
 
-test('what floats over the page has the clear edge, and so has every pop-up opened in it; over the admin\'s panels the edge is faint', () => {
+test('what stands on the page has the clear edge, and so has every pop-up opened in it; what opens from the admin\'s panels and bars has the faint one', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   const window = readFileSync(new URL('../editor/src/lib/kit/Window.svelte', import.meta.url), 'utf8');
   assert.match(css, /:root \{ --urd-float-edge: var\(--urd-wash-3\); \}/);
@@ -85,6 +85,22 @@ test('what floats over the page has the clear edge, and so has every pop-up open
   assert.match(STYLE, /\n {2}\.pop \{[^}]*border: 1px solid var\(--urd-float-edge\);/);
   assert.match(STYLE, /\.pop\.over-page \{\s*--urd-float-edge: var\(--urd-color-edge\);/);
   assert.match(window, /\.float-window \{\s*--urd-float-edge: var\(--urd-color-edge\);[^}]*border: 1px solid var\(--urd-float-edge\);/);
+});
+
+test('the search\'s open list has a menu\'s faint edge, clear under more contrast, and its corners and shadow', () => {
+  const list = readFileSync(new URL('../editor/src/lib/kit/SearchList.svelte', import.meta.url), 'utf8');
+  assert.match(list, /\.search-list\.open:not\(\.within\) \{[^}]*border: 1px solid var\(--urd-sunk-edge\);\s*border-radius: var\(--urd-radius-float\);\s*box-shadow: var\(--urd-shadow-menu\);/);
+  assert.match(list, /@media \(forced-colors: active\) \{\s*\.search-list\.open:not\(\.within\) \{ border-color: Highlight; \}/, 'and in forced colours the highlight, which shows the focus');
+});
+
+test('the views in a bar have the same room over and under them at every screen scale: a border, a whole px to begin on, and a shadow that is even', () => {
+  const read = (path) => readFileSync(new URL(`../editor/src/${path}`, import.meta.url), 'utf8');
+  const tabs = read('lib/kit/Tabs.svelte');
+  assert.match(tabs, /\n {2}\.view \{[^}]*border-block: 3px solid transparent;/);
+  assert.match(tabs, /@media \(forced-colors: active\) \{\s*\.view \{ border-block-width: 0; margin-block: 3px; \}/, 'forced colours would draw the border');
+  assert.match(tabs, /\n {2}\.tabs\.views \{[^}]*padding-block: 0;[^}]*box-shadow: var\(--urd-shadow-track\);/);
+  assert.match(read('app.css'), /\n {2}\.topbar \{[^}]*padding-top: 1px;[^}]*border-bottom: 1px solid/);
+  assert.equal(read('lib/admin-themes.js').match(/track: 'inset 0 0 2px rgb\(0 0 0 \/ \d+%\)'/g)?.length, 2, 'in the dark themes and the light ones');
 });
 
 /** A press's target in the tree `path`, outermost first, each a class or a tag name; `at` gives one of them. */

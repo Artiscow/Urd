@@ -27,8 +27,8 @@ Each rule has:
 ### 3. No line along one side of a control
 
 - **Status**: to be weighed; today it stands inside «Raised to press, sunk to type» in [editor/ADMIN-RULES.md](../editor/ADMIN-RULES.md) («No control has a line along one side»).
-- **Draft** (`editor/ADMIN-RULES.md`, if it stands on its own): **No line along one side of a control**: no field, dropdown or chosen tab in the admin draws a line along one side of it. A control that blends with its surface is fixed in the theme's tokens, with a full border where WCAG 1.4.11 asks 3:1, never with a line under it. A link's underline and a separator between rows are not such lines.
-- **Background**: the 3:1 hairline under filled fields, from ADR-0038 and ADR-0016 decision 1, was built in 0.7.43.5.9 and turned down 4 December 2026. No fill reaches 3:1 against the panel in a dark theme, so a full border carries it.
+- **Draft** (`editor/ADMIN-RULES.md`, if it stands on its own): **No line along one side of a control**: no field, dropdown or chosen tab in the admin draws a line along one side of it. A control that blends with its surface is fixed in the theme's tokens, with a border on all four sides, never with a line under it. A link's underline and a separator between rows are not such lines.
+- **Background**: the 3:1 hairline under filled fields, from ADR-0038 and ADR-0016 decision 1, was built in 0.7.43.5.9 and turned down 4 December 2026. No fill reaches 3:1 against the panel in a dark theme, so a border on all four sides was chosen in its place; since 31 December 2026 that border is faint on what is typed in and on a track, and clear under more contrast.
 - **To weigh**: whether the rule stands on its own, so it holds even if «Raised to press, sunk to type» changes, or stays a sentence of it.
 - **Held by**: `tests/admin-controls.test.mjs`, which finds a one-sided shadow anywhere in the admin.
 

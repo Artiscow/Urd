@@ -69,7 +69,7 @@ const TYPED = new Set([undefined, 'text', 'number', 'search', 'url', 'email', 't
 /** The looks a piece has, each by what a rule says: raised to press, sunk to type, the removal's red, and words on the accent. */
 const LOOKS = [
   /(?:^|[;\s])(?:background(?:-color)?:[^;]*var\(--urd-color-raised\)|box-shadow:[^;]*var\(--urd-shadow-raised\))/,
-  /(?:^|[;\s])(?:background(?:-color)?:[^;]*var\(--urd-color-well\)|box-shadow:[^;]*var\(--urd-shadow-sunk\))/,
+  /(?:^|[;\s])(?:background(?:-color)?:[^;]*var\(--urd-color-well\)|box-shadow:[^;]*var\(--urd-shadow-(?:sunk|track)\))/,
   /(?:^|[;\s])background(?:-color)?:[^;]*var\(--urd-color-danger\)/,
   /(?=[\s\S]*(?:^|[;\s])background(?:-color)?:[^;]*var\(--urd-color-accent\))(?=[\s\S]*(?:^|[;\s])color:[^;]*var\(--urd-color-accent-text\))/,
 ];

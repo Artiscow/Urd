@@ -32,7 +32,7 @@
     box-sizing: border-box;
     padding: 3px;
     background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
+    border: 1px solid var(--urd-sunk-edge);
     border-radius: calc(var(--urd-radius-control) + min(var(--urd-radius-control), 3px));
     box-shadow: var(--urd-shadow-sunk);
   }

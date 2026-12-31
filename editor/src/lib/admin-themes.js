@@ -55,12 +55,12 @@ const ON_STAGE = '#e8e8e8';
 /** Urd's own colours for the logo and the mark, the same in every theme. */
 const BRAND = { '--urd-brand': '#15b39a', '--urd-brand-bronze': '#c9a227', '--urd-brand-indigo': '#7c5cff', '--urd-brand-mono': '#eaf1ed' };
 
-/** Shades, the scrim behind a window, and the shadows, `raised` under what is pressed and `sunk` inside what is typed in (decision 5). */
+/** Shades, the scrim behind a window, and the shadows: `raised` under what is pressed, `sunk` in what is typed in, `track` evenly round a bar's views (decision 5). */
 const DEPTH = {
   dark: { shade: [15, 25, 40, 55], scrim: 55, menu: '0 8px 24px rgb(0 0 0 / 40%)', window: '0 16px 48px rgb(0 0 0 / 55%)',
-    raised: '0 1px 1px rgb(0 0 0 / 25%)', sunk: 'inset 0 1px 2px rgb(0 0 0 / 55%)' },
+    raised: '0 1px 1px rgb(0 0 0 / 25%)', sunk: 'inset 0 1px 2px rgb(0 0 0 / 55%)', track: 'inset 0 0 2px rgb(0 0 0 / 55%)' },
   light: { shade: [6, 10, 16, 24], scrim: 35, menu: '0 8px 24px rgb(0 0 0 / 14%)', window: '0 16px 48px rgb(0 0 0 / 22%)',
-    raised: '0 0 0 1px rgb(0 0 0 / 11%), 0 1px 1px rgb(0 0 0 / 20%)', sunk: 'inset 0 1px 2px rgb(0 0 0 / 12%)' },
+    raised: '0 0 0 1px rgb(0 0 0 / 11%), 0 1px 1px rgb(0 0 0 / 20%)', sunk: 'inset 0 1px 2px rgb(0 0 0 / 12%)', track: 'inset 0 0 2px rgb(0 0 0 / 12%)' },
 };
 
 /** The floors every theme's pairs reach (decision 3): text 4.5:1, quiet text 4.5:1 light and 7:1 dark, edges and the accent 3:1. */
@@ -127,7 +127,7 @@ function chosenStep(panel, text, need) {
 /** The grounds each step of quiet text stands on: the panel; the Background, a field, a row and what is raised; what is chosen, and a row or a raised control lit. */
 export const QUIET_GROUNDS = { quiet: ['panel'], quietField: ['bg', 'fill', 'well', 'raised', 'fillHover'], quietChosen: ['raisedHover', 'chosen', 'bgHover'] };
 
-/** The surfaces a field stands on, which its edge is told from: the panels, the Background and an open card's fill. */
+/** The surfaces the clear edge is told from: the panels, the Background and an open card's fill. */
 export const EDGE_GROUNDS = ['panel', 'bg', 'fill'];
 
 /** Whichever of pure white and black reads best on a colour. */
@@ -296,6 +296,7 @@ export function cssVars(t, { selection = 'blue' } = {}) {
     '--urd-shadow-window': depth.window,
     '--urd-shadow-raised': depth.raised,
     '--urd-shadow-sunk': depth.sunk,
+    '--urd-shadow-track': depth.track,
     ...BRAND,
   };
 }

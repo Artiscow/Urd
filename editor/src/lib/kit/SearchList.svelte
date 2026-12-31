@@ -121,9 +121,14 @@
     min-width: min(340px, 100%);
     overflow: hidden;
     background: var(--urd-color-surface);
-    border: 1px solid var(--urd-color-focus);
-    border-radius: var(--urd-radius-control) var(--urd-radius-control) var(--urd-radius-float) var(--urd-radius-float);
-    box-shadow: var(--urd-shadow-window);
+    border: 1px solid var(--urd-sunk-edge);
+    border-radius: var(--urd-radius-float);
+    box-shadow: var(--urd-shadow-menu);
+  }
+
+  /* In forced colours the open list is framed in the system's highlight, as a focused field is */
+  @media (forced-colors: active) {
+    .search-list.open:not(.within) { border-color: Highlight; }
   }
 
   .search-list.within {
@@ -147,7 +152,7 @@
     flex: 1;
   }
 
-  /* The list's own edge is the field's focus line */
+  /* The open list and the caret show the focus; the list has a menu's edge */
   .open:not(.within) > .field > :global(.search-field) {
     --frame-line: 0px;
     height: 34px;

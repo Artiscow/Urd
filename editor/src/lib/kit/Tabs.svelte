@@ -51,7 +51,7 @@
     box-sizing: border-box;
     padding: 3px;
     background: var(--urd-color-well);
-    border: 1px solid var(--urd-color-edge);
+    border: 1px solid var(--urd-sunk-edge);
     border-radius: calc(var(--urd-radius-control) + min(var(--urd-radius-control), 3px));
     box-shadow: var(--urd-shadow-sunk);
   }
@@ -97,6 +97,8 @@
     display: inline-flex;
     flex: none;
     height: var(--urd-control);
+    padding-block: 0;
+    box-shadow: var(--urd-shadow-track);
   }
 
   /* In a row each part is as high as the parts of any other choice there */
@@ -108,9 +110,16 @@
     min-height: var(--urd-part);
   }
 
+  /* The room over and under a part is a border, which is as many whole pixels on both sides at every screen scale */
   .view {
     position: relative;
     display: flex;
+    border-block: 3px solid transparent;
+  }
+
+  /* Forced colours draw every border, so the room is a margin there */
+  @media (forced-colors: active) {
+    .view { border-block-width: 0; margin-block: 3px; }
   }
 
   .views button {

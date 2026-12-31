@@ -49,7 +49,7 @@ const ed = {
   get searchOpen() { return searchState.searchOpen; }, get searchQuery() { return searchState.searchQuery; }, get searchTab() { return searchState.searchTab; },
   get searchRecent() { return searchState.searchRecent; }, buildSearchEntries: searchState.buildSearchEntries, searchSuggestions: searchState.searchSuggestions,
 };
-const text = (html) => html.replace(/<!--[^>]*-->/g, '').replace(/<[^>]*>/g, '').trim();
+const text = (html) => html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
 /** The list with these words typed under this tab: its headings and rows in order, as «name | kind», a heading alone. */
 function list({ words = '', tab = 'all', ...props } = {}) {
   searchState.searchOpen = true;

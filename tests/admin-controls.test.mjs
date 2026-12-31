@@ -30,7 +30,7 @@ const OUTSIDE = [
 
 test('outside the kit no button and no field is drawn raised or sunk: the kit draws them, and what else has the look is named here', () => {
   const drawn = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length)).filter((f) => !f.startsWith('lib/kit/'))
-    .flatMap((name) => rulesOf(name).filter(([s, b]) => s !== ':root' && /var\(--urd-(?:color-raised(?:-hover)?|shadow-raised|shadow-sunk)\)/.test(b)).map(([s]) => `${name} ${s}`));
+    .flatMap((name) => rulesOf(name).filter(([s, b]) => s !== ':root' && /var\(--urd-(?:color-raised(?:-hover)?|shadow-raised|shadow-(?:sunk|track))\)/.test(b)).map(([s]) => `${name} ${s}`));
   assert.deepEqual(drawn.sort(), OUTSIDE.map(([name, sel]) => `${name} ${sel}`).sort());
   const row = ruleOf('panels/collections/EntryList.svelte', '.cl-row');
   assert.match(row, /background: var\(--urd-color-raised\);\s*border: 1px solid transparent;[^}]*box-shadow: var\(--urd-shadow-raised\);/, 'an entry stands raised as a closed card of the kit does');
@@ -47,7 +47,7 @@ test('a segmented choice shares its row evenly, and no part is narrower than its
 
 /** What is pressed in the kit, and what is typed in or holds the parts of a choice. */
 const RAISED = [['Button', '.btn'], ['IconButton', '.btn-icon'], ['Dropdown', '.dd-btn'], ['FoldRow', '.fold-row'], ['Card', '.card'], ['Tile', '.icontile'], ['Row', '.row.raised'], ['DatePicker', '.dp-btn'], ['GlyphPicker', '.gp-swatch']];
-const SUNK = [['TextField', '.text-field'], ['SearchField', '.search-field'], ['NumberField', '.step-field'], ['Tabs', '.tabs'], ['Segments', '.choice-seg'], ['RichLine', '.rich-line'], ['WordsField', '.words-field']];
+const SUNK = [['TextField', '.text-field'], ['SearchField', '.search-field'], ['NumberField', '.step-field'], ['Tabs', '.tabs'], ['Segments', '.choice-seg'], ['RichLine', '.rich-line'], ['WordsField', '.words-field'], ['EmptyState', '.empty.boxed']];
 const kitRule = (name, sel) => ruleOf(`lib/kit/${name}.svelte`, sel);
 
 test('in the kit, what is pressed stands raised with no drawn edge, and what is typed in and a choice\'s track stand sunk inside an edge on all four sides', () => {
@@ -60,11 +60,13 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
   for (const [name, sel] of SUNK) {
     const body = kitRule(name, sel);
     assert.match(body, /background: var\(--urd-color-well\);/, `${name} stands on the well`);
-    assert.match(body, /border: 1px solid var\(--urd-color-edge\);/, `${name} has its edge on all four sides`);
+    assert.match(body, /border: 1px solid var\(--urd-sunk-edge\);/, `${name} has its edge on all four sides`);
     assert.match(body, /box-shadow: var\(--urd-shadow-sunk\);/, `${name} has the inner shadow`);
   }
+  assert.match(readFileSync(`${SRC}app.css`, 'utf8'), /:root \{ --urd-sunk-edge: var\(--urd-wash-3\); \}\s*:root\[data-admin-contrast="more"\] \{ --urd-sunk-edge: var\(--urd-color-edge\); \}/, 'an edge that is faint, and clear under more contrast');
+  for (const [name, sel] of [['TickBox', '.tick-box'], ['Switch', '.switch']]) assert.match(kitRule(name, sel), /border: 1px solid var\(--urd-color-edge\);/, `${name} keeps the clear edge`);
   const place = kitRule('Button', '.btn-field');
-  assert.match(place, /background: var\(--urd-color-well\);\s*border-color: var\(--urd-color-edge\);\s*box-shadow: var\(--urd-shadow-sunk\);/, 'the search\'s place in a bar stands sunk as the search does');
+  assert.match(place, /background: var\(--urd-color-well\);\s*border-color: var\(--urd-sunk-edge\);\s*box-shadow: var\(--urd-shadow-sunk\);/, 'the search\'s place in a bar stands sunk as the search does');
   const framed = SUNK.flatMap(([name, sel]) => rulesOf(`lib/kit/${name}.svelte`).filter(([one, b]) => one.startsWith(`${sel}:focus`) && /border(?:-bottom)?-color/.test(b)).map(([one]) => `${name} ${one}`));
   assert.deepEqual(framed, [], 'the focus line is the frame a focused field shows');
   assert.match(rulesOf('lib/kit/Button.svelte').find(([s]) => s === '.btn:is(.btn-outlined, .btn-quiet)')?.[1] ?? '', /background: transparent;\s*box-shadow: none;/, 'an outlined button and a quiet one lie flat');
@@ -131,7 +133,7 @@ test('nothing in the admin draws a line along one side of a control, and the col
   assert.deepEqual(kit, PARTS, 'and no control or row of the kit has a border on one side alone');
 });
 
-test('in every theme the raised fill is lighter than the panels and the well darker, a field\'s edge is told from every surface it stands on, and the shadows are the drawn ones', () => {
+test('in every theme the raised fill is lighter than the panels and the well darker, the clear edge is told from every surface it stands on, and the shadows are the drawn ones', () => {
   for (const id of Object.keys(THEMES)) for (const v of ['dark', 'light']) for (const more of [false, true]) {
     const t = deriveTokens(THEMES[id][v], { more });
     const at = `${id} ${v}${more ? ' more' : ''}`;
