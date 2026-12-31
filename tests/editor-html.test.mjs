@@ -24,6 +24,7 @@ const DRAWN = [
   ['lib/kit/MarkPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id'],
   ['lib/kit/MarkPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
   ['lib/SavedRows.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[row.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked (preset-thumb.js safeColor), or a kind\'s ICONS drawing'],
+  ['lib/kit/Coming.svelte', 'icon', 'a drawing handed in by the caller, a destination\'s of the set'],
   ['lib/kit/Button.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/Button.svelte', 'iconAfter', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/IconButton.svelte', 'icon', 'a drawing handed in by the button\'s caller'],

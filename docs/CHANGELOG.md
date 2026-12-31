@@ -8,6 +8,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.7 - The shell on a tablet - 31 December 2026
+
+- Between a phone and a computer the admin had the computer's layout, too wide for the window. From 600 px wide and 500 px high, and from 1024 px too where the main pointer is a finger, it takes a tablet layout: the rail down the side, a top bar of its own, one panel at a time over the page with «Close», and every target 44 px, with a mouse too (`TabletBar.svelte`, `lib/layout.js`, `state/layout.svelte.js`).
+- The rail's rows go from 58 to 48 px in a window under 528 px high, so «Store» and «Urd settings» stand whole.
+- The views are one button, «Desktop», whose menu holds Desktop, Phone, Both and, last, «Phone sizes». «Both» is greyed in a window under 1024 px.
+- «More», «Publish», the views and the search open as pop-ups under the bar, and «Zoom», the person's name and «Phone sizes» open inside the same pop-up with a way back (`MoreRows.svelte`, `ZoomRows.svelte`, `DeviceSizes.svelte`). «More» on the phone is drawn by the same rows.
+- A selected block's settings stand in the half-height sheet, and a line at the page's foot stands beside an open panel.
+- The page is laid out at the window's own width and fitted to the canvas, and the zoom says its scale.
+- On the page, the bars and menus of a block and a section take a finger's size and the bars their short form, and a finger's scroll neither selects nor drags, as on the phone.
+- The UI kit's page shows the new states: a pop-up under a bar, a field that is a button, an outline in the rail, a head with «Close», and a sheet over the page.
+- The admin's rule for what stands raised and what stands sunk names the search's place in a bar, whose press opens it, as sunk, and a test holds it (`editor/ADMIN-RULES.md`).
+- The English admin and its starting texts say «Store» where they said «Shop» as the name of the thing, on the privacy page and in the terms of sale too, and so do the guides and the open plans. «Shop now» and «Shop with confidence» stand, the other languages are unchanged, and so are keys, ids and addresses.
+- BACKLOG: the step is delivered, and what the open steps and the comparison maps say exists today follows it.
+
+The independent review before the commit found these:
+
+1. Escape closed two things at once where Drafts, or a list, the colour picker or the section gallery on the page, stood over a panel or a block's settings. It closes the uppermost alone.
+2. With Drafts pinned, Escape closed neither a panel nor the settings in the sheet. It does.
+3. After something was closed by a press, the device's Back could need several presses that did nothing. Each closes something as long as something is open.
+4. In a browser without CSS anchors, the search opened without the caret in its field, and a pop-up closed by «Close» lost the focus. Both are right there too.
+5. The search's list changed to «Type to search the whole site» while it faded out. It keeps what it showed.
+6. The search could be opened while a saved draft was looked at, where nothing it found could be opened. Its button rests until the draft is closed.
+7. Escape's one step back in a pop-up, a pop-up opened from outside, the order Back closes in and the 44 px of a block's bar had no test. They have.
+8. A style for the old size and zoom rows, two unused ways into the shell's state and a class with no style were left behind. They are gone.
+9. The setting «List the store's blocks» and some presets still had their old names in the schema's document, the open plans and the comparison maps, and ARCHITECTURE described the live phone and the canvas's phone layout as they were. They follow the code.
+
+At a «Text size» well over 100 % the top bar runs out of the window at the smaller tablet widths. «The layout by window», the next step, counts the text's size and gives such a window the phone layout.
+
 ### 0.7.43.1.6 - The shell on a phone - 28 December 2026
 
 - The admin had one layout, made for a computer, at every width. In a window under 600 px wide or under 500 px high it takes a phone layout: a top bar with the page's name, the search, undo, redo and «Publish», and six destinations along the bottom, «More» the sixth (`lib/layout.js`, `state/layout.svelte.js`, `state/phone.svelte.js`).

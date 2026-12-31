@@ -1,16 +1,35 @@
 /**
- * The layout the admin takes from its window (ADR-0041), and what the phone layout's bars and sheet do as the page scrolls and a finger pulls.
+ * The layout the admin takes from its window (ADR-0041), what the phone layout's bars and the sheet do as the page scrolls and a finger pulls,
+ * and what gives way in the tablet layout.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { BARS, barsAfterScroll, barsSlide, countAlone, layoutOf, opensBeside, pullEnd, sheetHeight, swipeEnd } from '../editor/src/lib/layout.js';
+import { BARS, TABLET_BAR, barsAfterScroll, barsSlide, countAlone, dockFits, fitsComputer, layoutOf, leftOpen, openOver, opensBeside, pullEnd, railLow, searchAlone, sheetHeight, swipeEnd } from '../editor/src/lib/layout.js';
 
-test('a window under 600 px wide or under 500 px high takes the phone layout', () => {
+test('a window under 600 px wide or under 500 px high takes the phone layout, one under 1024 px wide the tablet\'s, and one a finger points in no other', () => {
   for (const [width, height, layout] of [
     [390, 844, 'phone'], [599, 900, 'phone'], [830, 390, 'phone'], [640, 325, 'phone'], [320, 256, 'phone'], [1280, 499, 'phone'],
-    [600, 500, 'computer'], [820, 1180, 'computer'], [1024, 500, 'computer'], [1440, 900, 'computer'],
-  ]) assert.equal(layoutOf({ width, height }), layout, `${width} × ${height}`);
+    [600, 500, 'tablet'], [820, 1180, 'tablet'], [1023, 900, 'tablet'], [1024, 500, 'computer'], [1440, 900, 'computer'],
+  ]) assert.equal(layoutOf({ width, height, finger: false }), layout, `${width} × ${height}`);
+  for (const [width, height, layout] of [[390, 844, 'phone'], [1376, 499, 'phone'], [820, 1180, 'tablet'], [1024, 500, 'tablet'], [1376, 960, 'tablet']]) {
+    assert.equal(layoutOf({ width, height, finger: true }), layout, `${width} × ${height}, a finger`);
+  }
+});
+
+test('«Both» has room from 1024 px, and the blocks in their order beside the phone view from 800 px', () => {
+  assert.deepEqual([1023, 1024].map((width) => fitsComputer({ width })), [false, true]);
+  assert.deepEqual([799, 800].map(dockFits), [false, true]);
+});
+
+test('the tablet layout\'s rail keeps its rows down to a window 528 px high, and draws them low under it', () => {
+  assert.deepEqual([500, 527, 528, 585].map(railLow), [true, true, false, false]);
+});
+
+test('the tablet layout\'s search gives its word up only once the page\'s name is at its least', () => {
+  const least = 400 + TABLET_BAR.around + TABLET_BAR.name + TABLET_BAR.search;
+  assert.equal(searchAlone({ bar: least, rest: 400 }), false);
+  assert.equal(searchAlone({ bar: least - 1, rest: 400 }), true);
 });
 
 test('in the phone layout a destination opens as a sheet under 600 px and beside the page from 600 px', () => {
@@ -28,7 +47,8 @@ test('Publish shows its count alone in a window under 360 px', () => {
 test('a sheet opens over the lower half, a selection\'s settings a little higher, and is pulled up until 48 px of the page are left', () => {
   const room = 844 - BARS.top - BARS.tabs;
   assert.equal(sheetHeight({ room }), 419);
-  assert.equal(BARS.top + room - sheetHeight({ room, settings: true }), 316, 'its top at 316 px in a window 844 px high');
+  assert.equal(BARS.top + room - sheetHeight({ room, as: 'settings' }), 316, 'its top at 316 px in a window 844 px high');
+  assert.equal(sheetHeight({ room: 914, as: 'tablet' }), 503, 'half of a tablet\'s window, whose bar alone it stands under');
   assert.equal(sheetHeight({ room, tall: true }), room - 48);
   assert.equal(sheetHeight({ room, pull: -100 }), 519, 'it grows with the finger');
   assert.equal(sheetHeight({ room, pull: -900 }), room - 48, 'up to its full height');
@@ -46,8 +66,10 @@ test('the bars slide only where the page keeps less than 200 px between them', (
 
 test('app.css draws the bars at the heights the layout counts with', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.ok(new RegExp(`\\.phone-bar \\{[^}]*height: ${BARS.top}px;`).test(css), 'the top bar');
+  assert.ok(new RegExp(`\\.phone-bar,\\s*\\.tablet-bar \\{[^}]*height: ${BARS.top}px;`).test(css), 'the top bar of the phone and the tablet layout');
   assert.ok(new RegExp(`\\.tab-bar \\{[^}]*height: ${BARS.tabs}px;`).test(css), 'the tab bar');
+  assert.match(css, new RegExp(`\\.tablet-bar > \\.phone-page \\{[^}]*min-width: ${TABLET_BAR.name}px;`));
+  assert.match(css, new RegExp(`\\.tablet-bar > \\.tablet-search \\{[^}]*min-width: ${TABLET_BAR.search}px;`));
 });
 
 /** The bars after a row of scroll places on a page of one height. */
@@ -86,4 +108,18 @@ test('a swipe up from the tab bar opens the sheet, or lets go of it', () => {
   assert.equal(swipeEnd({ up: 20, room: 724 }), 'closed');
   assert.equal(swipeEnd({ up: 48, room: 724 }), 'rest');
   assert.equal(swipeEnd({ up: 520, room: 724 }), 'tall');
+});
+
+test('the device\'s Back closes what stands uppermost: the search, Urd settings, Drafts, a view inside another, a pop-up, then the sheet', () => {
+  assert.deepEqual(openOver({}), []);
+  assert.deepEqual(openOver({ sheet: true, popUp: true, inner: true, drafts: true, settings: true, search: true }), ['search', 'settings', 'drafts', 'inner', 'popUp', 'sheet']);
+  assert.deepEqual(openOver({ sheet: true, popUp: false, inner: true }), ['inner', 'sheet'], 'a view inside the phone\'s sheet');
+});
+
+test('a step back in the browser\'s history always closes something that stands open, an entry left by one closed another way included', () => {
+  assert.equal(leftOpen({ open: 3, from: 3, to: 2 }), 2);
+  assert.equal(leftOpen({ open: 1, from: 3, to: 2 }), 0, 'two were closed by presses');
+  assert.equal(leftOpen({ open: 3, from: 3, to: 0 }), 0, 'several entries at once');
+  assert.equal(leftOpen({ open: 0, from: 2, to: 1 }), 0);
+  assert.equal(leftOpen({ open: 1, from: 1, to: 2 }), 1, 'a step forward closes nothing');
 });

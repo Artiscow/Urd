@@ -419,4 +419,13 @@
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
+
+  /* At touch sizes every heading and row is a finger's height, whatever the look */
+  :global([data-admin-touch='on']) .pc-sec.pc-sec {
+    height: 44px;
+  }
+
+  :global([data-admin-touch='on'] .pc-scroll.pc-scroll .pp-row) {
+    min-height: 44px;
+  }
 </style>

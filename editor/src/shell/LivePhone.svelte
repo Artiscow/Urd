@@ -506,9 +506,9 @@
   {:else}
     <!-- The column's edge, dragged or moved by the arrow keys to make it wider -->
     <button type="button" class="lp-edge" aria-label={ta('tip.livePhoneWidth')} data-tip={ta('tip.livePhoneWidth')} onpointerdown={widthDown} onkeydown={widthKey}></button>
-    <!-- The bar: the phone's size, the phone view, floating over the canvas, and closed -->
+    <!-- The bar: the phone's size, which the tablet layout has in the views' menu, the phone view, floating over the canvas, and closed -->
     <div class="lp-bar">
-      <Dropdown compact fit value={ed.phonePref.size} options={sizes} title={ta('tip.livePhoneSize')} onchange={pickSize} />
+      {#if !ed.tabletLayout}<Dropdown compact fit value={ed.phonePref.size} options={sizes} title={ta('tip.livePhoneSize')} onchange={pickSize} />{/if}
       <span class="lp-grow"></span>
       <Button small class="lp-edit" onclick={ed.toPhoneView}>{ta('ui.livePhoneEdit')}</Button>
       <IconButton icon={ICONS.scrollTogether} label={ta('ui.livePhoneFollow')} pressed={look.follow} quiet onclick={toggleFollow} />

@@ -18,6 +18,7 @@ import { UPDATE_NOTICES, updateNoticeForm } from '../lib/update-notice.js';
 import { SETTINGS_PLACES, settingsPlace as settingsPlaceOf, settingsPictures as settingsPicturesOf } from '../lib/settings-model.js';
 import { PANELS_PREFS, panelsPrefOf, startPanel, PANELS_START_DEFAULT } from '../lib/panels-start.js';
 import { DESTINATIONS, DESTINATION_PANELS, LOOSE_PANELS, destinationOf, tabOf } from '../lib/destinations.js';
+import { dockFits } from '../lib/layout.js';
 import { COLLECTION_LAYOUTS, collectionLayoutOf, CSV_PREVIEWS, csvPreviewOf } from '../lib/collection-layout.js';
 import { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf } from '../lib/page-settings.js';
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
@@ -30,7 +31,7 @@ import { savedState } from './saved.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 import { pageState } from './page.svelte.js';
 import { paletteState } from './palette.svelte.js';
-import { phoneState } from './phone.svelte.js';
+import { touchState } from './touch.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { siteState } from './site.svelte.js';
@@ -567,8 +568,8 @@ let startedWith = null;
 
 // The panel the admin starts with, pinned; a remembered id from an older version may name a panel that is gone.
 {
-  // A sheet over half of a phone's page opens at a press alone.
-  activePanel = layoutState.phoneLayout ? null : startPanel({ pref: panelsPref, panels: PANEL_IDS, stored: localStorage.getItem(PANEL_OPEN_KEY), start: panelsStart });
+  // What lies over the page opens at a press alone.
+  activePanel = layoutState.touchLayout ? null : startPanel({ pref: panelsPref, panels: PANEL_IDS, stored: localStorage.getItem(PANEL_OPEN_KEY), start: panelsStart });
   panelPinned = Boolean(activePanel);
   startedWith = activePanel;
   if (!PANEL_IDS.includes(panelsStart)) panelsStart = PANELS_START_DEFAULT;
@@ -779,6 +780,18 @@ function setLivePhone(on) {
   else localStorage.removeItem('urd-live-phone');
 }
 
+/** Whether the live phone stands beside the desktop's page: turned on, in a window with room for both. */
+const livePhoneBeside = $derived(livePhoneOn && !layoutState.phoneLayout && layoutState.fitsBoth);
+
+/** What the canvas shows: `desktop`, `mobile`, or `both`, the desktop with the live phone beside it; null at a width dragged by hand. */
+const viewShown = $derived(previewState.freeWidth ? null : previewState.deviceId === 'mobile' ? 'mobile' : livePhoneBeside ? 'both' : 'desktop');
+
+/** Shows one of the views; a window without room for both leaves the live phone as it was set. */
+function showView(id) {
+  previewState.deviceId = id === 'mobile' ? 'mobile' : 'desktop';
+  if (id !== 'mobile' && layoutState.fitsBoth) setLivePhone(id === 'both');
+}
+
 /** Whether the Urd settings stand open as the dialog or the sheet (settings/SettingsDialog.svelte); the panel form is `settings` in activePanel. */
 let settingsOpen = $state(false);
 
@@ -820,8 +833,8 @@ function setCollectionsLayout(v) {
   else localStorage.setItem(COLLECTIONS_LAYOUT_KEY, collectionsLayout);
 }
 
-/** The form a collection is shown in: the phone layout has room for stepping in alone. */
-const collectionsForm = $derived(layoutState.phoneLayout ? 'drill' : collectionsLayout);
+/** The form a collection is shown in: a panel over the page has room for stepping in alone. */
+const collectionsForm = $derived(layoutState.touchLayout ? 'drill' : collectionsLayout);
 
 const COLLECTIONS_LAYOUT_OPTIONS = $derived(COLLECTION_LAYOUTS.map((id) => [id, ta(`opt.collectionsLayout.${id}`)]));
 
@@ -875,8 +888,8 @@ function setPageSettingsPref(v) {
   else localStorage.setItem(PAGE_SETTINGS_KEY, pageSettingsPref);
 }
 
-/** The form a page's settings are shown in: in the phone layout a step of the Pages panel, in the sheet. */
-const pageSettingsForm = $derived(layoutState.phoneLayout ? 'step' : pageSettingsPref);
+/** The form a page's settings are shown in: in the phone and the tablet layout a step of the Pages panel. */
+const pageSettingsForm = $derived(layoutState.touchLayout ? 'step' : pageSettingsPref);
 
 const PAGE_SETTINGS_OPTIONS = $derived(PAGE_SETTINGS_LAYOUTS.map((id) => [id, ta(`opt.pageSettings.${id}`)]));
 
@@ -891,8 +904,8 @@ function setCsvPreview(v) {
   else localStorage.setItem(CSV_PREVIEW_KEY, csvPreviewPref);
 }
 
-/** The form an import is shown in: in the phone layout the panel's, in the sheet. */
-const csvPreviewForm = $derived(layoutState.phoneLayout ? 'panel' : csvPreviewPref);
+/** The form an import is shown in: in the phone and the tablet layout the panel's. */
+const csvPreviewForm = $derived(layoutState.touchLayout ? 'panel' : csvPreviewPref);
 
 const CSV_PREVIEW_OPTIONS = $derived(CSV_PREVIEWS.map((id) => [id, ta(`opt.csvPreview.${id}`)]));
 
@@ -902,7 +915,14 @@ const setPhoneColumn = (v) => { phoneColumnPref = keepOf('urd-phone-column', PHO
 const PHONE_COLUMN_OPTIONS = $derived(PHONE_COLUMN_LOOKS.map((id) => [id, ta(`opt.phoneColumn.${id}`)]));
 const PHONE_DOCK_STATES = ['open', 'folded'];
 let phoneDockOpen = $state(storedOf('urd-phone-dock', PHONE_DOCK_STATES) === 'open');
-const setPhoneDockOpen = (open) => { phoneDockOpen = keepOf('urd-phone-dock', PHONE_DOCK_STATES, open ? 'open' : 'folded') === 'open'; };
+/** Whether the column was opened in a tablet's window too narrow for it beside the phone, where it starts folded and its fold is not kept. */
+let phoneDockHere = $state(false);
+const phoneDockFits = $derived(!layoutState.tabletLayout || dockFits(layoutState.windowW / (adminTextSize / 100)));
+const setPhoneDockOpen = (open) => {
+  if (phoneDockFits) keepPhoneDock(open);
+  else phoneDockHere = open;
+};
+const keepPhoneDock = (open) => { phoneDockOpen = keepOf('urd-phone-dock', PHONE_DOCK_STATES, open ? 'open' : 'folded') === 'open'; };
 
 const SETTINGS_PLACE_OPTIONS = $derived(SETTINGS_PLACES.map((id) => [id, ta(`opt.settingsPlace.${id}`)]));
 
@@ -1297,7 +1317,7 @@ export function effects() {
   // An 'ok' message stands its while from when it can be seen: one with a button waits while a sheet lies over it.
   $effect(() => {
     void statusSeq;
-    if (!status || statusKind !== 'ok' || (statusAction && phoneState.statusCovered)) return;
+    if (!status || statusKind !== 'ok' || (statusAction && touchState.statusCovered)) return;
     const timer = setTimeout(() => {
       status = '';
       statusKind = 'info';
@@ -1306,8 +1326,8 @@ export function effects() {
   });
 
   $effect(() => {
-    // The phone layout's sheet leaves the remembered panel as it is.
-    if (layoutState.phoneLayout) return;
+    // What lies over the page in the phone and the tablet layout leaves the remembered panel as it is.
+    if (layoutState.touchLayout) return;
     if (panelsPref !== 'remember') {
       localStorage.removeItem(PANEL_OPEN_KEY);
       return;
@@ -1330,11 +1350,11 @@ export function effects() {
     return () => window.removeEventListener('resize', sync);
   });
 
-  /* A panel lying over the page closes on Escape and on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. */
+  /* A panel over the page closes on Escape and on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. The tablet layout answers Escape itself. */
   $effect(() => {
     if (!activePanel || panelPinned || layoutState.phoneLayout) return;
-    const onDown = (e) => { if (!e.target?.closest?.('.panel, .rail, .confirm-dialog')) closePanel(); };
-    const onKey = (e) => { if (e.key === 'Escape' && !confirmBox && !e.defaultPrevented) closePanel(); };
+    const onDown = (e) => { if (!e.target?.closest?.('.panel, .sheet, .rail, .confirm-dialog')) closePanel(); };
+    const onKey = (e) => { if (e.key === 'Escape' && !confirmBox && !e.defaultPrevented && !layoutState.touchLayout) closePanel(); };
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey);
     return () => {
@@ -1516,9 +1536,10 @@ export const shellState = {
   signOut,
   get guidesOn() { return guidesOn; },
   set guidesOn(v) { guidesOn = v; },
-  get livePhoneOn() { return livePhoneOn; },
+  get livePhoneBeside() { return livePhoneBeside; },
+  get viewShown() { return viewShown; },
+  showView,
   toggleLivePhone,
-  setLivePhone,
   get settingsOpen() { return settingsOpen; },
   get spellcheckPref() { return spellcheckPref; },
   setSpellcheck,
@@ -1573,7 +1594,7 @@ export const shellState = {
   get phoneColumnPref() { return phoneColumnPref; },
   setPhoneColumn,
   get PHONE_COLUMN_OPTIONS() { return PHONE_COLUMN_OPTIONS; },
-  get phoneDockOpen() { return phoneDockOpen; },
+  get phoneDockOpen() { return phoneDockFits ? phoneDockOpen : phoneDockHere; },
   setPhoneDockOpen,
   get settingsPlace() { return settingsPlace; },
   setSettingsPlace,

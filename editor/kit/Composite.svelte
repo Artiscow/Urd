@@ -29,6 +29,7 @@
   import Dropdown from '../src/lib/kit/Dropdown.svelte';
   import Row from '../src/lib/kit/Row.svelte';
   import ScrollArea from '../src/lib/kit/ScrollArea.svelte';
+  import SearchField from '../src/lib/kit/SearchField.svelte';
   import SearchList from '../src/lib/kit/SearchList.svelte';
   import Sheet from '../src/lib/kit/Sheet.svelte';
   import SheetTip from '../src/lib/kit/SheetTip.svelte';
@@ -152,6 +153,7 @@
 
 <Piece name="What comes later" from="lib/kit/Coming.svelte">
   <State name="In its place, with its version"><Coming name="People, events and documents" version="v0.8" /></State>
+  <State name="As a destination in the tablet layout's rail"><div class="rail-width"><Coming icon={adminIcon('destShop', 20)} name="Store" version="v1.1" /></div></State>
 </Piece>
 
 <Piece name="Head of a panel" from="lib/kit/PanelHead.svelte">
@@ -170,6 +172,7 @@
     {#snippet tools()}{@render kebab({}, 'More for Nyheter')}{/snippet}
   </PanelHead>{/snippet}</State>
   <State name="Beside the page in the phone layout, closed by its cross"><PanelHead name="Content" help={HELP} onclose={nothing} /></State>
+  <State name="Over the page in the tablet layout, closed by «Close»"><PanelHead name="Content" help={HELP} onclose={nothing} inWords /></State>
 </Piece>
 
 <Piece name="Tip of a sheet" from="lib/kit/SheetTip.svelte">
@@ -194,6 +197,9 @@
   </State>
   <State name="At the page's left in a wide window">
     <div class="phone wide"><Sheet from="left" aria-label="Content"><PanelHead name="Content" help={HELP} onclose={nothing} /><ScrollArea class="sheet-body"><Row label="Nyheter" onpress={nothing} arrow /></ScrollArea></Sheet></div>
+  </State>
+  <State name="Over the page beside the tablet layout's rail">
+    <div class="phone wide"><Sheet from="left" over aria-label="Content"><PanelHead name="Content" help={HELP} onclose={nothing} inWords /><ScrollArea class="sheet-body"><Row label="Nyheter" onpress={nothing} arrow /></ScrollArea></Sheet></div>
   </State>
   <State wide name="At its right">
     <div class="phone wide end"><Sheet from="right" aria-label="Publish"><PanelHead name="Publish" /><ScrollArea class="sheet-body"><Row label="Every publish" onpress={nothing} arrow /></ScrollArea></Sheet></div>
@@ -304,6 +310,26 @@
       <Row label="Guides" onpress={nothing} arrow />
     </PopUp>
   </State>
+  <State name="Under a bar, one of its rows opening its own view inside it, a step back on Escape" value="more">
+    {#snippet children(view, set)}
+      <PopUp width={280} max={320} fades bar stepBack={() => { const inside = view !== 'more'; set('more'); return inside; }}>
+        {#snippet trigger(press)}<IconButton quiet icon={adminIcon('destMore')} label="More" {...press} />{/snippet}
+        <div class="pop-in">
+          {#if view === 'zoom'}<PanelHead name="Zoom" back={{ name: 'More', go: () => set('more') }} />{/if}
+          <ScrollArea class="pop-body">
+            {#if view === 'zoom'}{#each ['100%', '75%', '50%'] as size (size)}<MenuRow chosen={size === '75%'} onclick={nothing}>{size}</MenuRow>{/each}
+            {:else}{#each ['Preview', 'Drafts', 'Steps', 'Help'] as name (name)}<Row label={name} onpress={nothing} arrow />{/each}<Row label="Zoom" value="75%" onpress={() => set('zoom')} arrow />{/if}
+          </ScrollArea>
+        </div>
+      </PopUp>
+    {/snippet}
+  </State>
+  <State name="Under a bar, opened with the caret in its field">
+    <PopUp width={280} fades bar caret>
+      {#snippet trigger(press)}<Button kind="field" icon={ICONS.search} {...press}>Search</Button>{/snippet}
+      <div class="pop-in"><SearchField value="" label="Search" placeholder="Search" autofocus /><ScrollArea class="pop-body"><Row label="Colours" onpress={nothing} arrow /></ScrollArea></div>
+    </PopUp>
+  </State>
 </Piece>
 
 <Piece name="Date picker" from="lib/kit/DatePicker.svelte">
@@ -403,6 +429,10 @@
 
   .phone.end {
     justify-content: flex-end;
+  }
+
+  .rail-width {
+    width: 68px;
   }
 
   .ticked {

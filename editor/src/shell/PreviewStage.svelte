@@ -96,7 +96,7 @@
       style="width:{ed.targetW}px; height:{ed.iframeH}px; margin-top:{ed.statusH * ed.scale}px; transform:scale({ed.scale}); transform-origin:top left"
     ></iframe>
     <CanvasCover covered={ed.canvasCovered} step={ed.canvasStep} look={ed.canvasCover} />
-    {#if ed.chromeVisible && !ed.looking && !ed.phoneLayout}
+    {#if ed.chromeVisible && !ed.looking && !ed.touchLayout}
       <button type="button" class="stage-handle" class:out={handleOut} data-tip={ta('tip.dragWidth')} aria-label={ta('tip.dragWidth')}
         onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey}><Handle kind="pill" held={dragging} /></button>
       {#if dragging}

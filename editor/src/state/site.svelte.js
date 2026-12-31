@@ -707,7 +707,7 @@ let focusSiteLink = $state(null);
 
 /* The Site panel's folds open through lib/folds.svelte.js, read and set by the handle's siteCalendarsOpen, siteLinksOpen and siteShopOpen. */
 
-/** Set by the shop's «Shop currency» link: the Site panel brings the currency field into view and focuses it, then clears it. */
+/** Set by the shop's «Store currency» link: the Site panel brings the currency field into view and focuses it, then clears it. */
 let focusShopCurrency = $state(false);
 
 

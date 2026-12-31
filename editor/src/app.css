@@ -43,7 +43,7 @@
 
   /* «Text size» scales the chrome whole, never the canvas; a help card on the body takes it as the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .rail, .phone-bar, .tab-bar, .panel, .sheet, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .toast, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
     :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel, .sheet) *) {
       zoom: var(--urd-text-size, 1);
@@ -248,6 +248,7 @@
   .rail.hidden,
   .phone-bar.hidden,
   .tab-bar.hidden,
+  .tablet-bar.hidden,
   .panel.hidden {
     display: none;
   }
@@ -261,8 +262,8 @@
     opacity: 0.55;
   }
 
-  /* In the phone layout at the window's foot, clear of the site's own menu button and its «Back to top», and whole, since a finger never rests on it */
-  .phone-layout > .chrome-restore {
+  /* In the phone and the tablet layout at the window's foot, clear of the site's own menu button and its «Back to top», and whole, since a finger never rests on it */
+  :is(.phone-layout, .tablet-layout) > .chrome-restore {
     inset: auto auto 12px 50%;
     transform: translateX(-50%);
     opacity: 1;
@@ -387,6 +388,37 @@
 
   .phone-layout > .tab-bar:is(.away, .hidden) ~ .toast {
     bottom: 8px;
+  }
+
+  /* In the tablet layout it stands in the middle of the page's room, beside an open panel, and on the sheet of settings */
+  .tablet-layout > .toast {
+    right: 16px;
+    bottom: calc(20px + var(--status-over, 0px));
+    left: 96px;
+    width: fit-content;
+    min-height: 48px;
+    box-sizing: border-box;
+    margin-inline: auto;
+    transition: bottom var(--urd-motion-open) ease;
+  }
+
+  .tablet-layout:has(.sheet.from-left) > .toast {
+    left: 416px;
+  }
+
+  /* In Preview it stands over the way back to editing, in the middle of the window in the tablet layout */
+  :is(.phone-layout, .tablet-layout):has(> .chrome-restore) > .toast.toast {
+    bottom: 68px;
+  }
+
+  .tablet-layout:has(> .chrome-restore) > .toast.toast {
+    left: 16px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :is(.phone-layout, .tablet-layout) > .toast {
+      transition: none;
+    }
   }
 
   /* The workspace: the rail, the panel pinned beside the page or lying over it, and the stage */
@@ -516,18 +548,19 @@
   }
 
   /* ---- The phone layout (ADR-0041): the bars at the window's top and bottom, and what they open as a sheet over the page, or beside it in a wide window. */
-  .editor.phone-layout,
-  .phone-layout .workspace {
+  .editor:is(.phone-layout, .tablet-layout),
+  :is(.phone-layout, .tablet-layout) .workspace {
     overflow: clip;
   }
 
   @supports (height: 100dvh) {
-    .editor.phone-layout {
+    .editor:is(.phone-layout, .tablet-layout) {
       height: calc(100dvh / var(--urd-zoom-here));
     }
   }
 
-  .phone-bar {
+  .phone-bar,
+  .tablet-bar {
     --urd-icon: 20px;
     --urd-icon-line: 1.2;
     display: flex;
@@ -543,7 +576,11 @@
     white-space: nowrap;
   }
 
-  .phone-bar > .phone-page {
+  .tablet-bar {
+    gap: 8px;
+  }
+
+  :is(.phone-bar, .tablet-bar) > .phone-page {
     --urd-icon: 16px;
     --urd-icon-line: 1.5;
     flex: 0 1 auto;
@@ -633,6 +670,87 @@
     .tab-bar {
       transition: none;
     }
+  }
+
+  /* ---- The tablet layout (ADR-0041): the rail down the side, what opens over the page beside it, and the bar's menus as pop-ups under it. */
+  /* The bar gives way in the page's name first, then in the search, whose word goes last (searchAlone in lib/layout.js) */
+  .tablet-bar > .phone-page {
+    flex-shrink: 100;
+    min-width: 94px;
+    margin-right: 0;
+  }
+
+  .tablet-bar > .tablet-search {
+    --urd-icon: 16px;
+    --urd-icon-line: 1.5;
+    flex: 0 1 220px;
+    min-width: 120px;
+  }
+
+  .tablet-rest {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .tablet-rest > .btn {
+    --urd-icon: 16px;
+    --urd-icon-line: 1.5;
+  }
+
+  .tablet-layout .rail {
+    position: relative;
+    z-index: 31;
+    width: 80px;
+    box-sizing: border-box;
+  }
+
+  .tablet-layout .rail :is(.rail-dest, .coming) {
+    flex: none;
+    width: 68px;
+    min-height: 58px;
+  }
+
+  .tablet-layout .rail.low .rail-dest {
+    min-height: 48px;
+    gap: 2px;
+    padding: 2px 0;
+  }
+
+  .tablet-layout .rail :is(.coming, .rail-dests ~ .rail-dest) {
+    min-height: 70px;
+  }
+
+  .editor.tablet-layout .workspace > .sheet:is(.from-left, .from-bottom) {
+    left: 80px;
+  }
+
+  /* The settings of the selection stand in a column as wide as a panel's */
+  .tablet-layout .sheet.from-bottom > .column-head,
+  .tablet-layout .sheet.from-bottom > .sheet-body > * {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: 360px;
+  }
+
+  .tablet-layout .frame-wrap:not(.mobile) {
+    padding: 12px;
+  }
+
+  .tablet-layout .frame-wrap:not(.mobile) .stage {
+    overflow: hidden;
+    border-radius: min(var(--urd-radius-control), 12px);
+  }
+
+  /* In Preview the page has the whole window */
+  .tablet-layout:has(> .chrome-restore) .frame-wrap:not(.mobile) {
+    padding: 0;
+  }
+
+  .tablet-layout:has(> .chrome-restore) .frame-wrap:not(.mobile) .stage {
+    border-radius: 0;
   }
 
   /* The update notice: a dot at a word's corner or after it, in the accent. */
@@ -1443,7 +1561,7 @@
     opacity: 0.6;
   }
 
-  /* The Shop group's links to the shop's other parts, one under the other */
+  /* The Store group's links to the shop's other parts, one under the other */
   .shop-links {
     display: grid;
     justify-items: start;
@@ -2969,7 +3087,7 @@
   }
 
   /* The filled buttons that hold quiet words at their end */
-  .zoom-row, .publish-act {
+  .publish-act {
     --urd-color-quiet: var(--urd-color-quiet-field);
   }
 
@@ -3197,52 +3315,8 @@
     word-spacing: var(--urd-small-word);
   }
   /* The Phone device's size menu and the dragged width's chip in the Device cluster. */
-  /* The sizes: plain rows with the size in grey, the current one tinted. */
-  .device-pop { min-width: 18rem; padding: 0.4rem; }
+  .device-pop { min-width: 20rem; padding: 0.4rem; }
   .device-pop .mini-label { padding: 0.3rem 0.6rem 0.2rem; }
-  .tool-pop .device-size:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    justify-content: space-between;
-    width: 100%;
-    padding: 0.45rem 0.6rem;
-    border: 0;
-    border-radius: var(--urd-radius-control);
-    background: transparent;
-    font-size: 0.88rem;
-  }
-  .tool-pop .device-size:hover:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) { background: var(--urd-wash-2); --urd-color-quiet: var(--urd-color-quiet-field); }
-  .tool-pop .device-size.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    color: inherit;
-  }
-  .tool-pop .device-size.active .device-size-px { color: var(--urd-color-accent); }
-  .device-size-px { margin-left: auto; padding-left: 1rem; color: var(--urd-color-quiet); font-size: 0.8rem; font-variant-numeric: tabular-nums; }
-  /* Every size's ratio in a column of its own at the right, so the ratios line up under each other. */
-  .device-ratio { flex: none; min-width: 3.4rem; padding-left: 0.6rem; text-align: right; color: var(--urd-color-quiet); font-size: var(--urd-text-small); font-variant-numeric: tabular-nums; white-space: nowrap; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-  /* The common ratios: a row of chips under their name, the chosen one tinted. */
-  .device-ratios {
-    display: grid;
-    gap: 0.35rem;
-    margin-top: 0.3rem;
-    padding: 0.45rem 0.6rem 0.35rem;
-    border-top: 1px solid var(--urd-wash-3);
-    font-size: 0.85rem;
-  }
-  .device-ratio-chips { display: flex; flex-wrap: wrap; gap: 4px; }
-  .device-own {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    margin-top: 0.3rem;
-    padding: 0.35rem 0.6rem;
-    border-top: 1px solid var(--urd-wash-3);
-    font-size: 0.85rem;
-    border-radius: 0 0 min(var(--urd-radius-control), 12px) min(var(--urd-radius-control), 12px);
-  }
-  .device-own.active { background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent); --urd-color-quiet: var(--urd-color-quiet-chosen); }
-  .device-own > span:first-child { white-space: nowrap; }
-  .device-own-fields { display: inline-flex; align-items: center; gap: 0.3rem; }
   .free-chip {
     display: inline-flex;
     align-items: center;
@@ -3381,22 +3455,11 @@
     color: var(--urd-color-mark);
   }
 
-  /* The zoom's menu: each row its word with its value at the end */
-  .tool-pop .ghost.zoom-row:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {
-    justify-content: space-between;
-    gap: 16px;
-  }
-
-  .zoom-row small,
   .publish-was small {
     color: var(--urd-color-quiet);
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
-  }
-
-  .zoom-pop .tool-pop-row {
-    justify-content: space-between;
   }
 
   /* Publish with its menu: the menu under its right edge with the acts, the rows of what waits and the last publish */
@@ -3414,8 +3477,8 @@
     max-height: min(40rem, calc(calc(100vh / var(--urd-zoom-here)) - 5rem));
   }
 
-  /* In the phone layout's sheet the same rows, which scroll with it */
-  .sheet-body > .publish-pop {
+  /* In the phone layout's sheet and the tablet layout's pop-up the same rows, which scroll with it */
+  :is(.sheet-body, .pop-body) > .publish-pop {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
@@ -3432,7 +3495,7 @@
     overscroll-behavior: contain;
   }
 
-  .sheet-body > .publish-pop > .publish-rows {
+  :is(.sheet-body, .pop-body) > .publish-pop > .publish-rows {
     min-height: 0;
     overflow: visible;
   }
@@ -3519,37 +3582,8 @@
     background: var(--urd-wash-3);
   }
 
-  :is(.tool-pop, .publish-pop) .ghost:hover:not(.active):not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    border-color: transparent;
-  }
-
-  .tool-pop .ghost.active:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    border-color: var(--urd-color-accent);
-    background: color-mix(in srgb, var(--urd-color-accent) 15%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
   :is(.tool-pop, .publish-pop) .mini-label {
     margin: 0 2px 0 6px;
-  }
-
-  .tool-pop-row {
-    display: flex;
-    align-items: center;
-    gap: 2px;
-  }
-
-  .tool-pop-row .ghost:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)){
-    width: auto;
-    justify-content: center;
-  }
-
-  .zoom-readout {
-    font-size: var(--urd-text-body);
-    color: var(--urd-color-quiet);
-    padding: 0 0.3em;
-    min-width: 3.2em;
-    text-align: right;
   }
 
   .loading {

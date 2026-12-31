@@ -1,7 +1,7 @@
 /** The canvas's menu, one at a time: a right click's and a bar's ⋮'s (the APG menu pattern); beside the phone the editor draws it (CanvasBar.svelte). */
 import { ta } from './i18n.js';
 import { adminIcon } from './admin-icons.js';
-import { barButton, phoneBars, phoneLayout } from './canvas-bar.js';
+import { barButton, phoneBars, touchLayout } from './canvas-bar.js';
 
 const post = (msg) => window.parent?.postMessage(msg, location.origin);
 
@@ -181,8 +181,8 @@ export function showContextMenu(el, x, y, label, build, from = null) {
     leaveSoon();
   });
   const onScroll = () => closeContextMenu(false);
-  // In the phone layout the sheet closes as the menu opens, which moves the page under it: a scroll by hand begins with a press outside the menu.
-  const byScroll = !phoneLayout();
+  // In the phone and the tablet layout the sheet closes as the menu opens, which moves the page under it: a scroll by hand begins with a press outside the menu.
+  const byScroll = !touchLayout();
   let wired = false;
   const frame = requestAnimationFrame(() => {
     wired = true;

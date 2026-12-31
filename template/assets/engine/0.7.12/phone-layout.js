@@ -1,4 +1,4 @@
-/** The admin's phone layout on the canvas (urd-admin-layout): the room an open sheet takes, the selection kept in sight over it, and a tap on the page. */
+/** The admin's phone and tablet layout on the canvas (urd-admin-layout): the room an open sheet takes, the selection kept in sight over it, and a tap on the page. */
 
 /** How far above the sheet the selection stands, in px on screen. */
 const OVER_SHEET = 20;
@@ -9,12 +9,13 @@ const TAP_WITHIN = 10;
 let covered = 0;
 let settings = false;
 
-/** What the editor says of its layout: whether it is the phone's, and what an open sheet covers of the page. Returns whether the layout is another than before. */
+/** Sets the editor's layout: whether it is the phone's or the tablet's (`touch`), the phone's alone, and what an open sheet covers. Returns whether it changed. */
 export function setAdminLayout(msg) {
   const body = document.body;
-  const changed = body.classList.contains('urd-admin-phone') !== (msg.phone === true);
-  body.classList.toggle('urd-admin-phone', msg.phone === true);
-  covered = msg.phone === true && msg.covered > 0 ? msg.covered : 0;
+  const layout = { 'urd-admin-touch': msg.touch === true, 'urd-admin-phone': msg.phone === true };
+  const changed = Object.entries(layout).some(([name, on]) => body.classList.contains(name) !== on);
+  for (const [name, on] of Object.entries(layout)) body.classList.toggle(name, on);
+  covered = msg.touch === true && msg.covered > 0 ? msg.covered : 0;
   settings = covered > 0 && msg.settings === true;
   body.classList.toggle('urd-under-sheet', covered > 0);
   body.style.setProperty('--urd-sheet-room', `${covered}px`);

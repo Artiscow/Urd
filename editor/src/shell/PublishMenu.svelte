@@ -43,7 +43,7 @@
     bands={ed.savedAvailable} onuse={(part) => { onclose(); ed.useSaved(part.part); }} whenSaved={ed.whenSaved}
     later={ed.draftsLater} forced={ed.publishForced} ontick={ed.toggleLater} /></div>
 {/if}
-<button type="button" class="ghost publish-act" data-drafts-tab onclick={() => { onclose(); ed.openDrafts({ from: document.querySelector('.save-state') }); }}>{@html ICONS.panel_drafts}<span>{ta('panel.drafts')}</span><DraftsMarks /></button>
+<button type="button" class="ghost publish-act" data-drafts-tab onclick={() => { onclose(); ed.openDrafts({ from: document.querySelector('.save-state, [data-opens-sheet="more"]') }); }}>{@html ICONS.panel_drafts}<span>{ta('panel.drafts')}</span><DraftsMarks /></button>
 {#if publishes.length}
   <hr class="gridmenu-divider" />
   <span class="mini-label publish-head">{ta('publish.publishedHead')}</span>

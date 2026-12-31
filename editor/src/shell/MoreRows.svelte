@@ -1,5 +1,5 @@
 <script>
-  /* «More» in the phone layout's sheet: the person, how the page is shown, Preview, Drafts, Steps, Urd settings and Help, and what the rows open inside the sheet. */
+  /* «More» in the phone layout's sheet and the tablet layout's pop-up: its rows, and with another `view` what one of them opens inside it. */
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { guideUrl, notesUrl } from '../lib/help-links.js';
@@ -10,7 +10,9 @@
   import Row from '../lib/kit/Row.svelte';
   import Tabs from '../lib/kit/Tabs.svelte';
   import StepsList from './StepsList.svelte';
+  import ZoomRows from './ZoomRows.svelte';
   const ed = getContext('urd-editor');
+  let { view } = $props();
 
   const login = $derived(ed.auth?.loggedIn ? (ed.auth.login ?? '') : '');
   const views = $derived([['mobile', ta('lbl.device.mobile')], ['desktop', ta('lbl.device.desktop')]]);
@@ -18,20 +20,25 @@
   /** What rests while a saved draft is looked at. */
   const rests = $derived(ed.looking ? { off: true, press: { disabled: true } } : {});
 
-  /** What fills the screen, or the page alone, opens as the sheet closes. */
+  /** What opens over the page, or the page alone, comes as «More» closes. */
   function leave(open) {
-    ed.closeSheet();
+    ed.closeView();
     open();
   }
+
+  /** In the tablet layout the Drafts window stands by the button that opens «More». */
+  const openDrafts = () => ed.openDrafts({ from: ed.tabletLayout ? document.querySelector('[data-opens-sheet="more"]') : null });
 </script>
 
-{#if ed.sheetView === 'steps'}
+{#if view === 'steps'}
   <div class="sheet-steps"><StepsList /></div>
-{:else if ed.sheetView === 'help'}
+{:else if view === 'zoom'}
+  <ZoomRows onpick={ed.closeView} />
+{:else if view === 'help'}
   <Row label={ta('shortcuts.title')} onpress={() => leave(ed.openShortcuts)} arrow />
   <Row label={ta('shell.guide')} href={guideUrl(ed.pluginEngine, adminLang())} />
   <Row label={ta('shell.whatsNew', { version: ed.pluginEngine })} href={notesUrl(ed.pluginEngine)} />
-{:else if ed.sheetView === 'person'}
+{:else if view === 'person'}
   <div class="person">
     <PersonMark name={login} large />
     <div><b>{login}</b><small>{ta('person.withGitHub')}</small></div>
@@ -41,15 +48,19 @@
   <Coming strong name={ta('person.whoPublishes')} version="v0.7.43" />
 {:else}
   {#if login}
-    <div data-more="person"><Row label={login} onpress={() => ed.openInside('person')} arrow>{#snippet lead()}<PersonMark name={login} />{/snippet}</Row></div>
+    <div data-inside="person"><Row label={login} onpress={() => ed.openInside('person')} arrow>{#snippet lead()}<PersonMark name={login} />{/snippet}</Row></div>
   {/if}
-  <Row label={ta('more.showAs')}><Tabs views tabs={views} value={ed.deviceId} label={ta('more.showAs')} onpick={(id) => (ed.deviceId = id)} /></Row>
+  {#if ed.phoneLayout}<Row label={ta('more.showAs')}><Tabs views tabs={views} value={ed.deviceId} label={ta('more.showAs')} onpick={(id) => (ed.deviceId = id)} /></Row>{/if}
   <Row label={ta('ui.preview')} {...rests} onpress={() => leave(ed.toggleChrome)} arrow />
-  <Row label={ta('panel.drafts')} value={ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'more.newDrafts.one' : 'more.newDrafts', { n: ed.draftsFresh }) : undefined} onpress={() => leave(ed.openDrafts)} arrow />
-  <div data-more="steps"><Row label={ta('shell.steps')} {...rests} onpress={() => ed.openInside('steps')} arrow /></div>
-  <Coming strong name={ta('shell.shop')} version="v1.1" />
-  <Row label={ta('settings.title')} value={ed.updateNotice ? update : undefined} onpress={() => leave(() => (ed.settingsOpen = true))} arrow />
-  <div data-more="help"><Row label={ta('shell.help')} onpress={() => ed.openInside('help')} arrow /></div>
+  <Row label={ta('panel.drafts')} value={ed.draftsFresh ? ta(ed.draftsFresh === 1 ? 'more.newDrafts.one' : 'more.newDrafts', { n: ed.draftsFresh }) : undefined} onpress={() => leave(openDrafts)} arrow />
+  <div data-inside="steps"><Row label={ta('shell.steps')} {...rests} onpress={() => ed.openInside('steps')} arrow /></div>
+  {#if ed.phoneLayout}
+    <Coming strong name={ta('shell.shop')} version="v1.1" />
+    <Row label={ta('settings.title')} value={ed.updateNotice ? update : undefined} onpress={() => leave(() => (ed.settingsOpen = true))} arrow />
+  {:else}
+    <div data-inside="zoom"><Row label={ta('lbl.group.zoom')} value={`${Math.round(ed.scale * 100)}%`} onpress={() => ed.openInside('zoom')} arrow /></div>
+  {/if}
+  <div data-inside="help"><Row label={ta('shell.help')} onpress={() => ed.openInside('help')} arrow /></div>
   {#if ed.auth}
     <MenuDivider />
     <div class="out">

@@ -386,7 +386,7 @@ function onBlockMenu(msg) {
   menuAnchor = msg.rect;
   // A tool of the bar with small panels asks for one group alone, in a small floating menu beside the block whatever the menu's form.
   if (only?.startsWith('fold:')) folds.set('menu', only.slice(5), true);
-  if (only && layoutState.phoneLayout) openDockedAt(only);
+  if (only && layoutState.touchLayout) openDockedAt(only);
   else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else if (menuDocked()) openDockedMenu();
   else blockMenu = menuPlaceFor(msg.rect);
@@ -424,7 +424,7 @@ function openDockedMenu() {
   shellState.activePanel = 'properties';
 }
 
-/** The docked menu at the group a tool of the bar asks for, which has no small panel in the phone layout. */
+/** The docked menu at the group a tool of the bar asks for, which has no small panel in the phone and the tablet layout. */
 async function openDockedAt(only) {
   openDockedMenu();
   await tick();
@@ -449,7 +449,7 @@ function onSectionMenu(msg) {
   if (again) return;
   menuAnchor = msg.rect;
   if (only?.startsWith('fold:')) folds.set('menu', only.slice(5), true);
-  if (only && layoutState.phoneLayout) openDockedAt(only);
+  if (only && layoutState.touchLayout) openDockedAt(only);
   else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), section: true, only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else if (menuDocked()) openDockedMenu();
   else blockMenu = { ...menuPlaceFor(msg.rect, false, true), section: true };

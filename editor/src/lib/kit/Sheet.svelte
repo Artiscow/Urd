@@ -1,13 +1,13 @@
 <script>
-  /* What the phone layout opens: a sheet over the page's lower half, or down from the window's top, or a column at the page's left or right, as `from` says. */
-  // A sheet is held by its tip, named by `tip`: it stands `down` px from its place while a finger holds it (`held`), and `height` is its surface's to give.
+  /* What the phone and the tablet layout open: a sheet over the page's lower half or down from the window's top, or a column at its left or right, as `from` says. */
+  // A sheet is held by its tip, named by `tip`: it stands `down` px from its place while a finger holds it (`held`). A column `over` the page lies on it.
   import { sheetMotion } from '../motion.svelte.js';
   import SheetTip from './SheetTip.svelte';
-  let { from = 'bottom', as = 'aside', tip = '', tall = undefined, height = undefined, down = 0, held = false, hidden = false, onpull = undefined, onend = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  let { from = 'bottom', over = false, as = 'aside', tip = '', tall = undefined, height = undefined, down = 0, held = false, hidden = false, onpull = undefined, onend = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
   const wide = $derived(from === 'left' || from === 'right');
 </script>
 
-<svelte:element this={as} bind:this={el} class="sheet from-{from} {own}" class:held class:hidden {...rest} transition:sheetMotion={{ from, held }}
+<svelte:element this={as} bind:this={el} class="sheet from-{from} {own}" class:over class:held class:hidden {...rest} transition:sheetMotion={{ from, held }}
   style:height={!wide && height ? `${height}px` : undefined} style:translate={!wide && down ? `0 ${down}px` : undefined}>
   {#if from === 'bottom'}<SheetTip label={tip} expanded={tall} {onpull} {onend} />{/if}
   {@render children()}
@@ -63,6 +63,15 @@
     width: 320px;
     border-width: 0 1px 0 0;
     border-color: var(--urd-wash-2);
+  }
+
+  .from-left.over {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    border: solid var(--urd-color-edge);
+    border-width: 0 1px 0 0;
+    box-shadow: var(--urd-shadow-window);
   }
 
   .from-right {

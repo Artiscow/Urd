@@ -548,7 +548,7 @@ export function registerSectionPresets(Urd) {
     labelKey: 'preset.terms.label',
     group: 'Basics',
     groupKey: 'presetGroup.basic',
-    hint: 'The shop\'s terms of sale with the right of withdrawal and its form, to fill in',
+    hint: 'The store\'s terms of sale with the right of withdrawal and its form, to fill in',
     hintKey: 'preset.terms.hint',
     pageOnly: true,
     // No height of its own: the section is as long as the text.
@@ -889,7 +889,7 @@ export function registerSectionPresets(Urd) {
     labelKey: 'preset.products.label',
     group: 'Cards and lists',
     groupKey: 'presetGroup.cards',
-    hint: 'Three hand-built product cards with their own buy link; the Shop preset gives real products with a basket',
+    hint: 'Three hand-built product cards with their own buy link; the Store preset gives real products with a basket',
     hintKey: 'preset.products.hint',
     create: () => {
       const productCard = (x, col, name, price) => {
@@ -925,10 +925,10 @@ export function registerSectionPresets(Urd) {
   /* ---------- Shop ---------- */
 
   Urd.sections.define('shop', {
-    label: 'Shop',
+    label: 'Store',
     shop: true,
     labelKey: 'preset.shop.label',
-    group: 'Shop',
+    group: 'Store',
     groupKey: 'presetGroup.shop',
     hint: 'Real product cards from a product collection, with a basket',
     hintKey: 'preset.shop.hint',
@@ -941,10 +941,10 @@ export function registerSectionPresets(Urd) {
   });
 
   Urd.sections.define('shop-hero', {
-    label: 'Shop hero',
+    label: 'Store hero',
     shop: true,
     labelKey: 'preset.shop-hero.label',
-    group: 'Shop',
+    group: 'Store',
     groupKey: 'presetGroup.shop',
     hint: 'Campaign band: big heading, subtext, CTA and a campaign image',
     hintKey: 'preset.shop-hero.hint',
@@ -965,10 +965,10 @@ export function registerSectionPresets(Urd) {
   });
 
   Urd.sections.define('shop-categories', {
-    label: 'Shop categories',
+    label: 'Store categories',
     shop: true,
     labelKey: 'preset.shop-categories.label',
-    group: 'Shop',
+    group: 'Store',
     groupKey: 'presetGroup.shop',
     hint: 'Four category tiles with image and name; set the link on the image in Properties',
     hintKey: 'preset.shop-categories.hint',
@@ -1003,10 +1003,10 @@ export function registerSectionPresets(Urd) {
   });
 
   Urd.sections.define('shop-trust', {
-    label: 'Shop trust',
+    label: 'Store trust',
     shop: true,
     labelKey: 'preset.shop-trust.label',
-    group: 'Shop',
+    group: 'Store',
     groupKey: 'presetGroup.shop',
     hint: 'Three trust points with icon and text (returns, help, safe ordering)',
     hintKey: 'preset.shop-trust.hint',
@@ -1040,10 +1040,10 @@ export function registerSectionPresets(Urd) {
   });
 
   Urd.sections.define('shop-showcase', {
-    label: 'Shop feature',
+    label: 'Store feature',
     shop: true,
     labelKey: 'preset.shop-showcase.label',
-    group: 'Shop',
+    group: 'Store',
     groupKey: 'presetGroup.shop',
     hint: 'Statement band: big typography, text, CTA and an image on a deep surface',
     hintKey: 'preset.shop-showcase.hint',
@@ -1065,7 +1065,7 @@ export function registerSectionPresets(Urd) {
     label: 'Checkout',
     shop: true,
     labelKey: 'preset.checkout.label',
-    group: 'Shop',
+    group: 'Store',
     groupKey: 'presetGroup.shop',
     hint: 'Order form that sends the basket as an email or to an endpoint',
     hintKey: 'preset.checkout.hint',

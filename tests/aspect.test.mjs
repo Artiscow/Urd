@@ -31,12 +31,13 @@ test('a size off the common ratios is named by its proportions, and a size witho
   assert.equal(aspectText([19.5, 9], (n) => String(n).replace('.', ',')), '19,5:9', 'the numbers in the format given');
 });
 
-test('every size row in the fold-outs has a ratio cell, and both fold-outs offer their common ratios', () => {
-  const src = readFileSync(new URL('../editor/src/shell/TopBar.svelte', import.meta.url), 'utf8');
-  const rows = src.match(/<button type="button" class="ghost device-size"[\s\S]*?<\/button>/g) ?? [];
-  assert.ok(rows.length >= 4, 'the screen and phone rows are found');
-  for (const row of rows) assert.match(row, /class="device-ratio"/, row.slice(0, 120));
-  assert.equal((src.match(/class="device-own"[\s\S]*?<\/div>/g) ?? []).filter((own) => own.includes('class="device-ratio"')).length, 2, 'both own sizes name their ratio');
-  assert.match(src, /@render ratios\('desktop', SCREEN_RATIOS/);
-  assert.match(src, /@render ratios\('mobile', PHONE_RATIOS/);
+test('every size of a view names its ratio, and the desktop and the phone offer their common ratios', () => {
+  const src = readFileSync(new URL('../editor/src/shell/DeviceSizes.svelte', import.meta.url), 'utf8');
+  const row = src.slice(src.indexOf('{#snippet row('), src.indexOf('{/snippet}</MenuRow>'));
+  assert.match(row, /<span class="ratio">\{ratio\}<\/span>/, 'each row through one snippet');
+  assert.deepEqual([...src.matchAll(/@render row\((?:'(\w+)'|(\w)\.id),/g)].map((m) => m[1] ?? m[2]), ['p', 'fill', 'window', 's']);
+  assert.match(src, /@render row\(p\.id,[^\n]*ratioOf\(p\.width, p\.height\)\)/);
+  assert.match(src, /@render row\(s\.id,[^\n]*ratioOf\(s\.width, s\.height\)\)/);
+  assert.match(src, /<span class="ratio">\{ratioOf\(pref\.width, pref\.height\)\}<\/span>/, 'and an own size');
+  assert.match(src, /\{#each phone \? PHONE_RATIOS : SCREEN_RATIOS as r \(r\)\}/);
 });

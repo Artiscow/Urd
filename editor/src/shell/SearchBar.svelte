@@ -1,13 +1,15 @@
 <script>
   /* The search in the top bar: one box that holds the field and grows to hold its list, its tabs, what it finds by kind, and the keys that walk it. */
-  // With `sheet`, the phone layout's form, it comes down from the window's top while it is open, with a tip at its foot that is pushed up to close it.
+  // `sheet` is the phone layout's form, down from the window's top. `trigger` draws the tablet layout's button, with a pop-up at most `max` px high under it.
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { rankLabel } from '$engine/palette-search.js';
   import { rankAny } from '$engine/search-langs.js';
   import { inChrome } from '../lib/chrome-zoom.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
+  import PopUp from '../lib/kit/PopUp.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
   import Sheet from '../lib/kit/Sheet.svelte';
   import Tabs from '../lib/kit/Tabs.svelte';
@@ -16,7 +18,7 @@
   import { canPin } from '../lib/command-palette.js';
   import { SEARCH_TABS, arrangeSearch, matchParts } from '../lib/site-search.js';
   const ed = getContext('urd-editor');
-  let { sheet = false } = $props();
+  let { sheet = false, trigger = undefined, max = 0 } = $props();
 
   let boxEl = $state(null);
   let fieldEl = $state(null);
@@ -35,11 +37,14 @@
   const groups = $derived(open ? arrangeSearch(entries, query, tab, {
     rank: searchLangs.ready ? rankAny : rankLabel, recent: ed.searchRecent, pinned, suggestions: suggest.items,
   }) : []);
+  /** What a pop-up shows, kept while it fades out; the other forms go at once. */
+  let last = { query: '', tab: 'all', groups: [], title: '' };
+  const drawn = $derived(!open && trigger ? last : (last = { query, tab, groups, title: suggest.title }));
   /** What the keys walk: each group's rows, and its way to its tab where it shows only some. */
-  const rows = $derived(groups.flatMap((g) => [...g.items.map((item) => ({ item })), ...(g.more ? [{ more: g.kind, n: g.more }] : [])]));
+  const rows = $derived(drawn.groups.flatMap((g) => [...g.items.map((item) => ({ item })), ...(g.more ? [{ more: g.kind, n: g.more }] : [])]));
 
   /** A group's heading. */
-  const headOf = (g) => (g.id === 'suggest' ? suggest.title : ta(`search.group.${g.id}`));
+  const headOf = (g) => (g.id === 'suggest' ? drawn.title : ta(`search.group.${g.id}`));
   /** The way from «All» to a kind's tab, which names no count. */
   const moreWords = () => ta('search.seeAll');
 
@@ -60,9 +65,9 @@
     tick().then(() => fieldEl?.focus());
   });
 
-  // A press outside the box closes its list.
+  // A press outside the box closes its list; a pop-up answers one itself.
   $effect(() => {
-    if (!open) return;
+    if (!open || trigger) return;
     const onDown = (e) => { if (!boxEl?.contains(e.target)) ed.searchOpen = false; };
     document.addEventListener('pointerdown', onDown, true);
     return () => document.removeEventListener('pointerdown', onDown, true);
@@ -139,22 +144,22 @@
 </script>
 
 {#snippet field()}
-  <SearchField label={ta('search.field')} hint={sheet ? undefined : ta('search.key')} bind:el={fieldEl} bind:value={() => query, (v) => { ed.searchQuery = v; ed.searchOpen = true; }}
+  <SearchField label={ta('search.field')} hint={sheet || trigger ? undefined : ta('search.key')} autofocus={Boolean(trigger)} bind:el={fieldEl} bind:value={() => drawn.query, (v) => { ed.searchQuery = v; ed.searchOpen = true; }}
     role="combobox" aria-autocomplete="list" aria-expanded={open} aria-controls="ss-results" aria-activedescendant={open && rows[marked] ? `ss-row-${marked}` : undefined}
     autocomplete="off" spellcheck="false" onclick={() => (ed.searchOpen = true)} onkeydown={onKey} />
 {/snippet}
 
 {#snippet list()}
-  <Tabs small class="ss-tabs" tabs={SEARCH_TABS.map((id) => [id, ta(`search.tab.${id}`)])} value={tab} label={ta('search.tabs')} onpick={(id) => { ed.searchTab = id; fieldEl?.focus(); }} />
+  <Tabs small class="ss-tabs" tabs={SEARCH_TABS.map((id) => [id, ta(`search.tab.${id}`)])} value={drawn.tab} label={ta('search.tabs')} onpick={(id) => { ed.searchTab = id; fieldEl?.focus(); }} />
   <div class="ss-rows">
     <!-- The field reads the marked option through aria-activedescendant; each group is named by its heading -->
     <div class="ss-results" id="ss-results" role="listbox" aria-label={ta('search.field')}>
-    {#each groups as g (g.id)}
+    {#each drawn.groups as g (g.id)}
       <div class="ss-group" role="group" aria-labelledby={`ss-head-${g.id}`}>
       <p class="ss-head" id={`ss-head-${g.id}`} aria-hidden="true">{headOf(g)}</p>
       {#each g.items as item (item.id)}
         {@const i = rows.findIndex((r) => r.item === item)}
-        {@const parts = matchParts(item.label, query)}
+        {@const parts = matchParts(item.label, drawn.query)}
         {@const isPinned = pinned.includes(item.id)}
         <div class="ss-line" class:marked={i === marked && byPointer} class:key-marked={i === marked && !byPointer}>
           <button type="button" class="ss-row" role="option" aria-selected={i === marked} id={`ss-row-${i}`} data-index={i} tabindex="-1" onpointermove={(e) => pointAt(e, i)} onclick={() => pick(rows[i])}>
@@ -162,7 +167,7 @@
               <span class="ss-label">{parts[0]}<b>{parts[1]}</b>{parts[2]}{#if item.via}<span class="ss-via"> ({item.via})</span>{/if}</span>
               {#if item.place}<small class="ss-place">{item.place}</small>{/if}
             </span>
-            <span class="ss-value">{query.trim() ? (item.value ?? '') : ta(`search.kind.${item.kind}`)}</span>
+            <span class="ss-value">{drawn.query.trim() ? (item.value ?? '') : ta(`search.kind.${item.kind}`)}</span>
           </button>
           <!-- A pin writes the entry into the site's shared shortcuts, shown first for everyone who edits the site; it is the pointer's alone -->
           {#if item.pin && ed.siteDraft && (isPinned || canPin(item.id))}
@@ -182,7 +187,7 @@
     {/each}
     </div>
     <!-- One status line stands while the list is open, so a screen reader reads its words as they come -->
-    <p class="ss-none" role="status">{groups.length ? '' : query.trim() ? ta('search.none') : ta('search.empty')}</p>
+    <p class="ss-none" role="status">{drawn.groups.length ? '' : drawn.query.trim() ? ta('search.none') : ta('search.empty')}</p>
   </div>
 {/snippet}
 
@@ -195,6 +200,14 @@
       </div>
     </Sheet>
   {/if}
+{:else if trigger}
+  <PopUp {trigger} width={440} {max} fades bar caret aria-label={ta('search.field')} stepBack={() => { ed.searchOpen = false; return true; }}
+    bind:open={() => open, (on) => (ed.searchOpen = on)}>
+    <div class="ss-sheet" bind:this={boxEl}>
+      <div class="ss-top">{@render field()}<Button kind="outlined" onclick={() => (ed.searchOpen = false)}>{ta('ui.close')}</Button></div>
+      {@render list()}
+    </div>
+  </PopUp>
 {:else}
   <!-- The slot in the bar holds one box: the field, and the list it grows to hold while open -->
   <div class="ss" bind:this={boxEl} class:left={ed.searchPlace === 'left'}>
@@ -278,6 +291,17 @@
 
   .ss-sheet > :global(:first-child) {
     margin: 0 8px;
+  }
+
+  /* The tablet layout's field with «Close» after it */
+  .ss-top {
+    display: flex;
+    gap: 8px;
+    padding-top: 2px;
+  }
+
+  .ss-top > :global(.search-field) {
+    flex: 1;
   }
 
   .ss-rows {

@@ -52,6 +52,10 @@
     opacity: 0.7;
   }
 
+  :global([data-admin-touch='on']) .phone-dock-tab {
+    width: 44px;
+  }
+
   .phone-dock-tab:hover {
     opacity: 1;
   }

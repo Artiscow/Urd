@@ -1,5 +1,5 @@
 <script>
-  /* A button with words, raised where it is plain, on the accent or on the removal's red, and flat where it is outlined or quiet (`kind`). */
+  /* A button with words, by its `kind`: raised where it is plain, on the accent or the removal's red, flat where outlined or quiet, sunk as the `field` it opens. */
   // An icon stands before the words or after them, `start` puts them at the left, and `armed` is a removal that waits for its second press.
   let { kind = 'plain', icon = '', iconAfter = '', count = 0, lead = undefined, start = false, small = false, round = false, armed = false, pressed = undefined, expanded = undefined, href = undefined, files = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
 </script>
@@ -130,6 +130,23 @@
 
   .btn:is(.btn-outlined, .btn-quiet):hover {
     background: var(--urd-wash-2);
+  }
+
+  .btn-field {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    justify-content: flex-start;
+    font-weight: 400;
+    color: var(--urd-color-quiet);
+    background: var(--urd-color-well);
+    border-color: var(--urd-color-edge);
+    box-shadow: var(--urd-shadow-sunk);
+    cursor: text;
+  }
+
+  .btn.btn-field:hover {
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    color: var(--urd-color-text);
+    background: var(--urd-color-well);
   }
 
   .btn.btn:is([aria-pressed='true'], [aria-expanded='true']) {

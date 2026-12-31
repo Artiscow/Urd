@@ -26,7 +26,7 @@ const { pageState } = await import('../editor/src/state/page.svelte.js');
 const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { searchState } = await import('../editor/src/state/search.svelte.js');
 const { layoutState } = await import('../editor/src/state/layout.svelte.js');
-const { phoneState } = await import('../editor/src/state/phone.svelte.js');
+const { touchState } = await import('../editor/src/state/touch.svelte.js');
 const { previewState } = await import('../editor/src/state/preview.svelte.js');
 const { menuDocked } = await import('../editor/src/menu/state.svelte.js');
 const { liftSiteFile } = await import('$engine/migrate.js');
@@ -41,7 +41,7 @@ function inWindow(width, height) {
   Object.assign(page, { clientWidth: width, clientHeight: height });
   layoutState.read();
   previewState.frameH = height - 120;
-  phoneState.closeSheet();
+  touchState.closeSheet();
   searchState.searchOpen = false;
 }
 const body = () => render(App).body;
@@ -72,24 +72,24 @@ test('the phone layout has a top bar of five things, six destinations along the 
 
 test('a destination opens as a sheet over the page, marked in the tab bar, and a second press on it closes it', () => {
   inWindow(390, 844);
-  phoneState.toggleDestination('content');
+  touchState.toggleDestination('content');
   let html = body();
   assert.match(html, /<aside class="sheet from-bottom/);
   assert.match(sheet(html), /class="kit sheet-tip[^"]*" aria-label="sheet\.tip"/, 'held by its tip');
   assert.match(sheet(html), /<h2[^>]*>(?:<!---->)*shell\.content</);
   assert.doesNotMatch(sheet(html), /aria-label="ui\.close"|column-fold/, 'no cross, no «Fold»');
   assert.match(tabBar(html), /class="tab-dest[^"]*\bactive\b[^"]*" aria-expanded="true" data-opens-sheet="content"/);
-  phoneState.toggleDestination('site');
-  assert.equal(phoneState.sheetOf, 'site', 'another takes its place');
-  phoneState.toggleDestination('site');
-  assert.equal(phoneState.sheetOf, null);
+  touchState.toggleDestination('site');
+  assert.equal(touchState.sheetOf, 'site', 'another takes its place');
+  touchState.toggleDestination('site');
+  assert.equal(touchState.sheetOf, null);
   html = body();
   assert.doesNotMatch(html, /<aside/);
 });
 
 test('«More» holds the person, the page\'s view, Preview, Drafts, Steps, what comes later, Urd settings and Help, with «Log out» last and not on the red', () => {
   inWindow(390, 844);
-  phoneState.toggleView('more');
+  touchState.toggleView('more');
   const more = sheet(body());
   inOrder(more, ['kari', 'more.showAs', 'ui.preview', 'panel.drafts', 'shell.steps', 'shell.shop', 'settings.title', 'shell.help', 'ui.signOut']);
   const shop = between(more, 'shell.shop', 'settings.title');
@@ -125,111 +125,111 @@ test('Preview: the focus goes to «Back to editing» and from there to what open
 
 test('Steps, Help and the person open inside the sheet with «More» over the name, the way back', () => {
   inWindow(390, 844);
-  phoneState.toggleView('more');
-  phoneState.openInside('help');
+  touchState.toggleView('more');
+  touchState.openInside('help');
   let html = sheet(body());
   assert.match(html, /column-back[^>]*>[^]*?shell\.more[^]*?<h2[^>]*>(?:<!---->)*shell\.help</);
   inOrder(html, ['shortcuts.title', 'shell.guide', 'shell.whatsNew']);
-  assert.equal(phoneState.sheetOf, 'more', 'still More\'s sheet');
-  phoneState.backToMore();
-  assert.equal(phoneState.sheetView, 'more');
-  phoneState.openInside('person');
+  assert.equal(touchState.sheetOf, 'more', 'still More\'s sheet');
+  touchState.stepOut();
+  assert.equal(touchState.sheetView, 'more');
+  touchState.openInside('person');
   html = sheet(body());
   inOrder(html, ['person.withGitHub', 'person.alsoHere', 'coming.afterV1', 'person.profile', 'person.whoPublishes']);
   assert.match(html, /href="https:\/\/github\.com\/kari"/);
-  phoneState.openInside('steps');
+  touchState.openInside('steps');
   assert.match(sheet(body()), /<h2[^>]*>(?:<!---->)*shell\.steps</);
-  phoneState.toggleView('more');
-  assert.equal(phoneState.sheetOf, null, 'a press on More closes its sheet from inside too');
+  touchState.toggleView('more');
+  assert.equal(touchState.sheetOf, null, 'a press on More closes its sheet from inside too');
 });
 
 test('in a wide window a destination stands at the left with a cross, and Publish at the right without', () => {
   inWindow(830, 390);
-  phoneState.toggleDestination('content');
+  touchState.toggleDestination('content');
   let html = body();
   assert.match(html, /<aside class="sheet from-left/);
   assert.match(sheet(html), /aria-label="ui\.close"/);
   assert.doesNotMatch(sheet(html), /sheet-tip/);
-  assert.equal(phoneState.statusCovered, false, 'the status line stands beside it');
-  phoneState.toggleView('publish');
+  assert.equal(touchState.statusCovered, false, 'the status line stands beside it');
+  touchState.toggleView('publish');
   html = body();
   assert.match(html, /<aside class="sheet from-right/);
   assert.match(sheet(html), /publish\.now/);
   assert.doesNotMatch(sheet(html), /aria-label="ui\.close"/);
-  assert.equal(phoneState.statusCovered, true);
+  assert.equal(touchState.statusCovered, true);
 });
 
 test('an open sheet and the search cover the status line, and it is seen again when they close', () => {
   inWindow(390, 844);
-  assert.equal(phoneState.statusCovered, false);
-  phoneState.toggleView('publish');
-  assert.equal(phoneState.statusCovered, true);
-  phoneState.closeSheet();
-  assert.equal(phoneState.statusCovered, false);
+  assert.equal(touchState.statusCovered, false);
+  touchState.toggleView('publish');
+  assert.equal(touchState.statusCovered, true);
+  touchState.closeSheet();
+  assert.equal(touchState.statusCovered, false);
   searchState.searchOpen = true;
-  assert.equal(phoneState.statusCovered, true);
+  assert.equal(touchState.statusCovered, true);
   assert.match(body(), /<div class="sheet from-top/);
   searchState.searchOpen = false;
 });
 
 test('in a low window both bars slide away as the page is scrolled down, never under a sheet, and come back with the focus', () => {
   inWindow(320, 256);
-  phoneState.showBars();
-  phoneState.pageScrolled({ top: 0, max: 2000 });
-  phoneState.pageScrolled({ top: 120, max: 2000 });
-  assert.equal(phoneState.barsAway, true);
+  touchState.showBars();
+  touchState.pageScrolled({ top: 0, max: 2000 });
+  touchState.pageScrolled({ top: 120, max: 2000 });
+  assert.equal(touchState.barsAway, true);
   const html = body();
   assert.match(html, /<header class="phone-bar[^"]*\baway\b/);
   assert.match(html, /<nav class="tab-bar[^"]*\baway\b/);
-  phoneState.toggleView('more');
-  assert.equal(phoneState.barsAway, false);
-  phoneState.closeSheet();
-  phoneState.showBars();
-  assert.equal(phoneState.barsAway, false);
+  touchState.toggleView('more');
+  assert.equal(touchState.barsAway, false);
+  touchState.closeSheet();
+  touchState.showBars();
+  assert.equal(touchState.barsAway, false);
   assert.match(topBar(body()), /phone-publish[^>]*aria-label="ui\.publish"/, 'Publish without its word keeps its name');
   inWindow(390, 844);
-  phoneState.pageScrolled({ top: 0, max: 2000 });
-  phoneState.pageScrolled({ top: 120, max: 2000 });
-  assert.equal(phoneState.barsAway, false, 'a window with room for the page keeps them');
+  touchState.pageScrolled({ top: 0, max: 2000 });
+  touchState.pageScrolled({ top: 120, max: 2000 });
+  assert.equal(touchState.barsAway, false, 'a window with room for the page keeps them');
 });
 
 test('a tap on a block opens its settings, and the next tap, one in its words or on the bare page closes them', () => {
   inWindow(390, 844);
-  phoneState.pageTapped({ blockId: 'b1' });
+  touchState.pageTapped({ blockId: 'b1' });
   assert.equal(shellState.activePanel, 'properties');
-  assert.equal(phoneState.sheetOf, 'design', 'Design is marked');
-  phoneState.pageTapped({ blockId: 'b2' });
+  assert.equal(touchState.sheetOf, 'design', 'Design is marked');
+  touchState.pageTapped({ blockId: 'b2' });
   assert.equal(shellState.activePanel, 'properties', 'another block: its settings');
-  phoneState.pageTapped({ blockId: 'b2', again: true });
+  touchState.pageTapped({ blockId: 'b2', again: true });
   assert.equal(shellState.activePanel, null);
-  phoneState.pageTapped({ blockId: 'b2', again: true });
+  touchState.pageTapped({ blockId: 'b2', again: true });
   assert.equal(shellState.activePanel, 'properties');
-  phoneState.pageTapped({ blockId: 'b2', again: true, writing: true });
+  touchState.pageTapped({ blockId: 'b2', again: true, writing: true });
   assert.equal(shellState.activePanel, null, 'writing has the page for itself');
-  phoneState.pageTapped({ blockId: 'b2', again: true, writing: true });
+  touchState.pageTapped({ blockId: 'b2', again: true, writing: true });
   assert.equal(shellState.activePanel, null);
-  phoneState.toggleDestination('content');
-  phoneState.pageTapped({ blockId: null });
-  assert.equal(phoneState.sheetOf, 'content', 'a tap on the bare page leaves a destination open');
-  phoneState.pageTapped({ blockId: 'b2', menu: true });
-  assert.equal(phoneState.sheetOf, null, '«More» on the bar: the menu alone');
+  touchState.toggleDestination('content');
+  touchState.pageTapped({ blockId: null });
+  assert.equal(touchState.sheetOf, 'content', 'a tap on the bare page leaves a destination open');
+  touchState.pageTapped({ blockId: 'b2', menu: true });
+  assert.equal(touchState.sheetOf, null, '«More» on the bar: the menu alone');
   inWindow(830, 390);
-  phoneState.pageTapped({ blockId: 'b2' });
-  phoneState.pageTapped({ blockId: 'b2', menu: true });
+  touchState.pageTapped({ blockId: 'b2' });
+  touchState.pageTapped({ blockId: 'b2', menu: true });
   assert.equal(shellState.activePanel, 'properties', 'beside the page the settings take none of the menu\'s room, and stay');
   inWindow(1280, 800);
-  phoneState.pageTapped({ blockId: 'b1' });
+  touchState.pageTapped({ blockId: 'b1' });
   assert.notEqual(shellState.activePanel, 'properties', 'on a computer a click opens nothing by itself');
 });
 
 test('a sheet a finger lets go of to close is no longer held, so it slides out from where it stands', () => {
   inWindow(390, 844);
-  phoneState.toggleDestination('content');
-  phoneState.pullSheet(260);
-  assert.equal(phoneState.sheetHeld, true);
-  assert.equal(phoneState.sheetBox.down, 260);
-  phoneState.endPull(260);
-  assert.deepEqual([phoneState.sheetOf, phoneState.sheetHeld, phoneState.sheetBox.down], [null, false, 260]);
+  touchState.toggleDestination('content');
+  touchState.pullSheet(260);
+  assert.equal(touchState.sheetHeld, true);
+  assert.equal(touchState.sheetBox.down, 260);
+  touchState.endPull(260);
+  assert.deepEqual([touchState.sheetOf, touchState.sheetHeld, touchState.sheetBox.down], [null, false, 260]);
 });
 
 test('«Text size» zooms the search once: its sheet stands outside the top bar, and in that bar the page\'s name gives way', () => {
@@ -240,7 +240,7 @@ test('«Text size» zooms the search once: its sheet stands outside the top bar,
   assert.doesNotMatch(topBar(html), /class="sheet/);
   searchState.searchOpen = false;
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
-  assert.match(css, /\.phone-bar > \.phone-page \{[^}]*flex: 0 1 auto;/);
+  assert.match(css, /:is\(\.phone-bar, \.tablet-bar\) > \.phone-page \{[^}]*flex: 0 1 auto;/);
   assert.match(css, /\.phone-bar > \.phone-publish \{[^}]*flex: none;/);
 });
 
@@ -257,18 +257,18 @@ test('no word in the bar along the bottom is broken or laid over another, and a 
 
 test('the canvas is told what the sheet covers, and the forms that need width give way without the choice being changed', () => {
   inWindow(390, 844);
-  assert.deepEqual(phoneState.canvasLayout, { phone: true, covered: 0, settings: false });
-  phoneState.pageTapped({ blockId: 'b1' });
-  assert.equal(phoneState.canvasLayout.settings, true);
-  assert.ok(phoneState.canvasLayout.covered > 200);
+  assert.deepEqual(touchState.canvasLayout, { touch: true, phone: true, covered: 0, settings: false });
+  touchState.pageTapped({ blockId: 'b1' });
+  assert.equal(touchState.canvasLayout.settings, true);
+  assert.ok(touchState.canvasLayout.covered > 200);
   assert.equal(menuDocked(), true, 'an element\'s menu stands in the sheet');
   assert.deepEqual([shellState.collectionsForm, shellState.pageSettingsForm, shellState.csvPreviewForm], ['drill', 'step', 'panel']);
   assert.deepEqual([shellState.collectionsLayout, shellState.pageSettingsPref, shellState.csvPreviewPref], ['table', 'table', 'table']);
   inWindow(830, 390);
-  phoneState.pageTapped({ blockId: 'b1' });
-  assert.equal(phoneState.canvasLayout.covered, 0, 'beside the page nothing covers it');
+  touchState.pageTapped({ blockId: 'b1' });
+  assert.equal(touchState.canvasLayout.covered, 0, 'beside the page nothing covers it');
   inWindow(1280, 800);
-  assert.deepEqual(phoneState.canvasLayout, { phone: false, covered: 0, settings: false });
+  assert.deepEqual(touchState.canvasLayout, { touch: false, phone: false, covered: 0, settings: false });
   assert.deepEqual([shellState.collectionsForm, shellState.pageSettingsForm, shellState.csvPreviewForm], ['table', 'table', 'table']);
 });
 
@@ -306,42 +306,46 @@ test('the canvas: the layout is set on the page, and the room under the sheet wi
   const classes = new Set();
   const vars = new Map();
   globalThis.document = { body: { classList: { contains: (c) => classes.has(c), toggle: (c, on) => (on ? classes.add(c) : classes.delete(c)) }, style: { setProperty: (k, v) => vars.set(k, v) } } };
-  assert.equal(setAdminLayout({ phone: true, covered: 420, settings: true }), true, 'another layout: the bars are drawn anew');
-  assert.deepEqual([...classes].sort(), ['urd-admin-phone', 'urd-under-sheet']);
+  assert.equal(setAdminLayout({ touch: true, phone: true, covered: 420, settings: true }), true, 'another layout: the bars are drawn anew');
+  assert.deepEqual([...classes].sort(), ['urd-admin-phone', 'urd-admin-touch', 'urd-under-sheet']);
   assert.equal(vars.get('--urd-sheet-room'), '420px');
-  assert.equal(setAdminLayout({ phone: true, covered: 0, settings: false }), false);
-  assert.deepEqual([...classes], ['urd-admin-phone']);
+  assert.equal(setAdminLayout({ touch: true, phone: true, covered: 0, settings: false }), false);
+  assert.deepEqual([...classes].sort(), ['urd-admin-phone', 'urd-admin-touch']);
   assert.equal(vars.get('--urd-sheet-room'), '0px');
-  assert.equal(setAdminLayout({ phone: false, covered: 420 }), true);
+  assert.equal(setAdminLayout({ touch: true, phone: false, covered: 500, settings: true }), true, 'the tablet\'s, which has a sheet too');
+  assert.deepEqual([...classes].sort(), ['urd-admin-touch', 'urd-under-sheet']);
+  assert.equal(setAdminLayout({ touch: false, phone: false, covered: 420 }), true);
   assert.deepEqual([...classes], [], 'on a computer no sheet covers the page');
   globalThis.document = kept;
 });
 
-test('the canvas: in the phone layout the bars are drawn at one size, whatever «Toolbar size» says', async () => {
-  const { barSize } = await engineImport('canvas-bar.js');
+test('the canvas: in the phone and the tablet layout the bars are drawn at a finger\'s size in their short form, whatever «Toolbar» says', async () => {
+  const { barForm, barSize } = await engineImport('canvas-bar.js');
   const kept = globalThis.document;
-  let phone = false;
-  globalThis.document = { body: { classList: { contains: (c) => phone && c === 'urd-admin-phone' } } };
+  let touch = false;
+  globalThis.document = { body: { classList: { contains: (c) => touch && c === 'urd-admin-touch' } } };
   store.set('urd-toolbar-size', 'small');
+  store.set('urd-block-toolbar', 'full');
   try {
-    assert.equal(barSize(), 'small');
-    phone = true;
-    assert.equal(barSize(), 'regular');
+    assert.deepEqual([barForm(), barSize()], ['full', 'small']);
+    touch = true;
+    assert.deepEqual([barForm(), barSize()], ['short', 'touch']);
   } finally {
     globalThis.document = kept;
     store.delete('urd-toolbar-size');
+    store.delete('urd-block-toolbar');
   }
 });
 
 test('the canvas: in the phone layout a pressed block\'s bar is its name, «Design» and «More», every part 44 px, and no other bar shows', () => {
   const bar = readFileSync(new URL('block-bar.js', ENGINE_DIR), 'utf8');
-  assert.match(bar, /if \(phoneLayout\(\)\) return drawPhoneBar\(block, act\);/);
+  assert.match(bar, /if \(phoneLayout\(\) \|\| \(phone && touchLayout\(\)\)\) return drawPhoneBar\(block, act\);/, 'on the phone\'s page in the tablet layout too');
   const drawn = bar.slice(bar.indexOf('function drawPhoneBar'), bar.indexOf('\n}\n', bar.indexOf('function drawPhoneBar')));
   assert.deepEqual([...drawn.matchAll(/act\.(\w+)/g)].map((m) => m[1]), ['up', 'look', 'menu']);
   assert.match(drawn, /grip: null/);
   const css = readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8');
   assert.ok(/\.urd-bar-phone \.urd-bar-body \{\s*height: 44px;/.test(css));
   assert.ok(/\.urd-bar-phone button \{\s*height: 100%;\s*min-width: 44px;/.test(css));
-  assert.ok(/\.urd-admin-phone \.urd-ctx-item \{\s*min-height: 44px;/.test(css), 'the menu\'s rows');
-  assert.ok(/\.urd-admin-phone \.urd-section-toolbar button \{\s*height: 44px;\s*min-width: 44px;/.test(css), 'the section\'s tools');
+  assert.ok(/\.urd-admin-touch \.urd-ctx-item \{\s*min-height: 44px;/.test(css), 'the menu\'s rows');
+  assert.ok(/\.urd-section-toolbar\.urd-bar-size-touch button \{\s*height: 44px;\s*min-width: 44px;/.test(css), 'the section\'s tools');
 });

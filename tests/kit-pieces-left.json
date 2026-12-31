@@ -77,7 +77,7 @@
   "shell/SearchBar.svelte": { "button": 2, "opens": ["ss-box", "ss-results"] },
   "shell/SetupWizard.svelte": { "opens": ["setup-card"] },
   "shell/StepsList.svelte": { "button": 2 },
-  "shell/TopBar.svelte": { "button": 9, "opens": ["tool-pop device-pop", "tool-pop zoom-pop", "tool-pop publish-pop"] },
+  "shell/TopBar.svelte": { "button": 1, "opens": ["tool-pop device-pop", "tool-pop", "tool-pop publish-pop"] },
   "shell/UndoButtons.svelte": { "opens": ["tool-pop steps-pop"] },
   "preview-edit.js, in the engine": { "button": 19, "field": 2, "opens": ["urd-layout-menu", "urd-add-block-menu", "urd-abm-pane", "urd-preset-menu", "urd-hidden-list"] }
 }

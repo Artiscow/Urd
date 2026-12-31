@@ -33,7 +33,8 @@
   import Rail from './shell/Rail.svelte';
   import PhoneBar from './shell/PhoneBar.svelte';
   import TabBar from './shell/TabBar.svelte';
-  import PhoneMore from './shell/PhoneMore.svelte';
+  import TabletBar from './shell/TabletBar.svelte';
+  import MoreRows from './shell/MoreRows.svelte';
   import PublishMenu from './shell/PublishMenu.svelte';
   import CollectionHeading from './panels/collections/CollectionHeading.svelte';
   import DestTabs from './shell/DestTabs.svelte';
@@ -44,7 +45,7 @@
   import { previewState } from './state/preview.svelte.js';
   import { shellState } from './state/shell.svelte.js';
   import { layoutState } from './state/layout.svelte.js';
-  import { phoneState, MORE_VIEWS } from './state/phone.svelte.js';
+  import { touchState } from './state/touch.svelte.js';
   import { siteState } from './state/site.svelte.js';
   import { pageState } from './state/page.svelte.js';
   import { collectionsState } from './state/collections.svelte.js';
@@ -65,7 +66,7 @@
   import { draftsState } from './state/drafts.svelte.js';
   import { keepScroll } from './lib/scroll-place.js';
 
-  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState, paletteState, searchState, layoutState, phoneState];
+  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState, paletteState, searchState, layoutState, touchState];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   /** The side panel's place: per block or section in the docked menu, per open collection, per page in stepped page settings, else the panel; none until drawn. */
@@ -124,17 +125,20 @@
   });
   /** The two columns name the open collection in the panel's heading (panels/collections/CollectionHeading.svelte). */
   const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
-  /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views have names of theirs, and the settings the block's. */
-  const headTitle = $derived(ed.phoneLayout && ed.activePanel === 'properties' ? (ed.selectedBlock ? ed.blockLabel(ed.selectedBlock.type) : ta('lbl.section')) : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ta('person.signedInAs', { login: ed.auth?.login ?? '' }) : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views have names of theirs, and a sheet of settings the block's. */
+  const headTitle = $derived(ed.touchLayout && ed.activePanel === 'properties' ? (ed.selectedBlock ? ed.blockLabel(ed.selectedBlock.type) : ta('lbl.section')) : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ta('person.signedInAs', { login: ed.auth?.login ?? '' }) : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
   /** What the panel says of itself behind its «?». */
   const headHelp = $derived(!ed.sheetView && ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
-  /** What stands at the head's end: «Fold» on a pinned panel or «Keep open» on one that lies over the page; in the phone layout a cross on what stands at the left. */
-  const headEnd = $derived(ed.phoneLayout ? (ed.opensBeside && ed.sheetView !== 'publish' ? { onclose: ed.closeSheet } : {})
+  /** Whether the tablet layout's sheet stands open, which holds the settings of the selection; its panels lie over the page beside the rail. */
+  const tabletSheet = $derived(ed.tabletLayout && ed.activePanel === 'properties');
+  /** What ends the head: «Fold» on a pinned panel, «Keep open» on one over the page, «Close» in the tablet layout, and a cross on what stands at the phone's left. */
+  const headEnd = $derived(ed.tabletLayout ? (tabletSheet ? {} : { onclose: ed.closeSheet, inWords: true })
+    : ed.phoneLayout ? (ed.opensBeside && ed.sheetView !== 'publish' ? { onclose: ed.closeSheet } : {})
     : ed.panelPinned ? { onfold: ed.closePanel } : { onkeep: () => (ed.panelPinned = true) });
-  /** The edge what opens in the phone layout stands at: the window's foot, or in a wide window a side, Publish at the right. */
-  const comesFrom = $derived(!ed.opensBeside ? 'bottom' : ed.sheetView === 'publish' ? 'right' : 'left');
-  /** A view inside «More», with the way back over its name. */
-  const innerView = $derived(MORE_VIEWS.includes(ed.sheetView));
+  /** The edge what opens over the page stands at: the window's foot, or a side, Publish's in the phone layout the right. */
+  const comesFrom = $derived(ed.tabletLayout ? (tabletSheet ? 'bottom' : 'left') : !ed.opensBeside ? 'bottom' : ed.sheetView === 'publish' ? 'right' : 'left');
+  /** A mouse's rest opens a panel over the page in the tablet layout too, and it stays while the mouse is on it. */
+  const rests = $derived(ed.tabletLayout && !tabletSheet ? { onpointerenter: ed.restKeep, onpointerleave: ed.restOff, onpointerdown: ed.holdPanel, onfocusin: ed.holdPanel } : {});
   onMount(() => { ed.init(); });
 </script>
 
@@ -185,32 +189,34 @@
 
 <svelte:window onkeydown={ed.onKeydown} onpointerdown={ed.onPointerdownWindow} />
 
-<div class="editor" class:phone-layout={ed.phoneLayout} data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
+<div class="editor" class:phone-layout={ed.phoneLayout} class:tablet-layout={ed.tabletLayout} data-fold={Object.keys(ed.folded).filter((key) => ed.folded[key]).join(' ')}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
     <Button kind="accent" round class="chrome-restore" icon={ICONS.pencil} onclick={ed.toggleChrome}>{ta('ui.backToEditing')}</Button>
   {/if}
 
-  {#if ed.phoneLayout}<PhoneBar />{:else}<TopBar />{/if}
+  {#if ed.phoneLayout}<PhoneBar />{:else if ed.tabletLayout}<TabletBar />{:else}<TopBar />{/if}
 
   {#if ed.site}
     <div class="workspace">
       <!-- Clean view hides the rail and the panel rather than unmounting them, so the folds keep their open state. -->
       {#if !ed.phoneLayout}<Rail />{/if}
 
-      {#if ed.phoneLayout}
-        <!-- In the phone layout a sheet over the page's lower half, or a column beside the page in a wide window, holding a panel or one of the layout's own views -->
+      {#if ed.touchLayout}
+        <!-- A panel, or one of the phone layout's own views, in a sheet over the page's lower half or a column at its side; in the tablet layout one takes the other's place -->
         {#if ed.activePanel || ed.sheetView}
-          <Sheet hidden={!ed.chromeVisible} from={comesFrom} tip={ta('sheet.tip')} tall={ed.sheetTall} height={ed.sheetBox.height} down={ed.sheetBox.down} held={ed.sheetHeld}
-            onpull={ed.pullSheet} onend={ed.endPull} bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={headTitle}>
-            <PanelHead name={headTitle} help={headHelp} back={innerView ? { name: ta('shell.more'), go: ed.backToMore } : undefined} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
+          {#key ed.tabletLayout && comesFrom}
+          <Sheet hidden={!ed.chromeVisible} from={comesFrom} over={ed.tabletLayout} tip={ta('sheet.tip')} tall={ed.sheetTall} height={ed.sheetBox.height} down={ed.sheetBox.down} held={ed.sheetHeld}
+            onpull={ed.pullSheet} onend={ed.endPull} bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={headTitle} {...rests}>
+            <PanelHead name={headTitle} help={headHelp} back={ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
             {#if ed.activePanel}<DestTabs />{/if}
             <ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>
-              {#if ed.sheetView === 'publish'}<div class="publish-pop"><PublishMenu onclose={ed.closeSheet} /></div>
-              {:else if ed.sheetView}<PhoneMore />
+              {#if ed.sheetView === 'publish'}<div class="publish-pop"><PublishMenu onclose={ed.closeView} /></div>
+              {:else if ed.sheetView}<MoreRows view={ed.sheetView} />
               {:else}{@render panelBody()}{/if}
             </ScrollArea>
           </Sheet>
+          {/key}
         {/if}
       {:else if ed.activePanel}
         <!-- A panel pinned beside the page, or lying over it while the pointer rests on its destination -->
@@ -237,11 +243,11 @@
       <div class="stage-area">
         <PreviewStage />
         <!-- The live phone beside the desktop canvas, in the desktop view only; not in Clean view, while a saved draft is looked at, or under a stage table -->
-        {#if ed.livePhoneOn && !ed.phoneLayout && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
+        {#if ed.livePhoneBeside && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
           <LazyPart name="LivePhone" />
         {/if}
         <!-- The blocks in phone order at the stage's right edge, in the phone view and on the desktop while Design's Phone tab is open -->
-        {#if ed.chromeVisible && !ed.phoneLayout && !stageTable && (ed.viewMode === 'mobile' || ed.activePanel === 'phone')}
+        {#if ed.chromeVisible && !ed.phoneLayout && !stageTable && (ed.phoneInView || ed.activePanel === 'phone')}
           <PhoneDock />
         {/if}
         {#if ed.csvImport?.view === 'table' && ed.chromeVisible}
@@ -334,7 +340,7 @@
   <LazyPart name="SetupWizard" when={ed.showSetup} />
 
   {#if ed.status}
-    <div class="toast" class:ok={ed.statusKind === 'ok'} class:error={ed.statusKind === 'error'}>
+    <div class="toast" class:ok={ed.statusKind === 'ok'} class:error={ed.statusKind === 'error'} style:--status-over={ed.statusOver ? `${ed.statusOver}px` : undefined}>
       <span>{ed.status}</span>
       {#if ed.statusAction}
         <!-- The one action the status offers, such as «Undo» after a delete of several entries -->

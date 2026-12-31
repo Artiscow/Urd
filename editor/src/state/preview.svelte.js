@@ -15,7 +15,7 @@ import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
 import { pageState } from './page.svelte.js';
-import { phoneState } from './phone.svelte.js';
+import { touchState } from './touch.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { draftsState } from './drafts.svelte.js';
@@ -155,7 +155,10 @@ let canvasPlaceTimer = 0;
 
 let device = $derived(layoutState.phoneLayout
   ? { id: phoneShows, width: phoneShows === 'mobile' ? (frameW || phoneTarget.width) : SMALL_DESKTOP_W, height: null, viewport: phoneShows }
-  : freeWidth
+  // The tablet layout's Desktop is the site at the window's width, as a visitor with that window sees it.
+  : layoutState.tabletLayout && deviceId === 'desktop'
+  ? { id: 'desktop', width: layoutState.windowW, height: null, viewport: 'desktop' }
+  : freeWidth && !layoutState.tabletLayout
   ? { id: 'free', width: freeWidth, height: null, viewport: 'desktop' }
   : devices.find((d) => d.id === deviceId) ?? devices[0]);
 
@@ -194,8 +197,11 @@ function stepZoom(dir) {
   zoomMode = 'manual';
 }
 
+/** Whether the canvas shows the phone view: not as the tablet layout's Desktop, in a window as narrow as a phone's page. */
+const phoneInView = $derived(viewMode === 'mobile' && !(layoutState.tabletLayout && deviceId === 'desktop'));
+
 /** Whether the page stands in a drawn phone: in the phone view, but not in the phone layout, where it fills the room between the bars. */
-const phoneFrame = $derived(viewMode === 'mobile' && !layoutState.phoneLayout);
+const phoneFrame = $derived(phoneInView && !layoutState.phoneLayout);
 
 /** The phone's status bar over the page in «Outline with island» (ADR-0038 decision 7), in the page's pixels: the page stands under it. */
 const STATUS_H = 50;
@@ -236,7 +242,7 @@ function onIframeLoad() {
   const win = iframeEl?.contentWindow;
   win?.addEventListener('scroll', () => {
     // The phone layout's bars follow the page's scroll, measured on screen.
-    if (layoutState.phoneLayout) phoneState.pageScrolled({ top: win.scrollY * scale, max: (win.document.documentElement.scrollHeight - win.innerHeight) * scale });
+    if (layoutState.phoneLayout) touchState.pageScrolled({ top: win.scrollY * scale, max: (win.document.documentElement.scrollHeight - win.innerHeight) * scale });
     clearTimeout(canvasPlaceTimer);
     canvasPlaceTimer = setTimeout(() => {
       const top = canvasTop(iframeEl?.contentDocument);
@@ -282,7 +288,7 @@ function onIframeLoad() {
     onCtxClose: canvasBarState.onCtxClose,
     onCtxHold: canvasBarState.onCtxHold,
     onCtxHover: canvasBarState.onCtxHover,
-    onPageTap: phoneState.pageTapped,
+    onPageTap: touchState.pageTapped,
     onBlockMenu: pageState.onBlockMenu,
     onSectionMenu: pageState.onSectionMenu,
     onBlockDesign: pageState.onBlockDesign,
@@ -413,7 +419,7 @@ async function answerReady() {
   bridge?.sendViewport(viewMode, { startup: true });
   // The zoom is sent on every ready handshake, so the handles are counter-scaled to admin size from the first render.
   bridge?.sendZoom(scale / (shellState.adminTextSize / 100));
-  bridge?.sendAdminLayout(phoneState.canvasLayout);
+  bridge?.sendAdminLayout(touchState.canvasLayout);
   collectionsState.pushCollectionsToPreview();
   templatesState.pushTemplatesToPreview();
   // A copy made on another page pastes on this one.
@@ -682,7 +688,8 @@ export const previewState = {
   get phonePref() { return phonePref; },
   setPhonePref,
   PHONE_SIZES,
-  get freeWidth() { return freeWidth; },
+  /** The computer layout's alone, which has the canvas's handle. */
+  get freeWidth() { return layoutState.layout === 'computer' ? freeWidth : null; },
   setFreeWidth,
   get device() { return device; },
   set device(v) { device = v; },
@@ -709,6 +716,7 @@ export const previewState = {
   stepZoom,
   get iframeH() { return iframeH; },
   get statusH() { return statusH; },
+  get phoneInView() { return phoneInView; },
   get phoneFrame() { return phoneFrame; },
   set iframeH(v) { iframeH = v; },
   get stageW() { return stageW; },

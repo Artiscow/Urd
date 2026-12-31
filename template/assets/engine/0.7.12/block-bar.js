@@ -4,10 +4,10 @@ import { adminIcon } from './admin-icons.js';
 import { barTools, BAR_ICONS, TOOL_FORMS } from './bar-tools.js';
 import { DRAWS_NOTHING, PHONE_DESIGNS } from './push-model.js';
 import { calendarExamples, toggleCalendarExamples } from './blocks/calendar-edit.js';
-import { barButton, barForm, barGear, barLook, barPhone, barSize, opensMenu, phoneLayout, toolPlacer } from './canvas-bar.js';
+import { barButton, barForm, barGear, barLook, barPhone, barSize, opensMenu, phoneLayout, toolPlacer, touchLayout } from './canvas-bar.js';
 import { moreButton } from './canvas-menu.js';
 
-/** The bar in the admin's phone layout: the block's name, a press on which goes up to its section, «Design» and «More» in words. */
+/** The bar in the admin's phone layout, and on the phone's page in its tablet layout: the block's name, which goes up to its section, «Design» and «More». */
 function drawPhoneBar(block, act) {
   const toolbar = document.createElement('div');
   toolbar.className = 'urd-edit-toolbar urd-bar-phone';
@@ -33,10 +33,10 @@ function drawPhoneBar(block, act) {
  * @param {{phone: boolean, flows: boolean, designs: boolean, picture: ''|'image'|'cover'}} of
  *   `flows`: the block stands in the phone's order; `designs`: it has designs to choose among; `picture`: the picture its bar opens the editor for
  * @param {object} act What a press does, as enhanceBlock gives it
- * @returns {{toolbar: HTMLElement, grip: HTMLButtonElement|null}} No grip on the phone layout's bar
+ * @returns {{toolbar: HTMLElement, grip: HTMLButtonElement|null}} No grip on the bar of names
  */
 export function drawBlockBar(el, block, { phone, flows, designs, picture }, act) {
-  if (phoneLayout()) return drawPhoneBar(block, act);
+  if (phoneLayout() || (phone && touchLayout())) return drawPhoneBar(block, act);
   const form = barForm();
   const look = barLook();
   const toolbar = document.createElement('div');

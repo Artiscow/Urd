@@ -1,5 +1,5 @@
 <script>
-  /* The Shop group of the shop's blocks: the way to the shop's other parts, the catalogue, the pages and the currency, in one click each. */
+  /* The Store group of the shop's blocks: the way to the shop's other parts, the catalogue, the pages and the currency, in one click each. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import Link from '../lib/kit/Link.svelte';

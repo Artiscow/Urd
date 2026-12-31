@@ -356,7 +356,9 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
     if (!panel.contains(event.target)) dismiss();
   };
   const onKey = (event) => {
-    if (event.key === 'Escape') dismiss();
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    dismiss();
   };
   setTimeout(() => {
     document.addEventListener('pointerdown', onDown, true);

@@ -1,7 +1,7 @@
 <script>
   /* What opens at a control: the frame, the place and the ways to close that a menu, a dropdown's list and a picker share. */
   // `trigger` draws the control and spreads `press` on its button. With a `width` the pop-up keeps inside the pane the control stands in.
-  import { untrack } from 'svelte';
+  import { flushSync, tick, untrack } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
   import { lingering, menuMotion } from '../motion.svelte.js';
   import { nativeAnchoring, anchorName, namePane } from '$engine/anchored.js';
@@ -9,7 +9,16 @@
   import { placePop } from '../menu-place.js';
   import { closesPop, keptFromLabel } from '../pop-rules.js';
   // `end` sets the right edges level, `beside` stands it beside the pop-up its control is in, `grows` moves it up where it does not fit, and `max` is its height.
-  let { trigger, children, width = 0, max = 0, end = false, beside = false, grows = false, overPage = false, open = $bindable(false), onopen = undefined, onclose = undefined, class: own = '', ...rest } = $props();
+  let { trigger, children, width = 0, max = 0, end = false, beside = false, grows = false, overPage = false, open = $bindable(false), onopen = undefined, onclose = undefined,
+    /* Its content scrolls under a fade, in a ScrollArea of the class `pop-body`, with what stands over it in the same `pop-in`. */
+    fades = false,
+    /* It hangs under a bar, and with `end` at the window's right edge. */
+    bar = false,
+    /* It opens with the caret in its field, the one with `autofocus`. */
+    caret = false,
+    /* Goes from an inner view back to the one it was opened from, true where it did: Escape's step before the pop-up closes. */
+    stepBack = undefined,
+    class: own = '', ...rest } = $props();
 
   const native = nativeAnchoring();
   const anchor = anchorName('urd-pop');
@@ -30,19 +39,46 @@
     ...(native ? { popovertarget: popId, style: `anchor-name: ${anchor}` } : { onclick: () => (open ? shut() : begin()) }),
   });
 
+  /** Whether the pop-up has opened and not closed since, which `open` set from outside is measured against. */
+  let stands = false;
+
   function begin() {
-    if (open) return;
+    if (stands) return;
+    stands = true;
     onopen?.();
     if (width && !beside) namePane(at, true);
     open = true;
+    if (caret && !native) tick().then(() => el?.querySelector('[autofocus]')?.focus());
   }
 
   function shut() {
-    if (!open) return;
+    if (!stands) return;
+    stands = false;
     if (width && !beside) namePane(at, false);
     open = false;
     onclose?.();
   }
+
+  /** Whether the focus stands in it as `open` closes it from outside, read before its content goes; the browser's popover gives the focus back itself. */
+  let heldFocus = false;
+  $effect.pre(() => {
+    if (open || native) return;
+    heldFocus = stands && Boolean(el?.contains(document.activeElement));
+  });
+
+  // `open` set from outside opens and closes it as a press does.
+  $effect(() => {
+    const on = open;
+    untrack(() => {
+      if (on === stands || !at) return;
+      if (native && el?.matches(':popover-open') !== on) {
+        if (on) el.showPopover({ source: at });
+        else el.hidePopover();
+      }
+      (on ? begin : shut)();
+      if (!on && heldFocus) at.focus();
+    });
+  });
 
   export function show() {
     if (open) return;
@@ -58,9 +94,18 @@
     if (inside) at?.focus();
   }
 
-  /** A pop-up opened in another gives the focus back to its control as it closes, as the browser does for one that stands alone. */
-  function giveBack(event) {
-    if (event.target === el && event.newState === 'closed' && at?.closest('.pop') && el.contains(document.activeElement)) at.focus();
+  /** Whether nothing held the focus as it opened: a key alone opened it. */
+  let fromNowhere = false;
+
+  /** A field that takes the caret is drawn before the pop-up shows. One opened in another pop-up, or by a key alone, gives the focus to its control as it closes. */
+  function beforeToggle(event) {
+    if (event.target !== el) return;
+    if (event.newState === 'open') fromNowhere = document.activeElement === document.body;
+    if (event.newState === 'open' && caret && !open) {
+      begin();
+      flushSync();
+    }
+    if (event.newState === 'closed' && (fromNowhere || at?.closest('.pop')) && el.contains(document.activeElement)) at.focus();
   }
 
   /** The place where the browser sets none: measured on screen, and set in the pop-up's own px, zoomed with the chrome. */
@@ -97,6 +142,10 @@
     const onKey = (event) => {
       if (!closesPop(event, el?.querySelector(native ? '.pop:popover-open' : '.pop'))) return;
       event.stopPropagation();
+      if (stepBack?.()) {
+        event.preventDefault();
+        return;
+      }
       if (native) return;
       event.preventDefault();
       close();
@@ -126,13 +175,13 @@
 {@render trigger(press)}
 {#if native}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="pop anchored {own}" class:sized={width} class:end class:beside class:grows class:over-page={overPage} id={popId} popover="auto" data-tip="" bind:this={el}
-    style="{sizes}position-anchor: {anchor}{beside ? '' : '; anchor-name: --urd-pop-card'}" onbeforetoggle={giveBack} ontoggle={(event) => { if (event.target === el) (event.newState === 'open' ? begin : shut)(); }} onclick={keepClick} {...rest}>
+  <div class="pop anchored {own}" class:fades class:bar class:sized={width} class:end class:beside class:grows class:over-page={overPage} id={popId} popover="auto" data-tip="" bind:this={el}
+    style="{sizes}position-anchor: {anchor}{beside ? '' : '; anchor-name: --urd-pop-card'}" onbeforetoggle={beforeToggle} ontoggle={(event) => { if (event.target === el) (event.newState === 'open' ? begin : shut)(); }} onclick={keepClick} {...rest}>
     {#if drawn.shown}{@render children()}{/if}
   </div>
 {:else if open}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-  <div class="pop {own}" class:sized={width} class:over-page={overPage} data-tip="" bind:this={el} style="{sizes}left: {pos.left}px; top: {pos.top}px; --pop-at: {pos.at}px" transition:menuMotion onclick={keepClick} {@attach follow} {...rest}>
+  <div class="pop {own}" class:fades class:bar class:sized={width} class:over-page={overPage} data-tip="" bind:this={el} style="{sizes}left: {pos.left}px; top: {pos.top}px; --pop-at: {pos.at}px" transition:menuMotion onclick={keepClick} {@attach follow} {...rest}>
     {@render children()}
   </div>
 {/if}
@@ -165,6 +214,37 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+  }
+
+  /* The room inside its edge is its ScrollArea's */
+  .pop.fades {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow: hidden;
+  }
+
+  .pop.fades > :global(.pop-in) {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .pop.fades > :global(.pop-in > .column-head) {
+    padding: 8px 8px 4px 16px;
+  }
+
+  .pop.fades > :global(.pop-in > .pop-body) {
+    padding: 6px;
+  }
+
+  /* The words and icons of a menu, whatever size those of the bar's own buttons have */
+  .pop.bar {
+    --urd-icon: 16px;
+    --urd-icon-line: 1.5;
+    margin-top: 14px;
+    font-size: var(--urd-text-body);
+    white-space: normal;
   }
 
   /* Every pop-up inside this one has its edge too */
@@ -214,6 +294,11 @@
 
     .anchored.sized.end {
       left: max(8px, min(clamp(var(--pop-left), calc(anchor(right) - var(--pop-w)), var(--pop-right)), 100% - var(--pop-w) - 8px));
+    }
+
+    .anchored.sized.bar.end {
+      right: 8px;
+      left: auto;
     }
 
     /* Its first row is level with the row that opens it, the frame's edge and padding standing above */

@@ -196,11 +196,10 @@
       if (e.key !== 'Escape' || e.defaultPrevented || ed.confirmBox || ed.looking || (e.target instanceof Element && e.target.closest('dialog'))) return;
       const inside = e.target instanceof Element && e.target.closest('.drafts-window, [data-drafts-tab]');
       if (!inside && (ed.toolMenu || ed.blockMenu)) return;
-      if (moreOpen) {
-        closeMore();
-        return;
-      }
-      if (!ed.draftsPinned) ed.closeDrafts();
+      if (!moreOpen && ed.draftsPinned) return;
+      e.preventDefault();
+      if (moreOpen) closeMore();
+      else ed.closeDrafts();
     };
     document.addEventListener('pointerdown', onDown, true);
     document.addEventListener('keydown', onKey);

@@ -32,6 +32,7 @@ const DRAWINGS = {
   destContent: '<ellipse cx="8" cy="4.5" rx="4.75" ry="2"/><path d="M3.25 4.5L3.25 11.5C3.25 12.75 5.38 13.63 8 13.5S12.75 12.75 12.75 11.5L12.75 4.5"/><path d="M3.25 8C3.25 9.13 5.38 10 8 10S12.75 9.13 12.75 8"/>',
   destSite: '<path d="M2.5 4.75L8.75 4.75M12 4.75L13.5 4.75M2.5 11.25L4 11.25M7.25 11.25L13.5 11.25"/><circle cx="10.5" cy="4.75" r="1.5"/><circle cx="5.5" cy="11.25" r="1.5"/>',
   destHelp: '<circle cx="8" cy="8" r="5.5"/><path d="M6.5 6.5A1.63 1.63 0 1 1 8.75 7.75C8.25 8.13 8 8.38 8 8.75L8 9"/><path d="M8 11.25L8 11.25"/>',
+  destShop: '<path d="M3.75 5.75L12.25 5.75L11.5 13.25L4.5 13.25Z"/><path d="M6 5.75L6 4.5A2 2 0 0 1 10 4.5L10 5.75"/>',
   destMore: '<circle cx="3.5" cy="8" r="1.25" fill="currentColor" stroke="none"/><circle cx="8" cy="8" r="1.25" fill="currentColor" stroke="none"/><circle cx="12.5" cy="8" r="1.25" fill="currentColor" stroke="none"/>',
   // The shell: the panels, the bar's tools and the canvas's views.
   pages: '<path d="M9.25 2L4.75 2A1.38 1.38 0 0 0 3.25 3.25L3.25 12.75A1.38 1.38 0 0 0 4.75 14L11.25 14A1.38 1.38 0 0 0 12.75 12.75L12.75 5.25Z"/><path d="M9.25 2L9.25 5.25L12.75 5.25M6 8.75L10 8.75M6 11.25L8.75 11.25"/>',

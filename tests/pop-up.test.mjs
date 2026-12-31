@@ -8,7 +8,7 @@ import { placePop } from '../editor/src/lib/menu-place.js';
 import { menuStep } from '../editor/src/lib/menu-walk.js';
 import { followPointer } from '../editor/src/lib/follow-pointer.js';
 import { closesPop, goesIn, keptFromLabel, markAt } from '../editor/src/lib/pop-rules.js';
-import { engineImport } from './_engine.mjs';
+import { ENGINE_DIR, engineImport } from './_engine.mjs';
 import { StubElement, holdGlobals } from './_dom.mjs';
 
 const POP = readFileSync(new URL('../editor/src/lib/kit/PopUp.svelte', import.meta.url), 'utf8');
@@ -71,9 +71,9 @@ test('the arrows walk a menu\'s rows round, Home and End go to its ends, and ano
 
 test('one opened by a script has its contents at once, and one opened in another gives the focus back to its control as it closes', () => {
   assert.match(POP, /if \(native\) el\?\.showPopover\(\{ source: at \}\);\n {4}begin\(\);/, 'so a menu beside a menu can focus its first row');
-  assert.match(POP, /function begin\(\) \{\n {4}if \(open\) return;/, 'and the browser\'s own word of it opens nothing twice');
-  assert.match(POP, /event\.newState === 'closed' && at\?\.closest\('\.pop'\) && el\.contains\(document\.activeElement\)\) at\.focus\(\);/, 'a dropdown in a pop-up as well as a menu beside a menu');
-  assert.match(POP, /onbeforetoggle=\{giveBack\}/);
+  assert.match(POP, /function begin\(\) \{\n {4}if \(stands\) return;/, 'and the browser\'s own word of it opens nothing twice');
+  assert.match(POP, /event\.newState === 'closed' && \(fromNowhere \|\| at\?\.closest\('\.pop'\)\) && el\.contains\(document\.activeElement\)\) at\.focus\(\);/, 'a dropdown in a pop-up as well as a menu beside a menu, and one a key alone opened');
+  assert.match(POP, /onbeforetoggle=\{beforeToggle\}/);
   assert.match(POP, /const inside = el\?\.contains\(document\.activeElement\);\n {4}shut\(\);\n {4}if \(inside\) at\?\.focus\(\);/, 'without the browser\'s popover too, for a row chosen and for Escape');
 });
 
@@ -113,6 +113,34 @@ test('Escape closes the innermost pop-up alone, and one that something else has 
   assert.equal(closesPop({ key: 'Enter', defaultPrevented: false }, null), false);
   assert.match(POP, /if \(!closesPop\(event, el\?\.querySelector\(native \? '\.pop:popover-open' : '\.pop'\)\)\) return;\s*event\.stopPropagation\(\);/, 'and the key goes no further, to the panel around it');
   assert.match(POP, /if \(native\) return;\s*event\.preventDefault\(\);\s*close\(\);/, 'nor to a dialog around it, which the browser cancels by a key nobody held back');
+});
+
+test('Escape goes one view back in a pop-up before it closes, and the key is held back so the browser closes nothing', () => {
+  const key = POP.slice(POP.indexOf('const onKey = '), POP.indexOf('close();', POP.indexOf('const onKey = ')));
+  const order = ['closesPop(', 'stopPropagation()', 'if (stepBack?.()) {', 'preventDefault();\n        return;', 'if (native) return;'].map((part) => key.indexOf(part));
+  assert.ok(order.every((at, i) => at > (order[i - 1] ?? -1)), String(order));
+});
+
+test('`open` set from outside opens and closes it as a press does, and a field that takes the caret is drawn before it shows', () => {
+  assert.match(POP, /\$effect\(\(\) => \{\n {4}const on = open;\n {4}untrack\(\(\) => \{\n {6}if \(on === stands \|\| !at\) return;/, 'nothing it did itself is done twice');
+  assert.match(POP, /if \(on\) el\.showPopover\(\{ source: at \}\);\s*else el\.hidePopover\(\);\s*\}\s*\(on \? begin : shut\)\(\);/);
+  assert.match(POP, /if \(event\.newState === 'open' && caret && !open\) \{\s*begin\(\);\s*flushSync\(\);/);
+});
+
+test('without the browser\'s popover the field takes the caret too, and one closed from outside gives the focus back to its control', () => {
+  assert.match(POP, /if \(caret && !native\) tick\(\)\.then\(\(\) => el\?\.querySelector\('\[autofocus\]'\)\?\.focus\(\)\);/);
+  assert.match(POP, /\$effect\.pre\(\(\) => \{\n {4}if \(open \|\| native\) return;\n {4}heldFocus = stands && Boolean\(el\?\.contains\(document\.activeElement\)\);/, 'read before its content goes');
+  assert.match(POP, /if \(!on && heldFocus\) at\.focus\(\);/);
+});
+
+test('an Escape that closes a list, the colour picker or the section gallery on the canvas goes no further, to the block or the settings under it', () => {
+  const engine = (name) => readFileSync(new URL(name, ENGINE_DIR), 'utf8');
+  assert.match(engine('dropdown.js'), /if \(event\.key !== 'Escape'\) return;\s*event\.preventDefault\(\);\s*closeDropdowns\(\);/);
+  assert.match(engine('color-picker.js'), /if \(event\.key !== 'Escape'\) return;\s*event\.preventDefault\(\);\s*dismiss\(\);/);
+  const edit = engine('preview-edit.js');
+  assert.match(edit, /if \(event\.key !== 'Escape'\) return;\s*event\.preventDefault\(\);\s*cleanupOutside\(\);/);
+  const answered = edit.indexOf("if (event.key === 'Escape' && event.defaultPrevented) return;");
+  assert.ok(answered > 0 && answered < edit.indexOf('leaveSheet()'), 'the page\'s own keys leave it');
 });
 
 test('Escape with a list open in a question closes the list alone: the question is answered by its dialog, not by the shell', () => {

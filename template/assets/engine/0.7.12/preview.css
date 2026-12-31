@@ -1767,6 +1767,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
 /* The grip moves the block: the open hand on it alone, closed while it drags */
 .urd-preview .urd-edit-toolbar .urd-edit-move {
   cursor: grab;
+  touch-action: none;
 }
 
 .urd-preview .urd-edit-toolbar .urd-edit-move:active {
@@ -2294,37 +2295,43 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   background: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent);
 }
 
-/* Only what is pressed has a bar, handles and a frame there: a finger leaves its hover where it last pressed */
-.urd-preview.urd-admin-phone .urd-editable:not(.urd-selected) > :is(.urd-edit-toolbar, .urd-edit-resize, .urd-edit-rotate) {
+/* The bar at a finger's size, in the admin's tablet layout: every tool 44 px, whatever the look draws */
+.urd-preview .urd-edit-toolbar.urd-bar-size-touch button {
+  min-width: 44px;
+  height: 44px;
+}
+
+/* In both, only what is pressed has a bar, handles and a frame: a finger leaves its hover where it last pressed */
+.urd-preview.urd-admin-touch .urd-editable:not(.urd-selected) > :is(.urd-edit-toolbar, .urd-edit-resize, .urd-edit-rotate) {
   display: none;
 }
 
-.urd-preview.urd-admin-phone .urd-editable:not(.urd-selected, .urd-multi-selected):hover {
+.urd-preview.urd-admin-touch .urd-editable:not(.urd-selected, .urd-multi-selected):hover {
   outline: none;
 }
 
-/* The right-click menu in the phone layout: rows a finger hits, no shortcuts, and a scroll of its own where the window is low */
-.urd-preview.urd-admin-phone .urd-ctx {
+/* The right-click menu in the phone and the tablet layout: rows a finger hits, no shortcuts, and a scroll of its own where the window is low */
+.urd-preview.urd-admin-touch .urd-ctx {
   max-height: calc((100vh - 16px) / var(--urd-chrome-scale, 1));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 
-.urd-preview.urd-admin-phone .urd-ctx-item {
+.urd-preview.urd-admin-touch .urd-ctx-item {
   min-height: 44px;
 }
 
-.urd-preview.urd-admin-phone .urd-ctx-item kbd {
+.urd-preview.urd-admin-touch .urd-ctx-item kbd {
   display: none;
 }
 
 /* Room under the page's last part while a sheet covers its foot (phone-layout.js), so the part scrolls clear of it; it goes as slowly as the sheet does */
-.urd-preview.urd-admin-phone {
+.urd-preview.urd-admin-touch {
   padding-bottom: var(--urd-sheet-room, 0);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .urd-preview.urd-admin-phone:not(.urd-under-sheet) {
+  .urd-preview.urd-admin-touch:not(.urd-under-sheet) {
     transition: padding-bottom var(--urd-chrome-motion-open) ease;
   }
 }
@@ -3160,17 +3167,17 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   display: none;
 }
 
-/* In the admin's phone layout it stands on the section at work, away while a block has its own bar, its buttons a finger's size */
-.urd-preview.urd-admin-phone .urd-section.urd-section-active > .urd-section-toolbar {
+/* In the admin's phone and tablet layout it stands on the section at work, away while a block has its own bar, its buttons a finger's size */
+.urd-preview.urd-admin-touch .urd-section.urd-section-active > .urd-section-toolbar {
   display: flex;
 }
 
-.urd-preview.urd-admin-phone:has(.urd-block.urd-selected) .urd-section > .urd-section-toolbar,
-.urd-preview.urd-admin-phone .urd-section:not(.urd-section-active) > .urd-section-toolbar {
+.urd-preview.urd-admin-touch:has(.urd-block.urd-selected) .urd-section > .urd-section-toolbar,
+.urd-preview.urd-admin-touch .urd-section:not(.urd-section-active) > .urd-section-toolbar {
   display: none;
 }
 
-.urd-preview.urd-admin-phone .urd-section-toolbar {
+.urd-preview .urd-section-toolbar.urd-bar-size-touch {
   height: 52px;
   margin-bottom: -52px;
 }
@@ -3196,7 +3203,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
   display: block;
 }
 
-.urd-preview.urd-admin-phone .urd-section-toolbar button {
+.urd-preview .urd-section-toolbar.urd-bar-size-touch button {
   height: 44px;
   min-width: 44px;
 }

@@ -118,9 +118,9 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendChrome(visible) {
       post({ type: 'urd-chrome', visible });
     },
-    /** The admin's layout: whether it is the phone's, how much of the page an open sheet covers, in page px, and whether the sheet holds the selection's settings. */
-    sendAdminLayout({ phone, covered = 0, settings = false }) {
-      post({ type: 'urd-admin-layout', phone, covered, settings });
+    /** The admin's layout: the phone's or the tablet's (`touch`), the phone's alone, the page px a sheet covers, and whether it holds the selection's settings. */
+    sendAdminLayout({ touch, phone, covered = 0, settings = false }) {
+      post({ type: 'urd-admin-layout', touch, phone, covered, settings });
     },
     /** The Announcement panel: forget the dismissal, so the strip is shown again. */
     sendAnnounceReset() {

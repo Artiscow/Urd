@@ -63,6 +63,8 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
     assert.match(body, /border: 1px solid var\(--urd-color-edge\);/, `${name} has its edge on all four sides`);
     assert.match(body, /box-shadow: var\(--urd-shadow-sunk\);/, `${name} has the inner shadow`);
   }
+  const place = kitRule('Button', '.btn-field');
+  assert.match(place, /background: var\(--urd-color-well\);\s*border-color: var\(--urd-color-edge\);\s*box-shadow: var\(--urd-shadow-sunk\);/, 'the search\'s place in a bar stands sunk as the search does');
   const framed = SUNK.flatMap(([name, sel]) => rulesOf(`lib/kit/${name}.svelte`).filter(([one, b]) => one.startsWith(`${sel}:focus`) && /border(?:-bottom)?-color/.test(b)).map(([one]) => `${name} ${one}`));
   assert.deepEqual(framed, [], 'the focus line is the frame a focused field shows');
   assert.match(rulesOf('lib/kit/Button.svelte').find(([s]) => s === '.btn:is(.btn-outlined, .btn-quiet)')?.[1] ?? '', /background: transparent;\s*box-shadow: none;/, 'an outlined button and a quiet one lie flat');

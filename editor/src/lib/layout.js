@@ -1,11 +1,12 @@
-/**
- * The layout the admin takes from its window (ADR-0041), and what the phone layout's bars and sheet do as the page scrolls and a finger pulls.
- */
+/** The layout the admin takes from its window (ADR-0041), and what the phone layout's bars, the sheet and the tablet layout's bar go by. */
 
 /** The phone layout stands in a window narrower or lower than this, in px. */
 export const PHONE_UNDER = { width: 600, height: 500 };
 
-/** The phone layout's top bar and tab bar, in px, as app.css draws them. */
+/** From this width, in px, a window has room for the computer layout, and in the tablet layout for the page beside its phone form. */
+export const COMPUTER_FROM = 1024;
+
+/** The phone layout's top bar, which is as high in the tablet layout, and its tab bar, in px, as app.css draws them. */
 export const BARS = { top: 56, tabs: 64 };
 
 /** The height the page keeps between the bars, in px, under which they slide away as the page scrolls. */
@@ -20,12 +21,18 @@ export const BACK_AFTER = 40;
 /** How long the page's scroll is at least, in px, for the bars to leave it: their own height and the way back. */
 const ROOM_TO_LEAVE = BARS.top + BARS.tabs + BACK_AFTER;
 
+/** Whether a window has room for the computer layout. */
+export const fitsComputer = ({ width }) => width >= COMPUTER_FROM;
+
 /**
- * The layout of a window: `phone` in a small one, else `computer`.
- * @param {{width: number, height: number}} win
- * @returns {'phone'|'computer'}
+ * The layout of a window: `phone` in a small one, else `computer` where it is wide enough and the main pointer is no finger, else `tablet`.
+ * @param {{width: number, height: number, finger?: boolean}} win
+ * @returns {'phone'|'tablet'|'computer'}
  */
-export const layoutOf = ({ width, height }) => (width < PHONE_UNDER.width || height < PHONE_UNDER.height ? 'phone' : 'computer');
+export function layoutOf(win) {
+  if (win.width < PHONE_UNDER.width || win.height < PHONE_UNDER.height) return 'phone';
+  return win.width < COMPUTER_FROM || win.finger ? 'tablet' : 'computer';
+}
 
 /** Whether what the phone layout opens stands beside the page at full height, not as a sheet over its lower half. */
 export const opensBeside = ({ width }) => width >= PHONE_UNDER.width;
@@ -50,20 +57,20 @@ export function barsAfterScroll(was, { top, max }) {
   return { away: was.away && up <= BACK_AFTER, top, max, up };
 }
 
-/** The share of the room between the bars a sheet takes as it opens, one with a selection's settings and any other, and the least it takes, in px. */
-export const SHEET = { settings: 0.641, other: 0.579, least: 240 };
+/** The share of its room a sheet opens at: the phone layout's with a selection's settings, any other of its, and the tablet layout's; and the least, in px. */
+export const SHEET = { settings: 0.641, other: 0.579, tablet: 0.55, least: 240 };
 
 /** How much of the page is seen over a sheet pulled up to its full height, in px. */
 export const SEEN_OVER_TALL = 48;
 
 /**
  * The height of a sheet, in px.
- * @param {{room: number, tall?: boolean, settings?: boolean, pull?: number}} sheet
- *   `room`: the height between the bars; `pull`: how far down a finger holds it from where it stands, up being below zero
+ * @param {{room: number, tall?: boolean, as?: 'settings'|'other'|'tablet', pull?: number}} sheet
+ *   `room`: the height the page has; `pull`: how far down a finger holds it from where it stands, up being below zero
  */
-export function sheetHeight({ room, tall = false, settings = false, pull = 0 }) {
+export function sheetHeight({ room, tall = false, as = 'other', pull = 0 }) {
   const most = Math.max(room - SEEN_OVER_TALL, Math.min(room, SHEET.least));
-  const stands = tall ? most : Math.min(most, Math.max(SHEET.least, room * (settings ? SHEET.settings : SHEET.other)));
+  const stands = tall ? most : Math.min(most, Math.max(SHEET.least, room * SHEET[as]));
   return Math.round(Math.min(most, stands + Math.max(0, -pull)));
 }
 
@@ -92,3 +99,33 @@ export function swipeEnd({ up, room }) {
   if (up < 48) return 'closed';
   return up > room * 0.7 ? 'tall' : 'rest';
 }
+
+/** What can stand open over the page in the phone and the tablet layout, uppermost first: `inner` is a view opened inside another. */
+const OVER_PAGE = ['search', 'settings', 'drafts', 'inner', 'popUp', 'sheet'];
+
+/**
+ * What stands open over the page, in the order the device's Back closes it.
+ * @param {Partial<Record<'search'|'settings'|'drafts'|'inner'|'popUp'|'sheet', boolean>>} stands
+ */
+export const openOver = (stands) => OVER_PAGE.filter((part) => stands[part]);
+
+/**
+ * How much stays open after a step in the browser's history: at most what stood at the entry it came to, and one less than now where the step was back.
+ * @param {{open: number, from: number, to: number}} step `open`: how much stands open; `from` and `to`: the entries' own counts
+ */
+export const leftOpen = ({ open, from, to }) => Math.max(0, Math.min(open, to, to < from ? open - 1 : open));
+
+/** Whether the tablet layout's rail draws its rows low, so «Store» and «Urd settings» stand whole: in a window lower than this, in px. */
+export const railLow = (height) => height < 528;
+
+/** Whether the tablet layout has room for the blocks in their order beside the phone view's phone: in a window from this width, in px. */
+export const dockFits = (width) => width >= 800;
+
+/** The tablet layout's bar, in px, as app.css draws it: its sides and the gaps round the name and the search, and the least width of each with its word. */
+export const TABLET_BAR = { around: 32, name: 94, search: 120 };
+
+/**
+ * Whether the tablet layout's bar holds its search as the mark alone: the page's name gives way first, then the search, down to its least width with its word.
+ * @param {{bar: number, rest: number}} widths The bar and what stands at its right, in px
+ */
+export const searchAlone = ({ bar, rest }) => bar - rest - TABLET_BAR.around - TABLET_BAR.name < TABLET_BAR.search;

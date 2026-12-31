@@ -192,7 +192,9 @@ export function createDropdown({ value = null, options = [], onchange, title = '
       if (!menu.contains(event.target) && event.target !== btn) closeDropdowns();
     };
     const onKey = (event) => {
-      if (event.key === 'Escape') closeDropdowns();
+      if (event.key !== 'Escape') return;
+      event.preventDefault();
+      closeDropdowns();
     };
     setTimeout(() => {
       document.addEventListener('pointerdown', onDown, true);

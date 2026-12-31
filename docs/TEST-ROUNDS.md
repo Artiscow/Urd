@@ -2,6 +2,34 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.7): the shell on a tablet, and «Store»
+
+On a tablet, or in a browser window 820 px wide, signed in where a point says so:
+
+- [ ] Open the admin: the destinations stand down the side, and the bar has the page's name, the search, «Desktop», undo, redo, «More» and «Publish». No word is cut, in Norwegian, English and Turkish
+- [ ] Press each destination in turn: its panel lies over the page beside the rail, one at a time, and «Close» and a second press both close it
+- [ ] «Desktop»: the menu holds Desktop, Phone, Both and «Phone sizes». «Both» is grey upright and can be chosen in a window 1024 px wide or wider, where the page then stands beside its phone form
+- [ ] «Desktop» › «Phone sizes»: choose a size, and the page is shown at it. The way back leads to the menu
+- [ ] «More»: open Zoom, Steps, Help and, signed in, your name, and go back with «More» each time
+- [ ] The search: it opens under the bar with the caret in its field, finds a setting and opens it, and «Close» closes it
+- [ ] Change something and press «Publish»: what waits stands under the bar, and the rows are easy to hit
+- [ ] Tap a block: its settings open in a sheet over the page's lower half, and the block stands in sight with its bar. Pull the sheet up and down by its tip
+- [ ] Scroll the page with a finger that starts on a block, many times and with quick swipes: the page scrolls each time, and nothing is selected or moved
+- [ ] Tap a text twice and write with the keys on the screen: the layout stays as it is
+- [ ] With Pages open, make a line come at the page's foot, for example by hiding a section: it stands beside the panel, whole
+- [ ] Press the tablet's Back with a panel, a pop-up and a sheet open: each closes one at a time
+- [ ] Turn the tablet on its side and back with a panel open and with a block selected: both are still there
+- [ ] Urd settings, «Text size» 120 %: the bar and the rail stand whole
+- [ ] In light and in dark
+
+On a computer:
+
+- [ ] A window about 900 px wide with a mouse takes the tablet layout with the same large targets. Made wide again, the computer's layout comes back with the same panel and block
+- [ ] In that window, Ctrl+K and then Escape: Enter opens the search again
+- [ ] A window 960 px wide and 500 px high: the rail is lower, and «Store» and «Urd settings» stand whole
+- [ ] In a wide window the top bar, the zoom and size menus, the panels and the bars on the page look and work as before
+- [ ] In English: the Site panel, the block list, the presets and the page templates say «Store», and in Norwegian «Butikk» as before. Older points in this list that name «Shop», «Shop currency» or «List the shop's blocks» mean «Store», «Store currency» and «List the store's blocks»
+
 ### Test batch (0.7.43.1.6): the shell on a phone
 
 On a phone, or in a browser window 390 px wide, signed in where a point says so:

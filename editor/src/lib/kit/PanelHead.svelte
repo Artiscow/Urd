@@ -9,8 +9,8 @@
   import IconButton from './IconButton.svelte';
   import Link from './Link.svelte';
   let { name, detail = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined,
-    /* A cross at the end, on what stands beside the page in the phone layout. */
-    onclose = undefined,
+    /* Closes it: a cross on what stands beside the page in the phone layout, or the word on what lies over it in the tablet's (`inWords`). */
+    onclose = undefined, inWords = false,
     /* The name for a screen reader alone, where the content shows whose it is. */
     unseen = false,
   } = $props();
@@ -27,7 +27,8 @@
     {@render tools?.()}
     {#if onkeep}<Button kind="outlined" class="column-fold" onclick={onkeep}>{ta('shell.keepOpen')}</Button>{/if}
     {#if onfold}<Button kind="outlined" class="column-fold" iconAfter={side === 'left' ? ICONS.awayLeft : ICONS.awayRight} onclick={onfold}>{ta('ui.fold')}</Button>{/if}
-    {#if onclose}<IconButton quiet icon={ICONS.cross} label={ta('ui.close')} onclick={onclose} />{/if}
+    {#if onclose && inWords}<Button kind="outlined" class="column-fold" onclick={onclose}>{ta('ui.close')}</Button>
+    {:else if onclose}<IconButton quiet icon={ICONS.cross} label={ta('ui.close')} onclick={onclose} />{/if}
   </div>
 </header>
 

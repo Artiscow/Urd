@@ -1,0 +1,369 @@
+/**
+ * The phone and the tablet layout's state (ADR-0041): what the sheet and the pop-ups show, how high a sheet stands, the phone's bars, and the ways back.
+ */
+import { tick, untrack } from 'svelte';
+import { BARS, barsAfterScroll, leftOpen, openOver, pullEnd, sheetHeight, swipeEnd } from '../lib/layout.js';
+import { chromeZoom } from '../lib/chrome-zoom.js';
+import { menuDocked } from '../menu/state.svelte.js';
+import { draftsState } from './drafts.svelte.js';
+import { layoutState } from './layout.svelte.js';
+import { pageState } from './page.svelte.js';
+import { previewState } from './preview.svelte.js';
+import { searchState } from './search.svelte.js';
+import { shellState } from './shell.svelte.js';
+
+/** The views opened inside another, each by the one it is opened from, which is the way back over its name. */
+const OPENED_FROM = { steps: 'more', zoom: 'more', help: 'more', person: 'more', sizes: 'views' };
+
+/** The layouts' own view that stands open: `publish`, `more`, the tablet layout's `views`, or one of OPENED_FROM. */
+let view = $state(null);
+/** The row the inner view was opened from, which the way back gives the focus to. */
+let cameFrom = '';
+
+/** The view the phone layout's sheet shows in a panel's place, and the one a pop-up of the tablet layout shows, beside whatever panel is open. */
+const sheetView = $derived(layoutState.phoneLayout && !shellState.activePanel ? view : null);
+const popView = $derived(layoutState.tabletLayout ? view : null);
+const openedFrom = $derived(OPENED_FROM[sheetView ?? popView] ?? null);
+/** The button in the tablet layout's bar whose pop-up is open: `publish`, `more` or `views`. */
+const popOf = $derived(popView && (openedFrom ?? popView));
+
+/** Whether what lies over the page holds the settings of the selection. */
+const ofSelection = $derived(shellState.activePanel === 'properties');
+
+/** The part of the admin that what lies over the page belongs to, which its button marks: a destination, `publish` or `more`; null while nothing does. */
+const sheetOf = $derived.by(() => {
+  if (!layoutState.touchLayout) return null;
+  if (shellState.activePanel) return ofSelection ? 'design' : (shellState.activeDestination ?? 'more');
+  return sheetView && (openedFrom ?? sheetView);
+});
+
+/** The part whose sheet has been pulled up to its full height. */
+let tallFor = $state(null);
+const tall = $derived(sheetOf !== null && tallFor === sheetOf);
+
+/** How far a finger holds the sheet from where it stands, in its own px: down is above zero. Null while no finger holds it. */
+let pull = $state(null);
+
+/** What the sheet has to stand in, in its own px, drawn at «Text size»: the height between the phone layout's bars, or under the tablet layout's. */
+const sheetIn = $derived.by(() => {
+  const zoom = shellState.adminTextSize && chromeZoom();
+  if (layoutState.tabletLayout) return { room: layoutState.windowH / zoom - BARS.top, as: 'tablet' };
+  return { room: previewState.frameH / zoom, as: ofSelection ? 'settings' : 'other' };
+});
+
+/** The sheet's height and how far down it is held, in its own px. */
+const sheetBox = $derived({ height: sheetHeight({ ...sheetIn, tall, pull: pull ?? 0 }), down: Math.max(0, pull ?? 0) });
+
+/** Opens a view, or closes the one that stands open, from inside it too. */
+function toggleView(id) {
+  if ((openedFrom ?? sheetView ?? popView) === id) closeView();
+  else openView(id);
+}
+
+/** Closes the view that stands open: the phone layout's sheet, or the tablet layout's pop-up alone. */
+function closeView() {
+  if (layoutState.phoneLayout) closeSheet();
+  else view = null;
+}
+
+/** A pop-up of the tablet layout's bar was opened or closed, by its button or by a press elsewhere. */
+function popToggled(id, on) {
+  if (on) openView(id);
+  else if (popOf === id) view = null;
+}
+
+/** Opens a destination in the sheet on the tab it was left on, or closes the sheet it stands open in. */
+function toggleDestination(id) {
+  if (sheetOf === id) {
+    closeSheet();
+    return;
+  }
+  searchState.searchOpen = false;
+  shellState.openDestination(id);
+}
+
+function openView(id) {
+  if (layoutState.phoneLayout) shellState.closePanel();
+  shellState.toolMenu = null;
+  searchState.searchOpen = false;
+  view = id;
+}
+
+/** A row that opens its view inside the one it stands in. */
+function openInside(id) {
+  cameFrom = id;
+  openView(id);
+  focusIn('.column-back');
+}
+
+/** The way back over an inner view's name: the view it was opened from, with its row in focus. */
+function stepOut() {
+  view = openedFrom;
+  focusIn(`[data-inside="${cameFrom}"] button`);
+}
+
+/** The open pop-up's content, in the tablet layout's bar. */
+let popEl = $state(null);
+
+function focusIn(selector) {
+  tick().then(() => (popView ? popEl : shellState.panelEl)?.querySelector(selector)?.focus({ preventScroll: true }));
+}
+
+/** Closes the sheet; the focus, where it stood in it, goes back to the button that opens it. */
+function closeSheet() {
+  const of = sheetOf;
+  if (shellState.panelEl?.contains(document.activeElement)) document.querySelector(`[data-opens-sheet="${of}"]`)?.focus({ preventScroll: true });
+  view = null;
+  if (shellState.activePanel) shellState.closePanel();
+}
+
+/** The sheet follows the finger on its tip. */
+function pullSheet(by) {
+  pull = by / chromeZoom();
+}
+
+/** Where the pull leaves the sheet; a tap on the tip changes between its two heights. */
+function endPull(by) {
+  const end = pullEnd({ by: by / chromeZoom(), tall });
+  if (end === 'closed') {
+    closeSheet();
+    return;
+  }
+  pull = null;
+  tallFor = end === 'tall' ? sheetOf : null;
+}
+
+/** The height a swipe's sheet opens at, in its own px, and 0 while no swipe draws one. */
+let swiped = 0;
+
+/** A swipe up from the tab bar opens a sheet, still under the window's edge. */
+function startSwipe(open) {
+  open();
+  swiped = sheetBox.height;
+  pull = swiped;
+}
+
+/** The sheet follows the finger, `up` px above the tab bar. */
+function swipeSheet(up) {
+  pull = swiped - up / chromeZoom();
+}
+
+/** Where the swipe leaves the sheet. */
+function endSwipe(up) {
+  const end = swipeEnd({ up: up / chromeZoom(), room: sheetIn.room });
+  swiped = 0;
+  if (end === 'closed') {
+    closeSheet();
+    return;
+  }
+  pull = null;
+  tallFor = end === 'tall' ? sheetOf : null;
+}
+
+/** The bars over the page's scroll (lib/layout.js barsAfterScroll). */
+let bars = $state.raw({ away: false, top: 0, max: 0, up: 0 });
+/** Whether the bars have slid away: never under an open sheet or search. */
+const barsAway = $derived(layoutState.barsSlide && bars.away && sheetOf === null && !searchState.searchOpen);
+
+/** The page in the canvas was scrolled. */
+function pageScrolled(now) {
+  bars = barsAfterScroll(bars, now);
+}
+
+/** Brings the bars back, as the focus comes into one or another page opens. */
+function showBars() {
+  if (bars.away) bars = { ...bars, away: false, up: 0 };
+}
+
+/** Whether what is open lies over the status line: in the tablet layout the selection's sheet pulled up alone, which it stands on otherwise. */
+const statusCovered = $derived.by(() => {
+  if (layoutState.tabletLayout) return ofSelection && tall;
+  return layoutState.phoneLayout && (searchState.searchOpen || draftsState.draftsOpen || shellState.settingsOpen || (sheetOf !== null && (!layoutState.opensBeside || sheetOf === 'publish')));
+});
+
+/** The ground under the page in the tablet layout, in px on screen, as app.css draws it. */
+const UNDER_PAGE = 12;
+
+/** What the canvas is told of the layout: how its bars and menus stand and a tap is read, and the room to scroll its last part above an open sheet. */
+const canvasLayout = $derived.by(() => {
+  const zoom = shellState.adminTextSize && chromeZoom();
+  const { phoneLayout: phone, tabletLayout: tablet, touchLayout: touch } = layoutState;
+  const over = tablet ? ofSelection : sheetOf !== null && !layoutState.opensBeside;
+  const covered = over ? zoom * sheetHeight(sheetIn) - (tablet ? UNDER_PAGE : 0) : 0;
+  return { touch, phone, covered: Math.round(covered / (previewState.scale || 1)), settings: ofSelection };
+});
+
+/**
+ * A tap on the page (urd-page-tap): on a block it opens its settings, and the next one closes them, as one on a bare spot or in a text and «More» do.
+ * @param {{blockId: string|null, again?: boolean, writing?: boolean, menu?: boolean}} msg
+ */
+function pageTapped({ blockId, again = false, writing = false, menu = false }) {
+  if (!layoutState.touchLayout) return;
+  const open = ofSelection;
+  // A menu needs the room a sheet covers, and what stands beside the page covers none of it.
+  if (menu && layoutState.opensBeside) return;
+  if (menu || writing || !blockId || (again && open)) {
+    if (open || (menu && layoutState.phoneLayout)) closeSheet();
+    return;
+  }
+  if (!open) shellState.activePanel = 'properties';
+}
+
+/** Whether the Drafts window stands over the page, and not pinned there. */
+const draftsOver = $derived(draftsState.draftsOpen && !draftsState.draftsPinned);
+
+/** What stands open over the page, uppermost first, each a step back to it. */
+const over = $derived(!layoutState.touchLayout ? [] : openOver({
+  search: searchState.searchOpen,
+  settings: shellState.settingsOpen,
+  drafts: draftsOver,
+  inner: openedFrom !== null,
+  popUp: popOf !== null,
+  sheet: sheetOf !== null,
+}));
+
+/** How each closes, a view opened inside another by going back out of it. */
+const CLOSES = {
+  search: () => { searchState.searchOpen = false; },
+  settings: () => { shellState.settingsOpen = false; },
+  drafts: () => draftsState.closeDrafts(),
+  inner: stepOut,
+  popUp: closeView,
+  sheet: closeSheet,
+};
+
+/** One step back: what stands uppermost closes. */
+function stepBack() {
+  CLOSES[over[0]]?.();
+}
+
+/** The effects of this module, run once by the shell at its start. */
+export function effects() {
+  // A panel opened from anywhere takes the phone layout's sheet, and another layout starts with no view open.
+  let stands = layoutState.layout;
+  $effect(() => {
+    const { layout } = layoutState;
+    if (layout !== stands || (layout === 'phone' && shellState.activePanel)) view = null;
+    stands = layout;
+  });
+
+  // In the phone layout the search comes down over the page alone.
+  $effect(() => {
+    if (layoutState.phoneLayout && searchState.searchOpen && sheetOf !== null) untrack(closeSheet);
+  });
+
+  // Another sheet, or a sheet opened anew, stands at the height it opens at; one that closes goes from where the finger left it.
+  $effect.pre(() => {
+    const of = sheetOf;
+    untrack(() => {
+      if (tallFor !== of) tallFor = null;
+      if (of !== null && !swiped) pull = null;
+      if (of !== null) showBars();
+    });
+  });
+
+  // While a saved draft is looked at no panel stands over it.
+  $effect(() => {
+    if (layoutState.touchLayout && previewState.looking && shellState.activePanel) untrack(closeSheet);
+  });
+
+  // A window that becomes a phone's or a tablet's takes the open menu into the sheet, and a computer's leaves the sheet's settings to the menu's own place.
+  let wasTouch = layoutState.touchLayout;
+  $effect(() => {
+    const touch = layoutState.touchLayout;
+    const floating = touch && pageState.blockMenu;
+    untrack(() => {
+      if (floating) {
+        pageState.blockMenu = null;
+        shellState.activePanel = 'properties';
+      }
+      if (wasTouch && !touch && ofSelection && !menuDocked()) shellState.closePanel();
+    });
+    wasTouch = touch;
+  });
+
+  // The settings' sheet goes with what they were of.
+  $effect(() => {
+    if (layoutState.touchLayout && ofSelection && !pageState.selectedBlock && !pageState.activeSectionId) untrack(closeSheet);
+  });
+
+  // Another page starts at its top, with the bars over it.
+  $effect(() => {
+    void pageState.pageId;
+    bars = { away: false, top: 0, max: 0, up: 0 };
+  });
+
+  $effect(() => {
+    previewState.bridge?.sendAdminLayout(canvasLayout);
+  });
+
+  /* The device's Back closes what stands open, one step at a time: each has an entry in the browser's history, and one closed any other way leaves its entry. */
+  let entry = 0;
+  $effect(() => {
+    entry = history.state?.urdSheet ?? 0;
+    const onBack = (event) => {
+      const to = event.state?.urdSheet ?? 0;
+      const left = leftOpen({ open: over.length, from: entry, to });
+      entry = to;
+      for (let steps = 0; over.length > left && steps < 6; steps += 1) stepBack();
+      pageState.keepAddress();
+    };
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  });
+  $effect(() => {
+    for (let at = (history.state?.urdSheet ?? 0) + 1; at <= over.length; at += 1) {
+      history.pushState({ ...history.state, urdSheet: at }, '');
+      entry = at;
+    }
+  });
+
+  // Escape takes one step back, unless something over the sheet answers it first.
+  $effect(() => {
+    if (sheetOf === null) return;
+    const onKey = (event) => {
+      if (event.key !== 'Escape' || event.defaultPrevented || shellState.confirmBox || pageState.blockMenu || searchState.searchOpen || draftsOver) return;
+      if (event.target instanceof Element && event.target.closest('dialog, .drafts-window') || shellState.panelEl?.querySelector(':popover-open')) return;
+      event.preventDefault();
+      stepBack();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  });
+}
+
+/** What the other parts read and write through, and the effects the shell runs once. */
+export const touchState = {
+  get sheetView() { return sheetView; },
+  get popView() { return popView; },
+  get popOf() { return popOf; },
+  get openedFrom() { return openedFrom; },
+  get popEl() { return popEl; },
+  set popEl(v) { popEl = v; },
+  get sheetOf() { return sheetOf; },
+  get sheetTall() { return tall; },
+  get sheetBox() { return sheetBox; },
+  /** Whether a finger holds the sheet, which then follows it at once; one let go to close slides out from where it stands. */
+  get sheetHeld() { return pull !== null && sheetOf !== null; },
+  toggleView,
+  toggleDestination,
+  closeView,
+  popToggled,
+  openInside,
+  stepOut,
+  closeSheet,
+  pullSheet,
+  endPull,
+  startSwipe,
+  swipeSheet,
+  endSwipe,
+  get barsAway() { return barsAway; },
+  pageScrolled,
+  showBars,
+  pageTapped,
+  get canvasLayout() { return canvasLayout; },
+  get statusCovered() { return statusCovered; },
+  /** How high over the foot of the page's room the tablet layout's status line stands, in its own px: on the selection's sheet. */
+  get statusOver() { return layoutState.tabletLayout && ofSelection && !tall ? sheetBox.height : 0; },
+  effects,
+};

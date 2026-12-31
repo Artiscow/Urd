@@ -102,7 +102,7 @@ test('the admin and the canvas\'s editing layer install the tooltip, the admin w
 });
 
 test('the shared parts name their controls in a tooltip of a name\'s length: the kit, the shell\'s frame and the canvas\'s bars', () => {
-  const shared = FILES.filter((f) => /^lib\/(?:kit|rows)\/|^shell\/(?:TopBar|PanelTab|PageSwitcher|UndoButtons|StepsList|PublishMenu|PhoneBar|TabBar|PhoneMore)\.svelte$/.test(f));
+  const shared = FILES.filter((f) => /^lib\/(?:kit|rows)\/|^shell\/(?:TopBar|PanelTab|PageSwitcher|UndoButtons|StepsList|PublishMenu|PhoneBar|TabBar|TabletBar|MoreRows|DeviceSizes|ZoomRows)\.svelte$/.test(f));
   const long = shared.flatMap((f) => [...readFileSync(SRC + f, 'utf8').matchAll(/ta\('([\w.-]+)'/g)].filter((m) => LEFT.has(m[1])).map((m) => `${f}: ${m[1]}`));
   assert.deepEqual(long, []);
   const bars = readFileSync(join(ENGINE, 'bar-tools.js'), 'utf8');
