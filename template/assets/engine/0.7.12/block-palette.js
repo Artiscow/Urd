@@ -79,20 +79,83 @@ export const EXTRA_GROUP_PICTURES = {
   templates: adminIcon('blocks'),
 };
 
+/** What the block lists begin with («Blocks shown first» in the Urd settings), the default first, and where the choice is stored. */
+export const BLOCKS_FIRST = ['suggested', 'recent', 'off'];
+export const BLOCKS_FIRST_KEY = 'urd-blocks-first';
+
+/** Where this browser keeps the kinds added, newest first, each as often as it was added. */
+export const ADDED_KEY = 'urd-recent-blocks';
+
+/** How many additions are kept, and what one counts for each that came after it. */
+const ADDED_KEPT = 30;
+const ADDED_WEIGHT = 0.93;
+
+/** The stored choice, or the default where it is none of them. */
+export const blocksFirstOf = (raw) => (BLOCKS_FIRST.includes(raw) ? raw : BLOCKS_FIRST[0]);
+
+/** The kinds of a stored list the palette holds; the list may be anything. */
+const heldKinds = (list) => (Array.isArray(list) ? list.filter((kind) => typeof kind === 'string' && Object.hasOwn(PALETTE_KINDS, kind)) : []);
+
 /**
- * The kinds added last, newest first, as the slim canvas menu lists them: the kinds of `list` the palette holds, each once, at most `max`.
- * @param {unknown} list The list as stored, which may be anything
- * @param {number} [max]
+ * The kinds added last, newest first, each once.
+ * @param {unknown} list The additions as stored
  * @returns {string[]}
  */
-export function recentKinds(list, max = 3) {
-  if (!Array.isArray(list)) return [];
-  return list.filter((kind, i) => typeof kind === 'string' && Object.hasOwn(PALETTE_KINDS, kind) && list.indexOf(kind) === i).slice(0, max);
+export const recentKinds = (list) => [...new Set(heldKinds(list))];
+
+/**
+ * The kinds added most and most lately: each addition counts less the more that came after it, and of two alike the last added stands first.
+ * @param {unknown} list The additions as stored
+ * @returns {string[]}
+ */
+export function suggestedKinds(list) {
+  const score = new Map();
+  heldKinds(list).forEach((kind, i) => score.set(kind, (score.get(kind) ?? 0) + ADDED_WEIGHT ** i));
+  return [...score].sort((a, b) => b[1] - a[1]).map(([kind]) => kind);
 }
 
-/** The recent list after `kind` was added: the kind first, then the others. */
-export function rememberKind(list, kind, max = 3) {
-  return recentKinds([kind, ...(Array.isArray(list) ? list : [])], max);
+/** The additions after `kind` was added: the kind first, then those before it. */
+export const rememberKind = (list, kind) => heldKinds([kind, ...heldKinds(list)]).slice(0, ADDED_KEPT);
+
+/** The additions this browser keeps; none without storage. */
+export function addedKinds() {
+  try {
+    return heldKinds(JSON.parse(localStorage.getItem(ADDED_KEY) ?? '[]'));
+  } catch {
+    return [];
+  }
+}
+
+/** Keeps one more addition in this browser. */
+export function noteKind(kind) {
+  try {
+    localStorage.setItem(ADDED_KEY, JSON.stringify(rememberKind(addedKinds(), kind)));
+  } catch {
+    // Without storage the lists begin with their groups.
+  }
+}
+
+/** The choice as this browser keeps it. */
+export function blocksFirst() {
+  try {
+    return blocksFirstOf(localStorage.getItem(BLOCKS_FIRST_KEY));
+  } catch {
+    return BLOCKS_FIRST[0];
+  }
+}
+
+/**
+ * The row over the groups: its heading's key and at most three kinds, or null while there is nothing to show.
+ * @param {string} choice One of BLOCKS_FIRST
+ * @param {unknown} list The additions as stored
+ * @param {boolean} shop Whether the shop's kinds are offered
+ * @returns {{ headingKey: string, kinds: string[] } | null}
+ */
+export function firstKinds(choice, list, shop) {
+  if (choice === 'off') return null;
+  const offered = new Set(paletteGroupsFor(shop).flatMap((g) => g.kinds));
+  const kinds = (choice === 'recent' ? recentKinds(list) : suggestedKinds(list)).filter((kind) => offered.has(kind)).slice(0, 3);
+  return kinds.length ? { headingKey: choice === 'recent' ? 'canvas.recent' : 'canvas.suggested', kinds } : null;
 }
 
 /** A kind's picture, or an empty string for a kind the palette does not hold. */

@@ -179,7 +179,7 @@ test('a button drawn in a colour of its own or filled by a picture is a picture 
 test('a control that shows by a class that it is chosen says so in a state too, which a screen reader reads and forced colours draw', () => {
   const chosen = buttons().map((one) => ({ ...one, by: one.node.attributes.find((a) => a.type === 'ClassDirective' && ['on', 'active', 'selected', 'sel', 'current'].includes(a.name)) }))
     .filter(({ by, attr }) => by && !attr('aria-hidden'));
-  assert.ok(chosen.length > 40, `${chosen.length} found`);
+  assert.ok(chosen.length > 30, `${chosen.length} found`);
   const silent = chosen.filter(({ node }) => !node.attributes.some((a) => /^aria-(?:pressed|checked|selected|current|expanded)$/.test(a.name ?? '')));
   assert.deepEqual(silent.map(({ file, by, words }) => `${file}: ${words(by)}`), []);
 });

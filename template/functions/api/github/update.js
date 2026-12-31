@@ -201,6 +201,16 @@ async function releaseOf(token, templateRepo, tag) {
   }
 }
 
+/** Whether the update holds a security fix: the target's urd.json names the newest version with one. False where it cannot be read. */
+async function mendsSecurity(token, config, state) {
+  try {
+    const blob = await gh(token, `/repos/${config.templateRepo}/git/blobs/${state.targetTree['urd.json']}`);
+    return isOlderTag(`v${state.engine}`, `v${JSON.parse(decodeBlob(blob.content)).security}`);
+  } catch {
+    return false;
+  }
+}
+
 export async function onRequestGet({ request, env }) {
   const auth = await requirePublisher(request, env);
   if (auth.response) return auth.response;
@@ -233,9 +243,12 @@ export async function onRequestGet({ request, env }) {
     const changes = tieChanges(planned, texts, scripts);
 
     // The target's release (optional): its name and page, and its notes.
-    const offered = await releaseOf(token, config.templateRepo, state.target);
+    const [offered, security] = await Promise.all([
+      releaseOf(token, config.templateRepo, state.target),
+      mendsSecurity(token, config, state),
+    ]);
 
-    return json({ current: state.engine, target: state.target, head: state.head, upToDate, changes, headers, notes: offered?.notes ?? null, release: offered && { name: offered.name, url: offered.url, date: offered.date } });
+    return json({ current: state.engine, target: state.target, head: state.head, upToDate, security, changes, headers, notes: offered?.notes ?? null, release: offered && { name: offered.name, url: offered.url, date: offered.date } });
   } catch (err) {
     if (err.code) return json({ error: err.message, code: err.code, tag: err.tag, repo: err.repo, target: err.target, detail: err.detail }, 502);
     console.error('Urd update check:', err.message);

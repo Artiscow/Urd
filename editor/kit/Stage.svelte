@@ -23,7 +23,6 @@
     scale: 1,
     chromeVisible: true,
     looking: false,
-    toolbarPhonePlacePref: 'beside',
     edits: 0,
     restores: 0,
     sections: [{ id: 'section', blocks: [{ id: 'words', type: 'text', props: { html: '<h1>Come and join us</h1>' } }, { id: 'button', type: 'button', props: { text: 'Join us' } }] }],

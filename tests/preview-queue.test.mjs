@@ -116,7 +116,7 @@ test('the preview draws its page as a visitor\'s, reports ready, and loads the r
   assert.ok(!urd.includes('{ all: true }'), 'the boot loads no type it does not draw');
   assert.ok(urd.indexOf('START_WAIT_MS);') > ready && /type: 'urd-shown', round: msg\.round \?\? null \}, location\.origin\);\s*rest\(\);/.test(urd), 'everything else comes after ready, as the editor\'s start is drawn and answered (tests/canvas-cover.test.mjs)');
   assert.match(urd, /window\.addEventListener\('message', \(event\) => \{\s*\/\/[^\n]*\n\s*if \(event\.origin !== location\.origin \|\| event\.source !== window\.parent\) return;\s*take\(event\.data\);\s*\}\);/, 'each message goes through the queue');
-  assert.match(urd, /\]\.includes\(event\.key\)\) take\(queue\.REDRAW\);/, 'the bars\' redraw too');
+  assert.match(urd, /adminLayout\(msg\)\) take\(queue\.REDRAW\);/, 'the bars\' redraw too');
   assert.ok(urd.includes('const siteHeld = siteFeatures(site, entry.id);'), 'the preview loads the site\'s features as a visitor does');
   assert.ok(urd.includes("import('./preview-queue.js')"), 'the queue comes with the editing layer, outside the boot\'s closure');
   assert.match(urd, /const handle = \(msg\) => \{\s*\/\/[^\n]*\n\s*feature\('sticky'\)\?\.initSticky\(\);/, 'pinning is wired as a message is handled, for a pinned block that comes after the page opened without one');

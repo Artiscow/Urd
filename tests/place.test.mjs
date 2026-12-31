@@ -7,7 +7,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
 
-const { frameAtPoint, menuFit, shiftInto, flyoutFit } = await engineImport('place.js');
+const { frameAtPoint, menuFit, shiftInto } = await engineImport('place.js');
 
 const grid = { size: 8 };
 
@@ -89,14 +89,4 @@ test('a box is moved sideways just enough to stay on the screen', () => {
   assert.equal(shiftInto(800, 300, 1000), -108);
   // Wider than the screen: the left edge stays in view.
   assert.equal(shiftInto(20, 1200, 1000), -12);
-});
-
-test('the slim menu\'s side panel opens right, turns left at the edge, and stays above the bottom', () => {
-  const base = { menuLeft: 100, menuRight: 340, rowTop: 200, width: 220, height: 190, viewportW: 1200, viewportH: 800, gap: 6 };
-  assert.deepEqual(flyoutFit(base), { left: false, top: 200, room: null });
-  assert.equal(flyoutFit({ ...base, menuLeft: 900, menuRight: 1140 }).left, true);
-  // No room on either side: the side with more room.
-  assert.equal(flyoutFit({ ...base, menuLeft: 100, menuRight: 340, viewportW: 500 }).left, false);
-  assert.equal(flyoutFit({ ...base, rowTop: 700 }).top, 602);
-  assert.deepEqual(flyoutFit({ ...base, height: 900 }), { left: false, top: 8, room: 784 });
 });

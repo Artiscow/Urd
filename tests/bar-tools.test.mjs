@@ -1,7 +1,6 @@
 /**
  * The bar where every group is a tool (bar-tools.js): every group it names is a fold its block's family draws (editor/src/menu/families/*.svelte), with the same title, and every group a section's bar names is one of the section's menu; a group drawn in some states only is a tool in those states only; each tool's name is in the three core dictionaries and its drawing in the engine's set; and the editor opens exactly the groups the bar asks for (lib/only-group.js).
- * The bar's choices the engine reads (BAR_CHOICES) are the keys and options the editor writes as parts of the admin designs, and urd.js draws the bars anew on each of them.
- * The editor keeps them (state/shell.svelte.js), and the canvas's menus and grid, under the keys and with the values the preview reads.
+ * The bar's form and look are the engine's own (BAR), and the grid's look is kept by the editor (state/shell.svelte.js) as the preview reads it.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -9,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import './_svelte-loader.mjs';
 import { engineImport } from './_engine.mjs';
 
-const { BAR_GROUPS, SECTION_TOOLS, BAR_CHOICES, TOOL_FORMS, AREA_LOOKS, BAR_ICONS, barTools, isBarOnly } = await engineImport('bar-tools.js');
+const { BAR_GROUPS, SECTION_TOOLS, BAR, TOOL_FORMS, AREA_LOOKS, BAR_ICONS, barTools, isBarOnly } = await engineImport('bar-tools.js');
 const { onlyOf } = await import('../editor/src/lib/only-group.js');
 const { capability } = await import('../editor/src/menu/capabilities.js');
 const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
@@ -90,44 +89,14 @@ test('a group the menu draws in some states only is a tool in those states only'
   assert.ok(!ids('faq', { variant: 'list' }).includes('fold:faq-card') && ids('faq', { variant: 'cards' }).includes('fold:faq-card'));
 });
 
-test('the engine reads the bar\'s choices under the keys and with the options the editor writes', async () => {
-  const { PARTS } = await import('../editor/src/lib/admin-designs.js');
-  const forms = await import('../editor/src/menu/forms.js');
-  const partOf = { form: 'toolbar', look: 'toolbarLook', gear: 'toolbarGear', phone: 'toolbarPhone', size: 'toolbarSize', design: 'toolbarDesign', place: 'toolbarPhonePlace' };
-  for (const [choice, { key, options }] of Object.entries(BAR_CHOICES)) {
-    const part = PARTS.find((p) => p.id === partOf[choice]);
-    assert.equal(part?.key, key, choice);
-    assert.deepEqual(part.options, options, choice);
-  }
-  assert.deepEqual(TOOL_FORMS, forms.TOOL_FORMS);
-  assert.deepEqual(Object.keys(AREA_LOOKS), forms.AREA_LOOKS);
-  for (const plain of Object.values(AREA_LOOKS)) assert.ok(BAR_CHOICES.look.options.includes(plain) && !AREA_LOOKS[plain], plain);
-  // urd.js draws the bars anew when any of them changes in the editor, which shares the storage.
-  const urd = read(`../template/assets/engine/${ENGINE}/urd.js`);
-  const watched = urd.match(/if \(\[([^\]]*)\]\.includes\(event\.key\)/)?.[1].match(/'[^']+'/g)?.map((s) => s.slice(1, -1)) ?? [];
-  assert.deepEqual(watched.sort(), Object.values(BAR_CHOICES).map((c) => c.key).sort());
-});
-
-test('the editor keeps the bar\'s choices and the canvas\'s menus under the keys, and with the values, the preview reads', async () => {
+test('the bar is drawn one way, in a form and a look the engine has, and the editor and the preview read the grid\'s look alike', async () => {
+  assert.deepEqual(BAR, { form: 'groups', look: 'glass-accent', gear: true, phone: true, size: 'regular', place: 'canvas' });
+  assert.ok(TOOL_FORMS.includes(BAR.form), 'each menu group is a tool');
+  assert.ok(!Object.hasOwn(AREA_LOOKS, BAR.look), 'a look for the bar whole, not one that parts it by area');
   const shell = read('../editor/src/state/shell.svelte.js');
-  const forms = await import('../editor/src/menu/forms.js');
-  for (const [choice, { key, options }] of Object.entries(BAR_CHOICES)) {
-    const list = shell.match(new RegExp(`storedOf\\('${key}', (\\w+)\\)`))?.[1];
-    assert.ok(list, `${choice}: read from ${key}`);
-    assert.match(shell, new RegExp(`keepOf\\('${key}', ${list}, `), `${choice}: written to ${key}`);
-    assert.deepEqual(forms[list], options, `${choice}: the same options, the default first`);
-  }
-  // The keys the preview reads of the editor's own, beside the bar's.
   const edit = read(`../template/assets/engine/${ENGINE}/preview-edit.js`);
-  const own = new Set([...edit.matchAll(/localStorage\.setItem\('([^']+)'/g)].map((m) => m[1]));
-  const reads = [...edit.matchAll(/localStorage\.getItem\('(urd-[^']+)'\)/g)].map((m) => m[1]).filter((key) => !own.has(key));
-  assert.deepEqual(reads.sort(), ['urd-add-block-menu', 'urd-grid-look', 'urd-layout-picker']);
-  const asked = [...edit.matchAll(/localStorage\.getItem\('(urd-[^']+)'\) === '([^']+)'/g)].map((m) => [m[1], m[2]]);
-  assert.deepEqual(asked.sort(), [['urd-add-block-menu', 'slim'], ['urd-layout-picker', 'menu']]);
-  for (const [key, value] of asked) {
-    assert.match(shell, new RegExp(`localStorage\\.getItem\\('${key}'\\) === '${value}'`), `${key}: read as the preview reads it`);
-    assert.match(shell, new RegExp(`localStorage\\.setItem\\('${key}', '${value}'\\)`), `${key}: written as ${value}`);
-  }
+  const reads = [...edit.matchAll(/localStorage\.getItem\('(urd-[^']+)'\)/g)].map((m) => m[1]);
+  assert.ok(!reads.some((key) => /^urd-(?:block-toolbar|toolbar-|add-block-menu|layout-picker)/.test(key)), 'no stored choice of a bar or a canvas menu is read');
   assert.match(edit, /gridLookOf\(localStorage\.getItem\('urd-grid-look'\)\)/);
   assert.match(edit, /^import \{[^}]*\bgridLookOf\b[^}]*\} from '\.\/snap-model\.js';$/m);
   assert.match(shell, /^import \{[^}]*\bgridLookOf\b[^}]*\} from '\$engine\/snap-model\.js';$/m);
@@ -136,11 +105,11 @@ test('the editor keeps the bar\'s choices and the canvas\'s menus under the keys
   assert.equal(gridLookOf(null), 'lines', 'the look left unstored is the one the preview draws without a key');
 });
 
-test('the design button opens the small window or the picker as «Design button on the bar» asks, and the small window finds the design row where it stands', () => {
+test('the design button opens the small window, a phone\'s design the picker, and the small window finds the design row where it stands', () => {
   const edit = read(`../template/assets/engine/${ENGINE}/preview-edit.js`);
   const start = edit.indexOf('function openBlockDesign(');
   const open = edit.slice(start, edit.indexOf('\n}\n', start));
-  assert.match(open, /!phone && barChoice\(BAR_CHOICES\.design\) === 'small'/);
+  assert.match(open, /if \(!phone\) \{/);
   assert.match(open, /openBlockTool\(el, section, block, 'look:design'/);
   assert.match(open, /type: 'urd-block-design'/);
   // lib/only-group.js keeps `look:design` among the Style area's own children: the design row stands first in the area, in no group.
@@ -234,7 +203,7 @@ test('the editor opens exactly what the bar asks for', () => {
     assert.ok(isBarOnly(tool.only), tool.only);
     assert.equal(onlyOf(tool.only), tool.only);
   }
-  // The design button opens the block's design alone where «Choosing a design» puts the pictures in place.
+  // The design button opens the block's design alone its pictures in place.
   assert.ok(isBarOnly('look:design'));
   assert.equal(onlyOf('look:design'), 'look:design');
   assert.equal(onlyOf('look:other'), null);

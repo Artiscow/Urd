@@ -1,59 +1,31 @@
 /**
- * The element menu's own state, shared by every copy of the menu: its form and the choices beside it (ADR-0030), its room, the searches, the tab and Pinned.
+ * The element menu's own state, shared by every copy of the menu: its form, its room, the searches, the tab and Pinned.
  */
 import { readChoices, writeChoices, togglePin, NO_CHOICE } from '../lib/quick-row.js';
-import { MENU_FORMS, FOLDS_MODES, EXTRA_MODES, SHORTCUTS_MODES, DESIGN_CHOICES, CAP_LISTS, CAP_ADD_FORMS } from './forms.js';
-import { earlierDefaultWrites } from '../lib/admin-designs.js';
-import { folds } from '../lib/folds.svelte.js';
 import { chromeZoom } from '../lib/chrome-zoom.js';
 import { layoutState } from '../state/layout.svelte.js';
-
-/**
- * The form a menu opens in («Where the menu opens»), kept in the browser; the button in the menu's head switches between wide and it for the session.
- */
-const MENU_FORM_KEY = 'urd-admin-menu-width';
-const menuFormOf = (v) => (MENU_FORMS.includes(v) ? v : 'wide');
-
-/** How folds behave («Folds»): as the owner left them, one open at a time in an area, or all open. */
-const FOLDS_KEY = 'urd-folds';
-
-/** Whether every setting in a fold is shown, or the first and the changed ones with the rest added from a menu («Settings in a group»). */
-const EXTRA_KEY = 'urd-extra-settings';
-
-/** How a look is chosen («Choosing a design»): a row that opens the design picker, or the designs' pictures in place (lib/kit/LookChoice.svelte). */
-const DESIGN_CHOICE_KEY = 'urd-design-choice';
-
-/** What stands first in the menu («Top of the menu»): the search field alone, the Pinned rows, the same rows as tiles, or chips that jump to each area. */
-const SHORTCUTS_KEY = 'urd-menu-shortcuts';
-
-/** How the «+» list shows what a block can take («The add list»): a list, or tiles in two columns. */
-const CAP_LIST_KEY = 'urd-cap-list';
-
-/** The way to add a capability («Adding extras»): a column of names, the menu's head, chips or an add button in each area, or icons in the headings. */
-const CAP_ADD_KEY = 'urd-add-capability';
-
-const stored = (key, list) => (list.includes(localStorage.getItem(key)) ? localStorage.getItem(key) : list[0]);
-
-/** A design chosen before a default changed keeps the parts it had, read once in the browser for each change (lib/admin-designs.js earlierDefaultWrites). */
-try {
-  for (const { key, value } of earlierDefaultWrites((key) => localStorage.getItem(key))) localStorage.setItem(key, value);
-} catch {
-  /* The storage is blocked or full: the new defaults stand. */
-}
 
 /** The floating menu's width with its areas in two columns (.block-menu.wide), and a small panel's with one group from a bar tool (.block-menu.small). */
 export const MENU_WIDE_W = 660;
 export const MENU_SMALL_W = 320;
 
 export const menu = $state({
-  formPref: menuFormOf(localStorage.getItem(MENU_FORM_KEY)),
-  wide: menuFormOf(localStorage.getItem(MENU_FORM_KEY)) === 'wide',
-  foldsPref: stored(FOLDS_KEY, FOLDS_MODES),
-  extraPref: stored(EXTRA_KEY, EXTRA_MODES),
-  designsPref: stored(DESIGN_CHOICE_KEY, DESIGN_CHOICES),
-  shortcutsPref: stored(SHORTCUTS_KEY, SHORTCUTS_MODES),
-  capListPref: stored(CAP_LIST_KEY, CAP_LISTS),
-  capAddPref: stored(CAP_ADD_KEY, CAP_ADD_FORMS),
+  /** The form it opens in: `wide` (two columns) or `narrow` beside the block, `docked` in the panel column, or `tabs` and `docked-tabs`, an area at a time. */
+  formPref: 'wide',
+  /** Whether it stands wide now; the button in its head switches it for the session. */
+  wide: true,
+  /** How folds behave: as they were `left`, `one` open at a time in an area, or `all` open. */
+  foldsPref: 'left',
+  /** The first setting of a fold and the changed ones with the rest added from a `menu`, or every setting `shown`. */
+  extraPref: 'menu',
+  /** How a look is chosen: a `row` that opens the design picker, or the designs' pictures `inline`. */
+  designsPref: 'row',
+  /** What stands first: the `search`, the `pinned` rows, the same rows as `tiles`, or `chips` that jump to each area. */
+  shortcutsPref: 'search',
+  /** How the list of what a block can take is drawn: a `list`, or `tiles` in two columns. */
+  capListPref: 'list',
+  /** How a capability is added: `folded` in a column of names, from the menu's `head`, or by `chips`, a `button` or `icons`. */
+  capAddPref: 'folded',
   /** The area in view in a menu with tabs, for the session. */
   tab: 'content',
   /** The room for the floating menu: from the right edge of the admin's own panels to the window's edge. */
@@ -76,49 +48,6 @@ export function roomForWide() {
 /** Whether the floating menu stands wide: chosen wide, with the room for it, and not given way to one column beside its block. */
 export function menuIsWide() {
   return menu.wide && !layoutState.touchLayout && roomForWide() && !menu.cramped;
-}
-
-/** A choice kept only where it differs from its default, the list's first. */
-function keep(key, value, list) {
-  if (value === list[0]) localStorage.removeItem(key);
-  else localStorage.setItem(key, value);
-}
-
-export function setMenuFormPref(v) {
-  menu.formPref = menuFormOf(v);
-  menu.wide = menu.formPref === 'wide';
-  keep(MENU_FORM_KEY, menu.formPref, MENU_FORMS);
-}
-
-export function setFoldsPref(v) {
-  menu.foldsPref = FOLDS_MODES.includes(v) ? v : FOLDS_MODES[0];
-  if (menu.foldsPref === 'all') folds.forget('all');
-  keep(FOLDS_KEY, menu.foldsPref, FOLDS_MODES);
-}
-
-export function setExtraPref(v) {
-  menu.extraPref = EXTRA_MODES.includes(v) ? v : EXTRA_MODES[0];
-  keep(EXTRA_KEY, menu.extraPref, EXTRA_MODES);
-}
-
-export function setDesignsPref(v) {
-  menu.designsPref = DESIGN_CHOICES.includes(v) ? v : DESIGN_CHOICES[0];
-  keep(DESIGN_CHOICE_KEY, menu.designsPref, DESIGN_CHOICES);
-}
-
-export function setCapListPref(v) {
-  menu.capListPref = CAP_LISTS.includes(v) ? v : CAP_LISTS[0];
-  keep(CAP_LIST_KEY, menu.capListPref, CAP_LISTS);
-}
-
-export function setCapAddPref(v) {
-  menu.capAddPref = CAP_ADD_FORMS.includes(v) ? v : CAP_ADD_FORMS[0];
-  keep(CAP_ADD_KEY, menu.capAddPref, CAP_ADD_FORMS);
-}
-
-export function setShortcutsPref(v) {
-  menu.shortcutsPref = SHORTCUTS_MODES.includes(v) ? v : SHORTCUTS_MODES[0];
-  keep(SHORTCUTS_KEY, menu.shortcutsPref, SHORTCUTS_MODES);
 }
 
 /** Whether the menu opens docked in the panel column rather than beside the block, as it always does in the phone and the tablet layout's sheet. */

@@ -3,7 +3,7 @@
  */
 /* The editing layer's own parts (colour picker, set bar, selection frame, seams, drag cursor, scrollbar) first, so the rules below win at equal specificity. */
 /* The keyboard's focus on the chrome drawn in the preview: one line on the control's own edge, in the colour the admin sends (ADR-0038 decision 4) */
-.urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu) :focus-visible,
+.urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu) :focus-visible,
 .urd-preview .urd-hint-chip:focus-visible {
   outline: var(--urd-line-w, 2px) solid var(--urd-line-system, var(--urd-line, var(--urd-admin-focus, #e8e8e8))) !important;
   outline-offset: var(--urd-line-in, calc(var(--urd-line-w, 2px) * -1)) !important;
@@ -50,8 +50,8 @@
 
 /* Under reduced motion the chrome moves nothing: its transitions carry colour, light and fades alone (ADR-0038 decision 5) */
 @media (prefers-reduced-motion: reduce) {
-  .urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-add-block, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu),
-  .urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-add-block, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu) * {
+  .urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-add-block, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu),
+  .urd-preview :is(.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-section, .urd-add-block, .urd-phone-seam, .urd-add-block-menu, .urd-preset-menu, .urd-layout-strip, .urd-handoff-bar, .urd-hidden-list, .urd-cp, .urd-dd, .urd-dd-menu) * {
     transition-property: color, background-color, border-color, outline-color, text-decoration-color, fill, stroke, opacity, box-shadow, filter !important;
   }
 }
@@ -741,6 +741,11 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   display: flex;
 }
 
+/* Taller with a row over the groups, which keep their height */
+.urd-preview .urd-add-block-menu.urd-abm-led {
+  height: 410px;
+}
+
 /* In the phone view the page is one phone wide: the menu is held to it, at the chrome's scale, and its blocks stand one to a line. */
 .urd-preview.urd-mobile .urd-add-block-menu {
   width: min(460px, calc((100vw - 16px) / var(--urd-chrome-scale, 1)));
@@ -795,7 +800,7 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   align-content: start;
 }
 
-/* A heading in the menu: the open group's name in the slim form's panel, and the recent blocks' (in the side form the list's marked row names the group) */
+/* A heading in the menu: the name of the row over the groups */
 .urd-preview .urd-add-block-group {
   margin: 2px 2px 4px;
   font: 600 12px/1.3 var(--urd-chrome-font);
@@ -804,9 +809,21 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   word-spacing: 0.117em;
 }
 
-.urd-preview .urd-add-block-menu:not(.urd-abm-slim) .urd-abm-group > .urd-add-block-group,
-.urd-preview .urd-abm-recent {
+/* The row over the groups: three blocks across, a line under them */
+.urd-preview .urd-abm-first {
+  flex: none;
+  padding-bottom: 8px;
+  border-bottom: 1px solid color-mix(in srgb, var(--urd-color-text) 12%, transparent);
+}
+
+.urd-preview .urd-abm-first:empty {
   display: none;
+}
+
+.urd-preview .urd-abm-first-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
 }
 
 .urd-preview .urd-add-block-menu button {
@@ -857,7 +874,7 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   display: none;
 }
 
-.urd-preview .urd-add-block-menu .urd-abm-tab > span:not(.urd-abm-chevron) {
+.urd-preview .urd-add-block-menu .urd-abm-tab > span {
   flex: 1;
   min-width: 0;
 }
@@ -878,77 +895,6 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
 
 .urd-preview .urd-add-block-menu .urd-abm-tab.on > svg {
   color: inherit;
-}
-
-.urd-preview .urd-abm-chevron {
-  display: none;
-  opacity: 0.6;
-}
-
-/* The slim form (the Urd settings): the groups' list alone, 240 px wide; a group's blocks open in a panel beside the menu (fitFlyout). */
-.urd-preview .urd-add-block-menu.urd-abm-slim {
-  width: 240px;
-  height: auto;
-  overflow: visible;
-}
-
-.urd-preview .urd-abm-slim .urd-abm-body {
-  display: flex;
-  flex-direction: column;
-}
-
-.urd-preview .urd-abm-slim .urd-abm-rail {
-  flex: 1;
-  padding-right: 0;
-  border-right: 0;
-}
-
-.urd-preview .urd-abm-slim .urd-abm-chevron {
-  display: inline-flex;
-}
-
-.urd-preview .urd-abm-slim.urd-abm-flip .urd-abm-chevron {
-  transform: scaleX(-1);
-}
-
-.urd-preview .urd-abm-slim .urd-abm-recent:not(:empty) {
-  display: grid;
-  gap: 2px;
-  padding-bottom: 6px;
-  border-bottom: 1px solid color-mix(in srgb, var(--urd-color-text) 12%, transparent);
-}
-
-.urd-preview .urd-abm-slim .urd-abm-pane {
-  display: none;
-  position: absolute;
-  top: 0;
-  left: calc(100% + 6px);
-  box-sizing: border-box;
-  width: 220px;
-  padding: 8px;
-  background: var(--urd-color-surface);
-  border: 1px solid color-mix(in srgb, var(--urd-color-text) 15%, transparent);
-  border-radius: var(--urd-admin-radius-float, 12px);
-  box-shadow: var(--urd-admin-shadow-menu, 0 8px 24px rgb(0 0 0 / 40%));
-}
-
-.urd-preview .urd-abm-slim .urd-abm-pane.open {
-  display: block;
-}
-
-.urd-preview .urd-abm-slim.urd-abm-flip .urd-abm-pane {
-  left: auto;
-  right: calc(100% + 6px);
-}
-
-.urd-preview .urd-abm-slim .urd-abm-items {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 2px;
-}
-
-.urd-preview .urd-abm-slim .urd-abm-recent button,
-.urd-preview .urd-abm-slim .urd-abm-items button {
-  border-color: transparent;
 }
 
 /* A plugin's fold: an expandable submenu across the group's columns */
@@ -1296,7 +1242,7 @@ body.urd-preview:not(.urd-chrome-off):not(.urd-motion-demo) .urd-ribbon-stripe .
   outline-offset: -1px;
 }
 
-/* With «Bars in the phone view» beside the phone (urd-bars-beside), the editor draws the set's bar; the page keeps its own unseen for the editor's presses. */
+/* With the bars beside the phone (urd-bars-beside), the editor draws the set's bar; the page keeps its own unseen for the editor's presses. */
 body.urd-preview.urd-mobile.urd-bars-beside .urd-multi-toolbar.urd-phone-set {
   display: none;
 }
@@ -1774,7 +1720,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   cursor: grabbing;
 }
 
-/* The bar's words (Urd settings «Toolbar»: the main act, or the settings, on the bar with small panels): a smaller, bolder word than the bar's drawn buttons */
+/* The bar's words (the main act, or the settings, on the bar with small panels): a smaller, bolder word than the bar's drawn buttons */
 .urd-preview .urd-edit-toolbar .urd-edit-lead,
 .urd-preview .urd-section-toolbar .urd-edit-lead {
   font-size: 12px;
@@ -1786,7 +1732,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   word-spacing: 0.117em;
 }
 
-/* The bar's size («Toolbar size», barSize in canvas-bar.js), laid out with zoom so its words and drawings stay sharp; the regular size is the bar as drawn. */
+/* The bar's size (barSize in canvas-bar.js), laid out with zoom so its words and drawings stay sharp; the regular size is the bar as drawn. */
 .urd-preview .urd-edit-toolbar.urd-bar-size-small .urd-bar-body,
 .urd-preview .urd-section-toolbar.urd-bar-size-small {
   zoom: 0.85;
@@ -1808,7 +1754,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   zoom: 1.25;
 }
 
-/* The bar's own body inside the toolbar, which keeps the hover bridge to the block; the looks below frame it («Toolbar look», barLook in canvas-bar.js). */
+/* The bar's own body inside the toolbar, which keeps the hover bridge to the block; the looks below frame it (barLook in canvas-bar.js). */
 .urd-preview .urd-edit-toolbar .urd-bar-body {
   display: flex;
   align-items: center;
@@ -2336,7 +2282,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   }
 }
 
-/* With «Bars in the phone view» beside the phone (urd-bars-beside), the editor draws the selected block's bar (CanvasBar.svelte); the page keeps its own unseen. */
+/* With the bars beside the phone (urd-bars-beside), the editor draws the selected block's bar (CanvasBar.svelte); the page keeps its own unseen. */
 body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   display: none;
 }
@@ -2716,9 +2662,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   cursor: pointer;
 }
 
-/* Both forms of the picker are counter-scaled like the section toolbar and drop clear of it (--urd-picker-clear); the bottom margin gives the drop back. */
-.urd-preview .urd-layout-strip,
-.urd-preview .urd-layout-menu {
+/* The picker is counter-scaled like the section toolbar and drops clear of it (--urd-picker-clear); the bottom margin gives the drop back. */
+.urd-preview .urd-layout-strip {
   --urd-line: currentColor;
   --urd-picker-scale: var(--urd-chrome-scale, 1);
   --urd-picker-drop: calc(var(--urd-picker-clear, 33px) * (var(--urd-picker-scale) - 1) + 6px * var(--urd-picker-scale));
@@ -2746,45 +2691,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border-radius: 10px;
 }
 
-/* The gallery menu form (the Urd settings): the same cards in a 2-column panel at the toolbar, also sticky. */
-.urd-preview .urd-layout-menu {
-  position: sticky;
-  z-index: 100001;
-  width: min(320px, calc((100% - 16px) / var(--urd-picker-scale)));
-  /* Held to the view below its parked place, scrolling inside when longer. */
-  max-height: max(120px, calc((100vh - var(--urd-nav-h-base, var(--urd-nav-h, 56px)) - 8px) / var(--urd-picker-scale) - var(--urd-picker-clear, 33px) - 14px));
-  overflow-y: auto;
-  margin-right: 8px;
-  margin-left: auto;
-  transform-origin: top right;
-  padding: 6px;
-  background: var(--urd-color-bg);
-  border: 1px solid color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 45%, transparent);
-  border-radius: var(--urd-admin-radius-float, 12px);
-  box-shadow: var(--urd-admin-shadow-menu, 0 8px 24px rgb(0 0 0 / 40%));
-}
-
-.urd-preview .urd-layout-menu .urd-layout-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
-.urd-preview .urd-layout-menu .urd-layout-close {
-  transform: none;
-  opacity: 1;
-  border: 0;
-  border-radius: 6px;
-  background: transparent;
-  color: inherit;
-  font-size: 14px;
-  line-height: 1;
-  padding: 2px 7px;
-  cursor: pointer;
-}
-
-.urd-preview .urd-layout-strip .urd-layout-card,
-.urd-preview .urd-layout-menu .urd-layout-card {
+.urd-preview .urd-layout-strip .urd-layout-card {
   flex: 0 0 108px;
   display: grid;
   gap: 4px;
@@ -2800,8 +2707,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   text-align: center;
 }
 
-.urd-preview .urd-layout-strip .urd-layout-card:hover,
-.urd-preview .urd-layout-menu .urd-layout-card:hover {
+.urd-preview .urd-layout-strip .urd-layout-card:hover {
   border-color: var(--urd-admin-accent, #5f6a75);
   background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 12%, transparent);
 }
@@ -2943,12 +2849,6 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   overflow-y: auto;
   scrollbar-width: thin;
   scrollbar-color: var(--urd-admin-thumb, #6b7280) transparent;
-}
-
-/* The slim form grows with its rows, so its hits are held to a height of their own */
-.urd-preview .urd-abm-slim.urd-searching .urd-block-hits {
-  grid-template-columns: minmax(0, 1fr);
-  max-height: 320px;
 }
 
 .urd-preview .urd-block-hits .urd-search-empty {

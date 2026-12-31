@@ -1,24 +1,13 @@
 /**
  * The tools on the bar of a selected block or section, each a group of its menu that opens alone in a small panel.
- * Also the bar's choices in Urd settings.
+ * Also how the bars are set out.
  */
 
 import { calDesign, calOptionDefs, calOptionShown, calOptions } from './calendar-designs.js';
 import { adminIcon } from './admin-icons.js';
 
-/**
- * The bar's choices in Urd settings, each with its localStorage key and its options, the default first.
- * The editor writes them as parts of its admin designs.
- */
-export const BAR_CHOICES = {
-  form: { key: 'urd-block-toolbar', options: ['groups', 'full', 'panels', 'short'] },
-  look: { key: 'urd-toolbar-look', options: ['glass-accent', 'squares', 'strip', 'areas', 'captions', 'glass', 'large', 'capsule', 'white', 'glass-capsule', 'capsule-areas', 'large-capsule', 'soft'] },
-  gear: { key: 'urd-toolbar-gear', options: ['on', 'off'] },
-  phone: { key: 'urd-toolbar-phone', options: ['on', 'off'] },
-  size: { key: 'urd-toolbar-size', options: ['regular', 'small', 'medium', 'large'] },
-  design: { key: 'urd-toolbar-design', options: ['small', 'full'] },
-  place: { key: 'urd-toolbar-phone-place', options: ['canvas', 'beside', 'both'] },
-};
+/** How the bars on the canvas are set out: their form, look and size, and where they stand in the phone view; a touch layout has a form and a size of its own. */
+export const BAR = { form: 'groups', look: 'glass-accent', gear: true, phone: true, size: 'regular', place: 'canvas' };
 
 /** The forms whose tools belong to the menu's areas, which the area looks set apart. */
 export const TOOL_FORMS = ['panels', 'groups'];

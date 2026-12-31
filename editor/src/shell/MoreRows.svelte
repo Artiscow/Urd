@@ -67,7 +67,7 @@
   {/if}
 {/if}
 
-{#snippet update()}{ed.updateAvailable ? ta('more.updateOut', { version: String(ed.updateInfo?.target ?? '').replace(/^v/, '') }) : ta('tip.headersOut')}<span class="dest-mark" aria-hidden="true"></span>{/snippet}
+{#snippet update()}{ed.updateWord}<span class="dest-mark" aria-hidden="true"></span>{/snippet}
 
 <style>
   .person {

@@ -1,5 +1,5 @@
 <script>
-  /* The selected block's design as «Choosing a design» asks: a row opening the design picker, or the pictures in place; `phone` gives the phone design's row. */
+  /* The selected block's design: a row opening the design picker, or the pictures in place; `phone` gives the phone design's row. */
   import { getContext } from 'svelte';
   import PictureRow from '../lib/kit/PictureRow.svelte';
   import LookChoice from '../lib/kit/LookChoice.svelte';

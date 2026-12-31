@@ -72,7 +72,7 @@
   const Family = $derived(FAMILIES[selectedBlock.type] ?? Fields);
   /** `layout` is 'wide', 'narrow' or 'tabs'; `only` draws one group alone, for a tool of the bar (lib/only-group.js): a group, an area's loose rows or an area. */
   let { layout = 'narrow', query = '', only = null } = $props();
-  // What a small panel keeps (lib/only-group.js): the design's pictures stand in its own panel whatever «Choosing a design» says.
+  // What a small panel keeps (lib/only-group.js): the design's pictures stand in its own panel.
   setContext('menu-only', { get only() { return only; } });
   const wide = $derived(layout === 'wide');
   const shortcuts = $derived(menu.shortcutsPref);
@@ -89,7 +89,7 @@
   });
   const pinnedIds = $derived(new Set(pinnedItems.map((item) => item.id)));
   const NONE_PINNED = new Set();
-  /** The settings that leave their areas: those in Pinned while Pinned is drawn, none while «Top of the menu» puts the search or the chips first. */
+  /** The settings that leave their areas: those in Pinned while Pinned is drawn, none while the search or the chips stand first. */
   const areaAway = $derived(pinnedShown ? pinnedIds : NONE_PINNED);
   /** The selected block's designs, drawn as the first rows of Style; the calendar draws its own three in its family. */
   const designs = $derived(selectedBlock.type === 'calendar' ? null : blockDesigns(selectedBlock.type, ed.pluginBlocks));
@@ -320,7 +320,7 @@
           <div class="emenu-pinned-item">
             <Setting pin={item.id} own={item.own} reset={item.reset}>
               {#if item.kind === 'open'}
-                <!-- A look is chosen as «Choosing a design» asks, and as a row among the tiles, which stand two to a line -->
+                <!-- A look is a row among the tiles, which stand two to a line -->
                 <LookChoice label={item.label} title={item.tip} value={item.value} picture={item.picture ?? ''} current={item.current ?? null}
                   designs={shortcuts === 'tiles' ? null : (item.designs ?? null)} onpick={item.pick ?? null} onopen={item.run} />
               {:else if item.kind === 'slider'}

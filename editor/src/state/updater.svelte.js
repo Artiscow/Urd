@@ -132,6 +132,9 @@ const updateTarget = $derived(updateInfo?.target ?? '');
 /** The site runs the latest Urd, and its `_headers` can be brought up to that version's, as the check offers. */
 const headersOffered = $derived(Boolean(updateInfo?.upToDate && !updateInfo.test && ['unedited', 'added'].includes(updateInfo.headers?.state)));
 
+/** What waits in a few words: the version that is out, by its security fix where it holds one, or the headers; empty while nothing does. */
+const updateWord = $derived(updateAvailable ? (updateInfo.security ? ta('update.security') : ta('more.updateOut', { version: updateTarget.replace(/^v/, '') })) : headersOffered ? ta('tip.headersOut') : '');
+
 let updateBusy = $state(false);
 
 /** The check for a newer Urd is on its way; the panel says so while it has nothing to show. */
@@ -206,6 +209,7 @@ export const updaterState = {
   get updateAvailable() { return updateAvailable; },
   get updateTarget() { return updateTarget; },
   get headersOffered() { return headersOffered; },
+  get updateWord() { return updateWord; },
   get updateInfo() { return updateInfo; },
   set updateInfo(v) { updateInfo = v; },
   get updateError() { return updateError; },

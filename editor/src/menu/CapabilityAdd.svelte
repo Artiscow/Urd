@@ -1,5 +1,5 @@
 <script>
-  /* Adds a capability to the selected block (ADR-0031) in the form «Adding extras» chooses: the head's «+», a button, chips, a column or icons. */
+  /* Adds a capability to the selected block (ADR-0031) in the form the menu's `capAddPref` names: the head's «+», a button, chips, a column or icons. */
   import IconButton from '../lib/kit/IconButton.svelte';
   import Button from '../lib/kit/Button.svelte';
   import { getContext, tick } from 'svelte';

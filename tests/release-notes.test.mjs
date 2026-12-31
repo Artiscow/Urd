@@ -114,7 +114,7 @@ test('the update check names and links the release on offer and the one installe
   const fn = readFileSync(new URL('../template/functions/api/github/update.js', import.meta.url), 'utf8');
   assert.match(fn, /if \(page\.protocol === 'https:' && page\.host === 'github\.com'\) url = page\.href;/);
   assert.match(fn, /const installed = await releaseOf\(token, config\.templateRepo, state\.target\);/, 'up to date: the installed version\'s release');
-  assert.match(fn, /const offered = await releaseOf\(token, config\.templateRepo, state\.target\);/, 'an update: the one on offer');
+  assert.match(fn, /const \[offered, security\] = await Promise\.all\(\[\s*releaseOf\(token, config\.templateRepo, state\.target\),/, 'an update: the one on offer');
   assert.match(fn, /release: installed && \{ name: installed\.name, url: installed\.url, date: installed\.date \}/);
   assert.match(fn, /notes: offered\?\.notes \?\? null, release: offered && \{ name: offered\.name, url: offered\.url, date: offered\.date \}/);
   assert.match(fn, /date: typeof release\.published_at === 'string' && !Number\.isNaN\(Date\.parse\(release\.published_at\)\) \? release\.published_at : null,/, 'the date it was published, where it reads as one');

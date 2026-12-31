@@ -10,13 +10,11 @@
   import { menuMotion } from '../lib/motion.svelte.js';
   const ed = getContext('urd-editor');
 
-  const settingsShown = $derived(ed.settingsOpen || ed.activePanel === 'settings');
   const helpOpen = $derived(ed.toolMenu === 'help');
 
   function toggleSettings() {
     ed.toolMenu = null;
-    if (ed.settingsPlace === 'panel') ed.activePanel = ed.activePanel === 'settings' ? null : 'settings';
-    else ed.settingsOpen = !ed.settingsOpen;
+    ed.showSettings(!ed.settingsShown);
   }
 
   /** The shortcut sheet from the Help menu. */
@@ -53,7 +51,7 @@
       </div>
     {/if}
   </div>{/if}
-  <button type="button" class="rail-dest" class:active={settingsShown} aria-expanded={settingsShown} onclick={toggleSettings}>
+  <button type="button" class="rail-dest" class:active={ed.settingsShown} aria-expanded={ed.settingsShown} onclick={toggleSettings}>
     <span class="rail-mark-at">{@html adminIcon('gear', 20)}{#if ed.updateNotice}<span class="rail-mark" aria-hidden="true"></span>{/if}</span>
     <span class="rail-word">{ta('settings.title')}</span>
     {#if ed.updateNotice}<span class="sr-only">{ta(ed.updateAvailable ? 'shell.updateReady' : 'tip.headersOut')}</span>{/if}

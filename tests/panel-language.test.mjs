@@ -142,8 +142,8 @@ test('each widget allowed its own inner controls still has them', () => {
 
 /** Words that name a removal on a button that removes nothing itself: the fold foot's chip that opens the list of added settings, the hint a greyed submenu row gives, «Discard drafts», which goes back to the published version, and the text bar's «Remove highlighting», a mark taken off the words as bold is. */
 const NOT_A_DELETION = new Set(['menu.removeSetting', 'tip.collections.deleteSelectedNone', 'tt.hlNone']);
-/** What stands on the red and is no deletion of its own, by file and drawing: the way back to the published version, a publish taken back, the question's own answer, which draws the bin where it deletes, and «Log out». */
-const RED_WITHOUT_BIN = new Set(['panels/HistoryPanel.svelte: ICONS.restore', 'panels/HistoryPanel.svelte: ICONS.undo', "shell/ConfirmDialog.svelte: box.removes ? ICONS.bin : ''", 'shell/StepsList.svelte: ICONS.restore', 'shell/PersonMenu.svelte: ICONS.signOut']);
+/** What stands on the red and is no deletion of its own, by file and drawing: the way back to the published version, a publish taken back, a setting's default put back, the question's own answer, which draws the bin where it deletes, and «Log out». */
+const RED_WITHOUT_BIN = new Set(['panels/HistoryPanel.svelte: ICONS.restore', 'panels/HistoryPanel.svelte: ICONS.undo', 'lib/kit/ResetTwice.svelte: ICONS.reset', "shell/ConfirmDialog.svelte: box.removes ? ICONS.bin : ''", 'shell/StepsList.svelte: ICONS.restore', 'shell/PersonMenu.svelte: ICONS.signOut']);
 /** The admin's English words, so a button is read by what it says, a text that begins with Remove or Delete, as well as by its key's name. */
 const EN_WORDS = (await engineImport('locales/admin/en-GB.js')).default.strings;
 

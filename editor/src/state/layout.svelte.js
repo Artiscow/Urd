@@ -136,6 +136,8 @@ export const layoutState = {
   /** «Text size», in per cent: the one drawn, whose choice is kept, and the largest the window takes. */
   get adminTextSize() { return textSize; },
   set adminTextSize(v) { chosenSize = Math.min(TEXT_SIZE.max, Math.max(TEXT_SIZE.min, Math.round(Number(v) / TEXT_SIZE.step) * TEXT_SIZE.step)) || TEXT_SIZE.min; },
+  /** «Text size» as chosen, also where the window draws a smaller one. */
+  get adminTextSizeChosen() { return chosenSize; },
   get adminTextSizeMost() { return textSizeMost(win.width); },
   /** Keeps the choice; the smallest is kept as no entry. */
   keepTextSize() {

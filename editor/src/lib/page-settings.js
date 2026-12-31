@@ -1,16 +1,8 @@
 /**
- * A page's own settings (panels/pages/*): the layouts to choose between, the page's meta read and written with the file kept clean, and the front page swap.
+ * A page's own settings (panels/pages/*): the page's meta read and written with the file kept clean, and the front page swap.
  */
 
 import { copySlug } from './duplicate.js';
-
-/** Where a page's settings open, the first the default: a dialog over the admin, a step in the Pages panel, or a table of every page over the canvas. */
-export const PAGE_SETTINGS_LAYOUTS = ['dialog', 'step', 'table'];
-
-/** The stored layout, the default for anything else. */
-export function pageSettingsLayoutOf(raw) {
-  return PAGE_SETTINGS_LAYOUTS.includes(raw) ? raw : 'dialog';
-}
 
 /** The fields of a page's meta as the settings show them, every one a string but the share image's kept original (an object, or null). */
 export function metaOf(page) {

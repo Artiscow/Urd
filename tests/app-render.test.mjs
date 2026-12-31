@@ -108,31 +108,22 @@ test('the shell renders the workspace with every panel open in turn, from the mo
     shellState.activePanel = panel;
     const { body } = render(App);
     assert.match(body, /class="rail/, `${panel}: the rail is drawn`);
-    assert.match(body, /class="panel-body/, `${panel}: the panel is drawn`);
+    assert.match(body, panel === 'settings' ? /class="st-panel/ : /class="panel-body/, `${panel}: the panel is drawn`);
     assert.match(body, /class="frame-wrap/, `${panel}: the preview stage is drawn`);
   }
   shellState.activePanel = null;
   shellState.settingsOpen = true;
   const dialog = render(App).body;
-  assert.match(dialog, /class="st-overlay/, 'the Urd settings open as a dialog');
-  assert.match(dialog, /\bst-dialog\b/, 'the dialog has its sections down the left');
-  assert.match(dialog, /class="st-tile/, 'a look choice is drawn as pictures');
-  shellState.setSettingsPictures('words');
-  assert.doesNotMatch(render(App).body, /class="st-tile/, 'with the pictures off a look choice is a dropdown');
-  shellState.setSettingsPictures('pictures');
-  shellState.setSettingsPlace('sheet');
-  assert.match(render(App).body, /\bst-sheet\b/, 'the sheet is drawn when chosen');
-  shellState.setSettingsPlace('panel');
-  assert.equal(shellState.settingsOpen, false, 'the open settings move into the panel');
-  assert.equal(shellState.activePanel, 'settings');
-  assert.match(render(App).body, /class="panel-body st-panel/, 'the settings panel is drawn');
-  shellState.setSettingsPlace('dialog');
-  assert.equal(shellState.activePanel, null);
-  assert.equal(shellState.settingsOpen, true, 'and back into the dialog');
+  assert.match(dialog, /class="st-overlay/, 'on a tablet the Urd settings open as a window');
+  assert.match(dialog, /\bst-dialog\b/, 'with their groups down the left');
   shellState.settingsOpen = false;
+  shellState.showSettings(true);
+  assert.deepEqual([shellState.activePanel, shellState.settingsOpen, shellState.settingsShown], ['settings', false, true], 'on a computer they open in the panel');
+  shellState.showSettings(false);
+  assert.deepEqual([shellState.activePanel, shellState.settingsShown], [null, false]);
 });
 
-test('the Collections panel steps in, widens to two columns, or opens a table over the page, by «Collections editor»', async () => {
+test('the Collections panel steps in: the collections, a collection\'s entries, and one entry with its fields', async () => {
   const { default: App } = await import('../editor/src/App.svelte');
   const { siteState } = await import('../editor/src/state/site.svelte.js');
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
@@ -167,21 +158,6 @@ test('the Collections panel steps in, widens to two columns, or opens a table ov
   assert.match(body, /data-field="quantity"/, 'and the quantity switch');
   assert.match(body, /tip.collections.duplicateEntry/, 'the entry can be duplicated');
 
-  shellState.setCollectionsLayout('columns');
-  body = render(App).body;
-  assert.match(body, /panel-wide/, 'two columns widen the panel');
-  assert.match(body, /class="cl-row/, 'with the entries');
-  assert.match(body, /coll-entry/, 'beside the chosen entry');
-
-  shellState.setCollectionsLayout('table');
-  body = render(App).body;
-  assert.doesNotMatch(body, /panel-wide/);
-  assert.match(body, /class="ct /, 'the table stands over the page');
-  assert.match(body, /<th class="ct-tick/, 'with a tick column');
-  assert.match(body, /<th[^>]*>lbl.price<\/th>/, 'with the product columns');
-  assert.match(body, /class="frame-wrap/, 'and the preview stays underneath');
-
-  shellState.setCollectionsLayout('drill');
   collectionsState.panelCollection = null;
   collectionsState.panelEntry = null;
   collectionsState.collectionIds = [];
@@ -365,9 +341,9 @@ test('what the law asks marks Site on the rail and its Legal tab, each told to a
   assert.match(rail, /\{@const legal = dest\.id === 'site' && ed\.legal\?\.dot === true\}/);
   assert.match(rail, /\{#if legal\}<span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
   assert.match(src('shell/DestTabs.svelte'), /\{#if id === 'legal' && ed\.legal\?\.dot === true\}<span class="dest-mark" aria-hidden="true"><\/span><span class="sr-only">\{ta\('legal\.dotLabel'\)\}<\/span>\{\/if\}/);
-  assert.equal((src('settings/SettingsDialog.svelte').match(/<UpdatesLink \/>/g) ?? []).length, 3, 'the window, the sheet and the phone layout\'s whole screen');
-  assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesLink \/>/, 'and the panel');
-  assert.match(src('settings/UpdatesLink.svelte'), /ed\.settingsOpen = false;\s*ed\.openPanel\('update'\);/);
+  assert.match(src('settings/SettingsDialog.svelte'), /<UpdatesRow \/>/, 'the tablet\'s window');
+  assert.match(src('panels/SettingsPanel.svelte'), /<UpdatesRow \/>/, 'and the panel, which a phone draws over the whole screen');
+  assert.match(src('settings/UpdatesRow.svelte'), /ed\.settingsOpen = false;\s*ed\.openPanel\('update'\);/);
 });
 
 test('the search stands in the bar\'s middle, or on its left after the page\'s name, and its list opens with the tabs and what it finds', async () => {

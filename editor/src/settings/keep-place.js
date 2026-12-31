@@ -1,5 +1,5 @@
 /**
- * Where the Urd settings were left, in sessionStorage: each form's scroll, as the row at its top and how far past it, and the dialog list's open entries.
+ * Where the Urd settings were left, in sessionStorage: the window's scroll, as the row at its top and how far past it, and the dialog list's open entries.
  */
 import { zoomOf } from '../lib/chrome-zoom.js';
 
@@ -32,7 +32,7 @@ export const recall = (name) => readAll()[name] ?? null;
 function placeOf(scroller) {
   const top = scroller.getBoundingClientRect().top;
   const at = Math.round(scroller.scrollTop);
-  for (const row of scroller.querySelectorAll('.st-row[data-st-row]')) {
+  for (const row of scroller.querySelectorAll('[data-st-row]')) {
     const box = row.getBoundingClientRect();
     if (box.bottom > top) return { row: row.dataset.stRow, past: Math.round((top - box.top) / zoomOf(scroller)), at };
   }
@@ -40,7 +40,7 @@ function placeOf(scroller) {
 }
 
 /**
- * An attachment that scrolls a settings form back to the place kept under `name` before it is drawn and keeps the place as it scrolls; a search clears it.
+ * An attachment that scrolls the settings' window back to the place kept under `name` before it is drawn and keeps the place as it scrolls; a search clears it.
  * @param {string} name
  * @param {string} [query]
  * @param {(el: HTMLElement) => HTMLElement | null} [scrollerOf]
@@ -57,7 +57,7 @@ export function keepPlace(name, query = '', scrollerOf = (el) => el) {
       restoring = 0;
       const place = recall(name);
       if (!place) return;
-      const row = place.row ? scroller.querySelector(`.st-row[data-st-row="${CSS.escape(place.row)}"]`) : null;
+      const row = place.row ? scroller.querySelector(`[data-st-row="${CSS.escape(place.row)}"]`) : null;
       // The boxes are on screen, the scroll in the scroller's own px.
       scroller.scrollTop = row ? scroller.scrollTop + (row.getBoundingClientRect().top - scroller.getBoundingClientRect().top) / zoomOf(scroller) + place.past : place.at;
     });

@@ -88,11 +88,13 @@ test('«More» and «Publish» stay open between the phone and the tablet layout
   assert.equal(touchState.sheetView, null);
 });
 
-test('Urd settings in a panel go to their window in the phone layout, and docked settings are pinned in the computer\'s', () => {
+test('Urd settings go from the panel to their window in the phone layout and back in the computer\'s, and docked settings are pinned in the computer\'s', () => {
   clear(1300, 800);
   shellState.activePanel = 'settings';
   resize(500, 900);
   assert.deepEqual([shellState.activePanel, shellState.settingsOpen], [null, true]);
+  resize(1300, 800);
+  assert.deepEqual([shellState.activePanel, shellState.settingsOpen], ['settings', false]);
 
   clear(820, 1180);
   const before = menu.formPref;
@@ -112,12 +114,12 @@ test('Urd settings in a panel go to their window in the phone layout, and docked
 
 test('«Text size» is counted as Urd settings close', () => {
   clear(1366, 650);
-  shellState.settingsOpen = true;
+  shellState.showSettings(true);
   flushSync();
   layoutState.adminTextSize = 150;
   flushSync();
   assert.equal(layoutState.layout, 'computer');
-  shellState.settingsOpen = false;
+  shellState.showSettings(false);
   flushSync();
   assert.equal(layoutState.layout, 'phone');
   layoutState.adminTextSize = 100;

@@ -1,240 +1,121 @@
 <script>
-  /* The Urd settings' rows in the form `place` asks for, every section open in one scroll; `only` keeps one side, and `query` searches. */
+  /* The Urd settings' groups: folds that say their values while closed, or as a `list` under headings, which a search shows as well. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import { searchLangs } from '../lib/search-langs.svelte.js';
-  import { visibleGroups, inBands, pictured } from '../lib/settings-model.js';
-  import { settingsContext, partNote, partBack } from '../state/admin-design.svelte.js';
-  import { ICONS } from '../lib/icons.js';
-  import SettingControl from './SettingControl.svelte';
-  import AdminDesignRow from './AdminDesignRow.svelte';
   import { adminIcon } from '$engine/admin-icons.js';
+  import { searchLangs } from '../lib/search-langs.svelte.js';
+  import { groupValue, holdsOwn, visibleGroups } from '../lib/settings-model.js';
+  import { EVERY_GROUP, canUndo, forgetReset, resetSettings, settingsContext, undoReset } from '../state/settings.svelte.js';
+  import Coming from '../lib/kit/Coming.svelte';
+  import EmptyState from '../lib/kit/EmptyState.svelte';
+  import Fold from '../lib/kit/Fold.svelte';
+  import HelpMark from '../lib/kit/HelpMark.svelte';
+  import ResetTwice from '../lib/kit/ResetTwice.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import SettingControl from './SettingControl.svelte';
 
   const ed = getContext('urd-editor');
-  let { place = 'dialog', only = null, query = '', idPrefix = 'st-sec', empty = true } = $props();
-  // A setting is found by its words in any language once the other languages are in (search-langs.js); a typed query loads them.
+  let { query = '', list = false } = $props();
   const c = settingsContext(ed);
+  // A setting is found by its words in any language once the other languages are in (search-langs.js); a typed query loads them.
   $effect(() => searchLangs.need(query));
-  const bands = $derived(inBands(visibleGroups(query, only, c)));
-  const compact = $derived(place === 'panel');
+  $effect(() => forgetReset);
+  const searching = $derived(Boolean(query.trim()));
+  const groups = $derived(visibleGroups(query, c));
+  const yours = $derived(groups.filter((group) => !group.shared));
+  const shared = $derived(groups.filter((group) => group.shared));
+</script>
 
-  /** The name of the chosen option, shown beside the setting's name where the tiles carry no names. */
-  function chosen(setting) {
-    const v = setting.get(c);
-    return setting.options?.(c).find(([id]) => id === v)?.[1] ?? '';
-  }
+{#snippet sharedMark()}<span class="st-shared" data-tip={ta('tip.settings.shared')}>{@html adminIcon('globe')}{ta('settings.shared')}</span>{/snippet}
 
-  const GLOBE = adminIcon('globe');</script>
+{#snippet row(s, inside)}
+  {#if s.coming}
+    <div data-st-row={s.id}><Coming name={ta(s.labelKey)} version={s.coming} /></div>
+  {:else}
+    {#snippet help()}<HelpMark title={ta(s.labelKey)} lines={[ta(s.tipKey)]} />{/snippet}
+    <Row over snug under={Boolean(s.parent)} label={ta(s.labelKey)} labelId="st-n-{s.id}" aside={s.tipKey ? help : undefined} class="st-row" data-st-row={s.id}>
+      {#if inside}<div data-st-row={inside.id}><SettingControl setting={inside} {c} nameId="st-n-{s.id}" /></div>{/if}
+      <SettingControl setting={s} {c} nameId="st-n-{s.id}" />
+    </Row>
+  {/if}
+{/snippet}
 
-{#each bands as band (band.id)}
-  {#if only !== 'plain' && band.labelKey !== band.groups[0].labelKey}<h4 class="mini-label st-band" data-tip={ta(band.tipKey)}>{ta(band.labelKey)}</h4>{/if}
-  {#each band.groups as group (group.id)}
-    <section class="st-section" class:compact id="{idPrefix}-{group.id}">
-      <h3 class="st-head" id="{idPrefix}-h-{group.id}" data-tip={group.tipKey ? ta(group.tipKey) : undefined}>
-        {ta(group.labelKey)}
-        {#if group.shared}<span class="st-shared">{@html GLOBE}{ta('settings.shared')}</span>{/if}
-      </h3>
-      {#each group.settings as s, i (s.id)}
-        {@const note = s.part ? partNote(s.id, c) : null}
-        {#if s.design}
-          <div class="st-row st-row-stack" data-st-row={s.id} data-tip={ta(s.tipKey)}>
-            <AdminDesignRow {c} />
-            <SettingControl setting={s} {c} pictures={ed.settingsPictures} {compact} nameId="{idPrefix}-h-{group.id}" />
-          </div>
-        {:else}
-          <div class="st-row" class:st-row-stack={pictured(s, ed.settingsPictures) || s.kind === 'text' || s.kind === 'custom'} class:st-row-seg={s.kind === 'seg'}
-            class:st-has-sub={group.settings[i + 1]?.parent === s.id} class:st-sub={!!s.parent} data-st-row={s.id} data-tip={ta(s.tipKey)}>
-            <span class="st-name">
-              <span id="{idPrefix}-n-{s.id}">{ta(s.labelKey)}</span>
-              {#if compact && pictured(s, ed.settingsPictures)}<span class="st-chosen">{chosen(s)}</span>{/if}
-              {#if note}
-                <button type="button" class="st-note" data-tip={ta('tip.adminDesign.partBack', { name: note.name, value: note.value })}
-                  onclick={() => partBack(note.part, note.design, c)}>{ta('adminDesign.partValue', { name: note.name, value: note.value })}{@html ICONS.reset}</button>
-              {/if}
-            </span>
-            <SettingControl setting={s} {c} pictures={ed.settingsPictures} {compact} nameId="{idPrefix}-n-{s.id}" label={ta(s.labelKey)} />
-          </div>
-        {/if}
-      {/each}
+{#snippet rows(group)}
+  {#each group.settings.filter((s) => !s.inside) as s (s.id)}{@render row(s, group.settings.find((x) => x.inside && x.parent === s.id))}{/each}
+{/snippet}
+
+{#snippet drawn(group)}
+  {#if list || searching}
+    <section class="st-section" id="st-sec-{group.id}" aria-labelledby="st-h-{group.id}">
+      <h3 class="st-head" id="st-h-{group.id}">{ta(group.labelKey)}{#if group.shared}{@render sharedMark()}{/if}</h3>
+      {@render rows(group)}
     </section>
-  {/each}
-{:else}
-  {#if empty}<p class="st-empty">{ta('settings.noMatch')}</p>{/if}
-{/each}
+  {:else}
+    <Fold surface="settings" id={group.id} title={ta(group.labelKey)} mark={group.shared ? sharedMark : undefined} value={groupValue(group, c)} defaultOpen={group.id === 'look'}
+      reset={holdsOwn(group.id, c) ? () => resetSettings(group.id, c) : null} twice={{ again: ta('settings.resetAgain'), done: canUndo(group.id, c), undo: () => undoReset(c) }}>
+      {@render rows(group)}
+    </Fold>
+  {/if}
+{/snippet}
+
+<div class="st-groups">
+  {#each yours as group (group.id)}{@render drawn(group)}{/each}
+  {#if !searching}
+    <div class="st-restore">
+      <ResetTwice label={ta('settings.restore')} again={ta('settings.restoreAgain')} done={canUndo(EVERY_GROUP, c)} onreset={() => resetSettings(EVERY_GROUP, c)} onundo={() => undoReset(c)} />
+    </div>
+  {/if}
+  {#each shared as group (group.id)}{@render drawn(group)}{/each}
+  {#if !groups.length}<EmptyState text={ta('settings.noMatch')} />{/if}
+</div>
 
 <style>
-  .st-band {
-    margin: 0;
+  .st-groups {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
   }
 
   .st-section {
     display: grid;
-    gap: 0;
-    margin-bottom: 1.1rem;
-    scroll-margin-top: 0.5rem;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+    padding-bottom: 12px;
+    scroll-margin-top: 8px;
   }
 
   .st-head {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    margin: 0 0 0.3rem;
-    font-size: 0.95rem;
+    gap: 8px;
+    margin: 0;
+    padding: 6px 2px;
+    font-size: var(--urd-text-body);
     font-weight: 600;
   }
 
-  /* A row: the name at the left, the control in a column of its own at the right; a pictured choice and a text field stand under the name at the full width */
-  .st-row {
-    min-height: var(--urd-row);
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    gap: 0.4rem 1rem;
-    align-items: center;
-    padding: var(--urd-row-pad) 0;
-    border-bottom: 1px solid var(--urd-wash-2);
+  .st-groups :global(.st-row) {
+    scroll-margin-block: 8px;
   }
 
-  .st-row-stack {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  /* A row jumped to stands a little below the top and lights in the accent for a moment; with reduced motion it lights and goes out at once */
-  .st-row {
-    position: relative;
-    isolation: isolate;
-    scroll-margin-top: 0.6rem;
-  }
-
-  .st-row:global(.st-flash)::before {
-    content: '';
-    position: absolute;
-    inset: 0 -0.6rem;
-    z-index: -1;
-    border-radius: var(--urd-radius-float);
-    background: color-mix(in srgb, var(--urd-color-accent) 22%, transparent);
-    animation: st-flash 1.9s ease-out forwards;
-    pointer-events: none;
-  }
-
-  @keyframes st-flash {
-    0%,
-    45% {
-      opacity: 1;
-    }
-
-    100% {
-      opacity: 0;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .st-row:global(.st-flash)::before {
-      animation: none;
-    }
-  }
-
-  /* A few words side by side keep to their own width beside the name, growing past the control's column where the words are long */
-  .st-row-seg {
-    grid-template-columns: minmax(0, 1fr) minmax(14rem, max-content);
-  }
-
-  /* A setting that belongs to the choice above it: drawn directly under that row, the two kept together without a line between them, its name set in */
-  .st-row.st-has-sub {
-    padding-bottom: 0.2rem;
-    border-bottom: 0;
-  }
-
-  .st-row.st-sub {
-    padding-top: 0.2rem;
-  }
-
-  .st-sub .st-name {
-    padding-left: 1rem;
-    font-size: 0.8rem;
-  }
-
-  .st-name {
+  .st-restore {
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.3rem 0.6rem;
-    font-size: 0.85rem;
-  }
-
-  /* A part changed from the design: the design's value in words, the arrow taking the part back to it */
-  .st-note {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.1rem 0.5rem;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid color-mix(in srgb, currentColor 18%, transparent);
-    border-radius: 999px;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .st-note:hover {
-    background: var(--urd-wash-2);
-    color: var(--urd-color-text);
+    justify-content: flex-end;
+    padding: 6px 0;
   }
 
   .st-shared {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
-    padding: 0.1rem 0.5rem;
+    gap: 5px;
+    --urd-icon: 12px;
+    padding: 2px 8px;
     font-size: var(--urd-text-small);
-    font-weight: 600;
+    font-weight: 400;
+    line-height: 1.3;
     letter-spacing: var(--urd-small-track);
-    color: var(--urd-color-accent);
-    text-transform: none;
-    background: color-mix(in srgb, var(--urd-color-accent) 14%, transparent);
+    word-spacing: var(--urd-small-word);
+    border: 1px solid var(--urd-color-edge);
     border-radius: 999px;
-    word-spacing: var(--urd-small-word);
-  }
-
-  /* The panel's column: every name over its control, no lines between the rows, and the section's heading kept at the top while its section scrolls */
-  .compact .st-head {
-    position: sticky;
-    top: 0;
-    z-index: 1;
-    margin: 0;
-    padding: 0.45rem 0 0.35rem;
-    font-size: 0.85rem;
-    background: var(--urd-color-surface);
-  }
-
-  .compact .st-row {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0.35rem;
-    padding: var(--urd-row-pad) 0;
-    border-bottom: 0;
-  }
-
-  .compact .st-name {
-    justify-content: space-between;
-    font-size: 0.82rem;
-  }
-
-  .compact .st-sub .st-name {
-    padding-left: 0.8rem;
-  }
-
-  .st-chosen {
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .st-empty {
-    margin: 0.5rem 0;
-    font-size: 0.85rem;
-    color: var(--urd-color-quiet);
   }
 </style>

@@ -1,8 +1,8 @@
 /**
- * What the canvas's bars are built from: their choices in Urd settings, their buttons, and how a look sets the tools out.
+ * What the canvas's bars are built from: their form and size, their buttons, and how a look sets the tools out.
  */
 import { ta } from './i18n.js';
-import { BAR_CHOICES, TOOL_FORMS, AREA_LOOKS } from './bar-tools.js';
+import { BAR, TOOL_FORMS, AREA_LOOKS } from './bar-tools.js';
 
 /** Whether the canvas shows the phone view; the engine sets the body's class from the breakpoint. */
 export const isMobile = () => document.body.classList.contains('urd-mobile');
@@ -13,33 +13,23 @@ export const phoneLayout = () => document.body.classList.contains('urd-admin-pho
 /** Whether the admin stands in its phone or its tablet layout: bars and menus at touch sizes, a finger that scrolls, and a tap that opens the settings. */
 export const touchLayout = () => document.body.classList.contains('urd-admin-touch');
 
-/** A choice of the bar as stored in the shared localStorage (BAR_CHOICES in bar-tools.js), its first option where none is stored or storage is closed. */
-export function barChoice({ key, options }) {
-  try {
-    const v = localStorage.getItem(key);
-    return options.includes(v) ? v : options[0];
-  } catch {
-    return options[0];
-  }
-}
-/** The bar's form (Urd settings «Toolbar», ADR-0030): `groups` as tools, `full` every action, `panels`, or `short`, which a touch layout always takes. */
-export const barForm = () => (touchLayout() ? 'short' : barChoice(BAR_CHOICES.form));
-/** Whether the gear stands on a bar whose tools open the settings themselves (Urd settings «Settings gear on the bar», on by default). */
-export const barGear = () => barChoice(BAR_CHOICES.gear) === 'on';
-/** Whether the phone button stands on a bar that leaves it to the right-click menu (Urd settings «Phone button on the bar», shown by default). */
-export const barPhone = () => barChoice(BAR_CHOICES.phone) === 'on';
-/** How large the bar is drawn (Urd settings «Toolbar size», in a touch layout a finger's size): its class, which preview.css sizes the bar by. */
-export const barSize = () => (touchLayout() ? 'touch' : barChoice(BAR_CHOICES.size));
-/** Whether the editor draws the phone view's bars beside the phone (Urd settings «Bars in the phone view»), and not on the page alone, as a touch layout has them. */
-export const phoneBars = () => isMobile() && !touchLayout() && barChoice(BAR_CHOICES.place) !== 'canvas';
+/** The bar's form: `groups` as tools, `full` every action, `panels`, or `short`, which a touch layout always takes. */
+export const barForm = () => (touchLayout() ? 'short' : BAR.form);
+/** Whether the gear stands on a bar whose tools open the settings themselves. */
+export const barGear = () => BAR.gear;
+/** Whether the phone button stands on a bar that leaves it to the right-click menu. */
+export const barPhone = () => BAR.phone;
+/** How large the bar is drawn, in a touch layout a finger's size: its class, which preview.css sizes the bar by. */
+export const barSize = () => (touchLayout() ? 'touch' : BAR.size);
+/** Whether the editor draws the phone view's bars beside the phone, and not on the page alone, as a touch layout has them. */
+export const phoneBars = () => isMobile() && !touchLayout() && BAR.place !== 'canvas';
 
 /**
- * The bar's look from Urd settings «Toolbar look», as `urd-bar-<look>`.
+ * The bar's look, as `urd-bar-<look>`.
  * An area look holds only on a bar of tools; another form takes the plain look.
  */
 export function barLook(form = barForm()) {
-  const v = barChoice(BAR_CHOICES.look);
-  return !TOOL_FORMS.includes(form) && AREA_LOOKS[v] ? AREA_LOOKS[v] : v;
+  return !TOOL_FORMS.includes(form) && AREA_LOOKS[BAR.look] ? AREA_LOOKS[BAR.look] : BAR.look;
 }
 
 /** Returns the function that places a bar's tool by its menu area: in its area's cluster where the look sets the areas apart, else in a row. */

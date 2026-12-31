@@ -716,11 +716,6 @@ function enablePreview(state, opts, queue) {
   };
   const take = queue.drawQueue(handle, pending);
 
-  // The bars' choices in the Urd settings (BAR_CHOICES in bar-tools.js) stand in the storage the editor shares, so a change there draws the page anew.
-  window.addEventListener('storage', (event) => {
-    if (['urd-block-toolbar', 'urd-toolbar-look', 'urd-toolbar-gear', 'urd-toolbar-phone', 'urd-toolbar-size', 'urd-toolbar-design', 'urd-toolbar-phone-place'].includes(event.key)) take(queue.REDRAW);
-  });
-
   window.addEventListener('message', (event) => {
     // Only the editor on the same site, and only through the frame it holds: a window the page opened shares the origin but is not the editor.
     if (event.origin !== location.origin || event.source !== window.parent) return;

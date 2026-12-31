@@ -1,15 +1,12 @@
 <script>
-  /* The link editor for every link the editor stores, as a modal dialog or a small one beside its field (linkEditorPref). */
+  /* The link editor for every link the editor stores, as a modal dialog. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
   import { matchWords } from '$engine/palette-search.js';
-  import { matchAny } from '$engine/search-langs.js';
-  import { searchLangs } from './search-langs.svelte.js';
   import { pageSpots } from '$engine/anchor-model.js';
   import { LINK_RELS } from '$engine/nav-model.js';
   import Button from './kit/Button.svelte';
-  import ChoiceRow from './kit/ChoiceRow.svelte';
   import TextRow from './kit/TextRow.svelte';
   import SwitchRow from './kit/SwitchRow.svelte';
   import { PDF_MAX_BYTES, PDF_WARN_BYTES } from '$engine/imageTools.js';
@@ -17,9 +14,8 @@
   import { siteFiles, heldPdf, heldName, fileLabel } from './file-links.js';
   import { ICONS } from './icons.js';
   import SearchField from './kit/SearchField.svelte';
-  import { chromeZoom } from './chrome-zoom.js';
   const ed = getContext('urd-editor');
-  /** request: the value, `shape`, `pagesOnly`, `here`, `anchor` (the field to stand beside) and `apply`; onclose: leaves. */
+  /** request: the value, `shape`, `pagesOnly`, `here` and `apply`; onclose: leaves. */
   let { request, onclose } = $props();
 
   // The editor is drawn anew for every request (App.svelte keys it), so the request is read once.
@@ -33,10 +29,6 @@
   const offerUpload = request.upload !== false;
   // svelte-ignore state_referenced_locally
   const removable = request.removable !== false && hasLink(request.value);
-  // Beside the field only when the setting says so and the request came from a field.
-  // svelte-ignore state_referenced_locally
-  const anchor = request.anchor instanceof HTMLElement ? request.anchor : null;
-  const beside = ed.linkEditorPref === 'popover' && !!anchor;
   const pages = $derived(ed.siteDraft?.pages ?? []);
   // svelte-ignore state_referenced_locally
   let link = $state(readLink(request.value, { pages: ed.siteDraft?.pages ?? [], here }));
@@ -45,8 +37,6 @@
   let query = $state('');
   /** The chosen page's spots, null while they are read. */
   let spots = $state(null);
-  /** Every page's spots for the search beside the field, by page id; null while they are read. */
-  let allSpots = $state(null);
   let fileQuery = $state('');
   /** The files the site's content uses, null while the pages are read. */
   let files = $state(null);
@@ -55,16 +45,9 @@
   let dialogEl = $state(null);
   let downOnBackdrop = false;
   const uid = Math.random().toString(36).slice(2, 8);
-  /** Where the editor stands beside its field. */
-  let pos = $state({ top: 0, left: 0 });
-  const POP_WIDTH = 320;
-  const POP_HEIGHT = 440;
 
   const KIND_KEYS = { page: 'link.kind.page', web: 'link.kind.web', email: 'link.kind.email', phone: 'link.kind.phone', file: 'link.kind.file' };
   const REL_KEYS = { nofollow: ['link.nofollow', 'tip.link.nofollow'], sponsored: ['link.sponsored', 'tip.link.sponsored'] };
-  // A page's name and address match as typed; a spot's words are the admin's own, found in any language once the others are in.
-  $effect(() => searchLangs.need(query));
-  const spotMatch = $derived(searchLangs.ready ? matchAny : matchWords);
   const shownPages = $derived(pages.filter((p) => matchWords(`${p.title} ${p.path}`, query)));
   const leavesForWeb = $derived(link.kind === 'web' && /^https?:\/\//i.test(webHref(link.url)));
   const shownFiles = $derived((files ?? []).filter((path) => matchWords(fileLabel(path), fileQuery)));
@@ -75,76 +58,17 @@
     ? `${ta('link.section', { n: spot.n })}${spot.words ? ` · ${spot.words}` : ''}`
     : spot.words || spot.name);
 
-  /** The rows the search beside the field offers: the pages that match, then, for a typed search, the spots on any page that match, at most eight in all. */
-  const found = $derived.by(() => {
-    const rows = shownPages.map((p) => ({ key: `p:${p.id}`, page: p, spot: null }));
-    if (query.trim() && allSpots) {
-      for (const p of pages) {
-        for (const spot of allSpots[p.id] ?? []) {
-          if (spotMatch(`${p.title} ${spotText(spot)} ${spot.name ? `#${spot.name}` : ''}`, query)) rows.push({ key: `s:${p.id}:${spot.id}`, page: p, spot });
-        }
-      }
-    }
-    return rows.slice(0, 8);
-  });
-
   $effect(() => {
     if (!dialogEl || dialogEl.open) return;
-    if (beside) {
-      place();
-      dialogEl.show();
-    } else {
-      dialogEl.showModal();
-    }
+    dialogEl.showModal();
     // The first field rather than a button: the search, or the address.
     dialogEl.querySelector('.ld-body input')?.focus();
   });
 
-  /** Places the editor under its field, or above it when the field stands low, inside the window's edges. */
-  function place() {
-    const r = anchor.getBoundingClientRect();
-    // Placed on screen, the dialog (dialog.dx) zoomed with the chrome, and set in its own px.
-    const z = chromeZoom();
-    const below = r.bottom + POP_HEIGHT * z + 8 <= window.innerHeight;
-    pos = {
-      top: (below ? r.bottom + 4 : Math.max(8, r.top - POP_HEIGHT * z - 4)) / z,
-      left: Math.max(8, Math.min(r.left, window.innerWidth - POP_WIDTH * z - 8)) / z,
-    };
-  }
-
-  // Beside the field the dialog is not modal: a press outside, Escape or the focus leaving closes it, and a scroll moves it with its field.
-  $effect(() => {
-    if (!beside || !dialogEl) return;
-    const onDown = (e) => {
-      if (!dialogEl.contains(e.target)) leave();
-    };
-    const onKey = (e) => {
-      if (e.key === 'Escape') {
-        e.preventDefault();
-        leave();
-      }
-    };
-    const onBlur = () => leave();
-    const onScroll = (e) => {
-      if (e.target instanceof Node && !dialogEl.contains(e.target)) place();
-    };
-    document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey, true);
-    window.addEventListener('blur', onBlur);
-    document.addEventListener('scroll', onScroll, true);
-    return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey, true);
-      window.removeEventListener('blur', onBlur);
-      document.removeEventListener('scroll', onScroll, true);
-    };
-  });
-
-  /** Closes through the dialog itself, so the browser gives focus back to the field that opened a modal one; beside the field the focus is handed back by hand. */
+  /** Closes through the dialog itself, so the browser gives focus back to the field that opened it. */
   function leave() {
     if (dialogEl?.open) dialogEl.close();
     else onclose();
-    if (beside) anchor.focus();
   }
 
   // The chosen page's spots: the page being edited from the editor's own data, another page from its draft or published file.
@@ -163,20 +87,6 @@
       if (named) link.target = named.id;
     }).catch(() => {
       if (live) spots = [];
-    });
-    return () => {
-      live = false;
-    };
-  });
-
-  // Beside the field one search covers every page's spots, so they are all read once.
-  $effect(() => {
-    if (!beside || allSpots !== null) return;
-    let live = true;
-    const reads = pages.map((entry) => (entry.id === ed.pageId ? Promise.resolve($state.snapshot(ed.store?.data)) : ed.readPageDraft(entry).catch(() => null)));
-    Promise.all(reads).then((read) => {
-      if (!live) return;
-      allSpots = Object.fromEntries(pages.map((entry, i) => [entry.id, read[i] ? pageSpots(read[i]) : []]));
     });
     return () => {
       live = false;
@@ -229,12 +139,6 @@
     link.page = id;
   }
 
-  /** A row of the search beside the field: a page, or a spot on one. */
-  function chooseFound(row) {
-    link.page = row.page.id;
-    link.target = row.spot ? row.spot.id : '';
-  }
-
   function toggleRel(word, on) {
     link.rel = LINK_RELS.filter((w) => (w === word ? on : link.rel.includes(w)));
   }
@@ -258,24 +162,6 @@
     <SwitchRow label={ta('link.newTab')} title={noTab ? ta('tip.link.newTabNone') : ta('tip.link.newTab')} checked={link.newTab} disabled={noTab}
       onchange={(on) => (link.newTab = on)} />
   {/if}
-{/snippet}
-
-{#snippet spotList()}
-  <div class="ld-list" role="group" aria-label={ta('link.spot')}>
-    <button type="button" class="ld-row" class:on={!link.target} aria-pressed={!link.target} onclick={() => (link.target = '')}>
-      <span class="ld-text">{ta('link.spotTop')}</span>
-    </button>
-    {#if spots === null}
-      <p class="ld-none">{ta('link.spotsLoading')}</p>
-    {:else}
-      {#each spots as spot (spot.id)}
-        <button type="button" class="ld-row" class:ld-sub={spot.kind === 'block'} class:on={link.target === spot.id} aria-pressed={link.target === spot.id}
-          onclick={() => (link.target = spot.id)}>
-          <span class="ld-text">{spotText(spot)}</span>{#if spot.name}<span class="ld-aside">#{spot.name}</span>{/if}
-        </button>
-      {/each}
-    {/if}
-  </div>
 {/snippet}
 
 {#snippet otherKinds()}
@@ -323,126 +209,83 @@
   {/if}
 {/snippet}
 
-{#if beside}
-  <!-- Beside the field: not modal, placed by measuring, closed by the ways the effect above wires -->
-  <dialog class="ld-pop dx" bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-label={ta('link.title')} style="top: {pos.top}px; left: {pos.left}px; width: {POP_WIDTH}px" onclose={() => onclose()}>
-    <form class="ld-card ld-card-pop" onsubmit={(e) => { e.preventDefault(); use(); }}>
-      {#if !request.pagesOnly}
-        <ChoiceRow tabs label={ta('lbl.goesTo')} title={ta('tip.link.field')} value={link.kind} options={LINK_KINDS.map((kind) => [kind, ta(KIND_KEYS[kind])])} onchange={(v) => (link.kind = v)} idOf={(kind) => `ld-tab-${uid}-${kind}`} controls="ld-pane-{uid}" />
-      {/if}
-      <div class="ld-body panel-body" id="ld-pane-{uid}" role={request.pagesOnly ? undefined : 'tabpanel'} aria-labelledby={request.pagesOnly ? undefined : `ld-tab-${uid}-${link.kind}`}>
-        {#if link.kind === 'page'}
-          <SearchField bind:value={query} label={ta('link.searchAll')} />
-          <div class="ld-list" role="group" aria-label={ta('link.kind.page')}>
-            {#each found as row (row.key)}
-              <button type="button" class="ld-row" class:on={row.page.id === link.page && (row.spot ? link.target === row.spot.id : !link.target)}
-                aria-pressed={row.page.id === link.page && (row.spot ? link.target === row.spot.id : !link.target)} onclick={() => chooseFound(row)}>
-                <span class="ld-text">{row.page.title}{#if row.spot}<span class="ld-dim">›</span>{spotText(row.spot)}{/if}</span>
-                <span class="ld-aside">{row.page.path}{#if row.spot?.name}#{row.spot.name}{/if}</span>
-              </button>
-            {:else}
-              <p class="ld-none">{ta('link.noPages')}</p>
-            {/each}
-          </div>
-          <!-- The chosen page's spots unfold under the results -->
-          {#if chosenPage}
-            <p class="ld-label">{ta('link.onPage', { page: chosenPage.title })}</p>
-            {@render spotList()}
-          {/if}
-        {:else}
-          {@render otherKinds()}
-        {/if}
+<!-- A press that starts and ends on the backdrop cancels; Escape is the keyboard's way, and the Cancel button the focusable one -->
+<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
+<dialog class="ld-overlay dx" bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-labelledby="ld-title" onclose={() => onclose()}
+  onpointerdown={(e) => (downOnBackdrop = e.target === e.currentTarget)}
+  onclick={(e) => downOnBackdrop && e.target === e.currentTarget && leave()}>
+  <form class="ld-card" class:ld-railed={!request.pagesOnly} onsubmit={(e) => { e.preventDefault(); use(); }}>
+    <!-- The kinds as a radio list on the left: one choice in sight, the picked row on the fill of what is chosen -->
+    {#if !request.pagesOnly}
+      <div class="ld-rail" role="radiogroup" aria-label={ta('lbl.goesTo')}>
+        <span class="ld-rail-head">{ta('lbl.goesTo')}</span>
+        {#each LINK_KINDS as kind (kind)}
+          <label data-tip={ta(`tip.link.kind.${kind}`)} class="ld-kind" class:on={link.kind === kind}>
+            <input type="radio" name="ld-kind-{uid}" value={kind} checked={link.kind === kind} onchange={() => (link.kind = kind)} />
+            {ta(KIND_KEYS[kind])}
+          </label>
+        {/each}
       </div>
-      <div class="ld-actions">
-        {@render newTab()}
-        {#if removable}
-          <Button kind="danger" icon={ICONS.bin} onclick={remove}>{ta('link.remove')}</Button>
-        {/if}
-        <span class="ld-gap"></span>
+    {/if}
+    <div class="ld-main">
+    <!-- The header carries the new tab choice and the actions, so the box ends where its fields end -->
+    <div class="ld-head">
+      <h2 id="ld-title">{ta('link.title')}</h2>
+      <span class="ld-gap"></span>
+      {@render newTab()}
+      <div class="ld-acts">
+        {#if removable}<Button kind="danger" icon={ICONS.bin} onclick={remove}>{ta('link.remove')}</Button>{/if}
         <Button onclick={leave}>{ta('confirm.cancel')}</Button>
-        <Button kind="accent" type="submit" disabled={!linkReady(link)}>{ta('link.useShort')}</Button>
+        <Button kind="accent" type="submit" disabled={!linkReady(link)}>{ta('link.use')}</Button>
       </div>
-    </form>
-  </dialog>
-{:else}
-  <!-- A press that starts and ends on the backdrop cancels; Escape is the keyboard's way, and the Cancel button the focusable one -->
-  <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
-  <dialog class="ld-overlay dx" bind:this={dialogEl} use:fadingDialog out:dialogOut|global aria-labelledby="ld-title" onclose={() => onclose()}
-    onpointerdown={(e) => (downOnBackdrop = e.target === e.currentTarget)}
-    onclick={(e) => downOnBackdrop && e.target === e.currentTarget && leave()}>
-    <form class="ld-card" class:ld-railed={!request.pagesOnly} onsubmit={(e) => { e.preventDefault(); use(); }}>
-      <!-- The kinds as a radio list on the left: one choice in sight, the picked row on the fill of what is chosen -->
-      {#if !request.pagesOnly}
-        <div class="ld-rail" role="radiogroup" aria-label={ta('lbl.goesTo')}>
-          <span class="ld-rail-head">{ta('lbl.goesTo')}</span>
-          {#each LINK_KINDS as kind (kind)}
-            <label data-tip={ta(`tip.link.kind.${kind}`)} class="ld-kind" class:on={link.kind === kind}>
-              <input type="radio" name="ld-kind-{uid}" value={kind} checked={link.kind === kind} onchange={() => (link.kind = kind)} />
-              {ta(KIND_KEYS[kind])}
-            </label>
-          {/each}
-        </div>
-      {/if}
-      <div class="ld-main">
-      <!-- The header carries the new tab choice and the actions, so the box ends where its fields end -->
-      <div class="ld-head">
-        <h2 id="ld-title">{ta('link.title')}</h2>
-        <span class="ld-gap"></span>
-        {@render newTab()}
-        <div class="ld-acts">
-          {#if removable}<Button kind="danger" icon={ICONS.bin} onclick={remove}>{ta('link.remove')}</Button>{/if}
-          <Button onclick={leave}>{ta('confirm.cancel')}</Button>
-          <Button kind="accent" type="submit" disabled={!linkReady(link)}>{ta('link.use')}</Button>
-        </div>
-      </div>
-      <div class="ld-body panel-body">
-        {#if link.kind === 'page'}
-          <!-- The pages on the left, the chosen page's spots on the right -->
-          <div class="ld-cols">
-            <div class="ld-col">
-              <SearchField bind:value={query} label={ta('link.searchPages')} />
-              <div class="ld-list ld-tall" role="group" aria-label={ta('link.kind.page')}>
-                {#each shownPages as page (page.id)}
-                  <button type="button" class="ld-row" class:on={page.id === link.page} aria-pressed={page.id === link.page} onclick={() => choosePage(page.id)}>
-                    <span class="ld-text">{page.title}</span><span class="ld-aside">{page.path}</span>
-                  </button>
-                {:else}
-                  <p class="ld-none">{ta('link.noPages')}</p>
-                {/each}
-              </div>
-            </div>
-            <div class="ld-col">
-              {#if chosenPage}
-                <p class="ld-label" data-tip={ta('tip.link.spot')}>{ta('link.spotOn', { page: chosenPage.title })}</p>
-                <div class="ld-list ld-tall" role="group" aria-label={ta('link.spot')}>
-                  <button type="button" class="ld-row" class:on={!link.target} aria-pressed={!link.target} onclick={() => (link.target = '')}>
-                    <span class="ld-text">{ta('link.spotTop')}</span>
-                  </button>
-                  {#if spots === null}
-                    <p class="ld-none">{ta('link.spotsLoading')}</p>
-                  {:else}
-                    {#each spots as spot (spot.id)}
-                      <button type="button" class="ld-row" class:ld-sub={spot.kind === 'block'} class:on={link.target === spot.id} aria-pressed={link.target === spot.id}
-                        onclick={() => (link.target = spot.id)}>
-                        <span class="ld-text">{spotText(spot)}</span>{#if spot.name}<span class="ld-aside">#{spot.name}</span>{/if}
-                      </button>
-                    {/each}
-                  {/if}
-                </div>
+    </div>
+    <div class="ld-body panel-body">
+      {#if link.kind === 'page'}
+        <!-- The pages on the left, the chosen page's spots on the right -->
+        <div class="ld-cols">
+          <div class="ld-col">
+            <SearchField bind:value={query} label={ta('link.searchPages')} />
+            <div class="ld-list ld-tall" role="group" aria-label={ta('link.kind.page')}>
+              {#each shownPages as page (page.id)}
+                <button type="button" class="ld-row" class:on={page.id === link.page} aria-pressed={page.id === link.page} onclick={() => choosePage(page.id)}>
+                  <span class="ld-text">{page.title}</span><span class="ld-aside">{page.path}</span>
+                </button>
               {:else}
-                <p class="ld-label" data-tip={ta('tip.link.spot')}>{ta('link.spot')}</p>
-                <p class="ld-none">{ta('link.choosePage')}</p>
-              {/if}
+                <p class="ld-none">{ta('link.noPages')}</p>
+              {/each}
             </div>
           </div>
-        {:else}
-          {@render otherKinds()}
-        {/if}
-      </div>
-      </div>
-    </form>
-  </dialog>
-{/if}
+          <div class="ld-col">
+            {#if chosenPage}
+              <p class="ld-label" data-tip={ta('tip.link.spot')}>{ta('link.spotOn', { page: chosenPage.title })}</p>
+              <div class="ld-list ld-tall" role="group" aria-label={ta('link.spot')}>
+                <button type="button" class="ld-row" class:on={!link.target} aria-pressed={!link.target} onclick={() => (link.target = '')}>
+                  <span class="ld-text">{ta('link.spotTop')}</span>
+                </button>
+                {#if spots === null}
+                  <p class="ld-none">{ta('link.spotsLoading')}</p>
+                {:else}
+                  {#each spots as spot (spot.id)}
+                    <button type="button" class="ld-row" class:ld-sub={spot.kind === 'block'} class:on={link.target === spot.id} aria-pressed={link.target === spot.id}
+                      onclick={() => (link.target = spot.id)}>
+                      <span class="ld-text">{spotText(spot)}</span>{#if spot.name}<span class="ld-aside">#{spot.name}</span>{/if}
+                    </button>
+                  {/each}
+                {/if}
+              </div>
+            {:else}
+              <p class="ld-label" data-tip={ta('tip.link.spot')}>{ta('link.spot')}</p>
+              <p class="ld-none">{ta('link.choosePage')}</p>
+            {/if}
+          </div>
+        </div>
+      {:else}
+        {@render otherKinds()}
+      {/if}
+    </div>
+    </div>
+  </form>
+</dialog>
 
 <style>
   .ld-overlay {
@@ -467,18 +310,6 @@
 
   .ld-overlay::backdrop {
     background: var(--urd-scrim);
-  }
-
-  /* Beside the field: a small box placed by measuring (place), no backdrop, the panel's own look */
-  .ld-pop {
-    position: fixed;
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    color: var(--urd-color-text);
-    background: transparent;
-    border: 0;
-    z-index: 100010;
   }
 
   .ld-card {
@@ -570,15 +401,6 @@
 
   .ld-railed .ld-main {
     padding: 0.8rem 1rem 1rem;
-  }
-
-  .ld-card-pop {
-    width: 100%;
-    max-height: 27.5rem;
-    padding: 0.6rem 0.7rem 0.7rem;
-    gap: 0.5rem;
-    font-size: 0.85rem;
-    border-color: var(--urd-color-accent);
   }
 
   /* The buttons stand together, under the name and the switch where one line has no room for them all */
@@ -673,11 +495,6 @@
     white-space: nowrap;
   }
 
-  .ld-dim {
-    margin: 0 0.35em;
-    color: var(--urd-color-quiet);
-  }
-
   .ld-aside {
     flex: none;
     font-size: 0.78rem;
@@ -706,12 +523,6 @@
     padding: 0.35rem 0.55rem;
     font-size: 0.82rem;
     color: var(--urd-color-quiet);
-  }
-
-  .ld-actions {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
   }
 
   .ld-gap {

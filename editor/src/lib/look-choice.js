@@ -1,5 +1,5 @@
 /**
- * The designs drawn in place when «Choosing a design» shows pictures: a few whole, or a run around the one in use beside a tile that opens the picker.
+ * The designs drawn in place as pictures: a few whole, or a run around the one in use beside a tile that opens the picker.
  */
 
 /** A choice of up to this many designs stands in place with no way to the picker beside it (ADR-0016 decision 3). */

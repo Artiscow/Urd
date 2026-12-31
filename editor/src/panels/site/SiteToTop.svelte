@@ -157,7 +157,7 @@
   </Setting>
   {#if set.show}
     <SubHeading text={ta('group.toTopLook')} />
-    <!-- The design first, chosen as «Choosing a design» asks; what belongs to it stands directly under it -->
+    <!-- The design first; what belongs to it stands directly under it -->
     <Setting key="design">
       <LookChoice label={ta('lbl.design')} value={ta(`toTopDesign.${set.design}`)} picture={`/admin/designs/totop-${set.design}.webp`} current={set.design}
         designs={() => pictureList(toTopDesignSource({}))}

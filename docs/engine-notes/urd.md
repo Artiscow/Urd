@@ -125,10 +125,6 @@ Preserves the scroll position across a full rerender: the document
  the browser otherwise clamps scrollY. Restored after two rAF (after the
  regrow layout).
 
-## `enablePreview › window.addEventListener('storage')`
-
-The bars on the blocks and the sections take the form, the gear, the phone button and the size Urd settings choose, a block's bar its look, what its design button opens and where they stand in the phone view (BAR\_CHOICES in bar-tools.js); a change in the editor, which shares the origin's storage, draws them anew.
-
 ## `enablePreview › handle › if (msg?.startup === true && ((msg.type`
 
 The view, site and page the editor sends as the preview reports ready (marked `startup`) repeat what the preview drew from the same drafts as it booted: one that changes nothing draws nothing again, so the page does not flicker as the editor opens.

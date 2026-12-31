@@ -54,7 +54,7 @@ function handleFor(panel, siteDraft, extra = {}) {
     iframeEl: null,
     sections: [{ id: 'sec-1', blocks: [] }],
     // Pages
-    pageSettingsFor: null, pageSettingsPref: 'dialog', pageMetas: {},
+    pageSettingsFor: null, pageSettingsForm: 'dialog', pageMetas: {},
     // Site
     TITLE_FORMAT_OPTIONS: [['page-site', 'Page - Site'], ['site-page', 'Site - Page'], ['page', 'Page']], setTitleFormat: noop,
     NAV_HIDE_MODE_OPTIONS: [['hidden', 'Hidden'], ['hover', 'Hover'], ['ghost', 'Ghost'], ['tab', 'Tab']],

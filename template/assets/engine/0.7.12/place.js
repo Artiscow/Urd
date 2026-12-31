@@ -71,19 +71,3 @@ export function shiftInto(left, width, viewport, margin = 8) {
   const over = left + width - (viewport - margin);
   return over > 0 ? Math.max(margin - left, -over) : 0;
 }
-
-/**
- * Where a side panel beside a menu opens: right while it fits, else left when the left has more room, its top level with its row but kept on the screen.
- * @param {{ menuLeft: number, menuRight: number, rowTop: number, width: number, height: number, viewportW: number, viewportH: number, gap: number, margin?: number }} p
- * @returns {{ left: boolean, top: number, room: number|null }} left: open on the menu's left; top: the panel's top; room: the height to hold the panel to, null when it fits whole
- */
-export function flyoutFit(p) {
-  const margin = p.margin ?? 8;
-  const rightRoom = p.viewportW - margin - (p.menuRight + p.gap);
-  const leftRoom = p.menuLeft - p.gap - margin;
-  const left = p.width > rightRoom && leftRoom > rightRoom;
-  const tall = p.viewportH - 2 * margin;
-  const height = Math.min(p.height, tall);
-  const top = Math.max(margin, Math.min(p.rowTop, p.viewportH - margin - height));
-  return { left, top, room: p.height > tall ? tall : null };
-}

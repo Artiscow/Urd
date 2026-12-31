@@ -257,11 +257,11 @@ export function effects() {
     const changed = layout !== stands;
     if ((changed && (layout === 'computer' || !SHARED.includes(untrack(() => view)))) || (layout === 'phone' && shellState.activePanel)) view = null;
     if (changed) shellState.toolMenu = null;
-    // The phone layout's Urd settings fill the window.
-    if (layout === 'phone' && shellState.activePanel === 'settings') {
-      shellState.settingsOpen = true;
-      shellState.activePanel = null;
-    }
+    // Urd settings go from their panel to a window in the phone and the tablet layout, and back.
+    if (layout === 'computer' ? shellState.settingsOpen : shellState.activePanel === 'settings') untrack(() => {
+      Object.assign(shellState, { settingsOpen: false, activePanel: null });
+      shellState.showSettings(true);
+    });
     stands = layout;
   });
 

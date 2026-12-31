@@ -52,14 +52,14 @@ test('«?» opens the sheet outside fields only, and never with Ctrl, Cmd or Alt
   assert.equal(opensShortcuts(press({ key: '/' }), false), false);
 });
 
-test('the sheet is reached from the page, the panels, the Urd settings and the setup wizard', () => {
+test('the sheet is reached from the page, the panels, Help and the setup wizard', () => {
   const page = readFileSync(new URL('preview-edit.js', ENGINE_DIR), 'utf8');
   assert.match(page, /event\.key === '\?' && !ctrl && !event\.altKey && !\(target instanceof Element && target\.closest\('dialog, \[role="dialog"\]'\)\)\) \{\s*event\.preventDefault\(\);\s*post\(\{ type: 'urd-shortcuts' \}\);/);
   assert.match(read('../editor/src/lib/previewBridge.js'), /msg\?\.type === 'urd-shortcuts'\) handlers\.onShortcuts/);
   assert.match(read('../editor/src/state/preview.svelte.js'), /onShortcuts: \(\) => shellState\.openShortcuts\(\)/);
   assert.match(read('../editor/src/state/shell.svelte.js'), /if \(opensShortcuts\(e, typed\)\) \{/);
-  assert.match(read('../editor/src/settings/SettingsDialog.svelte'), /ed\.openShortcuts\(\);/);
-  assert.match(read('../editor/src/panels/SettingsPanel.svelte'), /onclick=\{ed\.openShortcuts\}/);
+  assert.match(read('../editor/src/shell/Rail.svelte'), /ed\.openShortcuts\(\);/);
+  assert.match(read('../editor/src/shell/MoreRows.svelte'), /leave\(ed\.openShortcuts\)/);
   const wizard = read('../editor/src/shell/SetupWizard.svelte');
   assert.match(wizard, /onclick=\{ed\.openShortcuts\}/);
   assert.doesNotMatch(wizard, /setup\.keys/, 'the keys stand in the sheet, not in the wizard');

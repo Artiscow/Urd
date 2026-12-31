@@ -93,7 +93,7 @@
   function open(event) {
     typed = null;
     unread = false;
-    ed.openLink({ value: $state.snapshot(value), shape, pagesOnly, removable, here, anchor: event.currentTarget.parentElement, apply: (next) => onchange?.(next) });
+    ed.openLink({ value: $state.snapshot(value), shape, pagesOnly, removable, here, apply: (next) => onchange?.(next) });
   }
 </script>
 

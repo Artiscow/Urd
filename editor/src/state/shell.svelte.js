@@ -2,12 +2,10 @@
  * The shell's state: the admin theme and language, the status, the sign-in, the confirmation, the setup wizard, the panels, the keyboard and the startup.
  */
 import { ta } from '$engine/i18n.js';
-import { TOOLBAR_FORMS, TOOLBAR_LOOKS, TOOLBAR_SIZES, TOOLBAR_GEARS, TOOLBAR_PHONES, TOOLBAR_PHONE_PLACES, TOOLBAR_DESIGNS } from '../menu/forms.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
 import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore } from '../lib/draftStore.js';
-import { PHONE_COLUMN_LOOKS } from '../lib/phone-panel.js';
 import { mount, tick, unmount, untrack } from 'svelte';
 import { ICONS } from '../lib/icons.js';
 import IconButton from '../lib/kit/IconButton.svelte';
@@ -15,13 +13,12 @@ import { opensShortcuts, togglesGrid } from '../lib/shortcuts.js';
 import { GRID_LOOKS, gridLookOf } from '$engine/snap-model.js';
 import { GAP_LOOKS, GUIDE_COLOURS, GUIDE_STRENGTHS, SNAP_COLOURS, SHADES, gapLookOf, guideColourOf, guideStrengthOf, snapColourOf, siteColoursOf, schemeOf, nearColour, autoSnap } from '$engine/guide-colours.js';
 import { UPDATE_NOTICES, updateNoticeForm } from '../lib/update-notice.js';
-import { SETTINGS_PLACES, settingsPlace as settingsPlaceOf, settingsPictures as settingsPicturesOf } from '../lib/settings-model.js';
+import { groupOfRow } from '../lib/settings-model.js';
+import { BLOCKS_FIRST, BLOCKS_FIRST_KEY, blocksFirstOf } from '$engine/block-palette.js';
 import { PANELS_PREFS, panelsPrefOf, startPanel, PANELS_START_DEFAULT } from '../lib/panels-start.js';
 import { DESTINATIONS, DESTINATION_PANELS, LOOSE_PANELS, destinationOf, tabOf } from '../lib/destinations.js';
 import { dockFits } from '../lib/layout.js';
 import { said, standing } from '../lib/status-lines.js';
-import { COLLECTION_LAYOUTS, collectionLayoutOf, CSV_PREVIEWS, csvPreviewOf } from '../lib/collection-layout.js';
-import { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf } from '../lib/page-settings.js';
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
@@ -651,7 +648,12 @@ function setAdminLang(v) {
   if (v === adminLangChoice) return;
   if (v === 'auto') localStorage.removeItem('urd-admin-lang');
   else localStorage.setItem('urd-admin-lang', v);
-  // A language switch is a reload: the dictionaries are read at startup.
+  // A language switch is a reload: the dictionaries are read at startup, and settings that stand open open again.
+  try {
+    if (settingsShown) sessionStorage.setItem(SETTINGS_AGAIN_KEY, '1');
+  } catch {
+    // Storage refused: the settings stay closed.
+  }
   location.reload();
 }
 
@@ -803,48 +805,32 @@ function showView(id) {
 /** Whether the Urd settings stand open as the dialog or the sheet (settings/SettingsDialog.svelte); the panel form is `settings` in activePanel. */
 let settingsOpen = $state(false);
 
-/** Where the Urd settings open («Settings window») and whether their look choices show pictures, kept per browser; a change of place moves open settings. */
-const SETTINGS_PLACE_KEY = 'urd-settings-place';
+/** Whether the settings stood open as a changed language loaded the admin again, kept in this tab for that one load. */
+const SETTINGS_AGAIN_KEY = 'urd-settings-again';
 
-const SETTINGS_PICTURES_KEY = 'urd-settings-pictures';
-
-let settingsPlace = $state(settingsPlaceOf(localStorage.getItem(SETTINGS_PLACE_KEY)));
-
-let settingsPictures = $state(settingsPicturesOf(localStorage.getItem(SETTINGS_PICTURES_KEY)));
-
-function setSettingsPlace(v) {
-  const next = settingsPlaceOf(v);
-  if (next === settingsPlace) return;
-  const wasOpen = settingsOpen || activePanel === 'settings';
-  settingsPlace = next;
-  if (next === 'dialog') localStorage.removeItem(SETTINGS_PLACE_KEY);
-  else localStorage.setItem(SETTINGS_PLACE_KEY, next);
-  if (!wasOpen || layoutState.phoneLayout) return;
-  if (next === 'panel') { settingsOpen = false; activePanel = 'settings'; panelPinned = true; }
-  else { if (activePanel === 'settings') activePanel = null; settingsOpen = true; }
+try {
+  if (sessionStorage.getItem(SETTINGS_AGAIN_KEY)) {
+    sessionStorage.removeItem(SETTINGS_AGAIN_KEY);
+    showSettings(true);
+  }
+} catch {
+  // Storage refused: the settings stay closed.
 }
 
-function setSettingsPictures(v) {
-  settingsPictures = settingsPicturesOf(v);
-  if (settingsPictures === 'words') localStorage.setItem(SETTINGS_PICTURES_KEY, 'words');
-  else localStorage.removeItem(SETTINGS_PICTURES_KEY);
+/** Opens or closes the Urd settings: a panel beside the rail, or in the phone and the tablet layout a window. */
+function showSettings(on) {
+  if (layoutState.touchLayout) settingsOpen = on;
+  else {
+    activePanel = on ? 'settings' : null;
+    panelPinned = on;
+  }
 }
 
-/** How the Collections panel shows a collection («Collections editor»): stepping in by default, two columns, or a table over the page; kept per browser. */
-const COLLECTIONS_LAYOUT_KEY = 'urd-collections-layout';
+/** Whether they stand open. */
+const settingsShown = $derived(settingsOpen || activePanel === 'settings');
 
-let collectionsLayout = $state(collectionLayoutOf(localStorage.getItem(COLLECTIONS_LAYOUT_KEY)));
-
-function setCollectionsLayout(v) {
-  collectionsLayout = collectionLayoutOf(v);
-  if (collectionsLayout === 'drill') localStorage.removeItem(COLLECTIONS_LAYOUT_KEY);
-  else localStorage.setItem(COLLECTIONS_LAYOUT_KEY, collectionsLayout);
-}
-
-/** The form a collection is shown in: a panel over the page has room for stepping in alone. */
-const collectionsForm = $derived(layoutState.touchLayout ? 'drill' : collectionsLayout);
-
-const COLLECTIONS_LAYOUT_OPTIONS = $derived(COLLECTION_LAYOUTS.map((id) => [id, ta(`opt.collectionsLayout.${id}`)]));
+/** The form a collection is shown in: a step into it in the panel. */
+const collectionsForm = 'drill';
 
 /** How the admin's buttons answer a press («Button press», lib/press-feel.js): Ripple by default, not stored; kept per browser. */
 const PRESS_KEY = 'urd-press';
@@ -885,42 +871,12 @@ function setDragMark(v) {
 
 const DRAG_MARK_OPTIONS = $derived(DRAG_MARKS.map((id) => [id, ta(`opt.dragMark.${id}`)]));
 
-/** Where a page's settings open («Page settings»): a dialog by default, a step in the Pages panel, or a table of every page; kept per browser. */
-const PAGE_SETTINGS_KEY = 'urd-page-settings';
+/** The form a page's settings are shown in: a dialog, and in the phone and the tablet layout a step of the Pages panel. */
+const pageSettingsForm = $derived(layoutState.touchLayout ? 'step' : 'dialog');
 
-let pageSettingsPref = $state(pageSettingsLayoutOf(localStorage.getItem(PAGE_SETTINGS_KEY)));
+/** The form a CSV import is shown in: a dialog, and in the phone and the tablet layout the panel's. */
+const csvPreviewForm = $derived(layoutState.touchLayout ? 'panel' : 'dialog');
 
-function setPageSettingsPref(v) {
-  pageSettingsPref = pageSettingsLayoutOf(v);
-  if (pageSettingsPref === 'dialog') localStorage.removeItem(PAGE_SETTINGS_KEY);
-  else localStorage.setItem(PAGE_SETTINGS_KEY, pageSettingsPref);
-}
-
-/** The form a page's settings are shown in: in the phone and the tablet layout a step of the Pages panel. */
-const pageSettingsForm = $derived(layoutState.touchLayout ? 'step' : pageSettingsPref);
-
-const PAGE_SETTINGS_OPTIONS = $derived(PAGE_SETTINGS_LAYOUTS.map((id) => [id, ta(`opt.pageSettings.${id}`)]));
-
-/** Where a CSV import shows what it will do («CSV import preview»): a dialog by default, a step in the panel, or a table over the page; kept per browser. */
-const CSV_PREVIEW_KEY = 'urd-csv-preview';
-
-let csvPreviewPref = $state(csvPreviewOf(localStorage.getItem(CSV_PREVIEW_KEY)));
-
-function setCsvPreview(v) {
-  csvPreviewPref = csvPreviewOf(v);
-  if (csvPreviewPref === 'dialog') localStorage.removeItem(CSV_PREVIEW_KEY);
-  else localStorage.setItem(CSV_PREVIEW_KEY, csvPreviewPref);
-}
-
-/** The form an import is shown in: in the phone and the tablet layout the panel's. */
-const csvPreviewForm = $derived(layoutState.touchLayout ? 'panel' : csvPreviewPref);
-
-const CSV_PREVIEW_OPTIONS = $derived(CSV_PREVIEWS.map((id) => [id, ta(`opt.csvPreview.${id}`)]));
-
-/** How the column at the stage's right edge is drawn (lib/phone-panel.js). */
-let phoneColumnPref = $state(storedOf('urd-phone-column', PHONE_COLUMN_LOOKS));
-const setPhoneColumn = (v) => { phoneColumnPref = keepOf('urd-phone-column', PHONE_COLUMN_LOOKS, v); };
-const PHONE_COLUMN_OPTIONS = $derived(PHONE_COLUMN_LOOKS.map((id) => [id, ta(`opt.phoneColumn.${id}`)]));
 const PHONE_DOCK_STATES = ['open', 'folded'];
 let phoneDockOpen = $state(storedOf('urd-phone-dock', PHONE_DOCK_STATES) === 'open');
 /** Whether the column was opened in a tablet's window too narrow for it beside the phone, where it starts folded and its fold is not kept. */
@@ -932,13 +888,6 @@ const setPhoneDockOpen = (open) => {
 };
 const keepPhoneDock = (open) => { phoneDockOpen = keepOf('urd-phone-dock', PHONE_DOCK_STATES, open ? 'open' : 'folded') === 'open'; };
 
-const SETTINGS_PLACE_OPTIONS = $derived(SETTINGS_PLACES.map((id) => [id, ta(`opt.settingsPlace.${id}`)]));
-
-const SETTINGS_PICTURES_OPTIONS = $derived([['pictures', ta('opt.settingsPictures.pictures')], ['words', ta('opt.settingsPictures.words')]]);
-
-/* The layout picker's form: a strip above the section by default, or a gallery menu; the preview reads its key at every opening. */
-let layoutPickerPref = $state(localStorage.getItem('urd-layout-picker') === 'menu' ? 'menu' : 'strip');
-
 /** The browser's own spell check on the texts while editing: on unless the owner turns it off. */
 let spellcheckPref = $state(localStorage.getItem('urd-spellcheck') === 'off' ? 'off' : 'on');
 
@@ -949,29 +898,15 @@ function setSpellcheck(v) {
   previewState.bridge?.sendSpellcheck(spellcheckPref === 'on');
 }
 
-/** Where the link editor opens: a dialog over the page (the default), or a small panel beside the field that opened it. */
-let linkEditorPref = $state(localStorage.getItem('urd-link-editor') === 'popover' ? 'popover' : 'dialog');
+/** «Blocks shown first»: what the canvas's «+ New block» menu and Add › Blocks begin with (block-palette.js); both read the key. */
+let blocksFirst = $state(blocksFirstOf(localStorage.getItem(BLOCKS_FIRST_KEY)));
 
-function setLinkEditor(v) {
-  linkEditorPref = v === 'popover' ? 'popover' : 'dialog';
-  if (linkEditorPref === 'popover') localStorage.setItem('urd-link-editor', 'popover');
-  else localStorage.removeItem('urd-link-editor');
+function setBlocksFirst(v) {
+  blocksFirst = blocksFirstOf(v);
+  keepChoice(BLOCKS_FIRST_KEY, blocksFirst, BLOCKS_FIRST[0]);
 }
 
-function setLayoutPicker(v) {
-  layoutPickerPref = v === 'menu' ? 'menu' : 'strip';
-  if (layoutPickerPref === 'menu') localStorage.setItem('urd-layout-picker', 'menu');
-  else localStorage.removeItem('urd-layout-picker');
-}
-
-/** The form of the canvas's «+ New block» menu: the groups on the side by default, or the slim list; the preview reads the key at every opening. */
-let addBlockMenuPref = $state(localStorage.getItem('urd-add-block-menu') === 'slim' ? 'slim' : 'side');
-
-function setAddBlockMenu(v) {
-  addBlockMenuPref = v === 'slim' ? 'slim' : 'side';
-  if (addBlockMenuPref === 'slim') localStorage.setItem('urd-add-block-menu', 'slim');
-  else localStorage.removeItem('urd-add-block-menu');
-}
+const BLOCKS_FIRST_OPTIONS = $derived(BLOCKS_FIRST.map((id) => [id, ta(`opt.blocksFirst.${id}`)]));
 
 /** A setting's stored value from its list, the list's first where it holds none of the list. */
 function storedOf(key, list) {
@@ -986,22 +921,7 @@ function keepOf(key, list, v) {
   return value;
 }
 
-let toolbarPref = $state(storedOf('urd-block-toolbar', TOOLBAR_FORMS));
-const setToolbar = (v) => { toolbarPref = keepOf('urd-block-toolbar', TOOLBAR_FORMS, v); };
-let toolbarLookPref = $state(storedOf('urd-toolbar-look', TOOLBAR_LOOKS));
-const setToolbarLook = (v) => { toolbarLookPref = keepOf('urd-toolbar-look', TOOLBAR_LOOKS, v); };
-let toolbarGearPref = $state(storedOf('urd-toolbar-gear', TOOLBAR_GEARS));
-const setToolbarGear = (v) => { toolbarGearPref = keepOf('urd-toolbar-gear', TOOLBAR_GEARS, v); };
-let toolbarPhonePref = $state(storedOf('urd-toolbar-phone', TOOLBAR_PHONES));
-const setToolbarPhone = (v) => { toolbarPhonePref = keepOf('urd-toolbar-phone', TOOLBAR_PHONES, v); };
-let toolbarDesignPref = $state(storedOf('urd-toolbar-design', TOOLBAR_DESIGNS));
-const setToolbarDesign = (v) => { toolbarDesignPref = keepOf('urd-toolbar-design', TOOLBAR_DESIGNS, v); };
-let toolbarSizePref = $state(storedOf('urd-toolbar-size', TOOLBAR_SIZES));
-const setToolbarSize = (v) => { toolbarSizePref = keepOf('urd-toolbar-size', TOOLBAR_SIZES, v); };
-let toolbarPhonePlacePref = $state(storedOf('urd-toolbar-phone-place', TOOLBAR_PHONE_PLACES));
-const setToolbarPhonePlace = (v) => { toolbarPhonePlacePref = keepOf('urd-toolbar-phone-place', TOOLBAR_PHONE_PLACES, v); };
-
-/** The shortcut sheet (lib/ShortcutSheet.svelte): opened by «?» in the panels and on the page, from the Urd settings and from the setup wizard. */
+/** The shortcut sheet (lib/ShortcutSheet.svelte): opened by «?» in the panels and on the page, from Help, the search and the setup wizard. */
 let shortcutsOpen = $state(false);
 
 /**
@@ -1123,11 +1043,11 @@ function showFold(panel, fold, { press = false, part = null, row = null } = {}) 
   if (dest) destTabs[dest] = panel;
 }
 
-/** Opens Urd settings at one of its rows, scrolled to it and lit, in the place the settings open in; the phone layout's fill the screen. */
+/** Opens Urd settings at one of its rows, its group unfolded, scrolled to it and lit. */
 function openSettingsAt(row) {
   toolMenu = null;
-  if (settingsPlace === 'panel' && !layoutState.phoneLayout) activePanel = 'settings';
-  else settingsOpen = true;
+  folds.set('settings', groupOfRow(row)?.id, true);
+  showSettings(true);
   const find = (tries) => {
     const el = document.querySelector(`[data-st-row="${CSS.escape(row)}"]`);
     if (!el) {
@@ -1135,10 +1055,7 @@ function openSettingsAt(row) {
       return;
     }
     el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
-    el.classList.remove('st-flash');
-    void el.offsetWidth;
-    el.classList.add('st-flash');
-    setTimeout(() => el.classList.remove('st-flash'), 1900);
+    lightRow(el);
   };
   setTimeout(() => find(12), 60);
 }
@@ -1174,7 +1091,8 @@ function spreadDone() {
 
 function syncPanelFolds() {
   const groups = panelEl?.querySelectorAll('details.fold') ?? [];
-  panelHasGroups = groups.length > 0;
+  // The Urd settings' folds are few and say their values, so their head has no «Expand all».
+  panelHasGroups = groups.length > 0 && activePanel !== 'settings';
   panelAllOpen = allOpen(groups);
   if (folds.spread) settleSpread();
 }
@@ -1317,6 +1235,8 @@ export function effects() {
       localStorage.removeItem(PANEL_OPEN_KEY);
       return;
     }
+    // Urd settings is no panel to start with, and leaves the one remembered as it is.
+    if (activePanel === 'settings') return;
     // Only a pinned panel is remembered: one standing over the page closes as the pointer leaves.
     if (activePanel && panelPinned) localStorage.setItem(PANEL_OPEN_KEY, activePanel);
     else localStorage.removeItem(PANEL_OPEN_KEY);
@@ -1326,7 +1246,7 @@ export function effects() {
   // The layout is read again as Urd settings closes.
   let stoodOpen = false;
   $effect(() => {
-    const open = settingsOpen || activePanel === 'settings';
+    const open = settingsShown;
     if (stoodOpen && !open) untrack(layoutState.settingsClosed);
     stoodOpen = open;
   });
@@ -1522,40 +1442,17 @@ export const shellState = {
   get settingsOpen() { return settingsOpen; },
   get spellcheckPref() { return spellcheckPref; },
   setSpellcheck,
-  get linkEditorPref() { return linkEditorPref; },
-  setLinkEditor,
   set settingsOpen(v) { settingsOpen = v; },
   get updateNotice() { return updateNotice; },
   get UPDATE_NOTICE_OPTIONS() { return UPDATE_NOTICE_OPTIONS; },
-  get layoutPickerPref() { return layoutPickerPref; },
-  set layoutPickerPref(v) { layoutPickerPref = v; },
-  setLayoutPicker,
-  get addBlockMenuPref() { return addBlockMenuPref; },
-  setAddBlockMenu,
-  get toolbarPref() { return toolbarPref; },
-  setToolbar,
-  get toolbarLookPref() { return toolbarLookPref; },
-  setToolbarLook,
-  get toolbarGearPref() { return toolbarGearPref; },
-  setToolbarGear,
-  get toolbarPhonePref() { return toolbarPhonePref; },
-  setToolbarPhone,
-  get toolbarPhonePlacePref() { return toolbarPhonePlacePref; },
-  setToolbarPhonePlace,
-  get toolbarDesignPref() { return toolbarDesignPref; },
-  setToolbarDesign,
-  get toolbarSizePref() { return toolbarSizePref; },
-  setToolbarSize,
+  get blocksFirst() { return blocksFirst; },
+  get BLOCKS_FIRST_OPTIONS() { return BLOCKS_FIRST_OPTIONS; },
+  setBlocksFirst,
   get shortcutsOpen() { return shortcutsOpen; },
   set shortcutsOpen(v) { shortcutsOpen = v; },
   openShortcuts,
-  get collectionsLayout() { return collectionsLayout; },
   get collectionsForm() { return collectionsForm; },
-  setCollectionsLayout,
-  get COLLECTIONS_LAYOUT_OPTIONS() { return COLLECTIONS_LAYOUT_OPTIONS; },
-  get csvPreviewPref() { return csvPreviewPref; },
   get csvPreviewForm() { return csvPreviewForm; },
-  get pageSettingsPref() { return pageSettingsPref; },
   get pageSettingsForm() { return pageSettingsForm; },
   get pressFeel() { return pressFeel; },
   setPressFeel,
@@ -1566,21 +1463,10 @@ export const shellState = {
   get dragMark() { return dragMark; },
   setDragMark,
   get DRAG_MARK_OPTIONS() { return DRAG_MARK_OPTIONS; },
-  setPageSettingsPref,
-  get PAGE_SETTINGS_OPTIONS() { return PAGE_SETTINGS_OPTIONS; },
-  setCsvPreview,
-  get CSV_PREVIEW_OPTIONS() { return CSV_PREVIEW_OPTIONS; },
-  get phoneColumnPref() { return phoneColumnPref; },
-  setPhoneColumn,
-  get PHONE_COLUMN_OPTIONS() { return PHONE_COLUMN_OPTIONS; },
   get phoneDockOpen() { return phoneDockFits ? phoneDockOpen : phoneDockHere; },
   setPhoneDockOpen,
-  get settingsPlace() { return settingsPlace; },
-  setSettingsPlace,
-  get settingsPictures() { return settingsPictures; },
-  setSettingsPictures,
-  get SETTINGS_PLACE_OPTIONS() { return SETTINGS_PLACE_OPTIONS; },
-  get SETTINGS_PICTURES_OPTIONS() { return SETTINGS_PICTURES_OPTIONS; },
+  showSettings,
+  get settingsShown() { return settingsShown; },
   get toolMenu() { return toolMenu; },
   set toolMenu(v) { toolMenu = v; },
   get toolMenuEl() { return toolMenuEl; },

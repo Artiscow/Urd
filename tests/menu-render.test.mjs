@@ -27,15 +27,12 @@ const { keepCapability, dropCapability } = await import('../editor/src/menu/capa
 const { default: CapabilityAdd } = await import('../editor/src/menu/CapabilityAdd.svelte');
 const { default: ElementMenu } = await import('../editor/src/menu/ElementMenu.svelte');
 const { default: FloatingMenu } = await import('../editor/src/menu/FloatingMenu.svelte');
-const { setQuickChoice, setCapAddPref, setShortcutsPref, setFoldsPref, menu: menuState, MENU_SMALL_W, MENU_WIDE_W } = await import('../editor/src/menu/state.svelte.js');
-const { CAP_ADD_FORMS, SHORTCUTS_MODES } = await import('../editor/src/menu/forms.js');
-// With nothing stored the menu opens on its search field and adds a capability from the quiet line of names (Minimal); these tests draw Pinned and the head's «+», so they choose those two, as an owner would.
-assert.equal(menuState.shortcutsPref, 'search', 'the search field is the default');
-assert.equal(menuState.capAddPref, 'folded', 'Minimal is the default way to add');
-assert.equal(SHORTCUTS_MODES[0], 'search');
-assert.equal(CAP_ADD_FORMS[0], 'folded');
-setShortcutsPref('pinned');
-setCapAddPref('head');
+const { setQuickChoice, menu: menuState, MENU_SMALL_W, MENU_WIDE_W } = await import('../editor/src/menu/state.svelte.js');
+// The menu opens on its search field and adds a capability from the quiet line of names; these tests draw Pinned and the head's «+», so they set those two.
+assert.equal(menuState.shortcutsPref, 'search', 'the menu opens on its search field');
+assert.equal(menuState.capAddPref, 'folded', 'and adds from the names');
+menuState.shortcutsPref = 'pinned';
+menuState.capAddPref = 'head';
 const { NO_CHOICE } = await import('../editor/src/lib/quick-row.js');
 const { folds } = await import('../editor/src/lib/folds.svelte.js');
 const { DESIGN_BLOCK_TYPES } = await engineImport('block-designs.js');
@@ -740,7 +737,7 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
     return { card, takes: (id) => Boolean(card(id) && find(card(id), (n) => hasClass(n, 'danger')).length) };
   };
   // Folded cards: the card's name folds it to one line saying its value, kept for the session; the search's copy never folds.
-  setCapAddPref('folded');
+  menuState.capAddPref = 'folded';
   try {
     const motion = { animation: { type: 'fade-in', props: { duration: 600 } } };
     const openCard = draw({}, motion).card('motion');
@@ -755,7 +752,7 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
     assert.equal(find(searched, (n) => hasClass(n, 'fold')).length, 0, 'the search\'s copy never folds');
   } finally {
     folds.set('cap-folded', 'motion', false);
-    setCapAddPref('head');
+    menuState.capAddPref = 'head';
   }
   // A card added from the add list, and one a tool of the bar opens, stands open where the cards fold.
   assert.match(readFileSync(new URL('../editor/src/menu/CapabilityAdd.svelte', import.meta.url), 'utf8'), /folds\.set\('cap-folded', cap\.id, false\);\s*keepCapability\(taken\.blockId, cap\.id, \{ fresh: true \}\);/);
@@ -780,7 +777,7 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
   assert.equal(panel.card('decor'), null, 'a small panel draws no other capability');
 });
 
-test('«Adding extras» draws one way to add at a time: the head\'s «+», chips at an area\'s foot, or an area\'s add button, each with the area\'s own', () => {
+test('one way to add a capability is drawn at a time: the head\'s «+», chips at an area\'s foot, or an area\'s add button, each with the area\'s own', () => {
   const draw = (props = {}) => {
     const context = new Map([['urd-editor', handleFor(block('text', {}))]]);
     return parseHtml(render(CapabilityAdd, { context, props }).body);
@@ -792,20 +789,20 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
     assert.equal(named(draw(), 'cap-add-head').length, 1);
     assert.equal(named(draw({ form: 'chips', area: 'style' }), 'cap-chips').length, 0, 'no chips while the head is chosen');
     // Chips: the area's own capabilities named at its foot, each added at a press, its line in its tooltip; the head draws none.
-    setCapAddPref('chips');
+    menuState.capAddPref = 'chips';
     assert.equal(named(draw(), 'cap-add-head').length, 0, 'no «+» in the head while the chips are chosen');
     const style = draw({ form: 'chips', area: 'style' });
     assert.deepEqual(offeredIn(style), ['motion'], 'the text\'s Style takes motion; its box stands in Pinned, which holds it');
     assert.ok(find(style, (n) => n.attrs?.['data-cap-add']).every((chip) => chip.attrs['data-tip']), 'each chip says what it does');
     assert.ok(!offeredIn(draw({ form: 'chips', area: 'placement' })).includes('motion'), 'an area offers only its own');
     // The add button: one per area that names the area, and opens its list; no tooltip, since it opens on hover.
-    setCapAddPref('button');
+    menuState.capAddPref = 'button';
     const button = named(draw({ form: 'button', area: 'placement' }), 'cap-add-line').flatMap((line) => named(line, 'btn'));
     assert.equal(button.length, 1);
     assert.equal(button[0].attrs['data-tip'], undefined, 'a button that opens on hover has no tooltip');
     assert.equal(named(draw({ form: 'chips', area: 'placement' }), 'cap-chips').length, 0);
     // Folded cards: the area's capabilities as a quiet column of names at its foot.
-    setCapAddPref('folded');
+    menuState.capAddPref = 'folded';
     assert.deepEqual(offeredIn(draw({ form: 'folded', area: 'style' })), ['motion']);
     assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-names').flatMap((names) => named(names, 'btn')).every((n) => n.attrs['data-tip']), 'each name says what it does');
     // A column in the catalogue's order, where a capability added from it stands as its card in its name's place.
@@ -825,7 +822,7 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
     }
     assert.match(readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8'), /\.cap-names \{\s*display: grid;/, 'the names stand under each other');
     // Icons in the headings: every capability of the area as its drawing, added at a press while unused, lit and leading to its card while used.
-    setCapAddPref('icons');
+    menuState.capAddPref = 'icons';
     const icons = named(draw({ form: 'icons', area: 'placement' }), 'btn-icon');
     assert.ok(icons.length >= 3 && icons.every((n) => n.attrs['aria-pressed'] === 'false' && n.attrs['data-cap-add'] && n.attrs['aria-label']), 'unused: each added at a press, each named');
     const usedContext = new Map([['urd-editor', handleFor(block('text', {}, { anchor: 'priser' }))]]);
@@ -833,7 +830,7 @@ test('«Adding extras» draws one way to add at a time: the head\'s «+», chips
     assert.equal(lit.length, 1, 'the link name in use stands lit');
     assert.equal(lit[0].attrs['data-cap-add'], undefined, 'and is not offered again');
   } finally {
-    setCapAddPref('head');
+    menuState.capAddPref = 'head';
   }
   // A list near the window's foot opens upward where there is more room above, so it never runs past the window.
   const add = readFileSync(new URL('../editor/src/menu/CapabilityAdd.svelte', import.meta.url), 'utf8');
@@ -869,18 +866,12 @@ test('the menu\'s head offers what the block can take, and nothing when the bloc
   assert.match(readFileSync(new URL('../editor/src/menu/BlockActions.svelte', import.meta.url), 'utf8'), /<IconButton icon=\{ICONS\.bin\} danger label=\{ta\('canvas\.ctx\.delete'\)\}/);
 });
 
-test('a fold opens once for what asked, stays as the owner leaves it, and opens again as «All open» is chosen again', () => {
-  const pref = menuState.foldsPref;
+test('a fold opens once for what asked, and stays as the owner leaves it', () => {
   folds.openOnce('probe', 'fold', 'all');
   assert.equal(folds.isOpen('probe', 'fold'), true, 'opened on its first showing');
   folds.set('probe', 'fold', false);
   folds.openOnce('probe', 'fold', 'all');
   assert.equal(folds.isOpen('probe', 'fold'), false, 'closed by the owner, it stays closed when drawn again');
-  setFoldsPref('all');
-  folds.openOnce('probe', 'fold', 'all');
-  assert.equal(folds.isOpen('probe', 'fold'), true, '«All open» chosen again opens it again');
-  folds.set('probe', 'fold', false);
-  setFoldsPref(pref);
   // The folds are kept for the tab's life, so a reload opens the same folds.
   assert.match(readFileSync(new URL('../editor/src/lib/folds.svelte.js', import.meta.url), 'utf8'), /sessionStorage\.setItem\(KEY, JSON\.stringify\(\{ open: \[\.\.\.open\], seen: \[\.\.\.seen\] \}\)\)/);
 });

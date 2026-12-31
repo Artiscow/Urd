@@ -6,7 +6,7 @@
   import { searchItemsAny } from '$engine/search-langs.js';
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { calDesignGroups } from '$engine/calendar-designs.js';
-  import { PALETTE_KINDS, paletteGroupsFor } from '$engine/block-palette.js';
+  import { ADDED_KEY, PALETTE_KINDS, addedKinds, firstKinds, noteKind, paletteGroupsFor } from '$engine/block-palette.js';
   import Button from '../lib/kit/Button.svelte';
   import Tile from '../lib/kit/Tile.svelte';
   import Fold from '../lib/kit/Fold.svelte';
@@ -23,7 +23,18 @@
   const viewMode = $derived(ed.viewMode);
   const { addCalendarDesign, buildBlock, compressMany, imageForBlock, reportUpload, requestPlacement, setStatus } = ed;
 
+  /** The kinds added in this browser, from here and, by the storage they share, from the canvas's own menu. */
+  let added = $state.raw(addedKinds());
+  const first = $derived(firstKinds(ed.blocksFirst, added, ed.shopBlocksOn()));
+
+  /** Counts an addition of one of the palette's kinds. */
+  function noteAdded(kind) {
+    noteKind(kind);
+    added = addedKinds();
+  }
+
   function addBlock(kind) {
+    if (Object.hasOwn(PALETTE_KINDS, kind)) noteAdded(kind);
     requestPlacement(buildBlock(kind));
   }
 
@@ -105,6 +116,7 @@
 
     const img = await imageForBlock(file);
     if (!img) return;
+    noteAdded('image');
 
     // 30 % of the section wide, as tall as the image's aspect ratio makes it at the preview's width.
     const height = Math.round((img.height / img.width) * 0.3 * (iframeEl?.clientWidth ?? 1280));
@@ -130,12 +142,26 @@
       reportUpload(0, failed, unsafe);
       return;
     }
+    noteAdded('gallery-images');
     const block = buildBlock('gallery');
     block.props.images = images;
     requestPlacement(block);
     reportUpload(images.length, failed, unsafe);
   }
 </script>
+
+<svelte:window onstorage={(e) => { if (e.key === ADDED_KEY) added = addedKinds(); }} />
+
+{#snippet tile(kind)}
+  {@const def = PALETTE_KINDS[kind]}
+  {#if def.files}
+    <Tile icon={def.picture} files={{ accept: 'image/*', multiple: def.files === 'many', onchange: def.files === 'many' ? addGalleryBlock : addImage }} data-tip={ta(def.tipKey)}>{ta(def.labelKey)}</Tile>
+  {:else if def.action === 'designs'}
+    <Tile icon={def.picture} data-tip={ta(def.tipKey)} onclick={() => (ed.designPicker = { mode: 'add' })}>{ta(def.labelKey)}</Tile>
+  {:else}
+    <Tile icon={def.picture} data-tip={def.tipKey ? ta(def.tipKey) : undefined} onclick={() => addBlock(kind)}>{ta(def.labelKey)}</Tile>
+  {/if}
+{/snippet}
 
 <div class="panel-body" class:locked={viewMode === 'mobile'}
   data-tip={viewMode === 'mobile' ? ta('tip.blocks.mobileLocked') : undefined}>
@@ -154,19 +180,16 @@
       <EmptyState text={ta('canvas.searchEmpty')} />
     {/each}
   {:else}
+  {#if first}
+    <SubHeading text={ta(first.headingKey)} />
+    <div class="tile-grid cols-3">{#each first.kinds as kind (kind)}{@render tile(kind)}{/each}</div>
+  {/if}
   <!-- The palette's groups in the order the canvas's «+ New block» shares (block-palette.js), a picture and a name per entry; the shop's group while the shop is on -->
   {#each paletteGroupsFor(ed.shopBlocksOn()) as group (group.id)}
     <SubHeading text={ta(group.labelKey)} />
     <div class="tile-grid cols-3">
       {#each group.kinds as kind (kind)}
-        {@const def = PALETTE_KINDS[kind]}
-        {#if def.files}
-          <Tile icon={def.picture} files={{ accept: 'image/*', multiple: def.files === 'many', onchange: def.files === 'many' ? addGalleryBlock : addImage }} data-tip={ta(def.tipKey)}>{ta(def.labelKey)}</Tile>
-        {:else if def.action === 'designs'}
-          <Tile icon={def.picture} data-tip={ta(def.tipKey)} onclick={() => (ed.designPicker = { mode: 'add' })}>{ta(def.labelKey)}</Tile>
-        {:else}
-          <Tile icon={def.picture} data-tip={def.tipKey ? ta(def.tipKey) : undefined} onclick={() => addBlock(kind)}>{ta(def.labelKey)}</Tile>
-        {/if}
+        {@render tile(kind)}
       {/each}
     </div>
   {/each}

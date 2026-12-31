@@ -1,6 +1,6 @@
 # ADR-0014: The updater model v1 - blob-SHA checksum against the baseline tag
 
-Date: 5 August 2026. Status: accepted (v0.6, milestone 0.6.9); decision 4 amended 28 November 2026 (a file is held back only together with the files whose imports need it, and a file the site's own scripts import is never deleted), earlier text in [amended/](amended/0014-updater-model.md). How the endpoint and the commit are built is described in [ARCHITECTURE.md](../ARCHITECTURE.md#the-update-mechanism-adr-0014).
+Date: 5 August 2026. Status: accepted (v0.6, milestone 0.6.9); decision 8 added 31 December 2026 (a release says when it holds a security fix, decided 31 December 2026 as the «Urd settings» panel was built), earlier text in [amended/](amended/0014-updater-model.md). How the endpoint and the commit are built is described in [ARCHITECTURE.md](../ARCHITECTURE.md#the-update-mechanism-adr-0014).
 
 ## Context
 
@@ -20,6 +20,7 @@ Promise 2 requires that a cloned site can upgrade Urd safely. The site is born f
    The file is an optional file the owner can hold back, shown first among them, and the run writes it only as the check showed it. Additions are carried over only where every release's text up to the target was read; a text that cannot be read never leads to a write. A site already at the target version whose `_headers` lags is offered the file alone, committed through the same endpoint. The updater writes nothing beyond the release's own text and what the site's file held, and publishing still never writes `_headers` (ADR-0006), so no path through the editor can extend the CSP.
 6. **One atomic commit from inline trees, with the blobs copied first.** The perform step builds the Git tree from inline content and commits once, never one blob per file, so the update lands as one commit or not at all. A file that cannot travel inline (binary, or text too long for the inline fetch) is copied from the template repo into the site's repository as a blob of its own, a batch per call so that each call stays under the subrequest cap; the call answers that it should be repeated, and the editor repeats it until a call that finds few enough of them left copies those and commits. A blob is named by its content, so the tree refers to a copied file by the template's own SHA; a blob no commit refers to changes nothing on the site, so an update stopped half way leaves the site as it was, and the next run goes on from what is copied.
 7. **Errors are machine-readable error codes,** and the `URD_TEMPLATE_REPO` env (default `Artiscow/urd-template`) makes upstream replaceable for forks.
+8. **A release says when it holds a security fix.** `security` in the template's `urd.json` names the newest version that holds one, and every later release keeps it. A site whose version is older than the one named is told «Security update» in place of «Urd {version} is out», also when ordinary releases have come out since. The field is optional; without it, or where the target's `urd.json` cannot be read, the update is told as an ordinary one. The mark changes the words alone: the update itself is the same.
 
 ## Alternatives rejected
 

@@ -80,7 +80,7 @@ test('in the kit, what is pressed stands raised with no drawn edge, and what is 
 const SMALL_TABS = [['lib/LinkDialog.svelte', '.ld-kind.on']];
 /** The controls drawn as small tabs, each by its component and the words that name it. */
 const DRAWN_SMALL = [
-  ['lib/LinkDialog.svelte', 'lbl.goesTo'], ['lib/kit/ColorPicker.svelte', 'cp.tab.'], ['lib/kit/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
+  ['lib/kit/ColorPicker.svelte', 'cp.tab.'], ['lib/kit/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
   ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'], ['lib/kit/SearchList.svelte', 'search.tabs'], ['shell/DraftsWindow.svelte', 'drafts.tab'],
 ];
 
@@ -121,7 +121,7 @@ test('nothing in the admin draws a line along one side of a control, and the col
   const files = walk(SRC).filter((f) => /\.(css|svelte|js)$/.test(f)).map((f) => f.slice(SRC.length));
   assert.ok(files.length > 100);
   /** Lines that part one row of a list from the next, and the mark on a row that is new. */
-  const ROWS = ['panels/phone/PhoneOutline.svelte .pc-table .pc-group + .pc-group .pc-sec', 'panels/phone/PhoneOutline.svelte .pc-table :global(.pp-row)', 'panels/collections/ImportTable.svelte .it-r-new td:first-child'];
+  const ROWS = ['panels/phone/PhoneOutline.svelte .pc-group + .pc-group .pc-sec', 'panels/phone/PhoneOutline.svelte .pc-rows :global(.pp-row)', 'panels/collections/ImportTable.svelte .it-r-new td:first-child'];
   const found = files.filter((f) => !f.endsWith('.js')).flatMap((f) => rulesOf(f).filter(([, body]) => ONE_SIDED.test(body)).map(([sel]) => `${f} ${sel}`));
   assert.deepEqual(found.filter((rule) => !ROWS.includes(rule)), []);
   assert.deepEqual(files.filter((f) => readFileSync(SRC + f, 'utf8').includes('--urd-color-line')), []);

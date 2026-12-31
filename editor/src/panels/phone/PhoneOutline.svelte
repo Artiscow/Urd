@@ -99,7 +99,7 @@
     <IconButton icon={ICONS.foldRight} label={ta('phone.dockFold')} quiet onclick={onfold} />
   </span>
 </div>
-<div class="pc-scroll" class:pc-table={ed.phoneColumnPref === 'table'} class:pc-flat={ed.phoneColumnPref === 'flat'} bind:this={scroller}>
+<div class="pc-scroll" bind:this={scroller}>
   {#each sections as s (s.id)}
     {@const open = isOpen(s.id)}
     <!-- A section's heading and rows in a box of their own, which the heading sticks inside while its rows scroll -->
@@ -149,13 +149,12 @@
   .pc-scroll {
     flex: 1;
     min-height: 0;
-    padding: 0 0.6rem 0.9rem 0.9rem;
+    padding: 0 0 0.9rem;
     overflow-y: auto;
-    scrollbar-gutter: stable;
     scrollbar-width: thin;
   }
 
-  /* A section's heading: its fold, its name, and what it carries, sticky so the rows scroll under it; written as the look in boxes, which the other looks draw over. */
+  /* A section's heading: its fold, its name, and what it carries, sticky so the rows scroll under it. Each is a band from edge to edge. */
   .pc-sec {
     position: sticky;
     top: 0;
@@ -165,20 +164,19 @@
     gap: 0.15rem;
     box-sizing: border-box;
     height: 36px;
-    padding: 0 0.2rem;
+    padding: 0 0.5rem 0 0.6rem;
     background: color-mix(in srgb, var(--urd-color-text) 7%, var(--urd-color-surface));
     --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid var(--urd-wash-3);
-    border-radius: 7px;
   }
 
-  .pc-group + .pc-group {
-    margin-top: 4px;
+  .pc-group + .pc-group .pc-sec {
+    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 14%, transparent);
   }
 
   /* The section at work */
   .pc-sec.pc-at {
-    border-color: var(--urd-color-accent);
+    background: color-mix(in srgb, var(--urd-color-accent) 24%, var(--urd-color-surface));
+    --urd-color-quiet: currentColor;
   }
 
   /* The arrow says whether the section stands open; a press on the heading's name, its arrow and number included, folds or opens it */
@@ -295,132 +293,55 @@
     }
   }
 
-  .pc-rows {
-    padding: 4px 0 0 8px;
-  }
-
-  /* The table: each heading a band from edge to edge with a hairline between, and the rows lines with a fainter hairline; nothing is rounded. */
-  .pc-scroll.pc-table {
-    padding: 0 0 0.9rem;
-    scrollbar-gutter: auto;
-  }
-
-  .pc-table .pc-group + .pc-group {
-    margin-top: 0;
-  }
-
-  .pc-table .pc-sec {
-    padding: 0 0.5rem 0 0.6rem;
-    border: 0;
-    border-radius: 0;
-  }
-
-  .pc-table .pc-group + .pc-group .pc-sec {
-    box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 14%, transparent);
-  }
-
-  .pc-table .pc-sec.pc-at {
-    background: color-mix(in srgb, var(--urd-color-accent) 24%, var(--urd-color-surface));
-    --urd-color-quiet: currentColor;
-  }
-
-  .pc-table .pc-rows {
-    padding: 0;
-  }
-
-  .pc-table :global(:is(.pp-list, .pp-lists)),
-  .pc-flat :global(:is(.pp-list, .pp-lists)) {
+  /* The rows are lines with a fainter hairline than the headings', and nothing is rounded. */
+  .pc-rows :global(:is(.pp-list, .pp-lists)) {
     gap: 0;
   }
 
-  .pc-table :global(.pp-order),
-  .pc-flat :global(.pp-order) {
+  .pc-rows :global(.pp-order) {
     padding-bottom: 0;
   }
 
-  .pc-table :global(.pp-row) {
+  .pc-rows :global(.pp-row) {
     padding-left: 1.2rem;
     background: transparent;
     border-radius: 0;
     box-shadow: inset 0 1px 0 color-mix(in srgb, currentColor 7%, transparent);
   }
 
-  .pc-table :global(.pp-row.pp-stack-head) {
+  .pc-rows :global(.pp-row.pp-stack-head) {
     background: color-mix(in srgb, var(--urd-color-accent) 8%, transparent);
   }
 
   /* A stack's block keeps its step in, and its line the column's whole width */
-  .pc-table :global(.pp-row.pp-member) {
+  .pc-rows :global(.pp-row.pp-member) {
     margin-left: 0;
     padding-left: 2.5rem;
     background: color-mix(in srgb, var(--urd-color-accent) 5%, transparent);
   }
 
-  .pc-table :global(.pp-row:hover),
-  .pc-flat :global(.pp-row:hover) {
+  .pc-rows :global(.pp-row:hover) {
     background: color-mix(in srgb, var(--urd-color-accent) 10%, transparent);
   }
 
-  .pc-table :global(.pp-row.pp-hovered) {
+  .pc-rows :global(.pp-row.pp-hovered) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
   /* The selected block: a fill across the whole width */
-  .pc-table :global(.pp-row.pp-selected) {
+  .pc-rows :global(.pp-row.pp-selected) {
     background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
     --urd-color-quiet: currentColor;
   }
 
-  /* Flat: a heading is a line of bold words and a row a plain line, a hairline between sections; the section at work and the selected block are accent fills. */
-  .pc-flat .pc-group + .pc-group {
-    margin-top: 4px;
-    padding-top: 4px;
-    border-top: 1px solid color-mix(in srgb, currentColor 12%, transparent);
-  }
-
-  .pc-flat .pc-sec {
-    height: 32px;
-    background: var(--urd-color-surface);
-    border: 0;
-    border-radius: 6px;
-  }
-
-  .pc-flat .pc-sec.pc-at {
-    background: color-mix(in srgb, var(--urd-color-accent) 20%, var(--urd-color-surface));
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
-  .pc-flat .pc-rows {
-    padding: 0 0 4px 16px;
-  }
-
-  .pc-flat :global(.pp-row) {
-    min-height: 28px;
-    background: transparent;
-    border-radius: 6px;
-  }
-
-  .pc-flat :global(.pp-row.pp-hovered) {
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-    box-shadow: none;
-  }
-
-  .pc-flat :global(.pp-row.pp-selected) {
-    background: color-mix(in srgb, var(--urd-color-accent) 26%, transparent);
-    --urd-color-quiet: currentColor;
-    box-shadow: none;
-  }
-
-  /* The row a dragged row would join keeps its fill in both looks */
-  .pc-table :global(.pp-row.drop-target),
-  .pc-flat :global(.pp-row.drop-target) {
+  /* The row a dragged row would join keeps its fill */
+  .pc-rows :global(.pp-row.drop-target) {
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
-  /* At touch sizes every heading and row is a finger's height, whatever the look */
+  /* At touch sizes every heading and row is a finger's height */
   :global([data-admin-touch='on']) .pc-sec.pc-sec {
     height: 44px;
   }

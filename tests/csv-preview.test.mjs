@@ -70,7 +70,7 @@ test('a CSV import stores nothing while it waits, its choices and its cancel inc
   const imports = new Function('collectionsView', 'collectionStores', 'historyState', 'shellState', 'siteState', 'readCsv', 'decodeCsv', 'importPlan', 'makeId', '$state', 'ta', 'counted', 'adminLang', 'doneWithUndo', 'syncCollectionsView',
     `let csvImport = null;\n${names.map(fn).join('\n')}\nreturn { ${names.slice(0, 4).join(', ')}, get waiting() { return csvImport; } };`)(
     { kaker: structuredClone(stored) }, { kaker: store }, { pushHistory: (key) => steps.push(key), updateDirty() {} },
-    { setStatus() {}, csvPreviewPref: 'dialog', activePanel: 'collections', panelFolded: false }, { siteDraft: { pages: [] } },
+    { setStatus() {}, csvPreviewForm: 'dialog', activePanel: 'collections', panelFolded: false }, { siteDraft: { pages: [] } },
     readCsv, decodeCsv, importPlan, (prefix) => `${prefix}-${(ids += 1)}`, { snapshot: structuredClone }, (key) => key, (key, n) => `${key} ${n}`, () => 'en', (words) => told.push(words), () => {});
   const text = 'id;title;price\nboller;Kanelboller;130\n;Ny;45\n';
   const file = { name: 'kaker.csv', arrayBuffer: async () => new TextEncoder().encode(text).buffer };

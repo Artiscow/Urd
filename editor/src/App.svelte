@@ -221,10 +221,10 @@
         <!-- A panel pinned beside the page, or lying over it while the pointer rests on its destination -->
         <!-- The panel opens where it was left: each panel, each block's and section's docked menu, and each collection in the Collections panel (lib/scroll-place.js) -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <aside class="panel" class:over={!ed.panelPinned} class:hidden={!ed.chromeVisible} inert={Boolean(ed.looking)} bind:this={ed.panelEl} {@attach keepScroll(panelPlace)}
+        <aside class="panel" class:over={!ed.panelPinned} class:hidden={!ed.chromeVisible} inert={Boolean(ed.looking)} bind:this={ed.panelEl} {@attach keepScroll(ed.activePanel === 'settings' ? null : panelPlace)}
           transition:panelMotion={{ over: !ed.panelPinned }}
           class:panel-wide={ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)}
-          class:panel-still={collectionHeading} aria-label={headTitle}
+          class:panel-still={collectionHeading || ed.activePanel === 'settings'} class:panel-settings={ed.activePanel === 'settings'} aria-label={headTitle}
           onpointerenter={ed.restKeep} onpointerleave={ed.restOff} onpointerdown={ed.holdPanel} onfocusin={ed.holdPanel}>
           {#if collectionHeading}
             <CollectionHeading tools={headTools} {...headEnd} />
@@ -325,7 +325,7 @@
   {/if}
 
   {#if ed.settingsOpen}
-    <!-- Urd's own settings over the admin, as a dialog or a sheet by «Settings window»; the panel form stands in the panel column -->
+    <!-- Urd's own settings over the admin in the phone and the tablet layout; on a computer they stand in the panel column -->
     <LazyPart name="SettingsDialog" onclose={() => (ed.settingsOpen = false)} />
   {/if}
 

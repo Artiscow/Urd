@@ -9,7 +9,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
 
-const { PALETTE_GROUPS, PALETTE_KINDS, EXTRA_GROUP_PICTURES, palettePicture, recentKinds, rememberKind, shopOn, paletteGroupsFor } = await engineImport('block-palette.js');
+const { PALETTE_GROUPS, PALETTE_KINDS, EXTRA_GROUP_PICTURES, palettePicture, recentKinds, suggestedKinds, rememberKind, firstKinds, blocksFirstOf, shopOn, paletteGroupsFor } = await engineImport('block-palette.js');
 const { CORE_BLOCKS } = await engineImport('core-types.js');
 
 // The seeds and the names stand in the blocks module (0.7.26.5).
@@ -128,18 +128,35 @@ test('every group in the canvas menu\'s list has a picture', () => {
   for (const [id, picture] of Object.entries(EXTRA_GROUP_PICTURES)) assert.match(picture, /^<svg [^>]*aria-hidden="true">.+<\/svg>$/, id);
 });
 
-test('the canvas menu counts a kind as recent only when it adds a block in one press', () => {
+test('the canvas menu counts a kind as added in one press, one from pictures once they are chosen, and one that opens a picker never', () => {
   const menu = read(new URL('preview-edit.js', ENGINE_DIR));
-  assert.match(menu, /if \(!def\.files && !def\.action\) noteRecentKind\(kind\);/);
+  assert.match(menu, /if \(!def\.files && !def\.action\) noteKind\(kind\);/);
+  assert.match(menu, /if \(!files\.length\) return;\s*noteKind\(kind\);/);
 });
 
-test('the recent blocks: newest first, each once, at most three, and only kinds the palette holds', () => {
+test('the additions are kept newest first with their repeats, thirty at most, and only kinds the palette holds', () => {
   assert.deepEqual(rememberKind([], 'image'), ['image']);
-  assert.deepEqual(rememberKind(['text', 'image', 'map'], 'image'), ['image', 'text', 'map']);
-  assert.deepEqual(rememberKind(['text', 'image', 'map'], 'form'), ['form', 'text', 'image']);
+  assert.deepEqual(rememberKind(['text', 'image', 'map'], 'image'), ['image', 'text', 'image', 'map']);
+  assert.deepEqual(rememberKind('text', 'no-such-kind'), []);
+  assert.equal(rememberKind(Array(40).fill('text'), 'map').length, 30);
+});
+
+test('«Recent» names each kind once, newest first, and «Suggested» the kinds added most and most lately', () => {
   assert.deepEqual(recentKinds(['text', 'no-such-kind', 3, 'text', 'map']), ['text', 'map']);
-  assert.deepEqual(recentKinds('text'), []);
-  assert.deepEqual(recentKinds(null), []);
+  for (const none of ['text', null, { text: 1 }]) assert.deepEqual([recentKinds(none), suggestedKinds(none)], [[], []]);
+  assert.deepEqual(suggestedKinds(['map', 'text', 'image', 'text', 'text']), ['text', 'map', 'image']);
+  assert.deepEqual(suggestedKinds(['map', 'text']), ['map', 'text'], 'of two added as often, the last added first');
+  assert.deepEqual(suggestedKinds([...Array(4).fill('map'), ...Array(5).fill('text')]), ['map', 'text'], 'a few lately count for more than as many long ago');
+});
+
+test('«Blocks shown first» puts at most three kinds over the groups, none of a shop that is off, and nothing with «Off» or before a block is added', () => {
+  const added = ['cart', 'image', 'text', 'text', 'map'];
+  assert.deepEqual(firstKinds('suggested', added, true), { headingKey: 'canvas.suggested', kinds: ['text', 'cart', 'image'] });
+  assert.deepEqual(firstKinds('recent', added, true), { headingKey: 'canvas.recent', kinds: ['cart', 'image', 'text'] });
+  assert.deepEqual(firstKinds('recent', added, false).kinds, ['image', 'text', 'map']);
+  assert.equal(firstKinds('off', added, true), null);
+  assert.equal(firstKinds('suggested', [], true), null);
+  assert.deepEqual([null, 'nonsense', 'off'].map(blocksFirstOf), ['suggested', 'suggested', 'off']);
 });
 
 test('the shop group is offered while the shop is on: the site\'s own choice first, else a product catalogue decides', () => {

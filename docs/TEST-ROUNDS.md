@@ -2,6 +2,31 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.12): the «Urd settings» panel
+
+On a computer:
+
+- [ ] Press «Urd settings» at the foot of the rail: a panel opens beside the rail, with «Look» open and the other groups closed, each saying its values at its right
+- [ ] Open «Editing» and close «Look», close the panel and open it again: the groups stand as you left them
+- [ ] Change «Moving rows»: «Reset group» stands in the head of «Editing». Press it: it says «Press again to reset». Press again: the setting is back at its default, and «Undo» takes it back to your choice
+- [ ] Change a few settings, the language among them, and press «Restore defaults» twice: everything under your own groups is back at its default, «This site» and «Grid» untouched. «Undo» brings your choices back, and the button then asks for two presses again
+- [ ] With Pages open, open Urd settings and reload the page: Pages opens again
+- [ ] Type «corner» in «Find a setting»: «Corners» stands under the heading of its group. Empty the field: the groups are back
+- [ ] «Blocks shown first» in «Editing»: add a few blocks, and press «+ New block» on the canvas. The menu begins with «Suggested», with «Recent» when that is chosen, and with the groups alone on «Off». Add › Blocks begins the same way
+- [ ] The outlined settings («Layout», «Text tools», «Week numbers» and the others with a version beside them) do nothing yet
+- [ ] A browser where one of the old admin designs or a form was chosen: the admin opens as usual, with the bar on a block, the element menu and the panels in their default form
+- [ ] The bars on a block and a section, on the desktop and in the phone view, stand and work as before
+- [ ] In the text strip, a link's window and the search, the tabs follow «Small tabs», which now stands in «Size»
+
+On a phone and a tablet:
+
+- [ ] «More», «Urd settings» on a phone: the settings fill the screen, with the same groups to open, and «Reset group» and «Restore defaults» work
+- [ ] On a tablet the window has the groups at the left and their settings at the right
+
+After a release is out, on a site with an older version:
+
+- [ ] A yellow mark stands on «Urd settings» in the rail and on «Updates» at the panel's foot, which says «Urd» and the version «is out», and a press opens Updates. Where the release holds a security fix, the row says «Security update»
+
 ### Test batch (0.7.43.5.23): faint edges on fields and tracks
 
 - [ ] Open Site with «The site» and «Content width» open, in a dark theme and in a light one: every text field, number, tab strip and choice has the same faint edge, and an empty field can still be found

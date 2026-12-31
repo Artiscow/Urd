@@ -84,6 +84,11 @@
     min-width: max-content;
   }
 
+  /* Parts that fill the row's width keep the slack round their words, so more of them fit on one line */
+  .choice-seg.fill.wrap button {
+    padding: 0 5px;
+  }
+
   .choice-seg button:hover:not(.on) {
     color: var(--urd-color-text);
     background: var(--urd-wash-2);

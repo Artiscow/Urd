@@ -112,7 +112,8 @@ test('a window that is no longer drawn keeps the place it had, and a scroll to t
 test('the four windows keep their place by what they show', () => {
   const src = (path) => readFileSync(new URL(`../editor/src/${path}`, import.meta.url), 'utf8');
   const app = src('App.svelte');
-  assert.match(app, /<aside class="panel"[^>]*\{@attach keepScroll\(panelPlace\)\}/, 'the side panel');
+  assert.match(app, /<aside class="panel"[^>]*\{@attach keepScroll\(ed\.activePanel === 'settings' \? null : panelPlace\)\}/, 'the side panel');
+  assert.match(src('panels/SettingsPanel.svelte'), /<ScrollArea [^>]*\{@attach keepScroll\(query\.trim\(\) \? null : 'panel:settings'\)\}/, 'and the Urd settings\' own scroll, whose search and way to Updates stand still');
   assert.match(app, /ed\.activePanel === 'properties' \? \(ed\.selectedBlock \? `menu:dock:\$\{ed\.selectedBlock\.blockId\}`/, 'the docked menu per block');
   assert.equal((app.match(/<LazyPart name="DesignPicker" /g) ?? []).length, (app.match(/\n\s+place=/g) ?? []).length, 'every design picker names its kind');
   // The floating menu and the picker take their place as a string, so an edit of the block or a move of the menu is no other place; the docked and the floating menu keep apart, since their windows differ.

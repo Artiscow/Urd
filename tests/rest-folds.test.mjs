@@ -11,8 +11,8 @@ const editorFile = (path) => readFileSync(new URL(`../editor/src/${path}`, impor
 test('the settings window\'s sections open at a press and fold at the next press on them alone: no rest, scroll or other press folds them', () => {
   const dialog = editorFile('settings/SettingsDialog.svelte');
   assert.doesNotMatch(dialog, /onpointerenter|onpointerleave|restOn|rested/, 'nothing opens on a rest');
-  assert.match(dialog, /function jump\(id, folds = true\) \{\s*if \(folds && opened\.includes\(id\)\) \{\s*opened = opened\.filter\(\(open\) => open !== id\);\s*return;\s*\}\s*if \(folds\) opened = \[\.\.\.opened, id\];/, 'a press opens its entry beside the others, and the next press on it folds it');
-  assert.match(dialog, /\{@const open = lists && opened\.includes\(group\.id\)\}/);
+  assert.match(dialog, /function jump\(id\) \{\s*if \(opened\.includes\(id\)\) \{\s*opened = opened\.filter\(\(open\) => open !== id\);\s*return;\s*\}\s*opened = \[\.\.\.opened, id\];/, 'a press opens its entry beside the others, and the next press on it folds it');
+  assert.match(dialog, /\{@const open = opened\.includes\(group\.id\)\}/);
   assert.equal((dialog.match(/opened = /g) ?? []).length, 3, 'only the press and the kept list set them');
   assert.match(dialog, /\.st-nav-list \{[^}]*overflow-y: auto;[^}]*scrollbar-gutter: stable;/, 'the entries keep their width as sections open and fold');
 });

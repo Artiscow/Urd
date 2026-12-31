@@ -1,19 +1,12 @@
 /**
- * A page's own settings (editor/src/lib/page-settings.js): the layouts, a page's meta read and written clean, and another page made the front page.
+ * A page's own settings (editor/src/lib/page-settings.js): a page's meta read and written clean, and another page made the front page.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 
 import { engineImport } from './_engine.mjs';
-const { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf, metaOf, withMeta, withShareSource, frontPageSwap, refusedPageFields, refusedPageFieldLine } = await import('../editor/src/lib/page-settings.js');
-
-test('pageSettingsLayoutOf: the three layouts, the dialog for anything else', () => {
-  assert.deepEqual(PAGE_SETTINGS_LAYOUTS, ['dialog', 'step', 'table']);
-  assert.equal(pageSettingsLayoutOf('table'), 'table');
-  assert.equal(pageSettingsLayoutOf('drill'), 'dialog');
-  assert.equal(pageSettingsLayoutOf(null), 'dialog');
-});
+const { metaOf, withMeta, withShareSource, frontPageSwap, refusedPageFields, refusedPageFieldLine } = await import('../editor/src/lib/page-settings.js');
 
 test('metaOf and withMeta: the fields as strings, an empty value deleting its key and the og object when it empties', () => {
   const page = { meta: { id: 'kaker', title: 'Kaker', description: 'Kakesiden', og: { title: 'Kaker hos oss' } } };

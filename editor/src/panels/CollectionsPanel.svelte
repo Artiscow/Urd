@@ -1,5 +1,5 @@
 <script>
-  /* The Collections panel in the layout «Collections editor» picks: stepping in, two columns, or the open collection as a table over the page. */
+  /* The Collections panel in its layout (`collectionsForm`): stepping in, two columns, or the open collection as a table over the page. */
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { sortEntries } from '$engine/collections.js';

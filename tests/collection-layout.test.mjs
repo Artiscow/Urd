@@ -1,18 +1,12 @@
 /**
- * The Collections panel's layouts and shared rules (editor/src/lib/collection-layout.js): the stored layout, which entries move, the search, an entry's place among its neighbours, the choice after a deletion, and the table's columns and cells.
+ * The rules the Collections panel's forms share (editor/src/lib/collection-layout.js): which entries move, the search, an entry's place among its neighbours, the choice after a deletion, and the table's columns and cells.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { COLLECTION_LAYOUTS, collectionLayoutOf, movable, sameColorName, entryMatches, entryPosition, afterRemoval, tableColumns, cellText, blockSources } from '../editor/src/lib/collection-layout.js';
+import { movable, sameColorName, entryMatches, entryPosition, afterRemoval, tableColumns, cellText, blockSources } from '../editor/src/lib/collection-layout.js';
 
 /** A stand-in for the editor's plainTitle: the words of a simple rich text. */
 const plain = (html) => String(html).split(/<[^>]*>/).join(' ').replace(/\s+/g, ' ').trim();
-
-test('the stored layout falls to stepping in', () => {
-  assert.equal(collectionLayoutOf(null), 'drill');
-  assert.equal(collectionLayoutOf('grid'), 'drill');
-  for (const l of COLLECTION_LAYOUTS) assert.equal(collectionLayoutOf(l), l);
-});
 
 test('a product always moves, another entry only while it has no date', () => {
   assert.ok(movable('products', { date: '2026-01-01' }));

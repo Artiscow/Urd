@@ -255,7 +255,7 @@ test('no word in the bar along the bottom is broken or laid over another, and a 
   inOrder(between(app, '{#snippet headTools()}', '{/snippet}'), ['class="head-tools"', '<BlockActions />', '<CapabilityAdd />', 'fold-toggle', '</span>']);
 });
 
-test('the canvas is told what the sheet covers, and the forms that need width give way without the choice being changed', () => {
+test('the canvas is told what the sheet covers, and the forms that need width give way', () => {
   inWindow(390, 844);
   assert.deepEqual(touchState.canvasLayout, { touch: true, phone: true, covered: 0, settings: false });
   touchState.pageTapped({ blockId: 'b1' });
@@ -263,13 +263,12 @@ test('the canvas is told what the sheet covers, and the forms that need width gi
   assert.ok(touchState.canvasLayout.covered > 200);
   assert.equal(menuDocked(), true, 'an element\'s menu stands in the sheet');
   assert.deepEqual([shellState.collectionsForm, shellState.pageSettingsForm, shellState.csvPreviewForm], ['drill', 'step', 'panel']);
-  assert.deepEqual([shellState.collectionsLayout, shellState.pageSettingsPref, shellState.csvPreviewPref], ['table', 'table', 'table']);
   inWindow(830, 390);
   touchState.pageTapped({ blockId: 'b1' });
   assert.equal(touchState.canvasLayout.covered, 0, 'beside the page nothing covers it');
   inWindow(1280, 800);
   assert.deepEqual(touchState.canvasLayout, { touch: false, phone: false, covered: 0, settings: false });
-  assert.deepEqual([shellState.collectionsForm, shellState.pageSettingsForm, shellState.csvPreviewForm], ['table', 'table', 'table']);
+  assert.deepEqual([shellState.collectionsForm, shellState.pageSettingsForm, shellState.csvPreviewForm], ['drill', 'dialog', 'dialog']);
 });
 
 test('the canvas: the selection is scrolled clear of the sheet with its bar in sight, and no further', async () => {
@@ -319,21 +318,17 @@ test('the canvas: the layout is set on the page, and the room under the sheet wi
   globalThis.document = kept;
 });
 
-test('the canvas: in the phone and the tablet layout the bars are drawn at a finger\'s size in their short form, whatever «Toolbar» says', async () => {
+test('the canvas: in the phone and the tablet layout the bars are drawn at a finger\'s size in their short form', async () => {
   const { barForm, barSize } = await engineImport('canvas-bar.js');
   const kept = globalThis.document;
   let touch = false;
   globalThis.document = { body: { classList: { contains: (c) => touch && c === 'urd-admin-touch' } } };
-  store.set('urd-toolbar-size', 'small');
-  store.set('urd-block-toolbar', 'full');
   try {
-    assert.deepEqual([barForm(), barSize()], ['full', 'small']);
+    assert.deepEqual([barForm(), barSize()], ['groups', 'regular']);
     touch = true;
     assert.deepEqual([barForm(), barSize()], ['short', 'touch']);
   } finally {
     globalThis.document = kept;
-    store.delete('urd-toolbar-size');
-    store.delete('urd-block-toolbar');
   }
 });
 

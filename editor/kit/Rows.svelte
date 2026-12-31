@@ -21,12 +21,14 @@
   import Row from '../src/lib/kit/Row.svelte';
   import Setting from '../src/lib/kit/Setting.svelte';
   import SliderRow from '../src/lib/kit/SliderRow.svelte';
+  import ResetTwice from '../src/lib/kit/ResetTwice.svelte';
   import SubHeading from '../src/lib/kit/SubHeading.svelte';
   import SwitchRow from '../src/lib/kit/SwitchRow.svelte';
   import TextField from '../src/lib/kit/TextField.svelte';
   import TextRow from '../src/lib/kit/TextRow.svelte';
   import { folds } from '../src/lib/folds.svelte.js';
   import { menu } from '../src/menu/state.svelte.js';
+  import { settingPicture } from '../src/lib/settings-pictures.js';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
   import Within from './Within.svelte';
@@ -52,10 +54,10 @@
   const LINKED = { sections: [{ id: 's', blocks: [{ id: 'link', type: 'button', props: { text: 'Opening hours', target: 'hours' } }] }] };
   // A group is folded by its name, so the page draws each group once, and each starts as its state is named.
   for (const id of ['text-box', 'link-target', 'sticky']) folds.set('cap-folded', id, id === 'text-box');
-  // «Choosing a design» stands on «Pictures in place» here, kept for no other page.
+  // The designs' pictures stand in place here, where the menus open the picker.
   menu.designsPref = 'inline';
   // The browser keeps which folds stand open, so each starts as its state is named.
-  for (const id of ['closed', 'open', 'reset', 'long']) folds.set('kit', id, id !== 'closed');
+  for (const id of ['closed', 'marked', 'open', 'reset', 'twice', 'long']) folds.set('kit', id, !['closed', 'marked'].includes(id));
 </script>
 
 {#snippet space(n, set)}<Setting key="kit" own={n !== 24} reset={() => set(24)}><SliderRow label="Space" value={n} min={0} max={100} unit="px" oninput={set} /></Setting>{/snippet}
@@ -168,6 +170,9 @@
       <LookChoice label="Design" across={3} current={v} designs={() => MANY} onpick={set} onopen={() => {}} />
     {/snippet}
   </State>
+  <State name="In place, as drawings, whatever the choice is" value="slot">{#snippet children(v, set)}
+    <Row over snug label="Moving rows"><LookChoice inPlace heading={false} across={3} label="Moving rows" current={v} designs={() => ['slot', 'line'].map((id) => ({ id, name: id === 'slot' ? 'Slot' : 'Line', drawing: settingPicture('dragMark', id) }))} onpick={set} /></Row>
+  {/snippet}</State>
   <State name="As a row that opens the picker"><LookChoice label="Design" value="Card" picture={DESIGN} /></State>
 </Piece>
 
@@ -175,7 +180,16 @@
   <State name="Closed, with its value"><Fold surface="kit" id="closed" title="Shadow" value="Soft">{@render inFold()}</Fold></State>
   <State name="Open"><Fold surface="kit" id="open" title="Shadow" value="Soft">{@render inFold()}</Fold></State>
   <State name="Open, with something changed"><Fold surface="kit" id="reset" title="Shadow" value="Soft" reset={() => {}}>{@render inFold()}</Fold></State>
+  <State name="Open, with a reset that acts at its second press" value={0}>{#snippet children(v, set)}
+    <Fold surface="kit" id="twice" title="Editing" value="Line" reset={v ? null : () => set(1)} twice={{ again: 'Press again to reset', done: Boolean(v), undo: () => set(0) }}>{@render inFold()}</Fold>
+  {/snippet}</State>
+  <State name="Closed, with a mark after its name"><Fold surface="kit" id="marked" title="Grid" value="16 px · Snap on" mark={help}>{@render inFold()}</Fold></State>
   <State name="Open, with a long name"><Fold surface="kit" id="long" title="Placement, layer and rotation on the phone" reset={() => {}}>{@render inFold()}</Fold></State>
+</Piece>
+
+<Piece name="Reset that acts at its second press" from="lib/kit/ResetTwice.svelte">
+  <State name="Under a list of settings" value={false}>{#snippet children(v, set)}<ResetTwice label="Restore defaults" again="Press again to restore defaults" done={v} onreset={() => set(true)} onundo={() => set(false)} />{/snippet}</State>
+  <State name="Once it has acted"><ResetTwice label="Restore defaults" again="Press again to restore defaults" done onundo={() => {}} /></State>
 </Piece>
 
 <Piece name="Head of a group" from="lib/kit/GroupHead.svelte">

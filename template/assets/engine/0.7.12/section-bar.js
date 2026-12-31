@@ -1,4 +1,4 @@
-/** The bar at a section's top right: its tools by the view and by the bar's form (Urd settings «Toolbar», ADR-0030), each press passed on as an act. */
+/** The bar at a section's top right: its tools by the view and by the bar's form (BAR in bar-tools.js), each press passed on as an act. */
 import { ta } from './i18n.js';
 import { adminIcon } from './admin-icons.js';
 import { BAR_ICONS, SECTION_TOOLS } from './bar-tools.js';

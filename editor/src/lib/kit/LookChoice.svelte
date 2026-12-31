@@ -1,6 +1,7 @@
 <script>
-  /* How a look is chosen, as «Choosing a design» asks: a row that opens the design picker, or the designs' pictures in place, the one in use framed with a tick. */
-  // `across` is how many pictures stand side by side: two, or three where they are small shapes.
+  /* How a look is chosen: a row that opens the design picker, or the designs' pictures in place, the one in use framed with a tick. */
+  // `across` is how many pictures stand side by side; they stand in place with `inPlace`, and where the menu's `designsPref` says so.
+  /* A design has a `picture` by its address or, as markup, a `drawing`. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { menu } from '../../menu/state.svelte.js';
@@ -10,14 +11,14 @@
   import PictureRow from './PictureRow.svelte';
   import { zoomOf } from '../chrome-zoom.js';
 
-  let { label, value, picture = '', title = undefined, current = null, designs = null, onpick = null, onopen, heading = true, across = 2 } = $props();
+  let { label, value, picture = '', title = undefined, current = null, designs = null, onpick = null, onopen, heading = true, across = 2, inPlace = false } = $props();
   const menuOnly = getContext('menu-only');
   /** Whether this is the design's own small panel, which shows the pictures in either mode. */
   const ownPanel = $derived(menuOnly?.only === 'look:design');
   /** Where the run of a larger choice starts, kept so a press on one of its pictures leaves the run where it stands. */
   let runStart = null;
   const shown = $derived.by(() => {
-    if ((menu.designsPref !== 'inline' && !ownPanel) || !designs || !onpick) return null;
+    if ((menu.designsPref !== 'inline' && !ownPanel && !inPlace) || !designs || !onpick) return null;
     const all = designs();
     const run = looksInPlace(all, current, runStart);
     runStart = run.start;
@@ -40,13 +41,13 @@
 </script>
 
 {#if shown}
-  <div class="kit look-choice" role="group" aria-label={label} data-tip={heading ? undefined : title}>
+  <div class="kit look-choice" class:in-place={inPlace} role="group" aria-label={label} data-tip={heading ? undefined : title}>
     {#if heading}<GroupHead name={label} {title} wayBack />{/if}
     <div class="grid" style:--across={across} {@attach intoView(current)}>
       {#each shown.all as d (d.id)}
         <button type="button" class="look" class:on={d.id === current} class:beyond={shown.more && !shown.inRun.has(d.id)} aria-pressed={d.id === current} data-tip={d.about || undefined}
           onclick={() => { if (d.id !== current) onpick(d.id); }}>
-          <span class="look-picture pic">{#if d.picture}<img src={d.picture} alt="" onerror={(e) => (e.currentTarget.hidden = true)} />{/if}{#if d.id === current}<ChosenTick />{/if}</span>
+          <span class="look-picture pic">{#if d.drawing}{@html d.drawing}{:else if d.picture}<img src={d.picture} alt="" onerror={(e) => (e.currentTarget.hidden = true)} />{/if}{#if d.id === current}<ChosenTick />{/if}</span>
           <span class="name">{d.name}</span>
         </button>
       {/each}
@@ -67,6 +68,12 @@
     line-height: 1.25;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
+  }
+
+  /* In place under a row's own name, in line with it */
+  .in-place > .grid {
+    gap: 10px 7px;
+    padding: 3px 0 2px;
   }
 
   .look {
@@ -139,6 +146,14 @@
     height: 100%;
     border-radius: inherit;
     object-fit: contain;
+  }
+
+  .look-picture > :global(svg) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
+    color: var(--urd-color-text);
   }
 
   .look-picture :global(img[hidden]) {

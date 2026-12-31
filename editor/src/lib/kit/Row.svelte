@@ -8,6 +8,8 @@
   let {
     /* With `bare` the name of a row whose control stands under it is left out; the control names itself. */
     label, title = undefined, labelId = undefined, as = 'div', over = false, bare = false, off = false, raised = false,
+    /* `bold` its name, `snug` a row over its control in a fold, almost in line with the fold's head, and `under` one that belongs to the row over it. */
+    bold = false, snug = false, under = false,
     /* What stands before the name, quietly under it, and after the value. */
     lead = undefined, hint = '', end = undefined,
     /* A value is quiet while it follows another place's, and in the text's colour where it is the setting's own: with a way back, or with `strong`. */
@@ -39,7 +41,7 @@
 {#snippet note()}<span class="note" class:error id={noteId} role={error ? (polite ? 'status' : 'alert') : undefined}>{@html ICONS.warn}<span>{error || missing}</span></span>{/snippet}
 
 <!-- A row over its control is no `.kit` part itself, so a control the kit has not taken over yet keeps its look in it -->
-<svelte:element this={as} bind:this={rowEl} class="{over ? '' : 'kit '}row {own}" class:over class:raised class:pressed class:off data-tip={title} {...rest}>
+<svelte:element this={as} bind:this={rowEl} class="{over ? '' : 'kit '}row {own}" class:over class:snug class:under class:bold class:raised class:pressed class:off data-tip={title} {...rest}>
   {#if href}<a class="press" {href} target="_blank" rel="noopener" aria-labelledby={nameId} onclick={onpress} {...press}></a>
   {:else if pressed}<button type="button" class="press" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" aria-expanded={expanded} onclick={onpress} {...press}></button>{/if}
   {#if lead}<span class="lead" aria-hidden="true">{@render lead()}</span>{/if}
@@ -193,6 +195,22 @@
     gap: 5px;
     min-height: 0;
     padding-block: 2px;
+  }
+
+  .row.over.snug {
+    gap: 7px;
+    padding: 4px 2px;
+  }
+
+  .row.under > .line {
+    padding-inline-start: 12px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+  }
+
+  .row.bold .row-label {
+    font-weight: 600;
   }
 
   .line {

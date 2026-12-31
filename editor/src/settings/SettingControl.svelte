@@ -1,125 +1,36 @@
 <script>
-  /* One Urd setting's control, from pictures to Custom's colours; `c` is the context it writes through, `compact` the narrow column. */
+  /* One Urd setting's control under its name, from pictures to Custom's colours; `c` is the context it writes through. */
   import { ta } from '$engine/i18n.js';
   import Dropdown from '../lib/kit/Dropdown.svelte';
-  import ChosenTick from '../lib/kit/ChosenTick.svelte';
+  import LookChoice from '../lib/kit/LookChoice.svelte';
   import Segments from '../lib/kit/Segments.svelte';
-  import { pictured } from '../lib/settings-model.js';
   import { settingPicture } from '../lib/settings-pictures.js';
   import SliderRow from '../lib/kit/SliderRow.svelte';
   import TextField from '../lib/kit/TextField.svelte';
   import CustomTheme from './CustomTheme.svelte';
 
-  let { setting, c, pictures = 'pictures', compact = false, nameId, label = '' } = $props();
+  let { setting, c, nameId } = $props();
+  const label = $derived(ta(setting.labelKey));
   const options = $derived(setting.options ? setting.options(c) : []);
   const value = $derived(setting.get(c));
   /** The largest number a range takes here. */
   const most = $derived(setting.most?.(c) ?? setting.max);
-  /* The tiles stand in one row where they fit; the panel's column takes four at most and wraps the rest. */
-  const cols = $derived(compact && options.length > 5 ? 4 : options.length);
+  /** The options as the pictures' choice takes them. */
+  const looks = () => options.map(([id, name, about]) => ({ id, name, about, drawing: settingPicture(setting.look, id, setting.pictureState?.(c)) }));
+  const set = (v) => setting.set(c, v);
 </script>
 
-{#if pictured(setting, pictures)}
-  <div class="st-tiles" class:compact style="--st-cols: {cols}" role="group" aria-labelledby={nameId}>
-    {#each options as [id, word, tip] (id)}
-      <button type="button" class="st-tile" class:on={value === id} aria-pressed={value === id} data-tip={tip ?? word} onclick={() => setting.set(c, id)}>
-        <span class="st-pic pic">{@html settingPicture(setting.look, id, setting.pictureState?.(c))}{#if value === id}<ChosenTick />{/if}</span>
-        <span class="st-tile-name">{word}</span>
-      </button>
-    {/each}
-  </div>
+{#if setting.kind === 'look'}
+  <LookChoice inPlace heading={false} across={3} {label} current={value} designs={looks} onpick={set} />
 {:else if setting.kind === 'choice'}
-  <Dropdown {value} {options} labelledby={nameId} onchange={(v) => setting.set(c, v)} />
+  <Dropdown {value} {options} labelledby={nameId} onchange={set} />
 {:else if setting.kind === 'seg'}
-  <Segments fill wrap={compact} {label} {value} {options} onchange={(v) => setting.set(c, v)} />
+  <Segments fill wrap {label} {value} {options} onchange={set} />
 {:else if setting.kind === 'range'}
-  <div class="st-range"><SliderRow compact {label} {value} min={setting.min} max={most} step={setting.step ?? 1} unit={setting.unit} disabled={most <= setting.min}
-    oninput={setting.onRelease ? undefined : (v) => setting.set(c, v)} onchange={setting.onRelease ? (v) => setting.set(c, v) : undefined} /></div>
+  <SliderRow compact {label} {value} min={setting.min} max={most} step={setting.step ?? 1} unit={setting.unit} disabled={most <= setting.min}
+    oninput={setting.onRelease ? undefined : set} onchange={setting.onRelease ? set : undefined} />
 {:else if setting.kind === 'custom'}
-  <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => setting.set(c, [index, hex])} />
+  <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => set([index, hex])} />
 {:else if setting.kind === 'text'}
-  <TextField spellcheck="false" placeholder={setting.placeholderKey ? ta(setting.placeholderKey) : ''} aria-labelledby={nameId} {value} onchange={(e) => setting.set(c, e.target.value)} />
+  <TextField spellcheck="false" placeholder={setting.placeholderKey ? ta(setting.placeholderKey) : ''} aria-labelledby={nameId} {value} onchange={(e) => set(e.target.value)} />
 {/if}
-
-<style>
-  /* The tiles: a row of tiles of one width, wrapping where the row is full, each a picture with its name under it */
-  .st-tiles {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    width: 100%;
-  }
-
-  /* The tile's picture starts at the top, so the pictures of a row stand level whatever the length of the names under them */
-  .st-tile {
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start;
-    gap: 0.3rem;
-    box-sizing: border-box;
-    width: 8.25rem;
-    min-width: 0;
-    padding: 0.3rem;
-    font: inherit;
-    font-size: var(--urd-text-small);
-    line-height: 1.2;
-    color: inherit;
-    text-align: left;
-    cursor: pointer;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-float);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .st-tile:hover {
-    background: var(--urd-wash-2);
-  }
-
-  .st-tile.on .st-tile-name {
-    font-weight: 600;
-  }
-
-  .st-pic {
-    display: block;
-    width: 100%;
-    aspect-ratio: 64 / 40;
-    border-radius: min(var(--urd-radius-control), 6px);
-    background: var(--urd-wash-1);
-  }
-
-  .st-pic > :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  /* A name wraps onto a second line rather than running past its tile */
-  .st-tile-name {
-    display: block;
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  /* The panel's column: the tiles share the width in a grid, the pictures alone, their names in the tooltip and beside the setting's name */
-  .st-tiles.compact {
-    display: grid;
-    grid-template-columns: repeat(var(--st-cols, 2), minmax(0, 1fr));
-  }
-
-  .compact .st-tile {
-    width: 100%;
-    padding: 0.3rem;
-  }
-
-  .compact .st-tile-name {
-    display: none;
-  }
-
-  /* The slider takes the row's width beside the setting's name */
-  .st-range {
-    width: 100%;
-    min-width: 10rem;
-  }
-</style>

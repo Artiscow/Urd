@@ -19,13 +19,13 @@ import { closeDropdowns } from './dropdown.js';
 import { watchBlends } from './preview-blend.js';
 import { clampSize, stepSize, LINE_HEIGHTS, stepIndent, matchFontStack } from './text-typo.js';
 import { TEXT_BLOCKS, stripDescendantProp, applyWholeStyle } from './text-whole.js';
-import { frameAtPoint, toolbarAnchor, menuFit, shiftInto, flyoutFit } from './place.js';
+import { frameAtPoint, toolbarAnchor, menuFit, shiftInto } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
 import { snapTolerance, edgeSnap, gapSnap, lockAxis, gridLookOf, gridLine, SNAP_SHARES, guideShares, strongShare, dragMarks, measureAt } from './snap-model.js';
 import { guideVars, gapLookOf, fitDash } from './guide-colours.js';
 import { blocksInRect, alignMoves, distributeMoves, groupDelta } from './selection.js';
 import { suspendSticky, resumeSticky, dockInset } from './sticky.js';
-import { PALETTE_GROUPS, PALETTE_KINDS, EXTRA_GROUP_PICTURES, shopOn, recentKinds, rememberKind } from './block-palette.js';
+import { PALETTE_GROUPS, PALETTE_KINDS, EXTRA_GROUP_PICTURES, shopOn, addedKinds, blocksFirst, firstKinds, noteKind } from './block-palette.js';
 import { styleOf, pasteStyle } from './block-style.js';
 import { BLOCK_DESIGNS } from './block-designs.js';
 import { pluginBlockDesigns } from './plugins.js';
@@ -36,8 +36,8 @@ import { pasteCommand } from './sanitize.js';
 import { pathTo, nodeAt } from './caret-path.js';
 // ta() is called as the editing chrome is drawn, never at module level (ADR-0012).
 import { ta, adminLang } from './i18n.js';
-import { BAR_CHOICES } from './bar-tools.js';
-import { barChoice, isMobile, phoneBars, toolOf, touchLayout } from './canvas-bar.js';
+import { BAR } from './bar-tools.js';
+import { isMobile, phoneBars, toolOf, touchLayout } from './canvas-bar.js';
 import { showContextMenu, phoneMenuOpen } from './canvas-menu.js';
 import { drawBlockBar } from './block-bar.js';
 import { keepClear, onTap, setAdminLayout } from './phone-layout.js';
@@ -140,13 +140,13 @@ function hasDesigns(block) {
 
 /** Opens the block's designs from its toolbar; `phone` asks for the design it draws on a phone. */
 function openBlockDesign(el, section, block, phone = false) {
-  // The small window, the default, shows the designs in a panel beside the block; the full window, and a phone design always, open the editor's picker.
-  if (!phone && barChoice(BAR_CHOICES.design) === 'small') {
+  // The designs show in a small panel beside the block; a phone design opens the editor's picker.
+  if (!phone) {
     openBlockTool(el, section, block, 'look:design', ta('lbl.design'), 'design');
     return;
   }
   selectBlock(el);
-  post({ type: 'urd-block-design', sectionId: section.id, blockId: block.id, ...(phone ? { phone: true } : {}) });
+  post({ type: 'urd-block-design', sectionId: section.id, blockId: block.id, phone: true });
 }
 
 /** A tool of the bar with small panels: the editor opens the block's or the section's menu beside it narrowed to one group (`only`). */
@@ -876,13 +876,12 @@ function buildPhoneLayoutCards(section, done) {
 /** The open layout picker's way to close, for a press in the editor (closeMenus). */
 let closeLayoutPicker = null;
 
-/** Opens or closes the layout picker: a strip above the section or a gallery menu (Urd settings, urd-layout-picker), its cards from `cardsFor(done)`. */
-function toggleLayoutPicker(host, cardsFor, titleKey = 'canvas.layoutTitle') {
-  const existing = host.querySelector('.urd-layout-strip, .urd-layout-menu');
-  document.querySelectorAll('.urd-layout-strip, .urd-layout-menu').forEach((el) => el.remove());
+/** Opens or closes the layout picker, a strip above the section, its cards from `cardsFor(done)`. */
+function toggleLayoutPicker(host, cardsFor) {
+  const existing = host.querySelector('.urd-layout-strip');
+  document.querySelectorAll('.urd-layout-strip').forEach((el) => el.remove());
   if (existing) return;
 
-  const asMenu = localStorage.getItem('urd-layout-picker') === 'menu';
   const picker = document.createElement('div');
   const outside = (event) => {
     // A press on the layout button is left to its own toggle.
@@ -902,29 +901,8 @@ function toggleLayoutPicker(host, cardsFor, titleKey = 'canvas.layoutTitle') {
   }
   closeLayoutPicker = cleanup;
 
-  const cards = cardsFor(cleanup);
-  if (asMenu) {
-    picker.className = 'urd-layout-menu';
-    const head = document.createElement('div');
-    head.className = 'urd-preset-head';
-    const title = document.createElement('span');
-    title.textContent = ta(titleKey);
-    const close = document.createElement('button');
-    close.type = 'button';
-    close.className = 'urd-layout-close';
-    close.innerHTML = CROSS_SVG;
-    close.dataset.tip = ta('confirm.cancel');
-    close.setAttribute('aria-label', close.dataset.tip);
-    close.addEventListener('click', cleanup);
-    head.append(title, close);
-    const grid2 = document.createElement('div');
-    grid2.className = 'urd-layout-grid';
-    grid2.append(...cards);
-    picker.append(head, grid2);
-  } else {
-    picker.className = 'urd-layout-strip';
-    picker.append(...cards);
-  }
+  picker.className = 'urd-layout-strip';
+  picker.append(...cardsFor(cleanup));
   // The section toolbar's own height, which the picker's offsets clear at any scale (preview.css).
   const toolbar = host.querySelector(':scope > .urd-section-toolbar');
   if (toolbar?.offsetHeight) picker.style.setProperty('--urd-picker-clear', `${toolbar.offsetHeight}px`);
@@ -1026,33 +1004,6 @@ function fitBlockMenu(menu) {
   }
   const shift = shiftInto(box.left, box.width, window.innerWidth);
   if (shift) menu.style.translate = `${Math.round(shift / scale)}px 0`;
-  menu._urdFitFlyout?.();
-}
-
-/**
- * Places the slim block menu's side panel level with its group row (flyoutFit), on the menu's right or, without room, its left; the side form clears it.
- * @param {HTMLElement} menu The .urd-add-block-menu element
- * @param {HTMLElement} pane The side panel
- * @param {HTMLElement|null} row The group row it belongs to
- */
-function fitFlyout(menu, pane, row) {
-  pane.style.top = '';
-  pane.style.maxHeight = '';
-  menu.classList.remove('urd-abm-flip');
-  if (!row || !menu.classList.contains('urd-abm-slim') || !pane.classList.contains('open')) return;
-  const box = menu.getBoundingClientRect();
-  const scale = menu.offsetWidth ? box.width / menu.offsetWidth : 1;
-  const own = pane.getBoundingClientRect();
-  const fit = flyoutFit({
-    menuLeft: box.left, menuRight: box.right,
-    // The panel's first row stands level with the group's row: the panel's padding is taken off.
-    rowTop: row.getBoundingClientRect().top - 8 * scale,
-    width: own.width, height: own.height,
-    viewportW: window.innerWidth, viewportH: window.innerHeight, gap: 6 * scale,
-  });
-  menu.classList.toggle('urd-abm-flip', fit.left);
-  pane.style.top = `${Math.round((fit.top - box.top) / scale)}px`;
-  if (fit.room != null) pane.style.maxHeight = `${Math.floor(fit.room / scale)}px`;
 }
 
 /** Closes open menus (preset gallery, block menu), also on urd-close-menus from a click in the admin panels the iframe never sees. */
@@ -1162,8 +1113,8 @@ export function adminLayout(msg) {
  */
 export function enhanceSection(host, section, grid) {
   host._urdGrid = grid;
-  // Bars beside the phone alone (Urd settings «Bars in the phone view»), read at every drawing: preview.css then hides the page's own bars.
-  document.body.classList.toggle('urd-bars-beside', !touchLayout() && barChoice(BAR_CHOICES.place) === 'beside');
+  // With the bars beside the phone alone, preview.css hides the page's own.
+  document.body.classList.toggle('urd-bars-beside', !touchLayout() && BAR.place === 'beside');
   // The section's data on its element, for the right-click menu on its surface.
   host._urdSection = section;
   // A section drawn in its phone layout on the desktop (render.js urd-handoff, ADR-0034) is not edited: its canvas is inert, and its bar opens the phone view.
@@ -1518,32 +1469,6 @@ function resetBlockAdder(wrap) {
   }
 }
 
-/** Whether the «+ New block» menu is the slim list, not the groups on the side (Urd settings, urd-add-block-menu), read at every open. */
-function blockMenuSlim() {
-  try {
-    return localStorage.getItem('urd-add-block-menu') === 'slim';
-  } catch {
-    return false;
-  }
-}
-
-/** The kinds added last from the canvas menu, newest first (urd-recent-blocks, a convenience kept by this browser alone). */
-function readRecentKinds() {
-  try {
-    return recentKinds(JSON.parse(localStorage.getItem('urd-recent-blocks') ?? '[]'));
-  } catch {
-    return [];
-  }
-}
-
-function noteRecentKind(kind) {
-  try {
-    localStorage.setItem('urd-recent-blocks', JSON.stringify(rememberKind(readRecentKinds(), kind)));
-  } catch {
-    // Without storage the menu simply lists no recent blocks.
-  }
-}
-
 /**
  * A fold's button in the block menu: its label, then a caret that turns while the fold is open.
  * @param {string} label The fold's name
@@ -1725,9 +1650,9 @@ function addBlockAdder(host, section, grid) {
   };
   menu._urdSearchFocus = () => searchInput.focus();
 
-  // The menu's body: the groups' list and the chosen group's blocks, beside it in the side form or in a panel beside the menu in the slim form.
-  const recent = document.createElement('div');
-  recent.className = 'urd-abm-recent';
+  // The menu's body: the row «Blocks shown first» asks for, the groups' list and the chosen group's blocks beside it.
+  const first = document.createElement('div');
+  first.className = 'urd-abm-first';
   const body = document.createElement('div');
   body.className = 'urd-abm-body';
   const rail = document.createElement('div');
@@ -1735,11 +1660,10 @@ function addBlockAdder(host, section, grid) {
   const pane = document.createElement('div');
   pane.className = 'urd-abm-pane';
   body.append(rail, pane);
-  menu.append(recent, body);
+  menu.append(first, body);
 
   const groups = new Map();
   let shownGroup = PALETTE_GROUPS[0].id;
-  let hoverTimer = 0;
   const showGroup = (id) => {
     const group = groups.get(id);
     if (!group || group.tab.hidden) return;
@@ -1748,11 +1672,8 @@ function addBlockAdder(host, section, grid) {
       g.tab.classList.toggle('on', key === id);
       g.panel.classList.toggle('open', key === id);
     }
-    pane.classList.add('open');
     pane.scrollTop = 0;
-    fitFlyout(menu, pane, group.tab);
   };
-  menu._urdFitFlyout = () => fitFlyout(menu, pane, groups.get(shownGroup)?.tab ?? null);
   const addGroup = (id, label, picture) => {
     const tab = document.createElement('button');
     tab.type = 'button';
@@ -1761,31 +1682,18 @@ function addBlockAdder(host, section, grid) {
     tab.innerHTML = picture;
     const name = document.createElement('span');
     name.textContent = label;
-    const chevron = document.createElement('span');
-    chevron.className = 'urd-abm-chevron';
-    chevron.innerHTML = CHEVRON_SVG;
-    tab.append(name, chevron);
+    tab.append(name);
     // A click marks the row for the arrow keys and gives the focus back to the search field, so the keys and the typing go on from there.
     tab.addEventListener('click', (event) => {
       setPick(tab, event.detail === 0);
       searchInput.focus({ preventScroll: true });
     });
-    // In the slim form a resting mouse opens a group, after a moment once a panel is open; touch and the keyboard open it with the click.
-    tab.addEventListener('pointerenter', (event) => {
-      if (event.pointerType !== 'mouse' || !menu.classList.contains('urd-abm-slim')) return;
-      clearTimeout(hoverTimer);
-      hoverTimer = setTimeout(() => showGroup(id), pane.classList.contains('open') ? 150 : 0);
-    });
-    tab.addEventListener('pointerleave', () => clearTimeout(hoverTimer));
     rail.appendChild(tab);
     const panel = document.createElement('div');
     panel.className = 'urd-abm-group';
-    const heading = document.createElement('div');
-    heading.className = 'urd-add-block-group';
-    heading.textContent = label;
     const items = document.createElement('div');
     items.className = 'urd-abm-items';
-    panel.append(heading, items);
+    panel.append(items);
     pane.appendChild(panel);
     groups.set(id, { tab, panel });
     return items;
@@ -1804,8 +1712,8 @@ function addBlockAdder(host, section, grid) {
     if (def.tipKey) b.dataset.tip = ta(def.tipKey);
     b.addEventListener('click', () => {
       const at = menu._urdAt ?? undefined;
-      // The recent list holds the kinds added in one press: a kind from pictures counts once pictures are chosen, and an entry that opens a picker never counts.
-      if (!def.files && !def.action) noteRecentKind(kind);
+      // A kind from pictures counts as added once pictures are chosen, and an entry that opens a picker never does.
+      if (!def.files && !def.action) noteKind(kind);
       if (def.files) {
         const input = document.createElement('input');
         input.type = 'file';
@@ -1814,7 +1722,7 @@ function addBlockAdder(host, section, grid) {
         input.addEventListener('change', () => {
           const files = [...(input.files ?? [])];
           if (!files.length) return;
-          noteRecentKind(kind);
+          noteKind(kind);
           post({ type: 'urd-request-block', sectionId: section.id, kind: def.block ?? kind, at, files, ...menu._urdPhone });
         }, { once: true });
         input.click();
@@ -1835,17 +1743,18 @@ function addBlockAdder(host, section, grid) {
     for (const kind of group.kinds) kindButton(items, kind, ta(PALETTE_KINDS[kind].labelKey), ta(group.labelKey), group.id === 'shop');
   }
 
-  // The slim form's first rows: the kinds added last from this menu, each running its own row in the groups.
-  const refreshRecent = () => {
-    recent.replaceChildren();
-    // A shop kind added before the gate closed stays out of the row while it is closed.
-    const kinds = readRecentKinds().filter((kind) => kindButtons.has(kind) && (shopBlocksOn || !PALETTE_GROUPS.find((g) => g.id === 'shop')?.kinds.includes(kind)));
-    if (!kinds.length) return;
+  // The row over the groups: the kinds suggested or added last, each running its own row in the groups.
+  const refreshFirst = () => {
+    first.replaceChildren();
+    const row = firstKinds(blocksFirst(), addedKinds(), shopBlocksOn);
+    menu.classList.toggle('urd-abm-led', Boolean(row));
+    if (!row) return;
     const heading = document.createElement('div');
     heading.className = 'urd-add-block-group';
-    heading.textContent = ta('canvas.recent');
-    recent.appendChild(heading);
-    for (const kind of kinds) {
+    heading.textContent = ta(row.headingKey);
+    const items = document.createElement('div');
+    items.className = 'urd-abm-first-items';
+    for (const kind of row.kinds) {
       const b = document.createElement('button');
       b.type = 'button';
       b.innerHTML = PALETTE_KINDS[kind].picture;
@@ -1853,8 +1762,9 @@ function addBlockAdder(host, section, grid) {
       name.textContent = ta(PALETTE_KINDS[kind].labelKey);
       b.appendChild(name);
       b.addEventListener('click', () => kindButtons.get(kind)?.click());
-      recent.appendChild(b);
+      items.appendChild(b);
     }
+    first.append(heading, items);
   };
 
   // Plugin blocks: their own group after the built-ins.
@@ -1939,22 +1849,14 @@ function addBlockAdder(host, section, grid) {
       menu._urdTemplateSearchables.push({ label: tpl.name, run: () => b.click() });
     }
   };
-  // Each open reads the menu's form from the Urd settings; the side form shows the group last chosen, and the slim form opens with its panel closed.
+  // Each open reads what stands first from the Urd settings, and shows the group last chosen.
   menu._urdPrepare = () => {
-    clearTimeout(hoverTimer);
-    const slim = blockMenuSlim();
-    menu.classList.toggle('urd-abm-slim', slim);
     menu._urdRefreshTemplates();
     const shopGroup = groups.get('shop');
     if (shopGroup) shopGroup.tab.hidden = shopGroup.panel.hidden = !shopBlocksOn;
-    refreshRecent();
+    refreshFirst();
     menu._urdSearchReset?.();
-    pane.classList.remove('open');
-    for (const g of groups.values()) {
-      g.tab.classList.remove('on');
-      g.panel.classList.remove('open');
-    }
-    if (!slim) showGroup(groups.get(shownGroup)?.tab.hidden === false ? shownGroup : PALETTE_GROUPS[0].id);
+    showGroup(groups.get(shownGroup)?.tab.hidden === false ? shownGroup : PALETTE_GROUPS[0].id);
   };
   // The section's listeners are set once on its element, which outlives each redraw, and find the current menu as they fire.
   if (!host._urdAdderLeaveWired) {
@@ -3318,7 +3220,7 @@ function addSectionToolbar(host, section, grid) {
   const bar = drawSectionBar(section, { phone: isMobile(), item }, {
     reset: () => post({ type: 'urd-mobile-reset', sectionId: section.id }),
     // The presets that fill the phone's cells with the section's blocks, in the picker «Change layout» opens on the desktop.
-    phoneLayout: () => toggleLayoutPicker(host, (done) => buildPhoneLayoutCards(section, done), 'canvas.phoneLayoutTitle'),
+    phoneLayout: () => toggleLayoutPicker(host, (done) => buildPhoneLayoutCards(section, done)),
     layout: () => toggleLayoutPicker(host, (done) => buildLayoutCards(section, grid, done)),
     hidden: (flag) => toggleHiddenList(host, section, flag),
     addItem: (btn) => addNextItem(section, def, btn),
@@ -3506,8 +3408,6 @@ const CROSS_SVG = adminIcon('close');
 /** The bin every deletion on the canvas draws, as the admin's do (ICONS.bin), never the closing cross. */
 const BIN_SVG = adminIcon('bin');
 const CARET_SVG = adminIcon('chevronDown');
-/** The slim block menu's arrow on a group's row, pointing to the side its panel opens on. */
-const CHEVRON_SVG = adminIcon('chevronRight');
 
 /**
  * The row (1-based) at a y offset from the row grid's content top, read on the drawn track heights and in MOBILE_ROW steps past the last track.
@@ -4170,7 +4070,7 @@ function markActive(host) {
 }
 
 /** What the editor draws over the page itself, where a tap is never one on the page. */
-const OWN_CHROME = '.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-block, .urd-add-section, .urd-phone-seam, .urd-hidden-list, .urd-handoff-bar, .urd-layout-menu, .urd-layout-strip, .urd-preset-menu, .urd-edit-resize, .urd-hint-chip, .urd-hint-card, .urd-cp, .urd-dd-menu, .urd-cal-dialog';
+const OWN_CHROME = '.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-block, .urd-add-section, .urd-phone-seam, .urd-hidden-list, .urd-handoff-bar, .urd-layout-strip, .urd-preset-menu, .urd-edit-resize, .urd-hint-chip, .urd-hint-card, .urd-cp, .urd-dd-menu, .urd-cal-dialog';
 
 document.addEventListener('pointerdown', (event) => {
   // The Clean view has no editing: a click there is a visitor's and selects nothing.

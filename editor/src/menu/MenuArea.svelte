@@ -29,7 +29,7 @@
   });
   const total = $derived(groups.size);
   const placedCards = $derived([...placed].sort(([, a], [, b]) => a.at - b.at));
-  /** Whether the column of names at the foot draws the added cards (Urd settings «Adding extras» on folded cards). */
+  /** Whether the column of names at the foot draws the added cards. */
   const inColumn = $derived(adds && menu.capAddPref === 'folded');
 </script>
 

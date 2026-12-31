@@ -397,7 +397,7 @@
 {:else if area === 'style'}
   {@const calDef = calDesign(selectedBlock.props.design)}
   <!-- The calendar's three looks, each a row that opens its picker, first in Style as every block's design -->
-  <!-- The design: a row naming it that opens the picker over the whole menu, or its pictures in place, as «Choosing a design» asks -->
+  <!-- The design: a row naming it that opens the picker over the whole menu, or its pictures in place -->
   <Setting pin="design" own={calDef.id !== 'plain'} reset={() => ed.setCalendarDesign('plain')}>
     <LookChoice label={ta('calendar.design')} value={ta(calDef.labelKey)} picture={calendarDesignSource({}).picture(calDef.id)} title={ta('tip.calendar.design')} current={calDef.id}
       designs={() => pictureList(calendarDesignSource({}))} onpick={(id) => ed.setCalendarDesign(id)} onopen={ed.openDesignPicker} />

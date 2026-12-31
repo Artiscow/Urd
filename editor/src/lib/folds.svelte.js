@@ -21,8 +21,6 @@ const kept = keptFolds();
 const open = new SvelteSet(kept.open);
 /** The folds that have had their first showing this tab, by what asked: a fold that starts open does so once, and is then left as the owner leaves it. */
 const seen = new Set(kept.seen);
-/** Counts the first showings forgotten, read where a fold asks for its first showing, so a fold drawn asks again. */
-let forgotten = $state(0);
 /** Whether «Expand all» stands every fold open at once, lifting «One at a time» until the folds are collapsed again. */
 let spread = $state(false);
 
@@ -53,19 +51,13 @@ export const folds = {
     if (on) open.add(keyOf(surface, id));
     else open.delete(keyOf(surface, id));
   },
-  /** Opens the fold on its first showing only; `tag` names what asked («All open»), whose first showings `forget` takes back. */
+  /** Opens the fold on its first showing only; `tag` names what asked. */
   openOnce(surface, id, tag = '') {
-    void forgotten;
     const key = keyOf(surface, id);
     const mark = `${tag}:${key}`;
     if (seen.has(mark)) return;
     seen.add(mark);
     open.add(key);
-  },
-  /** Forgets the first showings `tag` asked for, so every fold drawn and every fold drawn later opens again for it: «All open» chosen again. */
-  forget(tag) {
-    for (const mark of [...seen]) if (mark.startsWith(`${tag}:`)) seen.delete(mark);
-    forgotten += 1;
   },
   /** Whether a row of the fold has been shown from its «Add a setting», or kept once it held a value of its own. */
   isShown: (surface, id, row) => revealed.has(`${keyOf(surface, id)}:${row}`),

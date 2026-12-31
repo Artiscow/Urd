@@ -41,6 +41,7 @@ const PICTURES = {
 /** The badges whose mark is smaller than an icon, by the size each sets: the tick of what is chosen, a swatch's bin, and a block's pin, phone words and pinning on the canvas. */
 const BADGES = {
   'app.css .chosen-tick': '12px',
+  'settings/SettingsBody.svelte .st-shared': '12px',
   'app.css .chosen-tick.small': '9px',
   'lib/kit/ColorPicker.svelte .cp-cell-del': '7px',
   'lib/kit/ColorPicker.svelte .cp-del': '9px',
@@ -58,11 +59,11 @@ const PICTURE_RULES = [
   'lib/CanvasCover.svelte .cc-art :global(svg)',
   'lib/kit/DesignPicker.svelte .dp-pic > img, .dp-pic > :global(svg)',
   'lib/kit/GlyphPicker.svelte .gp-svg :global(svg)',
+  'lib/kit/LookChoice.svelte .look-picture > :global(svg)',
   'lib/kit/MarkPicker.svelte :is(.mp-mark, .mp-svg) :global(svg)',
   'lib/SavedRows.svelte .saved-pic :global(svg)',
   'lib/ShapeWindow.svelte .sw-canvas > svg',
   'panels/SectionsPanel.svelte .section-pic :global(svg)',
-  'settings/SettingControl.svelte .st-pic > :global(svg)',
   'shell/DraftsWindow.svelte .dw-pic :global(svg)',
   'engine/preview.css .urd-preview .urd-layout-thumb svg',
   'engine/preview.css .urd-preview .urd-template-thumb svg',

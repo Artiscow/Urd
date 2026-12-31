@@ -14,15 +14,17 @@
   import FoldRow from './FoldRow.svelte';
   import Link from './Link.svelte';
   import MenuRow from './MenuRow.svelte';
+  import ResetTwice from './ResetTwice.svelte';
   import Setting from './Setting.svelte';
   /* `group` (groupOf in menu/groups.js) carries the defaults and the reset, for the Setting rows inside. */
-  let { id, title, value, tip = undefined, reset = null, group = null, rows = undefined, defaultOpen = false, surface = 'menu', ontoggle = undefined, children } = $props();
+  /* `mark` stands after the name, and with `twice`, as { again, done, undo }, the reset acts at its second press. */
+  let { id, title, value, tip = undefined, mark = undefined, reset = null, twice = null, group = null, rows = undefined, defaultOpen = false, surface = 'menu', ontoggle = undefined, children } = $props();
   const folded = $derived(rows === undefined || rows > 1);
   // The area's heading counts its groups (MenuArea); the area also names the group its folds open one at a time in.
   const area = getContext('menu-area');
   /** Whether the element menu's own choices reach this fold: a fold in an area of a menu drawn for a block or a section. */
   const inMenu = $derived(surface === 'menu' && Boolean(area));
-  // Before the fold is drawn, so a fold that starts open is drawn open; with «All open» every fold does, again after each choice of it.
+  // Before the fold is drawn, so a fold that starts open is drawn open; where the menu's folds stand open every one does.
   $effect.pre(() => {
     if (defaultOpen) folds.openOnce(surface, id);
     if (inMenu && menu.foldsPref === 'all') folds.openOnce(surface, id, 'all');
@@ -35,7 +37,7 @@
   const oneGroup = $derived(inMenu && folded && menu.foldsPref === 'one' && !small ? area.group : undefined);
   const exclusive = $derived(folds.spread ? undefined : oneGroup);
 
-  /* «Settings in a group» on «Added as needed», in the full menu only. */
+  /* The settings after the first are added as needed, in the full menu only. */
   const menued = $derived(inMenu && folded && menu.extraPref === 'menu' && !small);
   /** The fold's setting rows but its first, which always stands: those hidden, to add, and those shown, to take away. */
   let extraRowsNow = $state({ hidden: [], shown: [] });
@@ -191,7 +193,9 @@
   /** Whether the small window's head holds this fold's way back. */
   const inHead = $derived(head?.only === `fold:${id}`);
   const headOwner = Symbol('fold');
-  const canReset = $derived(Boolean(groupReset) && folded && !inHead);
+  const canReset = $derived(Boolean(groupReset || twice?.done) && folded && !inHead);
+  /** How wide the reset that acts twice stands now. */
+  let resetWide = $state(0);
   let headEl = $state(null);
   $effect(() => {
     if (!inHead) return;
@@ -211,7 +215,7 @@
 </script>
 
 <!-- The head keeps the reset's room beside the name; the reset itself lies over it, outside the button the head is -->
-{#snippet resetRoom()}<span class="reset-room" aria-hidden="true">{ta('menu.reset')}</span>{/snippet}
+{#snippet resetRoom()}{#if twice}<span class="reset-room" aria-hidden="true" style:width="{resetWide}px"></span>{:else}<span class="reset-room" aria-hidden="true">{ta('menu.reset')}</span>{/if}{/snippet}
 
 {#if rows !== 0}
   <details class="fold" data-fold={id} data-fold-group={oneGroup} name={exclusive} class:bare={!folded} open={isOpen}
@@ -220,9 +224,10 @@
       ontoggle?.(e.currentTarget.open);
       if (folded) folds.set(surface, id, e.currentTarget.open);
     }}>
-    <!-- A fold the owner opens by its heading is followed into view as it opens (lib/follow-open.js); one opened by «All open» or a tool of the bar is not -->
-    <FoldRow data-tip={tip} value={isOpen ? '' : value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }} end={canReset && isOpen ? resetRoom : undefined} bind:el={headEl}>{title}</FoldRow>
-    {#if canReset}<Link plain class="fold-reset" onclick={() => pressThenHome(groupReset, () => headEl)}>{ta('menu.reset')}</Link>{/if}
+    <!-- A fold the owner opens by its heading is followed into view as it opens (lib/follow-open.js); one opened by a tool of the bar is not -->
+    <FoldRow data-tip={tip} value={isOpen ? '' : value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }} end={canReset && isOpen ? resetRoom : undefined} class={twice ? 'one-line' : ''} bind:el={headEl}>{title}{#if mark}<span class="fold-mark">{@render mark()}</span>{/if}</FoldRow>
+    {#if canReset && twice}<span class="fold-reset" bind:offsetWidth={resetWide}><ResetTwice quiet label={ta('menu.reset')} again={twice.again} done={twice.done} onreset={groupReset} onundo={twice.undo} /></span>
+    {:else if canReset}<Link plain class="fold-reset" onclick={() => pressThenHome(groupReset, () => headEl)}>{ta('menu.reset')}</Link>{/if}
     <div class="fold-rows" {@attach extraRows}>
       {@render children()}
       {#each placedNames as name (name)}
@@ -277,6 +282,22 @@
     color: var(--urd-color-quiet-chosen);
   }
 
+  .fold > .fold-reset {
+    position: absolute;
+    top: 0;
+    right: 32px;
+    display: none;
+    align-items: center;
+    height: var(--urd-row);
+  }
+
+  .fold-mark {
+    display: inline-flex;
+    margin: -4px 0 -4px 8px;
+    vertical-align: middle;
+    font-weight: 400;
+  }
+
   .reset-room {
     flex: none;
     font-size: var(--urd-text-small);
@@ -285,6 +306,7 @@
     visibility: hidden;
   }
 
+  .fold[open] > .fold-reset,
   .fold[open] > :global(.fold-reset) {
     display: flex;
   }

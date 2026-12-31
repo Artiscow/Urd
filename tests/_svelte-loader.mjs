@@ -30,7 +30,7 @@ function resolve(specifier, context, next) {
 }
 
 function load(url, context, next) {
-  if (url.endsWith('.svelte') || url.endsWith('.svelte.js')) {
+  if (/\.svelte(?:\.js)?(?:\?|$)/.test(url)) {
     const filename = fileURLToPath(url);
     const source = readFileSync(filename, 'utf8');
     const { js } = url.endsWith('.svelte')

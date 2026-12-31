@@ -62,6 +62,13 @@
     overflow-wrap: break-word;
   }
 
+  /* Beside a reset that widens for its second press, the name stays on its line */
+  .one-line .name.alone.shares {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   /* The value has the room the name leaves: cut with an ellipsis, and on a line out of sight where not even four letters fit */
   .value {
     flex: 1 1 0;
@@ -69,7 +76,6 @@
     flex-wrap: wrap;
     justify-content: flex-end;
     min-width: 0;
-    max-width: 55%;
     height: 1lh;
     margin-left: auto;
     overflow: hidden;

@@ -765,6 +765,21 @@
     scrollbar-gutter: auto;
   }
 
+  /* The Urd settings hold their own scroll between their search and their foot, edge to edge */
+  .panel.panel-settings {
+    padding: 0;
+  }
+
+  .panel.panel-settings > .column-head {
+    margin: 0;
+  }
+
+  .panel.panel-settings > #dest-panel {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+  }
+
   /* The stage's place in the workspace, holding the collections table over it */
   .stage-area {
     position: relative;
@@ -805,19 +820,6 @@
   /* The button that opens every fold inside a fold, in that fold's heading, which it never makes higher */
   .fold-sub {
     margin: calc(var(--urd-row-pad) * -1) 0;
-  }
-
-  /* «Keyboard shortcuts» in Urd settings, with its key at the end of the row */
-  .st-keys > kbd {
-    margin-left: auto;
-    padding: 0 0.4rem;
-    font: 600 var(--urd-text-small)/1.5 var(--urd-font-mono);
-    border: 1px solid var(--urd-color-edge);
-    border-bottom-width: 2px;
-    border-radius: var(--urd-radius-control);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-    font-variant-numeric: tabular-nums;
   }
 
   /* The fold-all toggle: the chevrons point out to expand and turn in to collapse, each about its own centre. */
@@ -1048,7 +1050,7 @@
     display: none;
   }
 
-  /* «Top of the menu» on «Pinned as tiles»: the Pinned rows as boxes two to a row */
+  /* The Pinned rows as tiles: boxes two to a row */
   .emenu-pinned-rows.tiles {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1266,7 +1268,7 @@
     border-color: var(--urd-color-accent);
   }
 
-  /* The ways to add at an area's foot («Adding extras»): chips under a small heading, or one button that opens their list. */
+  /* The ways to add at an area's foot: chips under a small heading, or one button that opens their list. */
   .cap-adds {
     display: grid;
     gap: 0.35rem;

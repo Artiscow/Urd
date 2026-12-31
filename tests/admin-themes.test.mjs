@@ -209,9 +209,6 @@ test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» t
   const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
   assert.deepEqual(fixed, ['9px', '7px', '8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview and the plain phone\'s page');
   assert.match(css, /:root\[data-admin-touch="on"\] \{ --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-touch="on"\]\[data-admin-density="compact"\] \{ --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch controls of 44 px, and rows of 48 px, or 44 px when Compact, after the densities');
-  const body = readFileSync(new URL('../editor/src/settings/SettingsBody.svelte', import.meta.url), 'utf8');
-  assert.match(body, /\.st-row \{[^}]*min-height: var\(--urd-row\);[^}]*padding: var\(--urd-row-pad\) 0;/, 'Urd settings\' rows take the density');
-  assert.match(body, /\.compact \.st-row \{[^}]*padding: var\(--urd-row-pad\) 0;/, 'the docked settings\' rows take it too');
 });
 
 test('the scrollbars follow the theme: a slim thumb at 3:1 on the panels and the Background', () => {

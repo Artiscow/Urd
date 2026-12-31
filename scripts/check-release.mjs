@@ -11,7 +11,7 @@
  */
 import { readFileSync, statSync } from 'node:fs';
 import process from 'node:process';
-import { VERSION_TAG_RE } from '../template/functions/_lib/update-plan.js';
+import { VERSION_TAG_RE, isOlderTag } from '../template/functions/_lib/update-plan.js';
 
 const [tag, flag] = process.argv.slice(2);
 const prerelease = flag === '--prerelease';
@@ -22,9 +22,14 @@ if (!tag || !VERSION_TAG_RE.test(tag)) {
   process.exit(1);
 }
 
-const engine = JSON.parse(readFileSync('template/urd.json', 'utf-8')).engine;
+const { engine, security } = JSON.parse(readFileSync('template/urd.json', 'utf-8'));
 if (`v${engine}` !== tag) {
   errors.push(`tag ${tag} does not match urd.json.engine (${engine})`);
+}
+
+// The newest version that holds a security fix, where one is named, is this version or one before it: a site older than it is told of a security update.
+if (security !== undefined && (!VERSION_TAG_RE.test(`v${security}`) || isOlderTag(`v${engine}`, `v${security}`))) {
+  errors.push(`urd.json.security (${security}) must be a version no newer than ${engine}`);
 }
 
 // The release Action runs the workflow of the ref it was started from: a release runs its tag's, a manual run the chosen ref's.

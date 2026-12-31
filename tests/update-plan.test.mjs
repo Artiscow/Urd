@@ -198,9 +198,10 @@ afterEach(() => { globalThis.fetch = realFetch; });
  * A stand-in GitHub for the updater: the site's repository at HEAD `head` holding `site` (path -> blob sha, urd.json naming `engine`), and the template's trees by tag.
  * `binary` lists the target paths GraphQL calls binary, `held` the blob shas the site's repository holds, `release` answers the template's release of a tag.
  * `headers` holds the `_headers` texts: the site's at `site`, and each tag's under `tags`; `fail` makes their GraphQL read fail.
+ * `blobs` gives the text of a blob of the template's by its sha.
  * `texts` gives the target's text of a path, for the files written inline and the functions whose imports the check reads; `scripts` the site's text of a blob sha.
  */
-function updateRepo({ engine = '0.7.11', site, tags, texts = {}, scripts = {}, binary = [], held = [], headers = {}, release = () => reply({ message: 'Not Found' }, 404) }) {
+function updateRepo({ engine = '0.7.11', site, tags, texts = {}, scripts = {}, binary = [], held = [], headers = {}, blobs = {}, release = () => reply({ message: 'Not Found' }, 404) }) {
   const seen = { calls: [], trees: [], commits: [], refs: [], blobPosts: 0, scriptReads: 0 };
   globalThis.fetch = async (url, init = {}) => {
     const u = new URL(String(url));
@@ -216,7 +217,10 @@ function updateRepo({ engine = '0.7.11', site, tags, texts = {}, scripts = {}, b
     if (tag) return tags[tag] ? reply({ tree: Object.entries(tags[tag]).map(([p, sha]) => ({ path: p, sha, type: 'blob', mode: '100644' })) }) : reply({ message: 'Not Found' }, 404);
     const released = path.match(/^\/repos\/up\/template\/releases\/tags\/(.+)$/)?.[1];
     if (released) return release(released);
-    if (path.startsWith('/repos/up/template/git/blobs/')) return reply({ content: b64(`bytes of ${path.split('/').pop()}`) });
+    if (path.startsWith('/repos/up/template/git/blobs/')) {
+      const sha = path.split('/').pop();
+      return blobs[sha] === null ? reply({ message: 'refused' }, 500) : reply({ content: b64(blobs[sha] ?? `bytes of ${sha}`) });
+    }
     if (path === '/repos/site/repo/git/blobs' && method === 'POST') { seen.blobPosts++; return reply({ sha: 'posted' }, 201); }
     if (path === '/graphql') {
       const query = JSON.parse(init.body).query;
@@ -322,6 +326,26 @@ test('the update reads the running engine from urd.json in the repository, never
   res = await updateRun({ request: updateCall('POST', { body: { to: 'v0.7.12', expect: 'head', engine: '0.7.11' } }), env: UPDATE_ENV });
   assert.deepEqual(await res.json(), { current: '0.7.12', target: 'v0.7.12', upToDate: true });
   assert.equal(seen.commits.length, 0);
+});
+
+test('the check says «security» where the target names a security fix newer than the installed version, and never where it names none or cannot be read', async () => {
+  const cases = [
+    ['the target itself', { engine: '0.7.12', security: '0.7.12' }, true],
+    ['a release between the two', { engine: '0.7.12', security: '0.7.11.1' }, true],
+    ['the installed version', { engine: '0.7.12', security: '0.7.11' }, false],
+    ['none', { engine: '0.7.12' }, false],
+    ['no version', { engine: '0.7.12', security: 'yes' }, false],
+  ];
+  const check = async (blob) => {
+    updateRepo({ site: SITE, tags: TAGS, blobs: { 'urd-2': blob } });
+    const res = await updateCheck({ request: updateCall('GET'), env: UPDATE_ENV });
+    assert.equal(res.status, 200);
+    return res.json();
+  };
+  for (const [name, urd, expected] of cases) assert.equal((await check(JSON.stringify(urd))).security, expected, name);
+  const unread = await check(null);
+  assert.equal(unread.security, false, 'not read');
+  assert.equal(unread.target, 'v0.7.12', 'the offer stands');
 });
 
 test('an error reading the template\'s release never stops the update check, which still answers with the offer', async () => {

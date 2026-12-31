@@ -95,7 +95,7 @@ test('no drop shadow is written out in the admin, whatever its blur: every float
   const drops = FILES.flatMap((f) => rulesOf(f).filter(([sel]) => !drawn.test(sel)).flatMap(([sel, body]) => [...body.matchAll(/(?<![\w-])box-shadow:\s*([^;}]+)/g)]
     .map((m) => m[1]).filter((v) => /(?:^|,)\s*-?[\d.]+(?:px)?\s+-?[\d.]+(?:px)?\s+(?:0?\.\d*[1-9]|[1-9][\d.]*)px/.test(v) && !/^\s*inset/.test(v)).map((v) => `${f} ${sel}: ${v.trim()}`)));
   assert.deepEqual(drops, []);
-  for (const menu of ['.urd-cp', '.urd-multi-toolbar', '.urd-preview .urd-add-block-menu', '.urd-preview .urd-abm-slim .urd-abm-pane', '.urd-preview .urd-hidden-list', '.urd-preview .urd-ctx', '.urd-preview .urd-preset-menu', '.urd-preview .urd-layout-menu']) {
+  for (const menu of ['.urd-cp', '.urd-multi-toolbar', '.urd-preview .urd-add-block-menu', '.urd-preview .urd-hidden-list', '.urd-preview .urd-ctx', '.urd-preview .urd-preset-menu']) {
     const body = [...PREVIEW.matchAll(new RegExp(`\\n${escapeRegExp(menu)} \\{([^}]*)\\}`, 'g'))].map((m) => m[1]).join('\n');
     assert.match(body, /box-shadow: var\(--urd-admin-shadow-menu, /, menu);
     assert.match(body, /border-radius: var\(--urd-admin-radius-float, 12px\);/, menu);

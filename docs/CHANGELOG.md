@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.12 - The «Urd settings» panel - 31 December 2026
+
+- Urd settings opened in a window in three bands. On a computer it is a panel docked beside the rail, with «Find a setting» at its top: the owner's own settings in six groups, each a fold that says its values while closed and stands as it was left, and «This site» and «Grid» under them, marked «Shared» (`settings-model.js`, `SettingsBody.svelte`). The phone and the tablet keep their window, with the same groups in it.
+- «Restore defaults» sets every setting of the owner's own back, and «Reset group» in an open group's head sets that group back. Each acts at its second press, and «Undo» then stands in its place (`state/settings.svelte.js`, `kit/ResetTwice.svelte`).
+- «Blocks shown first» takes the place of «New block menu»: «+ New block» on the canvas and Add › Blocks begin with «Suggested», the three blocks this browser has added most and most lately, with «Recent», or with the groups alone.
+- The row «Updates» at the panel's foot opens Updates and says «Urd {version} is out», with the yellow mark, or «Security update».
+- `security` in `template/urd.json` names the newest version that holds a security fix. The update check reads it from the new version (`mendsSecurity` in `update.js`), and `check-release.mjs` refuses one newer than the release (ADR-0014 decision 8, «Releases» in DEVELOPMENT.md).
+- The four admin designs are gone, with the settings that chose their parts, the forms of the element menu, the bars, a page's settings, the collections and the import. Everyone has the default, and what a browser stored is left unread (ADR-0030 decision 3). The other forms stay in the code until the step that rebuilds each place.
+- «Small tabs» stands in «Size» until v1.0 (ADR-0030 decision 2). Settings that come with later steps stand as outlines with their version.
+- BACKLOG: updates that hold security fixes alone are to be weighed in v1.0.
+- The user guides in English, Norwegian and Turkish described the settings that are gone. They describe the panel.
+
+The independent review before the commit found these:
+
+1. After «Undo» the reset stood armed, so one more press set everything back again. It asks for two presses again (`lib/reset-twice.js`).
+2. «Undo» gave back the text size the window drew, not the one chosen, where a narrow window draws a smaller one. A reset reads the size chosen.
+3. A reload with Urd settings open forgot the panel open before it. The panel is remembered.
+4. «Restore defaults» with everything at its default offered an «Undo» that changed nothing. It offers none.
+5. Texts, functions, comments and test values of the settings that are gone still stood in the code. They are taken out.
+
 ### 0.7.43.5.23 - Faint edges on the admin's fields and tracks - 31 December 2026
 
 - Every text field, number, search, tab strip and segmented choice, and the box of an empty list, had an edge at 3:1, which made the panels busy. They have the faint edge a menu has, and the clear one under more contrast (`--urd-sunk-edge` in `app.css`). Outlined buttons, tick boxes and switches keep the clear edge.

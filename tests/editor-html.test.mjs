@@ -44,7 +44,7 @@ const DRAWN = [
   ['panels/nav/NavScroll.svelte', "iconSvg(siteDraft.nav.tab.icon) || ''", 'an icon of the engine\'s set by the id the menu keeps'],
   ['panels/phone/PhoneOrder.svelte', 'icon', 'an ICONS drawing chosen for a row'],
   ['shell/Rail.svelte', 'adminIcon(dest.icon, 20)', 'a destination\'s drawing from the set, named in DESTINATIONS (destinations.js)'],
-  ['settings/SettingControl.svelte', 'settingPicture(setting.look, id, setting.pictureState?.(c))', 'a setting\'s picture from the editor\'s own drawings'],
+  ['lib/kit/LookChoice.svelte', 'd.drawing', 'a setting\'s picture from the editor\'s own drawings'],
   ['shell/DraftsWindow.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked, or a kind\'s ICONS drawing'],
   ['shell/StepsList.svelte', 'l.icon', 'the ICONS drawing of a step\'s kind'],
   ['shell/TabBar.svelte', 'adminIcon(icon, 20)', 'a destination\'s drawing from the set, or that of «More», named in TABS'],
@@ -52,7 +52,7 @@ const DRAWN = [
 
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
-  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GLOBE', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS', 'HL_A', 'ICONS', 'KEY_ICONS',
+  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GRIP', 'GRIP_ICON', 'GROUP_ICONS', 'HL_A', 'ICONS', 'KEY_ICONS',
   'KINDS', 'LAUNCHER_DOTS', 'NEXT', 'NEXT_ICON', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'SUB_ICON', 'WAY_ICONS',
 ]);
 

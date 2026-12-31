@@ -1,4 +1,4 @@
-/** The bar over a selected block: its tools by the view and by the bar's form (Urd settings «Toolbar», ADR-0030), each press passed on as an act. */
+/** The bar over a selected block: its tools by the view and by the bar's form (BAR in bar-tools.js), each press passed on as an act. */
 import { ta } from './i18n.js';
 import { adminIcon } from './admin-icons.js';
 import { barTools, BAR_ICONS, TOOL_FORMS } from './bar-tools.js';

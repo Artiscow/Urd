@@ -67,10 +67,6 @@
     return { stage, canvas: { left: Math.max(ir.left, stage.left), right: Math.min(ir.right, stage.right), top: Math.max(ir.top, stage.top), bottom: Math.min(ir.bottom, stage.bottom) } };
   }
 
-  /** With «Bars in the phone view» set to both places, the page draws its own bars over the canvas and the editor's stand only beside the phone. */
-  const besideOnly = $derived(ed.toolbarPhonePlacePref === 'both');
-  const beside = (place) => (place && besideOnly && place.side !== 'left' && place.side !== 'right' ? null : place);
-
   /** What the bars act on, named as the order's column names it: the section by its first words, or its place on the page where it has none. */
   const sectionName = $derived.by(() => {
     void ed.edits;
@@ -90,18 +86,16 @@
   });
 
   /** The section's bar beside the phone, level with the section's top or the canvas top; none while out of sight. */
-  const sectionAt = $derived.by(() => {
+  const sectionPlace = $derived.by(() => {
     const f = frameOf();
     if (!f || !shown || !cb.section.id || !cb.section.rect || !cb.section.tools.length) return null;
     const box = toWindow(cb.section.rect);
     if (box.bottom <= f.canvas.top || box.top >= f.canvas.bottom) return null;
     return placeTextBar({ ...box, top: Math.max(box.top, f.canvas.top) }, sectionSize, f.canvas, f.stage);
   });
-  /** The section's bar where it is shown. */
-  const sectionPlace = $derived(beside(sectionAt));
 
   /** The block's bar beside the phone level with the block, else above or below it clear of the section's bar; none while out of sight. */
-  const blockAt = $derived.by(() => {
+  const blockPlace = $derived.by(() => {
     const f = frameOf();
     if (!f || !shown || !cb.block.id || !cb.block.rect || !cb.block.tools.length) return null;
     const box = toWindow(cb.block.rect);
@@ -109,8 +103,6 @@
     const held = sectionPlace ? { left: sectionPlace.left, top: sectionPlace.top, ...sectionSize } : null;
     return placeClearOf(box, blockSize, f.canvas, f.stage, [held]);
   });
-  /** The block's bar where it is shown. */
-  const blockPlace = $derived(beside(blockAt));
 
   const { setNavMobile, setNavLogo } = navActions(ed);
   /** The sizes the menu's bar steps, as the phone draws them now. */
@@ -310,10 +302,10 @@
 {/snippet}
 
 <!-- The bars hold the mouse's press so the page keeps the focus; their tools are buttons of their own -->
-{#if sectionAt}
+{#if sectionPlace}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="canvas-bar" class:cb-off={!sectionPlace} role="toolbar" tabindex="-1" aria-label={ta('canvas.sectionTools')} aria-hidden={sectionPlace ? undefined : 'true'} inert={!sectionPlace} data-canvas-tool bind:offsetWidth={sw} bind:offsetHeight={sh}
-    style="left: {sectionAt.left / zoom.value}px; top: {sectionAt.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
+  <div class="canvas-bar" role="toolbar" tabindex="-1" aria-label={ta('canvas.sectionTools')} data-canvas-tool bind:offsetWidth={sw} bind:offsetHeight={sh}
+    style="left: {sectionPlace.left / zoom.value}px; top: {sectionPlace.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <span class="cb-name" data-tip={sectionName}>{sectionName}</span>
     {@render tools('section', cb.section.tools)}
   </div>
@@ -338,10 +330,10 @@
   </div>
 {/if}
 
-{#if blockAt}
+{#if blockPlace}
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-  <div class="canvas-bar" class:cb-off={!blockPlace} role="toolbar" tabindex="-1" aria-label={ta(cb.block.set ? 'canvas.setTools' : 'canvas.blockTools')} aria-hidden={blockPlace ? undefined : 'true'} inert={!blockPlace} data-canvas-tool bind:offsetWidth={bw} bind:offsetHeight={bh}
-    style="left: {blockAt.left / zoom.value}px; top: {blockAt.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
+  <div class="canvas-bar" role="toolbar" tabindex="-1" aria-label={ta(cb.block.set ? 'canvas.setTools' : 'canvas.blockTools')} data-canvas-tool bind:offsetWidth={bw} bind:offsetHeight={bh}
+    style="left: {blockPlace.left / zoom.value}px; top: {blockPlace.top / zoom.value}px" onmousedown={keepFocus} transition:menuMotion>
     <!-- A set's bar is named by its count, the first of its tools -->
     {#if blockName && !cb.block.set}<span class="cb-name" data-tip={blockName}>{blockName}</span>{/if}
     {@render tools('block', cb.block.tools)}
@@ -419,13 +411,6 @@
     padding: 0 6px;
     font-weight: 500;
     color: var(--urd-color-quiet);
-  }
-
-  /* A bar drawn unseen, kept for its measure (the bars in both places, where it stands over the page): it fades out and takes no pointer */
-  .canvas-bar.cb-off {
-    visibility: hidden;
-    opacity: 0;
-    pointer-events: none;
   }
 
   /* The menu's bar names what it is for, faint, beside its gear */

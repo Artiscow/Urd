@@ -14,10 +14,10 @@ const { providerPrivacyUrl } = await engineImport('embed-cover.js');
 const dict = async (lang) => (await engineImport(`locales/site/${lang}.js`)).default.strings;
 const DICTS = { nb: await dict('nb'), 'en-GB': await dict('en-GB'), tr: await dict('tr') };
 
-/* The modules whose storage is the editor's or the owner's own, never a visitor's: the editor's recent colours, glyphs and blocks, the admin's language, and the draft view, which reads the drafts of the owner's own editor. */
+/* The modules whose storage is the editor's or the owner's own, never a visitor's: the editor's recent colours and glyphs, the blocks added, the admin's language, and the draft view, which reads the drafts of the owner's own editor. */
 const OWNER_STORAGE = {
   'preview-edit.js': 'the editor in the preview',
-  'canvas-bar.js': 'the owner\'s choices of the canvas\'s bars',
+  'block-palette.js': 'the blocks the owner added in the editor, and «Blocks shown first»',
   'color-picker.js': 'the editor\'s recent and saved colours',
   'glyphs.js': 'the editor\'s recent glyphs',
   'i18n.js': 'the admin\'s language',

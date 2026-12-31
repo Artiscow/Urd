@@ -8,7 +8,7 @@ import { SECTION_SUGGESTED, blockSuggestions } from '../lib/search-suggestions.j
 import { DESTINATIONS, LOOSE_PANELS } from '../lib/destinations.js';
 import { visibleGroups } from '../lib/settings-model.js';
 import { readRecentEntries, rememberEntry, RECENT_KEY } from '../lib/site-search.js';
-import { settingsContext } from './admin-design.svelte.js';
+import { settingsContext } from './settings.svelte.js';
 import { paletteState } from './palette.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { pageState } from './page.svelte.js';
@@ -84,7 +84,7 @@ function tabEntries() {
 function urdEntries(ed) {
   const c = settingsContext(ed);
   const title = ta('settings.title');
-  return visibleGroups('', null, c).flatMap((group) => group.settings.map((row) => ({
+  return visibleGroups('', c).flatMap((group) => group.settings.filter((row) => !row.coming).map((row) => ({
     id: `urd:${row.id}`, kind: 'setting', label: ta(row.labelKey), dest: title, place: way(title, ta(group.labelKey)),
     names: otherNames(`search.names.urd.${row.id}`), run: () => shellState.openSettingsAt(row.id),
   })));

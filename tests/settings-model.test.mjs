@@ -1,208 +1,141 @@
 /**
- * The Urd settings as data (editor/src/lib/settings-model.js) and their pictures (settings-pictures.js): every setting's keys exist in the admin base, every pictured option has its picture, the stored place and picture choice are normalised, the sections stand in their three groups with the admin design's parts in its own, and the search and the sheet's sides filter the sections.
+ * The Urd settings as data (editor/src/lib/settings-model.js) and their pictures (settings-pictures.js): the groups of «You» and the site's own, every row's words in the three
+ * full dictionaries, a default for every row «Restore defaults» sets back, what a closed group says, the search, and a picture for every pictured choice.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { SETTINGS_BANDS, SETTINGS_GROUPS, SETTINGS_PLACES, settingsPlace, settingsPictures, pictured, settingMatches, visibleGroups, inBands } from '../editor/src/lib/settings-model.js';
+import { SETTINGS_GROUPS, groupOfRow, groupValue, holdsOwn, rowsToReset, settingMatches, visibleGroups } from '../editor/src/lib/settings-model.js';
 import { engineImport } from './_engine.mjs';
 import './_svelte-loader.mjs';
 
 // The pictures read the guide colours' shades from the engine, through the editor's $engine alias.
 const { settingPicture, picturedIds, THEME_SWATCHES } = await import('../editor/src/lib/settings-pictures.js');
 const { CUSTOM_OFFERED } = await import('../editor/src/lib/admin-themes.js');
+const { BLOCKS_FIRST } = await engineImport('block-palette.js');
 
-const dict = (await engineImport('locales/admin/nb.js')).default.strings;
+const DICTS = Object.fromEntries(await Promise.all(['nb', 'en-GB', 'tr'].map(async (lang) => [lang, (await engineImport(`locales/admin/${lang}.js`)).default.strings])));
+const ROWS = SETTINGS_GROUPS.flatMap((g) => g.settings);
+const row = (id) => ROWS.find((s) => s.id === id);
+const pairs = (...ids) => ids.map((id) => [id, id]);
 
-/** A context with the editor fields the settings read, as the windows pass it. */
-function ctx() {
+/** A context with the editor fields the rows read, every row at its default. */
+function ctx(over = {}) {
   const ed = {
-    ADMIN_THEMES: [...Object.keys(THEME_SWATCHES), ...(CUSTOM_OFFERED ? ['custom'] : [])].map((id) => [id, id]),
-    ADMIN_SCHEMES: [['system', 'System'], ['light', 'Light'], ['dark', 'Dark']],
-    adminScheme: 'system',
-    MORE_CONTRAST_OPTIONS: [['system', 'Follow the computer'], ['on', 'On']],
-    moreContrast: 'system',
-    SELECTION_COLOUR_OPTIONS: [['blue', 'Blue'], ['accent', 'Theme accent']],
-    selectionColour: 'blue',
-    SMALL_TABS_OPTIONS: [['grey', 'Grey'], ['accent', 'Theme accent']],
-    smallTabs: 'grey',
-    adminTextSize: 100,
-    DENSITY_OPTIONS: [['comfortable', 'Comfortable'], ['compact', 'Compact']],
-    adminDensity: 'comfortable',
-    CORNERS_OPTIONS: ['none', 'small', 'medium', 'large', 'full'].map((id) => [id, id]),
-    adminCorners: 'medium',
-    adminCustom: null,
-    adminFive: THEME_SWATCHES.grey.dark,
-    SETTINGS_PLACE_OPTIONS: SETTINGS_PLACES.map((id) => [id, id]),
-    SETTINGS_PICTURES_OPTIONS: [['pictures', 'Pictures'], ['words', 'Words']],
-    UPDATE_NOTICE_OPTIONS: [['dot', 'The yellow mark'], ['none', 'No mark']],
-    PANEL_HOVER_OPTIONS: [['rest', 'After a short wait'], ['off', 'Off']],
-    panelHover: 'rest',
-    SEARCH_PLACE_OPTIONS: [['middle', 'In the middle'], ['left', 'On the left']],
-    searchPlace: 'middle',
-    PANELS_PREF_OPTIONS: [['remember', 'Remember'], ['reset', 'None'], ['fixed', 'Same']],
-    PANELS_START_OPTIONS: [['pages', 'Pages'], ['site', 'Site']],
-    panelsStart: 'pages',
-    COLLECTIONS_LAYOUT_OPTIONS: [['drill', 'Step in'], ['columns', 'Two columns'], ['table', 'Table']],
-    collectionsLayout: 'drill',
-    CSV_PREVIEW_OPTIONS: [['dialog', 'Dialog'], ['panel', 'In the panel'], ['table', 'Table']],
-    csvPreviewPref: 'dialog',
-    PHONE_COLUMN_OPTIONS: [['table', 'Table'], ['flat', 'Flat'], ['boxes', 'Boxes']],
-    phoneColumnPref: 'table',
-    PAGE_SETTINGS_OPTIONS: [['dialog', 'Dialog'], ['step', 'In the panel'], ['table', 'Table']],
-    pageSettingsPref: 'dialog',
-    PRESS_OPTIONS: ['ripple', 'press', 'nudge', 'sink', 'ring', 'spring'].map((id) => [id, id]),
-    pressFeel: 'ripple',
-    CANVAS_COVER_OPTIONS: ['circle', 'stave', 'tiles', 'stone'].map((id) => [id, id]),
-    canvasCover: 'circle',
-    PHONE_VIEW_OPTIONS: ['plain', 'outline', 'island'].map((id) => [id, id]),
-    phoneView: 'outline',
-    DRAG_MARK_OPTIONS: [['slot', 'Slot'], ['line', 'Line']],
-    dragMark: 'slot',
-    GRID_LOOK_OPTIONS: ['lines', 'dots', 'drag'].map((id) => [id, id]),
-    gridLook: 'lines',
-    GAP_LOOK_OPTIONS: [['measures', 'Measures'], ['boxes', 'Boxes']],
-    gapLook: 'measures',
-    GUIDE_COLOUR_OPTIONS: ['quiet', 'cyan', 'blue', 'violet', 'magenta', 'orange'].map((id) => [id, id]),
-    guideColour: 'quiet',
-    GUIDE_STRENGTH_OPTIONS: ['faint', 'medium', 'strong'].map((id) => [id, id]),
-    guideStrength: 'medium',
-    SNAP_COLOUR_OPTIONS: ['auto', 'magenta', 'violet', 'blue', 'cyan', 'orange'].map((id) => [id, id]),
-    snapColour: 'auto',
-    snapState: { auto: 'magenta', near: new Map() },
-    grid: { size: 16, snap: true },
-    adminLangOptions: () => [['nb', 'Norsk bokmål']],
-    adminTheme: 'grey', settingsPlace: 'dialog', settingsPictures: 'pictures', adminLangChoice: 'auto',
-    addBlockMenuPref: 'side', toolbarPref: 'groups', toolbarLookPref: 'squares', toolbarGearPref: 'off', toolbarPhonePref: 'on', toolbarPhonePlacePref: 'canvas', toolbarDesignPref: 'small', toolbarSizePref: 'regular', layoutPickerPref: 'strip', linkEditorPref: 'dialog', spellcheckPref: 'on', panelsPref: 'remember',
-    siteDraft: { admin: {}, analytics: {} },
+    ADMIN_THEMES: pairs(...Object.keys(THEME_SWATCHES), ...(CUSTOM_OFFERED ? ['custom'] : [])), adminTheme: 'grey', adminCustom: null, adminFive: THEME_SWATCHES.grey.dark,
+    ADMIN_SCHEMES: pairs('system', 'light', 'dark'), adminScheme: 'system',
+    SELECTION_COLOUR_OPTIONS: pairs('blue', 'accent'), selectionColour: 'blue',
+    CORNERS_OPTIONS: pairs('none', 'small', 'medium', 'large', 'full'), adminCorners: 'medium',
+    PRESS_OPTIONS: pairs('ripple', 'press', 'nudge', 'sink', 'ring', 'spring'), pressFeel: 'ripple',
+    CANVAS_COVER_OPTIONS: pairs('circle', 'stave', 'tiles', 'stone'), canvasCover: 'circle',
+    PHONE_VIEW_OPTIONS: pairs('plain', 'outline', 'island'), phoneView: 'outline',
+    adminTextSize: 100, adminTextSizeMost: 200, get adminTextSizeChosen() { return this.adminTextSize; },
+    DENSITY_OPTIONS: pairs('comfortable', 'compact'), adminDensity: 'comfortable',
+    MORE_CONTRAST_OPTIONS: pairs('system', 'on'), moreContrast: 'system',
+    SMALL_TABS_OPTIONS: pairs('grey', 'accent'), smallTabs: 'grey',
+    PANEL_HOVER_OPTIONS: pairs('rest', 'off'), panelHover: 'rest',
+    SEARCH_PLACE_OPTIONS: pairs('middle', 'left'), searchPlace: 'middle',
+    PANELS_PREF_OPTIONS: pairs('remember', 'reset', 'fixed'), panelsPref: 'remember',
+    PANELS_START_OPTIONS: pairs('pages', 'site'), panelsStart: 'pages',
+    DRAG_MARK_OPTIONS: pairs('slot', 'line'), dragMark: 'slot',
+    spellcheckPref: 'on',
+    BLOCKS_FIRST_OPTIONS: pairs(...BLOCKS_FIRST), blocksFirst: 'suggested',
+    GRID_LOOK_OPTIONS: pairs('lines', 'dots', 'drag'), gridLook: 'lines',
+    GAP_LOOK_OPTIONS: pairs('measures', 'boxes'), gapLook: 'measures',
+    GUIDE_COLOUR_OPTIONS: pairs('quiet', 'cyan', 'blue', 'violet', 'magenta', 'orange'), guideColour: 'quiet',
+    GUIDE_STRENGTH_OPTIONS: pairs('faint', 'medium', 'strong'), guideStrength: 'medium',
+    SNAP_COLOUR_OPTIONS: pairs('auto', 'magenta', 'violet', 'blue', 'cyan', 'orange'), snapColour: 'auto', snapState: { auto: 'magenta', near: new Map() },
+    adminLangOptions: () => [['nb', 'Norsk bokmål']], adminLangChoice: 'auto',
+    UPDATE_NOTICE_OPTIONS: pairs('dot', 'none'), siteDraft: { admin: {}, analytics: {} }, grid: { size: 16, snap: true },
+    ...over,
   };
-  const designs = { options: [['floating', 'Floating menu'], ['panels', 'Small panels'], ['side', 'Side panel'], ['column', 'One column']], values: {}, state: { design: 'floating', changed: [] }, apply() {} };
-  return { ed, ta: (k) => k, menu: { formPref: 'wide', foldsPref: 'left', extraPref: 'shown', capListPref: 'list', capAddPref: 'head', shortcutsPref: 'pinned', designsPref: 'row' }, setMenuFormPref() {}, setFoldsPref() {}, setExtraPref() {}, setCapListPref() {}, setCapAddPref() {}, setShortcutsPref() {}, setDesignsPref() {}, designs };
+  return { ed, ta: (k) => k };
 }
+const idsOf = (groups) => groups.map((g) => [g.id, g.settings.map((s) => s.id)]);
 
-/** A setting by its id. */
-const row = (id) => SETTINGS_GROUPS.flatMap((g) => g.settings).find((s) => s.id === id);
-
-test('every setting names keys the admin base holds, and reads its value through the context', () => {
-  const c = ctx();
-  for (const band of SETTINGS_BANDS) {
-    assert.ok(dict[band.labelKey], `${band.id}: ${band.labelKey}`);
-    assert.ok(dict[band.tipKey], `${band.id}: ${band.tipKey}`);
-  }
+test('six groups are the person\'s and two the site\'s, at most six rows in each and a name of its own for every row, in nb, en-GB and tr', () => {
+  assert.deepEqual(SETTINGS_GROUPS.map((g) => [g.id, Boolean(g.shared)]), [['look', false], ['size', false], ['panels', false], ['editing', false], ['guides', false], ['language', false], ['site', true], ['grid', true]]);
+  assert.equal(new Set(ROWS.map((s) => s.id)).size, ROWS.length);
   for (const group of SETTINGS_GROUPS) {
-    assert.ok(dict[group.labelKey], `${group.id}: ${group.labelKey}`);
-    if (group.tipKey) assert.ok(dict[group.tipKey], `${group.id}: ${group.tipKey}`);
-    for (const s of group.settings) {
-      assert.ok(dict[s.labelKey], `${s.id}: ${s.labelKey}`);
-      assert.ok(dict[s.tipKey], `${s.id}: ${s.tipKey}`);
-      if (s.placeholderKey) assert.ok(dict[s.placeholderKey], `${s.id}: ${s.placeholderKey}`);
-      assert.notEqual(s.get(c), undefined, `${s.id} reads a value`);
-      if (s.options) assert.ok(s.options(c).length >= 2, `${s.id} offers a choice`);
-    }
+    // A row under another counts with it.
+    assert.ok(group.settings.filter((s) => !s.parent).length <= 6, group.id);
+    for (const s of group.settings) assert.equal(groupOfRow(s.id), group);
+    for (const id of group.values) assert.ok(group.settings.some((s) => s.id === id && !s.coming), `${group.id} says ${id}`);
   }
+  for (const [lang, dict] of Object.entries(DICTS)) {
+    for (const key of [...SETTINGS_GROUPS.map((g) => g.labelKey), ...ROWS.flatMap((s) => [s.labelKey, s.tipKey, s.placeholderKey])].filter(Boolean)) assert.ok(dict[key], `${lang}: ${key}`);
+  }
+});
+
+test('a row that stands in this version has its kind and its value, and one that comes later its version alone', () => {
+  const c = ctx();
+  for (const s of ROWS) {
+    if (s.coming) {
+      assert.match(s.coming, /^v0\.7\.\d+$/, s.id);
+      assert.deepEqual(Object.keys(s).sort(), ['coming', 'id', 'labelKey'], s.id);
+      continue;
+    }
+    assert.ok(['look', 'choice', 'seg', 'range', 'text', 'custom'].includes(s.kind), s.id);
+    assert.notEqual(s.get(c), undefined, `${s.id} reads a value`);
+    if (s.options) assert.ok(s.options(c).length >= 2, `${s.id} offers a choice`);
+  }
+});
+
+test('«Restore defaults» reaches every row of «You» but Custom\'s colours, each default one of the row\'s own values, and never a row of the site\'s', () => {
+  const c = ctx();
+  const back = rowsToReset().map((s) => s.id);
+  assert.deepEqual(ROWS.filter((s) => !s.coming && !back.includes(s.id)).map((s) => s.id), ['customColours', 'updateNotice', 'analytics', 'gridSize', 'gridSnap']);
+  for (const s of rowsToReset()) if (s.options) assert.ok(s.options(c).some(([id]) => id === s.standard), `${s.id}: ${s.standard}`);
+  assert.ok(!SETTINGS_GROUPS.some((g) => holdsOwn(g.id, c)), 'nothing chosen: no group holds a value of its own');
+  const own = ctx({ dragMark: 'line', grid: { size: 24, snap: true } });
+  assert.deepEqual(SETTINGS_GROUPS.filter((g) => holdsOwn(g.id, own)).map((g) => g.id), ['editing'], 'the site\'s grid is no value of the person\'s');
+  assert.equal(rowsToReset().filter((s) => s.reloads).length, 1, 'one row, the language, loads the admin again');
+});
+
+test('a closed group says the values it names, those shown now, divided by dots', () => {
+  const said = (id, over) => groupValue(SETTINGS_GROUPS.find((g) => g.id === id), ctx(over));
+  assert.equal(said('look'), 'grey · system · medium');
+  assert.equal(said('look', { adminTheme: 'custom' }), 'custom · medium', 'Custom has no light and dark to say');
+  assert.equal(said('size', { adminTextSize: 110 }), '110 % · comfortable');
+  assert.equal(said('editing'), 'slot · settings.said.spellcheck.on');
+  assert.equal(said('grid', { grid: { size: 24, snap: false } }), '24 px · settings.said.snap.off');
+  for (const dict of Object.values(DICTS)) for (const key of ['spellcheck.on', 'spellcheck.off', 'snap.on', 'snap.off']) assert.ok(dict[`settings.said.${key}`], key);
 });
 
 test('every option of a pictured setting has its picture, and no picture is drawn for an option that is gone', () => {
   const c = ctx();
-  for (const group of SETTINGS_GROUPS) {
-    for (const s of group.settings) {
-      if (!s.look) continue;
-      const ids = s.options(c).map(([id]) => id);
-      for (const id of ids) assert.ok(settingPicture(s.look, id), `${s.look}/${id}`);
-      assert.deepEqual(picturedIds(s.look).sort(), [...ids].sort(), `${s.look} draws exactly its options`);
-    }
+  for (const s of ROWS.filter((one) => one.look)) {
+    const ids = s.options(c).map(([id]) => id);
+    for (const id of ids) assert.match(settingPicture(s.look, id, s.pictureState?.(c)), /^<svg [^>]*aria-hidden="true"/, `${s.look}/${id}`);
+    assert.deepEqual(picturedIds(s.look).sort(), [...ids].sort(), `${s.look} draws exactly its options`);
   }
-  assert.equal(settingPicture('layout', 'nonsense'), null);
-  // The looks that set the tools apart by area are offered only with a form whose tools belong to areas, or while chosen.
-  const looks = (form, chosen = 'squares') => SETTINGS_GROUPS.flatMap((g) => g.settings).find((x) => x.id === 'toolbarLook').options({ ...c, ed: { ...c.ed, toolbarPref: form, toolbarLookPref: chosen } }).map(([id]) => id);
-  assert.ok(!looks('full').includes('areas') && looks('groups').includes('areas') && looks('panels').includes('capsule-areas'));
-  assert.ok(looks('short', 'areas').includes('areas'));
-  assert.ok(pictured(row('theme'), 'pictures'));
-  assert.ok(!pictured(row('theme'), 'words'));
-  assert.ok(pictured(row('adminDesign'), 'pictures'), 'the admin designs are chosen as the other looks are, from their pictures');
+  assert.equal(settingPicture('dragMark', 'nonsense'), null);
 });
 
-test('the stored place and picture choice fall to the dialog and to pictures', () => {
-  assert.equal(settingsPlace(null), 'dialog');
-  assert.equal(settingsPlace('panel'), 'panel');
-  assert.equal(settingsPlace('sheet'), 'sheet');
-  assert.equal(settingsPlace('popover'), 'dialog');
-  assert.equal(settingsPictures(undefined), 'pictures');
-  assert.equal(settingsPictures('words'), 'words');
-});
-
-test('the search keeps the settings a word of the query names, and the sheet splits the look from the rest', () => {
+test('the search keeps the rows a word names, in any language it has, and a group\'s own name brings all of it', () => {
   const c = ctx();
   assert.ok(settingMatches(row('theme'), 'settings.THEME', c));
   assert.ok(!settingMatches(row('theme'), 'nothing-here', c));
-  // With the search in every language, the context's match decides: a word of another language finds the setting.
-  assert.ok(settingMatches(row('theme'), 'tema', { ...c, match: (text, q) => q === 'tema' && text === c.ta(row('theme').labelKey) }));
-  // The admin design is found by a design's name.
-  assert.deepEqual(visibleGroups('small panels', null, c).map((g) => g.id), ['design']);
-  const all = visibleGroups('', null, c);
-  assert.deepEqual(all.map((g) => g.id), ['design', 'menu', 'open', 'canvas', 'look', 'editing', 'window', 'site', 'grid']);
-  // A setting under another (`parent`) stands with it, so «After a pick» goes with «Panel menus» into the look and brings it into the rest.
-  const look = visibleGroups('', 'look', c).flatMap((g) => g.settings);
-  assert.ok(look.every((s) => s.look || look.some((p) => p.id === s.parent)));
-  assert.ok(look.some((s) => s.design), 'the admin design stands with the looks');
-  const plain = visibleGroups('', 'plain', c).flatMap((g) => g.settings);
-  // A pictured setting stands on the plain side only beside its family: as the parent of a plain setting there, or as a child of that parent.
-  assert.ok(plain.every((s) => !s.look || plain.some((child) => child.parent === s.id) || plain.some((p) => p.id === s.parent)));
-  assert.deepEqual(new Set([...look, ...plain].map((s) => s.id)), new Set(all.flatMap((g) => g.settings).map((s) => s.id)));
-  assert.deepEqual(visibleGroups('spellcheck', null, c).map((g) => [g.id, g.settings.map((s) => s.id)]), [['editing', ['spellcheck']]]);
-  // The grid's size and snapping are the site's, shared, and how it is drawn this browser's own; a search for the grid finds all three.
-  assert.deepEqual(visibleGroups('grid', null, c).map((g) => [g.id, g.settings.map((s) => s.id)]), [['editing', ['gridLook']], ['grid', ['gridSize', 'gridSnap']]]);
-  assert.equal(row('gridSize').get(c), 16);
-  assert.equal(row('gridSnap').get({ ...c, ed: { ...c.ed, grid: { size: 16, snap: false } } }), 'off');
-  c.ed.siteDraft = null;
-  assert.ok(!visibleGroups('', null, c).some((g) => g.id === 'site' || g.id === 'grid'));
+  assert.ok(settingMatches(row('theme'), 'tema', { ...c, match: (text, q) => q === 'tema' && text === row('theme').labelKey }));
+  assert.deepEqual(visibleGroups('', c).map((g) => g.id), SETTINGS_GROUPS.map((g) => g.id));
+  assert.deepEqual(idsOf(visibleGroups('spellcheck', c)), [['editing', ['spellcheck']]]);
+  assert.equal(visibleGroups('settings.group.size', c)[0].settings.length, SETTINGS_GROUPS[1].settings.length);
+  // The grid's size and snapping are the site's, and how it is drawn the person's: a search for the grid finds all three.
+  assert.deepEqual(idsOf(visibleGroups('settings.grid', c)), [['guides', ['gridLook']], ['grid', ['gridSize']]]);
+  assert.ok(!visibleGroups('', ctx({ siteDraft: null })).some((g) => g.shared), 'the site\'s groups stand once the site is read');
 });
 
 test('the panel to start with stands under its choice only while «Always the same panel» is chosen, and a search for either shows both', () => {
-  const c = ctx();
-  const ids = (q) => visibleGroups(q, null, c).find((g) => g.id === 'window')?.settings.map((s) => s.id);
-  assert.deepEqual(ids(''), ['panelHover', 'searchPlace', 'panels']);
-  c.ed.panelsPref = 'fixed';
-  assert.deepEqual(ids(''), ['panelHover', 'searchPlace', 'panels', 'panelsStart']);
-  assert.deepEqual(ids('settings.panelsStart'), ['panels', 'panelsStart']);
-  assert.deepEqual(ids('settings.panels'), ['panels', 'panelsStart']);
+  const ids = (q, over) => visibleGroups(q, ctx(over)).find((g) => g.id === 'panels')?.settings.map((s) => s.id);
+  assert.ok(!ids('').includes('panelsStart'));
+  assert.ok(ids('', { panelsPref: 'fixed' }).includes('panelsStart'));
+  for (const q of ['settings.panelsStart', 'settings.panels']) assert.deepEqual(ids(q, { panelsPref: 'fixed' }), ['panels', 'panelsStart'], q);
 });
-
-test('the sections stand in three groups: the admin design with every part, Local settings with none, and This site, shared', () => {
-  const c = ctx();
-  assert.deepEqual(SETTINGS_BANDS.map((b) => b.id), ['design', 'local', 'site']);
-  for (const group of SETTINGS_GROUPS) assert.ok(SETTINGS_BANDS.some((b) => b.id === group.band), `${group.id} stands in a group`);
-  const bands = inBands(visibleGroups('', null, c));
-  assert.deepEqual(bands.map((b) => [b.id, b.groups.map((g) => g.id)]), [['design', ['design', 'menu', 'open', 'canvas']], ['local', ['look', 'editing', 'window']], ['site', ['site', 'grid']]]);
-  const settings = (band) => SETTINGS_GROUPS.filter((g) => g.band === band).flatMap((g) => g.settings);
-  assert.ok(settings('design')[0].design, 'the admin design stands first');
-  assert.ok(settings('design').slice(1).every((s) => s.part), 'every row under the admin design is one of its parts');
-  assert.ok(!settings('local').some((s) => s.part) && !settings('site').some((s) => s.part), 'no design sets a local or a shared setting');
-  assert.ok(SETTINGS_GROUPS.filter((g) => g.band === 'site').every((g) => g.shared));
-  // A search that leaves one section keeps its group alone.
-  assert.deepEqual(inBands(visibleGroups('spellcheck', null, c)).map((b) => b.id), ['local']);
-});
-
-test('the element menu\'s «Folds» and «Settings in a group» say what each choice does in a tooltip of its own, and a choice without one shows none of its row\'s', () => {
-  const c = ctx();
-  for (const id of ['folds', 'extra']) {
-    for (const [value, word, tip] of row(id).options(c)) {
-      assert.ok(tip && tip !== word, `${id}: ${value} has a tooltip of its own`);
-      assert.ok(dict[tip], `${id}: ${tip} in the admin base`);
-      assert.notEqual(tip, row(id).tipKey, `${id}: ${value} is not the row\'s tooltip`);
-    }
-  }
-  const choice = readFileSync(new URL('../editor/src/lib/kit/Segments.svelte', import.meta.url), 'utf8');
-  assert.match(choice, /aria-pressed=\{on\} \{disabled\} data-tip=\{tip \?\? ''\}/, 'an empty data-tip stops the row\'s tooltip from showing over the option');
-});
-
 
 test('«Custom» shows its colours and hides «Light and dark», and a theme of Urd\'s the reverse; its row writes through setCustomColour', () => {
-  const c = ctx();
-  const shown = (theme) => visibleGroups('', null, { ...c, ed: { ...c.ed, adminTheme: theme } }).flatMap((g) => g.settings).map((s) => s.id);
+  const shown = (adminTheme) => visibleGroups('', ctx({ adminTheme })).flatMap((g) => g.settings).map((s) => s.id);
   assert.ok(shown('custom').includes('customColours') && !shown('custom').includes('scheme'));
   assert.ok(!shown('grey').includes('customColours') && shown('grey').includes('scheme'));
   const calls = [];
-  row('customColours').set({ ...c, ed: { ...c.ed, setCustomColour: (...a) => calls.push(a) } }, [2, '#eeeeee']);
+  row('customColours').set(ctx({ setCustomColour: (...a) => calls.push(a) }), [2, '#eeeeee']);
   assert.deepEqual(calls, [[2, '#eeeeee']]);
 });
