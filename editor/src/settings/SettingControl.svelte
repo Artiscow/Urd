@@ -27,7 +27,7 @@
 {:else if setting.kind === 'seg'}
   <Segments fill wrap {label} {value} {options} onchange={set} />
 {:else if setting.kind === 'range'}
-  <SliderRow compact {label} {value} min={setting.min} max={most} step={setting.step ?? 1} unit={setting.unit} disabled={most <= setting.min}
+  <SliderRow compact {label} {value} min={setting.min} max={setting.max} reach={most} step={setting.step ?? 1} unit={setting.unit} disabled={most <= setting.min}
     oninput={setting.onRelease ? undefined : set} onchange={setting.onRelease ? set : undefined} />
 {:else if setting.kind === 'custom'}
   <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => set([index, hex])} />

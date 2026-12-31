@@ -2,6 +2,25 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.13): Urd settings on a phone, and where a setting acts
+
+On a phone:
+
+- [ ] «More», «Urd settings»: the settings fill the screen, with «Find a setting» at the top, «Close» in the head and «Look» open. A closed group says its values on a line under its name. «Close» lands on the page, and so does the phone's back
+- [ ] Every setting the computer shows is there, and some say where they act after their name: «Panels open on hover · with a mouse», «Search in the bar · on a computer», «The phone view · on a tablet or a computer»
+- [ ] Change «Moving rows» in «Editing»: «Reset group» stands in the group's head, turns red as «Press again to reset» on the same line, and leaves «Undo» after the second press
+- [ ] «Text size» in «Size»: the slider stops where the window has no room for more, at 120 % on a phone 390 px wide, and the track after it is hatched
+- [ ] Turn the phone on its side: the head, the search and the settings are all within reach
+
+On a phone and on a computer:
+
+- [ ] Type «text» in «Find a setting»: a line says how many it found, and under it stand the settings, each with what it does and its place, as «You › Size». Press «Text size»: its group opens with the setting in view and marked, and the search is empty. This replaces the heading over «Corners» in the batch under
+- [ ] Scroll far down among the groups and type in «Find a setting»: the first of what it found is at the top. Type «zzzz»: it says that no setting matches
+- [ ] On a computer, with a word standing in «Find a setting», search for «Spell check» in the top bar and open it: the setting is in view, marked and with the focus, and «Find a setting» is empty
+- [ ] On a computer, choose «Text size» 150 %, make the window as narrow as a phone's and press the right arrow on the slider: nothing changes, and the wide window still has 150 %
+- [ ] Open «Updates» at the foot of Urd settings, close it and open it again: it has something to show each time
+- [ ] Signed in on a published site, right after the admin has loaded, search for «History» in the top bar and open it: the list of publishes comes, and does not stay at its loading line
+
 ### Test batch (0.7.43.1.12): the «Urd settings» panel
 
 On a computer:

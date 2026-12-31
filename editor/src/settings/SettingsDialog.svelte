@@ -10,6 +10,7 @@
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { fadingDialog, dialogOut } from '../lib/motion.svelte.js';
   import { ICONS } from '../lib/icons.js';
+  import Button from '../lib/kit/Button.svelte';
   import SearchField from '../lib/kit/SearchField.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import { visibleGroups } from '../lib/settings-model.js';
@@ -139,7 +140,7 @@
     <div class="st-card st-full">
       <header class="st-full-head">
         <h2 id="st-title">{ta('settings.title')}</h2>
-        <IconButton quiet icon={ICONS.cross} label={ta('ui.close')} onclick={close} />
+        <Button kind="outlined" onclick={close}>{ta('ui.close')}</Button>
       </header>
       <SettingsPanel />
     </div>
@@ -246,7 +247,7 @@
     gap: 8px;
     box-sizing: border-box;
     height: 56px;
-    padding: 0 4px 0 16px;
+    padding: 0 8px 0 16px;
     border-bottom: 1px solid var(--urd-wash-2);
   }
 

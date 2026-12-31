@@ -81,6 +81,7 @@
     {/each}
   {/snippet}</State>
   <State name="Going to a page elsewhere"><Row label="The guide" href="https://github.com/Artiscow/Urd" /></State>
+  <State name="With words on where it acts"><Row label="Search in the bar" where="on a computer" value="In the middle" aside={help} /></State>
   <State name="With a «?» after its name"><Row label="Cloudflare" value="Told on the page" aside={help} /></State>
 </Piece>
 
@@ -183,6 +184,7 @@
   <State name="Open, with a reset that acts at its second press" value={0}>{#snippet children(v, set)}
     <Fold surface="kit" id="twice" title="Editing" value="Line" reset={v ? null : () => set(1)} twice={{ again: 'Press again to reset', done: Boolean(v), undo: () => set(0) }}>{@render inFold()}</Fold>
   {/snippet}</State>
+  <State name="Closed, its value under its name"><Fold surface="kit" id="below" title="Look" value="Neutral grey · System · Medium" below>{@render inFold()}</Fold></State>
   <State name="Closed, with a mark after its name"><Fold surface="kit" id="marked" title="Grid" value="16 px · Snap on" mark={help}>{@render inFold()}</Fold></State>
   <State name="Open, with a long name"><Fold surface="kit" id="long" title="Placement, layer and rotation on the phone" reset={() => {}}>{@render inFold()}</Fold></State>
 </Piece>

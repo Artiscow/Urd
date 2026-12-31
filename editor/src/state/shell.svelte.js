@@ -22,7 +22,7 @@ import { said, standing } from '../lib/status-lines.js';
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
-import { settingNamed, lightRow, lightFold } from '../lib/setting-row.js';
+import { focusSetting, settingNamed, lightRow, lightFold } from '../lib/setting-row.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -352,8 +352,7 @@ async function init() {
   if (auth) updaterState.refreshBaseSha();
   // The update check runs at the start for a publisher, so a new Urd is told in the admin's navigation without the Updates panel open.
   if (auth?.allowed) updaterState.loadUpdateCheck();
-  // A panel remembered from the last visit opens with its data.
-  loadPanelData();
+  signInRead = true;
   // A draft saved on another device that this browser has not seen is told now, and as the tab comes back into view (ADR-0032).
   savedState.watchSaves();
   // The setup wizard, on the template's signal (site.setup) where this browser has not closed it.
@@ -517,7 +516,6 @@ function openDestination(dest, { pin = true } = {}) {
   activePanel = tabOf(dest, destTabs);
   panelPinned = pin;
   toolMenu = null;
-  loadPanelData();
 }
 
 /** A press on a destination: it pins the panel standing over the page, closes its own pinned panel, and opens any other pinned. */
@@ -657,7 +655,10 @@ function setAdminLang(v) {
   location.reload();
 }
 
-/** The panels that show fetched data ask for it when they open, a remembered one at startup too. */
+/** Whether the start has read the sign-in, which what the panels fetch is asked for with. */
+let signInRead = $state(false);
+
+/** The panels that show fetched data ask for it when they open. */
 function loadPanelData() {
   if (activePanel === 'history') updaterState.loadHistory();
   if (activePanel === 'update' && !updaterState.updateBusy) updaterState.loadUpdateCheck();
@@ -825,6 +826,9 @@ function showSettings(on) {
     panelPinned = on;
   }
 }
+
+/** What stands in «Find a setting» in the panel. */
+let settingsQuery = $state('');
 
 /** Whether they stand open. */
 const settingsShown = $derived(settingsOpen || activePanel === 'settings');
@@ -1043,9 +1047,10 @@ function showFold(panel, fold, { press = false, part = null, row = null } = {}) 
   if (dest) destTabs[dest] = panel;
 }
 
-/** Opens Urd settings at one of its rows, its group unfolded, scrolled to it and lit. */
+/** Opens Urd settings at one of its rows, whatever stood in its search, its group unfolded, scrolled to it, lit and given the focus. */
 function openSettingsAt(row) {
   toolMenu = null;
+  settingsQuery = '';
   folds.set('settings', groupOfRow(row)?.id, true);
   showSettings(true);
   const find = (tries) => {
@@ -1056,6 +1061,7 @@ function openSettingsAt(row) {
     }
     el.scrollIntoView({ block: 'center', behavior: reducedMotion ? 'auto' : 'smooth' });
     lightRow(el);
+    focusSetting(el, { touch: layoutState.touchLayout });
   };
   setTimeout(() => find(12), 60);
 }
@@ -1219,6 +1225,12 @@ export function effects() {
   });
 
   $effect(() => feelPresses(pressFeel));
+
+  // Every way of opening a panel sets activePanel, so its data is asked for here, once the sign-in has been read.
+  $effect(() => {
+    void activePanel;
+    if (signInRead) untrack(loadPanelData);
+  });
 
   // Escape in a question goes no further than its dialog, which answers it (ConfirmDialog.svelte), so what is open behind it stays.
   $effect(() => {
@@ -1388,6 +1400,8 @@ export const shellState = {
   get PANELS_PREF_OPTIONS() { return PANELS_PREF_OPTIONS; },
   get PANELS_START_OPTIONS() { return PANELS_START_OPTIONS; },
   openedAtStart,
+  get settingsQuery() { return settingsQuery; },
+  set settingsQuery(v) { settingsQuery = v; },
   get activePanel() { return activePanel; },
   get panelDrawn() { return panelDrawn; },
   set activePanel(v) {
@@ -1425,7 +1439,6 @@ export const shellState = {
   sitePackLangs,
   adminLangChoice,
   setAdminLang,
-  loadPanelData,
   reducedMotion,
   checkAuth,
   renewIfDue,

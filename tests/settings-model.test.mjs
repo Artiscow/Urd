@@ -62,7 +62,7 @@ test('six groups are the person\'s and two the site\'s, at most six rows in each
     for (const id of group.values) assert.ok(group.settings.some((s) => s.id === id && !s.coming), `${group.id} says ${id}`);
   }
   for (const [lang, dict] of Object.entries(DICTS)) {
-    for (const key of [...SETTINGS_GROUPS.map((g) => g.labelKey), ...ROWS.flatMap((s) => [s.labelKey, s.tipKey, s.placeholderKey])].filter(Boolean)) assert.ok(dict[key], `${lang}: ${key}`);
+    for (const key of [...SETTINGS_GROUPS.map((g) => g.labelKey), ...ROWS.flatMap((s) => [s.labelKey, s.whereKey, s.tipKey, s.placeholderKey])].filter(Boolean)) assert.ok(dict[key], `${lang}: ${key}`);
   }
 });
 
@@ -71,13 +71,21 @@ test('a row that stands in this version has its kind and its value, and one that
   for (const s of ROWS) {
     if (s.coming) {
       assert.match(s.coming, /^v0\.7\.\d+$/, s.id);
-      assert.deepEqual(Object.keys(s).sort(), ['coming', 'id', 'labelKey'], s.id);
+      assert.deepEqual(Object.keys(s).filter((key) => key !== 'whereKey').sort(), ['coming', 'id', 'labelKey'], s.id);
       continue;
     }
     assert.ok(['look', 'choice', 'seg', 'range', 'text', 'custom'].includes(s.kind), s.id);
     assert.notEqual(s.get(c), undefined, `${s.id} reads a value`);
     if (s.options) assert.ok(s.options(c).length >= 2, `${s.id} offers a choice`);
   }
+});
+
+test('a row that acts in one layout or with one device only says where, and no other does', () => {
+  const said = Object.fromEntries(ROWS.filter((s) => s.whereKey).map((s) => [s.id, DICTS['en-GB'][s.whereKey]]));
+  assert.deepEqual(said, {
+    phoneView: 'on a tablet or a computer', panelHover: 'with a mouse', selectionPlace: 'on a computer', searchPlace: 'on a computer',
+    textTools: 'on a computer, or a tablet with a keyboard',
+  });
 });
 
 test('«Restore defaults» reaches every row of «You» but Custom\'s colours, each default one of the row\'s own values, and never a row of the site\'s', () => {

@@ -9,19 +9,25 @@
   import UpdatesRow from '../settings/UpdatesRow.svelte';
 
   const ed = getContext('urd-editor');
-  let query = $state('');
+  const query = $derived(ed.settingsQuery);
   let searchEl = $state(null);
+  let scrollEl = $state(null);
 
   // The search takes the focus as the panel opens, but on a phone, where it would bring the keyboard up over the groups.
   $effect(() => {
     if (!ed.phoneLayout) searchEl?.focus({ preventScroll: true });
   });
+  // What is found stands from its top, whatever the groups were scrolled to.
+  $effect(() => {
+    if (query.trim() && scrollEl) scrollEl.scrollTop = 0;
+  });
+  $effect(() => () => { ed.settingsQuery = ''; });
 </script>
 
 <div class="st-panel">
-  <div class="st-find"><SearchField label={ta('settings.find')} bind:value={query} bind:el={searchEl} /></div>
-  <ScrollArea class="st-scroll" {@attach keepScroll(query.trim() ? null : 'panel:settings')}><div class="st-list"><SettingsBody {query} /></div></ScrollArea>
-  <UpdatesRow />
+  <div class="st-find"><SearchField label={ta('settings.find')} bind:value={ed.settingsQuery} bind:el={searchEl} /></div>
+  <ScrollArea class="st-scroll" bind:el={scrollEl} {@attach keepScroll(query.trim() ? null : 'panel:settings')}><div class="st-list"><SettingsBody {query} /></div></ScrollArea>
+  {#if !(ed.phoneLayout && query.trim())}<UpdatesRow />{/if}
 </div>
 
 <style>

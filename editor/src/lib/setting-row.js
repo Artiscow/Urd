@@ -36,8 +36,8 @@ export function settingIn(root, { words, fold = '' }) {
   return { row: inGroup || (isGroup ? null : settingNamed(root, words)), group };
 }
 
-/** What takes the focus in what was gone to: its first control, but for a way back, a pin and what stands in a group's head. */
-export const controlOf = (target) => [target, ...target.querySelectorAll(FOCUSABLE)].find((el) => el.matches(FOCUSABLE) && !el.closest('summary, .row-back, .menu-pin, .group-head'));
+/** What takes the focus in what was gone to: its first control, but for a «?», a way back, a pin and what stands in a group's head. */
+export const controlOf = (target) => [target, ...target.querySelectorAll(FOCUSABLE)].find((el) => el.matches(FOCUSABLE) && !el.closest('summary, .help-mark, .row-back, .menu-pin, .group-head'));
 
 /** The fields a finger's press brings the keys of the screen up for. */
 const TYPED = 'textarea, input:not([type="file"], [type="checkbox"], [type="radio"], [type="range"], [type="color"])';

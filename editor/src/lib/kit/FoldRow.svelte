@@ -2,11 +2,12 @@
   /* The raised heading row of a fold, the summary of the <details> it stands in: its name in bold and its value, on the fill of what is chosen while open. */
   // The arrow stands last at the right, or before the name with `arrow="start"`, where the right end holds something else (`end`).
   import { ICONS } from '../icons.js';
-  let { value = undefined, arrow = 'end', end = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  // With `below` the value stands whole on a line of its own under the name.
+  let { value = undefined, below = false, arrow = 'end', end = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<summary bind:this={el} class="kit fold-row {own}" class:first={arrow === 'start'} {...rest}>
+<summary bind:this={el} class="kit fold-row {own}" class:first={arrow === 'start'} class:below={below && value} {...rest}>
   <span class="name" class:alone={!value} class:shares={end}>{@render children?.()}</span>
   {#if value}<span class="value" class:drawn={typeof value === 'function'}><span class="words">{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span></span>{/if}
   {@render end?.()}
@@ -114,6 +115,40 @@
     justify-content: flex-end;
     max-width: none;
     overflow: visible;
+  }
+
+  .fold-row.below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 2px 8px;
+  }
+
+  .below .name {
+    max-width: none;
+  }
+
+  .below .value {
+    grid-row: 2;
+    justify-content: flex-start;
+    height: auto;
+    margin: 0;
+    font-size: var(--urd-text-body);
+    letter-spacing: normal;
+    word-spacing: normal;
+  }
+
+  .below .value::before {
+    content: none;
+  }
+
+  .below .words {
+    flex: 1;
+    max-width: none;
+    white-space: normal;
+  }
+
+  .below .turn {
+    grid-area: 1 / 2 / span 2;
   }
 
   .turn {

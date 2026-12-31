@@ -14,7 +14,7 @@ const wordFor = (setting, c) => setting.options?.(c).find(([id]) => id === setti
  * The groups, those with `shared` the site's own and the others the person's («You»); `values` names the rows a closed group says.
  */
 export const SETTINGS_GROUPS = [
-  // `standard` is the default a row of «You» goes back to, `parent` sets a row in under another, `inside` draws it in there, and `coming` is its version.
+  // `standard` is the default a row goes back to, `parent` sets it in under another, `inside` draws it in there, `coming` is its version, `whereKey` where it acts.
   {
     id: 'look',
     labelKey: 'settings.group.look',
@@ -35,7 +35,7 @@ export const SETTINGS_GROUPS = [
         options: (c) => c.ed.PRESS_OPTIONS, get: (c) => c.ed.pressFeel, set: (c, v) => c.ed.setPressFeel(v) },
       { id: 'canvasCover', labelKey: 'settings.canvasCover', tipKey: 'tip.settings.canvasCover', kind: 'look', look: 'canvasCover', standard: 'circle',
         options: (c) => c.ed.CANVAS_COVER_OPTIONS, get: (c) => c.ed.canvasCover, set: (c, v) => c.ed.setCanvasCover(v) },
-      { id: 'phoneView', labelKey: 'settings.phoneView', tipKey: 'tip.settings.phoneView', kind: 'look', look: 'phoneView', standard: 'outline',
+      { id: 'phoneView', labelKey: 'settings.phoneView', whereKey: 'settings.where.tabletOrComputer', tipKey: 'tip.settings.phoneView', kind: 'look', look: 'phoneView', standard: 'outline',
         options: (c) => c.ed.PHONE_VIEW_OPTIONS, get: (c) => c.ed.phoneView, set: (c, v) => { c.ed.phoneView = v; } },
     ],
   },
@@ -60,10 +60,10 @@ export const SETTINGS_GROUPS = [
     labelKey: 'settings.group.panels',
     values: ['panelHover', 'searchPlace'],
     settings: [
-      { id: 'panelHover', labelKey: 'settings.panelHover', tipKey: 'tip.settings.panelHover', kind: 'seg', standard: 'rest',
+      { id: 'panelHover', labelKey: 'settings.panelHover', whereKey: 'settings.where.mouse', tipKey: 'tip.settings.panelHover', kind: 'seg', standard: 'rest',
         options: (c) => c.ed.PANEL_HOVER_OPTIONS, get: (c) => c.ed.panelHover, set: (c, v) => c.ed.setPanelHover(v) },
-      { id: 'selectionPlace', labelKey: 'settings.selectionPlace', coming: SOON },
-      { id: 'searchPlace', labelKey: 'settings.searchPlace', tipKey: 'tip.settings.searchPlace', kind: 'seg', standard: 'middle',
+      { id: 'selectionPlace', labelKey: 'settings.selectionPlace', whereKey: 'settings.where.computer', coming: SOON },
+      { id: 'searchPlace', labelKey: 'settings.searchPlace', whereKey: 'settings.where.computer', tipKey: 'tip.settings.searchPlace', kind: 'seg', standard: 'middle',
         options: (c) => c.ed.SEARCH_PLACE_OPTIONS, get: (c) => c.ed.searchPlace, set: (c, v) => c.ed.setSearchPlace(v) },
       { id: 'panels', labelKey: 'settings.panels', tipKey: 'tip.settings.panels', kind: 'choice', standard: 'remember',
         options: (c) => c.ed.PANELS_PREF_OPTIONS, get: (c) => c.ed.panelsPref, set: (c, v) => c.ed.setPanelsPref(v) },
@@ -78,7 +78,7 @@ export const SETTINGS_GROUPS = [
     labelKey: 'settings.group.editing',
     values: ['dragMark', 'spellcheck'],
     settings: [
-      { id: 'textTools', labelKey: 'settings.textTools', coming: SOON },
+      { id: 'textTools', labelKey: 'settings.textTools', whereKey: 'settings.where.computerOrKeys', coming: SOON },
       { id: 'textEditor', labelKey: 'settings.textEditor', coming: SOON },
       { id: 'numbers', labelKey: 'settings.numbers', coming: SOON },
       { id: 'dragMark', labelKey: 'settings.dragMark', tipKey: 'tip.settings.dragMark', kind: 'look', look: 'dragMark', standard: 'slot',

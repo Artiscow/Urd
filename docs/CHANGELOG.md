@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.13 - Urd settings on a phone, and where a setting acts - 31 December 2026
+
+- On a phone, «Urd settings» in More had a cross in its head, and a closed group's values were cut beside its name. The head has «Close», and the values stand under the name (`below` on `Fold` and `FoldRow`).
+- A setting that acts in one layout or with one device only says where after its name, as «Panels open on hover · with a mouse» (`whereKey` in `settings-model.js`, `where` on `Row`).
+- «Find a setting» showed the settings themselves, spread under their groups' headings. On a computer and a phone it lists what it finds, each with what it does and its place, and a press leads to the setting in its group (`SettingsFound.svelte`). The tablet's window follows with its own step.
+- The slider for «Text size» ended at the most the window has room for, as if nothing larger existed. Its track runs to 200 %, hatched from where the window stops it (`reach` on `Slider`).
+- Updates opened from Urd settings or the search asked for no check: it stood empty on the local server, and elsewhere showed the check from the load. The publish history opened from the search stayed at its loading line. Both ask each time they open (`shell.svelte.js`).
+- The user guides in English, Norwegian and Turkish describe the search and the words after a name.
+
+The independent review before the commit found these:
+
+1. With words in «Find a setting», the top bar's search could not go to an Urd setting. Going to one empties the field, wherever it is gone to from (`openSettingsAt`).
+2. On a phone, an arrow key on «Text size» stored the size drawn over the larger one chosen. A key pressed where the slider stops sets nothing.
+3. A search made from far down among the groups showed its list scrolled past the first results. It starts at the top.
+4. The count of what was found, and that nothing was, may not have been read aloud. Both stand in one line that is there from the start.
+5. Going to a setting put the focus on a row with no name for a screen reader. It goes to the setting's control, from the top bar's search too.
+6. A comment in `Slider.svelte` stood over another line than the one it describes. It stands over its own.
+7. The test of a remembered panel stored it under a key the admin does not use. It uses the admin's, and starts from the storage.
+
 ### 0.7.43.1.12 - The «Urd settings» panel - 31 December 2026
 
 - Urd settings opened in a window in three bands. On a computer it is a panel docked beside the rail, with «Find a setting» at its top: the owner's own settings in six groups, each a fold that says its values while closed and stands as it was left, and «This site» and «Grid» under them, marked «Shared» (`settings-model.js`, `SettingsBody.svelte`). The phone and the tablet keep their window, with the same groups in it.

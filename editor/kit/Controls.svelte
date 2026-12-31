@@ -161,6 +161,7 @@
   <State name="With a value" value={40}>{#snippet children(n, set)}<Slider value={n} min={0} max={100} unit="%" label="Opacity" oninput={set} />{/snippet}</State>
   <State name="At its lowest" value={0}>{#snippet children(n, set)}<Slider value={n} min={0} max={100} unit="%" label="Opacity" oninput={set} />{/snippet}</State>
   <State name="Filled from the middle" value={-30}>{#snippet children(n, set)}<Slider fromMiddle value={n} min={-100} max={100} label="Warmth" oninput={set} />{/snippet}</State>
+  <State name="Going no farther than a part of its track" value={110}>{#snippet children(n, set)}<Slider value={n} min={100} max={200} reach={120} step={10} unit="%" label="Text size" oninput={set} />{/snippet}</State>
   <State name="Disabled"><Slider value={40} min={0} max={100} unit="%" label="Opacity" disabled /></State>
 </Piece>
 
@@ -182,6 +183,7 @@
 <Piece name="Fold row" from="lib/kit/FoldRow.svelte">
   <State name="Closed, with its value"><details><FoldRow value="Soft">Shadow</FoldRow><p>Its settings</p></details></State>
   <State name="Open"><details open><FoldRow value="Soft">Shadow</FoldRow><p>Its settings</p></details></State>
+  <State name="Its value under its name"><details><FoldRow below value="After a short wait · In the middle">Panels</FoldRow><p>Its settings</p></details></State>
   <State name="No room for its value"><details><FoldRow value="41.11 × 336">Placement, layer and rotation</FoldRow><p>Its settings</p></details></State>
   <State name="The arrow before its name, closed"><details><FoldRow arrow="start">System pages</FoldRow><p>Its pages</p></details></State>
   <State name="The arrow before its name, open"><details open><FoldRow arrow="start">System pages</FoldRow><p>Its pages</p></details></State>

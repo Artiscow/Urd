@@ -10,6 +10,8 @@
     label, title = undefined, labelId = undefined, as = 'div', over = false, bare = false, off = false, raised = false,
     /* `bold` its name, `snug` a row over its control in a fold, almost in line with the fold's head, and `under` one that belongs to the row over it. */
     bold = false, snug = false, under = false,
+    /* Quiet words after the name, saying where the setting acts. */
+    where = '',
     /* What stands before the name, quietly under it, and after the value. */
     lead = undefined, hint = '', end = undefined,
     /* A value is quiet while it follows another place's, and in the text's colour where it is the setting's own: with a way back, or with `strong`. */
@@ -35,6 +37,7 @@
   const takeBack = () => pressThenHome(goBack, () => rowEl?.querySelector(FOCUSABLE) ?? rowEl);
 </script>
 
+{#snippet named()}{label}{#if where}<span class="where">{` · ${where}`}</span>{/if}{/snippet}
 {#snippet beside()}{#if aside}<span class="aside">{@render aside()}</span>{/if}{/snippet}
 {#snippet way()}{#if goBack}<IconButton quiet class="row-back" icon={ICONS.undo} label={backLabel ?? setting?.tip() ?? ta('menu.resetSetting')} onclick={takeBack} />{/if}{/snippet}
 {#snippet words()}{#if value}<span class="value" class:strong={strong || goBack} id="{id}-value" aria-hidden={pressed || undefined}>{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span>{/if}{/snippet}
@@ -46,11 +49,11 @@
   {:else if pressed}<button type="button" class="press" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" aria-expanded={expanded} onclick={onpress} {...press}></button>{/if}
   {#if lead}<span class="lead" aria-hidden="true">{@render lead()}</span>{/if}
   {#if over}
-    {#if !bare}<span class="line"><span class="row-label" id={nameId}>{label}{#if need}<span class="need" data-tip={need} role="img" aria-label={need}></span>{/if}</span>{@render beside()}{@render words()}{@render way()}</span>{/if}
+    {#if !bare}<span class="line"><span class="row-label" id={nameId}>{@render named()}{#if need}<span class="need" data-tip={need} role="img" aria-label={need}></span>{/if}</span>{@render beside()}{@render words()}{@render way()}</span>{/if}
     {@render children?.()}
     {#if missing || error}{@render note()}{/if}
   {:else}
-    <span class="names" class:waits={missing}><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{label}</span>{#if hint}<span class="hint">{hint}</span>{/if}</span>{@render beside()}
+    <span class="names" class:waits={missing}><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{@render named()}</span>{#if hint}<span class="hint">{#if typeof hint === 'function'}{@render hint()}{:else}{hint}{/if}</span>{/if}</span>{@render beside()}
     <span class="at-end">
       {#if children || pressed}{@render way()}{/if}
       {#if missing}{@render note()}{:else}{@render words()}{/if}
@@ -106,6 +109,11 @@
 
   /* The name is quiet while the row waits for what it lacks */
   .waits {
+    color: var(--urd-color-quiet);
+  }
+
+  .where {
+    font-weight: 400;
     color: var(--urd-color-quiet);
   }
 

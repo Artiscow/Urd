@@ -17,8 +17,8 @@
   import ResetTwice from './ResetTwice.svelte';
   import Setting from './Setting.svelte';
   /* `group` (groupOf in menu/groups.js) carries the defaults and the reset, for the Setting rows inside. */
-  /* `mark` stands after the name, and with `twice`, as { again, done, undo }, the reset acts at its second press. */
-  let { id, title, value, tip = undefined, mark = undefined, reset = null, twice = null, group = null, rows = undefined, defaultOpen = false, surface = 'menu', ontoggle = undefined, children } = $props();
+  /* `mark` stands after the name, `below` puts the value under it, and with `twice`, as { again, done, undo }, the reset acts at its second press. */
+  let { id, title, value, tip = undefined, mark = undefined, below = false, reset = null, twice = null, group = null, rows = undefined, defaultOpen = false, surface = 'menu', ontoggle = undefined, children } = $props();
   const folded = $derived(rows === undefined || rows > 1);
   // The area's heading counts its groups (MenuArea); the area also names the group its folds open one at a time in.
   const area = getContext('menu-area');
@@ -225,7 +225,7 @@
       if (folded) folds.set(surface, id, e.currentTarget.open);
     }}>
     <!-- A fold the owner opens by its heading is followed into view as it opens (lib/follow-open.js); one opened by a tool of the bar is not -->
-    <FoldRow data-tip={tip} value={isOpen ? '' : value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }} end={canReset && isOpen ? resetRoom : undefined} class={twice ? 'one-line' : ''} bind:el={headEl}>{title}{#if mark}<span class="fold-mark">{@render mark()}</span>{/if}</FoldRow>
+    <FoldRow data-tip={tip} value={isOpen ? '' : value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }} end={canReset && isOpen ? resetRoom : undefined} {below} class={twice ? 'one-line' : ''} bind:el={headEl}>{title}{#if mark}<span class="fold-mark">{@render mark()}</span>{/if}</FoldRow>
     {#if canReset && twice}<span class="fold-reset" bind:offsetWidth={resetWide}><ResetTwice quiet label={ta('menu.reset')} again={twice.again} done={twice.done} onreset={groupReset} onundo={twice.undo} /></span>
     {:else if canReset}<Link plain class="fold-reset" onclick={() => pressThenHome(groupReset, () => headEl)}>{ta('menu.reset')}</Link>{/if}
     <div class="fold-rows" {@attach extraRows}>

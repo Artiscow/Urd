@@ -2,22 +2,41 @@
   /* A slider with its number in a field beside it, typed or stepped; the track is filled up to the value, or out from its middle with `fromMiddle`. */
   // `by` is the arrows' step where it is another than the drag's; `oninput` gets each value on the way, and `onchange` the one let go at.
   import NumberField from './NumberField.svelte';
-  let { value, min, max, step = 1, by = step, scale = 1, unit = '', label = undefined, fromMiddle = false, disabled = false, oninput = undefined, onchange = undefined } = $props();
+  /* It goes no farther than `reach`, the track beyond it hatched. */
+  let { value, min, max, reach = max, step = 1, by = step, scale = 1, unit = '', label = undefined, fromMiddle = false, disabled = false, oninput = undefined, onchange = undefined } = $props();
   /** The decimals a number needs that is stepped by `n`. */
   const digits = (n) => `${Number(n.toFixed(4))}`.split('.')[1]?.length ?? 0;
   const decimals = $derived(Math.max(digits(step * scale), digits(by * scale)));
   /** Where the knob stands, followed through a drag whose value is set only when it is let go. */
   let at = $derived(Number(value) || 0);
+  /** How far along the track `n` stands, in per cent. */
+  const shareOf = (n) => (max > min ? ((n - min) / (max - min)) * 100 : 0);
+  /** Where the track stops short of its end: at the middle of the knob there, 8 px in from each end of the track. */
+  const stops = $derived(reach < max ? `${shareOf(reach)}% + ${8 - 0.16 * shareOf(reach)}px` : null);
   /** The track's fill, as the share of it the value stands at. */
   const fill = $derived.by(() => {
-    const share = max > min ? ((at - min) / (max - min)) * 100 : 0;
+    const share = shareOf(at);
     const from = fromMiddle ? Math.min(50, share) : 0, to = fromMiddle ? Math.max(50, share) : share;
-    return `linear-gradient(to right, var(--slider-rest) 0 ${from}%, var(--slider-fill) ${from}% ${to}%, var(--slider-rest) ${to}% 100%)`;
+    const drawn = `linear-gradient(to right, var(--slider-rest) 0 ${from}%, var(--slider-fill) ${from}% ${to}%, var(--slider-rest) ${to}%`;
+    if (stops === null) return `${drawn} 100%)`;
+    return `${drawn} calc(${stops}), transparent 0), repeating-linear-gradient(-45deg, var(--slider-rest) 0 2px, transparent 2px 5px) right / calc(100% - (${stops})) 100% no-repeat`;
   });
 
+  /** Whether the knob has moved since a value was last let go at: a key pressed at `reach` moves nothing, and sets nothing. */
+  let moved = false;
+
   function slide(event) {
-    at = Number(event.currentTarget.value);
+    const next = Math.min(Number(event.currentTarget.value), reach);
+    event.currentTarget.value = next;
+    if (next === at) return;
+    at = next;
+    moved = true;
     oninput?.(at);
+  }
+
+  function letGo() {
+    if (moved) onchange?.(at);
+    moved = false;
   }
 
   function typed(next) {
@@ -28,9 +47,9 @@
 </script>
 
 <span class="kit slider-line">
-  <input type="range" {min} {max} {step} value={at} aria-label={label} aria-valuetext={`${Number((at * scale).toFixed(decimals))} ${unit}`.trim()} {disabled} class="slider" class:two-way={fromMiddle} style:--fill={fill}
-    oninput={slide} onchange={(e) => onchange?.(Number(e.currentTarget.value))} />
-  <NumberField value={at} {min} {max} step={by * scale} {scale} {decimals} {unit} label={label ?? ''} {disabled} onchange={typed} />
+  <input type="range" {min} {max} {step} value={at} aria-label={label} aria-valuetext={`${Number((at * scale).toFixed(decimals))} ${unit}`.trim()} {disabled} class="slider" class:two-way={fromMiddle} class:stops={stops !== null} style:--fill={fill} style:--stop={stops === null ? undefined : `calc(${stops})`}
+    oninput={slide} onchange={letGo} />
+  <NumberField value={at} {min} max={reach} step={by * scale} {scale} {decimals} {unit} label={label ?? ''} {disabled} onchange={typed} />
 </span>
 
 <style>
@@ -60,6 +79,11 @@
 
   .slider.two-way {
     background: linear-gradient(color-mix(in srgb, currentColor 55%, transparent), color-mix(in srgb, currentColor 55%, transparent)) center / 1px 12px no-repeat;
+  }
+
+  /* A mark where it stops */
+  .slider.stops {
+    background: linear-gradient(to right, transparent calc(var(--stop) - 0.5px), color-mix(in srgb, currentColor 55%, transparent) 0 calc(var(--stop) + 0.5px), transparent 0) center / 100% 14px no-repeat;
   }
 
   .slider::-webkit-slider-runnable-track {

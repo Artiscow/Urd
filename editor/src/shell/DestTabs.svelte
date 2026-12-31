@@ -14,7 +14,6 @@
     const pinned = ed.panelPinned;
     ed.activePanel = id;
     ed.panelPinned = pinned;
-    ed.loadPanelData();
   }
 </script>
 
