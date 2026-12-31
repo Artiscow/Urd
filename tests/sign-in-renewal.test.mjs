@@ -141,7 +141,7 @@ test('the sign-in status renews nothing before the sign-in falls due, and says w
 
   // A lasting sign-in (no renewal cookie) is read as it stands, with no time to ask again.
   const lasting = await (await status(null)).json();
-  assert.deepEqual(lasting, { loggedIn: true, login: 'owner', allowed: true });
+  assert.deepEqual(lasting, { loggedIn: true, login: 'owner', allowed: true, alone: true });
 });
 
 test('a sign-in that has fallen due is renewed once, its new cookies set and the new sign-in used', async () => {

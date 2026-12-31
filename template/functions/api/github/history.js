@@ -1,7 +1,7 @@
 /**
  * GET /api/github/history: the most recent publishes, the commits on the publishing branch that touch the site's content/, for a signed-in user.
  */
-import { cfg, gh } from '../../_lib/github.js';
+import { cfg, latestPublishes } from '../../_lib/github.js';
 import { readCookie } from '../../_lib/cookies.js';
 
 const json = (body, status = 200) =>
@@ -19,11 +19,7 @@ export async function onRequestGet({ request, env }) {
   if (!token) return json({ error: 'Not signed in', code: 'notLoggedIn' }, 401);
 
   try {
-    const path = config.rootDir ? `${config.rootDir}/content` : 'content';
-    const commits = await gh(
-      token,
-      `/repos/${config.repo}/commits?sha=${config.branch}&per_page=15&path=${encodeURIComponent(path)}`,
-    );
+    const commits = await latestPublishes(token, config);
     return json({
       commits: commits.map((c) => ({
         sha: c.sha,
@@ -35,8 +31,6 @@ export async function onRequestGet({ request, env }) {
     });
   } catch (err) {
     if (err.status === 401) return json({ error: 'Invalid or expired sign-in', code: 'loginExpired' }, 401);
-    // 409 = a completely empty repo: no history is a normal state, not an error.
-    if (err.status === 409) return json({ commits: [] });
     console.error('Urd history:', err.message);
     return json({ error: 'Could not read the history from GitHub', code: 'historyFailed' }, 502);
   }

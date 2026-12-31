@@ -20,7 +20,7 @@ globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, remove
 
 const { render } = await import('svelte/server');
 const { liftSiteFile } = await import('$engine/migrate.js');
-const NAMES = ['Pages', 'Nav', 'Site', 'Theme', 'Footer', 'Blocks', 'Properties', 'Collections', 'Plugins', 'History', 'Update'];
+const NAMES = ['Pages', 'Nav', 'Site', 'Theme', 'Footer', 'Blocks', 'Properties', 'Collections', 'Plugins', 'Access', 'History', 'Update'];
 const panels = Object.fromEntries(await Promise.all(NAMES.map(async (name) => [name, (await import(`../editor/src/panels/${name}Panel.svelte`)).default])));
 const { default: BackgroundEditor } = await import('../editor/src/section/BackgroundEditor.svelte');
 const { default: Dropdown } = await import('../editor/src/lib/kit/Dropdown.svelte');
@@ -119,6 +119,9 @@ function handleFor(panel, siteDraft, extra = {}) {
     pluginDiscovery: 'done',
     liveCsp: null,
     knownPlugins: () => ['lang-sv'],
+    // Access
+    access: { logins: [{ login: 'owner', last: '2026-10-14T10:00:00Z', standing: 'writes' }], kept: 15, whole: true, repo: 'owner/site', owner: { login: 'owner', kind: 'person' } },
+    accessError: null, accessLocal: false, retryAccess: noop,
     // History and the updater
     historyList: [{ sha: 'abc1234', message: 'Publish', date: '2026-10-14T10:00:00Z', author: 'owner' }],
     historyError: '',

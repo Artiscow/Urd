@@ -36,9 +36,10 @@ const TAKE = {
 
 /**
  * The pieces used in one place alone, which ADR-0039 decision 1 keeps out of the kit, by the file and the class each is written with:
- * a destination in the rail, a colour's stop on the gradient's line, and the edge that sizes the page, whose look is the kit's Handle.
+ * a login or the owner on a card in Access, a destination in the rail, a colour's stop on the gradient's line, and the edge that sizes the page, whose look is the kit's Handle.
  */
 const ONE_PLACE = {
+  'panels/AccessPanel.svelte': ['who'],
   'shell/Rail.svelte': ['rail-dest'],
   'section/BackgroundEditor.svelte': ['grad-handle'],
   'shell/PreviewStage.svelte': ['stage-handle'],

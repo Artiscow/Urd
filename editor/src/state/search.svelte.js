@@ -49,6 +49,7 @@ const FOLD_WHEN = {
   'phone:nav-phone-logo': (ed) => ed.siteDraft?.nav?.logo?.show !== false,
   'phone:totop-phone': (ed) => toTopOf(ed.siteDraft).show,
   'legal:terms': (ed) => Boolean(ed.legal?.terms?.shown),
+  'access:how': (ed) => Boolean(ed.auth?.allowed),
 };
 
 /** The panels' folds and their rows, those drawn now, each opening its panel on its tab with the fold, or the row, marked. */

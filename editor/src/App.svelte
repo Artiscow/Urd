@@ -63,11 +63,12 @@
   import { redirectsState } from './state/redirects.svelte.js';
   import { pictureEditorState } from './state/picture-editor.svelte.js';
   import { legalPanelState } from './state/legal.svelte.js';
+  import { accessState } from './state/access.svelte.js';
   import { savedState } from './state/saved.svelte.js';
   import { draftsState } from './state/drafts.svelte.js';
   import { keepScroll } from './lib/scroll-place.js';
 
-  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, savedState, draftsState, paletteState, searchState, layoutState, touchState];
+  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, accessState, savedState, draftsState, paletteState, searchState, layoutState, touchState];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   /** The side panel's place: per block or section in the docked menu, per open collection, per page in stepped page settings, else the panel; none until drawn. */
@@ -177,6 +178,8 @@
     <LazyPart name="CollectionsPanel" />
   {:else if ed.activePanel === 'plugins'}
     <LazyPart name="PluginsPanel" />
+  {:else if ed.activePanel === 'access'}
+    <LazyPart name="AccessPanel" />
   {:else if ed.activePanel === 'history'}
     <LazyPart name="HistoryPanel" />
   {:else if ed.activePanel === 'update'}

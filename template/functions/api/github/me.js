@@ -1,9 +1,9 @@
 /**
- * GET /api/github/me: the status { loggedIn, login?, allowed?, refused?, renewIn?, renewFailed? }; renews a sign-in that falls due, ends one off the site's list.
+ * GET /api/github/me: the status { loggedIn, login?, allowed?, alone?, refused?, renewIn?, renewFailed? }; renews a sign-in falling due, ends one off the list.
  */
 import { cfg, currentUser } from '../../_lib/github.js';
 import { readCookie } from '../../_lib/cookies.js';
-import { isAllowedLogin } from '../../_lib/guard.js';
+import { allowedLogins, isAllowedLogin } from '../../_lib/guard.js';
 import { SESSION_COOKIE, RENEW_SOON, readRenewal, renewDue, renewIn, renewToken, revokeToken, sessionCookies, endSessionCookies, nowSeconds } from '../../_lib/session.js';
 
 const json = (body, status = 200, cookies = []) => {
@@ -50,6 +50,7 @@ export async function onRequestGet({ request, env }) {
       loggedIn: true,
       login: user.login,
       allowed: true,
+      ...(allowedLogins(env).length === 1 ? { alone: true } : {}),
       ...(expiresAt ? { renewIn: renewIn(expiresAt, now) } : {}),
     }, 200, cookies);
   } catch (err) {

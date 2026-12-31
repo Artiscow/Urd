@@ -7,7 +7,7 @@ export const DESTINATIONS = [
   { id: 'add', icon: 'destAdd', tabs: ['sections', 'blocks'] },
   { id: 'design', icon: 'destDesign', tabs: ['theme', 'nav', 'footer', 'phone'] },
   { id: 'content', icon: 'destContent', tabs: ['collections'] },
-  { id: 'site', icon: 'destSite', tabs: ['site', 'legal', 'plugins'] },
+  { id: 'site', icon: 'destSite', tabs: ['site', 'legal', 'plugins', 'access'] },
 ];
 
 /** The panels the rail's destinations hold, in the rail's order. */

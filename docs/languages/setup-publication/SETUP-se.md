@@ -202,6 +202,27 @@ Almmolaš repos sáhttet buohkat lohkat vurkejuvvon konseapttaid ja daid mearkka
 - Almmuheapmi sáhttá dušše čállit neahttabáikki sisdoalu ja mediafiillaid, plugin-listtu, neahttabáikekártta, `robots.txt`, ođđasitčujuhemiid ja juohke siiddu máŋgosa neahttabáikki iežas `index.html`-fiillas, ja sáhttá sihkkut plugin-máhpa. Neahttabáikki koda ja sihkkarvuođafiillat hilgojuvvojit, nu ahte olmmoš guhte válddii badjelasas doaimmahansešuvnna, ii sáhtášii bidjat koda.
 - Konseapttaid vurken čállá dušše `urd-drafts`-oaljji, ii goassege neahttabáikki iežas oaljji.
 
+## Neahttabáikki addin earáide
+
+Gilkor **Beassan** **Neahttabáiki** vuolde editoras čájeha gii sáhttá almmuhit ja gii eaiggáduššá repo.
+
+**Ođđa olmmoš váldá badjelasas.** Atte ođđa olbmui beassama ovdal go boares heaitá, vai neahttabáikkis álo lea muhtun gii sáhttá almmuhit:
+
+1. Raba repo GitHubas → **Settings** → **Collaborators** (**Collaborators and teams** jus organisašuvdna eaiggáduššá repo) → **Add people**, ja atte olbmui čállinvuoigatvuođa. Olmmoš dohkkeha bovdehusa maid GitHub sádde.
+2. Lasit olbmo GitHub-geavaheaddjinama `ALLOWED_LOGINS` sisa Cloudflares, ja álggat ođđa deploya (4. lávki).
+3. Divtte olbmo čálihit sisa editorii ja almmuhit unna rievdadusaža.
+4. Bovde olbmo maid Cloudflare-kontui, **Manage Account** → **Members** vuolde, vai muhtun ain sáhttá rievdadit neahttabáikki heivehusaid ja domena.
+5. Easka de váldde boares geavaheaddjinama eret `ALLOWED_LOGINS` listtus, álggat ođđa deploya, ja váldde eret boares beassama GitHubas ja Cloudflares. Ale goassige váldde maŋimuš geavaheaddjinama eret listtus: de ii sáhte oktage almmuhit.
+
+**Olmmoš eaiggáduššá repo.** Jus son heaitá, de neahttabáiki čuovvu su. Sirdde repo baicca organisašuvdnii GitHubas, dat lea nuvttá. Várre áiggi dasa: almmuheapmi orru jaska 2. čuoggás gitta 5. čuokkis lea dahkkon, muhto galledeaddjit oidnet neahttabáikki nugo ovdal.
+
+1. Coahkkal profiilagovat GitHubas → **Your organizations** → **New organization**. Atte unnimusat guovtti olbmui rolla **Owner**.
+2. Raba repo → **Settings** → **General** → **Danger Zone** → **Transfer**, ja vállje organisašuvnna.
+3. Raba appa 3. lávkkis (**Settings** → **Developer settings** → **GitHub Apps** → **Edit** → **Advanced**) ja sirdde dan organisašuvdnii. Sajáiduhte dan de repoi doppe (3. lávki, 6. čuokkis).
+4. Atte Cloudflare iežas GitHub Appai, **Cloudflare Workers and Pages**, beassama repoi organisašuvnnas: organisašuvnna **Settings** → **GitHub Apps** → **Configure**. Jus dat ii leat doppe, de sajáiduhte dan prošeavttas Cloudflares.
+5. Atte `GITHUB_REPO` ođđa `eaiggát/namma` Cloudflares, ja álggat ođđa deploya (4. lávki).
+6. Almmut unna rievdadusaža, ja geahča ahte dat boahtá neahttabáikái.
+
 ## Almmuheami geahččaleapmi báikkálaččat (Urd-ovddideaddjit)
 
 ```bash

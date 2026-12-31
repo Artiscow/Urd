@@ -154,6 +154,7 @@ const DRAWINGS = {
   mail: '<rect x="2" y="3.5" width="12" height="9" rx="1.25"/><path d="M2 4.75L8 8.75 14 4.75"/>',
   card: '<rect x="1.5" y="3.5" width="13" height="9" rx="1.25"/><path d="M1.75 6.75L14.25 6.75M4 10L6.75 10"/>',
   person: '<circle cx="8" cy="5.25" r="2.75"/><path d="M2.75 14A5.38 5.38 0 0 1 13.25 14"/>',
+  organisation: '<rect x="2.75" y="5" width="10.5" height="9" rx="1"/><path d="M5.5 5L5.5 2.75L10.5 2.75L10.5 5M5.5 8L5.5 8M8 8L8 8M10.5 8L10.5 8M5.5 11L5.5 11M8 11L8 11M10.5 11L10.5 11"/>',
   shape: '<circle cx="5.25" cy="5.25" r="3.25"/><rect x="7.5" y="7.5" width="6.5" height="6.5" rx="1"/>',
   number: '<path d="M6 2L4.75 14M11.25 2L10 14M2.75 5.25L14 5.25M2 10.75L13.25 10.75"/>',
   place: '<path d="M8 14S3.38 9.63 3.25 6A4.63 4.63 0 0 1 12.75 6C12.63 9.63 8 14 8 14Z"/><circle cx="8" cy="6" r="1.75"/>',

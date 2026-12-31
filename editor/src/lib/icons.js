@@ -19,7 +19,7 @@ export const ICONS = from({
   // The panels' icons, for the icon rail and the top bar's tools; one per panel id.
   panel_pages: 'pages', panel_blocks: 'blocks', panel_properties: 'properties', panel_phone: 'phonePanel', panel_grid: 'grid',
   panel_site: 'globe', panel_legal: 'legal', panel_theme: 'palette', panel_nav: 'nav', panel_footer: 'footer',
-  panel_collections: 'collections', panel_plugins: 'plugins', panel_drafts: 'drafts', panel_history: 'history', panel_update: 'download',
+  panel_collections: 'collections', panel_plugins: 'plugins', panel_access: 'person', panel_drafts: 'drafts', panel_history: 'history', panel_update: 'download',
   // The marks: chevrons, the caret on a menu that opens, the ×, plus, minus, the check and the arrows.
   chevronRight: 'chevronRight', chevronUp: 'chevronUp', chevronDown: 'chevronDown', caret: 'chevronDown', foldLeft: 'foldLeft',
   foldRight: 'foldRight', foldToggle: 'foldToggle', awayLeft: 'awayLeft', awayRight: 'awayRight', cross: 'close', plus: 'plus', minus: 'minus', check: 'check', up: 'up', down: 'down',
@@ -32,7 +32,7 @@ export const ICONS = from({
   liveDock: 'liveDock', download: 'download', upload: 'upload', save: 'save', navThickness: 'spacer', navLogo: 'navLogo', navText: 'letter',
   sameHeight: 'sameHeight', sameWidth: 'sameWidth', bin: 'bin', keyboard: 'keyboard', gear: 'gear', guides: 'guides', image: 'image',
   book: 'book', bookmark: 'bookmark', expand: 'expand', fit: 'fit', gridToggle: 'grid', reset: 'reset', restore: 'restore',
-  signOut: 'signOut', external: 'external',
+  person: 'person', organisation: 'organisation', signOut: 'signOut', external: 'external',
   // The target devices in the canvas's switcher.
   device_desktop: 'desktop', device_laptop: 'laptop', device_tablet: 'tablet', device_mobile: 'phone',
 });

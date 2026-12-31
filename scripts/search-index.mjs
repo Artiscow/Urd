@@ -17,6 +17,7 @@ export const SEARCH_PANELS = {
   phone: 'panels/PhonePanel.svelte',
   site: 'panels/SitePanel.svelte',
   legal: 'panels/LegalPanel.svelte',
+  access: 'panels/AccessPanel.svelte',
 };
 
 const read = (path) => readFileSync(join(SRC, path), 'utf8');

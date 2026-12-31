@@ -8,8 +8,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import {
   isAllowedPath, isAllowedContent, MEDIA_PDF_MAX_BYTES, isDeletablePath, isAllowedMove, isAllowedLogin,
-  OWNED_PATTERNS, USER_PATTERNS, matchesPattern, isOwnedPath, isUserPath, isPageIndexCopy, isAllowedXml,
-} from '../template/functions/_lib/guard.js';
+  OWNED_PATTERNS, USER_PATTERNS, matchesPattern, isOwnedPath, isUserPath, isPageIndexCopy, isAllowedXml, allowedLogins } from '../template/functions/_lib/guard.js';
 import { engineImport } from './_engine.mjs';
 
 // Norwegian path segments below (maler, samlinger, om-oss, ...) are
@@ -350,4 +349,10 @@ test('isAllowedXml: the feed and the sitemap the engine writes pass; XML that co
   const start = performance.now();
   isAllowedXml(`<rss>${"xmlns='".repeat(200000)}</rss>`);
   assert.ok(performance.now() - start < 2000, 'declarations never closed are read in a time that grows with the length alone');
+});
+
+test('allowedLogins: the list as it is written, blanks and a login written twice left out', () => {
+  assert.deepEqual(allowedLogins({ ALLOWED_LOGINS: ' Kari-Nordmann, ola-h,,kari-nordmann ' }), ['Kari-Nordmann', 'ola-h']);
+  assert.deepEqual(allowedLogins({ ALLOWED_LOGINS: ' , ' }), []);
+  assert.deepEqual(allowedLogins({}), []);
 });

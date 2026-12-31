@@ -1,9 +1,9 @@
 <script>
-  /* A small quiet heading over the rows that belong together inside a group. */
-  let { text, title = undefined } = $props();
+  /* A small quiet heading over the rows that belong together inside a group, with what stands right after it (`aside`), as a «?». */
+  let { text, title = undefined, aside = undefined } = $props();
 </script>
 
-<h4 class="kit row-sub" data-tip={title}>{text}</h4>
+<h4 class="kit row-sub" data-tip={title}>{text}{@render aside?.()}</h4>
 
 <style>
   .row-sub {

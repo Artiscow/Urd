@@ -1,6 +1,6 @@
 <script>
   /* Word tabs in a sunk track, [id, words, tip?] each, the open one bold on the fill of what is chosen; `mark` draws what stands after a tab's words. */
-  // `small` tabs swap the rows under them inside a window or a setting: they wrap, and take the accent when «Small tabs» says so.
+  // A row too narrow for its words wraps. `small` tabs swap the rows under them inside a window or a setting, and take the accent when «Small tabs» says so.
   import { tick } from 'svelte';
   import { ICONS } from '../icons.js';
   import { tabStep } from '../destinations.js';
@@ -47,12 +47,13 @@
   .tabs {
     --urd-color-quiet: var(--urd-color-quiet-field);
     display: flex;
+    flex-wrap: wrap;
     gap: 2px;
     box-sizing: border-box;
     padding: 3px;
     background: var(--urd-color-well);
     border: 1px solid var(--urd-sunk-edge);
-    border-radius: calc(var(--urd-radius-control) + min(var(--urd-radius-control), 3px));
+    border-radius: min(var(--urd-radius-control) + min(var(--urd-radius-control), 3px), 15px);
     box-shadow: var(--urd-shadow-sunk);
   }
 
@@ -60,7 +61,7 @@
     flex: 1 1 0;
     min-width: max-content;
     min-height: max(30px, var(--urd-part));
-    padding: 0 8px;
+    padding: 0 4px;
     font: inherit;
     font-size: var(--urd-text-body);
     font-weight: 600;
@@ -84,18 +85,10 @@
     background: var(--urd-color-chosen);
   }
 
-  .tabs.small {
-    flex-wrap: wrap;
-    border-radius: min(var(--urd-radius-control) + min(var(--urd-radius-control), 3px), 15px);
-  }
-
-  .tabs.small button {
-    padding: 0 4px;
-  }
-
   .tabs.views {
     display: inline-flex;
     flex: none;
+    flex-wrap: nowrap;
     height: var(--urd-control);
     padding-block: 0;
     box-shadow: var(--urd-shadow-track);

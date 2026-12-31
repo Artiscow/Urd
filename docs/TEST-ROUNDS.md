@@ -2,6 +2,31 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.14): the Access tab in Site
+
+On a published site, signed in as someone who can publish:
+
+- [ ] Open «Site» and press «Access», the last tab: every login in `ALLOWED_LOGINS` stands there, spelled as in the list, each with when it last published, as «Last published 2 days ago» or with a date
+- [ ] «How to change who can publish» shows three steps. «Open Cloudflare» lands at Workers & Pages in your account, and «Open GitHub» on the repository's page of who has access
+- [ ] «Owns the repository» names the owner. An organisation has no mark; a person has a yellow edge and a line on what happens if they leave. «Open on GitHub» opens the repository
+- [ ] «Access log» opens the organisation's audit log (an owner of the organisation sees it), or your own security log when a person owns the repository
+- [ ] «How to hand over the site» opens the setup guide. Before the next release it opens at the guide's top, and after it at «Handing over the site»
+- [ ] Add a misspelled login to `ALLOWED_LOGINS` and one that GitHub knows but that has no write access to the repository, and deploy again: the first card has a red line on the spelling, the second a yellow one on write access. Take both out again
+- [ ] With your login alone on the list: «Only you can publish» comes at the foot of the page as the admin loads, «Show» opens Access with the warning at its top, and the line does not come at the next load in the same browser
+- [ ] Log out and open Access: «Log in to see who can publish.»
+
+On the local server:
+
+- [ ] Access says «Who can publish is read from the published site.»
+
+On a phone:
+
+- [ ] «Site», «Access»: «Open on GitHub» stands beside the owner's name, and everything is reached by scrolling the sheet
+
+In Norwegian (bokmål):
+
+- [ ] The four tabs of «Nettsted» stand inside the panel, which does not slide sideways, also at «Text size» 150 %
+
 ### Test batch (0.7.43.1.13): Urd settings on a phone, and where a setting acts
 
 On a phone:

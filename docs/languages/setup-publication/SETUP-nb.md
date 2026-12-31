@@ -198,6 +198,27 @@ I et offentlig repo kan alle lese de lagrede utkastene og notatene på dem, slik
 - Publisering kan bare skrive nettstedets innhold og medier, pluginlista, nettstedskartet, `robots.txt`, omdirigeringene og hver sides kopi av nettstedets egen `index.html`, og kan slette en plugins mappe. Nettstedets kode og sikkerhetsfiler avvises, så den som tok over en redigeringsøkt, kunne ikke plante kode.
 - Lagring av utkast skriver bare grenen `urd-drafts`, aldri nettstedets egen gren.
 
+## Overlate nettstedet til andre
+
+Fanen **Tilgang** under **Nettsted** i editoren viser hvem som kan publisere, og hvem som eier repoet.
+
+**Noen nye tar over.** Slipp den nye inn før den gamle går, så nettstedet aldri står uten noen som kan publisere:
+
+1. På GitHub åpner du repoet → **Settings** → **Collaborators** (**Collaborators and teams** der en organisasjon eier repoet) → **Add people**, og gir personen skrivetilgang. Personen godtar invitasjonen GitHub sender.
+2. Legg personens GitHub-brukernavn til i `ALLOWED_LOGINS` hos Cloudflare, og deploy på nytt (steg 4).
+3. La personen logge inn i editoren og publisere en liten endring.
+4. Inviter personen til Cloudflare-kontoen også, under **Manage Account** → **Members**, så noen fortsatt kan endre nettstedets innstillinger og domenet.
+5. Først da tar du det gamle brukernavnet ut av `ALLOWED_LOGINS`, deployer på nytt, og fjerner den gamle tilgangen på GitHub og hos Cloudflare. Ta aldri det siste brukernavnet av listen: da kan ingen publisere.
+
+**En person eier repoet.** Slutter vedkommende, følger nettstedet med. Flytt repoet til en organisasjon på GitHub i stedet, det er gratis. Sett av tid til det: publiseringen står stille fra punkt 2 til punkt 5 er gjort, mens besøkende ser nettstedet som før.
+
+1. På GitHub klikker du på profilbildet ditt → **Your organizations** → **New organization**. Gi minst to personer rollen **Owner**.
+2. Åpne repoet → **Settings** → **General** → **Danger Zone** → **Transfer**, og velg organisasjonen.
+3. Åpne appen fra steg 3 (**Settings** → **Developer settings** → **GitHub Apps** → **Edit** → **Advanced**) og overfør den til organisasjonen. Installer den så på repoet der (steg 3, punkt 6).
+4. Gi Cloudflares egen GitHub-app, **Cloudflare Workers and Pages**, tilgang til repoet i organisasjonen: organisasjonens **Settings** → **GitHub Apps** → **Configure**. Står den ikke der, installerer du den fra prosjektet i Cloudflare.
+5. I Cloudflare gir du `GITHUB_REPO` det nye `eier/navn`, og deployer på nytt (steg 4).
+6. Publiser en liten endring, og se at den kommer ut på nettstedet.
+
 ## Teste publiseringen lokalt (Urd-utviklere)
 
 ```bash

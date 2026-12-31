@@ -21,23 +21,30 @@ export function timeAgo(at, lang, now = Date.now()) {
   return format.format(-Math.round(hours / 24), 'day');
 }
 
-/** A moment's clock and its day in the admin's language: «today» and «yesterday» as words, else the date; a code Intl rejects falls back to the browser's own. */
-function parts(at, lang, now) {
-  const make = (Format, opts) => {
-    try {
-      return new Format(lang, opts);
-    } catch {
-      return new Format(undefined, opts);
-    }
-  };
+/** An Intl format in the admin's language; a code Intl rejects falls back to the browser's own. */
+function make(Format, lang, opts) {
+  try {
+    return new Format(lang, opts);
+  } catch {
+    return new Format(undefined, opts);
+  }
+}
+
+/** The whole days from one moment's date to another's. */
+function daysBetween(at, now) {
   const dayOf = (ms) => {
     const d = new Date(ms);
     return Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86_400_000;
   };
-  const clock = make(Intl.DateTimeFormat, { hour: '2-digit', minute: '2-digit' }).format(at);
-  const days = dayOf(now) - dayOf(at);
-  if (days === 0 || days === 1) return { days, clock, day: make(Intl.RelativeTimeFormat, { numeric: 'auto' }).format(-days, 'day') };
-  return { days, dated: make(Intl.DateTimeFormat, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(at) };
+  return dayOf(now) - dayOf(at);
+}
+
+/** A moment's clock and its day in the admin's language: «today» and «yesterday» as words, else the date. */
+function parts(at, lang, now) {
+  const clock = make(Intl.DateTimeFormat, lang, { hour: '2-digit', minute: '2-digit' }).format(at);
+  const days = daysBetween(at, now);
+  if (days === 0 || days === 1) return { days, clock, day: make(Intl.RelativeTimeFormat, lang, { numeric: 'auto' }).format(-days, 'day') };
+  return { days, dated: make(Intl.DateTimeFormat, lang, { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' }).format(at) };
 }
 
 /**
@@ -62,4 +69,20 @@ export function dayAndTime(at, lang, now = Date.now()) {
 export function whenDone(at, lang, now = Date.now()) {
   const { days, clock, day, dated } = parts(at, lang, now);
   return dated ?? (days === 0 ? clock : `${day} ${clock}`);
+}
+
+/** How many days ago a day is still told in days. */
+const DAYS_TOLD = 7;
+
+/**
+ * The day something happened, inside a sentence: «today», «yesterday» and «3 days ago», and from a week on the date with its month in words.
+ * @param {number} at The moment, in ms
+ * @param {string} lang The admin language
+ * @param {number} [now]
+ * @returns {string}
+ */
+export function dayWords(at, lang, now = Date.now()) {
+  const days = daysBetween(at, now);
+  if (days >= 0 && days < DAYS_TOLD) return make(Intl.RelativeTimeFormat, lang, { numeric: 'auto' }).format(-days, 'day');
+  return make(Intl.DateTimeFormat, lang, { day: 'numeric', month: 'long', year: 'numeric' }).format(at);
 }

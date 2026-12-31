@@ -105,4 +105,5 @@ export const FOLD_VALUES = {
     privacy: (ed) => legalWords(ed, 'privacy'),
     terms: (ed) => legalWords(ed, 'terms'),
   },
+  access: { how: () => '' },
 };

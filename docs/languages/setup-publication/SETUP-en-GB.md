@@ -200,6 +200,27 @@ On a public repo, anyone can read the saved drafts and the notes on them, as the
 - Publishing can only write the site's content and media, the plugin list, the sitemap, `robots.txt`, the redirects and each page's copy of the site's own `index.html`, and can delete a plugin's folder. The site's code and security files are refused, so someone who took over an editor session could not plant code.
 - Saving drafts writes only the `urd-drafts` branch, never the site's own branch.
 
+## Handing over the site
+
+The **Access** tab under **Site** in the editor shows who can publish, and who owns the repo.
+
+**Someone new takes over.** Let the new person in before the old one goes, so the site is never without someone who can publish:
+
+1. On GitHub, open the repo → **Settings** → **Collaborators** (**Collaborators and teams** where an organisation owns the repo) → **Add people**, and give the person write access. The person accepts the invitation GitHub sends.
+2. Add the person's GitHub username to `ALLOWED_LOGINS` in Cloudflare, and deploy again (step 4).
+3. Let the person log in to the editor and publish a small change.
+4. Invite the person to the Cloudflare account too, under **Manage Account** → **Members**, so somebody can still change the site's settings and its domain.
+5. Only then take the old username off `ALLOWED_LOGINS`, deploy again, and remove the old access on GitHub and at Cloudflare. Never take the last username off the list: then no one can publish.
+
+**A person owns the repo.** If that person leaves, the site goes with them. Move the repo to an organisation on GitHub instead, which is free. Set aside time for it: publishing stands still from point 2 until point 5 is done, while visitors see the site as before.
+
+1. On GitHub, click your profile picture → **Your organizations** → **New organization**. Give at least two people the role **Owner**.
+2. Open the repo → **Settings** → **General** → **Danger Zone** → **Transfer**, and choose the organisation.
+3. Open the app from step 3 (**Settings** → **Developer settings** → **GitHub Apps** → **Edit** → **Advanced**) and transfer it to the organisation. Then install it on the repo there (step 3, point 6).
+4. Give Cloudflare's own GitHub app, **Cloudflare Workers and Pages**, access to the repo in the organisation: the organisation's **Settings** → **GitHub Apps** → **Configure**. If it is not there, install it from the project in Cloudflare.
+5. In Cloudflare, give `GITHUB_REPO` the new `owner/name`, and deploy again (step 4).
+6. Publish a small change, and see that it reaches the site.
+
 ## Testing the publishing locally (Urd developers)
 
 ```bash

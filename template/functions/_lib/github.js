@@ -65,6 +65,25 @@ export function currentUser(token) {
   return gh(token, '/user');
 }
 
+/** How many publishes the history holds. */
+export const PUBLISHES_KEPT = 15;
+
+/**
+ * The latest publishes, newest first: the commits on the publishing branch that touch the site's content/, and none in an empty repo.
+ * @param {string} token
+ * @param {{repo: string, branch: string, rootDir: string}} config From cfg(env)
+ */
+export async function latestPublishes(token, { repo, branch, rootDir }) {
+  const path = rootDir ? `${rootDir}/content` : 'content';
+  try {
+    return await gh(token, `/repos/${repo}/commits?sha=${branch}&per_page=${PUBLISHES_KEPT}&path=${encodeURIComponent(path)}`);
+  } catch (err) {
+    // 409 is a completely empty repo: no history is a normal state, not an error.
+    if (err.status === 409) return [];
+    throw err;
+  }
+}
+
 /**
  * A GraphQL call to GitHub, retried as gh() is.
  * With `partial`, the data comes back beside errors for single fields, and only a reply without data throws.

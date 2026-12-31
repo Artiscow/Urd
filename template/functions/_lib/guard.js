@@ -230,15 +230,21 @@ export function isPageIndexCopy(path) {
 }
 
 /**
- * Checks that a GitHub username is in ALLOWED_LOGINS (a comma-separated environment variable).
+ * The logins in ALLOWED_LOGINS (a comma-separated environment variable) as written there, each once whatever its capitals.
+ * @param {{ALLOWED_LOGINS?: string}} env
+ * @returns {string[]}
+ */
+export function allowedLogins(env) {
+  const logins = (env.ALLOWED_LOGINS || '').split(',').map((s) => s.trim()).filter(Boolean);
+  return logins.filter((login, i) => logins.findIndex((other) => other.toLowerCase() === login.toLowerCase()) === i);
+}
+
+/**
+ * Checks that a GitHub username is among the allowed logins.
  * Enforced in ALL mutating endpoints (defence in depth).
  * @param {string} login
  * @param {{ALLOWED_LOGINS?: string}} env
  */
 export function isAllowedLogin(login, env) {
-  const allowed = (env.ALLOWED_LOGINS || '')
-    .split(',')
-    .map((s) => s.trim().toLowerCase())
-    .filter(Boolean);
-  return allowed.includes(String(login).toLowerCase());
+  return allowedLogins(env).some((allowed) => allowed.toLowerCase() === String(login).toLowerCase());
 }

@@ -1,5 +1,5 @@
 /**
- * The Help menu's links: the user guide and the release notes of the version installed, on GitHub.
+ * The admin's links to the guides and the release notes of the version installed, on GitHub.
  */
 
 /** The repository the guide stands in, and the template repository whose releases are the versions a site installs. */
@@ -27,4 +27,24 @@ export function guideUrl(version, lang) {
  */
 export function notesUrl(version) {
   return `https://github.com/${TEMPLATE_REPO}/releases/tag/v${version}`;
+}
+
+/** The setup guide's part on handing over the site, by its heading's address in each language the guide is written in. */
+export const HANDOVER_PARTS = {
+  'en-GB': 'handing-over-the-site',
+  nb: 'overlate-nettstedet-til-andre',
+  nn: 'overlate-nettstaden-til-andre',
+  se: 'neahttabáikki-addin-earáide',
+  tr: 'siteyi-devretme',
+};
+
+/**
+ * The setup guide of the installed version at its part on handing over the site, in the admin's language.
+ * @param {string} version
+ * @param {string} lang
+ * @returns {string}
+ */
+export function handoverUrl(version, lang) {
+  const guide = Object.hasOwn(HANDOVER_PARTS, lang) ? lang : 'en-GB';
+  return `https://github.com/${URD_REPO}/blob/v${version}/docs/languages/setup-publication/SETUP-${guide}.md#${encodeURIComponent(HANDOVER_PARTS[guide])}`;
 }

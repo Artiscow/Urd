@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.14 - The Access tab in Site - 31 December 2026
+
+- Nothing in the admin showed who could publish the site. Site has a last tab, Access: the GitHub logins in `ALLOWED_LOGINS`, each with when it last published among the 15 latest publishes, the three steps that change the list at Cloudflare and on GitHub, who owns the repository, «Access log» and the way to the guide (`AccessPanel.svelte`). The tab only reads.
+- `GET /api/github/access` answers someone who can publish, and nobody else: the list as it is written, each login's last publish and whether GitHub lets it write to the repository, and the owner (`access.js`).
+- A login GitHub does not know, one without write access, a person as the repository's owner, the local server, signed out, a list not set up and GitHub not answering are each said in the tab, in the five admin languages.
+- While one login alone is on the list, the status line says «Only you can publish» at the start, once in a browser, with «Show» leading to the tab.
+- The setup guide has the part «Handing over the site» in its five languages, for a new person and for a repository that moves to an organisation, and the user guides name the tab.
+- With four tabs, the Norwegian names made the Site panel slide sideways. A panel's tabs have less room beside their words, and wrap where they still do not fit (`Tabs.svelte`).
+- The kit has a small outline for what comes later on a card (`Coming`), a «?» after a heading (`SubHeading`) and an organisation's icon.
+
+The independent review before the commit found these:
+
+1. Someone on the list without write access was told nothing of it, since GitHub tells the standing of a login only to someone who may write. A reader's own standing is read from the repository (`access.js`).
+2. With the browser's storage refused, a list of several logins was told «Only you can publish». The list decides, and the storage only whether it has been told (`access.svelte.js`).
+3. The logins stayed on the screen after «Log out». Access is read again as the sign-in comes or goes.
+4. «Try again» could be pressed over and over, and lost the focus when it went. The reading stands in its place, and the focus goes to the tab.
+5. A long login in a card's line of what is wrong could make the panel slide sideways. It breaks.
+6. The test of a new try never tried one with an answer, and nothing held that the newest answer stands. Both are tested, and so is who is told «Only you can publish».
+7. The Turkish and Northern Sami texts named signing in otherwise than their own button. They use its words.
+
 ### 0.7.43.1.13 - Urd settings on a phone, and where a setting acts - 31 December 2026
 
 - On a phone, «Urd settings» in More had a cross in its head, and a closed group's values were cut beside its name. The head has «Close», and the values stand under the name (`below` on `Fold` and `FoldRow`).

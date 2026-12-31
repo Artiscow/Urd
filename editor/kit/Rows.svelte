@@ -224,6 +224,7 @@
 
 <Piece name="Heading over rows" from="lib/kit/SubHeading.svelte">
   <State name="At rest"><SubHeading text="This block's own" /><Row label="Kakeklubben" onpress={() => {}} arrow /></State>
+  <State name="With a «?»"><SubHeading text="Can publish" aside={help} /><Row label="Kakeklubben" onpress={() => {}} arrow /></State>
 </Piece>
 
 <Piece name="Row of actions" from="lib/kit/ActionRow.svelte">

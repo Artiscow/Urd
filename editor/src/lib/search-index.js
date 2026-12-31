@@ -37,4 +37,5 @@ export const SEARCH_FOLDS = [
   { panel: 'legal', fold: 'who', key: 'legal.group.who', rows: ['lbl.country', 'lbl.legalName', 'lbl.ownLabel', 'lbl.register', 'lbl.idKind', 'lbl.representative', 'lbl.street', 'lbl.postalCode', 'lbl.city', 'lbl.phone', 'lbl.email', 'lbl.contactPoints', 'lbl.contactRole', 'lbl.contactNote'] },
   { panel: 'legal', fold: 'privacy', key: 'legal.group.privacy', rows: ['legal.cloudflare', 'lbl.keepCount'] },
   { panel: 'legal', fold: 'terms', key: 'legal.group.terms', rows: [] },
+  { panel: 'access', fold: 'how', key: 'access.how', rows: [] },
 ];

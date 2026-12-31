@@ -42,11 +42,13 @@ test('a row whose name waits for a value, as «On the map: {lat}, {lon}», is no
 test('a fold a panel draws only under a condition is found only while it is drawn: each {#if} around a fold has its condition in the search', () => {
   const search = readFileSync(new URL('../editor/src/state/search.svelte.js', import.meta.url), 'utf8');
   const when = search.slice(search.indexOf('const FOLD_WHEN = {'), search.indexOf('};', search.indexOf('const FOLD_WHEN = {')));
-  const files = { theme: 'ThemePanel', nav: 'NavPanel', footer: 'FooterPanel', phone: 'PhonePanel', site: 'SitePanel', legal: 'LegalPanel' };
+  const files = { theme: 'ThemePanel', nav: 'NavPanel', footer: 'FooterPanel', phone: 'PhonePanel', site: 'SitePanel', legal: 'LegalPanel', access: 'AccessPanel' };
   const conditional = Object.entries(files).flatMap(([panel, name]) => {
     const src = readFileSync(new URL(`../editor/src/panels/${name}.svelte`, import.meta.url), 'utf8');
     return [...src.matchAll(/\{#if [^}]*\}\s*<Fold id="([\w-]+)"/g)].map((m) => `${panel}:${m[1]}`);
   });
+  // Access draws its fold in the last branch of its states.
+  conditional.push('access:how');
   assert.ok(conditional.length >= 3);
   for (const key of conditional) assert.ok(when.includes(`'${key}':`), `${key} has its condition`);
   assert.doesNotMatch(search, /fold === 'shop'/, 'the shop\'s fold, drawn whether the shop is on or not, is found either way');

@@ -155,6 +155,7 @@
 
 <Piece name="What comes later" from="lib/kit/Coming.svelte">
   <State name="In its place, with its version"><Coming name="People, events and documents" version="v0.8" /></State>
+  <State name="On a card"><Coming small name="Two-step sign-in" version="v0.7.43" /></State>
   <State name="As a destination in the tablet layout's rail"><div class="rail-width"><Coming icon={adminIcon('destShop', 20)} name="Store" version="v1.1" /></div></State>
 </Piece>
 

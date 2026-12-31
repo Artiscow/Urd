@@ -23,6 +23,7 @@ const ruleOf = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((o
 
 /** The rules outside the kit that draw the raised or the sunk look, each with what it draws: no button and no field. */
 const OUTSIDE = [
+  ['panels/AccessPanel.svelte', '.who', 'a login that can publish, or the repository\'s owner, on a card that is read'],
   ['panels/collections/EntryList.svelte', '.cl-row', 'an entry in its list, a row with a grip, a tick box and a picture'],
   ['panels/collections/EntryList.svelte', '.cl-row:hover', 'the same row under the pointer'],
   ['lib/LinkDialog.svelte', ":global(:root[data-admin-small-tabs='accent']) .ld-kind.on", 'the open small tab, on the accent when «Small tabs» says so'],
@@ -222,4 +223,10 @@ test('every button that chooses a file is reached with Tab: the field of the kit
     assert.match(markup.find(([one]) => one === name)[1], /onclick=\{[^\n]*\.click\(\)/, `${name}: a button opens the field that is out of sight`);
   }
   assert.deepEqual(rulesOf('app.css').filter(([sel, body]) => /\binput(?![\w-])(?!\[type='(?:checkbox|radio)'\])/.test(sel) && HIDES.test(body)), [], 'app.css takes no field out of the page');
+});
+
+test('a row of tabs too narrow for its words wraps, where a panel would otherwise slide sideways, and the views in a bar stand on one line', () => {
+  assert.match(ruleOf('lib/kit/Tabs.svelte', '.tabs'), /flex-wrap: wrap;/);
+  assert.match(ruleOf('lib/kit/Tabs.svelte', '.tabs button'), /min-width: max-content;/);
+  assert.match(ruleOf('lib/kit/Tabs.svelte', '.tabs.views'), /flex-wrap: nowrap;/);
 });

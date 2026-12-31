@@ -200,6 +200,27 @@ Herkese açık bir depoda, deponun geri kalanını okuyabildikleri gibi kayıtl�
 - Yayımlama yalnızca sitenin içeriğini ve medyasını, eklenti listesini, site haritasını, `robots.txt` dosyasını, yönlendirmeleri ve sitenin kendi `index.html` dosyasının her sayfadaki kopyasını yazabilir ve bir eklentinin klasörünü silebilir. Sitenin kodu ve güvenlik dosyaları reddedilir; böylece bir düzenleme oturumunu ele geçiren biri kod yerleştiremez.
 - Taslak kaydetmek yalnızca `urd-drafts` dalına yazar, asla sitenin kendi dalına değil.
 
+## Siteyi devretme
+
+Düzenleyicide **Site** altındaki **Erişim** sekmesi, kimlerin yayımlayabileceğini ve deponun kime ait olduğunu gösterir.
+
+**Yeni biri devralıyor.** Eski kişi ayrılmadan yeni kişiye erişim ver; böylece site hiçbir zaman yayımlayabilecek biri olmadan kalmaz:
+
+1. GitHub'da depoyu aç → **Settings** → **Collaborators** (depo bir kuruluşa aitse **Collaborators and teams**) → **Add people** ve kişiye yazma erişimi ver. Kişi, GitHub'ın gönderdiği daveti kabul eder.
+2. Kişinin GitHub kullanıcı adını Cloudflare'deki `ALLOWED_LOGINS` listesine ekle ve yeniden dağıt (4. adım).
+3. Kişi düzenleyicide oturum açsın ve küçük bir değişiklik yayımlasın.
+4. Kişiyi **Manage Account** → **Members** altından Cloudflare hesabına da davet et; böylece sitenin ayarlarını ve alan adını değiştirebilecek biri kalır.
+5. Eski kullanıcı adını ancak bundan sonra `ALLOWED_LOGINS` listesinden çıkar, yeniden dağıt ve GitHub ile Cloudflare'deki eski erişimi kaldır. Son kullanıcı adını listeden asla çıkarma: o zaman kimse yayımlayamaz.
+
+**Depo bir kişiye ait.** O kişi ayrılırsa site de onunla gider. Depoyu bunun yerine GitHub'da bir kuruluşa taşı; bu ücretsizdir. Bunun için zaman ayır: 2. maddeden 5. madde tamamlanana kadar yayımlama durur, ziyaretçiler ise siteyi eskisi gibi görür.
+
+1. GitHub'da profil resmine tıkla → **Your organizations** → **New organization**. En az iki kişiye **Owner** rolünü ver.
+2. Depoyu aç → **Settings** → **General** → **Danger Zone** → **Transfer** ve kuruluşu seç.
+3. 3. adımdaki uygulamayı aç (**Settings** → **Developer settings** → **GitHub Apps** → **Edit** → **Advanced**) ve kuruluşa aktar. Ardından onu oradaki depoya kur (3. adım, 6. madde).
+4. Cloudflare'in kendi GitHub uygulaması **Cloudflare Workers and Pages** için kuruluştaki depoya erişim ver: kuruluşun **Settings** → **GitHub Apps** → **Configure**. Orada yoksa Cloudflare'deki projeden kur.
+5. Cloudflare'de `GITHUB_REPO` değişkenine yeni `sahip/ad` değerini ver ve yeniden dağıt (4. adım).
+6. Küçük bir değişiklik yayımla ve siteye ulaştığını gör.
+
 ## Yayımlamayı yerelde test etme (Urd geliştiricileri)
 
 ```bash

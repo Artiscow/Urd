@@ -21,13 +21,18 @@ globalThis.CSS = { escape: String };
 globalThis.addEventListener = () => {};
 globalThis.removeEventListener = () => {};
 const root = { clientWidth: 1300, clientHeight: 800, dataset: {}, style: { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' }, classList: { add() {}, remove() {}, toggle() {} } };
-globalThis.document = { documentElement: root, body: {}, activeElement: null, visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+globalThis.document = { documentElement: root, body: {}, activeElement: null, visibilityState: 'visible', addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null };
 
 /** Every address asked for, in order; the site's own files answer from template/, and an address that is none of them with a 404. */
 const asked = [];
+/** What the next calls for who can publish are answered with, in order, and the sign-in once one is given. */
+const accessAnswers = [];
+let me = null;
 globalThis.fetch = async (address) => {
   const path = String(address).split('?')[0];
   asked.push(path);
+  if (path === '/api/github/access' && accessAnswers.length) return accessAnswers.shift();
+  if (path === '/api/github/me' && me) return Response.json(me);
   if (path === '/api/github/history') return Response.json({ commits: [] });
   if (path === '/api/github/update') return Response.json({ upToDate: true, current: '0.7.12' });
   if (path.startsWith('/api/')) return new Response('null', { status: 401 });
@@ -42,6 +47,7 @@ const times = (path) => asked.filter((one) => one === path).length;
 const { flushSync } = await import('svelte');
 const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { updaterState } = await import('../editor/src/state/updater.svelte.js');
+const { accessState } = await import('../editor/src/state/access.svelte.js');
 const { runEffects } = await import('./_effects.svelte.js');
 const settled = async () => { flushSync(); await new Promise((r) => setTimeout(r, 20)); };
 
@@ -70,6 +76,80 @@ test('«Updates» and the publish history ask each time they are the panel opene
   shellState.activePanel = 'update';
   await settled();
   assert.equal(times('/api/github/update'), 2);
+});
+
+/** The list with these logins, as the function answers it. */
+const listOf = (...logins) => ({ logins: logins.map((login) => ({ login, last: null, standing: 'writes' })), kept: 15, whole: true, repo: 'a/b', owner: { login: 'a', kind: 'person' } });
+
+test('Access asks who can publish each time it is opened, and a new try takes the place of what was wrong', async () => {
+  shellState.activePanel = 'access';
+  await settled();
+  assert.equal(times('/api/github/access'), 1);
+  assert.equal(accessState.accessError.tone, 'note', 'signed out is no fault');
+  shellState.closePanel();
+  await settled();
+  accessAnswers.push(Response.json({ code: 'githubUnavailable' }, { status: 503 }));
+  shellState.activePanel = 'access';
+  await settled();
+  assert.equal(times('/api/github/access'), 2);
+  assert.equal(accessState.accessError.again, true);
+  accessAnswers.push(Response.json(listOf('kari')));
+  const trying = accessState.retryAccess();
+  assert.equal(accessState.accessError, null, 'the button is gone while the answer is waited for');
+  await trying;
+  assert.equal(accessState.access.logins[0].login, 'kari');
+});
+
+test('of two readings of Access the newest stands, whichever is answered last', async () => {
+  let answerFirst;
+  accessAnswers.push(new Promise((done) => { answerFirst = done; }), Response.json(listOf('new')));
+  const first = accessState.loadAccess();
+  await accessState.loadAccess();
+  answerFirst(Response.json(listOf('old')));
+  await first;
+  assert.equal(accessState.access.logins[0].login, 'new');
+});
+
+test('the list goes as the sign-in does while Access is open', async () => {
+  me = { loggedIn: true, login: 'kari', allowed: true };
+  accessAnswers.push(Response.json(listOf('kari')));
+  await shellState.checkAuth();
+  await settled();
+  assert.ok(accessState.access);
+  me = { loggedIn: false };
+  await shellState.checkAuth();
+  await settled();
+  assert.equal(accessState.access, null);
+  assert.equal(accessState.accessError.tone, 'note');
+});
+
+test('one login alone on the list is told so once in a browser, anew after a second has come and gone, and at every start where storage is refused', async () => {
+  const told = () => {
+    accessState.tellAlone();
+    const line = shellState.statusLines.find((l) => l.about === 'access');
+    if (line) shellState.endLine(line.id);
+    return Boolean(line);
+  };
+  const signIn = async (more) => { me = { loggedIn: true, login: 'kari', allowed: true, ...more }; accessAnswers.push(Response.json(listOf('kari'))); await shellState.checkAuth(); await settled(); };
+  await signIn({ alone: true });
+  assert.deepEqual([told(), told()], [true, false]);
+  await signIn({});
+  assert.equal(told(), false);
+  await signIn({ alone: true });
+  assert.equal(told(), true);
+  const kept = globalThis.localStorage;
+  const refuse = () => { throw new Error('refused'); };
+  globalThis.localStorage = { ...kept, getItem: refuse, setItem: refuse, removeItem: refuse, length: 0, key: () => null };
+  try {
+    assert.deepEqual([told(), told()], [true, true]);
+    me = null;
+  } finally {
+    globalThis.localStorage = kept;
+  }
+  await signIn({});
+  globalThis.localStorage = { ...kept, removeItem: refuse, length: 0, key: () => null };
+  assert.equal(told(), false, 'a list of several says nothing, storage refused or not');
+  globalThis.localStorage = kept;
 });
 
 test('an update under way is not checked over', async () => {

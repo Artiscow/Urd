@@ -39,6 +39,7 @@ import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
 import { partsState, PANEL_PARTS } from '../lib/parts.svelte.js';
 import { updaterState } from './updater.svelte.js';
+import { accessState } from './access.svelte.js';
 
 /** The admin's own colour themes (ADR-0038) and «Custom», stored per browser; the site's theme is the Theme panel's. */
 const ADMIN_THEMES = $derived([...THEME_IDS.map((id) => [id, ta(`adminTheme.${id}`)]), ...(CUSTOM_OFFERED ? [['custom', ta('adminTheme.custom')]] : [])]);
@@ -355,6 +356,7 @@ async function init() {
   signInRead = true;
   // A draft saved on another device that this browser has not seen is told now, and as the tab comes back into view (ADR-0032).
   savedState.watchSaves();
+  accessState.tellAlone();
   // The setup wizard, on the template's signal (site.setup) where this browser has not closed it.
   if (siteState.siteDraft.site.setup === true && !localStorage.getItem('urd-setup-done')) {
     setupName = siteState.siteDraft.site.title;
@@ -658,8 +660,12 @@ function setAdminLang(v) {
 /** Whether the start has read the sign-in, which what the panels fetch is asked for with. */
 let signInRead = $state(false);
 
+/** Whether the one signed in can publish, which who may read the list of Access follows. */
+const mayPublish = $derived(auth?.allowed === true);
+
 /** The panels that show fetched data ask for it when they open. */
 function loadPanelData() {
+  if (activePanel === 'access') accessState.loadAccess();
   if (activePanel === 'history') updaterState.loadHistory();
   if (activePanel === 'update' && !updaterState.updateBusy) updaterState.loadUpdateCheck();
 }
@@ -1167,6 +1173,8 @@ export function effects() {
   $effect(() => {
     const want = foldFocus;
     if (!want || activePanel !== want.panel || !panelEl || !panelDrawn) return;
+    // Access draws its fold when its answer has come.
+    if (want.panel === 'access' && !accessState.accessRead) return;
     tick().then(() => {
       if (foldFocus !== want) return;
       foldFocus = null;
@@ -1228,7 +1236,8 @@ export function effects() {
 
   // Every way of opening a panel sets activePanel, so its data is asked for here, once the sign-in has been read.
   $effect(() => {
-    void activePanel;
+    // Access is asked for anew as the sign-in comes or goes under it.
+    if (activePanel === 'access') void mayPublish;
     if (signInRead) untrack(loadPanelData);
   });
 
