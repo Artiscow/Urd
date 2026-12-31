@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 import { readFileSync } from 'node:fs';
 import { engineImport } from './_engine.mjs';
+import { findBrowser, openPage } from './_browser.mjs';
 
 // The browser globals the menu's modules touch when they load.
 const store = new Map();
@@ -367,7 +368,7 @@ test('no fold holds one setting alone, with nothing pinned or with the defaults 
 const SETTING_AREA = {
   'lbl.lightbox': 0,
   'lbl.embedAskFirst': 0,
-  'ui.openImageEditor': 0,
+  'canvas.bar.editImage': 0,
   'ui.quotePortraitEdit': 0,
   'ui.editCover': 0,
   'lbl.wholeFont': 1,
@@ -394,6 +395,85 @@ test('the lightbox, «Ask before loading» and the image editor stand in Content
   assert.deepEqual([...seen].sort(), Object.keys(SETTING_AREA).sort(), 'every shared setting is reached by a fixture');
 });
 
+test('each way into a selected block the search offers is a setting its menu draws now, in the group it names, or an act the block has', async () => {
+  const { SUGGESTED, SECTION_SUGGESTED, SUGGEST_SHOWN, blockSuggestions } = await import('../editor/src/lib/search-suggestions.js');
+  assert.deepEqual(Object.keys(SUGGESTED).filter((type) => !BLOCKS[type]), ['spacer']);
+  assert.deepEqual(CORE_TYPES.filter((type) => !SUGGESTED[type]), [], 'every kind has its ways in');
+  const words = (n) => [n.text, n.attrs?.['aria-label'] ?? '', ...n.children.map(words)].join('\n');
+  for (const [type, propsList] of Object.entries(BLOCKS)) {
+    for (const props of propsList) {
+      setQuickChoice(type, { pinned: [], removed: PIN_IDS });
+      const ways = blockSuggestions({ type, props }, handleFor(null).pluginBlocks);
+      assert.equal(ways.length, type === 'plugin-bare' ? 0 : SUGGEST_SHOWN, `${type} ${JSON.stringify(props)}`);
+      const folds = ways.map((way) => way.fold).filter((id) => id && capability(id));
+      for (const id of folds) keepCapability('b1', id);
+      const { areas } = menuOf(type, props, true);
+      for (const { act, fold, words: key, label = key } of ways) {
+        if (act) {
+          assert.ok(act === 'design' ? type === 'calendar' || DESIGN_BLOCK_TYPES.includes(type) : type === 'image', `${type}: ${act}`);
+          continue;
+        }
+        const stands = fold ? areas.flatMap((area) => find(area, (n) => n.attrs['data-fold'] === fold)) : areas;
+        assert.ok(stands.some((n) => words(n).split('\n').some((line) => line.trim() === label)), `${type} ${JSON.stringify(props)}: «${label}» stands in ${fold || 'the menu'}`);
+      }
+      for (const id of folds) dropCapability('b1', id);
+      setQuickChoice(type, NO_CHOICE);
+    }
+  }
+  assert.deepEqual(blockSuggestions({ type: 'spacer' }), []);
+  const button = blockSuggestions({ type: 'button', props: {} });
+  assert.deepEqual(button.map((way) => way.words), ['search.suggest.design', 'cap.btn-colours', 'lbl.goesTo']);
+  assert.deepEqual(blockSuggestions({ type: 'image', props: {} }).map((way) => way.words), ['canvas.bar.editImage', 'group.corners', 'lbl.altText']);
+  const section = readFileSync(new URL('../editor/src/section/SectionMenu.svelte', import.meta.url), 'utf8');
+  for (const { fold, words: key } of SECTION_SUGGESTED) assert.ok(section.includes(`<Fold id="${fold}" title={ta('${key}')}`), `${fold} of a section`);
+});
+
+const BROWSER = findBrowser();
+
+test('a way in found in the drawn menu is its own row or a group with a name, and its first control takes the focus, never a bin', { skip: BROWSER ? false : 'no Chromium-family browser on this machine' }, async () => {
+  const { blockSuggestions } = await import('../editor/src/lib/search-suggestions.js');
+  const source = ['focus-home', 'setting-row'].map((name) => readFileSync(new URL(`../editor/src/lib/${name}.js`, import.meta.url), 'utf8').replace(/^import .*$/gm, '').replace(/^export /gm, '')).join('\n');
+  const menus = [];
+  for (const [type, propsList] of Object.entries(BLOCKS)) {
+    for (const props of propsList) {
+      setQuickChoice(type, { pinned: [], removed: PIN_IDS });
+      const ways = blockSuggestions({ type, props }, handleFor(null).pluginBlocks).filter((way) => !way.act).map(({ words, label, fold }) => ({ words: words ?? label, fold }));
+      const caps = ways.map((way) => way.fold).filter((id) => id && capability(id));
+      for (const id of caps) keepCapability('b1', id);
+      const { body } = render(ElementMenu, { props: { wide: true, query: '' }, context: new Map([['urd-editor', handleFor(block(type, props, {}))]]) });
+      menus.push({ name: `${type} ${JSON.stringify(props).slice(0, 60)}`, ways, body });
+      for (const id of caps) dropCapability('b1', id);
+      setQuickChoice(type, NO_CHOICE);
+    }
+  }
+  const page = await openPage(BROWSER, `<!doctype html><meta charset="utf-8">${menus.map(({ body }) => `<div class="one-menu">${body}</div>`).join('')}<script>${source}</script>`);
+  try {
+    const wrong = await page.evaluate(`${JSON.stringify(menus.map(({ name, ways }) => ({ name, ways })))}.flatMap(({ name, ways }, i) => ways.flatMap((way) => {
+      const { row, group } = settingIn(document.querySelectorAll('.one-menu')[i], way);
+      const target = row ?? group;
+      if (!target || (!row && target.matches('.bare'))) return [name + ': ' + way.words + ' stands nowhere'];
+      if (way.fold && target.closest('[data-fold]') !== group) return [name + ': ' + way.words + ' stands outside its group'];
+      const control = controlOf(target);
+      return control && !control.matches('.btn-danger, .danger') ? [] : [name + ': ' + way.words + ' has no control to go to'];
+    }))`);
+    assert.deepEqual(wrong, []);
+    const cover = await page.evaluate(`(() => {
+      const home = [...document.querySelectorAll('.one-menu')].find((one) => settingIn(one, { words: 'ui.chooseCover', fold: 'video-play' }).row);
+      const { row } = settingIn(home, { words: 'ui.chooseCover', fold: 'video-play' });
+      return [row.localName, controlOf(row).type];
+    })()`);
+    assert.deepEqual(cover, ['label', 'file'], 'the cover\'s own button, not the switch it stands under');
+    const touched = await page.evaluate(`(() => {
+      document.body.insertAdjacentHTML('beforeend', '<div class="row" id="typed"><input type="text"></div>');
+      const at = (touch) => { focusSetting(document.querySelector('#typed'), { touch }); return document.activeElement.id || document.activeElement.type; };
+      return [at(false), at(true)];
+    })()`);
+    assert.deepEqual(touched, ['text', 'typed'], 'a finger gets the row, so no keys come up');
+  } finally {
+    await page.close();
+  }
+});
+
 test('the way into a block\'s own editor stands first in Content, and a text, written on the page, has no Content in its menu', () => {
   for (const type of ['text', 'terms']) {
     setQuickChoice(type, { pinned: [], removed: PIN_IDS });
@@ -401,7 +481,7 @@ test('the way into a block\'s own editor stands first in Content, and a text, wr
     assert.deepEqual(content, [], `${type}: nothing in Content`);
     setQuickChoice(type, NO_CHOICE);
   }
-  for (const [type, props, words] of [['image', { src: 'x', alt: '' }, 'ui.openImageEditor']]) {
+  for (const [type, props, words] of [['image', { src: 'x', alt: '' }, 'canvas.bar.editImage']]) {
     for (const wide of [true, false]) {
       const content = menuOf(type, props, wide).areas[0].children.filter((n) => !hasClass(n, 'emenu-head'));
       assert.equal(content[0]?.tag, 'button', `${type}: a button first in Content`);

@@ -101,6 +101,7 @@
   <State name="Empty"><SearchField label="Search pages" /></State>
   <State name="Empty, with the key that reaches it"><SearchField label="Search settings" hint="/" /></State>
   <State name="With words"><SearchField label="Search pages" value="market" /></State>
+  <State name="With words, its key standing on"><SearchField label="Search" value="market" hint="Ctrl K" fixed /></State>
 </Piece>
 
 <Piece name="Number" from="lib/kit/NumberField.svelte">

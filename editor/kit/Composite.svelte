@@ -59,7 +59,8 @@
   ];
   const PAGES = [{ id: 'pages', rows: [{ id: 'dugnad', name: 'Dugnad', kind: 'Page', pinned: false }] }];
   const KINDS = [['textBox', 'News', 'Stories with a date, the newest first'], ['notice', 'Notices', 'Short messages with a date, such as a change or a cancellation'], ['terms', 'Publications', 'Articles, reports and minutes with a date'], ['product', 'Products', 'Things to sell, each with a price'], ['bullets', 'Custom', 'A list of your own, such as a timeline or a list of links']];
-  const FOUND = [{ id: 'found', rows: [{ id: 'contact', name: 'Kontakt', kind: 'Page', pinned: true }, { id: 'strength', name: 'Strength', kind: 'Menu › Design', note: 'Once «Glow» is on' }] }];
+  const FOUND = [{ id: 'found', rows: [{ id: 'contact', name: 'Kontakt', kind: 'Page', pinned: true }, { id: 'strength', name: 'Strength', kind: 'Menu › Design', note: 'Once «Glow» is on' }, { id: 'nav', name: 'Menu', via: 'header', kind: 'Design' }, { id: 'more:setting', name: 'See all', quiet: true }] }];
+  const SHARED = [{ id: 'shortcuts', name: 'Shared shortcuts', rows: [{ id: 'kalender', name: 'Kalender', kind: 'Page', pinned: true }, { id: 'image', name: 'Image', kind: 'Add', pinned: true }] }, ...RECENT];
 </script>
 
 {#snippet warning()}The news list on <b>Hjem</b> will be left empty. You can restore it from «Deleted» until you publish.{/snippet}
@@ -286,10 +287,27 @@
   </State>
   <State name="With words typed, under «Pages»" value={{ words: 'dugnad', tab: 'pages' }}>
     {#snippet children(v, set)}
-      <SearchList label="Search" value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={v.words ? PAGES : []} empty="Nothing found." coming={{ name: 'Words on the pages, stepped through', version: 'v0.7.49' }} oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
+      <SearchList label="Search" value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={v.words ? PAGES : []} empty="Nothing found." coming={{ name: 'Search text on all pages', version: 'v0.7.49' }} oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
     {/snippet}
   </State>
-  <State wide name="With longer words, a row already pinned, and one that waits for a choice" value={{ words: 'ko', tab: 'all' }}>
+  <State name="Closed in the bar, and open at a press" value={{ words: '', tab: 'all', open: false }}>
+    {#snippet children(v, set)}
+      <SearchList label="Search" hint="Ctrl K" open={v.open} value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={SHARED} oninput={(words) => set({ ...v, words, open: true })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onopen={() => set({ ...v, open: true })} onclose={() => set({ ...v, open: false })} />
+    {/snippet}
+  </State>
+  <State name="In the phone's sheet, no row marked" value={{ words: '', tab: 'all' }}>
+    {#snippet children(v, set)}
+      <SearchList within marks={false} label="Search" value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={SHARED} oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
+    {/snippet}
+  </State>
+  <State name="In a pop-up, with «Close» beside the field" value={{ words: '', tab: 'all' }}>
+    {#snippet children(v, set)}
+      <SearchList within label="Search" value={v.words} tabs={SEARCH_TABS} tab={v.tab} groups={RECENT} oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing}>
+        {#snippet after()}<Button kind="outlined" onclick={nothing}>Close</Button>{/snippet}
+      </SearchList>
+    {/snippet}
+  </State>
+  <State wide name="With longer words, a row already pinned, one that waits for a choice, one found by another name, and the way to its tab" value={{ words: 'ko', tab: 'all' }}>
     {#snippet children(v, set)}
       <SearchList label="Search" value={v.words} tabs={LONG_TABS} tab={v.tab} groups={v.words ? FOUND : []} empty="Nothing found." oninput={(words) => set({ ...v, words })} ontab={(tab) => set({ ...v, tab })} onpick={nothing} onpin={nothing} onclose={nothing} />
     {/snippet}

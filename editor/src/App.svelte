@@ -104,9 +104,7 @@
       pageState.designPicker = { mode: 'card' };
     },
     /** The design picker for the selected block's designs (block-designs.js), kept to that block. */
-    openBlockDesignPicker: () => {
-      pageState.designPicker = { kind: 'block', blockId: ed.selectedBlock?.blockId ?? null };
-    },
+    openBlockDesignPicker: () => pageState.openDesignPicker(),
     /** The phone design picker for the selected block (PHONE_DESIGNS in push-model.js): the design it draws while narrow. */
     openBlockPhonePicker: () => {
       pageState.designPicker = { kind: 'block', blockId: ed.selectedBlock?.blockId ?? null, phone: true };

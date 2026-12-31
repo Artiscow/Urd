@@ -1,17 +1,18 @@
 <script>
   /* A sunk field to search in, the set's glass at its left; `hint` is the key that reaches it, shown while the field is empty, and a cross empties it. */
+  // With `fixed` the key stands there whatever is typed, and there is no cross.
   import { adminIcon } from '$engine/admin-icons.js';
   import { ICONS } from '../icons.js';
   import { ta } from '$engine/i18n.js';
   import IconButton from './IconButton.svelte';
-  let { value = $bindable(''), label, placeholder = label, hint = '', 'data-tip': tip = undefined, class: own = '', el = $bindable(null), ...rest } = $props();
+  let { value = $bindable(''), label, placeholder = label, hint = '', fixed = false, 'data-tip': tip = undefined, class: own = '', el = $bindable(null), ...rest } = $props();
 </script>
 
 <label class="kit search-field field-frame {own}" class:off={rest.disabled} data-tip={tip}>
   <span class="glass" aria-hidden="true">{@html adminIcon('search')}</span>
   <input type="search" bind:this={el} bind:value aria-label={label} {placeholder} {...rest} />
-  {#if hint && !value}<kbd aria-hidden="true">{hint}</kbd>{/if}
-  {#if value && !rest.disabled}<IconButton quiet class="empties" tabindex="-1" icon={ICONS.cross} label={ta('search.clear')} onclick={() => { value = ''; el?.focus(); }} />{/if}
+  {#if hint && (fixed || !value)}<kbd aria-hidden="true">{hint}</kbd>{/if}
+  {#if value && !fixed && !rest.disabled}<IconButton quiet class="empties" tabindex="-1" icon={ICONS.cross} label={ta('search.clear')} onclick={() => { value = ''; el?.focus(); }} />{/if}
 </label>
 
 <style>

@@ -35,6 +35,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-undo') handlers.onUndo?.(msg);
     if (msg?.type === 'urd-select-section') handlers.onSelectSection?.(msg);
     if (msg?.type === 'urd-select-block') handlers.onSelectBlock?.(msg);
+    if (msg?.type === 'urd-select-set') handlers.onSelectSet?.(msg);
     if (msg?.type === 'urd-hover-block') handlers.onHoverBlock?.(msg);
     if (msg?.type === 'urd-text-state') handlers.onTextState?.(msg);
     if (msg?.type === 'urd-block-bar') handlers.onBlockBar?.(msg);
@@ -209,7 +210,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendPhonePin(blockId) {
       post({ type: 'urd-phone-pin', blockId });
     },
-    /** «Open the image editor» in the block's menu: opens it on the block's picture as a press on it does, measured as drawn. */
+    /** «Edit image» in the block's menu: opens it on the block's picture as a press on it does, measured as drawn. */
     sendAskPicture(sectionId, blockId, kind) {
       post({ type: 'urd-ask-picture', sectionId, blockId, kind });
     },
@@ -232,6 +233,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     /** A section's settings opened from the editor's own lists (the Phone panel), as the gear on its bar opens them. */
     sendSectionSettings(sectionId) {
       post({ type: 'urd-section-settings', sectionId });
+    },
+    /** A block's settings opened from the editor's search, as the gear on its bar opens them. */
+    sendBlockSettings(blockId) {
+      post({ type: 'urd-block-settings', blockId });
     },
     /** A row of the phone view's menu chosen: the page runs it. */
     sendCtxRun(index) {

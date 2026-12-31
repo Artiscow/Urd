@@ -362,19 +362,17 @@ test('a handle over a picture or beside the page is near-black with a white line
 });
 
 test('every part drawn with a shadow has a border of its own, which forced colours draw', () => {
-  /** The search's box, whose field and list each have a border of their own. */
-  const HOLDS_BORDERS = ['shell/SearchBar.svelte .ss-box.open'];
   const bare = ADMIN.filter(([, , body]) => /box-shadow:[^;]*var\(--urd-shadow-(?:menu|window)\)/.test(body))
     .filter(([, , body]) => !/(?:^|[;\s])border(?:-width)?\s*:\s*(?!0|none)\S/.test(body))
     .map(([f, sel]) => `${f} ${sel}`);
-  assert.deepEqual(bare, HOLDS_BORDERS);
+  assert.deepEqual(bare, []);
 });
 
 test('in forced colours the focus is an outline in the system\'s highlight, and what is chosen has a thicker border with a tick', () => {
   const block = APP.slice(APP.indexOf('@media (forced-colors: active)'), APP.indexOf('--urd-tick: url('));
   assert.match(block, /:root \{ --urd-color-focus: Highlight !important; \}/, 'every line drawn in the focus line\'s own colour');
   assert.match(block, /:where\(:focus-visible, \[data-focus-shown\]:focus\):where\(:not\(svg \*\)\) \{ outline-color: Highlight !important; \}/, 'and one drawn in the colour of a button\'s words');
-  assert.match(block, /:is\(button, a\)\[aria-expanded='true'\],\s*details\[open\] > summary,\s*:is\(button, a, \[role='option'\]\):is\(\[aria-pressed='true'\], \[aria-checked='true'\], \[aria-selected='true'\], \[aria-current='true'\]\):not\(\[role='switch'\], \.ss-row, \.pic, :has\(\.pic\)\) \{ border: 2px solid CanvasText !important; \}/);
+  assert.match(block, /:is\(button, a\)\[aria-expanded='true'\],\s*details\[open\] > summary,\s*:is\(button, a, \[role='option'\]\):is\(\[aria-pressed='true'\], \[aria-checked='true'\], \[aria-selected='true'\], \[aria-current='true'\]\):not\(\[role='switch'\], \.found-row, \.pic, :has\(\.pic\)\) \{ border: 2px solid CanvasText !important; \}/);
   assert.match(block, /\[aria-disabled='true'\] \{ color: GrayText !important; \}/, 'what is out of use is told by the system\'s grey');
   assert.match(block, /mask: var\(--urd-tick\) center \/ contain no-repeat;/, 'a worded button\'s tick before its words');
   assert.match(block, /\.pic \{ forced-color-adjust: none; border-color: CanvasText; \}\s*\.pic:has\(> \.chosen-tick\) \{ box-shadow: 0 0 0 2px Canvas, 0 0 0 4px CanvasText; \}/, 'a picture keeps its colours, with the system\'s frame');

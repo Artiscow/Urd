@@ -558,6 +558,9 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-section-settings' && typeof msg.sectionId === 'string') {
       // A section's settings asked for from the editor's own lists (the Phone panel), opened as its gear opens them.
       window.UrdPreviewEdit?.openSectionSettingsById(msg.sectionId);
+    } else if (msg?.type === 'urd-block-settings' && typeof msg.blockId === 'string') {
+      // A block's settings asked for from the editor's search, opened as the gear on its bar opens them.
+      window.UrdPreviewEdit?.openBlockSettingsById(msg.blockId);
     } else if (msg?.type === 'urd-ctx-run' && Number.isInteger(msg.index)) {
       // A row of the phone view's menu, chosen where the editor draws it.
       window.UrdPreviewEdit?.runPhoneMenu(msg.index);

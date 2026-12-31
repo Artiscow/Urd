@@ -118,7 +118,7 @@
 
 {#snippet search()}
   <div class="ps-pair">
-    <TextRow label={ta('lbl.searchTitle')} title={ta('tip.seo.searchTitle')} value={meta.searchTitle} placeholder={entry?.title ?? ''}
+    <TextRow label={ta('lbl.searchTitle')} title={ta('tip.seo.searchTitle')} value={meta.searchTitle} placeholder={entry?.title ?? ''} data-search-title={id}
       onchange={(e) => ed.setPageMeta(id, 'searchTitle', e.target.value)} />
     <Row over label={ta('lbl.titleResult')} title={ta('tip.site.titleFormat')}><output class="ps-result">{ed.pageTitleOf(id)}</output></Row>
   </div>

@@ -30,8 +30,8 @@
     if (dialogEl && !dialogEl.open) dialogEl.showModal();
   });
 
-  /** The arrows drawn on a key: one up, one down, or the four of the arrow keys. */
-  const KEY_ICONS = { up: 'keyUp', down: 'keyDown', arrows: 'keyArrows' };
+  /** The arrows drawn on a key: one of the four, or the four of the arrow keys. */
+  const KEY_ICONS = { up: 'keyUp', down: 'keyDown', left: 'keyLeft', right: 'keyRight', arrows: 'keyArrows' };
 </script>
 
 <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->

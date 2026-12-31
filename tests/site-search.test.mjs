@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 
-const { SEARCH_TABS, ALL_SHOWN, RECENT_SHOWN, editDistance, rankEntry, closeTo, arrangeSearch, rememberEntry, readRecentEntries, matchParts, RECENT_MAX } = await import('../editor/src/lib/site-search.js');
+const { SEARCH_TABS, ALL_SHOWN, RECENT_SHOWN, editDistance, rankEntry, closeTo, arrangeSearch, rememberEntry, readRecentEntries, RECENT_MAX } = await import('../editor/src/lib/site-search.js');
 
 const entry = (id, kind, label, names) => ({ id, kind, label, ...(names ? { names } : {}) });
 
@@ -35,9 +35,9 @@ test('a name typed whole ranks first, then a name that starts with it, then one 
 
 test('with nothing typed «All» lists the shared shortcuts, three recent entries and the suggestions; a tab lists its whole kind', () => {
   const entries = [entry('p1', 'page', 'Hjem'), entry('p2', 'page', 'Om oss'), entry('s1', 'setting', 'Colours'), entry('a1', 'action', 'Undo'), entry('a2', 'action', 'Redo'), entry('a3', 'action', 'Grid')];
-  const suggestions = [entry('suggest:x', 'action', 'Change the design')];
+  const suggestions = [{ id: 'site', name: 'For the whole site', items: [entry('suggest:x', 'action', 'Change design'), entries[2]] }, { id: 'page', name: 'For this page', items: [] }];
   const groups = arrangeSearch(entries, '', 'all', { recent: ['a3', 'p1', 'gone', 's1', 'a2'], pinned: ['a1'], suggestions });
-  assert.deepEqual(groups.map((g) => [g.id, g.items.map((e) => e.id)]), [['shortcuts', ['a1']], ['recent', ['a3', 'p1', 's1']], ['suggest', ['suggest:x']]]);
+  assert.deepEqual(groups.map((g) => [g.id, g.items.map((e) => e.id)]), [['shortcuts', ['a1']], ['recent', ['a3', 'p1', 'a2']], ['site', ['suggest:x', 's1']]], 'what is suggested stands there alone, and a heading with nothing under it is left out');
   assert.deepEqual(arrangeSearch(entries, '', 'page').map((g) => g.items.map((e) => e.id)), [['p1', 'p2']]);
 });
 
@@ -57,9 +57,4 @@ test('the entries opened last keep each once, newest first, and a broken store r
   assert.equal(rememberEntry(Array.from({ length: RECENT_MAX }, (_, i) => `e${i}`), 'new').length, RECENT_MAX);
   assert.deepEqual(readRecentEntries({ getItem: () => '{broken' }), []);
   assert.deepEqual(readRecentEntries({ getItem: () => '["a", 3, "b"]' }), ['a', 'b']);
-});
-
-test('a name splits at the typed words for their bold', () => {
-  assert.deepEqual(matchParts('Colours', 'co'), ['', 'Co', 'lours']);
-  assert.deepEqual(matchParts('Shape', 'radius'), ['Shape', '', '']);
 });

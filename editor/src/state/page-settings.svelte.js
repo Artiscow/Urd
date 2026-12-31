@@ -3,8 +3,10 @@
  */
 import { ta } from '$engine/i18n.js';
 import { pageTitle } from '$engine/seo.js';
+import { focusSetting, lightRow } from '../lib/setting-row.js';
 import { metaOf, withMeta, withShareSource } from '../lib/page-settings.js';
 import { historyState } from './history.svelte.js';
+import { layoutState } from './layout.svelte.js';
 import { mediaState } from './media.svelte.js';
 import { pageState } from './page.svelte.js';
 import { previewState } from './preview.svelte.js';
@@ -52,6 +54,22 @@ async function openPageSettings(id) {
     return;
   }
   await loadPageMeta(id);
+}
+
+/** The page's settings opened at its search title, lit and with the focus once the chosen layout has drawn it. */
+async function openSearchTitle(id) {
+  await openPageSettings(id);
+  let field = null;
+  for (let frames = 0; !field && frames < 30; frames++) {
+    await new Promise((done) => requestAnimationFrame(done));
+    field = document.querySelector(`[data-search-title="${CSS.escape(id)}"]`);
+  }
+  if (!field) return;
+  const fold = field.closest('details');
+  if (fold) fold.open = true;
+  focusSetting(field.closest('.row') ?? field, { touch: layoutState.touchLayout, first: field });
+  field.scrollIntoView({ block: 'center' });
+  lightRow(field.closest('.row') ?? field);
 }
 
 /** The settings closed: a name or an address left turned down refills with what stands. */
@@ -143,6 +161,7 @@ export const pageSettingsState = {
   get pageSettingsFor() { return pageSettingsFor; },
   get pageMetas() { return pageMetas; },
   openPageSettings,
+  openSearchTitle,
   closePageSettings,
   loadPageMeta,
   loadAllPageMetas,

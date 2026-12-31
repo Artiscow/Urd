@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.9 - The search's list as drawn - 31 December 2026
+
+- With nothing typed, the search offered actions for what is selected, such as «Duplicate». It offers three ways into it, the same each time for its kind: for a button «Change design», «Colours» and «Goes to», for an image «Edit image», «Corners» and «Alt text», with nothing selected «All colours», «Fonts» and the page's «Search title», for a plugin's block its first three fields, and with several blocks selected none (`lib/search-suggestions.js`).
+- A press on one opens the setting where it stands, its group open and its row lit with the focus, in every form of the element menu and on a phone and a tablet (`openSetting` in `state/page.svelte.js`).
+- Settings the table SE2 names that are not built yet have others in their place: a text has «Size for the whole text», «Font for the whole text» and «Alignment», and a section «Background» and «Section theme» alone. The steps in BACKLOG that build them say so.
+- The list is drawn as SE4 in the bar, in the phone's sheet and in the tablet's pop-up by one kit piece (`SearchList.svelte`): one line a row, the kind or the place at the right, a second line only where two rows read alike, and the pin on the marked row alone. A row no longer shows a setting's value or the typed letters in bold.
+- On a phone and a tablet, where no row is marked by touch, a shared shortcut keeps its pin on its row.
+- While words are typed, the tab «Pages» ends in the outline «Search text on all pages», «v0.7.49», in place of the drawn «Words on the pages, stepped through», which did not say what it is.
+- The left and right arrows switch the search's tabs as Shift+Tab and Tab do, and stand in the shortcut sheet.
+- A scrollbar showed while the list opened and was gone once it was open. The list has its full height from the first moment (`SearchList.svelte`).
+- The theme's «Colours» and «Typography» are named «All colours» and «Fonts», an image's «Rounding» «Corners», its description «Alt text», and the image menu's button «Edit image».
+- The guides in English, Norwegian and Turkish, ARCHITECTURE, the open steps and the comparison maps follow it. BACKLOG: the step is delivered.
+
+The independent review before the commit found these:
+
+1. A press on «Colours» put the focus on the bin that takes a button's colours away, where «Adding extras» is not «A column of names». The focus goes to the group's first setting, and never to anything in its head (`lib/setting-row.js`).
+2. «Playback» led nowhere for a video that does not ask before loading. Such a video has «Ask before loading» in its place.
+3. A plugin's block with two fields of one name left the search's list empty. A name stands there once.
+4. On a phone and a tablet the screen's keys came up for a setting with a field to type in, «Search title» among them. The row takes the focus there.
+5. «Choose a cover image» lit the switch «Ask before loading» and gave it the focus. The button itself is lit.
+6. While a saved draft was looked at, a setting pressed in the search did nothing, and opened later at the next press on the block's gear. The search offers no ways in then, and what was asked for is let go after two seconds.
+7. Where a setting had its group's own name, the group was lit and not the setting.
+8. An image without «Alt text» still said «No description», the guides called the field the description, and the plan named a key that is gone.
+9. Finding the setting and giving it the focus had no test that ran them. `tests/menu-render.test.mjs` runs both on every block's menu in a browser.
+
 ### 0.7.43.1.8 - The layout by window - 31 December 2026
 
 - The layout went by the window's own px, so with a large «Text size» the bars ran past the window's edge. The window's width and height are divided by «Text size» first: a laptop window of 1366 × 650 px keeps the computer layout at 120 % and takes the phone layout at 150 % (`layoutOf` in `lib/layout.js`).

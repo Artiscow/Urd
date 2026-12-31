@@ -142,7 +142,7 @@ test('the search is a pop-up that opens with the caret in its field, «Close» b
   const html = body();
   assert.match(html, /<div class="pop[^"]*\bbar\b[^>]*aria-label="search\.field"/);
   assert.match(between(html, 'aria-label="search.field"', 'search.group'), /<input[^>]*autofocus/);
-  assert.match(html, /ss-top[^]*?ui\.close/);
+  assert.match(html, /class="kit search-list[^"]*\bwithin\b[^]*?ui\.close[^]*?role="listbox"/);
   assert.doesNotMatch(html, /from-top/);
   searchState.searchOpen = false;
 });

@@ -349,6 +349,14 @@ export function openSectionSettingsById(sectionId) {
   if (host?._urdSection) openSectionSettings(host, host._urdSection);
 }
 
+/** A block's settings opened from the editor's search (urd-block-settings), as the gear on its bar opens them. */
+export function openBlockSettingsById(blockId) {
+  const el = typeof blockId === 'string' ? document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"]`) : null;
+  const section = el?.closest('.urd-section')?._urdSection;
+  const block = section?.blocks.find((b) => b.id === blockId);
+  if (block) openBlockSettings(el, section, block);
+}
+
 /**
  * A menu item's keys where they act: the canvas's keys for the blocks and the sections are the desktop view's, so in the phone view an item stands without them.
  * @param {string} key
@@ -3598,6 +3606,15 @@ let selectedBlockId = null;
  */
 let multiIds = new Set();
 let multiSectionId = null;
+/** The size of the set as the editor was last told of it. */
+let toldSet = 0;
+
+/** Tells the editor how many blocks the set holds, each time that changes. */
+function tellSet() {
+  if (toldSet === multiIds.size) return;
+  toldSet = multiIds.size;
+  post({ type: 'urd-select-set', count: toldSet });
+}
 
 /** The section the owner last pressed on (markActiveVisual), by id, so the mark survives the section being drawn again. */
 let activeSectionId = null;
@@ -3723,6 +3740,7 @@ function applyMultiClasses() {
   });
   for (const el of selectedEls()) el.classList.add('urd-multi-selected');
   updateMultiToolbar();
+  tellSet();
 }
 
 function clearMulti() {
@@ -4597,6 +4615,7 @@ function pasteClipboard(source = clipboard, point = null) {
   multiIds = blocks.length > 1 ? new Set(blocks.map((b) => b.id)) : new Set();
   selectedBlockId = blocks[0].id;
   post({ type: 'urd-select-block', sectionId, blockId: selectedBlockId });
+  tellSet();
 }
 
 /**
@@ -4612,6 +4631,7 @@ function insertBlocksTemplate(tpl, sectionId, anchor, phone = {}) {
   multiIds = blocks.length > 1 ? new Set(blocks.map((b) => b.id)) : new Set();
   selectedBlockId = blocks[0].id;
   post({ type: 'urd-select-block', sectionId, blockId: selectedBlockId });
+  tellSet();
 }
 
 /** Inserts a saved template (urd-insert-template) into the active section, else the first, at its stored positions; a section in urd-handoff takes none. */

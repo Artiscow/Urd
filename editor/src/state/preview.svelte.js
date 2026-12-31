@@ -303,6 +303,7 @@ function onIframeLoad() {
     onUndo: (msg) => (msg.redo ? historyState.redo() : historyState.undo()),
     onSelectSection: pageState.onSelectSection,
     onSelectBlock: pageState.onSelectBlock,
+    onSelectSet: pageState.onSelectSet,
     onHoverBlock: pageState.onHoverBlock,
     onTextState: textBarState.onTextState,
     onBlockBar: canvasBarState.onBlockBar,
@@ -431,8 +432,9 @@ function liftCover() {
 }
 
 async function answerReady() {
-  // A canvas drawn anew holds no text being written and no bar or menu of its own, and reports its review cards again.
+  // A canvas drawn anew holds no text being written, no set and no bar or menu of its own, and reports its review cards again.
   textBarState.reset();
+  pageState.onSelectSet({ count: 0 });
   canvasBarState.reset();
   attentionCards = [];
   await pageState.pageLoading;

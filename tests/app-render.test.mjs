@@ -388,12 +388,12 @@ test('the search stands in the bar\'s middle, or on its left after the page\'s n
   siteState.siteDraft = structuredClone(site);
   let body = render(App).body;
   const bar = body.slice(body.indexOf('<header'), body.indexOf('</header>'));
-  assert.ok(bar.indexOf('class="zoom-cap"') < bar.indexOf('class="ss') && bar.indexOf('class="ss') < bar.indexOf('undo-group'), 'in the middle');
+  assert.ok(bar.indexOf('class="zoom-cap"') < bar.indexOf('class="search-slot') && bar.indexOf('class="search-slot') < bar.indexOf('undo-group'), 'in the middle');
   assert.match(bar, /aria-label="search\.field"/);
   shellState.setSearchPlace('left');
   body = render(App).body;
   const left = body.slice(body.indexOf('<header'), body.indexOf('</header>'));
-  assert.ok(left.indexOf('page-btn') < left.indexOf('class="ss') && left.indexOf('class="ss') < left.indexOf('tabs views'), 'on the left, after the page\'s name');
+  assert.ok(left.indexOf('page-btn') < left.indexOf('class="search-slot') && left.indexOf('class="search-slot') < left.indexOf('tabs views'), 'on the left, after the page\'s name');
   assert.match(left, /<header class="topbar search-left"/);
   shellState.setSearchPlace('middle');
   searchState.searchOpen = true;
@@ -401,7 +401,8 @@ test('the search stands in the bar\'s middle, or on its left after the page\'s n
   searchState.searchQuery = 'group';
   body = render(App).body;
   assert.equal([...body.matchAll(/data-tab="(?:all|setting|page|add|action)"/g)].length, 5, 'All, Settings, Pages, Add, Actions');
-  assert.match(body, /class="ss-head[^"]*"[^>]*>search\.group\.setting</, 'the settings found');
+  assert.match(body, /role="group" aria-label="search\.group\.setting"/, 'the settings found, with no heading over them');
+  assert.match(body, /<span class="kind[^"]*">shell\.design › panel\.theme</, 'each with the place it stands in');
   assert.doesNotMatch(body, /search\.keys/, 'no words on the keys under the list');
   searchState.searchOpen = false;
   searchState.searchQuery = '';

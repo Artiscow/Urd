@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 import { placePop } from '../editor/src/lib/menu-place.js';
 import { menuStep } from '../editor/src/lib/menu-walk.js';
 import { followPointer } from '../editor/src/lib/follow-pointer.js';
-import { closesPop, goesIn, keptFromLabel, markAt } from '../editor/src/lib/pop-rules.js';
+import { closesPop, goesIn, keptFromLabel, markAt, tabStep } from '../editor/src/lib/pop-rules.js';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
 import { StubElement, holdGlobals } from './_dom.mjs';
 
@@ -278,4 +278,12 @@ test('a second press on the «?» closes its help card, another «?» opens its 
   } finally {
     restore();
   }
+});
+
+test('the search\'s tabs are walked by Tab and by the left and right arrows, and an arrow with another key stays the field\'s own', () => {
+  const press = (key, held = {}) => tabStep({ key, shiftKey: false, ctrlKey: false, altKey: false, metaKey: false, ...held });
+  assert.deepEqual([press('Tab'), press('ArrowRight')], [1, 1]);
+  assert.deepEqual([press('Tab', { shiftKey: true }), press('ArrowLeft')], [-1, -1]);
+  for (const held of ['shiftKey', 'ctrlKey', 'altKey', 'metaKey']) assert.deepEqual([press('ArrowLeft', { [held]: true }), press('ArrowRight', { [held]: true })], [0, 0], held);
+  assert.deepEqual([press('ArrowDown'), press('a')], [0, 0]);
 });

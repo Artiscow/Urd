@@ -21,14 +21,16 @@ export const KEY_LABELS = {
   tab: 'shortcuts.key.tab',
   up: 'shortcuts.key.up',
   down: 'shortcuts.key.down',
+  left: 'shortcuts.key.left',
+  right: 'shortcuts.key.right',
   arrows: 'shortcuts.key.arrows',
 };
 
 /** The pointer's actions, drawn apart from the keys. */
 export const POINTER_TOKENS = ['click', 'drag', 'dragEmpty', 'dblclick'];
 
-/** The tokens drawn as arrows: one up, one down, or the four together. */
-export const ARROW_TOKENS = ['up', 'down', 'arrows'];
+/** The tokens drawn as arrows: one of the four, or the four together. */
+export const ARROW_TOKENS = ['up', 'down', 'left', 'right', 'arrows'];
 
 /** The groups in the order the sheet shows them, each with its rows. */
 export const SHORTCUT_GROUPS = [
@@ -42,7 +44,7 @@ export const SHORTCUT_GROUPS = [
     { labelKey: 'shortcuts.grid', ways: [['G']] },
   ] },
   { id: 'search', labelKey: 'shortcuts.group.search', rows: [
-    { labelKey: 'shortcuts.search.tabs', ways: [['tab'], ['shift', 'tab']] },
+    { labelKey: 'shortcuts.search.tabs', ways: [['tab'], ['shift', 'tab'], ['left'], ['right']] },
     { labelKey: 'shortcuts.search.move', ways: [['up'], ['down']] },
     { labelKey: 'shortcuts.search.open', ways: [['enter']] },
     { labelKey: 'shortcuts.search.close', ways: [['esc']] },

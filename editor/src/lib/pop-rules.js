@@ -14,6 +14,13 @@ export const closesPop = (event, inner) => event.key === 'Escape' && !event.defa
 /** Whether a press on a submenu's row goes into it: one that is closed, or that the mouse's rest opened. */
 export const goesIn = (open, byMouse) => !open || byMouse;
 
+/** Which way a key in the search's field walks its tabs: Tab and the right arrow on, Shift+Tab and the left arrow back, else 0. */
+export function tabStep({ key, shiftKey, ctrlKey, altKey, metaKey }) {
+  if (key === 'Tab') return shiftKey ? -1 : 1;
+  if (shiftKey || ctrlKey || altKey || metaKey) return 0;
+  return key === 'ArrowRight' ? 1 : key === 'ArrowLeft' ? -1 : 0;
+}
+
 /**
  * Where the marked row stands among `places`: at its own place, where the row went when it left it, or first.
  * @param {[string, string][]} places Each row's group and id

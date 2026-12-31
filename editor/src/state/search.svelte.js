@@ -2,10 +2,9 @@
  * The top bar's search: its list's state, what it finds across the site, the suggestions for the selection, and the opening of what is chosen.
  */
 import { ta } from '$engine/i18n.js';
-import { BLOCK_DESIGNS } from '$engine/block-designs.js';
 import { toTopOf } from '$engine/totop.js';
 import { SEARCH_FOLDS } from '../lib/search-index.js';
-import { foldValue } from '../lib/fold-values.js';
+import { SECTION_SUGGESTED, blockSuggestions } from '../lib/search-suggestions.js';
 import { DESTINATIONS, LOOSE_PANELS } from '../lib/destinations.js';
 import { visibleGroups } from '../lib/settings-model.js';
 import { readRecentEntries, rememberEntry, RECENT_KEY } from '../lib/site-search.js';
@@ -14,7 +13,7 @@ import { paletteState } from './palette.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { pageState } from './page.svelte.js';
 import { previewState } from './preview.svelte.js';
-import { bridgeState } from './bridge.svelte.js';
+import { pluginsState } from './plugins.svelte.js';
 import { blocksState } from './blocks.svelte.js';
 import { pageSettingsState } from './page-settings.svelte.js';
 import { draftsState } from './drafts.svelte.js';
@@ -35,11 +34,14 @@ const wordsOf = (key) => {
 /** Other names written for an entry in the admin language, comma separated. */
 const otherNames = (key) => wordsOf(key).split(',').map((name) => name.trim()).filter(Boolean);
 
-/** Where a panel stands: its destination's word, and its tab's where the destination has tabs. */
+/** The way to a place, its parts named in the order they are pressed. */
+const way = (...parts) => parts.join(' › ');
+
+/** Where a panel stands: `dest` its destination's word, and `place` with its tab's where the destination has tabs. */
 function placeOf(panel) {
   const dest = DESTINATIONS.find((d) => d.tabs.includes(panel));
-  if (!dest) return shellState.PANEL_LABELS[panel] ?? '';
-  return dest.tabs.length > 1 ? `${ta(`shell.${dest.id}`)} · ${shellState.PANEL_LABELS[panel]}` : ta(`shell.${dest.id}`);
+  const word = dest ? ta(`shell.${dest.id}`) : shellState.PANEL_LABELS[panel] ?? '';
+  return { dest: word, place: dest?.tabs.length > 1 ? way(word, shellState.PANEL_LABELS[panel]) : word };
 }
 
 /** The folds a panel draws only while another choice asks for them, by `panel:fold`; tests/search-index.test.mjs holds them to the panels' {#if}. */
@@ -55,13 +57,13 @@ function panelEntries(ed) {
   for (const f of SEARCH_FOLDS) {
     if (FOLD_WHEN[`${f.panel}:${f.fold}`] && !FOLD_WHEN[`${f.panel}:${f.fold}`](ed)) continue;
     const label = ta(f.key);
-    const place = placeOf(f.panel);
-    list.push({ id: `fold:${f.panel}:${f.fold}`, kind: 'setting', label, place, value: foldValue(f.panel, f.fold, ed), names: otherNames(`search.names.${f.panel}.${f.fold}`),
+    const where = placeOf(f.panel);
+    list.push({ id: `fold:${f.panel}:${f.fold}`, kind: 'setting', label, ...where, names: otherNames(`search.names.${f.panel}.${f.fold}`),
       run: () => shellState.showFold(f.panel, f.fold) });
     for (const key of f.rows) {
       const row = ta(key);
       if (!row || row === key || row === label) continue;
-      list.push({ id: `row:${f.panel}:${f.fold}:${key}`, kind: 'setting', label: row, place: `${place} · ${label}`,
+      list.push({ id: `row:${f.panel}:${f.fold}:${key}`, kind: 'setting', label: row, ...where, detail: label,
         run: () => shellState.showFold(f.panel, f.fold, { row }) });
     }
   }
@@ -70,26 +72,12 @@ function panelEntries(ed) {
 
 /** Each destination's tabs as places of their own, then the panels outside them and the Drafts window. */
 function tabEntries() {
-  const panel = (id, place) => ({ id: `panel:${id}`, kind: 'setting', label: shellState.PANEL_LABELS[id], place, run: () => { shellState.activePanel = id; }, pin: true });
+  const panel = (id, place) => ({ id: `panel:${id}`, kind: 'setting', label: shellState.PANEL_LABELS[id], dest: place, place, run: () => { shellState.activePanel = id; }, pin: true });
   return [
     ...DESTINATIONS.flatMap((dest) => dest.tabs.map((id) => panel(id, ta(`shell.${dest.id}`)))),
     ...[...LOOSE_PANELS, 'properties'].map((id) => panel(id, '')),
-    { id: 'panel:drafts', kind: 'setting', label: ta('panel.drafts'), place: '', run: () => draftsState.openDrafts(), pin: true },
+    { id: 'panel:drafts', kind: 'setting', label: ta('panel.drafts'), run: () => draftsState.openDrafts(), pin: true },
   ];
-}
-
-/** A row's value in Urd settings, as its choice reads, a number or a word. */
-function settingValue(row, c) {
-  try {
-    const now = row.get?.(c);
-    if (now === undefined || now === null) return '';
-    const options = typeof row.options === 'function' ? row.options(c) : null;
-    const option = options?.find((o) => (Array.isArray(o) ? o[0] : o) === now);
-    if (option) return Array.isArray(option) ? String(option[1]) : String(option);
-    return typeof now === 'boolean' ? ta(now ? 'common.on' : 'common.off') : String(now);
-  } catch {
-    return '';
-  }
 }
 
 /** Urd settings' rows, those shown now, each opening the settings at its row. */
@@ -97,7 +85,7 @@ function urdEntries(ed) {
   const c = settingsContext(ed);
   const title = ta('settings.title');
   return visibleGroups('', null, c).flatMap((group) => group.settings.map((row) => ({
-    id: `urd:${row.id}`, kind: 'setting', label: ta(row.labelKey), place: `${title} · ${ta(group.labelKey)}`, value: settingValue(row, c),
+    id: `urd:${row.id}`, kind: 'setting', label: ta(row.labelKey), dest: title, place: way(title, ta(group.labelKey)),
     names: otherNames(`search.names.urd.${row.id}`), run: () => shellState.openSettingsAt(row.id),
   })));
 }
@@ -108,51 +96,49 @@ const ADD_PLACES = { blocks: 'search.place.block', sections: 'search.place.secti
 
 function commandEntries() {
   return paletteState.buildCommands().filter((cmd) => COMMAND_KINDS[cmd.group]).map((cmd) => ({
-    id: cmd.id, kind: COMMAND_KINDS[cmd.group], label: cmd.label, place: ADD_PLACES[cmd.group] ? ta(ADD_PLACES[cmd.group]) : cmd.hint ?? '', run: cmd.run,
+    id: cmd.id, kind: COMMAND_KINDS[cmd.group], label: cmd.label, detail: ADD_PLACES[cmd.group] ? ta(ADD_PLACES[cmd.group]) : cmd.hint ?? '', run: cmd.run,
     pin: true,
   }));
 }
 
 /**
- * Every entry the search finds now.
+ * Every entry the search finds now: a setting with the place it stands in, and each with a `detail` told where two would read the same.
  * @param {object} ed The editor handle
  */
 function buildEntries(ed) {
   return [...tabEntries(), ...panelEntries(ed), ...urdEntries(ed), ...commandEntries()];
 }
 
-/** Opens Add on one of its tabs. */
-function openAdd(tabId) {
-  shellState.destTabs.add = tabId;
-  shellState.openDestination('add');
-}
+/** A kind's name inside a sentence: in small letters, unless it is written in capitals alone. */
+const inSentence = (name) => (name === name.toLocaleUpperCase() ? name : name.toLocaleLowerCase());
+
+/** What an act of the selected block runs. */
+const ACTS = { design: () => pageState.openDesignPicker(), image: () => pageState.openImageEditor() };
+
+/** A selection's ways in as the list's rows: its acts, and its settings, each opened in its menu. */
+const waysIn = (ways, section = false) => ways.map(({ words, label = ta(words), fold = '', act }) => ({
+  id: `suggest:${words ?? label}`, kind: act ? 'action' : 'setting', label, run: act ? ACTS[act] : () => pageState.openSetting({ words: label, fold, section }),
+}));
 
 /**
- * Up to three things to do with what is selected, or with the page where nothing is, with the words of their heading.
- * @returns {{ title: string, items: Array<{ id: string, kind: string, label: string, run: () => void }> }}
+ * The ways into what is selected, or into the site and the page with nothing selected; none for several blocks, or while a saved draft is looked at.
+ * @param {Array<{ id: string }>} entries The entries the search finds now
+ * @returns {Array<{ id: string, name: string, items: Array<object> }>}
  */
-function suggestions() {
+function suggestions(entries) {
   const block = pageState.selectedBlock;
-  const sectionId = block?.sectionId ?? pageState.activeSectionId;
-  const items = [];
-  const add = (id, label, run) => items.push({ id: `suggest:${id}`, kind: 'action', label, run });
+  if (pageState.selectedCount > 1 || previewState.looking) return [];
   if (block?.type) {
-    const name = blocksState.BLOCK_LABELS[block.type] ?? block.type;
-    if (BLOCK_DESIGNS[block.type]) add('design', ta('search.suggest.design'), () => { pageState.designPicker = { kind: 'block', blockId: block.blockId }; });
-    add('duplicate', ta('canvas.ctx.duplicate'), () => previewState.bridge?.sendDuplicate());
-    add('phone', ta('search.suggest.phone'), () => shellState.lookOnPhone(pageState.pageId, block.sectionId));
-    return { title: ta('search.suggest.for', { name: name.toLocaleLowerCase() }), items };
+    const plugins = pluginsState.pluginBlocks;
+    const name = blocksState.BLOCK_LABELS[block.type] ?? plugins.find((b) => b.type === block.type)?.label ?? block.type;
+    return [{ id: 'selected', name: ta('search.suggest.for', { name: inSentence(name) }), items: waysIn(blockSuggestions(block, plugins)) }];
   }
-  if (sectionId) {
-    add('block', ta('search.suggest.addBlock'), () => openAdd('blocks'));
-    add('duplicate-section', ta('search.suggest.duplicateSection'), () => bridgeState.handleDuplicateSection({ sectionId }));
-    add('phone', ta('search.suggest.phone'), () => shellState.lookOnPhone(pageState.pageId, sectionId));
-    return { title: ta('search.suggest.forSection'), items };
-  }
-  if (pageState.pageId) add('page-settings', ta('ui.pageSettings'), () => pageSettingsState.openPageSettings(pageState.pageId));
-  add('section', ta('search.suggest.addSection'), () => openAdd('sections'));
-  add('preview', ta('ui.preview'), () => previewState.toggleChrome());
-  return { title: ta('search.suggest.forPage'), items };
+  if (pageState.activeSectionId) return [{ id: 'selected', name: ta('search.suggest.for', { name: inSentence(ta('lbl.section')) }), items: waysIn(SECTION_SUGGESTED, true) }];
+  const { pageId } = pageState;
+  return [
+    { id: 'site', name: ta('search.suggest.forSite'), items: ['fold:theme:colours', 'fold:theme:typography'].map((id) => entries.find((e) => e.id === id)).filter(Boolean) },
+    { id: 'page', name: ta('search.suggest.forPage'), items: pageId ? [{ id: 'suggest:search-title', kind: 'setting', label: ta('lbl.searchTitle'), run: () => pageSettingsState.openSearchTitle(pageId) }] : [] },
+  ];
 }
 
 /** Remembers the entry and opens it; the list closes and the field lets the focus go first. */

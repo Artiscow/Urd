@@ -79,7 +79,7 @@ const SMALL_TABS = [['lib/LinkDialog.svelte', '.ld-kind.on']];
 /** The controls drawn as small tabs, each by its component and the words that name it. */
 const DRAWN_SMALL = [
   ['lib/LinkDialog.svelte', 'lbl.goesTo'], ['lib/kit/ColorPicker.svelte', 'cp.tab.'], ['lib/kit/MarkPicker.svelte', 'mp.images'], ['menu/families/Video.svelte', 'lbl.videoSource'],
-  ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'], ['shell/SearchBar.svelte', 'search.tab.'], ['shell/DraftsWindow.svelte', 'drafts.tab'],
+  ['shell/LookBanner.svelte', 'drafts.lookBoth'], ['shell/LookBanner.svelte', 'look.view'], ['lib/kit/SearchList.svelte', 'search.tabs'], ['shell/DraftsWindow.svelte', 'drafts.tab'],
 ];
 
 test('an open tab that swaps the rows under it stands on the fill of what is chosen, or on the accent when «Small tabs» says so, and a panel\'s own tabs and a set value never change', () => {
@@ -126,7 +126,7 @@ test('nothing in the admin draws a line along one side of a control, and the col
   const bordered = (body) => /(?:^|[;\s])border-(?:top|right|bottom|left)(?:-color)?\s*:(?!\s*(?:0|none)\s*;)/.test(body);
   assert.ok(bordered('border-bottom: 1px solid red;'));
   /** The lines that part two parts of a frame: a panel's rows from its foot, the search's field from its list, and the head of a window over the whole screen from its rows. */
-  const PARTS = ['Panel.svelte footer', 'SearchList.svelte .field', 'Window.svelte .full > .float-head'];
+  const PARTS = ['Panel.svelte footer', 'SearchList.svelte .open:not(.within) > .field', 'Window.svelte .full > .float-head'];
   const kit = readdirSync(`${SRC}lib/kit/`).flatMap((file) => rulesOf(`lib/kit/${file}`).filter(([, body]) => bordered(body)).map(([sel]) => `${file} ${sel}`));
   assert.deepEqual(kit, PARTS, 'and no control or row of the kit has a border on one side alone');
 });

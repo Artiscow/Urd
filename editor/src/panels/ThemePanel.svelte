@@ -152,7 +152,7 @@
   </Fold>
 
   <!-- The colours: the light palette, and with light and dark on, the dark one, derived or the owner's own, and which of the two a visitor sees first -->
-  <Fold id="colours" surface={T} title={ta('lbl.colors')} value={FOLD_VALUES.theme.colours(ed)}>
+  <Fold id="colours" surface={T} title={ta('theme.allColours')} value={FOLD_VALUES.theme.colours(ed)}>
     <SwitchRow label={ta('lbl.dualMode')} title={ta('tip.theme.dualMode')} checked={dualMode} onchange={(on) => setDualMode(on)} />
     {#if dualMode}
       <ChoiceRow label={ta('lbl.darkColors')} title={ta('hint.theme.autoDark')} value={altAuto ? 'auto' : 'custom'}
@@ -192,7 +192,7 @@
     </div>
   </Fold>
 
-  <Fold id="typography" surface={T} title={ta('group.typography')} value={FOLD_VALUES.theme.typography(ed)}>
+  <Fold id="typography" surface={T} title={ta('theme.fonts')} value={FOLD_VALUES.theme.typography(ed)}>
     <DropdownRow label={ta('lbl.headings')} title={ta('tip.theme.headingFont')} value={siteDraft.theme.tokens.font.heading} options={fontOptions('heading')}
       onchange={(v) => setFontToken('heading', v)} />
     <DropdownRow label={ta('lbl.bodyText')} title={ta('tip.theme.bodyFont')} value={siteDraft.theme.tokens.font.body} options={fontOptions('body')}

@@ -468,7 +468,6 @@ export default {
     'lbl.posY': 'Sajádat Y',
     'lbl.position': 'Sajádat',
     'lbl.questions': 'Gažaldagat',
-    'lbl.radius': 'Jorbadeapmi',
     'lbl.recipientFallback': 'Vuostáiváldi (fallback)',
     'lbl.saturate': 'Ivdnedievva',
     'lbl.secondsPerImage': 'Sekunddat juohke govas',

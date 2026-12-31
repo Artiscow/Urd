@@ -45,7 +45,7 @@
             <img class="site-icon-preview" src={img.src} alt="" />
             <IconButton icon={ICONS.pencil} label={ta('tip.gallery.editPicture')} onclick={() => editGalleryPicture(i)} />
           </span>
-          <TextRow label={ta('lbl.description')} title={ta('tip.gallery.alt')} value={img.alt ?? ''} placeholder={ta('ph.altShort')}
+          <TextRow label={ta('lbl.altText')} title={ta('tip.gallery.alt')} value={img.alt ?? ''} placeholder={ta('ph.altShort')}
             onchange={(e) => setGalleryImageField(i, 'alt', e.target.value)} />
           <LinkRow label={ta('lbl.link')} value={linkOf(img)} placeholder={ta('ph.galleryHref')} onchange={(link) => setGalleryImageLink(i, link)} />
         </div>
@@ -141,7 +141,7 @@
       </Setting>
     {/if}
     <Setting key="radius">
-      <ChoiceRow label={ta('lbl.radius')} title={ta('tip.gallery.radius')} value={selectedBlock.props.radius ?? ''}
+      <ChoiceRow label={ta('group.corners')} title={ta('tip.gallery.radius')} value={selectedBlock.props.radius ?? ''}
         options={[['', ta('common.none')], ['sm', ta('opt.size.sm')], ['md', ta('opt.radius.md')]]}
         onchange={(v) => setBlockProp('radius', v || null)} />
     </Setting>

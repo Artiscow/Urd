@@ -148,7 +148,7 @@
       // The image's standards as its look group has them (families/Image.svelte): filling the frame, with the medium corners.
       items.push({ id: 'imgFit', label: ta('lbl.imageFit'), tip: ta('tip.image.fit'), kind: 'choice', value: p.fit ?? 'cover',
         options: [['cover', ta('opt.fitFrame.cover')], ['contain', ta('opt.fitFrame.contain')]], set: (v) => setBlockProp('fit', v), ...standard('fit', 'cover') });
-      items.push({ id: 'radius', label: ta('lbl.radius'), tip: ta('tip.image.radius'), kind: 'choice', value: p.radius ?? '',
+      items.push({ id: 'radius', label: ta('group.corners'), tip: ta('tip.image.radius'), kind: 'choice', value: p.radius ?? '',
         options: [['', ta('common.none')], ['sm', ta('opt.size.sm')], ['md', ta('opt.radius.md')]], set: (v) => setBlockProp('radius', v || null), ...standard('radius', 'md') });
     } else if (b.type === 'video') {
       items.push({ id: 'videoSource', label: ta('lbl.videoSource'), kind: 'choice', tabs: true, value: p.source === 'file' ? 'file' : 'embed',

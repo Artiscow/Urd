@@ -4,12 +4,13 @@
 import { tick } from 'svelte';
 import { capability } from '../menu/capabilities.js';
 import { keepCapability } from '../menu/capabilities.svelte.js';
-import { measureMenuRoom as measureRoom, menu, menuIsWide, MENU_WIDE_W, MENU_SMALL_W, chooseArea, menuDocked } from '../menu/state.svelte.js';
+import { measureMenuRoom as measureRoom, menu, menuIsWide, MENU_WIDE_W, MENU_SMALL_W, chooseArea, menuDocked, MENU_AREAS } from '../menu/state.svelte.js';
 import { folds } from '../lib/folds.svelte.js';
 import { onlyOf } from '../lib/only-group.js';
 import { BAR_ICONS } from '$engine/bar-tools.js';
 import { placeBesideBlock, clampPlace, givesWay } from '../lib/menu-place.js';
 import { chromeZoom } from '../lib/chrome-zoom.js';
+import { settingIn, focusSetting, lightRow, lightFold } from '../lib/setting-row.js';
 import { canvasBarState } from './canvas-bar.svelte.js';
 import { ta } from '$engine/i18n.js';
 import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneSized, forcesReadable } from '$engine/push-model.js';
@@ -277,6 +278,14 @@ function onSelectBlock(msg) {
   // Only a new section opens the Properties panel by itself; a block click never does.
 }
 
+/** How many blocks a multi-selection on the canvas holds; 0 with one block selected or none. */
+let selectedCount = $state(0);
+
+/** The canvas tells how many blocks its set holds. */
+function onSelectSet(msg) {
+  selectedCount = Number.isInteger(msg.count) ? msg.count : 0;
+}
+
 /** A press on the stage around the canvas clears the selection and closes the floating menu; with the Phone panel open, its section stays at work. */
 function clearSelection() {
   blockMenu = null;
@@ -338,13 +347,15 @@ function opensAgain(only, section, id) {
   return section ? activeSectionId === id : selectedBlock?.blockId === id;
 }
 
+/** The full menu floating, or the panel or sheet it is docked in; a small window or the search's sheet, closing as the menu opens, is passed by. */
+const fullMenu = () => document.querySelector('.block-menu:not(.small)') ?? document.querySelector('.panel, .sheet:not(.from-top)');
+
 /**
  * What a tool of the bar asks for inside the full menu open for its block: its group opened and in view, its capability's card kept, or its area chosen.
  */
 async function revealInMenu(only) {
   const [kind, id] = only.split(':');
-  // The full menu floating, or the Settings panel where the menu is docked; a small window closing as the full menu opens is passed by.
-  const root = document.querySelector('.block-menu:not(.small)') ?? document.querySelector('.panel, .sheet');
+  const root = fullMenu();
   if (kind === 'area' || kind === 'loose') {
     chooseArea(id, root);
     return;
@@ -390,6 +401,7 @@ function onBlockMenu(msg) {
   else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else if (menuDocked()) openDockedMenu();
   else blockMenu = menuPlaceFor(msg.rect);
+  if (!only) showAsked(msg.blockId);
 }
 
 /** A small panel's title: the tool's name as the bar sends it, or the motion's and the placement's own. */
@@ -416,6 +428,72 @@ async function openFullMenu() {
   else blockMenu = menuPlaceFor(menuAnchor);
   await tick();
   revealInMenu(only);
+}
+
+/** The setting asked for while its menu is on its way from the canvas, with whose it is and until when it holds. */
+let settingAsked = null;
+
+/**
+ * Opens one setting of what is selected in its full menu, in the form the Urd settings choose, lit and with the focus.
+ * @param {{ words: string, fold?: string, section?: boolean }} want The setting's words, the group it stands in, and whether it is the section's
+ */
+async function openSetting(want) {
+  const section = want.section === true;
+  const id = section ? activeSectionId : selectedBlock?.blockId;
+  if (!id) return;
+  if (menuDocked()) openDockedMenu();
+  else if (!blockMenu || blockMenu.only || Boolean(blockMenu.section) !== section) {
+    settingAsked = { ...want, id, until: performance.now() + 2000 };
+    if (section) previewState.bridge?.sendSectionSettings(id);
+    else previewState.bridge?.sendBlockSettings(id);
+    return;
+  }
+  showSetting(want);
+}
+
+/** The setting asked for shown, once the menu of what it belongs to stands open. */
+function showAsked(id) {
+  const want = settingAsked;
+  settingAsked = null;
+  if (want?.id === id && performance.now() < want.until) showSetting(want);
+}
+
+/** What `find` gives once it has stood drawn through a frame, as a menu just opened lays itself out anew before it stands; the last found, where none has settled. */
+async function settled(find) {
+  let before = null;
+  for (let frames = 0; frames < 30; frames++) {
+    await new Promise((done) => requestAnimationFrame(done));
+    const now = find();
+    if (now && now === before && now.checkVisibility({ visibilityProperty: true })) return now;
+    before = now;
+  }
+  return before;
+}
+
+/** Brings a setting of the open full menu into view: its group opened, its row shown, lit and given the focus. */
+async function showSetting({ words, fold = '' }) {
+  menu.menuQuery = '';
+  menu.propsQuery = '';
+  if (fold) await revealInMenu(`fold:${fold}`);
+  let row = null;
+  const target = await settled(() => {
+    const root = fullMenu();
+    const found = root ? settingIn(root, { words, fold }) : { row: null, group: null };
+    const { group } = found;
+    row = found.row;
+    if (group?.localName === 'details' && !group.open) group.open = true;
+    // A setting its group keeps in «Add a setting» is brought out, and one in another area has its tab chosen.
+    row?.closest('[data-extra-hidden]')?.dispatchEvent(new CustomEvent('row-asked', { bubbles: true }));
+    const area = (row ?? group)?.closest('[data-area]')?.dataset.area;
+    if (MENU_AREAS.includes(area)) menu.tab = area;
+    return row ?? group;
+  });
+  if (!target) return;
+  target.scrollIntoView({ block: row ? 'center' : 'start' });
+  const head = target.closest('details:not(.bare)')?.querySelector(':scope > summary');
+  focusSetting(target, { touch: layoutState.touchLayout, head, first: row ? null : head });
+  if (row || !target.matches('.fold')) lightRow(target);
+  else lightFold(target);
 }
 
 /** The docked forms of the menu («Where the menu opens»): the gear opens the Settings panel in the panel column, and no menu floats. */
@@ -453,6 +531,7 @@ function onSectionMenu(msg) {
   else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), section: true, only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else if (menuDocked()) openDockedMenu();
   else blockMenu = { ...menuPlaceFor(msg.rect, false, true), section: true };
+  if (!only) showAsked(msg.sectionId);
 }
 
 /** The design button on a block's toolbar: the block selected and its design picker open; from the phone view, the design it draws on a phone where it has one. */
@@ -462,6 +541,11 @@ function onBlockDesign(msg) {
   const phone = msg.phone === true;
   if (selectedBlock.type === 'calendar') designPicker = { mode: phone ? 'phone' : 'set' };
   else designPicker = { kind: 'block', blockId: selectedBlock.blockId, ...(phone && PHONE_DESIGNS[selectedBlock.type] ? { phone: true } : {}) };
+}
+
+/** The design picker for the selected block, kept to that block; a calendar has a picker of its own. */
+function openDesignPicker() {
+  designPicker = selectedBlock?.type === 'calendar' ? { mode: 'set' } : { kind: 'block', blockId: selectedBlock?.blockId ?? null };
 }
 
 /** The menu's box on screen as the stylesheet sizes it (app.css .block-menu), zoomed with the chrome: the width for its form, the height its ceiling. */
@@ -1751,6 +1835,8 @@ export const pageState = {
   readBlock,
   syncSelectedBlock,
   onSelectBlock,
+  get selectedCount() { return selectedCount; },
+  onSelectSet,
   clearSelection,
   resetPhoneWords,
   get blockMenu() { return blockMenu; },
@@ -1760,6 +1846,8 @@ export const pageState = {
   placeMenuAgain,
   fitSmallMenu,
   openFullMenu,
+  openSetting,
+  openDesignPicker,
   onMenuArea,
   measureMenuRoom,
   get designPicker() { return designPicker; },

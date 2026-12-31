@@ -525,7 +525,7 @@
         {#if tools.alt}
           <section class="pe-sec">
             <div class="pe-sec-t"><span>{ta('pic.sec.text')}</span></div>
-            <TextRow lines={2} label={ta('lbl.description')} title={ta('tip.image.alt')} value={pic.alt} placeholder={ta('ph.altText')}
+            <TextRow lines={2} label={ta('lbl.altText')} title={ta('tip.image.alt')} value={pic.alt} placeholder={ta('ph.altText')}
               oninput={(e) => ed.changePicture({ alt: e.target.value }, { gesture: true })} onchange={settle} />
           </section>
         {/if}

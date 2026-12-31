@@ -9,9 +9,8 @@ export const SEARCH_TABS = ['all', 'setting', 'page', 'add', 'action'];
 /** What «All» shows of each kind before its way to the tab. */
 export const ALL_SHOWN = { setting: 5, page: 3, add: 3, action: 3 };
 
-/** The rows shown with nothing typed: the entries opened last, and the suggestions for the selection. */
+/** The entries opened last shown with nothing typed. */
 export const RECENT_SHOWN = 3;
-export const SUGGEST_SHOWN = 3;
 
 /** The words «Close to it» shows where nothing matches, and how far off a word may be. */
 export const CLOSE_SHOWN = 3;
@@ -96,13 +95,13 @@ export function closeTo(entries, query) {
 }
 
 /**
- * The list's groups: with nothing typed the shortcuts, the recent and the suggestions, or a tab's kind; else the hits by kind, or «Close to it».
+ * The list's groups: with nothing typed the shortcuts, the recent that are not suggested, and the suggestions; else the hits by kind, or «Close to it».
  * @template {{ id: string, kind: string, label: string, names?: string[] }} T
  * @param {T[]} entries
  * @param {string} query
  * @param {string} tab
- * @param {{ rank?: (label: string, query: string) => number, recent?: string[], pinned?: string[], suggestions?: T[] }} [opts]
- * @returns {Array<{ id: string, items: Array<T & { via?: string|null }>, more?: number, kind?: string }>}
+ * @param {{ rank?: (label: string, query: string) => number, recent?: string[], pinned?: string[], suggestions?: Array<{ id: string, name: string, items: T[] }> }} [opts]
+ * @returns {Array<{ id: string, items: Array<T & { via?: string|null }>, more?: number, kind?: string, name?: string }>}
  */
 export function arrangeSearch(entries, query, tab, { rank = rankLabel, recent = [], pinned = [], suggestions = [] } = {}) {
   const byId = new Map(entries.map((e) => [e.id, e]));
@@ -114,10 +113,10 @@ export function arrangeSearch(entries, query, tab, { rank = rankLabel, recent = 
     const groups = [];
     const pins = pinned.map((id) => byId.get(id)).filter(Boolean);
     if (pins.length) groups.push({ id: 'shortcuts', items: pins });
-    const last = recent.filter((id) => !pinned.includes(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, RECENT_SHOWN);
+    const offered = new Set([...pinned, ...suggestions.flatMap((g) => g.items.map((e) => e.id))]);
+    const last = recent.filter((id) => !offered.has(id)).map((id) => byId.get(id)).filter(Boolean).slice(0, RECENT_SHOWN);
     if (last.length) groups.push({ id: 'recent', items: last });
-    if (suggestions.length) groups.push({ id: 'suggest', items: suggestions.slice(0, SUGGEST_SHOWN) });
-    return groups;
+    return [...groups, ...suggestions.filter((g) => g.items.length)];
   }
   const hits = entries
     .map((entry, i) => ({ entry, i, hit: rankEntry(entry, query, rank) }))
@@ -161,18 +160,4 @@ export function readRecentEntries(storage) {
   } catch {
     return [];
   }
-}
-
-/**
- * Splits a name at the typed text for its match to be drawn bold: before, the match and after; the whole as before where it does not hold it.
- * @param {string} label
- * @param {string} query
- * @returns {[string, string, string]}
- */
-export function matchParts(label, query) {
-  const q = normalize(query).trim();
-  const n = normalize(label);
-  const at = q ? n.indexOf(q) : -1;
-  if (at < 0) return [label, '', ''];
-  return [label.slice(0, at), label.slice(at, at + q.length), label.slice(at + q.length)];
 }

@@ -53,14 +53,14 @@
 
 {#snippet editorButton()}
   <!-- The image editor first in Content: framing, turn, look, adjustments and overlay in one place -->
-  <Button icon={ICONS.pencil} data-tip={ta('tip.image.openEditor')} onclick={openImageEditor}>{ta('ui.openImageEditor')}</Button>
+  <Button icon={ICONS.pencil} data-tip={ta('tip.image.openEditor')} onclick={openImageEditor}>{ta('canvas.bar.editImage')}</Button>
 {/snippet}
 
 {#if area === 'content'}
   {@render editorButton()}
   {#snippet imgImage()}
     <Button files={{ accept: 'image/*', onchange: replaceImage }} data-tip={ta('tip.image.change')}>{ta('ui.changeImage')}</Button>
-    <TextRow label={ta('lbl.description')} title={ta('tip.image.alt')} value={selectedBlock.props.alt ?? ''} placeholder={ta('ph.altText')}
+    <TextRow label={ta('lbl.altText')} title={ta('tip.image.alt')} value={selectedBlock.props.alt ?? ''} placeholder={ta('ph.altText')}
       onchange={(e) => setBlockProp('alt', e.target.value)} />
   {/snippet}
   {#snippet imgLink()}
@@ -85,7 +85,7 @@
         onchange={(v) => setBlockProp('fit', v)} />
     </Setting>
     <Setting key="radius" pin="radius">
-      <ChoiceRow label={ta('lbl.radius')} title={ta('tip.image.radius')} value={selectedBlock.props.radius ?? ''}
+      <ChoiceRow label={ta('group.corners')} title={ta('tip.image.radius')} value={selectedBlock.props.radius ?? ''}
         options={[['', ta('common.none')], ['sm', ta('opt.size.sm')], ['md', ta('opt.radius.md')]]}
         onchange={(v) => setBlockProp('radius', v || null)} />
     </Setting>

@@ -227,6 +227,8 @@ const DRAWINGS = {
   // The keys the shortcut sheet draws.
   keyUp: '<path d="M8 12.75L8 3.25M4 7.25L8 3.25 12 7.25"/>',
   keyDown: '<path d="M8 3.25L8 12.75M4 8.75L8 12.75 12 8.75"/>',
+  keyLeft: '<path d="M12.75 8L3.25 8M7.25 4L3.25 8 7.25 12"/>',
+  keyRight: '<path d="M3.25 8L12.75 8M8.75 4L12.75 8 8.75 12"/>',
   keyArrows: '<path d="M8 2L8 6.75M6 4L8 2 10 4"/><path d="M8 14L8 9.25M6 12L8 14 10 12"/><path d="M2 8L6.75 8M4 6L2 8 4 10"/><path d="M14 8L9.25 8M12 6L14 8 12 10"/>',
 };
 

@@ -543,7 +543,6 @@ export default {
     'lbl.posY': 'Posisjon Y',
     'lbl.position': 'Posisjon',
     'lbl.questions': 'Spørsmål',
-    'lbl.radius': 'Avrunding',
     'lbl.recipientFallback': 'Mottakar (fallback)',
     'lbl.saturate': 'Metting',
     'lbl.secondsPerImage': 'Sekund per bilete',

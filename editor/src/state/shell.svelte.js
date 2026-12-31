@@ -24,6 +24,7 @@ import { PAGE_SETTINGS_LAYOUTS, pageSettingsLayoutOf } from '../lib/page-setting
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
+import { settingNamed, lightRow, lightFold } from '../lib/setting-row.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -1255,21 +1256,14 @@ export function effects() {
       const part = want.part ? fold.querySelector(`[data-part="${CSS.escape(want.part)}"]`) : null;
       part?.querySelector(':scope > .top > [aria-expanded="false"]')?.click();
       // A row asked for by its name: the setting that holds the words, or the fold's own row around them, marked as the fold is.
-      const found = want.row ? [...fold.querySelectorAll('.fold-rows *')].filter((el) => (!el.children.length || el.matches('.row-label')) && el.textContent.trim() === want.row) : [];
-      const named = found.find((el) => el.closest('.row-label, .st-name, label, legend')) ?? found[0] ?? null;
-      let row = named?.closest('.setting') ?? named;
-      while (row && !row.classList.contains('setting') && row.parentElement && !row.parentElement.classList.contains('fold-rows')) row = row.parentElement;
+      const row = want.row ? settingNamed(fold, want.row) : null;
       const target = part ?? row ?? fold;
       const bring = () => target.scrollIntoView({ block: row ? 'center' : 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
       if (reducedMotion) bring();
       else setTimeout(bring, 260);
       (part?.querySelector(':scope > .top > [aria-expanded]') ?? fold.querySelector(':scope > summary'))?.focus({ preventScroll: true });
-      fold.classList.add('fold-lit');
-      setTimeout(() => fold.classList.remove('fold-lit'), 1400);
-      if (row) {
-        row.classList.add('row-lit');
-        setTimeout(() => row.classList.remove('row-lit'), 1900);
-      }
+      lightFold(fold);
+      if (row) lightRow(row);
     });
   });
 

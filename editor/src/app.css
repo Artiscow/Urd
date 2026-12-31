@@ -188,8 +188,8 @@
     /* What is open has a thicker border, and what is chosen one with a tick, a worded button's before its words; a row of the search is only marked */
     :is(button, a)[aria-expanded='true'],
     details[open] > summary,
-    :is(button, a, [role='option']):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], .ss-row, .pic, :has(.pic)) { border: 2px solid CanvasText !important; }
-    :is(button, a):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], [aria-label], .gp-cell, .ss-row, .pic, :has(.pic), .menu-line, .card)::before {
+    :is(button, a, [role='option']):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], .found-row, .pic, :has(.pic)) { border: 2px solid CanvasText !important; }
+    :is(button, a):is([aria-pressed='true'], [aria-checked='true'], [aria-selected='true'], [aria-current='true']):not([role='switch'], [aria-label], .gp-cell, .found-row, .pic, :has(.pic), .menu-line, .card)::before {
       content: '' !important;
       position: static !important;
       z-index: auto !important;
@@ -3573,7 +3573,7 @@
   }
 
   /* A pop-up menu's rows (the top bar's, Help's, the search's, a collection's, the «+» list) answer the pointer at once, the root lifting it over the buttons' fade. */
-  :root :is(.tool-pop, .rail-menu, .ss-list, .cm-card, .cm-sub, .cap-pop) :is(button, a):not(:disabled) {
+  :root :is(.tool-pop, .rail-menu, .search-list, .cm-card, .cm-sub, .cap-pop) :is(button, a):not(:disabled) {
     transition: none;
   }
 

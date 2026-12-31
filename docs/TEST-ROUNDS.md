@@ -2,6 +2,26 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.9): the search's list
+
+On a computer:
+
+- [ ] Select a button and press Ctrl+K: under «For the selected button» stand «Change design», «Colours» and «Goes to». Press each in turn: the design picker opens, and the two settings open lit in the button's menu
+- [ ] The same with an image («Edit image», «Corners», «Alt text»), a text, a calendar and a section
+- [ ] The same with each choice in Urd settings under «Where the menu opens»
+- [ ] With nothing selected: «All colours», «Fonts» and «Search title», each opening where it stands
+- [ ] Shift-click two blocks and open the search: no suggestions, only what was opened last and the shared shortcuts
+- [ ] Open something from the search, and open the search again: it stands under «Recent», and nothing stands twice
+- [ ] Type a word: the tab «Pages» ends in the outline «Search text on all pages», a press on it does nothing, and no other tab has it
+- [ ] Left and right arrow, and Tab and Shift+Tab, switch the tabs, also with words typed. Ctrl and Shift with an arrow still move in the words
+- [ ] Open and close the search a few times: no scrollbar shows on the way. In a low window the list scrolls, with its scrollbar there from the start
+- [ ] The pin stands on the marked row alone. Press it: the row stands under «Shared shortcuts» with a filled pin. «Change design» and the settings have none
+
+On a phone and a tablet:
+
+- [ ] Select a text and open the search: its three settings stand there, and a press on one closes the search and opens the setting lit
+- [ ] A shared shortcut has its filled pin, and a press on the pin takes it away
+
 ### Test batch (0.7.43.1.8): the layout by window
 
 On a computer, in a wide window:

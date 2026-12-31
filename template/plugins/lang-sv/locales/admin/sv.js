@@ -585,7 +585,6 @@ export default {
     'lbl.posY': 'Position Y',
     'lbl.position': 'Position',
     'lbl.questions': 'Frågor',
-    'lbl.radius': 'Rundning',
     'lbl.recipientFallback': 'Mottagare (reserv)',
     'lbl.saturate': 'Mättnad',
     'lbl.secondsPerImage': 'Sekunder per bild',

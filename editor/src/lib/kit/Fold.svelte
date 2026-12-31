@@ -77,7 +77,16 @@
     // A row that comes, goes or comes to hold a value of its own is read again; the attribute this pass sets is not watched.
     const watcher = new MutationObserver(apply);
     watcher.observe(node, { childList: true, subtree: true, attributes: true, attributeFilter: ['data-own'] });
-    return () => watcher.disconnect();
+    // A hidden row the search leads to is shown where it stands.
+    const show = (event) => {
+      folds.show(surface, id, nameOf(event.target));
+      apply();
+    };
+    node.addEventListener('row-asked', show);
+    return () => {
+      watcher.disconnect();
+      node.removeEventListener('row-asked', show);
+    };
   }
   const anyExtra = $derived(extraRowsNow.hidden.length + extraRowsNow.shown.length > 0);
 

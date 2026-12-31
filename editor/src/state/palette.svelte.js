@@ -72,7 +72,7 @@ function buildCommands() {
 
   // The pages, the current one left out.
   for (const page of siteState.siteDraft?.pages ?? []) {
-    if (page.id !== pageState.pageId) add(`page:${page.id}`, 'pages', ta('palette.goPage', { title: page.title }), () => pageState.selectPage(page.id), page.path);
+    if (page.id !== pageState.pageId) add(`page:${page.id}`, 'pages', page.title, () => pageState.selectPage(page.id), page.path);
   }
 
   // The sections of this page, by their place and link name, scrolled to in the preview.
@@ -92,7 +92,7 @@ function buildCommands() {
     for (const kind of group.kinds) {
       const def = PALETTE_KINDS[kind];
       if (!def || def.files || def.action) continue;
-      add(`block:${kind}`, 'blocks', ta('palette.insertBlock', { block: ta(def.labelKey) }), () => {
+      add(`block:${kind}`, 'blocks', ta(def.labelKey), () => {
         const block = blocksState.buildBlock(kind);
         if (block) blocksState.requestPlacement(block);
       }, ta(group.labelKey));
@@ -103,7 +103,7 @@ function buildCommands() {
   for (const [id, def] of sectionPresets()) {
     if (def.shop && !shop) continue;
     if (def.pageOnly) continue;
-    add(`section:${id}`, 'sections', ta('palette.insertSection', { name: def.labelKey ? ta(def.labelKey) : def.label }), () => {
+    add(`section:${id}`, 'sections', def.labelKey ? ta(def.labelKey) : def.label, () => {
       const sections = pageState.store?.data.sections ?? [];
       bridgeState.handleAddSection({ index: sections.length, section: def.create() });
     }, def.groupKey ? ta(def.groupKey) : def.group);

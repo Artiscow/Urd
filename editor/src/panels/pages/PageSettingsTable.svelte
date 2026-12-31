@@ -85,7 +85,7 @@
                 {#if footerShown}
                   <td class="pt-c"><Switch checked={!(siteDraft.footer?.hideOn ?? []).includes(p.id)} aria-label={ta('lbl.footerOnPage')} data-tip={ta('tip.pages.footerOnPage')} onchange={(e) => ed.toggleFooterOnPage(p.id, e.target.checked)} /></td>
                 {/if}
-                <td><TextField class="pt-cell" value={metaOf(p.id).searchTitle} placeholder={p.title} aria-label={ta('lbl.searchTitle')} data-tip={ta('tip.seo.searchTitle')} onchange={(e) => ed.setPageMeta(p.id, 'searchTitle', e.target.value)} /></td>
+                <td><TextField class="pt-cell" value={metaOf(p.id).searchTitle} placeholder={p.title} data-search-title={p.id} aria-label={ta('lbl.searchTitle')} data-tip={ta('tip.seo.searchTitle')} onchange={(e) => ed.setPageMeta(p.id, 'searchTitle', e.target.value)} /></td>
                 <td><TextField class="pt-cell pt-wide" value={metaOf(p.id).description} placeholder={ta('pages.noDescription')} aria-label={ta('lbl.seoDescription')} data-tip={ta('tip.seo.description')} onchange={(e) => ed.setPageMeta(p.id, 'description', e.target.value)} /></td>
                 <td class="pt-c"><Switch checked={p.noindex === true} aria-label={ta('lbl.hideFromSearch')} data-tip={ta('tip.seo.hideFromSearch')} onchange={(e) => ed.setPageNoindex(e.target.checked, p.id)} /></td>
                 <!-- Hidden from visitors: hiding a published page asks where its visitors go, so the box shows what stands once that is answered -->

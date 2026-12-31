@@ -1,5 +1,5 @@
 /**
- * What each panel's fold shows while closed, worked out from the editor handle: drawn by the fold, and shown by the search across the site.
+ * What each panel's fold shows while closed, worked out from the editor handle.
  */
 import { ta } from '$engine/i18n.js';
 import { fontChoices } from '$engine/fonts.js';
@@ -106,18 +106,3 @@ export const FOLD_VALUES = {
     terms: (ed) => legalWords(ed, 'terms'),
   },
 };
-
-/**
- * What a fold shows while closed; empty for a fold with no value, or where the site is not read yet.
- * @param {string} panel
- * @param {string} fold
- * @param {object} ed The editor handle
- * @returns {string}
- */
-export function foldValue(panel, fold, ed) {
-  try {
-    return ed?.siteDraft ? (FOLD_VALUES[panel]?.[fold]?.(ed) ?? '') : '';
-  } catch {
-    return '';
-  }
-}
