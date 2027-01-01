@@ -34,6 +34,7 @@
   import { menuSearch } from '../lib/menu-search.js';
   import { linkOf } from '../lib/link-edit.js';
   import Placement from './Placement.svelte';
+  import ComingRows from './ComingRows.svelte';
   import MotionFold from './MotionFold.svelte';
   import { onlyGroup } from '../lib/only-group.js';
   import MenuArea from './MenuArea.svelte';
@@ -244,6 +245,7 @@
     <Setting pin="design" own={designs.read(selectedBlock.props) !== designs.read({})} reset={() => setBlockProp(designs.prop, undefined)}><DesignRow /></Setting>
   {/if}
   <Family area="style" />
+  <ComingRows area="style" />
   <MotionFold />
 {/snippet}
 {#snippet menuPlacement()}
@@ -334,7 +336,7 @@
     <!-- Everything the block has for the phone, narrowed to what is searched for -->
     {#key searching}
       <div class="emenu-cols emenu-stack emenu-tabbed emenu-phone" class:emenu-search={searching} {@attach searching && menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
-        <PinScope away={() => NONE_PINNED} pins={false}>{@render foundPhone()}</PinScope>
+        <PinScope away={() => NONE_PINNED} pins={false}><CapScope forced={() => searching}>{@render foundPhone()}</CapScope></PinScope>
       </div>
     {/key}
   {:else}

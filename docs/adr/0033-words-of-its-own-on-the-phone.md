@@ -1,7 +1,7 @@
 # ADR-0033: Words of its own on the phone
 
 Date: 13 November 2026
-Status: Accepted. Extends the synced mobile model ([ADR-0019](0019-synced-mobile-model.md)), whose per-block override held the placement only, with the words a block says on the phone. Chosen in the design pass of BACKLOG 0.7.3.16 on 13 November 2026. Decision 2 amended 26 December 2026 (the line «Text changes:» for six seconds at every press, and the decision written in plainer words; decided 25 and 26 December 2026 in the check of the whole canvas), earlier text in [amended/](amended/0033-words-of-its-own-on-the-phone.md).
+Status: Accepted. Extends the synced mobile model ([ADR-0019](0019-synced-mobile-model.md)), whose per-block override held the placement only, with the words a block says on the phone. Chosen in the design pass of BACKLOG 0.7.3.16 on 13 November 2026. Decision 4 amended 1 January 2027 (the setting's name), decision 2 amended 26 December 2026 (the line «Text changes:» for six seconds at every press, and the decision written in plainer words; decided 25 and 26 December 2026 in the check of the whole canvas), earlier text in [amended/](amended/0033-words-of-its-own-on-the-phone.md).
 
 ## Context
 
@@ -23,7 +23,7 @@ A published page draws one DOM for the width it is opened at: it chooses the des
    - **Words every screen shares**, a list's entries and a table's cells among them, are written on the page in both places too, and change everywhere. So does a table inside a text, also where that text has words of its own on the phone. The line then has no choice. An image inside a text is the same image in both places and has no line.
    - **The desktop's frame** stays as it is, whatever is typed on a phone or in the Phone view.
 3. **The phone draws its words in the desktop's place, in the editor and on the published page alike.** The words are merged in where a block is drawn, in the phone's viewport only, so the page holds one copy of its words at any width ([ADR-0001](0001-hybrid-editor-model.md), the preview is production).
-4. **The phone's words are marked and have their own way back.** A block with them carries a mark in the phone view, «Words on the phone» among its phone's settings says whether they are the desktop's or its own, and the section's «Blocks in their order» row has a round mark; each way back gives the block the desktop's words in one undo step. The resets of the phone's placement keep them, since they are content the owner wrote, as hiding a block on phones is intent.
+4. **The phone's words are marked and have their own way back.** A block with them carries a mark in the phone view, «Words on phones» among its phone's settings says whether they are the desktop's or its own, and the section's «Blocks in their order» row has a round mark; each way back gives the block the desktop's words in one undo step. The resets of the phone's placement keep them, since they are content the owner wrote, as hiding a block on phones is intent.
 5. **An edit of a block's desktop words under the phone's own flags its section for the mobile review** (ADR-0019 decision 5), naming the block, so the owner sees that the phone's copy may need the same change.
 
 ## Alternatives rejected

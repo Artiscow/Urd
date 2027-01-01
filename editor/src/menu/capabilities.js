@@ -32,6 +32,21 @@ export const CAPABILITIES = [
     },
   },
   {
+    id: 'phone', area: 'placement', icon: 'phone', pins: [],
+    single: { value: (block) => Boolean(block.hideMobile), set: (ed, on) => ed.setBlockHideMobile(on) },
+    inUse: (block, ed) => Boolean(block.hideMobile) !== starts(ed, block, 'hideMobile'),
+    add: (ed, block) => { if (!block.hideMobile) ed.setBlockHideMobile(true); },
+    clear: (ed, block) => ed.setBlockHideMobile(starts(ed, block, 'hideMobile')),
+  },
+  {
+    // Shown on phones only; on the desktop canvas the section's bar lists it.
+    id: 'phoneOnly', area: 'placement', icon: 'phoneOnly', pins: [],
+    single: { value: (block) => Boolean(block.hideDesktop), set: (ed, on) => ed.setBlockHideDesktop(on) },
+    inUse: (block) => Boolean(block.hideDesktop),
+    add: (ed, block) => { if (!block.hideDesktop) ed.setBlockHideDesktop(true); },
+    clear: (ed) => ed.setBlockHideDesktop(false),
+  },
+  {
     id: 'sticky', area: 'placement', icon: 'stick', pins: [],
     inUse: (block) => Boolean(block.sticky),
     add: (ed, block) => ed.mutateBlock(`edit:${block.blockId}`, (b) => { b.sticky = { offset: 16, until: null }; }),
@@ -45,13 +60,6 @@ export const CAPABILITIES = [
     removable: (block, ed) => !block.anchor || spotLinks({ id: block.blockId, name: block.anchor },
       { page: ed.store?.data, pageId: ed.pageId, path: ed.pageEntry?.()?.path ?? '/', site: ed.siteDraft, byName: true }).length === 0,
     clear: (ed) => ed.setBlockAnchor(''),
-  },
-  {
-    id: 'decor', area: 'placement', icon: 'decor', pins: [],
-    single: { value: (block) => Boolean(block.decor), set: (ed, on) => ed.setBlockDecor(on) },
-    inUse: (block, ed) => Boolean(block.decor) !== starts(ed, block, 'decor'),
-    add: (ed, block) => { if (!block.decor) ed.setBlockDecor(true); },
-    clear: (ed, block) => ed.setBlockDecor(starts(ed, block, 'decor')),
   },
 ];
 
@@ -157,11 +165,12 @@ const BY_ID = new Map(CAPABILITIES.map((cap) => [cap.id, cap]));
 /** The capability with this id, or null. */
 export const capability = (id) => BY_ID.get(id) ?? null;
 
-/** Whether the selected block can carry a capability: its type, and what the capability asks of the view; a block that draws nothing has no motion. */
+/** Whether the selected block can carry a capability, by its type and what the capability asks of the view; a block that draws nothing takes no motion or pinning. */
 export function carries(cap, block, ed) {
   if (!cap || !block) return false;
   if (cap.types && !cap.types.includes(block.type)) return false;
   if (cap.id === 'motion' && DRAWS_NOTHING.has(block.type)) return false;
+  if (cap.id === 'sticky' && DRAWS_NOTHING.has(block.type) && !block.sticky) return false;
   return cap.available ? cap.available(block, ed) : true;
 }
 

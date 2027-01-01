@@ -1470,13 +1470,6 @@
     opacity: 0.6;
   }
 
-  /* The Store group's links to the shop's other parts, one under the other */
-  .shop-links {
-    display: grid;
-    justify-items: start;
-    gap: 0.35rem;
-  }
-
   /* A short state beside a field, named by its tooltip */
   .field-note {
     display: inline-flex;
@@ -2467,7 +2460,7 @@
     white-space: nowrap;
   }
 
-  /* A block's width on the phone where it stands in cells, as «Width on the phone» names it */
+  /* A block's width on the phone where it stands in cells, as «Width on phones» names it */
   .pp-cells {
     flex: none;
     padding: 0.05rem 0.35rem;
@@ -2572,7 +2565,7 @@
   }
 
   /* What stands among the rows without being one is as far in as the rows' names are */
-  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows, .entry-body, .emenu-col) > :is(.btn, .toolbar-row, .field-note, .logo-pick, .sample, .mini-label, .shop-links, .palcells, .theme-previews, .error-line, .kit.empty, .entry-image, .words-field, .entry-color) {
+  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows, .entry-body, .emenu-col) > :is(.btn, .toolbar-row, .field-note, .logo-pick, .sample, .mini-label, .palcells, .theme-previews, .error-line, .kit.empty, .entry-image, .words-field, .entry-color) {
     margin-inline: 8px;
   }
 

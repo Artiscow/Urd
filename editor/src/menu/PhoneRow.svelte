@@ -1,22 +1,24 @@
 <script>
-  /* The «Phone» row at the foot of a block's settings: whether the phone has anything of its own, and the way into its settings. */
+  /* The «Phone» row at the foot of a block's settings: what the phone has of its own, and the way into its settings. */
   import { getContext } from 'svelte';
   import Row from '../lib/kit/Row.svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { phoneOwn } from './phone-own.js';
+  import { phoneDesignIn } from './phone-design.js';
+  import { phoneSays } from './shared-rows.js';
   let { onopen } = $props();
   const ed = getContext('urd-editor');
   /** Read again after every change and every undo, since a place in the phone's order is the section's to hold. */
-  const own = $derived.by(() => {
+  const says = $derived.by(() => {
     void ed.edits;
     void ed.restores;
-    return phoneOwn(ed.selectedBlock, ed).length > 0;
+    return phoneSays(ed.selectedBlock, phoneOwn(ed.selectedBlock, ed), phoneDesignIn(ed.selectedBlock, ed.pluginBlocks));
   });
 </script>
 
 <div class="phone-row">
-  <Row bold arrow label={ta('settings.phone.word')} value={ta(own ? 'settings.phone.own' : 'settings.phone.same')} strong={own} onpress={onopen}>
+  <Row bold arrow label={ta('settings.phone.word')} value={says.text ?? ta(says.key, says.params)} onpress={onopen}>
     {#snippet lead()}{@html ICONS.phone}{/snippet}
   </Row>
 </div>

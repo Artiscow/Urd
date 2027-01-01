@@ -16,12 +16,14 @@
   const selectedBlock = $derived(ed.selectedBlock);
   const { setBlockProp, setBlockProps } = ed;
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
+  /** What a row the phone cannot have of its own says there (MenuArea.svelte). */
+  const menuArea = getContext('menu-area');
   let { area } = $props();
 </script>
 
 {#if area === 'content'}
   {#snippet countdownTarget()}
-    <Row over label={ta('lbl.countdownTarget')} title={ta('tip.countdown.target')}>
+    <Row over label={ta('lbl.countdownTarget')} title={ta('tip.countdown.target')} value={menuArea?.shared}>
       <DatePicker value={selectedBlock.props.target ?? ''} time onchange={(v) => setBlockProp('target', v)} title={ta('tip.countdown.target')} />
     </Row>
     <TextRow label={ta('lbl.countdownDone')} title={ta('tip.countdown.done')} value={selectedBlock.props.doneText ?? ''}

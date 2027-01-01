@@ -257,6 +257,8 @@ function syncSelectedBlock() {
     // The pointer effect the section gives the block while it has none of its own; '' for none, and a decor block takes none.
     blocksHoverType: !block.decor && section?.blocksHover?.type ? section.blocksHover.type : '',
     sticky: block.sticky ? copyJSON(block.sticky) : null,
+    // Whether the section's blocks come in one after another, which a block that shows at once is left out of.
+    oneByOne: section?.animation?.type === 'stagger',
   };
 }
 
@@ -1721,7 +1723,23 @@ function testPayment() {
 let pageSearch = false;
 
 /**
- * Opens the page that holds a block of the type, the open page first, then the pages in the Pages panel's order; the status line says when none does.
+ * The first page that holds a block of the type, and its section: the open page first, then the pages in the Pages panel's order.
+ * @param {string} type
+ * @returns {Promise<{ entry: object, section: object } | null>}
+ */
+async function pageWith(type) {
+  const entries = siteState.siteDraft.pages ?? [];
+  const here = entries.find((p) => p.id === pageId);
+  for (const entry of [here, ...entries.filter((p) => p !== here)].filter(Boolean)) {
+    const page = entry.id === pageId ? store?.data : await readPageDraft(entry);
+    const section = (page?.sections ?? []).find((s) => (s.blocks ?? []).some((b) => b.type === type));
+    if (section) return { entry, section };
+  }
+  return null;
+}
+
+/**
+ * Opens the page that holds a block of the type; the status line says when none does.
  * @param {string} type
  */
 async function openPageWith(type) {
@@ -1729,19 +1747,15 @@ async function openPageWith(type) {
   pageSearch = true;
   try {
     await pageLoading;
-    const sectionWith = (page) => (page?.sections ?? []).find((s) => (s.blocks ?? []).some((b) => b.type === type)) ?? null;
-    const entries = siteState.siteDraft.pages ?? [];
-    const here = entries.find((p) => p.id === pageId);
-    for (const entry of [here, ...entries.filter((p) => p !== here)].filter(Boolean)) {
-      const section = sectionWith(entry.id === pageId ? store?.data : await readPageDraft(entry));
-      if (!section) continue;
-      blockMenu = null;
-      selectedBlock = null;
-      if (entry.id === pageId) previewState.bridge?.sendScrollSection(section.id);
-      else await selectPage(entry.id);
+    const found = await pageWith(type);
+    if (!found) {
+      shellState.setStatus(ta(type === 'checkout' ? 'status.noCheckoutPage' : 'status.noShopPage'));
       return;
     }
-    shellState.setStatus(ta(type === 'checkout' ? 'status.noCheckoutPage' : 'status.noShopPage'));
+    blockMenu = null;
+    selectedBlock = null;
+    if (found.entry.id === pageId) previewState.bridge?.sendScrollSection(found.section.id);
+    else await selectPage(found.entry.id);
   } finally {
     pageSearch = false;
   }
@@ -2020,6 +2034,7 @@ export const pageState = {
   readPagePublished,
   checkoutPage,
   openPageWith,
+  pageWith,
   testPayment,
   patchPageDraft,
   addGalleryImages,

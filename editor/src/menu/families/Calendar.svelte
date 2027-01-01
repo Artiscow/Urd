@@ -26,7 +26,8 @@
   import Fold from '../../lib/kit/Fold.svelte';
   import AddedGroup from '../../lib/kit/AddedGroup.svelte';
   import Button from '../../lib/kit/Button.svelte';
-  import Link from '../../lib/kit/Link.svelte';
+  import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
+  import { placeWords } from '../../lib/destinations.js';
   import { CAL_GRID_VIEWS, calShowsWeek } from '../capabilities.js';
   import { calDesign, calView, calOptionDefs, calOptions, calOptionShown, calStripe, calHasExcerpt, calDescription, calSwitcherViews, CAL_SWITCH_VIEWS, CAL_SWITCH_WEEKS, CAL_SWITCH_MONTHS, CAL_FIELDS, CAL_SIZE, calHasTextOverrides, calResetTexts, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
   import { fontChoices } from '$engine/fonts.js';
@@ -219,7 +220,7 @@
   {#if !siteCalendars().length}
     <span class="field-note">{ta('calendar.siteSourcesNone')}</span>
   {/if}
-  <Link onclick={() => ed.openPanel('site', { calendars: true })}>{ta('calendar.editSiteCalendars')}</Link>
+  <PanelLinkRow label={ta('group.siteCalendars')} to={placeWords('site', ta)} onclick={() => ed.openPanel('site', { calendars: true })} />
   {/snippet}
   {#snippet calViewGroup()}
   <!-- A design with a view of its own fixes the view -->

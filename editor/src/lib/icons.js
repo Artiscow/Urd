@@ -10,8 +10,8 @@ const from = (names) => Object.fromEntries(Object.entries(names).map(([key, name
 
 /** The capabilities' drawings (menu/capabilities.js) on their cards and in the add list. */
 export const CAP_ICONS = from({
-  play: 'play', notice: 'notice', buttons: 'button', motion: 'motion', box: 'box', phoneOnly: 'phoneOnly',
-  stick: 'stick', link: 'link', decor: 'decor', views: 'calendarList', clock: 'clock', filter: 'filter', signup: 'signup',
+  play: 'play', notice: 'notice', buttons: 'button', motion: 'motion', box: 'box', phone: 'phoneHidden', phoneOnly: 'phoneOnly',
+  stick: 'stick', link: 'link', views: 'calendarList', clock: 'clock', filter: 'filter', signup: 'signup',
   type: 'type', stripes: 'stripes', palette: 'palette',
 });
 
@@ -25,7 +25,7 @@ export const ICONS = from({
   foldRight: 'foldRight', foldToggle: 'foldToggle', awayLeft: 'awayLeft', awayRight: 'awayRight', cross: 'close', plus: 'plus', minus: 'minus', check: 'check', up: 'up', down: 'down',
   right: 'right', kebab: 'more', grip: 'grip',
   // The tools.
-  designs: 'designs', copy: 'copy', stack: 'stack', phone: 'phone', shuffle: 'shuffle', pencil: 'pencil', undo: 'undo', redo: 'redo',
+  designs: 'designs', copy: 'copy', stack: 'stack', phone: 'phone', shuffle: 'shuffle', play: 'play', pencil: 'pencil', undo: 'undo', redo: 'redo',
   search: 'search', searchOff: 'searchOff', text: 'text', home: 'home', eye: 'eye', eyeOff: 'eyeOff', rotateLeft: 'rotateLeft',
   rotateRight: 'rotateRight', flipX: 'flipX', flipY: 'flipY', redirect: 'redirect', paste: 'paste', warn: 'warn', alert: 'alert', clock: 'clock', foldPill: 'foldPill',
   pin: 'pin', pinOn: 'pinOn', unpin: 'unpinBlock', livePhone: 'livePhone', layoutFoot: 'layoutFoot', layoutSide: 'layoutSide', scrollTogether: 'scrollTogether', liveFloat: 'liveFloat',

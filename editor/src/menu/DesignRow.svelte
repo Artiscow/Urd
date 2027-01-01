@@ -4,24 +4,27 @@
   import PictureRow from '../lib/kit/PictureRow.svelte';
   import LookChoice from '../lib/kit/LookChoice.svelte';
   import { ta } from '$engine/i18n.js';
-  import { blockDesigns, phoneDesignName, phoneDesignOf, pictureList, SAME_DESIGN } from '../lib/design-sources.js';
+  import { phoneDesignIn } from './phone-design.js';
+  import { blockDesigns, phoneDesignOf, pictureList, SAME_DESIGN } from '../lib/design-sources.js';
   const ed = getContext('urd-editor');
-  let { phone = false } = $props();
+  let { phone = false, aside = undefined } = $props();
   const block = $derived(ed.selectedBlock);
   const designs = $derived(blockDesigns(block.type, ed.pluginBlocks));
-  const value = $derived(!designs ? '' : phone ? phoneDesignName(designs, block.props) : designs.name(designs.read(block.props)));
-  /** The chosen design's picture: the phone's own where a phone design is chosen, the design's where the phone keeps it. */
+  /** The phone design's name, '' while the phone keeps the block's own design. */
+  const own = $derived(phone && designs ? phoneDesignIn(block, ed.pluginBlocks) : '');
+  const value = $derived(!designs ? '' : phone ? own || ta('settings.phone.same') : designs.name(designs.read(block.props)));
+  /** The chosen design's picture, and none where the phone keeps the block's own design. */
   const picture = $derived.by(() => {
     if (!designs) return '';
     const id = designs.read(block.props);
     if (!phone) return designs.picture?.(id) ?? '';
     const phoneId = phoneDesignOf(designs, block.props);
-    return (phoneId === SAME_DESIGN ? designs.picture?.(id) : designs.phonePicture?.(phoneId)) ?? '';
+    return (phoneId === SAME_DESIGN ? '' : designs.phonePicture?.(phoneId)) ?? '';
   });
 </script>
 
 {#if phone}
-  <PictureRow label={ta('lbl.phoneDesign')} {value} {picture} title={ta('tip.picker.phoneDesign')} onclick={ed.openBlockPhonePicker} />
+  <PictureRow label={ta('lbl.phoneDesign')} {value} strong={Boolean(own)} {picture} {aside} onclick={ed.openBlockPhonePicker} />
 {:else}
   <LookChoice label={ta('lbl.design')} {value} {picture} title={ta('tip.picker.design')} current={designs?.read(block.props) ?? null}
     designs={designs ? () => pictureList(designs) : null} onpick={(id) => ed.setBlockProp(designs.prop, id)} onopen={ed.openBlockDesignPicker} />

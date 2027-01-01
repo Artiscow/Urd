@@ -189,6 +189,8 @@
       folds.set(surface, id, true);
     }
   });
+  /** What the group says beside its name while it stands open, as that a phone shares it with the desktop. */
+  const note = $derived(inMenu ? area.note?.(id) ?? '' : '');
   const groupReset = $derived(group ? group.reset : reset);
   /** Whether the small window's head holds this fold's way back. */
   const inHead = $derived(head?.only === `fold:${id}`);
@@ -220,10 +222,11 @@
       if (folded) folds.set(surface, id, e.currentTarget.open);
     }}>
     <!-- A fold the owner opens by its heading is followed into view as it opens (lib/follow-open.js); one opened by a tool of the bar is not -->
-    <FoldRow data-tip={tip} value={isOpen ? '' : value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }} end={canReset && isOpen ? resetRoom : undefined} {below} class={twice ? 'one-line' : ''} bind:el={headEl}>{title}{#if mark}<span class="fold-mark">{@render mark()}</span>{/if}</FoldRow>
+    <FoldRow data-tip={tip} value={isOpen ? note : value} onclick={(e) => { const fold = e.currentTarget.parentElement; if (!fold.open && !fold.closest('.emenu-search')) followOpen(fold); }} end={canReset && isOpen ? resetRoom : undefined} below={below || Boolean(note && isOpen && canReset)} class={twice ? 'one-line' : ''} bind:el={headEl}>{title}{#if mark}<span class="fold-mark">{@render mark()}</span>{/if}</FoldRow>
     {#if canReset && twice}<span class="fold-reset" bind:offsetWidth={resetWide}><ResetTwice quiet label={ta('menu.reset')} again={twice.again} done={twice.done} onreset={groupReset} onundo={twice.undo} /></span>
     {:else if canReset}<Link plain class="fold-reset" onclick={() => pressThenHome(groupReset, () => headEl)}>{ta('menu.reset')}</Link>{/if}
     <div class="fold-rows" {@attach extraRows}>
+      {#if note && !folded}<p class="fold-note">{note}</p>{/if}
       {@render children()}
       {#each placedNames as name (name)}
         {@const row = placedRows.get(name)}
@@ -291,6 +294,15 @@
     margin: -4px 0 -4px 8px;
     vertical-align: middle;
     font-weight: 400;
+  }
+
+  .fold-note {
+    margin: 0;
+    padding: 0 8px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    color: var(--urd-color-quiet);
   }
 
   .reset-room {

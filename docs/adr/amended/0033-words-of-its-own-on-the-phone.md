@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0033](../0033-words-of-its-own-on-the-phone.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-01
+
+Decision 4 amended 1 January 2027 (the setting's name, without an article).
+
+4. **The phone's words are marked and have their own way back.** A block with them carries a mark in the phone view, «Words on the phone» among its phone's settings says whether they are the desktop's or its own, and the section's «Blocks in their order» row has a round mark; each way back gives the block the desktop's words in one undo step. The resets of the phone's placement keep them, since they are content the owner wrote, as hiding a block on phones is intent.
+
 ## Until 2026-12-26
 
 Decision 2 amended 26 December 2026 (the line «Text changes:» for six seconds at every press, and the decision written in plainer words; decided 25 and 26 December 2026 in the check of the whole canvas).

@@ -5,6 +5,7 @@
   import Button from '../../lib/kit/Button.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
+  import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
@@ -12,6 +13,7 @@
   import ListEditor from '../../lib/kit/ListEditor.svelte';
   import TextField from '../../lib/kit/TextField.svelte';
   import { ta } from '$engine/i18n.js';
+  import { placeWords } from '../../lib/destinations.js';
   import { paymentsOf, standardPayments, anyProvider, currencyWord, CARD_PROVIDERS } from '$engine/shop.js';
   import { makeGroupHelpers } from '../groups.js';
   import ShopLinks from '../ShopLinks.svelte';
@@ -103,7 +105,7 @@
     <Setting key="seller">
       <SwitchRow label={ta('lbl.checkoutSeller')} title={ta('tip.checkout.seller')} checked={selectedBlock.props.seller !== false} onchange={(on) => setBlockProp('seller', on)} />
     </Setting>
-    <Button onclick={() => ed.openPanel('legal', { fold: 'who' })}>{ta('ui.editSiteContact')}</Button>
+    <PanelLinkRow label={ta('group.siteContact')} to={placeWords('legal', ta)} onclick={() => ed.openPanel('legal', { fold: 'who' })} />
   {/snippet}
   <Fold id="checkout-order" title={ta('group.order')} value={selectedBlock.props.recipient || selectedBlock.props.endpoint || ta('common.none')} group={groupOf('checkout-order', { currency: 'kr' })}>{@render checkoutOrder()}</Fold>
   <Fold id="checkout-payment" title={ta('group.payment')} value={paymentValue} group={groupOf('checkout-payment', { payments: standardPayments(selectedBlock.props) })}>{@render checkoutPayment()}</Fold>

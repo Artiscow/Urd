@@ -66,11 +66,11 @@ test('with no tab open the arrows start from the first one, the Tab stop', () =>
   assert.deepEqual([...row.matchAll(/tabindex="(-?\d)"/g)].map((m) => m[1]), ['0', '-1']);
 });
 
-test('a press on «Phone» brings the phone\'s settings in the tabs\' place, and the phone\'s rows stand nowhere else', () => {
+test('a press on «Phone» brings the phone\'s settings in the tabs\' place, and a tab holds of them only the two choices of hiding, by their names at Placement\'s foot', () => {
   const before = settings(block());
   menu.phoneFor = 'b1';
   const open = settings(block());
-  for (const key of ['lbl.phoneSize', 'lbl.phonePlacement', 'lbl.phoneWidth', 'lbl.phoneHeight', 'lbl.phoneOnly']) {
+  for (const key of ['lbl.phoneSize', 'lbl.phonePlacement', 'lbl.phoneWidth', 'lbl.phoneHeight', 'lbl.hideMobile', 'lbl.phoneOnly']) {
     assert.ok(open.includes(key), `${key} in the phone's settings`);
     assert.ok(!before.includes(key), `${key} in no tab`);
   }
@@ -86,13 +86,15 @@ test('a block hidden on phones has its two switches there alone', () => {
   assert.ok(draw(PhoneSettings, block()).includes('lbl.phonePlacement'));
   const gallery = draw(PhoneSettings, block('gallery', { hideMobile: true }));
   assert.ok(gallery.includes('lbl.phoneDesign') && !gallery.includes('lbl.phonePlacement'), 'the design drawn wherever it is narrow stays');
-  assert.ok(draw(PhoneSettings, block('calendar', { hideMobile: true })).includes('calendar.phoneView'));
+  assert.ok(draw(PhoneSettings, block('calendar', { hideMobile: true })).includes('lbl.phoneDesign'));
 });
 
 test('the settings a motion and a pinned block have on the phone stand in the phone\'s settings while the block has them', () => {
   const moving = { animation: { type: 'fade-in', props: {} }, sticky: { offset: 16, until: null } };
   assert.ok(['lbl.entranceMobile', 'lbl.stickyPhone'].every((key) => draw(PhoneSettings, block('text', moving)).includes(key)));
-  assert.ok(['lbl.entranceMobile', 'lbl.stickyPhone'].every((key) => !draw(PhoneSettings, block()).includes(key) && !settings(block('text', moving)).includes(key)));
+  assert.ok(['lbl.entranceMobile', 'lbl.stickyPhone'].every((key) => !draw(PhoneSettings, block()).includes(key)));
+  menu.tab = 'placement';
+  assert.ok(['lbl.entranceMobile', 'lbl.stickyPhone'].every((key) => settings(block('text', moving)).includes(key)), 'and in the motion\'s and the pinning\'s own groups');
   assert.ok(!draw(PhoneSettings, block('text', { sticky: { offset: 0, mode: 'screen' } })).includes('lbl.stickyPhone'), 'one docked to the screen docks on every screen');
 });
 
@@ -101,8 +103,8 @@ test('what a block has of its own for the phone, and the word the row says', () 
   assert.deepEqual(phoneOwn(block(), ed), []);
   assert.deepEqual(phoneOwn(block('shape', { hideMobile: true }), ed), [], 'a shape starts hidden');
   assert.deepEqual(phoneOwn(block('shape'), ed), ['hide'], 'so one that is shown is its own');
-  assert.deepEqual(phoneOwn(block('text', { phoneSize: 1.3, phoneWords: true, phoneHeight: 80 }), ed), ['size', 'words', 'height']);
-  assert.deepEqual(phoneOwn(block('text', { hideDesktop: true, mobileRow: 0, phoneCells: { col: 1, cols: 4 }, phoneHeight: 80, props: { phoneDesign: 'long' } }), ed), ['only', 'design', 'place'], 'one pinned to a row has no width or height of its own');
+  assert.deepEqual(phoneOwn(block('text', { phoneSize: 1.3, phoneWords: true, phoneHeight: 80 }), ed), ['size', 'height', 'words']);
+  assert.deepEqual(phoneOwn(block('text', { hideDesktop: true, mobileRow: 0, phoneCells: { col: 1, cols: 4 }, phoneHeight: 80, props: { phoneDesign: 'long' } }), ed), ['only', 'place', 'design'], 'one pinned to a row has no width or height of its own');
   assert.deepEqual(phoneOwn(block('text', { phoneCells: { col: 1, cols: 4 } }), ed), ['width']);
   assert.deepEqual(phoneOwn(block('shape', { hideMobile: true, phoneSize: 1.3, sticky: { phone: true } }), ed), [], 'nothing behind the row where the block is hidden');
   assert.deepEqual(phoneOwn(block('text', { sticky: { phone: true, mode: 'screen' } }), ed), [], 'one docked to the screen');
@@ -113,7 +115,8 @@ test('what a block has of its own for the phone, and the word the row says', () 
   assert.deepEqual(phoneOwn(block('text', { entranceMobile: false }), ed), [], 'an entrance switch without an entrance');
   assert.deepEqual(phoneOwn(block('text', { entranceMobile: false, animation: { type: 'fade-in', props: {} }, sticky: { phone: true } }), ed), ['sticky', 'motion']);
   assert.match(draw(PhoneRow, block(), { onopen: noop }), /settings\.phone\.same/);
-  assert.match(draw(PhoneRow, block('text', { phoneSize: 1.3 }), { onopen: noop }), /settings\.phone\.own/);
+  assert.match(draw(PhoneRow, block('text', { phoneSize: 1.3 }), { onopen: noop }), /phone\.own\.size/);
+  assert.match(draw(PhoneRow, block('gallery', { props: { view: 'grid', phoneDesign: 'ribbon' } }), { onopen: noop }), /gallery\.view\.ribbon|opt\.\w+\.ribbon|ibbon/, 'a phone design by its name');
 });
 
 test('the head says what a change reaches, and names the way back from the phone\'s settings', () => {

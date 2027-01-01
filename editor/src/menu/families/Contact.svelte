@@ -1,11 +1,12 @@
 <script>
   /* The contact block in the element menu: which of the Legal panel's contact details it shows, its design, the save button and the phone bar. */
   import { getContext } from 'svelte';
-  import Button from '../../lib/kit/Button.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
+  import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import { ta } from '$engine/i18n.js';
+  import { placeWords } from '../../lib/destinations.js';
   import { CONTACT_PARTS, contactDesign } from '$engine/contact-model.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
@@ -44,13 +45,13 @@
         <SwitchRow label={ta(`contactPart.${part}`)} title={ta('tip.contact.part')} checked={shown.has(part)} onchange={(on) => togglePart(part, on)} />
       </Setting>
     {/each}
-    <Button onclick={editDetails}>{ta('ui.editSiteContact')}</Button>
     <!-- The map design's map: behind a cover until a visitor presses it, or with the page -->
     {#if design.geo}
       <Setting key="askFirst">
         <SwitchRow label={ta('lbl.embedAskFirst')} title={ta('tip.embed.askFirst')} checked={selectedBlock.props.askFirst !== false} onchange={(on) => setBlockProp('askFirst', on)} />
       </Setting>
     {/if}
+    <PanelLinkRow label={ta('group.siteContact')} to={placeWords('legal', ta)} onclick={editDetails} />
   {/snippet}
   <Fold id="contact-parts" defaultOpen title={ta('group.siteContact')} value={String(shown.size)}
     group={groupOf('contact-parts', { parts: DEFAULT_PARTS, askFirst: true })}>{@render contactParts()}</Fold>

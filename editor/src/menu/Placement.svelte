@@ -1,8 +1,8 @@
 <script>
-  /* Placement: how the block sits on the page, its frame, its size and fit, and its name for links; the pinning and the decor are capabilities (ADR-0031). */
+  /* Placement: the block's frame, size, height and fit, the same rows in the same order on every block, then what comes later and the capabilities (ADR-0031). */
   import { getContext } from 'svelte';
   import AddedGroup from '../lib/kit/AddedGroup.svelte';
-  import Fold from '../lib/kit/Fold.svelte';
+  import GroupHead from '../lib/kit/GroupHead.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
@@ -10,20 +10,24 @@
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
   import NumberRow from '../lib/kit/NumberRow.svelte';
   import NumberField from '../lib/kit/NumberField.svelte';
-  import SubHeading from '../lib/kit/SubHeading.svelte';
+  import ComingRows from './ComingRows.svelte';
   import FitMin from './FitMin.svelte';
   import SizeBounds from './SizeBounds.svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { FIT_BY_WIDTH, FOLLOWS_CONTENT, SIZE, SIZE_BY_FRAME, DRAWS_NOTHING, blockSize, sizeRange } from '$engine/push-model.js';
   import { DOCK_OPTIONS } from './options.js';
+  import { heightGiven } from './shared-rows.js';
   import AnchorField from '../lib/AnchorField.svelte';
   import { blockWords } from '$engine/anchor-model.js';
   import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const sections = $derived(ed.sections);
-  const { setBlockAnchor, mutateBlock, setBlockFrame, setBlockFit, setBlockSize, setBlockHeightMode, setBlockHeightAlign, canStretch, designWidth } = ed;
+  const { setBlockAnchor, mutateBlock, setBlockFrame, setBlockFit, setBlockSize, setBlockHeightMode, setBlockHeightAlign, setBlockDecor, setStickyPhone, canStretch, designWidth } = ed;
+  /** Whether the block's type starts as decor, as the shapes do, and whether this block is set otherwise. */
+  const decorStarts = $derived(Boolean(ed.blockStarts(selectedBlock.type, 'decor')));
+  const ownDecor = $derived(Boolean(selectedBlock.decor) !== decorStarts);
   /** The frame's numbers as their fields show them. */
   const FRAME_NUMBERS = [
     { key: 'x', letter: 'X', unit: '%', step: 0.5, decimals: 2, tip: 'tip.frame.x' },
@@ -78,53 +82,58 @@
 {/snippet}
 {#snippet menuSticky()}
   <AddedGroup id="sticky">
-    <!-- The pinning and its settings, one setting row whose switch is its own way back -->
-    <Setting own={Boolean(selectedBlock.sticky)} reset={() => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.sticky = null; })}>
-      <SwitchRow label={ta('lbl.sticky')} title={ta('tip.sticky')} checked={Boolean(selectedBlock.sticky)}
-        onchange={(on) => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => {
-          b.sticky = on ? { offset: 16, until: null } : null;
-        })} />
-      {#if selectedBlock.sticky}
-        <Setting own={(selectedBlock.sticky.mode ?? 'scroll') !== 'scroll'} reset={() => setSticky({ mode: undefined })}>
-          <DropdownRow label={ta('lbl.stickyMode')} title={ta('tip.stickyMode')} value={selectedBlock.sticky.mode ?? 'scroll'}
-            options={[['scroll', ta('opt.sticky.modeScroll')], ['screen', ta('opt.sticky.modeScreen')]]}
-            onchange={(v) => setSticky({ mode: v })} />
+    {#if selectedBlock.sticky}
+      <Setting own={(selectedBlock.sticky.mode ?? 'scroll') !== 'scroll'} reset={() => setSticky({ mode: undefined })}>
+        <DropdownRow label={ta('lbl.stickyMode')} title={ta('tip.stickyMode')} value={selectedBlock.sticky.mode ?? 'scroll'}
+          options={[['scroll', ta('opt.sticky.modeScroll')], ['screen', ta('opt.sticky.modeScreen')]]}
+          onchange={(v) => setSticky({ mode: v })} />
+      </Setting>
+      {#if selectedBlock.sticky.mode !== 'screen'}
+        <!-- One docked to the screen docks on every screen -->
+        <Setting own={selectedBlock.sticky.phone === true} reset={() => setStickyPhone(false)}>
+          <SwitchRow label={ta('lbl.stickyPhone')} title={ta('tip.stickyPhone')} checked={selectedBlock.sticky.phone === true} onchange={(on) => setStickyPhone(on)} />
         </Setting>
-        <!-- The offset applies only to the edges the block is docked to, so with both axes centred it has no effect and is hidden. -->
-        {#if selectedBlock.sticky.mode !== 'screen' || (selectedBlock.sticky.dock ?? 'bottom-right') !== 'middle-center'}
-          <Setting own={(selectedBlock.sticky.offset ?? 16) !== 16} reset={() => setSticky({ offset: 16 })}>
-            <NumberRow label={ta(selectedBlock.sticky.mode === 'screen' ? 'lbl.stickyEdge' : 'lbl.stickyOffset')} title={ta(selectedBlock.sticky.mode === 'screen' ? 'tip.stickyEdge' : 'tip.stickyOffset')}
-              value={selectedBlock.sticky.offset ?? 16} min={0} max={400} unit="px" onchange={(offset) => setSticky({ offset })} />
-          </Setting>
-        {/if}
-        {#if selectedBlock.sticky.mode === 'screen'}
-          <Setting own={(selectedBlock.sticky.dock ?? 'bottom-right') !== 'bottom-right'} reset={() => setSticky({ dock: undefined })}>
-            <DropdownRow label={ta('lbl.stickyDock')} title={ta('tip.stickyDock')} value={selectedBlock.sticky.dock ?? 'bottom-right'}
-              options={DOCK_OPTIONS.map(([v, key]) => [v, ta(key)])}
-              onchange={(v) => setSticky({ dock: v })} />
-          </Setting>
-        {:else}
-          <Setting own={selectedBlock.sticky.until != null} reset={() => setSticky({ until: null })}>
-            <DropdownRow label={ta('lbl.stickyUntil')} title={ta('tip.stickyUntil')} value={selectedBlock.sticky.until ?? ''}
-              options={stickyUntilOptions()}
-              onchange={(v) => setSticky({ until: v || null })} />
-          </Setting>
-        {/if}
       {/if}
-    </Setting>
+      <!-- The offset applies only to the edges the block is docked to, so with both axes centred it has no effect and is hidden. -->
+      {#if selectedBlock.sticky.mode !== 'screen' || (selectedBlock.sticky.dock ?? 'bottom-right') !== 'middle-center'}
+        <Setting own={(selectedBlock.sticky.offset ?? 16) !== 16} reset={() => setSticky({ offset: 16 })}>
+          <NumberRow label={ta(selectedBlock.sticky.mode === 'screen' ? 'lbl.stickyEdge' : 'lbl.stickyOffset')} title={ta(selectedBlock.sticky.mode === 'screen' ? 'tip.stickyEdge' : 'tip.stickyOffset')}
+            value={selectedBlock.sticky.offset ?? 16} min={0} max={400} unit="px" onchange={(offset) => setSticky({ offset })} />
+        </Setting>
+      {/if}
+      {#if selectedBlock.sticky.mode === 'screen'}
+        <Setting own={(selectedBlock.sticky.dock ?? 'bottom-right') !== 'bottom-right'} reset={() => setSticky({ dock: undefined })}>
+          <DropdownRow label={ta('lbl.stickyDock')} title={ta('tip.stickyDock')} value={selectedBlock.sticky.dock ?? 'bottom-right'}
+            options={DOCK_OPTIONS.map(([v, key]) => [v, ta(key)])}
+            onchange={(v) => setSticky({ dock: v })} />
+        </Setting>
+      {:else}
+        <Setting own={selectedBlock.sticky.until != null} reset={() => setSticky({ until: null })}>
+          <DropdownRow label={ta('lbl.stickyUntil')} title={ta('tip.stickyUntil')} value={selectedBlock.sticky.until ?? ''}
+            options={stickyUntilOptions()}
+            onchange={(v) => setSticky({ until: v || null })} />
+        </Setting>
+      {/if}
+    {:else}
+      <!-- The group without its pinning, as an undo leaves it and as the search draws it: the switch that turns it on -->
+      <Setting own={false}>
+        <SwitchRow label={ta('lbl.sticky')} title={ta('tip.sticky')} checked={false} onchange={() => mutateBlock(`edit:${selectedBlock.blockId}`, (b) => { b.sticky = { offset: 16, until: null }; })} />
+      </Setting>
+    {/if}
   </AddedGroup>
 {/snippet}
-{#snippet menuFrame()}
-  <SubHeading text={ta('lbl.desktopPlacement')} />
-  <!-- The frame's six numbers, two on a line, each told by its letter or its mark -->
+<!-- The frame's six numbers, two on a line, each told by its letter or its mark; the height is grey while something else sets it -->
+<div class="frame" role="group" aria-label={ta('group.frame')} data-fold="frame">
+  <GroupHead name={ta('group.frame')} />
   <div class="numbers">
     {#each FRAME_NUMBERS as { key, letter, icon, unit, step = 1, decimals = 0, min, none = 0, tip } (key)}
-      <NumberField wide {letter} {icon} {unit} {step} {decimals} {min} label={ta(`frame.${key}`)} title={ta(tip)} value={selectedBlock.frame[key] ?? none} onchange={(v) => setBlockFrame(key, v)} />
+      <NumberField wide {letter} {icon} {unit} {step} {decimals} {min} label={ta(`frame.${key}`)} title={ta(tip)} value={selectedBlock.frame[key] ?? none} disabled={key === 'h' && heightGiven(selectedBlock)} onchange={(v) => setBlockFrame(key, v)} />
     {/each}
   </div>
-{/snippet}
-
-<!-- The height, the size and the narrow-screen fit stand open; the frame is a group, and the capabilities' cards follow it -->
+</div>
+{#if !SIZE_BY_FRAME.has(selectedBlock.type)}
+  {@render menuSize()}
+{/if}
 {#if FOLLOWS_CONTENT.has(selectedBlock.type)}
   <!-- The height (ADR-0025 decision 3): the box is the content's, or the block's own with the content placed in it, which stands in the height's row -->
   <Setting own={selectedBlock.height?.mode === 'own'} reset={() => setBlockHeightMode('content')}>
@@ -140,9 +149,6 @@
     {/if}
   </Setting>
 {/if}
-{#if !SIZE_BY_FRAME.has(selectedBlock.type)}
-  {@render menuSize()}
-{/if}
 {#if !DRAWS_NOTHING.has(selectedBlock.type)}
   {@render menuFit()}
 {/if}
@@ -156,14 +162,26 @@
     <span class="field-note" data-tip={ta('menu.anchorHiddenMobile')}><i class="note-dot"></i>{ta('lbl.hideMobile')}</span>
   {/if}
 {/snippet}
-<!-- The frame's numbers on the desktop, a group of their own -->
-<Fold id="frame" title={ta('group.placement')} value={`${selectedBlock.frame.w} % × ${selectedBlock.frame.h}`}>{@render menuFrame()}</Fold>
-<!-- The capabilities of Placement, after its core rows; showing at once is one switch (menu/capabilities.js `single`) -->
+{#if (selectedBlock.oneByOne || ownDecor) && !DRAWS_NOTHING.has(selectedBlock.type)}
+  <!-- Where the section's blocks come in one after another, and on a block that holds another value than its type starts with -->
+  <Setting own={ownDecor} reset={() => setBlockDecor(decorStarts)}>
+    <SwitchRow label={ta('lbl.showsAtOnce')} checked={selectedBlock.decor} onchange={(on) => setBlockDecor(on)} />
+  </Setting>
+{/if}
+<ComingRows area="placement" />
+<!-- The capabilities of Placement, whose names stand at its foot -->
+<AddedGroup id="phone" />
+<AddedGroup id="phoneOnly" />
 {@render menuSticky()}
 <AddedGroup id="link-target">{@render menuTarget()}</AddedGroup>
-<AddedGroup id="decor" />
 
 <style>
+  .frame {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+
   .numbers {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

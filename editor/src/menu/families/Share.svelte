@@ -1,7 +1,7 @@
 <script>
   /* The links block's (type id share) Content and Design areas in the element menu. */
   import { getContext } from 'svelte';
-  import Button from '../../lib/kit/Button.svelte';
+  import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
@@ -10,6 +10,7 @@
   import Fold from '../../lib/kit/Fold.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
+  import { placeWords } from '../../lib/destinations.js';
   import { makeId } from '$engine/sections/presets.js';
   import { iconSvg } from '$engine/icons.js';
   import { iconName } from '../../lib/icons.js';
@@ -54,9 +55,11 @@
             {#snippet lead()}<span class="footer-soc-preview" aria-hidden="true">{#if link.image}<img src={link.image} alt="">{:else}{@html iconSvg(link.icon) || ''}{/if}</span>{/snippet}
           </SwitchRow>
         {/each}
-        <Button onclick={() => { ed.siteLinksOpen = true; ed.openPanel('site'); }}>{ta('ui.editSiteLinks')}</Button>
       {/if}
     </Setting>
+    {#if useSite}
+      <PanelLinkRow label={ta('lbl.useSiteLinks')} to={placeWords('site', ta)} onclick={() => { ed.siteLinksOpen = true; ed.openPanel('site'); }} />
+    {/if}
     <SubHeading text={ta('lbl.ownLinks')} />
     <LinkList label={ta('lbl.ownLinks')} links={selectedBlock.props.links ?? []}
       onchange={(i, patch) => ownLinks((list) => { list[i] = { ...list[i], ...patch }; })}
@@ -70,7 +73,7 @@
 {:else if area === 'style'}
   {#snippet shareLook()}
     <Setting key="size">
-      <NumberRow label={ta('lbl.size')} title={ta('tip.share.size')} value={selectedBlock.props.size ?? 38} min={24} max={64} unit="px" onchange={(v) => setBlockProp('size', v)} />
+      <NumberRow label={ta('lbl.iconSize')} title={ta('tip.share.size')} value={selectedBlock.props.size ?? 38} min={24} max={64} unit="px" onchange={(v) => setBlockProp('size', v)} />
     </Setting>
     <Setting key="color" source="theme">
       <ColourRow label={ta('lbl.color')} title={ta('tip.share.color')} value={selectedBlock.props.color || 'accent'} tokens={themeSwatches()}

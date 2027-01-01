@@ -255,12 +255,6 @@ export function phoneDesignOf(designs, props) {
   return typeof id === 'string' && id && designs.read({ [designs.prop]: id }) === id ? id : SAME_DESIGN;
 }
 
-/** A phone design's name as the menu shows it: the design's own, or that the block keeps its design. */
-export function phoneDesignName(designs, props) {
-  const id = phoneDesignOf(designs, props);
-  return id === SAME_DESIGN ? ta('picker.phoneSameShort') : designs.name(id);
-}
-
 /**
  * A block's phone design (PHONE_DESIGNS in push-model.js), drawn while it is narrow: the first entry keeps its own design, each pictured at a phone's width.
  * @param {{block: object, site: object|null, designs: object}} opts the selected block as the page stores it, the site, and the block's designs (blockDesigns)

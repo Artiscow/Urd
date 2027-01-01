@@ -26,6 +26,19 @@ export function destinationOf(panel) {
 }
 
 /**
+ * Where a panel stands, in words: its destination, and its own tab where the destination has several, as «Site › Legal».
+ * @param {string} panel
+ * @param {(key: string) => string} ta
+ * @param {string} [at] The name of a place inside it, in its tab's place
+ * @returns {string}
+ */
+export function placeWords(panel, ta, at = '') {
+  const dest = DESTINATIONS.find((d) => d.tabs.includes(panel));
+  if (!dest) return ta(`panel.${panel}`);
+  return [ta(`shell.${dest.id}`), at || (dest.tabs.length > 1 ? ta(`panel.${panel}`) : '')].filter(Boolean).join(' › ');
+}
+
+/**
  * The tab a destination opens on: the one it was left on, else its first.
  * @param {string} dest
  * @param {Record<string, string>} left The tab each destination was left on

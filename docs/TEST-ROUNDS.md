@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.4): The settings every block shares
+
+On every device:
+
+- [ ] Press a quote and open Placement: the frame's numbers stand first, then «Size», «Height» and «On narrower screens». A text and a gallery have those of them they can have in the same order
+- [ ] Set «Size» to 130 %: «+ 2 more» comes under it, and a press brings «Smallest text» and «Largest text». At 100 % it is gone
+- [ ] Choose «Own height»: «Content in the box» comes under it, and H can be typed. With «Follows the content» H is grey
+- [ ] An image, a video, a shape and an icon have neither «Size» nor «Height»
+- [ ] «Lock» and «Align and match to other blocks» in Placement, and «Opacity» over «Motion» in Design, are outlines with a version, and a press does nothing. A shape has no such outline for «Opacity»
+- [ ] Give a section a motion where the blocks come in one after another: its blocks have «Shows at once» in Placement. Other blocks have it only while it is set on them
+- [ ] Press «Hide on phones» at Placement's foot: it is a switch there, it is on in «Phone» too, and the «Phone» row says «Hidden on phones»
+- [ ] Press «Pin while scrolling» at Placement's foot: its group comes, and the bin in its head takes it away
+- [ ] Open «Phone» and press «Width on phones»: the choices stand where the row stood. Choose ½ and go back: the row says «Its own width». Give the block a size of its own there too: it says «2 of its own»
+- [ ] Drag a block to a row of its own in the Phone view: «Phone» says «Its own position», and the block has no width, height or order there. The arrow beside «Position on phones» lets it go. «Place on the phone» in the older batches is «Position on phones», and the other names end in «on phones»
+- [ ] Give a gallery the phone design «Ribbon»: the «Phone» row says «Ribbon»
+- [ ] With «Phone» open and the width ½, write «alignment» in the search: it is found
+- [ ] In a contact block, press «Contact details · Site › Legal»: Legal opens at the address, the phone and the email. The calendar, the share links, the products and the checkout have such rows too
+
+On a phone:
+
+- [ ] The group with a button's words says «Shared with the desktop»; on a computer it does not
+- [ ] The choice bars are as high as the fields, and each choice is easy to hit
+
 ### Test batch (0.7.43.2.3): The settings from top to foot
 
 On every device:

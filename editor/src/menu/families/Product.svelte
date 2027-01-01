@@ -42,11 +42,11 @@
     </Setting>
   {/snippet}
   {#snippet productShop()}
-    <ShopLinks from="product" />
     <Setting key="currency">
       <TextRow label={ta('lbl.currency')} title={ta('tip.product.currency')} value={selectedBlock.props.currency ?? 'kr'}
         onchange={(e) => setBlockProp('currency', e.target.value)} />
     </Setting>
+    <ShopLinks from="product" />
   {/snippet}
   <Fold id="product-catalog" title={ta('group.catalog')} value={collectionsView[selectedBlock.props.collection]?.name ?? ta('common.choose')} group={groupOf('product-catalog', { limit: 0 })}>{@render productCatalog()}</Fold>
   <!-- The shop's own settings in its panel, and the word the prices are written with here -->

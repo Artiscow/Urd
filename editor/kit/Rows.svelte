@@ -8,6 +8,7 @@
   import ChoiceRow from '../src/lib/kit/ChoiceRow.svelte';
   import ColourRow from '../src/lib/kit/ColourRow.svelte';
   import DropdownRow from '../src/lib/kit/DropdownRow.svelte';
+  import ExtraRows from '../src/lib/kit/ExtraRows.svelte';
   import Fold from '../src/lib/kit/Fold.svelte';
   import GroupHead from '../src/lib/kit/GroupHead.svelte';
   import HelpMark from '../src/lib/kit/HelpMark.svelte';
@@ -16,6 +17,7 @@
   import ListEditor from '../src/lib/kit/ListEditor.svelte';
   import LookChoice from '../src/lib/kit/LookChoice.svelte';
   import NumberRow from '../src/lib/kit/NumberRow.svelte';
+  import OpenRow from '../src/lib/kit/OpenRow.svelte';
   import PanelLinkRow from '../src/lib/kit/PanelLinkRow.svelte';
   import PictureRow from '../src/lib/kit/PictureRow.svelte';
   import Row from '../src/lib/kit/Row.svelte';
@@ -68,9 +70,9 @@
 
 <Piece name="Row" from="lib/kit/Row.svelte">
   <State name="With a value, and a line under its name">
-    <Row label="Words on the phone" value="Same" /><Row label="Place on the phone" value="Same" hint="Drag the block to its place" />
+    <Row label="Words on phones" value="Same" /><Row label="Position on phones" value="Same" hint="Drag the block to its position" />
   </State>
-  <State name="With a value of its own" value="Row 4">{#snippet children(v, set)}<Row label="Place on the phone" value={v} back={v === 'Same' ? undefined : () => set('Same')} />{/snippet}</State>
+  <State name="With a value of its own" value="Row 4">{#snippet children(v, set)}<Row label="Position on phones" value={v} back={v === 'Same' ? undefined : () => set('Same')} />{/snippet}</State>
   <State name="That opens, with a mark before it">
     <Row label="Kakeklubben" onpress={() => {}} arrow>{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
     <Row label="Website" onpress={() => {}} arrow missing="No address">{#snippet lead()}{@html ICONS.stack}{/snippet}</Row>
@@ -100,7 +102,7 @@
 
 <Piece name="Choice row" from="lib/kit/ChoiceRow.svelte">
   <State name="Two parts" value="content">{#snippet children(v, set)}<ChoiceRow label="Height" value={v} options={[['content', 'Follows the content'], ['own', 'Own height']]} onchange={set} />{/snippet}</State>
-  <State name="Four parts" value="75">{#snippet children(v, set)}<ChoiceRow label="Width on the phone" value={v} options={[['100', 'Full'], ['75', '¾'], ['50', '½'], ['25', '¼']]} onchange={set} />{/snippet}</State>
+  <State name="Four parts" value="75">{#snippet children(v, set)}<ChoiceRow label="Width on phones" value={v} options={[['100', 'Full'], ['75', '¾'], ['50', '½'], ['25', '¼']]} onchange={set} />{/snippet}</State>
   <State name="Long parts, under each other" value="section">{#snippet children(v, set)}<ChoiceRow label="Release" value={v} options={[['section', 'Bottom of own section'], ['next', 'Bottom of the next section']]} onchange={set} />{/snippet}</State>
 </Piece>
 
@@ -209,12 +211,17 @@
     <Within is={settingsOf({ props: { box: true } })}><AddedGroup id="text-box"><SwitchRow label="Shadow" checked={true} onchange={() => {}} /></AddedGroup></Within>
   </State>
   <State name="Of one switch">
-    <Within is={settingsOf({ decor: true })}><AddedGroup id="decor" /></Within>
+    <Within is={settingsOf({ hideMobile: true })}><AddedGroup id="phone" /></Within>
   </State>
   <State name="One that cannot be removed">
     <Within is={settingsOf({ anchor: 'hours' }, LINKED)}><AddedGroup id="link-target"><TextRow label="Name" value="hours" /></AddedGroup></Within>
   </State>
 </Piece>
+
+{#snippet bounds()}
+  <NumberRow label="Smallest text" value={14} min={8} max={200} unit="px" />
+  <NumberRow label="Largest text" value={24} min={8} max={200} unit="px" />
+{/snippet}
 
 <Piece name="Row to another panel" from="lib/kit/PanelLinkRow.svelte">
   <State name="Among settings"><PanelLinkRow label="Site links" to="Site › Site" /></State>
@@ -222,6 +229,20 @@
   <State name="With a value">
     <PanelLinkRow label="Privacy page" to="Site › Legal">{#snippet value()}Personvern{/snippet}</PanelLinkRow>
   </State>
+</Piece>
+
+<Piece name="Rows behind a count" from="lib/kit/ExtraRows.svelte">
+  <State name="At rest"><ExtraRows id="kit-rest" count={2}>{@render bounds()}</ExtraRows></State>
+  <State name="Pressed"><ExtraRows id="kit-pressed" count={2} own>{@render bounds()}</ExtraRows></State>
+</Piece>
+
+{#snippet width()}
+  <ChoiceRow label="Width on phones" value="4" options={[['8', 'Full'], ['6', '¾'], ['4', '½'], ['2', '¼']]} onchange={() => {}} />
+{/snippet}
+<Piece name="Row that opens in its place" from="lib/kit/OpenRow.svelte">
+  <State name="At rest, as the desktop"><OpenRow label="Size on phones" value="Same">{@render width()}</OpenRow></State>
+  <State name="At rest, with its own"><OpenRow label="Width on phones" value="½" strong>{@render width()}</OpenRow></State>
+  <State name="Pressed"><OpenRow label="Width on phones" value="½" strong open>{@render width()}</OpenRow></State>
 </Piece>
 
 <Piece name="Heading over rows" from="lib/kit/SubHeading.svelte">

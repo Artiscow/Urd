@@ -2,6 +2,15 @@
 
 The earlier wording of [ADR-0016](../0016-panel-language.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-01 (2)
+
+Decisions 1 and 3 amended 1 January 2027 (the setting's name, without an article). The sentence of decision 1 and the point of decision 3 that name it read:
+
+1. A fold's arrow stands before the name where the row's right end holds the three dots or a mark, as in the pages list and in «Order on the phone», and on the four groups of the pages list as on its rows; at the right in the settings' folds, which have at most a value there; and last at the right, after its mark or its switch, on a card that opens in its place, such as a plugin's or a contact's.
+
+3. The selection's settings:
+   - **Nothing selected.** With nothing selected the settings show the page's own and two next steps, whatever is open at the left, a collection or a story too. In the phone view the whole page's order stands first, every section with its blocks as they come on a phone, and in the desktop view it is a fold, «Order on the phone», closed from the start; no column of its own stands beside the settings. An empty section and an empty page offer three suggestions.
+
 ## Until 2027-01-01
 
 Decision 3 amended 1 January 2027 (the search under the tabs, as the agreed boards have it). Its opening and its point on the search read:

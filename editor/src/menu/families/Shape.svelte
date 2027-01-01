@@ -30,6 +30,8 @@
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
   /** One step of a size in px, never less than the half percent a frame's width is kept in. */
   const sizeStep = $derived(Math.max(1, Math.ceil((designWidth() || 0) / 200)));
+  /** What a row the phone cannot have of its own says there (MenuArea.svelte). */
+  const menuArea = getContext('menu-area');
   let { area } = $props();
 </script>
 
@@ -37,7 +39,7 @@
   <!-- The words and the mark a line carries; the shape itself is the design, first in Design -->
   {#if selectedBlock.props.kind === 'line'}
     {@const marked = Boolean(iconSvg(selectedBlock.props.icon) || String(selectedBlock.props.glyph ?? '').trim())}
-    <TextRow label={ta('lbl.shapeLabel')} title={ta('tip.shape.label')} value={selectedBlock.props.label ?? ''}
+    <TextRow label={ta('lbl.shapeLabel')} note={menuArea?.shared} title={ta('tip.shape.label')} value={selectedBlock.props.label ?? ''}
       onchange={(e) => setBlockProp('label', e.target.value.trim() || undefined)} />
     <Row label={ta('lbl.shapeMark')} title={ta('tip.shape.mark')}>
       <GlyphPicker value={selectedBlock.props.glyph ?? ''} icon={selectedBlock.props.icon ?? null} blank={ICONS.plus} label={ta('lbl.shapeMark')}

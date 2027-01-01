@@ -6,6 +6,34 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.4 - The settings every block shares - 1 January 2027
+
+- Placement began with other rows on other blocks, and the frame's numbers stood in a fold at its end. They stand first, and «Size», «Height» and «On narrower screens» follow in the same order on every block (`Placement.svelte`).
+- H could be typed where the content, a ratio or a grid sets the height. It is grey there (`heightGiven` in `shared-rows.js`).
+- «Smallest text» and «Largest text» stand behind «+ 2 more», once the size is another than 100 % (`ExtraRows.svelte`).
+- «Shows at once» was offered on every block. It stands where the section's blocks come in one after another, and on a block that has it set.
+- «Hide on phones» and «Only on phones» can be added at Placement's foot again, and stand in «Phone» too. «Animation in on phones» is back in Motion, and «Pin while scrolling» is no longer offered on a space. ADR-0031 decision 1 says it so.
+- The phone's settings stood open one under another. Each is a row that says its value and opens in its place (`OpenRow.svelte`), and the names have no article, as «Width on phones». «Place on the phone» is «Position on phones».
+- The «Phone» row said «Its own» for anything of the phone's own. It names the one thing, as «Its own width» or a phone design's name, or counts them, as «3 of its own» (`phoneSays`).
+- The ways to a setting kept elsewhere were buttons. Each is a quiet row with its place at the right, as «Contact details · Site › Legal».
+- On a phone, a group the phone cannot have of its own says «Shared with the desktop».
+- «Lock», «Align and match to other blocks» and «Opacity» stand as outlines with the version they come in (`ComingRows.svelte`).
+- «Size» meant different things. The size of the links' icons is «Icon size», and the ribbon's «Text size».
+- A choice bar was 52 px high on touch, taller than the fields beside it. It is 44 px, all of it to press (`Segments.svelte`).
+- The user guides, the calendar guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- A search written in «Phone» missed what stands behind a closed row, as «Alignment» under «Width on phones». It finds it, as the full search does (`ElementMenu.svelte`).
+- With the animation in turned off on phones, the «Phone» row said «Animation in on phones». It says «No animation in».
+- The «Phone» row stood empty for a stored phone design the block no longer has. It says «Same».
+- «+ 2 more» opened on one block stood open on every other. It is kept for each block (`SizeBounds.svelte`).
+- «Shows at once» set on a block could not be found once its section no longer brought the blocks in one after another. The row stands while the block has it set.
+- A space that was pinned already had nothing in Placement to let it go with. Its group stands until it is taken away (`capabilities.js`).
+- An audio block's group said «Shared with the desktop», though its title can be the phone's own.
+- Every press on a product or the checkout read the site's pages again to name the shop's other page. The answer is kept while the page and the site's pages are the same (`ShopLinks.svelte`).
+- The backlog had lost that a plugin's own setting for phones is said by its name, two guides and a map named things that are gone, and a style and a drawing had no use.
+
 ### 0.7.43.2.3 - The settings from top to foot - 1 January 2027
 
 - The head of the settings had the block's name alone. Under it stands what a change reaches, as «Changes this button», and a shape is named by its kind (`settings-head.js`).

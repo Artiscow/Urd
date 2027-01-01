@@ -1,7 +1,7 @@
 # ADR-0031: Capabilities in the selection's settings
 
 Date: 9 November 2026
-Status: Accepted. Builds on the setting rows of the row kit ([ADR-0016](0016-panel-language.md), 0.7.33.10), which let every row tell whether the block holds a value of its own. Chosen on the Design canvas «Adding a Setting» on 9 November 2026 (BACKLOG 0.7.33.11). Decision 1 amended 1 January 2027 (hiding on phones a setting in «Phone», no capability), earlier text in [amended/](amended/0031-capabilities-in-the-element-menu.md).
+Status: Accepted. Builds on the setting rows of the row kit ([ADR-0016](0016-panel-language.md), 0.7.33.10), which let every row tell whether the block holds a value of its own. Chosen on the Design canvas «Adding a Setting» on 9 November 2026 (BACKLOG 0.7.33.11). Decision 1 amended 1 January 2027 (hiding on phones a capability beside «Phone», and showing at once a row), earlier text in [amended/](amended/0031-capabilities-in-the-element-menu.md).
 
 ## Context
 
@@ -18,7 +18,7 @@ The field was surveyed on 9 November 2026 (comparison/SURVEYS.md «Adding a sett
    - what adding it sets (a switch-like capability is switched on);
    - how it is taken back.
 
-   The catalogue is read wherever the settings are drawn, including where effects do not run. The shared capabilities stand on every block: the motion, the box (where the block has one), pinning while scrolling, the name for links and the decor; hiding on phones stands in «Phone», with the phone's other settings ([ADR-0016](0016-panel-language.md) decision 3). A block's own capabilities are listed with its family.
+   The catalogue is read wherever the settings are drawn, including where effects do not run. The shared capabilities stand on every block: the motion, the box (where the block has one), pinning while scrolling, hiding on phones, showing on phones only and the name for links, apart from the motion and the pinning on a block that draws nothing. The two for phones stand in «Phone» as well, with the phone's other settings ([ADR-0016](0016-panel-language.md) decision 3). A block's own capabilities are listed with its family.
 2. **A capability in use always stands as a card, and one added this session stands on its block until the admin is loaded again.** «In use» is read from the block, so it holds after a reload; «added» is kept for the session per block and is never stored.
 3. **A card holds every setting of its capability and a way back; what the capability does is told where it is added.** It is drawn as the capability's name over its settings, with a bin at its right. A capability that is one switch is drawn as that switch alone, which is its own way back. The way back takes every setting to the standard in one undo step, and the capability back to where it is added from. The name for links is taken away only while no link on the page, in the menu or in the footer reaches the block by it.
 4. **What reads every capability draws every card.** The search's copy of the settings draws them all, so a setting is found where it stands. A tool on the block's bar opens its capability whether the block uses it or not, and a change made there puts the capability in use.

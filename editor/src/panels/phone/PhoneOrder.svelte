@@ -56,7 +56,7 @@
     const words = blockWords(block);
     return words ? `${ed.blockLabel(block.type)}: ${words}` : ed.blockLabel(block.type);
   }
-  /** A block's width on the phone where it stands in cells (migrate.js phoneCells), as «Width on the phone» names it, else null. */
+  /** A block's width on the phone where it stands in cells (migrate.js phoneCells), as «Width on phones» names it, else null. */
   function cellsMark(block) {
     const cells = phoneCells(block?.frames?.mobile);
     if (!cells) return null;

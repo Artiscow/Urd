@@ -122,8 +122,8 @@ test('the blocks with a phone design: each keeps its design in the prop its cata
     assert.deepEqual([...phoneDesignIds(type)].sort(), [...BLOCK_DESIGNS[type].ids].sort(), `${type}: a phone design names one of the block's own designs`);
     for (const id of BLOCK_DESIGNS[type].ids) assert.ok(existsSync(new URL(designPhonePicture(type, id), PICTURES)), designPhonePicture(type, id));
   }
-  assert.match(readFileSync(new URL('../editor/src/menu/PhoneSettings.svelte', import.meta.url), 'utf8'), /\{:else if designs\?\.phone\}\s*<Setting [^\n]*><DesignRow phone \/><\/Setting>/);
+  assert.match(readFileSync(new URL('../editor/src/menu/PhoneSettings.svelte', import.meta.url), 'utf8'), /\{:else if designs\?\.phone\}\s*<Setting [^\n]*><DesignRow phone aside=\{phoneDesignHelp\} \/><\/Setting>/);
   for (const [lang, strings] of Object.entries(DICTS)) {
-    for (const key of ['lbl.phoneDesign', 'tip.picker.phoneDesign', 'picker.phoneTitle', 'picker.phoneSame', 'picker.phoneSameShort', 'picker.phoneSameAbout', 'canvas.blockPhoneDesign']) assert.ok(strings[key], `${lang} ${key}`);
+    for (const key of ['lbl.phoneDesign', 'hint.phoneDesign', 'picker.phoneTitle', 'picker.phoneSame', 'settings.phone.same', 'picker.phoneSameAbout', 'canvas.blockPhoneDesign']) assert.ok(strings[key], `${lang} ${key}`);
   }
 });

@@ -526,7 +526,7 @@ test('the phone designs: the neutral list first, every design that reads on a ph
       assert.ok(`${d.labelKey}.about` in strings, `${lang}: ${d.labelKey}.about`);
     }
     for (const f of families) assert.ok(f.labelKey in strings, `${lang}: ${f.labelKey}`);
-    for (const key of ['calendar.phoneView', 'tip.calendar.phoneView', 'calendar.picker.phoneTitle', 'calendar.card', 'tip.calendar.card']) assert.ok(key in strings, `${lang}: ${key}`);
+    for (const key of ['lbl.phoneDesign', 'hint.phoneDesign', 'calendar.picker.phoneTitle', 'calendar.card', 'tip.calendar.card']) assert.ok(key in strings, `${lang}: ${key}`);
     for (const key of ['calendar.phoneDesign', 'calendar.phone.self', 'calendar.family.shared', 'calendar.cardDesign.plain']) assert.ok(!(key in strings), `${lang}: the retired key ${key} is gone`);
   }
 });

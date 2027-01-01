@@ -54,7 +54,7 @@ export const SUGGESTED = {
   audio: [row('ui.chooseAudio', 'audio-file'), row('lbl.audioTitle', 'audio-file'), row('lbl.audioLoop', 'audio-file')],
   map: [row('lbl.mapLocation', 'map-place'), row('lbl.mapZoom', 'map-place'), row('lbl.embedAskFirst')],
   contact: [design, row('group.siteContact', 'contact-parts'), row('lbl.contactDock', 'contact-look'), row('lbl.contactBand', 'contact-look', (p) => Boolean(contactDesign(p.design).band))],
-  share: [design, row('lbl.useSiteLinks', 'share-services'), row('lbl.color', 'share-look'), row('lbl.size', 'share-look')],
+  share: [design, row('lbl.useSiteLinks', 'share-services'), row('lbl.color', 'share-look'), row('lbl.iconSize', 'share-look')],
   countdown: [design, row('lbl.countdownTarget', 'countdown-target'), row('lbl.countdownSeconds', 'countdown-look')],
   product: [row('blocks.collection', 'product-catalog'), row('lbl.columns', 'product-grid'), row('lbl.maxCount', 'product-catalog')],
   cart: [design, row('lbl.checkoutPage', 'cart-checkout'), row('lbl.currency', 'cart-checkout')],

@@ -377,7 +377,6 @@ export default {
     'group.linkRow': 'Liŋkarasta (gasku)',
     'group.logo': 'Logo',
     'group.menuItems': 'Fálločuoggát',
-    'group.placement': 'Sajádat, geardi ja jorahus',
     'group.shape': 'Hápmi (čiegat)',
     'group.showOnPages': 'Čájet siidduin',
     'group.submenu': 'Vuollefállu',

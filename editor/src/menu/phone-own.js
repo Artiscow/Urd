@@ -25,13 +25,13 @@ const flows = (block) => block.mobileRow == null;
 const PARTS = [
   ['hide', (block, ed) => Boolean(block.hideMobile) !== Boolean(ed.blockStarts(block.type, 'hideMobile'))],
   ['only', (block) => Boolean(block.hideDesktop)],
-  ['design', (block) => block.props?.phoneDesign != null || block.props?.phoneView != null],
   ['size', (block) => block.phoneSize !== undefined],
-  ['place', (block) => block.mobileRow != null],
-  ['words', (block) => Boolean(block.phoneWords)],
   ['width', (block) => flows(block) && Boolean(block.phoneCells)],
   ['height', (block) => flows(block) && block.phoneHeight != null],
+  ['place', (block) => !flows(block)],
   ['order', (block, ed) => flows(block) && Boolean(ownPlaceSide(ed.sections.find((s) => s.id === block.sectionId), block.blockId))],
+  ['words', (block) => Boolean(block.phoneWords)],
+  ['design', (block) => block.props?.phoneDesign != null || block.props?.phoneView != null],
   ['sticky', (block) => block.sticky?.phone === true && (block.sticky.mode ?? 'scroll') === 'scroll'],
   ['motion', (block, ed) => block.entranceMobile === false && Boolean(ed.isEntrance(block.animation))],
 ];

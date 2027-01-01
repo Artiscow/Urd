@@ -5,7 +5,7 @@ import { ta } from '$engine/i18n.js';
 import { toTopOf } from '$engine/totop.js';
 import { SEARCH_FOLDS } from '../lib/search-index.js';
 import { SECTION_SUGGESTED, blockSuggestions } from '../lib/search-suggestions.js';
-import { DESTINATIONS, LOOSE_PANELS } from '../lib/destinations.js';
+import { DESTINATIONS, LOOSE_PANELS, placeWords } from '../lib/destinations.js';
 import { visibleGroups } from '../lib/settings-model.js';
 import { readRecentEntries, rememberEntry, RECENT_KEY } from '../lib/site-search.js';
 import { settingsContext } from './settings.svelte.js';
@@ -41,7 +41,7 @@ const way = (...parts) => parts.join(' › ');
 function placeOf(panel) {
   const dest = DESTINATIONS.find((d) => d.tabs.includes(panel));
   const word = dest ? ta(`shell.${dest.id}`) : shellState.PANEL_LABELS[panel] ?? '';
-  return { dest: word, place: dest?.tabs.length > 1 ? way(word, shellState.PANEL_LABELS[panel]) : word };
+  return { dest: word, place: dest ? placeWords(panel, ta) : word };
 }
 
 /** The folds a panel draws only while another choice asks for them, by `panel:fold`; tests/search-index.test.mjs holds them to the panels' {#if}. */

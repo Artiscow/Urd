@@ -561,33 +561,33 @@ test('the image\'s and the calendar\'s own capabilities stand as cards while the
 });
 
 test('a capability of one switch is drawn as its switch alone, with no name and bin over it', () => {
-  keepCapability('b1', 'decor');
+  keepCapability('b1', 'phone');
   setQuickChoice('text', { pinned: [], removed: PIN_IDS });
-  const draw = (decor) => parseHtml(render(ElementMenu, { props: { query: '' }, context: new Map([['urd-editor', handleFor(block('text', {}, { decor }))]]) }).body);
-  for (const decor of [true, false]) {
-    const group = find(draw(decor), (n) => n.attrs['data-cap'] === 'decor')[0];
+  const draw = (hideMobile) => parseHtml(render(ElementMenu, { props: { query: '' }, context: new Map([['urd-editor', handleFor(block('text', {}, { hideMobile }))]]) }).body);
+  for (const hidden of [true, false]) {
+    const group = find(draw(hidden), (n) => n.attrs['data-cap'] === 'phone')[0];
     assert.ok(group, 'the group stands');
     const row = find(group, (n) => hasClass(n, 'row-switch'));
     assert.equal(row.length, 1, 'as one row');
-    assert.equal(find(row[0], (n) => n.attrs.role === 'switch')[0]?.attrs.checked !== undefined, decor, `its switch ${decor ? 'on' : 'off'}`);
+    assert.equal(find(row[0], (n) => n.attrs.role === 'switch')[0]?.attrs.checked !== undefined, hidden, `its switch ${hidden ? 'on' : 'off'}`);
     assert.equal(find(group, (n) => hasClass(n, 'group-head') || hasClass(n, 'rows')).length, 0, 'and nothing over or under it');
   }
   setQuickChoice('text', NO_CHOICE);
-  dropCapability('b1', 'decor');
+  dropCapability('b1', 'phone');
 });
 
-test('«Size on the phone» stands in the phone\'s settings for a type that takes a size, as the desktop\'s or its own with its slider, and not for a frame-sized type', () => {
+test('«Size on phones» stands in the phone\'s settings for a type that takes a size, as the desktop\'s or its own with its slider, and not for a frame-sized type', () => {
   const draw = (type, props, extra) => render(PhoneSettings, { context: new Map([['urd-editor', handleFor(block(type, props, extra))]]) }).body;
   const follows = draw('text', {}, {});
-  assert.ok(follows.includes('opt.phoneSize.desktop') && follows.includes('opt.phoneSize.own'), 'as on the desktop, or its own');
+  assert.ok(follows.includes('lbl.phoneSize') && follows.includes('settings.phone.same') && !follows.includes('opt.phoneSize.own'), 'as on the desktop, its choice behind a press');
   assert.ok(!follows.includes('80 %'), 'no slider while the phone follows the desktop');
   const own = draw('text', {}, { phoneSize: 0.8 });
-  assert.ok(own.includes('80 %'), 'its own size has its slider');
+  assert.ok(own.includes('80 %'), 'its own size says itself');
   assert.ok(!draw('image', { src: 'x', alt: '' }, {}).includes('lbl.phoneSize'), 'a frame-sized type has no size of the phone\'s own');
 });
 
 test('what belongs to the size and the fit stands under their line, in Placement and in Pinned', () => {
-  const extra = { fit: 'shrink', fitMin: 0.5, size: 1.2 };
+  const extra = { fit: 'shrink', fitMin: 0.5, size: 1.2, sizeMin: 14 };
   const draw = (choice) => {
     setQuickChoice('text', choice);
     const context = new Map([['urd-editor', handleFor(block('text', {}, extra))]]);
@@ -617,6 +617,18 @@ test('what belongs to the size and the fit stands under their line, in Placement
   setQuickChoice('text', NO_CHOICE);
 });
 
+
+test('the text bounds of «Size» stand behind «+ 2 more» until one is set, and are not offered while the size is the block\'s own 100 %', () => {
+  setQuickChoice('text', { pinned: [], removed: PIN_IDS });
+  const draw = (extra) => render(ElementMenu, { props: { query: '' }, context: new Map([['urd-editor', handleFor(block('text', {}, extra))]]) }).body;
+  const rest = draw({});
+  assert.ok(!rest.includes('ui.moreRows') && !rest.includes('lbl.scaleMin'), 'nothing at 100 %');
+  const sized = draw({ size: 1.3 });
+  assert.ok(sized.includes('ui.moreRows') && !sized.includes('lbl.scaleMin'), 'folded behind the count once the size is another');
+  const bound = draw({ size: 1.3, sizeMax: 24 });
+  assert.ok(!bound.includes('ui.moreRows') && bound.includes('lbl.scaleMin') && bound.includes('lbl.scaleMax'), 'shown while one holds a value of its own');
+  setQuickChoice('text', NO_CHOICE);
+});
 
 /**
  * The rows that stand as plain rows by rule, with no way back, by the block type (or any, `*`) and the key of their words or of their tooltip: the frame's numbers and sizes, a block's kind, the content a block shows, a picker of what the rows below it edit, and a swatch grid whose swatches clear themselves.
@@ -742,11 +754,11 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
   assert.match(readFileSync(new URL('../editor/src/state/page.svelte.js', import.meta.url), 'utf8'), /if \(capability\(id\)\) folds\.set\('cap-folded', id, false\);/);
   // Not used and not taken: no card, no room.
   const bare = draw({});
-  for (const id of ['motion', 'text-box', 'sticky', 'link-target', 'decor']) assert.equal(bare.card(id), null, `${id}: no card on a block that does not use it`);
+  for (const id of ['motion', 'text-box', 'sticky', 'link-target', 'phone']) assert.equal(bare.card(id), null, `${id}: no card on a block that does not use it`);
   // In use: its card, with the way back.
-  const used = draw({ box: true }, { animation: { type: 'fade-in', props: { duration: 600 } }, sticky: { offset: 16, until: null }, anchor: 'priser', decor: true });
+  const used = draw({ box: true }, { animation: { type: 'fade-in', props: { duration: 600 } }, sticky: { offset: 16, until: null }, anchor: 'priser', hideMobile: true });
   for (const id of ['motion', 'text-box', 'sticky', 'link-target']) assert.ok(used.takes(id), `${id}: a group with its bin while in use`);
-  assert.ok(used.card('decor') && !used.takes('decor'), 'a group of one switch is taken back by the switch, so it has no bin');
+  assert.ok(used.card('phone') && !used.takes('phone'), 'a group of one switch is taken back by the switch, so it has no bin');
   // Taken this session but holding nothing yet: its card stays.
   keepCapability('b1', 'motion');
   assert.ok(draw({}).takes('motion'), 'a capability taken this session stands before it holds a value');
@@ -757,7 +769,7 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
   // A tool's small panel opens its capability whether the block uses it or not, and no other.
   const panel = draw({}, {}, { only: 'fold:motion' });
   assert.ok(panel.card('motion'), 'the bar\'s Motion opens the motion\'s card');
-  assert.equal(panel.card('decor'), null, 'a small panel draws no other capability');
+  assert.equal(panel.card('phone'), null, 'a small panel draws no other capability');
 });
 
 test('one way to add a capability is drawn at a time: the head\'s «+», chips at an area\'s foot, or an area\'s add button, each with the area\'s own', () => {

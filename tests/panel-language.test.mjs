@@ -246,7 +246,7 @@ test('a fold the owner opens, a «+ Add a setting» list and a group just added 
   assert.match(follow, /const by = Math\.min\(box\.bottom - \(view\.bottom - EDGE\), box\.top - \(view\.top \+ top\)\);/, 'as far as its foot needs, no further than its top allows');
   assert.match(follow, /const OWNER = \['wheel', 'touchstart', 'pointerdown', 'keydown'\];/, 'the owner\'s own scroll or press stops it');
   const fold = readFileSync(join(ROOT, 'lib/kit/Fold.svelte'), 'utf8');
-  assert.match(fold, /<FoldRow data-tip=\{tip\} value=\{isOpen \? '' : value\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\} /, 'a fold opened by its heading, not by a choice or a tool');
+  assert.match(fold, /<FoldRow data-tip=\{tip\} value=\{isOpen \? note : value\} onclick=\{\(e\) => \{ const fold = e\.currentTarget\.parentElement; if \(!fold\.open && !fold\.closest\('\.emenu-search'\)\) followOpen\(fold\); \}\} /, 'a fold opened by its heading, not by a choice or a tool');
   assert.equal((fold.match(/followOpen\(extraPop\?\.closest\('\.foot'\)\)/g) ?? []).length, 2, 'the list opened by a press and by a resting mouse');
   const group = readFileSync(join(ROOT, 'lib/kit/AddedGroup.svelte'), 'utf8');
   assert.match(group, /followOpen\(groupEl\);/, 'a group just added');

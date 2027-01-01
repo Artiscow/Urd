@@ -79,6 +79,22 @@
     transition: color var(--urd-motion-state) ease, background var(--urd-motion-state) ease;
   }
 
+  /* On touch the track is 44 px high, as a field is, and each part's target reaches over the room round it */
+  :global([data-admin-touch='on']) .choice-seg,
+  :global([data-admin-touch='on']) .choice-seg .pair {
+    row-gap: 8px;
+  }
+
+  :global([data-admin-touch='on']) .choice-seg button {
+    min-height: 36px;
+  }
+
+  :global([data-admin-touch='on']) .choice-seg button::after {
+    content: '';
+    position: absolute;
+    inset: -4px -1px;
+  }
+
   .choice-seg.wrap button {
     flex: 1 1 0;
     min-width: max-content;

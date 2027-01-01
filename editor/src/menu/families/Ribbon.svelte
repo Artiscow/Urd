@@ -121,7 +121,7 @@
   {/snippet}
   {#snippet ribbonText()}
     <Setting key="size">
-      <ChoiceRow label={ta('lbl.size')} title={ta('tip.ribbon.size')} value={selectedBlock.props.size ?? 'md'}
+      <ChoiceRow label={ta('lbl.textSize')} title={ta('tip.ribbon.size')} value={selectedBlock.props.size ?? 'md'}
         options={[['sm', ta('opt.size.sm')], ['md', ta('opt.size.md')], ['lg', ta('opt.size.lg')], ['xl', ta('opt.size.xl')]]}
         onchange={(v) => setBlockProp('size', v)} />
     </Setting>

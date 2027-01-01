@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0031](../0031-capabilities-in-the-element-menu.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-01 (2)
+
+Decision 1 amended a second time on 1 January 2027 (hiding on phones a capability beside «Phone», and showing at once a row). Its last paragraph read:
+
+   The catalogue is read wherever the settings are drawn, including where effects do not run. The shared capabilities stand on every block: the motion, the box (where the block has one), pinning while scrolling, the name for links and the decor; hiding on phones stands in «Phone», with the phone's other settings ([ADR-0016](../0016-panel-language.md) decision 3). A block's own capabilities are listed with its family.
+
 ## Until 2027-01-01
 
 Decision 1 amended 1 January 2027 (hiding on phones a setting in «Phone», no capability).

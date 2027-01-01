@@ -1,11 +1,14 @@
 <script>
   /* One area of the element menu (Content, Design or Placement): its heading, its groups, the cards added to it, its closing controls and its add list. */
-  import { setContext } from 'svelte';
+  import { getContext, setContext } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
+  import { ta } from '$engine/i18n.js';
   import CapabilityAdd from './CapabilityAdd.svelte';
   import AddedGroup from '../lib/kit/AddedGroup.svelte';
   import { rowMotion } from '../lib/motion.svelte.js';
   import { menu } from './state.svelte.js';
+  import { sharedOnPhone } from './shared-rows.js';
+  const ed = getContext('urd-editor');
   /** `area` names the area ('content', 'style' or 'placement') for its tab and the keys that reach it. */
   let { area, title, adds = false, children } = $props();
   /** The cards added from the add list, by the capability's id: its place among them, its group and its settings, as the family writes them. */
@@ -17,6 +20,9 @@
   setContext('menu-area', {
     get area() { return area; },
     get group() { return `menu-${area}-${uid}`; },
+    /** What a setting says on a phone where the phone cannot have its own, and a group whose every setting is so. */
+    get shared() { return ed?.phoneLayout === true ? ta('phone.shared') : ''; },
+    note: (id) => (ed?.phoneLayout === true && sharedOnPhone(id) ? ta('phone.shared') : ''),
     place: (id, card) => placed.set(id, card),
     unplace: (id) => placed.delete(id),
     foot: (key, snippet) => feet.set(key, snippet),

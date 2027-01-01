@@ -1,11 +1,11 @@
 <script>
   /* A look: the setting's name at the left, and at the right the design in use by its name and its picture. The row opens the design picker. */
-  // `strong` is for a design of its own, as in Row.
+  // `strong` is for a design of its own, and `aside` stands right after the name, as in Row.
   import Row from './Row.svelte';
-  let { label, value, strong = false, picture = '', title = undefined, onclick } = $props();
+  let { label, value, strong = false, picture = '', title = undefined, aside = undefined, onclick } = $props();
 </script>
 
-<Row {label} {title} {value} {strong} onpress={onclick ?? (() => {})} arrow>
+<Row {label} {title} {value} {strong} {aside} onpress={onclick ?? (() => {})} arrow>
   {#snippet end()}{#if picture}{#key picture}<img class="row-picture" src={picture} alt="" onerror={(e) => (e.currentTarget.hidden = true)} />{/key}{/if}{/snippet}
 </Row>
 
