@@ -191,6 +191,7 @@
 
 <Piece name="Person's mark" from="lib/kit/PersonMark.svelte">
   <State name="On a button, and large beside the whole name"><div class="side"><PersonMark name="Kari Nordmann" /><PersonMark name="Kari Nordmann" large /></div></State>
+  <State name="An icon where there is no name"><div class="side"><PersonMark icon={ICONS.person} /><PersonMark icon={ICONS.person} large /></div></State>
 </Piece>
 
 <Piece name="Tile" from="lib/kit/Tile.svelte">

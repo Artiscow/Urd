@@ -72,7 +72,7 @@
     <Row label="Nyheter" hint="News" onpress={nothing}>{#snippet lead()}{@html adminIcon('textBox')}{/snippet}
       <Menu label="Nyheter" end>
         {#snippet trigger(press)}{@render kebab(press, 'More for Nyheter')}{/snippet}
-        <MenuRow icon={ICONS.external}>Open page</MenuRow>
+        <MenuRow icon={ICONS.external} href="https://example.org/nyheter/">Open page</MenuRow>
         <MenuRow icon={ICONS.gear}>Settings</MenuRow>
         <MenuRow icon={ICONS.download}>Export CSV</MenuRow>
         <MenuRow icon={ICONS.upload}>Import CSV</MenuRow>

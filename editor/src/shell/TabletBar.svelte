@@ -75,7 +75,7 @@
 {/snippet}
 
 {#snippet moreHead()}
-  {#if more !== 'more'}<PanelHead name={more === 'person' ? ta('person.signedInAs', { login: ed.auth?.login ?? '' }) : more === 'zoom' ? ta('lbl.group.zoom') : ta(`shell.${more}`)} unseen={more === 'person'} back={{ name: ta('shell.more'), go: ed.stepOut }} />{/if}
+  {#if more !== 'more'}<PanelHead name={more === 'person' ? ed.personWords : more === 'zoom' ? ta('lbl.group.zoom') : ta(`shell.${more}`)} unseen={more === 'person'} back={{ name: ta('shell.more'), go: ed.stepOut }} />{/if}
 {/snippet}
 
 {#snippet moreRows()}<MoreRows view={more} />{/snippet}

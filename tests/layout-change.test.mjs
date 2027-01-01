@@ -25,7 +25,7 @@ const heard = {};
 globalThis.addEventListener = (type, run) => { (heard[type] ??= new Set()).add(run); };
 globalThis.removeEventListener = (type, run) => heard[type]?.delete(run);
 const root = { clientWidth: 1300, clientHeight: 800, dataset: {}, style: { setProperty() {}, removeProperty() {}, getPropertyValue: () => '' }, classList: { add() {}, remove() {}, toggle() {} } };
-globalThis.document = { documentElement: root, body: {}, activeElement: null, addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
+globalThis.document = { documentElement: root, body: {}, activeElement: null, addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null };
 
 const { flushSync, tick } = await import('svelte');
 const { siteState } = await import('../editor/src/state/site.svelte.js');
@@ -35,6 +35,7 @@ const { layoutState } = await import('../editor/src/state/layout.svelte.js');
 const { touchState } = await import('../editor/src/state/touch.svelte.js');
 const { previewState } = await import('../editor/src/state/preview.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
+const { accessState } = await import('../editor/src/state/access.svelte.js');
 const { searchState } = await import('../editor/src/state/search.svelte.js');
 const { folds } = await import('../editor/src/lib/folds.svelte.js');
 const { menu } = await import('../editor/src/menu/state.svelte.js');
@@ -92,6 +93,50 @@ test('«More» and «Publish» stay open between the phone and the tablet layout
   flushSync();
   resize(500, 900);
   assert.equal(touchState.sheetView, null);
+});
+
+test('«Who can publish» leads from the person under «More» to Access in Site, on a phone and on a tablet, and takes the settings\' place there', async () => {
+  for (const [width, height] of [[390, 844], [820, 1180]]) {
+    clear(width, height);
+    if (layoutState.tabletLayout) shellState.showSettings(true);
+    shellState.authLocal = true;
+    touchState.toggleView('more');
+    touchState.openInside('person');
+    flushSync();
+    touchState.closeView();
+    await accessState.showAccess();
+    flushSync();
+    assert.deepEqual([shellState.activePanel, touchState.sheetOf, touchState.popOf, shellState.settingsOpen], ['access', 'site', null, false], layoutState.layout);
+    shellState.authLocal = false;
+  }
+  // The rows do what the calls above do, and the computer's menu has them too.
+  const source = (name) => readFileSync(new URL(`../editor/src/shell/${name}.svelte`, import.meta.url), 'utf8');
+  assert.match(source('MoreRows'), /person\.whoPublishes'\)\}[^\n]*onpress=\{\(\) => leave\(ed\.showAccess\)\}/);
+  assert.match(source('PersonMenu'), /onclick=\{ed\.showAccess\}>\{ta\('person\.whoPublishes'\)\}/);
+  assert.match(source('PersonMenu'), /onclick=\{\(\) => ed\.showSettings\(true\)\}>\{ta\('settings\.title'\)\}/);
+});
+
+test('the person under «More» goes back to «More» as the sign-in ends, and stands on the local server', () => {
+  const before = shellState.auth;
+  for (const [width, height] of [[390, 844], [820, 1180]]) {
+    clear(width, height);
+    shellState.auth = { loggedIn: true, login: 'kari' };
+    touchState.toggleView('more');
+    touchState.openInside('person');
+    flushSync();
+    assert.equal(touchState.sheetView ?? touchState.popView, 'person');
+    shellState.auth = { loggedIn: false };
+    flushSync();
+    assert.equal(touchState.sheetView ?? touchState.popView, 'more', layoutState.layout);
+    assert.equal(shellState.personWords, '', 'a published site is never called the local server');
+    Object.assign(shellState, { auth: null, authLocal: true });
+    touchState.openInside('person');
+    flushSync();
+    assert.equal(touchState.sheetView ?? touchState.popView, 'person');
+    shellState.authLocal = false;
+  }
+  shellState.auth = before;
+  flushSync();
 });
 
 test('on a tablet Urd settings take an open panel\'s place, show Look beside the list, and leave for the next panel', () => {

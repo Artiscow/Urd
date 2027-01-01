@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.16 - The login/out info menu - 1 January 2027
+
+- The menu under the round mark in the top bar held the name and «Log out» alone. It has «GitHub profile», «Who can publish» with «Site › Access» at its right, and «Settings», under «Also here now» as an outline for after v1.0. «Log out» stands last, in the middle, as a plain button off the removal's red (`PersonMenu.svelte`).
+- On a phone and a tablet, «Who can publish» under the name in «More» was an outline. It is a row that opens Access (`MoreRows.svelte`).
+- On the local server no one signs in, so the menu never showed there. It stands there as «Local server», «Not signed in», with «GitHub profile» and «Log out» greyed; «Log out» says why in its tooltip, and on a phone and a tablet on a line under it (`authLocal` in `shell.svelte.js`).
+- In the kit, a menu's row can be a link, a menu can be opened from outside and be as wide as its rows, and a person's mark can hold an icon (`MenuRow`, `Menu`, `PersonMark`). The icons have a shield.
+- A menu of the kit in the top bar took the bar's rule of one line, so a long name ran into what stood at its right. Its words wrap (`PopUp.svelte`).
+- The user guides in English, Norwegian and Turkish called «Log out» the door beside the name. They say where it stands, and that the menu leads to Access.
+
+The independent review before the commit found these:
+
+1. «Who can publish» and «Settings» could be pressed on a computer while a saved draft is looked at, and opened a panel that takes no press. Both rest meanwhile, as on a phone and a tablet.
+2. Where the sign-in ended with the name's view open under «More», a screen reader was told «Local server» on a published site. The view goes back to «More» (`touch.svelte.js`).
+3. No test held what the new rows open. One does (`layout-change.test.mjs`).
+4. Two comments said that the local server's mark is read by the Updates panel alone. They say what reads it (`test-update.js`, `dev-server.py`).
+
 ### 0.7.43.1.15 - Urd settings on a tablet - 31 December 2026
 
 - On a tablet, Urd settings was a window over the page, with every setting in one long scroll beside the list of groups. It takes the page's place: the groups in a list, each with its values, and the open group's page beside it (`SettingsTablet.svelte`).

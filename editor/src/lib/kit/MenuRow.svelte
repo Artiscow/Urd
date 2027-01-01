@@ -1,10 +1,10 @@
 <script>
   /* A row of a menu or of a dropdown's list: an icon and words, a quiet line under them (`note`), and its shortcut (`keys`) or `end` at the right. */
-  // `chosen` is bold with a tick, `danger` stands on the removal's red, `armed` waits for the second press, and `reason` says why the row cannot be used.
+  // `chosen` is bold with a tick, `danger` stands on the removal's red, `armed` waits for the second press, and `reason` says why it rests. `href` opens a new tab.
   import { getContext } from 'svelte';
   import { spacedKeys } from '$engine/tip.js';
   import { ICONS } from '../icons.js';
-  let { icon = '', note = '', keys = '', reason = '', end = undefined, chosen = false, danger = false, armed = false, expanded = undefined, stays = false, onclick = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  let { icon = '', note = '', keys = '', reason = '', end = undefined, chosen = false, danger = false, armed = false, expanded = undefined, stays = false, href = undefined, onclick = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
   const menu = getContext('kit-menu');
 
   /** A press on a row of a menu closes the menu, unless the row `stays` or cannot be used. */
@@ -15,14 +15,20 @@
   }
 </script>
 
-<button type="button" bind:this={el} class="kit menu-line {own}" class:chosen class:danger class:armed aria-current={chosen ? 'true' : undefined} aria-expanded={expanded} aria-disabled={reason ? 'true' : undefined} onclick={press} {...rest}>
+{#snippet inner()}
   {@html icon}
   <span class="line">
     <span class="words">{@render children?.()}{#if note}<span class="note">{note}</span>{/if}{#if reason}<span class="note reason">{reason}</span>{/if}</span>
     {#if keys}<kbd class="end keys">{spacedKeys(keys)}</kbd>{:else if typeof end === 'function'}<span class="end">{@render end()}</span>{:else if end}<span class="end">{end}</span>{/if}
   </span>
   {#if chosen}{@html ICONS.check}{/if}
-</button>
+{/snippet}
+
+{#if href}
+  <a {href} target="_blank" rel="noopener" bind:this={el} class="kit menu-line {own}" onclick={press} {...rest}>{@render inner()}</a>
+{:else}
+  <button type="button" bind:this={el} class="kit menu-line {own}" class:chosen class:danger class:armed aria-current={chosen ? 'true' : undefined} aria-expanded={expanded} aria-disabled={reason ? 'true' : undefined} onclick={press} {...rest}>{@render inner()}</button>
+{/if}
 
 <style>
   .menu-line {
@@ -37,6 +43,7 @@
     font-size: var(--urd-text-body);
     line-height: 1.3;
     text-align: start;
+    text-decoration: none;
     color: var(--urd-color-text);
     background: transparent;
     border: 0;

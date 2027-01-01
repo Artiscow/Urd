@@ -290,6 +290,14 @@ export function effects() {
     if (focus) tick().then(() => focus.back(untrack(() => sheetOf ?? (settingsOver ? 'settings' : shellState.activeDestination))));
   });
 
+  // The person's view goes back to «More» as the sign-in ends under it.
+  $effect(() => {
+    if (view !== 'person' || shellState.auth?.loggedIn || shellState.authLocal) return;
+    const inside = (popView ? popEl : shellState.panelEl)?.contains(document.activeElement);
+    view = 'more';
+    if (inside) focusIn('.row button');
+  });
+
   // A panel opened from anywhere takes the phone layout's sheet; a view the phone's and the tablet's layout share goes with a change between them.
   let stands = layoutState.layout;
   $effect(() => {

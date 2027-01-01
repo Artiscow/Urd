@@ -19,6 +19,7 @@ import { PANELS_PREFS, panelsPrefOf, startPanel, PANELS_START_DEFAULT } from '..
 import { DESTINATIONS, DESTINATION_PANELS, LOOSE_PANELS, destinationOf, tabOf } from '../lib/destinations.js';
 import { dockFits } from '../lib/layout.js';
 import { said, standing } from '../lib/status-lines.js';
+import { runsLocally } from '../lib/test-update.js';
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
@@ -191,6 +192,8 @@ function writeDraftKey(key, value) {
 
 /** null = publishing layer unavailable (e.g. a simple local server without functions) */
 let auth = $state(null);
+/** Whether Urd runs on the local server, which has no functions, so no one signs in. */
+let authLocal = $state(false);
 
 /** Number of sections on the page that need mobile review */
 let attentionCount = $state(0);
@@ -752,6 +755,7 @@ async function readStatus({ soon = false } = {}, retried = false) {
   let data = null;
   try {
     const res = await askStatus(soon);
+    authLocal = runsLocally(res.status, res.headers.get('x-urd-local'), location.hostname);
     if (res.ok) data = await res.json();
     else if (res.status < 500) {
       auth = null;
@@ -1412,6 +1416,10 @@ export const shellState = {
   endLine,
   draftSaveError,
   writeDraftKey,
+  get authLocal() { return authLocal; },
+  set authLocal(v) { authLocal = v; },
+  /** Who the person's menu stands for, as its button and its heading say. */
+  get personWords() { return auth?.loggedIn ? ta('person.signedInAs', { login: auth.login ?? '' }) : authLocal ? ta('person.local') : ''; },
   get auth() { return auth; },
   set auth(v) { auth = v; },
   get attentionCount() { return attentionCount; },

@@ -126,7 +126,7 @@
   /** The two columns name the open collection in the panel's heading (panels/collections/CollectionHeading.svelte). */
   const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
   /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views have names of theirs, and a sheet of settings the block's. */
-  const headTitle = $derived(ed.touchLayout && ed.activePanel === 'properties' ? (ed.selectedBlock ? ed.blockLabel(ed.selectedBlock.type) : ta('lbl.section')) : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ta('person.signedInAs', { login: ed.auth?.login ?? '' }) : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  const headTitle = $derived(ed.touchLayout && ed.activePanel === 'properties' ? (ed.selectedBlock ? ed.blockLabel(ed.selectedBlock.type) : ta('lbl.section')) : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ed.personWords : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
   /** What the panel says of itself behind its «?». */
   const headHelp = $derived(!ed.sheetView && ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
   /** Whether the tablet layout's sheet stands open, which holds the settings of the selection; its panels lie over the page beside the rail. */

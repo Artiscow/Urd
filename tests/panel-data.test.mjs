@@ -46,6 +46,7 @@ globalThis.fetch = async (address) => {
 const times = (path) => asked.filter((one) => one === path).length;
 
 const { flushSync } = await import('svelte');
+const { ta } = await import('$engine/i18n.js');
 const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { updaterState } = await import('../editor/src/state/updater.svelte.js');
 const { accessState } = await import('../editor/src/state/access.svelte.js');
@@ -123,6 +124,20 @@ test('the list goes as the sign-in does while Access is open', async () => {
   await settled();
   assert.equal(accessState.access, null);
   assert.equal(accessState.accessError.tone, 'note');
+});
+
+test('the local server, which has no functions, is known by its answer to the sign-in, and a published site is not taken for it', async () => {
+  const before = [me, globalThis.fetch];
+  const answered = async (response) => { globalThis.fetch = async () => response; await shellState.checkAuth(); return shellState.authLocal; };
+  const none = (headers) => new Response('', { status: 404, headers });
+  assert.equal(await answered(none({ 'x-urd-local': '1' })), true);
+  assert.equal(shellState.auth, null);
+  assert.equal(shellState.personWords, ta('person.local'));
+  assert.equal(await answered(Response.json({ loggedIn: false })), false);
+  assert.equal(await answered(none({ 'x-urd-local': '1' })), true);
+  [me, globalThis.fetch] = before;
+  await shellState.checkAuth();
+  await settled();
 });
 
 test('one login alone on the list is told so once in a browser, anew after a second has come and gone, and at every start where storage is refused', async () => {

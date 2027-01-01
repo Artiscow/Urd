@@ -9,8 +9,8 @@ export const TEST_CASES = ['update', 'byHand', 'headers'];
 const LOCAL_NAMES = new Set(['localhost', '127.0.0.1', '[::1]', '::1']);
 
 /**
- * Whether the update check found no function because Urd runs locally: the local server marks its answers, and an older one is known by the name.
- * @param {number} status The check's answer status
+ * Whether a call found no function because Urd runs locally: the local server marks its answers, and an older one is known by the name.
+ * @param {number} status The answer's status
  * @param {string|null} mark Its `X-Urd-Local` header
  * @param {string} hostname The admin's own host name
  */

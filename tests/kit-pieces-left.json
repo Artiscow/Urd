@@ -65,7 +65,6 @@
   "shell/LivePhone.svelte": { "button": 1, "opens": ["lp-bar lp-grip"] },
   "shell/LookBanner.svelte": { "opens": ["look-banner"] },
   "shell/PageSwitcher.svelte": { "button": 3, "opens": ["tool-pop page-pop"] },
-  "shell/PersonMenu.svelte": { "opens": ["tool-pop person-pop"] },
   "shell/PlaceField.svelte": { "button": 1, "opens": ["pf-pop"] },
   "shell/Rail.svelte": { "button": 3, "opens": ["rail-menu"] },
   "shell/PublishMenu.svelte": { "button": 5 },

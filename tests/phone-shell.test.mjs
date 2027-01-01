@@ -99,6 +99,16 @@ test('«More» holds the person, the page\'s view, Preview, Drafts, Steps, what 
   assert.doesNotMatch(more, /btn-danger/);
   shellState.auth = { loggedIn: false };
   assert.match(sheet(body()), /ui\.logIn/, 'signed out: the way to log in');
+  Object.assign(shellState, { auth: null, authLocal: true });
+  const local = sheet(body());
+  inOrder(local, ['person.local<', 'more.showAs', 'shell.help', 'ui.signOut', 'person.localTip']);
+  assert.doesNotMatch(local, /ui\.logIn/, 'on the local server the person stands too, and «Log out» is greyed, the reason under it for a finger');
+  assert.match(local, /<button[^>]* disabled=""[^>]*>(?:(?!<\/button>)[^])*ui\.signOut/);
+  touchState.openInside('person');
+  inOrder(sheet(body()), ['person.local<', 'person.localNobody', 'person.alsoHere', 'person.profile', 'person.whoPublishes']);
+  assert.doesNotMatch(sheet(body()), /github\.com\/"/, 'no profile to open');
+  touchState.stepOut();
+  shellState.authLocal = false;
   shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
 });
 
@@ -137,6 +147,8 @@ test('Steps, Help and the person open inside the sheet with «More» over the na
   html = sheet(body());
   inOrder(html, ['person.withGitHub', 'person.alsoHere', 'coming.afterV1', 'person.profile', 'person.whoPublishes']);
   assert.match(html, /href="https:\/\/github\.com\/kari"/);
+  assert.match(html.slice(html.indexOf('person.whoPublishes')), /shell\.site › panel\.access/, 'who can publish leads to Site › Access');
+  assert.equal([...html.matchAll(/class="[^"]*\bcoming\b/g)].length, 1, 'only «Also here now» is an outline');
   touchState.openInside('steps');
   assert.match(sheet(body()), /<h2[^>]*>(?:<!---->)*shell\.steps</);
   touchState.toggleView('more');

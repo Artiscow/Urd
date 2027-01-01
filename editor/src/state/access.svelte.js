@@ -47,7 +47,7 @@ async function loadAccess() {
 /** Marks in this browser that the one who can publish alone has been told. */
 const TOLD_KEY = 'urd-alone-told';
 
-/** Opens the panel from the status line, the focus on its tab, since the line and its button go. */
+/** Opens the panel from the status line or the person's menu, the focus on its tab, since what was pressed goes. */
 async function showAccess() {
   shellState.activePanel = 'access';
   await tick();
@@ -88,7 +88,10 @@ export const accessState = {
   get accessLocal() { return accessLocal; },
   /** Whether an answer has come since the editor started. */
   get accessRead() { return Boolean(access || accessError || accessLocal); },
+  /** Where the tab stands, as a row that leads to it says. */
+  get accessPlace() { return [ta('shell.site'), ta('panel.access')].join(' › '); },
   loadAccess,
+  showAccess,
   retryAccess,
   tellAlone,
 };

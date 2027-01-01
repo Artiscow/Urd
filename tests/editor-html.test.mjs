@@ -31,6 +31,7 @@ const DRAWN = [
   ['lib/kit/StatusLine.svelte', 'icon || MARKS[kind]', 'an ICONS drawing: the one handed in by setStatus\'s caller, or the kind\'s'],
   ['lib/kit/Tile.svelte', 'icon', 'a drawing handed in by the tile\'s caller: one of the editor\'s, or a block\'s from the block palette (PALETTE_KINDS in block-palette.js)'],
   ['lib/kit/MenuRow.svelte', 'icon', 'a drawing handed in by the menu'],
+  ['lib/kit/PersonMark.svelte', 'icon', 'a drawing handed in where there is no name'],
   ['lib/kit/NumberField.svelte', 'icon', 'the ICONS drawing of an arrow up or down'],
   ['lib/kit/ListCard.svelte', 'card.icon', 'a drawing handed in by the list\'s caller'],
   ['menu/FloatingMenu.svelte', 'onlyIcon', 'the drawing of the group the menu shows alone, from the engine\'s bar tools (BAR_ICONS in bar-tools.js)'],

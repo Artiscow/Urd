@@ -214,6 +214,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
+    white-space: normal;
   }
 
   /* The room inside its edge is its ScrollArea's */

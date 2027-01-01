@@ -88,11 +88,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
     - [x] Urd settings on a phone, and the words saying where a setting acts. DELIVERED 0.7.43.1.13
     - [x] Urd settings on a tablet. DELIVERED 0.7.43.1.15
     - [x] The Access tab in Site. DELIVERED 0.7.43.1.14
-    - [ ] The person's menu gains three rows (decided 26 December 2026): «GitHub profile», which opens the person's profile on GitHub; «Who can publish», with «Site › Access» at its right, which opens Access; and «Settings», with nothing at its right, which opens Urd settings. They stand under the person's name with «Signed in with GitHub», and under «Also here now · After v1.0», which stands as an outline. «Log out» stands last, centred, as a plain button no wider than its words need, and not on the removal's red (decided 26 December 2026).
-      Exists today: the person's menu in the top bar, with the name, «Signed in with GitHub» and «Log out» on the removal's red (`shell/PersonMenu.svelte`); and the same menu on a phone, opened from the name under More, with «GitHub profile» and, as an outline marked «v0.7.43», «Who can publish» (`shell/PhoneMore.svelte`).
-      Needs: «The Access tab in Site» above, and the «Settings» panel.
-      Drawing: page «Content and Site», AC2a, with the sheet «Round 4 · Access: what goes in».
-      Done when: the owner opens the person's menu and sees «GitHub profile», «Who can publish» with «Site › Access» at its right, and «Settings» with nothing at its right. A press on the first opens the profile on GitHub, on the second Access and on the third Urd settings. «Log out» stands under them in the middle of the menu, not as wide as the menu and not on the red. On a phone, «Who can publish» under the person's name in More is a row with «Site › Access» at its right, and a press on it opens Access.
+    - [x] The person's menu gains three rows. DELIVERED 0.7.43.1.16
     - [ ] A page's search preview and its counts: a page's Search tab shows how the page appears as a result in a search engine, a count beside its search title and its description, and a mark while the description is missing.
       Exists today: a page's settings without a preview or a count (`panels/pages/PageSettingsDialog.svelte`, `PageSettingsFields.svelte`), and no mark for a missing description.
       Needs: «A page's settings, the four tabs» in 0.7.43.7, whose Search tab holds them.

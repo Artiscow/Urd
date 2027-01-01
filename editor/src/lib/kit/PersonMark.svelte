@@ -1,9 +1,9 @@
 <script>
-  /* A person's round mark: the first letter of the name in its middle, `large` where it stands beside the whole name. */
-  let { name = '', large = false, class: own = '', ...rest } = $props();
+  /* A person's round mark: the first letter of the name in its middle, `large` where it stands beside the whole name, or an `icon` where there is no name. */
+  let { name = '', icon = '', large = false, class: own = '', ...rest } = $props();
 </script>
 
-<span class="kit person-mark {own}" class:large aria-hidden="true" {...rest}><span>{name.slice(0, 1).toLocaleUpperCase()}</span></span>
+<span class="kit person-mark {own}" class:large aria-hidden="true" {...rest}>{#if icon}{@html icon}{:else}<span>{name.slice(0, 1).toLocaleUpperCase()}</span>{/if}</span>
 
 <style>
   .person-mark {

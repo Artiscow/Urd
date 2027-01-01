@@ -173,7 +173,7 @@
       <span class="topbar-group" bind:offsetWidth={sessionW}>
         <UndoButtons />
         <Button data-opens-preview disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</Button>
-        {#if ed.auth?.loggedIn}
+        {#if ed.auth?.loggedIn || ed.authLocal}
           <PersonMenu />
         {:else if ed.auth}
           <Button href="/api/github/login">{ta('ui.logIn')}</Button>

@@ -1,7 +1,7 @@
 /** The keys of a menu's rows (lib/kit/Menu.svelte): the arrows, Home and End move the focus among them, round from the last to the first. */
 
 /** The rows of a menu that take the focus, those of a menu beside it left out. */
-export const rowsOf = (list) => [...(list?.querySelectorAll('button:not(:disabled)') ?? [])].filter((row) => row.closest('[data-menu]') === list);
+export const rowsOf = (list) => [...(list?.querySelectorAll('button:not(:disabled), a[href]') ?? [])].filter((row) => row.closest('[data-menu]') === list);
 
 /**
  * The place a key moves to among `count` rows, or null for a key that moves nothing.

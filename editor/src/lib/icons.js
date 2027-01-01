@@ -32,7 +32,7 @@ export const ICONS = from({
   liveDock: 'liveDock', download: 'download', upload: 'upload', save: 'save', navThickness: 'spacer', navLogo: 'navLogo', navText: 'letter',
   sameHeight: 'sameHeight', sameWidth: 'sameWidth', bin: 'bin', keyboard: 'keyboard', gear: 'gear', guides: 'guides', image: 'image',
   book: 'book', bookmark: 'bookmark', expand: 'expand', fit: 'fit', gridToggle: 'grid', reset: 'reset', restore: 'restore',
-  person: 'person', organisation: 'organisation', signOut: 'signOut', external: 'external',
+  person: 'person', organisation: 'organisation', shield: 'shield', signOut: 'signOut', external: 'external',
   // The target devices in the canvas's switcher.
   device_desktop: 'desktop', device_laptop: 'laptop', device_tablet: 'tablet', device_mobile: 'phone',
 });

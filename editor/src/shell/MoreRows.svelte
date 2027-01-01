@@ -2,6 +2,7 @@
   /* «More» in the phone layout's sheet and the tablet layout's pop-up: its rows, and with another `view` what one of them opens inside it. */
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
+  import { ICONS } from '../lib/icons.js';
   import { guideUrl, notesUrl } from '../lib/help-links.js';
   import Button from '../lib/kit/Button.svelte';
   import Coming from '../lib/kit/Coming.svelte';
@@ -15,6 +16,10 @@
   let { view } = $props();
 
   const login = $derived(ed.auth?.loggedIn ? (ed.auth.login ?? '') : '');
+  /** On the local server no one signs in: the person's rows say so, and what needs a login is greyed. */
+  const local = $derived(ed.authLocal && !login);
+  const who = $derived(local ? ta('person.local') : login);
+  const icon = $derived(local ? ICONS.person : '');
   const views = $derived([['mobile', ta('lbl.device.mobile')], ['desktop', ta('lbl.device.desktop')]]);
 
   /** What rests while a saved draft is looked at. */
@@ -37,15 +42,16 @@
   <Row label={ta('shell.whatsNew', { version: ed.pluginEngine })} href={notesUrl(ed.pluginEngine)} />
 {:else if view === 'person'}
   <div class="person">
-    <PersonMark name={login} large />
-    <div><b>{login}</b><small>{ta('person.withGitHub')}</small></div>
+    <PersonMark name={login} {icon} large />
+    <div><b>{who}</b><small>{ta(local ? 'person.localNobody' : 'person.withGitHub')}</small></div>
   </div>
   <Coming strong name={ta('person.alsoHere')} version={ta('coming.afterV1')} />
-  <Row label={ta('person.profile')} href={`https://github.com/${encodeURIComponent(login)}`} />
-  <Coming strong name={ta('person.whoPublishes')} version="v0.7.43" />
+  {#if local}<Row label={ta('person.profile')} off press={{ disabled: true }} />
+  {:else}<Row label={ta('person.profile')} href={`https://github.com/${encodeURIComponent(login)}`} />{/if}
+  <Row label={ta('person.whoPublishes')} value={ed.accessPlace} {...rests} onpress={() => leave(ed.showAccess)} arrow />
 {:else}
-  {#if login}
-    <div data-inside="person"><Row label={login} onpress={() => ed.openInside('person')} arrow>{#snippet lead()}<PersonMark name={login} />{/snippet}</Row></div>
+  {#if who}
+    <div data-inside="person"><Row label={who} onpress={() => ed.openInside('person')} arrow>{#snippet lead()}<PersonMark name={login} {icon} />{/snippet}</Row></div>
   {/if}
   {#if ed.phoneLayout}<Row label={ta('more.showAs')}><Tabs views tabs={views} value={ed.deviceId} label={ta('more.showAs')} onpick={(id) => (ed.deviceId = id)} /></Row>{/if}
   <Row label={ta('ui.preview')} {...rests} onpress={() => leave(ed.toggleChrome)} arrow />
@@ -58,10 +64,11 @@
     <div data-inside="zoom"><Row label={ta('lbl.group.zoom')} value={`${Math.round(ed.zoom * 100)}%`} onpress={() => ed.openInside('zoom')} arrow /></div>
   {/if}
   <div data-inside="help"><Row label={ta('shell.help')} onpress={() => ed.openInside('help')} arrow /></div>
-  {#if ed.auth}
+  {#if ed.auth || local}
     <MenuDivider />
     <div class="out">
       {#if login}<Button onclick={() => leave(ed.signOut)}>{ta('ui.signOut')}</Button>
+      {:else if local}<Button disabled aria-describedby="no-sign-out">{ta('ui.signOut')}</Button><small id="no-sign-out">{ta('person.localTip')}</small>
       {:else}<Button href="/api/github/login">{ta('ui.logIn')}</Button>{/if}
     </div>
   {/if}
@@ -93,7 +100,17 @@
 
   .out {
     display: flex;
-    justify-content: center;
-    padding: 4px 0 8px;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 8px 8px;
+  }
+
+  .out small {
+    color: var(--urd-color-quiet);
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    text-align: center;
   }
 </style>

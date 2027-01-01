@@ -2,6 +2,25 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.16): The person's menu
+
+Signed in on the deployed site, on a computer:
+
+- [ ] Press the round mark with your first letter: the menu shows your name with «Signed in with GitHub», «Also here now» as an outline, «GitHub profile», «Who can publish» with «Site › Access» at its right, and «Settings». «Log out» stands last, in the middle, and is not red. This replaces the menu in the older batches, where «Log out» is on the red
+- [ ] «GitHub profile» opens your profile on GitHub in a new tab, «Who can publish» opens Access in Site, and «Settings» opens the settings
+- [ ] Open the menu with the keyboard: the arrow keys move through the rows, and Escape closes it with the focus back on the round mark
+- [ ] «Log out» logs you out
+- [ ] In Norwegian (bokmål), «Hvem kan publisere» and «Nettsted › Tilgang» stand beside each other on one line
+
+Signed in on a phone and on a tablet:
+
+- [ ] «More», your name: «Who can publish» is a row with «Site › Access» at its right, and opens Access. The older batch on «More» still calls it an outline
+
+On the local server:
+
+- [ ] The round mark has a person in place of a letter, and its menu says «Local server» and «Not signed in». «GitHub profile» and «Log out» are greyed, and the pointer resting on «Log out» shows why
+- [ ] In a phone's and a tablet's window, «More» begins with «Local server», and the reason stands under the greyed «Log out»
+
 ### Test batch (0.7.43.1.15): Urd settings on a tablet, and their name
 
 On every device:
