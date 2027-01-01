@@ -4,6 +4,7 @@
 import { test, beforeEach } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import './_site-paths.mjs';
 import './_svelte-loader.mjs';
 
 const memory = new Map();
@@ -22,9 +23,11 @@ const { pageState } = await import('../editor/src/state/page.svelte.js');
 const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { updaterState } = await import('../editor/src/state/updater.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
+const { previewState } = await import('../editor/src/state/preview.svelte.js');
+const { stepShownState } = await import('../editor/src/state/step-shown.svelte.js');
 const { createDraftStore } = await import('../editor/src/lib/draftStore.js');
 const { liftSiteFile, liftPageFile } = await import('$engine/migrate.js');
-const { ta } = await import('$engine/i18n.js');
+const { ta, initAdminLocale } = await import('$engine/i18n.js');
 
 const content = (path) => JSON.parse(readFileSync(new URL(`../template/content/${path}`, import.meta.url), 'utf8'));
 const clone = (value) => JSON.parse(JSON.stringify(value));
@@ -177,4 +180,207 @@ test('a line with «Undo» leaves at the next change, and stands while its step 
   pageState.store.data.title = 'Another';
   historyState.pushHistory('title');
   assert.deepEqual(lines(), []);
+});
+
+/** The front page open with an empty history, its first block named Hero, and `move`, which moves it as a drag on the canvas does. */
+async function heroOpen() {
+  await initAdminLocale('en-GB');
+  served.set(`/${siteState.siteDraft.pages.find((page) => page.id === 'hjem').file}`, JSON.stringify(PAGES.hjem));
+  await pageState.selectPage('hjem');
+  const block = () => pageState.store.data.sections.flatMap((section) => section.blocks ?? [])[0];
+  block().anchor = 'Hero';
+  block().frames.desktop.x = 10;
+  historyState.startAnew();
+  const move = (x) => {
+    historyState.pushHistory('move-block', { about: [block().id] });
+    block().frames.desktop.x = x;
+  };
+  return { move, id: block().id, x: () => block().frames.desktop.x };
+}
+/** A press on the button of the line that stands last, as StatusLines.svelte runs it. */
+function pressLine() {
+  const line = shellState.statusLines.at(-1);
+  shellState.endLine(line.id);
+  line.action.run();
+}
+const said = () => shellState.statusLines.map((line) => `${line.words} [${line.action?.label}]`);
+
+test('an undo says what it undid with «Redo» on it, which brings it back and says so with «Undo»', async () => {
+  const { move, x } = await heroOpen();
+  move(31);
+  move(32);
+  historyState.undo();
+  assert.deepEqual([x(), said()], [31, ['Undone: Moved Hero [Redo]']]);
+  pressLine();
+  assert.deepEqual([x(), said()], [32, ['Redone: Moved Hero [Undo]']]);
+  pressLine();
+  assert.deepEqual([x(), said()], [31, ['Undone: Moved Hero [Redo]']]);
+  historyState.undo();
+  assert.deepEqual(said(), ['Undone: Moved Hero [Redo]'], 'a second undo with the same words keeps the one line standing');
+});
+
+test('several changes gone back at once are counted, and the line\'s button takes them all', async () => {
+  const { move, x } = await heroOpen();
+  for (const to of [31, 32, 33, 34, 35]) move(to);
+  historyState.goSteps('back', 4);
+  assert.deepEqual([x(), said()], [31, ['Undone: 4 changes [Redo]']]);
+  pressLine();
+  assert.deepEqual([x(), said()], [35, ['Redone: 4 changes [Undo]']]);
+  pressLine();
+  assert.equal(x(), 31);
+});
+
+test('the line of an undo leaves at the next change, which takes what its button would bring back', async () => {
+  const { move } = await heroOpen();
+  move(31);
+  historyState.undo();
+  assert.equal(said().length, 1);
+  move(40);
+  assert.deepEqual(said(), []);
+});
+
+/** A canvas that stands ready and keeps what it is told to show and to light; `t` puts the real one back. */
+function canvas(t) {
+  const sent = [];
+  const real = { onceReady: previewState.onceReady, onceShown: previewState.onceShown, bridge: previewState.bridge };
+  previewState.onceReady = (pageId, run) => run();
+  previewState.onceShown = (run) => run();
+  previewState.bridge = new Proxy({}, { get: (_, name) => (...args) => {
+    if (name === 'sendShow') sent.push(['show', args[0], args[1] ?? null]);
+    if (name === 'sendLight') sent.push(['light', args[0], args[1] ?? null]);
+  } });
+  t.after(() => Object.assign(previewState, real));
+  t.mock.timers.enable({ apis: ['setTimeout'] });
+  return sent;
+}
+
+test('an undo and a redo bring the block into sight and outline it for a moment', async (t) => {
+  const { move, id } = await heroOpen();
+  const sent = canvas(t);
+  move(31);
+  for (const go of [historyState.undo, historyState.redo]) {
+    sent.length = 0;
+    go();
+    await settle();
+    assert.deepEqual(sent, [['show', [id], null], ['light', [id], null]]);
+    t.mock.timers.tick(1400);
+    assert.equal(sent.length, 2, 'the outline still stands');
+    t.mock.timers.tick(200);
+    assert.deepEqual(sent.at(-1), ['light', [], null]);
+  }
+});
+
+test('the line\'s button for several changes outlines the last it passed, and the outline goes', async (t) => {
+  const { move, id } = await heroOpen();
+  for (const to of [31, 32, 33]) move(to);
+  historyState.goSteps('back', 2);
+  const sent = canvas(t);
+  pressLine();
+  await settle();
+  assert.deepEqual(sent, [['show', [id], null], ['light', [id], null]]);
+  t.mock.timers.tick(1600);
+  assert.deepEqual(sent.at(-1), ['light', [], null]);
+});
+
+test('the outline of an undo leaves a light lit after it alone, and a change of the theme outlines nothing', async (t) => {
+  const { move } = await heroOpen();
+  const sent = canvas(t);
+  move(31);
+  historyState.undo();
+  await settle();
+  stepShownState.lightStep({ pageId: 'hjem', name: { at: { blocks: ['other'] } } });
+  t.mock.timers.tick(1600);
+  assert.deepEqual(sent.at(-1), ['light', ['other'], null]);
+  stepShownState.lightStep(null);
+  historyState.pushHistory('theme');
+  siteState.siteDraft.theme.tokens.probe = '1';
+  sent.length = 0;
+  historyState.undo();
+  await settle();
+  assert.deepEqual(sent, [['light', [], null]]);
+});
+
+test('the light under the pointer stands again once the outline of an undo has gone', async (t) => {
+  const { move, id } = await heroOpen();
+  const sent = canvas(t);
+  stepShownState.lightHere(['under']);
+  move(31);
+  historyState.undo();
+  await settle();
+  assert.deepEqual(sent.at(-1), ['light', [id], null]);
+  t.mock.timers.tick(1600);
+  assert.deepEqual(sent.at(-1), ['light', ['under'], null]);
+  stepShownState.lightHere([]);
+  assert.deepEqual(sent.at(-1), ['light', [], null]);
+});
+
+test('the pointer leaving a row while the page opens keeps the scroll and the outline, whose time starts as the canvas comes into sight', async (t) => {
+  const { move, id } = await heroOpen();
+  const sent = canvas(t);
+  const waits = {};
+  previewState.onceReady = (pageId, run) => { waits.ready = run; };
+  previewState.onceShown = (run) => { waits.shown = run; };
+  move(31);
+  historyState.undo();
+  stepShownState.lightStep(null);
+  sent.length = 0;
+  waits.ready();
+  await settle();
+  assert.deepEqual(sent, [['show', [id], null], ['light', [id], null]]);
+  t.mock.timers.tick(5000);
+  assert.equal(sent.length, 2, 'under the cover the outline keeps its time');
+  waits.shown();
+  t.mock.timers.tick(1600);
+  assert.deepEqual(sent.at(-1), ['light', [], null]);
+});
+
+test('the block is shown clear of the line, by as much of the page as the line lies over', async (t) => {
+  const { move } = await heroOpen();
+  canvas(t);
+  const real = { querySelector: document.querySelector, iframeEl: previewState.iframeEl, bridge: previewState.bridge };
+  t.after(() => {
+    document.querySelector = real.querySelector;
+    previewState.iframeEl = real.iframeEl;
+  });
+  let foot = null;
+  previewState.bridge = new Proxy({}, { get: (_, name) => (...args) => { if (name === 'sendShow') [, , foot] = args; } });
+  document.querySelector = (selector) => (selector === '.status-lines .stand' ? { parentElement: { getBoundingClientRect: () => ({ top: 700 }) } } : null);
+  // The page is drawn at half its size: 50 px of the window are 100 of the page's own.
+  previewState.iframeEl = { getBoundingClientRect: () => ({ bottom: 750, height: 600 }), contentWindow: { innerHeight: 1200 } };
+  move(31);
+  historyState.undo();
+  await settle();
+  assert.equal(foot, 100);
+});
+
+test('the line\'s button takes back the change the line names, also where that changed nothing', async () => {
+  const { move, x } = await heroOpen();
+  for (const to of [31, 32, 32]) move(to);
+  historyState.goSteps('back', 1);
+  for (const words of ['Undone: Moved Hero [Redo]', 'Redone: Moved Hero [Undo]', 'Undone: Moved Hero [Redo]']) {
+    assert.equal(said()[0].split(':')[0], words.split(':')[0]);
+    assert.equal(x(), 32);
+    pressLine();
+  }
+});
+
+test('the line of an undo leaves as a saved draft is looked at', async (t) => {
+  const { move } = await heroOpen();
+  canvas(t);
+  move(31);
+  historyState.undo();
+  assert.equal(said().length, 1);
+  previewState.startLook({ part: 'hjem', name: 'Hjem', page: clone(PAGES.hjem) });
+  t.after(() => previewState.endLook());
+  assert.deepEqual(said(), []);
+});
+
+test('an undo whose page was left before it opened outlines nothing later', async (t) => {
+  const { move } = await heroOpen();
+  const sent = canvas(t);
+  previewState.onceReady = () => {};
+  move(31);
+  historyState.undo();
+  stepShownState.lightStep(null);
+  assert.deepEqual(sent.at(-1), ['light', [], null]);
 });

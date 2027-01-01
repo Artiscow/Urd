@@ -45,3 +45,13 @@ export function stepWords(step, pages = []) {
 /** The names of undo and redo, each with the step it takes. */
 export const undoWords = (steps) => (steps.undo.length ? ta('tip.undoStep', { step: stepWords(steps.undo[0]).text }) : ta('tip.undoNone'));
 export const redoWords = (steps) => (steps.redo.length ? ta('tip.redoStep', { step: stepWords(steps.redo[0]).text }) : ta('tip.redoNone'));
+
+/**
+ * What an undo or a redo did, as the line at the foot of the page says it: the one step it took by its name, several by their number.
+ * @param {'back'|'forward'} way
+ * @param {Array<object>} steps The steps it took
+ */
+export function passedWords(way, steps) {
+  const key = way === 'back' ? 'status.undone' : 'status.redone';
+  return steps.length === 1 ? ta(key, { step: stepWords(steps[0]).text }) : ta(`${key}Many`, { n: String(steps.length) });
+}

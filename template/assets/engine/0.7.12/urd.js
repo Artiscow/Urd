@@ -371,7 +371,7 @@ function enablePreview(state, opts, queue) {
   let showControl = null;
   /** Whether what is shown has set the page scrolling. */
   let scrolling = false;
-  const show = (ids, sectionId) => {
+  const show = (ids, sectionId, foot) => {
     showControl?.abort();
     showControl = new AbortController();
     const { signal } = showControl;
@@ -385,7 +385,7 @@ function enablePreview(state, opts, queue) {
     const timer = setTimeout(stop, 4000);
     signal.addEventListener('abort', () => clearTimeout(timer));
     showing = () => {
-      const scrolls = window.UrdPreviewEdit?.showBlocks?.(ids, sectionId) ?? null;
+      const scrolls = window.UrdPreviewEdit?.showBlocks?.(ids, sectionId, foot) ?? null;
       // The scroll of what was shown before ends where it has come.
       if (!scrolls && before) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
       before = false;
@@ -623,8 +623,8 @@ function enablePreview(state, opts, queue) {
       // A row under the pointer in the editor's lists (the Phone panel's order, the undo list) lights its block, its blocks or its section.
       window.UrdPreviewEdit?.lightBlocks?.(msg.ids, msg.sectionId);
     } else if (msg?.type === 'urd-show' && Array.isArray(msg.ids)) {
-      // A change in the editor's undo list: what it was made to comes into sight.
-      show(msg.ids, msg.sectionId);
+      // A change in the editor's undo list, or one undone or redone: what it was made to comes into sight.
+      show(msg.ids, msg.sectionId, msg.foot);
     } else if (msg?.type === 'urd-startup-done') {
       // The start is drawn: the answer waits for its language, and its plugins where the page draws their type or language; then the rest of the engine comes in.
       const needed = langOutOfSync() || needsPlugins(pageTypes(state.page, state.site.nav, state.site.footer), Urd);

@@ -40,20 +40,20 @@
   function light(e, id) {
     if (e.pointerType !== 'mouse') return;
     lit = id;
-    ed.bridge?.sendLight([], id);
+    ed.lightHere([], id);
   }
   function unlight() {
     lit = null;
-    ed.bridge?.sendLight([]);
+    ed.lightHere([]);
   }
   /** A heading pressed: its section folds or opens, and its light, which the folded list's going takes away, stands again while the mouse stays. */
   async function toggle(id) {
     folds.set(SURFACE, id, !isOpen(id));
     await tick();
-    if (lit === id) ed.bridge?.sendLight([], id);
+    if (lit === id) ed.lightHere([], id);
   }
   // The light goes with the column.
-  onDestroy(() => ed.bridge?.sendLight([]));
+  onDestroy(() => ed.lightHere([]));
 
   let scroller = $state(null);
   /** The block selected on the canvas and the section it stands in, by their ids alone, so a change to the block's own settings moves nothing here. */

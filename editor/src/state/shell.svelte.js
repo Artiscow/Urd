@@ -153,6 +153,11 @@ function endLine(id) {
   statusLines = untrack(() => statusLines).filter((line) => line.id !== id);
 }
 
+/** Takes away the lines about one thing (setStatus' `about`). */
+function endLinesAbout(about) {
+  statusLines = untrack(() => statusLines).filter((line) => line.about !== about);
+}
+
 /**
  * Says something in the status line; no words take away the line that tells of work under way.
  * @param {string} words
@@ -1519,6 +1524,7 @@ export const shellState = {
   get statusLines() { return standing(statusLines); },
   setStatus,
   endLine,
+  endLinesAbout,
   draftSaveError,
   writeDraftKey,
   get authLocal() { return authLocal; },

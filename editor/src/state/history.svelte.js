@@ -4,8 +4,9 @@
  */
 import { untrack } from 'svelte';
 import { createDraftStore, dropDraft, flushDrafts, onDraftsWritten } from '../lib/draftStore.js';
-import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepTold, heldPages, keptHolds, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
+import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepHome, stepTold, heldPages, keptHolds, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
 import { stepName, draftsFor, namedByPage, stepPlace } from '../lib/step-name.js';
+import { passedWords } from '../lib/step-words.js';
 import { pressedSetting, watchPresses } from '../lib/pressed-setting.js';
 import { readKept, writeKept } from '../lib/history-store.js';
 import { createMediaTable } from '../lib/history-media.js';
@@ -246,9 +247,17 @@ function nameSoon() {
   }, NAME_MS);
 }
 
-/** Marks the steps changed: the buttons and the list redraw, and the history is kept for a reload. */
-function stepsChanged() {
+/** Takes the line of the last undo or redo away: what its button takes back is the last thing done only until the next change. */
+let endTold = () => {};
+
+/**
+ * Marks the steps changed: the buttons and the list redraw, and the history is kept for a reload.
+ * @param {() => () => void} [tell] Says what an undo or a redo did, in the place of the line before, and answers with what takes the line away
+ */
+function stepsChanged(tell = null) {
   for (const run of nextStep.splice(0)) run();
+  if (!tell) endTold();
+  endTold = tell?.() ?? (() => {});
   stepsTick += 1;
   scheduleKeep();
 }
@@ -513,6 +522,13 @@ function restore(snap, endOn = null) {
   }
 }
 
+/** Puts a state back and ends on the page the step was made on; the other pages' drafts it wrote go where they are the pages as the site has them. */
+function restoreAt(state, step) {
+  restore(state, stepPlace(step)?.pageId ?? stepHome(step));
+  const { pageId, others } = JSON.parse(state);
+  for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.pageId) pageState.settleDraft(id);
+}
+
 /** Restores the collection drafts from a snapshot, null skipped; a missing store is made again, and a store outside the snapshot removed. */
 function restoreCollections(indexSnap, collectionsSnap) {
   if (!collectionsState.collectionsIndexStore || !indexSnap) return;
@@ -584,6 +600,19 @@ function restorePlugins(pluginsSnap) {
 }
 
 /**
+ * The line at the foot of the page after an undo or a redo: what it did, with a button that takes it back.
+ * @param {'back'|'forward'} way
+ * @param {Array<object>} steps The steps it passed
+ */
+function tellSteps(way, steps) {
+  const back = way === 'back';
+  const takeBack = () => {
+    if (!previewState.looking) askSteps(back ? 'forward' : 'back', steps.length, { fromList: false });
+  };
+  return shellState.setStatus(passedWords(way, steps.map(describe)), 'ok', { label: ta(back ? 'ui.redo' : 'ui.undo'), run: takeBack }, { about: 'step' });
+}
+
+/**
  * Goes back one step that changed something, passing the steps at the end that hold the state as it is now.
  * @param {object} [only] The step an «Undo» is for: nothing is undone where another is the last
  */
@@ -609,11 +638,11 @@ function undo(only) {
   const step = history.pop();
   const pages = heldPages(step, pageState.pageId);
   redoStack.push(withId({ snap: nowFor(pages), view: currentView(), ...stepTold(step), pages }));
-  restore(step.snap);
+  restoreAt(step.snap, step);
   restoreView(step.view);
   lastHistoryKey = null;
-  stepsChanged();
-  shellState.setStatus(ta('status.undone'), 'ok', null, { about: 'step' });
+  stepsChanged(() => tellSteps('back', [step]));
+  stepShownState.flashStep(step);
 }
 
 function redo() {
@@ -624,11 +653,11 @@ function redo() {
   const step = redoStack.pop();
   const pages = heldPages(step, pageState.pageId);
   history.push(withId({ snap: snapshot(pages), view: currentView(), ...stepTold(step), pages }));
-  restore(step.snap);
+  restoreAt(step.snap, step);
   restoreView(step.view);
   lastHistoryKey = null;
-  stepsChanged();
-  shellState.setStatus(ta('status.redone'), 'ok', null, { about: 'step' });
+  stepsChanged(() => tellSteps('forward', [step]));
+  stepShownState.flashStep(step);
 }
 
 /** The undos, redos and jumps that wait for the page being opened, in the order they were asked for. */
@@ -663,13 +692,13 @@ async function takeTurns() {
   }
 }
 
-/** A jump asked for, held as the number of steps done where it ends, so those taken before it do not move it. */
-function askSteps(way, count) {
+/** A jump asked for, held as the number of steps done where it ends, so those taken before it do not move it; `options` are goSteps'. */
+function askSteps(way, count, options = {}) {
   const end = history.length + (way === 'back' ? -count : count);
   return inTurn(() => {
     const by = end - history.length;
-    if (by) goSteps(by < 0 ? 'back' : 'forward', Math.abs(by));
-    else stepShownState.showStep(history.at(-1));
+    if (by) goSteps(by < 0 ? 'back' : 'forward', Math.abs(by), options);
+    else if (options.fromList !== false) stepShownState.showStep(history.at(-1));
   });
 }
 
@@ -677,8 +706,9 @@ function askSteps(way, count) {
  * The list of steps' jump: that many undos or redos drawn once, and the change pressed shown where it stands on a page.
  * @param {'back'|'forward'} way
  * @param {number} count How many steps to go
+ * @param {{fromList?: boolean}} [options] fromList: false for the line's button, which takes back what the line names as an undo or a redo does
  */
-function goSteps(way, count) {
+function goSteps(way, count, { fromList = true } = {}) {
   flushDrafts();
   const from = way === 'back' ? history : redoStack;
   const to = way === 'back' ? redoStack : history;
@@ -691,15 +721,17 @@ function goSteps(way, count) {
   for (let i = 0; i < n; i += 1) steps.push(from.pop());
   const walk = walkSteps(steps, { state: snapshot(), view: currentView() }, readDraft, media.stringify);
   to.push(...walk.passed.map(withId));
-  const pressed = history.at(-1);
-  restore(walk.state, stepPlace(pressed)?.pageId);
-  const { pageId, others } = JSON.parse(walk.state);
-  for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.pageId) pageState.settleDraft(id);
-  stepShownState.showStep(pressed);
+  const shown = fromList ? history.at(-1) : steps.at(-1);
+  restoreAt(walk.state, shown);
+  if (!fromList) restoreView(walk.view);
   lastHistoryKey = null;
-  stepsChanged();
-  shellState.setStatus(ta(way === 'back' ? 'status.undone' : 'status.redone'), 'ok', null, { about: 'step' });
+  stepsChanged(() => tellSteps(way, steps));
+  if (fromList) stepShownState.showStep(shown);
+  else stepShownState.flashStep(shown);
 }
+
+/** A step as the buttons, the list and the line after an undo tell it. */
+const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step), name: step.name ?? null });
 
 /** What the other parts read and write through, and the effects the shell runs once. */
 export const historyState = {
@@ -721,7 +753,6 @@ export const historyState = {
   /** The steps as the buttons and the list show them: the history newest first, the redo steps nearest first. */
   get steps() {
     void stepsTick;
-    const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step), name: step.name ?? null });
     return { undo: history.map(describe).reverse(), redo: redoStack.map(describe).reverse() };
   },
   goSteps: askSteps,

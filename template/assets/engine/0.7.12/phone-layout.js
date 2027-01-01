@@ -42,8 +42,8 @@ export function keepClear() {
   });
 }
 
-/** Scrolls the elements, as one box, clear of the menu and of an open sheet; returns false where they stand clear. */
-export function bringClear(els) {
+/** Scrolls the elements, as one box, clear of the menu, of an open sheet and of `foot` px at the page's foot; returns false where they stand clear. */
+export function bringClear(els, foot = 0) {
   const css = getComputedStyle(document.documentElement);
   const scale = Number.parseFloat(css.getPropertyValue('--urd-chrome-scale')) || 1;
   const nav = Number.parseFloat(css.getPropertyValue('--urd-nav-h-base')) || Number.parseFloat(css.getPropertyValue('--urd-nav-h')) || 0;
@@ -51,7 +51,7 @@ export function bringClear(els) {
   if (!boxes.length) return false;
   const by = scrollClear(
     { top: Math.min(...boxes.map((box) => box.top)), bottom: Math.max(...boxes.map((box) => box.bottom)) },
-    { head: nav + 8 * scale, foot: window.innerHeight - covered - OVER_SHEET * scale },
+    { head: nav + 8 * scale, foot: window.innerHeight - Math.max(covered, foot) - OVER_SHEET * scale },
   );
   // No further than the page reaches: a scroll that moves nothing has no end to wait for.
   const reach = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);

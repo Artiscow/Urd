@@ -2,6 +2,31 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.24): Undo and redo say what they did, and show it
+
+On a computer:
+
+- [ ] Move a block, scroll far down the page and press Ctrl+Z: the page scrolls back to the block, which has a blue outline for about a second and a half, and the line at the foot says «Undone: Moved …» with «Redo» on it
+- [ ] Press «Redo» on the line: the block moves again, the page shows it, and the line says «Redone: Moved …» with «Undo»
+- [ ] Undo a change to a block that is in sight: the page stands still, and the block is outlined
+- [ ] Make five changes, open «Latest changes» and press the fifth from the top: the line says «Undone: 4 changes». «Redo» on it brings back all four, and the outline goes by itself
+- [ ] Undo a change, and then change something else: the line goes away at once
+- [ ] Delete a block and press Ctrl+Z: the block is back, outlined
+- [ ] Change a colour in the theme and press Ctrl+Z: the line names the colour, and nothing on the page is outlined
+- [ ] Change a block on Hjem, open Kaker and press Ctrl+Z: Hjem opens with the block outlined. Open Kaker again and press Ctrl+Shift+Z: Hjem opens again, with the change back
+- [ ] With less motion chosen on the computer, undo a change far up the page: the page is at the block at once
+- [ ] Double-click «Redo» on the line: the change comes back once, and the line says «Redone» with «Undo»
+- [ ] Undo a change, and then open a saved draft from «Drafts» to look at it: the line goes away
+- [ ] Open the Phone panel, undo a change and rest the mouse on a row in its list at once: the row's block stays outlined while the mouse is there
+
+On a phone and a tablet:
+
+- [ ] Undo with the button in the top bar while the changed block stands at the foot of the screen: the page moves so the line does not cover the block
+
+In the languages:
+
+- [ ] The line in bokmål («Angret: …» with «Gjør om», «Gjentatt: …» with «Angre»), Turkish and Swedish
+
 ### Test batch (0.7.43.1.23): A change in the list shows where it is on the page
 
 On a computer:
@@ -347,7 +372,7 @@ On a phone and a tablet:
 On the local server, on a computer:
 
 - [ ] Change a word on the page: nothing about saving stands in the top bar, and no line comes over the page
-- [ ] Undo and redo a few times: one line in the middle at the foot of the page, «Undone» or «Redone», which leaves by itself after some six seconds
+- [ ] Undo and redo a few times: one line in the middle at the foot of the page, «Undone» or «Redone», which leaves by itself after some six seconds (from 0.7.43.1.24 the line names the change, and stands ten seconds)
 - [ ] Delete two entries in a collection: the line has «Undo» and a cross. It stands while the pointer is over it, or the focus is in it, and leaves some ten seconds after
 - [ ] Delete two entries again and change something else: the line with «Undo» leaves at once
 - [ ] In Redirects, import a file with no redirects in it: the line that says so is still there when the window is closed, and leaves some six seconds after

@@ -11,6 +11,16 @@
 
   const stands = (line) => (node) => standLine(node, line, { sheet: ed.statusCovered, leave: () => ed.endLine(line.id), focusFrom: (from) => { cameFrom = from; } });
 
+  /** How long after a press on a line's button another counts as the same one, in ms: a double-click meets the line that took its place. */
+  const PRESS_MS = 400;
+  let pressedAt = -Infinity;
+  /** A press on the line's button. */
+  function press(event, line) {
+    if (event.timeStamp - pressedAt < PRESS_MS) return;
+    pressedAt = event.timeStamp;
+    leave(line, event.currentTarget.closest('.stand'), line.action.run);
+  }
+
   /** A press on the line's button or its cross: the line leaves, the focus goes back to where it came from, and the button's action runs. */
   function leave(line, node, act) {
     if (node.contains(document.activeElement)) (cameFrom?.isConnected ? cameFrom : ed.iframeEl)?.focus({ preventScroll: true });
@@ -26,7 +36,7 @@
   {#each ed.statusLines as line (line.id)}
     <div class="stand" class:acts={line.action} transition:lineMotion animate:lineShift {@attach stands(line)}>
       <StatusLine words={line.words} kind={line.kind} icon={line.icon} action={line.action?.label}
-        onaction={(e) => leave(line, e.currentTarget.closest('.stand'), line.action.run)} onclose={(e) => leave(line, e.currentTarget.closest('.stand'))} />
+        onaction={(e) => press(e, line)} onclose={(e) => leave(line, e.currentTarget.closest('.stand'))} />
     </div>
   {/each}
 </div>

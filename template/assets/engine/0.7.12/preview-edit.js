@@ -4752,10 +4752,10 @@ function drawnOf(ids, sectionId) {
   return [section, ...ids.map((id) => (typeof id === 'string' ? document.querySelector(`.urd-block[data-block-id="${CSS.escape(id)}"]`) : null))].filter(Boolean);
 }
 
-/** Brings the blocks, or the section, clear of the menu and an open sheet (urd-show); returns whether the page scrolls, or null where none stands drawn. */
-export function showBlocks(ids, sectionId) {
+/** Brings the blocks, or the section, clear of the menu and what covers the foot (urd-show); returns whether the page scrolls, or null where none stands drawn. */
+export function showBlocks(ids, sectionId, foot) {
   const els = drawnOf(ids, sectionId);
-  return els.length ? bringClear(els) : null;
+  return els.length ? bringClear(els, foot) : null;
 }
 
 /**

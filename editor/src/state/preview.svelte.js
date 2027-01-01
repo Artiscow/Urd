@@ -425,11 +425,24 @@ function onShown(msg) {
   liftCover();
 }
 
+/** What runs once the canvas is in sight (onceShown). */
+let pendingShown = null;
+
+/** Runs `run` once no cover lies over the canvas, at once where none does; the newest asked for alone. */
+function onceShown(run) {
+  pendingShown = null;
+  if (canvasCovered) pendingShown = run;
+  else run();
+}
+
 /** The cover lifts once a round; then the fetching blocks without a phone height are measured. */
 function liftCover() {
   if (!canvasCovered) return;
   canvasCovered = false;
   pageState.fitMissingPhoneHeights();
+  const run = pendingShown;
+  pendingShown = null;
+  run?.();
 }
 
 /** @param {number} round The round of the document that reported ready */
@@ -562,6 +575,8 @@ function startLook({ part, name, from = '', when = '', page = null, site = null,
   if (!bridge || (!page && !site)) return;
   pageState.blockMenu = null;
   shellState.toolMenu = null;
+  // An undo waits while a saved draft is looked at, and the line that offers it leaves.
+  shellState.endLinesAbout('step');
   pageState.dropFits();
   lookTurns += 1;
   look = { part, name, from, when, page, site, mine, both, showing: 'saved', pageId: pageState.pageId, picks: look?.picks ?? { deviceId, phonePick } };
@@ -779,6 +794,7 @@ export const previewState = {
   onNavigate,
   scrollOnReady,
   onceReady,
+  onceShown,
   reloadPreview,
   get panelScroll() { return panelScroll; },
   set panelScroll(v) { panelScroll = v; },

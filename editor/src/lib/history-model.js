@@ -109,6 +109,12 @@ export const stepTyped = (step) => !!(step.typed ?? step.view?.caret);
 /** The page a step was made on: its own mark, or its view's. */
 export const stepPage = (step) => step.pageId ?? step.view?.pageId ?? null;
 
+/** The page a change is seen on; null for one seen on no page, such as the theme's, or a page's own settings. */
+export function stepHome(step) {
+  const kind = step && stepKind(step.key, { typed: stepTyped(step) });
+  return kind?.onPage && kind.labelKey !== 'history.step.pageSettings' ? stepPage(step) : null;
+}
+
 /**
  * The pages beside the open one a state holds as it is passed by a step: those the step wrote, and the one it was made on, so a redo finds the change again.
  * @param {{pages?: string[], pageId?: string|null, view?: object}} step

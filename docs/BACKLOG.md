@@ -108,11 +108,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       - [x] Each step names what it changed. DELIVERED 0.7.43.1.21
       - [x] The list and its button in the agreed look. DELIVERED 0.7.43.1.22
       - [x] Hovering a change outlines its block or section on the page. DELIVERED 0.7.43.1.23
-      - [ ] Undo and redo say what they did: the line at the foot of the page says «Undone: Moved Hero», with «Redo» on it, and «Redone: Moved Hero» with «Undo». The page scrolls to the block where it is out of sight, and outlines it for about a second and a half.
-        Exists today: the line says «Undone» alone.
-        Needs: the outline of «Hovering a change».
-        Drawing: page «The shell», UH3 and UH4.
-        Done when: the owner moves a block, scrolls away and presses Ctrl+Z, and the page scrolls back to the block, outlined, while the line says «Undone: Moved Hero»; «Redo» on the line moves it again. Going back four changes in the list says «Undone: 4 changes», and «Redo» brings back all four. Undoing a change of the theme outlines nothing. With less motion chosen the page goes to the block at once. What is built is shown beside UH3 in one picture, and approved.
+      - [x] Undo and redo say what they did. DELIVERED 0.7.43.1.24
       - [ ] The last publish stands as a line in the list, «Published 12:40», between the changes that are live and those that are only drafts. Only a publish of everything gives the line; one with some changes left unticked gives none.
         Needs: «The list and its button in the agreed look».
         Drawing: page «The shell», UH1.
@@ -1489,6 +1485,10 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **Folding phones**: a folding phone half open with the fold across takes the admin's phone layout, read from the viewport's segments. Needs: the gate of the Viewport Segments API on the watch list. [Full text](backlog/after-v1.0.md#folding-phones)
 
 ## Bugs, (bad) functions and stuff that needs fixing
+- [ ] **The page jumps to the top for a moment when a change is undone** (found 1 January 2027, while the step «Undo and redo say what they did» was tried in a browser): the owner stands far down a page and presses Ctrl+Z. The page stands at its top for about a twentieth of a second and then goes back to where it was, which can be seen as a flicker.
+  Exists today: the whole page drawn again at an undo (`renderPage` in `render.js`), which empties it first, so that the window has nothing to scroll in; and the scroll position put back two frames later (`keepScroll` in `urd.js`).
+  Needs: nothing first.
+  Done when: far down a page, no frame during an undo or a redo shows the top of the page: the scroll position, read at every frame, stays where it was until the page scrolls to the change; and a test holds it.
 - [ ] **Undone changes can be lost for good by a press in the list of the latest changes** (found 1 January 2027, in the review of 0.7.43.1.22): the owner undoes three changes and then does something that writes a step but changes nothing. Ctrl+Z gives the three back to redo. A press on an earlier row in the list, or on «Before these changes», does not, and they are gone.
   Exists today: the undone steps a new step sets aside (`redoAside` in `editor/src/state/history.svelte.js`), which `undo` gives back where the step changed nothing and `goSteps` lets go.
   Needs: nothing first.

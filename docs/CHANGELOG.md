@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.24 - Undo and redo say what they did, and show it - 1 January 2027
+
+- After an undo or a redo the line at the foot of the page said «Undone» or «Redone» alone. It names the change, as «Undone: Moved Hero», and has a button that takes it back: «Redo», or «Undo» after a redo. Several changes gone back at once in the list are counted, as «Undone: 4 changes», and the button takes them all (`passedWords` in `step-words.js`, `tellSteps` in `history.svelte.js`).
+- The line leaves as soon as anything else is changed, since there is then nothing for its button to take back (`stepsChanged`).
+- What an undo or a redo changed could be out of sight. The page scrolls to it, clear of the line too, which on a phone could cover the block, and outlines it for a second and a half (`flashStep` in `step-shown.svelte.js`, `foot` in `urd-show`).
+- A redo of a change made on another page stayed on the page that was open. It opens the page of the change, as an undo does (`restoreAt`).
+- The Swedish language pack names the change too. The user guides, ARCHITECTURE and the comparison maps follow it.
+- BACKLOG has a new bug: the page jumps to the top for a moment when a change is undone.
+- The independent review before the commit found these:
+  - The line's button could take back another change than the one the line names, where a change had changed nothing or another undo waited for its page to open. It counts to where the line stands, for one change as for several, and puts the selection back.
+  - A redo on another page stayed there where the change's place on its page is not known, as the order on phones. It opens the page of every change made on a page (`stepHome` in `history-model.js`).
+  - A double-click on the button took the change back and did it again. A second press within 400 ms counts as the same one.
+  - The button did nothing while a saved draft was looked at. The line leaves as the look starts (`endLinesAbout`).
+  - The outline and the light under the pointer put each other out: in the list of the latest changes, and in the phone layout's lists of sections and blocks. Each has its own time (`lightHere`, `lightStep`), and the page scrolls to the change also where the pointer leaves a row while the page opens.
+  - On another page a part of the outline's time passed before the page was in sight. It starts as the page is shown (`onceShown`).
+
 ### 0.7.43.1.23 - A change in the list shows where it is on the page - 1 January 2027
 
 - The list «Latest changes» did not show where on the page a change was made. The mouse on a change outlines its block or section, when it is on the open page, and the page stands still (`step-shown.svelte.js`, `urd-light`).

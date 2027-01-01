@@ -234,13 +234,13 @@
 
   /** The blocks a row stands for lit on the canvas while the mouse is on it. */
   function light(e, row) {
-    if (e.pointerType === 'mouse') ed.bridge?.sendLight(row.ids);
+    if (e.pointerType === 'mouse') ed.lightHere(row.ids);
   }
 
   const GRIP = adminIcon('grip');
 
   // The canvas's lit blocks go out with the list.
-  onDestroy(() => ed.bridge?.sendLight([]));
+  onDestroy(() => ed.lightHere([]));
 </script>
 
 <!-- The slot where a dragged row lands, set in to the level it would stand at -->
@@ -302,7 +302,7 @@
 <div class="pp-lists" bind:this={root}>
   {#if rows.length}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="pp-list pp-order" role="list" aria-label={ta('lbl.phoneBlocks')} {@attach drag.list} onpointerleave={() => ed.bridge?.sendLight([])}>
+    <div class="pp-list pp-order" role="list" aria-label={ta('lbl.phoneBlocks')} {@attach drag.list} onpointerleave={() => ed.lightHere([])}>
       {#each rows as r, n (r.node ? r.node.id : r.id)}
         {#if (r.level === 0 && n === 0 || r.first) && drag.at(r.key, 'before')}{@render slot(r.level)}{/if}
         {@render row(r)}
@@ -332,7 +332,7 @@
 
   {#if pinned.length}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
-    <div class="pp-list" role="list" aria-label={ta('lbl.phonePinned')} onpointerleave={() => ed.bridge?.sendLight([])}>
+    <div class="pp-list" role="list" aria-label={ta('lbl.phonePinned')} onpointerleave={() => ed.lightHere([])}>
       {#each pinned as block (block.id)}
         <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
         <div class="pp-row pp-still" class:pp-hovered={block.id === ed.hoveredBlockId} class:pp-selected={block.id === ed.selectedBlock?.blockId} role="listitem" data-block-id={block.id} onclick={(e) => pick(e, { ids: [block.id] })} onpointerenter={(e) => light(e, { ids: [block.id] })}

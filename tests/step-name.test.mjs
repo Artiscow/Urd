@@ -8,7 +8,7 @@ import './_svelte-loader.mjs';
 import { engineImport } from './_engine.mjs';
 
 const { stepName, stepPlace, draftsFor, namedByPage } = await import('../editor/src/lib/step-name.js');
-const { stepWords, undoWords } = await import('../editor/src/lib/step-words.js');
+const { stepWords, undoWords, passedWords } = await import('../editor/src/lib/step-words.js');
 const { settingOf, watchPresses, pressedSetting, fromCanvas } = await import('../editor/src/lib/pressed-setting.js');
 const { walkSteps } = await import('../editor/src/lib/history-model.js');
 const { initAdminLocale: setAdminLanguage } = await engineImport('i18n.js');
@@ -145,6 +145,19 @@ test('the undo button names its step, and a jump in the list carries each step\'
   const walk = walkSteps([{ snap: '{}', view: {}, key: 'move-block', at: 1, name, setting: 'Colour', about: ['blk-hero'] }], { state: '{}', view: {} }, () => null);
   assert.deepEqual(walk.passed[0].name, name);
   assert.equal(walk.passed[0].setting, 'Colour');
+});
+
+test('the line after an undo or a redo names the one step it took, and counts several', async () => {
+  await setAdminLanguage('en-GB');
+  const moved = { key: 'move-block', name: { act: 'moved', of: 'block', name: 'Hero' } };
+  assert.equal(passedWords('back', [moved]), 'Undone: Moved Hero');
+  assert.equal(passedWords('forward', [moved]), 'Redone: Moved Hero');
+  assert.equal(passedWords('back', [{ key: 'theme', name: { act: 'part', part: 'theme', setting: 'Accent colour' } }]), 'Undone: Theme: Accent colour');
+  assert.equal(passedWords('back', [moved, moved, moved, moved]), 'Undone: 4 changes');
+  assert.equal(passedWords('forward', [moved, moved]), 'Redone: 2 changes');
+  await setAdminLanguage('nb');
+  assert.equal(passedWords('back', [moved]), 'Angret: Flyttet Hero');
+  await setAdminLanguage('en-GB');
 });
 
 test('an entry moved one place is the one the step was pushed with, as its neighbour is moved as much', async () => {

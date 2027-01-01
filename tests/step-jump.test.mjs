@@ -33,6 +33,8 @@ await import('../editor/src/App.svelte');
 const { siteState } = await import('../editor/src/state/site.svelte.js');
 const { pageState } = await import('../editor/src/state/page.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
+const { stepHome } = await import('../editor/src/lib/history-model.js');
+const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { createDraftStore, flushDrafts } = await import('../editor/src/lib/draftStore.js');
 
 const site = { schemaVersion: 1, title: 'Prøve', pages: ['hjem', 'kaker', 'butikk'].map((id) => ({ id, path: id === 'hjem' ? '/' : `/${id}`, title: id, file: `content/pages/${id}.json` })) };
@@ -228,4 +230,51 @@ test('a change made right after a jump, before its page is in, neither brings ba
   await settle(WAIT * 10);
   delete takes.hjem;
   assert.deepEqual([pageState.pageId, drafts().butikk], ['hjem', 'butikk ny']);
+});
+
+test('an undo and a redo of a change made on another page both end on that page', async () => {
+  await start();
+  await pageState.selectPage('butikk');
+  await historyState.undo();
+  await settle();
+  assert.equal(pageState.pageId, 'hjem');
+  assert.deepEqual(drafts(), { hjem: 'hjem v1', kaker: 'kaker v2', butikk: null });
+  await historyState.redo();
+  await settle();
+  assert.equal(pageState.pageId, 'hjem');
+  assert.deepEqual(drafts(), { hjem: 'hjem v2', kaker: 'kaker v2', butikk: null });
+});
+
+test('a redo of a page\'s change whose place on it is not known ends on that page too', async () => {
+  await start();
+  historyState.pushHistory('phone-order');
+  pageState.store.data.title = 'v3';
+  pageState.store.save();
+  await pageState.selectPage('butikk');
+  await historyState.undo();
+  await settle();
+  assert.deepEqual([pageState.pageId, drafts().hjem], ['hjem', 'hjem v2']);
+  await pageState.selectPage('butikk');
+  await historyState.redo();
+  await settle();
+  assert.deepEqual([pageState.pageId, drafts().hjem], ['hjem', 'hjem v3']);
+});
+
+test('the line\'s button pressed while an undo waits for the page brings back the change the line named', async () => {
+  await start();
+  change('v3');
+  await pageState.selectPage('butikk');
+  historyState.undo();
+  historyState.undo();
+  const line = shellState.statusLines.at(-1);
+  shellState.endLine(line.id);
+  line.action.run();
+  await settle();
+  assert.deepEqual([pageState.pageId, drafts()], ['hjem', { hjem: 'hjem v3', kaker: 'kaker v2', butikk: null }]);
+});
+
+test('a jump to a change of a page\'s settings opens no other page for it', () => {
+  const step = (key) => ({ key, pageId: 'hjem' });
+  assert.deepEqual(['page-meta:kaker:title', 'theme', 'phone-order'].map((key) => stepHome(step(key))), [null, null, 'hjem']);
+  assert.equal(stepHome(undefined), null);
 });

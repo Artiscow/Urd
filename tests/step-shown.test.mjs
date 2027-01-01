@@ -74,7 +74,10 @@ test('the canvas: what is shown is one box, the menu over it and an open sheet u
   assert.deepEqual(scrolled, [], 'clear already, or nothing drawn');
   assert.equal(bringClear([block(100, 200), block(700, 900)]), true);
   assert.deepEqual(scrolled, [36], 'taller than the room with its second block: the first keeps its top');
+  assert.equal(bringClear([block(700, 800)], 100), true, 'behind the line at the foot: clear of it');
+  assert.ok(scrolled[1] >= 800 - (844 - 100), String(scrolled[1]));
+  const shown = scrolled.length;
   root.scrollHeight = 894;
   assert.equal(bringClear([block(700, 900)]), false, 'the page is at its foot: nothing scrolls, and nothing is waited for');
-  assert.equal(scrolled.length, 1);
+  assert.equal(scrolled.length, shown);
 });
