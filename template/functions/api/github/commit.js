@@ -78,7 +78,7 @@ export async function onRequestPost({ request, env }) {
     : written;
 
   try {
-    // expect: the HEAD the editor's conflict check saw; a HEAD that has moved since answers 409.
+    // expect: the HEAD the editor's conflict check gave; any other HEAD answers 409.
     const { sha } = await commitFiles(token, config, { message, files: repoFiles, expect });
     await triggerDeploy(env);
     return json({ sha });
@@ -92,6 +92,8 @@ export async function onRequestPost({ request, env }) {
       return json({ error: err.message, code: 'moveMissing' }, 400);
     }
     console.error('Urd publish:', err.message);
+    // GitHub is down or out of reach: the editor says so and offers the publish again.
+    if (err.status >= 500 || err.unreached) return json({ error: 'GitHub is unavailable right now - try again shortly', code: 'githubUnavailable' }, 503);
     // GitHub's actual response is shown to the signed-in editor - without it debugging is impossible.
     // The token is never part of the message.
     return json({ error: `Could not commit to GitHub: ${err.message}`, code: 'commitFailed', detail: err.message }, 502);

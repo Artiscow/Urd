@@ -25,7 +25,8 @@ const { updaterState } = await import('../editor/src/state/updater.svelte.js');
 const { pluginsState } = await import('../editor/src/state/plugins.svelte.js');
 const { redirectsState } = await import('../editor/src/state/redirects.svelte.js');
 const { collectionsState } = await import('../editor/src/state/collections.svelte.js');
-const { createDraftStore } = await import('../editor/src/lib/draftStore.js');
+const { historyState } = await import('../editor/src/state/history.svelte.js');
+const { createDraftStore, flushDrafts } = await import('../editor/src/lib/draftStore.js');
 const { parseHostFile } = await import('../editor/src/lib/redirects-model.js');
 const { liftSiteFile, liftPageFile } = await import('$engine/migrate.js');
 const { ta, taApiError } = await import('$engine/i18n.js');
@@ -67,12 +68,12 @@ function layer({ commit = 200, head = 'h1', latest = null, redirects, ahead = 20
     if (path === '/api/github/blobs') {
       const { files } = JSON.parse(init.body);
       seen.ahead.push(files);
-      if (ahead !== 200) return Response.json({ code: 'blobsFailed', detail: 'GitHub is down' }, { status: ahead });
+      if (ahead !== 200) return Response.json({ code: ahead === 503 ? 'githubUnavailable' : 'blobsFailed', detail: 'refused' }, { status: ahead });
       return Response.json({ blobs: files.map((f) => ({ path: f.path, sha: 'f'.repeat(40), receipt: 'r'.repeat(43) })) });
     }
     if (path === '/api/github/commit') {
       seen.body = JSON.parse(init.body);
-      return Response.json(commit === 200 ? { sha: 'h2' } : { code: 'headMoved' }, { status: commit });
+      return Response.json(commit === 200 ? { sha: 'h2' } : { code: commit === 503 ? 'githubUnavailable' : 'headMoved' }, { status: commit });
     }
     return new Response('', { status: 404 });
   };
@@ -92,6 +93,12 @@ function editing({ published = SITE, draft = published, pages = {} } = {}) {
   siteState.linkSiteDraft();
   for (const [id, doc] of Object.entries(pages)) memory.set(`urd-draft-${id}`, JSON.stringify(doc));
   updaterState.baseSha = 'h1';
+}
+
+/** Waits for a publish started by a press, which hands back nothing to await. */
+async function until(holds) {
+  for (let i = 0; i < 500 && !holds(); i += 1) await new Promise((resolve) => setImmediate(resolve));
+  assert.ok(holds(), 'the publish came to its end');
 }
 
 test('a commit refused as another publish came in leaves every draft and the base it was checked against as they stood', async () => {
@@ -117,6 +124,78 @@ test('a commit refused as another publish came in leaves every draft and the bas
   assert.equal(memory.has('urd-draft-site'), false);
   assert.equal(memory.has('urd-draft-om-oss'), false);
   assert.equal(updaterState.baseSha, 'h2');
+});
+
+test('a publish GitHub does not answer keeps the drafts, says so and offers «Try again», which publishes the same changes', async () => {
+  const draft = { ...SITE, site: { ...SITE.site, title: 'A new name' } };
+  const page = clone(OM_OSS);
+  page.sections[0].blocks.find((b) => b.type === 'text').props.text = '<p>New words</p>';
+  editing({ draft, pages: { 'om-oss': page } });
+  historyState.updateDirty();
+  const stored = [...memory];
+  const turned = layer({ commit: 503 });
+  await publishState.publishTicked();
+  const line = shellState.statusLines.at(-1);
+  assert.equal(line.words, ta('status.publishGithubDown'));
+  assert.equal(line.kind, 'error');
+  assert.equal(line.action.label, ta('update.retry'));
+  assert.equal(line.stays, true, 'the line outlasts a longer outage');
+  assert.deepEqual([...memory], stored, 'every stored draft stands');
+  assert.equal(updaterState.baseSha, 'h1');
+
+  // GitHub still down: the line stands anew with its button. GitHub back: the same files go.
+  layer({ commit: 503 });
+  line.action.run();
+  await until(() => shellState.statusLines.at(-1).words !== ta('status.publishing'));
+  const again = shellState.statusLines.at(-1);
+  assert.equal(again.action?.label, ta('update.retry'));
+  const seen = layer();
+  again.action.run();
+  await until(() => updaterState.baseSha === 'h2');
+  assert.deepEqual(seen.body, turned.body);
+  assert.equal(memory.has('urd-draft-om-oss'), false, 'the drafts that went are let go');
+  assert.ok(!shellState.statusLines.some((l) => l.action?.label === ta('update.retry')), 'and the button is gone');
+
+  // With nothing waiting, a press publishes nothing.
+  flushDrafts();
+  historyState.updateDirty();
+  assert.equal(publishState.publishGoing.size, 0);
+  const idle = layer();
+  again.action.run();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(idle.body, null);
+  assert.ok(!idle.calls.includes('/index.html'));
+});
+
+test('«Try again» also sends a tidy of the media folder that GitHub did not answer, though no change waits beside its moves', async (t) => {
+  editing();
+  pageState.pageId = 'om-oss';
+  pageState.store = createDraftStore('urd-draft-om-oss', () => OM_OSS);
+  historyState.updateDirty();
+  const ready = collectionsState.collectionsReady;
+  collectionsState.collectionsReady = true;
+  t.after(() => { collectionsState.collectionsReady = ready; });
+  /** The layer with the listing of media/ and the pages the tidy reads, on a file at the root that nothing uses. */
+  const withMedia = (options) => {
+    const seen = layer(options);
+    const rest = globalThis.fetch;
+    globalThis.fetch = async (url, init) => {
+      const path = String(url).split('?')[0];
+      if (path === '/api/github/media') return Response.json({ files: [{ path: 'media/unused-12345678.png', size: 1 }] });
+      if (path.startsWith('/content/pages/')) return Response.json(content(path.slice('/content/'.length)));
+      return rest(url, init);
+    };
+    return seen;
+  };
+  const turned = withMedia({ commit: 503 });
+  await publishState.tidyMedia();
+  const moves = (seen) => seen.body?.files.filter((f) => f.from);
+  assert.equal(moves(turned)?.length, 1, 'the move was sent');
+  assert.equal(publishState.publishGoing.size, 0, 'and no change waits beside it');
+  const seen = withMedia();
+  shellState.statusLines.at(-1).action.run();
+  await until(() => updaterState.baseSha === 'h2');
+  assert.deepEqual(moves(seen), moves(turned));
 });
 
 test('the pictures go out as files of their own while the drafts in memory keep them as they were until the commit is in', async () => {
@@ -168,8 +247,14 @@ test('a publish with more pictures than the commit\'s call takes sends the rest 
   seen = layer({ ahead: 502 });
   await publishState.publish();
   assert.equal(seen.body, null, 'no commit is asked for');
-  assert.equal(shellState.statusLines.at(-1).words, taApiError({ code: 'blobsFailed', detail: 'GitHub is down' }) ?? ta('status.publishFailed'), 'the failure is told as a failed publish');
+  assert.equal(shellState.statusLines.at(-1).words, taApiError({ code: 'blobsFailed', detail: 'refused' }) ?? ta('status.publishFailed'), 'the failure is told as a failed publish');
   assert.equal(memory.has('urd-draft-om-oss'), true, 'the draft stands');
+
+  seen = layer({ ahead: 503 });
+  await publishState.publish();
+  assert.equal(seen.body, null);
+  assert.equal(shellState.statusLines.at(-1).words, ta('status.publishGithubDown'));
+  assert.equal(shellState.statusLines.at(-1).action?.label, ta('update.retry'), 'and where GitHub is down, with the way to try again');
 });
 
 test('two pages that swap their addresses keep both copies: a path the commit writes is never deleted in it', async () => {
@@ -260,13 +345,15 @@ test('the conflict check asks the owner where it has no baseline or a cut-off li
   let checked = await updaterState.checkConflict(mine);
   assert.equal(checked.head, 'h9', 'HEAD is read for the commit to be held to');
   assert.equal(checked.warning?.heading, ta('confirm.conflictUnknown.title'));
+  checked = await updaterState.checkConflict(mine);
+  assert.equal(checked.warning?.heading, ta('confirm.conflictUnknown.title'), 'asked again at the next try, as what others changed is still unknown');
 
   updaterState.baseSha = 'h1';
   layer({ latest: { head: 'h2', truncated: true, changedFiles: [] } });
   checked = await updaterState.checkConflict(mine);
   assert.equal(checked.head, 'h2');
   assert.equal(checked.warning?.heading, ta('confirm.conflict.title'));
-  assert.ok(checked.warning.lines.includes(`• ${ta('confirm.conflict.truncated')}`));
+  assert.deepEqual(checked.warning.lines.slice(0, 2), [ta('confirm.conflict.introUnknown'), `• ${ta('confirm.conflict.truncated')}`]);
 
   // A full list that names none of the files is no question.
   layer({ latest: { head: 'h2', changedFiles: ['content/pages/kaker.json'] } });
@@ -280,6 +367,42 @@ test('the conflict check asks the owner where it has no baseline or a cut-off li
   await publishState.publish();
   assert.equal(seen.body, null, 'nothing is committed without the answer');
   assert.ok(asked[0]?.sections.some((s) => s.heading === ta('confirm.conflictUnknown.title')), 'the question names it');
+});
+
+test('where the conflict check gets no answer, the publish is held to the baseline, so it never goes over another\'s', async () => {
+  for (const answer of [() => Response.json({ code: 'statusFailed' }, { status: 502 }), () => { throw new TypeError('the publishing layer cannot be reached'); }]) {
+    editing({ draft: { ...SITE, site: { ...SITE.site, title: 'A new name' } } });
+    const seen = layer({ commit: 409 });
+    const rest = globalThis.fetch;
+    globalThis.fetch = async (url, init) => (String(url).startsWith('/api/github/latest') ? answer() : rest(url, init));
+    await publishState.publish();
+    assert.equal(seen.body.expect, 'h1');
+    assert.equal(shellState.statusLines.at(-1).words, ta('status.publishRace'));
+    assert.equal(siteState.siteStore.hasDraft(), true, 'the draft waits for the next try');
+
+    // Where nobody has published since, the same publish goes through.
+    layer();
+    const open = globalThis.fetch;
+    globalThis.fetch = async (url, init) => (String(url).startsWith('/api/github/latest') ? answer() : open(url, init));
+    await publishState.publish();
+    assert.equal(updaterState.baseSha, 'h2');
+    flushDrafts();
+    assert.equal(siteState.siteStore.hasDraft(), false);
+  }
+});
+
+test('a publish whose answer names no commit leaves no older baseline behind where HEAD cannot be read either', async () => {
+  editing({ draft: { ...SITE, site: { ...SITE.site, title: 'A new name' } } });
+  layer();
+  const rest = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    const path = String(url);
+    if (path === '/api/github/latest') return Response.json({}, { status: 502 });
+    return path === '/api/github/commit' ? new Response('ok') : rest(url, init);
+  };
+  await publishState.publish();
+  await new Promise((resolve) => setImmediate(resolve));
+  assert.equal(updaterState.baseSha, null, 'so the next publish asks, and is not refused');
 });
 
 test('`_redirects` is written only once the repository\'s own has been read, and a file written by hand joins the list', async () => {

@@ -250,6 +250,8 @@ Publishing requires that your GitHub user has been given access by the site owne
 
 If several of you are editing, the editor says so if someone else has published changes in the same parts since you loaded the page, and lets you choose whether to publish anyway or look at the changes first.
 
+If GitHub is down as you publish, a line at the foot of the page says so, with **Try again**. Your changes stay as drafts until the publish goes through.
+
 ## History and undoing a publish
 
 The **History** panel shows what waits to be published first, under **Not published yet**, and below it the most recent publishes: what was changed, by whom and when. **↩ Undo last publish** rolls the site back to how it was before the previous publish. The undo is itself a publish, so nothing is deleted from the history, and you can undo the undo. After an undo you reload admin (after ~1 minute) before you edit further; the editor says so.

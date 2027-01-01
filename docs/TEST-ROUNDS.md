@@ -2,6 +2,15 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.20): Publishing while GitHub is down
+
+On the deployed site. GitHub's outages cannot be called up, so the first item waits for one (githubstatus.com tells):
+
+- [ ] With the admin open and signed in, publish while GitHub is down: the line at the foot of the page says «Publishing failed: GitHub is not answering right now», with «Try again» and no raw error text, and stays until you close it. The changes still wait under «Publish». Once GitHub is back, «Try again» publishes them
+- [ ] Block the address `/api/github/latest` in the browser's developer tools (Network, «Block request URL»), change something and publish: it goes through
+- [ ] Open the admin in two browsers and block the address in the first. Publish from the second, then from the first: the line says «Someone published just now - try publishing again», and the change stays a draft. With the address let through again, the publish goes out, after a question where both changed the same part
+- [ ] Block the address before the admin opens, then publish: «Before you publish» says that others' changes cannot be checked. Cancel, and press «Publish now» again: the same question comes
+
 ### Test batch (0.7.43.1.19): The sign-in window
 
 On the deployed site, on a computer and on a phone:

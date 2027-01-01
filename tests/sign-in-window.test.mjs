@@ -173,10 +173,12 @@ test('the local server, which has no functions, opens the admin and says nothing
 
 test('a sign-in that runs out during work leaves the admin open, with a line that leads to GitHub and stays', async () => {
   await start(KARI);
+  shellState.setStatus('GitHub is down', 'error', { label: 'Try again', run() {} }, { about: 'publish', stays: true });
   me = { loggedIn: false };
   await shellState.checkAuth();
   assert.equal(shellState.signInStand, 'open');
   assert.deepEqual([line().words, line().action.label, line().stays], ['signIn.ended', 'ui.logIn', true]);
+  assert.ok(!shellState.statusLines.some((l) => l.about === 'publish'), 'in place of a publish waiting to be tried again, so other lines have room');
   line().action.run();
   assert.deepEqual(went, ['/api/github/login']);
   shellState.endLine(line().id);

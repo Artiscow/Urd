@@ -1,5 +1,5 @@
 /**
- * The gates in front of the site's functions: the policy every function's answer carries (functions/api/_middleware.js), publishing's JSON rule, publisher, file cap, head check, deploy hook and page copies (api/github/commit.js), the undo's latest-publish check (api/github/revert.js), the conflict check's cut-off list (api/github/latest.js), signing out (api/github/logout.js), the calendar route's own pages, host list and size limit (api/ics.js) and the address lookup for a signed-in publisher only (api/geocode.js).
+ * The gates in front of the site's functions: the policy every function's answer carries (functions/api/_middleware.js), publishing's JSON rule, publisher, file cap, head check, deploy hook, page copies and GitHub out of reach (api/github/commit.js and blobs.js), the undo's latest-publish check (api/github/revert.js), the conflict check's cut-off list (api/github/latest.js), signing out (api/github/logout.js), the calendar route's own pages, host list and size limit (api/ics.js) and the address lookup for a signed-in publisher only (api/geocode.js).
  * GitHub is a stand-in fetch; nothing leaves the machine.
  */
 import { test, afterEach } from 'node:test';
@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { onRequest as middleware } from '../template/functions/api/_middleware.js';
 import { onRequestPost as commit } from '../template/functions/api/github/commit.js';
+import { onRequestPost as blobs } from '../template/functions/api/github/blobs.js';
 import { onRequestPost as logout } from '../template/functions/api/github/logout.js';
 import { onRequestGet as ics } from '../template/functions/api/ics.js';
 import { onRequestGet as geocode } from '../template/functions/api/geocode.js';
@@ -307,6 +308,49 @@ test('publishing: an expect that is no longer the branch head answers 409 and ma
   assert.deepEqual(await res.json(), { sha: 'c1' });
 });
 
+test('publishing: a GitHub that answers 5xx is told as unavailable, without its own answer, wherever it goes down; another refusal keeps its detail', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  t.mock.method(globalThis, 'setTimeout', (run) => { queueMicrotask(run); return 0; });
+  /** One call with GitHub answering `status`, or not at all at 0, to what `method` asks at a path ending in `at`; returns the answer and how often that was asked. */
+  const send = async (call, at, method, status) => {
+    github(['index.html']);
+    const toGitHub = globalThis.fetch;
+    let asked = 0;
+    globalThis.fetch = async (url, init = {}) => {
+      if (!new URL(String(url)).pathname.endsWith(at) || (init.method ?? 'GET') !== method) return toGitHub(url, init);
+      asked += 1;
+      if (!status) throw new TypeError('Network connection lost.');
+      return reply({ message: 'No server is currently available' }, status);
+    };
+    const res = await call();
+    return { status: res.status, body: await res.json(), asked };
+  };
+  const picture = { path: 'media/a.png', content: 'eA==', encoding: 'base64' };
+  const publish = () => commit({ request: request('/api/github/commit', { body: { message: 'Publish', files: [{ path: 'content/site.json', content: '{}' }] } }), env: ENV });
+  const ahead = () => blobs({ request: request('/api/github/blobs', { body: { files: [picture] } }), env: ENV });
+  for (const [call, at, method] of [
+    [publish, '/user', 'GET'],
+    [publish, '/git/ref/heads/main', 'GET'],
+    [publish, '/git/trees', 'POST'],
+    [publish, '/git/refs/heads/main', 'PATCH'],
+    [ahead, '/git/blobs', 'POST'],
+  ]) {
+    const { status, body, asked } = await send(call, at, method, 503);
+    assert.equal(status, 503, at);
+    assert.equal(body.code, 'githubUnavailable', at);
+    assert.ok(!JSON.stringify(body).includes('No server'), `${at}: GitHub's own answer stays out`);
+    assert.equal(asked, 3, `${at}: asked three times before it is told`);
+    const lost = await send(call, at, method, 0);
+    assert.deepEqual([lost.status, lost.body.code], [503, 'githubUnavailable'], `${at}: and where the connection is lost`);
+  }
+  for (const [call, at, code] of [[publish, '/git/trees', 'commitFailed'], [ahead, '/git/blobs', 'blobsFailed']]) {
+    const { status, body } = await send(call, at, 'POST', 403);
+    assert.equal(status, 502, at);
+    assert.equal(body.code, code);
+    assert.match(body.detail, /responded 403/);
+  }
+});
+
 test('publishing: a deploy hook that fails or throws never fails the publish, which still answers with its commit', async (t) => {
   t.mock.method(console, 'warn', () => {});
   const env = { ...ENV, DEPLOY_HOOK_URL: 'https://hooks.example/deploy' };
@@ -406,4 +450,12 @@ test('the conflict check reads truncated from the whole diff before the site\'s 
   data = await (await ask(299)).json();
   assert.equal(data.truncated, false);
   assert.deepEqual(data.changedFiles, ['content/site.json']);
+});
+
+test('the conflict check tells a moved HEAD as may overlap where GitHub cannot compare it with the baseline', async (t) => {
+  t.mock.method(console, 'error', () => {});
+  globalThis.fetch = async (url) => (new URL(String(url)).pathname.endsWith('/git/ref/heads/main') ? reply({ object: { sha: 'h1' } }) : reply({ message: 'Not Found' }, 404));
+  const res = await latest({ request: new Request(`${ORIGIN}/api/github/latest?base=abc1234`, { headers: { cookie: 'urd_gh=tok' } }), env: ENV });
+  assert.equal(res.status, 200);
+  assert.deepEqual(await res.json(), { head: 'h1', changedFiles: [], truncated: true });
 });

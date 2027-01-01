@@ -61,7 +61,7 @@ export default {
     'confirm.conflictUnknown.warning': 'Jus almmuhat liikká, du fiillat vuitet.',
     'confirm.conflict.title': 'Muhtin eará lea almmuhan',
     'confirm.conflict.intro': 'Maŋŋel go don viežžat siiddu, muhtin eará lea almmuhan rievdadusaid fiillaide maid don dál čálát badjel:',
-    'confirm.conflict.truncated': '(rievdadanlistu GitHubas lea váilevaš - stuora diff)',
+    'confirm.conflict.truncated': '(rievdadanlistu GitHubas lea váilevaš)',
     'confirm.conflict.warning': 'Jus almmuhat liikká, du veršuvnnat vuitet dáid fiillaid. Gaskkalduhte vai viežžat siiddu ođđasit ja geahčat ođđa rievdadusaid vuos.',
     'confirm.revert.title': 'Gáđat maŋimus almmuheami?',
     'confirm.revert.body': 'Ođđa commit máhcaha sisdoalu nugo lei ovdal dan. Ii mihkkege sihkkojuvvo historihkas, ja gáđaheami sáhttá ieš gáđahit.',

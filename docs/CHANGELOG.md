@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.20 - Publishing while GitHub is down - 1 January 2027
+
+- A publish that GitHub answered with a server error ended in GitHub's raw error text, and the owner had to find «Publish» again. The line at the foot of the page says «Publishing failed: GitHub is not answering right now», and stays until it is closed, with «Try again», which publishes what is ticked (`commit.js`, `blobs.js`, `publish.svelte.js`).
+- Where the check for others' publishes got no answer, the publish went out unchecked and could overwrite another's. It goes through only if nobody has published since the admin opened or last published (`checkConflict` in `updater.svelte.js`).
+- Where GitHub could not compare the site with what the editor knows, the check failed as a whole. The owner is asked before the publish (`latest.js`).
+- The user guides in English, Norwegian and Turkish, and ARCHITECTURE, follow it.
+
+The independent reviews before the commit found these:
+
+1. «Try again» did nothing after a failed «Tidy the media folder» where no change waited beside the moved files. It sends them (`sayGithubDown`).
+2. Where GitHub was down as the admin opened, the owner was asked before the first publish alone: cancelled and pressed again, it went out without a question, over another's publish. The owner is asked each time until a publish is in.
+3. Three comments and a sentence in ARCHITECTURE said that a publish is held to the commit the check saw. They say what it is held to.
+4. The line with «Try again» left after ten seconds, long before a longer outage is over. It stays until it is closed, or the sign-in runs out, whose own line then takes its place.
+5. A connection to GitHub that was lost in the middle of a publish still ended in the raw error text. It is told as GitHub not answering (`gh` in `github.js`).
+6. Where the list of others' changes was cut short or missing, the question said that files about to be overwritten had been changed. It says that they may have been, and no longer gives a large diff as the reason.
+7. After a publish whose answer could not be read, the next was refused where GitHub stayed silent. The baseline is forgotten, and the owner is asked.
+8. A publish can go over another's that came in before one's own last publish. It is written in BACKLOG, under Bugs.
+
 ### 0.7.43.1.19 - The sign-in window - 1 January 2027
 
 - A deployed site's admin opened for anyone, and only publishing asked for a sign-in. Until a login on the site's list is signed in, and again after «Log out», it shows only a window with «Log in to edit», «Log in with GitHub» and «View published site» (`SignInWindow.svelte`). The local server opens the admin straight away.

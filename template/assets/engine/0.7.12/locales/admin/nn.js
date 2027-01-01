@@ -62,7 +62,7 @@ export default {
     'confirm.conflictUnknown.warning': 'Publiserer du likevel, vinn filene dine.',
     'confirm.conflict.title': 'Nokon andre har publisert',
     'confirm.conflict.intro': 'Sidan du lasta sida har nokon andre publisert endringar i filer du no skriv over:',
-    'confirm.conflict.truncated': '(endringslista frå GitHub er ufullstendig - stor diff)',
+    'confirm.conflict.truncated': '(endringslista frå GitHub er ufullstendig)',
     'confirm.conflict.warning': 'Publiserer du likevel, vinn dine versjonar for desse filene. Avbryt for å laste sida på nytt og sjå dei nye endringane først.',
     'confirm.revert.title': 'Angre siste publisering?',
     'confirm.revert.body': 'Ein ny commit gjenopprettar innhaldet slik det var før han. Ingenting blir sletta frå historikken, og angringa kan sjølv angrast.',

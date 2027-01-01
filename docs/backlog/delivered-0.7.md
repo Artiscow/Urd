@@ -205,6 +205,12 @@ DELIVERED 0.7.10.30 (3 November 2026): the clipboard (`clipboard-model.js`, the 
 
 Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list signs in, any other is sent back with a message, and a login taken off the list is signed out by the next status call.
 
+- [x] Publishing does not ride out a longer GitHub outage. DELIVERED 0.7.43.1.20 (1 January 2027): when a publish ends in a server error from GitHub (a 5xx status), the admin shows a short message and a way to run the publish again. In the Publish menu of 0.7.43.7 the message is the card over «Publish now», which runs it again (decided 24 December 2026); built before that menu, it has a «Try again» button of its own. Running it again does no harm (it is idempotent), since the update of the branch names the commit it expects to replace, the expected previous sha.
+  Exists today: the functions retry a 5xx or 429 twice, after half a second and a second (`gh()` and `ghGraphql()` in `template/functions/_lib/github.js`), so a short blip passes unseen; a longer outage ends in «Could not commit to GitHub» with GitHub's raw detail text, and the owner has to press Publish again (observed 20 July 2026: a 503 «No server is currently available» on the ref update). The draft stays and the repo is untouched, so there is no risk to data, only friction.
+  Needs: nothing first.
+  Drawing: none.
+  Done when: when a publish ends in a 5xx from GitHub, the owner sees a short message without GitHub's raw detail text; a press on «Publish now» under it, or on «Try again» in it before that menu is built, publishes the same changes once GitHub answers.
+
 - [x] A complete «Strip under the top bar» preset WEIGHED 3 December 2026 and not taken (0.7.43.6.2): the admin designs are retired, one admin standing in their place (ADR-0030). The original: «A complete "Strip under the top bar" preset».
 
 - [x] Publishing many files at once may fail on Cloudflare's free plan DELIVERED 0.7.43.1.4 (5 December 2026) (found 28 November 2026 in the map round, read in the code, not yet seen live): `commitFiles` in `template/functions/_lib/github.js` sends one request to GitHub per changed file, the commit function takes up to 200 files, and a Pages Function on the free plan may make at most 50 subrequests, so a publish of more than about 42 changed files would stop with «Too many subrequests», as the updater did before its batching.

@@ -11,22 +11,28 @@ import { shellState } from './shell.svelte.js';
  */
 let baseSha = null;
 
-async function refreshBaseSha() {
+/** The branch's HEAD as it stands, null where it cannot be read. */
+async function readHead() {
   try {
     const res = await fetch('/api/github/latest');
-    if (res.ok) baseSha = (await res.json()).head ?? null;
-  } catch { /* publishing layer unavailable */ }
+    return res.ok ? (await res.json()).head ?? null : null;
+  } catch {
+    return null;
+  }
+}
+
+async function refreshBaseSha() {
+  baseSha = await readHead() ?? baseSha;
 }
 
 /**
- * The check before a publish: whether another publish since the load touched the same files; gives the HEAD seen, sent as `expect`, and the warning or null.
+ * The check before a publish: whether another publish since the load touched the same files; gives the HEAD to hold the commit to and the warning, or null.
  */
 async function checkConflict(files) {
   if (!baseSha) {
-    // Without a baseline, HEAD is read now for `expect`, and the owner is asked, the overlap unknown.
-    await refreshBaseSha();
+    // Without a baseline, HEAD is read now for `expect` alone, and the owner is asked at each publish until one is in.
     return {
-      head: baseSha,
+      head: await readHead(),
       warning: { heading: ta('confirm.conflictUnknown.title'), lines: [ta('confirm.conflictUnknown.body'), ta('confirm.conflictUnknown.warning')] },
     };
   }
@@ -34,8 +40,9 @@ async function checkConflict(files) {
   try {
     const res = await fetch(`/api/github/latest?base=${baseSha}`);
     if (res.ok) data = await res.json().catch(() => null);
-  } catch { /* unavailable: we do not stop the publish over that */ }
-  if (!data?.head) return { head: null, warning: null };
+  } catch { /* unavailable, as an answer without a HEAD is */ }
+  // Unread, the publish is held to the baseline: it goes through only where nobody has published since.
+  if (!data?.head) return { head: baseSha, warning: null };
 
   const head = data.head;
   if (head === baseSha) return { head, warning: null };
@@ -51,7 +58,7 @@ async function checkConflict(files) {
 
   return {
     head,
-    warning: { heading: ta('confirm.conflict.title'), lines: [ta('confirm.conflict.intro'), ...overlap.map((p) => `• ${p}`), ta('confirm.conflict.warning')] },
+    warning: { heading: ta('confirm.conflict.title'), lines: [ta(data.truncated ? 'confirm.conflict.introUnknown' : 'confirm.conflict.intro'), ...overlap.map((p) => `• ${p}`), ta('confirm.conflict.warning')] },
   };
 }
 

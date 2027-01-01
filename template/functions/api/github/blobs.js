@@ -48,6 +48,7 @@ export async function onRequestPost({ request, env }) {
     return json({ blobs });
   } catch (err) {
     console.error('Urd publish, pictures ahead:', err.message);
+    if (err.status >= 500 || err.unreached) return json({ error: 'GitHub is unavailable right now - try again shortly', code: 'githubUnavailable' }, 503);
     return json({ error: `Could not send the images to GitHub: ${err.message}`, code: 'blobsFailed', detail: err.message }, 502);
   }
 }

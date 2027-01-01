@@ -789,6 +789,8 @@ async function askAgain() {
 /** A sign-in that ran out during work leaves the admin open with publishing off; the line leads to GitHub, whose answer opens the admin with its drafts. */
 function tellSignInEnded() {
   saySignInLine = tellSignInEnded;
+  // A publish that waits to be tried again waits for the sign-in first.
+  statusLines = untrack(() => statusLines).filter((line) => !(line.about === 'publish' && line.stays));
   endSignInLine = setStatus(ta('signIn.ended'), 'warn', { label: ta('ui.logIn'), run: () => location.assign(SIGN_IN_URL) }, { about: 'signIn', stays: true });
 }
 

@@ -27,7 +27,14 @@ export async function onRequestGet({ request, env }) {
     // base goes into the GitHub API path and must be a real commit sha, not arbitrary text.
     if (!/^[0-9a-f]{7,64}$/i.test(base)) return json({ error: 'Invalid base', code: 'badBase' }, 400);
 
-    const diff = await gh(token, `/repos/${config.repo}/compare/${base}...${head}`);
+    let diff;
+    try {
+      diff = await gh(token, `/repos/${config.repo}/compare/${base}...${head}`);
+    } catch (err) {
+      // HEAD has moved and what changed is unknown, as where base is gone from the repository: the editor asks the owner.
+      console.error('Urd latest:', err.message);
+      return json({ head, changedFiles: [], truncated: true });
+    }
     // Report paths relative to the site (the same space the editor uses).
     const prefix = config.rootDir ? `${config.rootDir}/` : '';
     const allFiles = diff.files ?? [];

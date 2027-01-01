@@ -248,6 +248,8 @@ Publisering krever at GitHub-brukeren din har fått tilgang av sideeieren (se [o
 
 Er dere flere som redigerer, sier editoren ifra hvis noen andre har publisert endringer i de samme delene siden du lastet siden, og lar deg velge om du vil publisere likevel eller se på endringene først.
 
+Er GitHub nede når du publiserer, sier en linje nederst på siden ifra, med **Prøv igjen**. Endringene dine ligger som utkast til publiseringen går gjennom.
+
 ## Historikk og angring av publisering
 
 **Historikk**-panelet viser først det som venter på å bli publisert, under **Ikke publisert ennå**, og under det de siste publiseringene: hva som ble endret, av hvem og når. «↩ Angre siste publisering» ruller siden tilbake til slik den var før forrige publisering. Angringen er selv en publisering, så ingenting slettes fra historikken, og du kan angre angringen. Etter en angring laster du admin på nytt (etter ~1 minutt) før du redigerer videre, editoren sier ifra.

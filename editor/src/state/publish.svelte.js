@@ -313,6 +313,12 @@ let publishing = false;
 /** A line about the publish, which takes the place of the one before it about the same publish. */
 const sayPublish = (words, kind) => shellState.setStatus(words, kind, null, { about: 'publish' });
 
+/** A publish GitHub did not answer: the line stays until it is closed, and its button publishes what is ticked, and nothing where nothing waits. */
+const sayGithubDown = () => shellState.setStatus(ta('status.publishGithubDown'), 'error', {
+  label: ta('update.retry'),
+  run: () => { if (pick.going.size || pendingMoves.length) void publishTicked(); },
+}, { about: 'publish', stays: true });
+
 /** When this session last published, for the Publish menu's first row until the history names it. */
 let lastPublishAt = $state(0);
 
@@ -675,7 +681,7 @@ async function publishOnce({ parts = null } = {}) {
       const body = {
         message: ta('publish.commitMessage', { titles: publishedTitles.join(', ') || ta('publish.theSite') }),
         files: sent,
-        // The HEAD the conflict check saw, which the server holds the commit to.
+        // The HEAD the conflict check gave, which the server holds the commit to.
         ...(conflict.head ? { expect: conflict.head } : {}),
       };
       res = await fetch('/api/github/commit', {
@@ -695,7 +701,11 @@ async function publishOnce({ parts = null } = {}) {
     // New HEAD = our commit: the conflict baseline moves forward.
     const { sha } = await res.json().catch(() => ({}));
     if (sha) updaterState.baseSha = sha;
-    else updaterState.refreshBaseSha();
+    else {
+      // The baseline is older than this publish: unknown until HEAD is read.
+      updaterState.baseSha = null;
+      updaterState.refreshBaseSha();
+    }
     setMoves([]);
     // The materialised paths written into memory for the parts that went.
     if (sentPages.has(pageState.pageId)) materializeImages(pageState.store.data);
@@ -819,7 +829,8 @@ async function publishOnce({ parts = null } = {}) {
     const data = await res.json().catch(() => null);
     // The files the moves name are not at the root: the moves are dropped, and the documents go with the next publish.
     if (data?.code === 'moveMissing') setMoves([]);
-    sayPublish(taApiError(data) ?? ta('status.publishFailed'), 'error');
+    if (data?.code === 'githubUnavailable') sayGithubDown();
+    else sayPublish(taApiError(data) ?? ta('status.publishFailed'), 'error');
   } else {
     sayPublish(ta('status.publishUnavailable'), 'error');
   }

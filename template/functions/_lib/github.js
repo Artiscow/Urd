@@ -32,7 +32,7 @@ export function cfg(env) {
 
 /**
  * A call to api.github.com, retried twice on a 5xx or 429.
- * A failure throws an Error with .status and at most 300 characters of a JSON answer, never an HTML page.
+ * Throws with .status and up to 300 characters of a JSON answer, or .unreached where none came.
  */
 export async function gh(token, path, init = {}, attempt = 1) {
   const res = await fetch(`https://api.github.com${path}`, {
@@ -45,7 +45,7 @@ export async function gh(token, path, init = {}, attempt = 1) {
       ...(init.body ? { 'content-type': 'application/json' } : {}),
       ...init.headers,
     },
-  });
+  }).catch((err) => { throw Object.assign(new Error(`GitHub could not be reached: ${err.message}`), { unreached: true }); });
   if (!res.ok) {
     if ((res.status >= 500 || res.status === 429) && attempt < 3) {
       await new Promise((resolve) => setTimeout(resolve, attempt * 500));

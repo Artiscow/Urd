@@ -184,6 +184,8 @@ Yayımlama, GitHub kullanıcının site sahibi tarafından yetkilendirilmiş olm
 
 Birkaç kişi düzenliyorsanız, sen sayfayı yükledikten sonra aynı bölümlerde başkası değişiklik yayımladıysa düzenleyici haber verir ve yine de yayımlamak mı yoksa önce değişikliklere bakmak mı istediğini sana seçtirir.
 
+Yayımladığın sırada GitHub çalışmıyorsa, sayfanın altındaki bir satır bunu söyler ve **Tekrar dene** düğmesini gösterir. Yayımlama tamamlanana kadar değişikliklerin taslak olarak kalır.
+
 ## Geçmiş ve bir yayımlamayı geri alma
 
 **Geçmiş** paneli son yayımlamaları gösterir: neyin, kim tarafından ve ne zaman değiştirildiği. **↩ Son yayımlamayı geri al**, siteyi bir önceki yayımlamadan önceki haline döndürür. Geri alma işleminin kendisi de bir yayımlamadır; yani geçmişten hiçbir şey silinmez ve geri almayı geri alabilirsin. Bir geri almadan sonra düzenlemeye devam etmeden önce (yaklaşık 1 dakika sonra) admini yeniden yükle; düzenleyici haber verir.
