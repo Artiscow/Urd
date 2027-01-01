@@ -190,3 +190,18 @@ export const TABLET_BAR = { around: 32, name: 94, search: 120 };
  * @param {{bar: number, rest: number}} widths The bar and what stands at its right, in px
  */
 export const searchAlone = ({ bar, rest }) => bar - rest - TABLET_BAR.around - TABLET_BAR.name < TABLET_BAR.search;
+
+/** From this width, in px, the computer layout has a column for the selection's settings, and under `one` the settings take the open panel's place. */
+export const SETTINGS_ROOM = { column: 1440, one: 1280 };
+
+/**
+ * Where the settings of the selection stand (ADR-0016 decision 3): in the sheet, a column at the right, the open panel's place, or a card beside the selection.
+ * @param {{touch: boolean, width: number, always?: boolean, panel?: boolean}} now `always`: «Always docked» is chosen; `panel`: a panel stands beside the page
+ * @returns {'sheet'|'column'|'panel'|'card'}
+ */
+export function settingsPlace({ touch, width, always = false, panel = false }) {
+  if (touch) return 'sheet';
+  if (width >= SETTINGS_ROOM.column) return 'column';
+  if (width < SETTINGS_ROOM.one && panel) return 'panel';
+  return always ? 'column' : 'card';
+}

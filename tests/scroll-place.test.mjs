@@ -114,12 +114,12 @@ test('the four windows keep their place by what they show', () => {
   const app = src('App.svelte');
   assert.match(app, /<aside class="panel"[^>]*\{@attach keepScroll\(ed\.activePanel === 'settings' \? null : panelPlace\)\}/, 'the side panel');
   assert.match(src('panels/SettingsPanel.svelte'), /<ScrollArea [^>]*\{@attach keepScroll\(query\.trim\(\) \? null : 'panel:settings'\)\}/, 'and the Urd settings\' own scroll, whose search and way to Updates stand still');
-  assert.match(app, /ed\.activePanel === 'properties' \? \(ed\.selectedBlock \? `menu:dock:\$\{ed\.selectedBlock\.blockId\}`/, 'the docked menu per block');
+  assert.match(app, /const panelPlace = \$derived\(!ed\.panelDrawn \|\| ed\.settingsInPanel \? null : ed\.activePanel === 'properties' \? ed\.settingsOf\b/, 'the sheet per block and section');
   assert.equal((app.match(/<LazyPart name="DesignPicker" /g) ?? []).length, (app.match(/\n\s+place=/g) ?? []).length, 'every design picker names its kind');
-  // The floating menu and the picker take their place as a string, so an edit of the block or a move of the menu is no other place; the docked and the floating menu keep apart, since their windows differ.
-  const floating = src('menu/FloatingMenu.svelte');
-  assert.match(floating, /const menuPlace = \$derived\(only \|\| !pos \? null : pos\.section \? \(ed\.activeSectionId \? `menu:float:section:\$\{ed\.activeSectionId\}` : null\) : selectedBlock \? `menu:float:\$\{selectedBlock\.blockId\}` : null\);/, 'the floating menu per block and section');
-  assert.match(floating, /class="panel-body block-menu-body" \{@attach keepScroll\(menuPlace\)\}/);
+  // The settings keep one place per block and section in every form, as a string, so an edit of the block or a move of the card is no other place.
+  assert.match(src('state/selection-settings.svelte.js'), /get settingsOf\(\) \{ return pageState\.selectedBlock \? `menu:\$\{pageState\.selectedBlock\.blockId\}` : pageState\.activeSectionId \? `menu:section:\$\{pageState\.activeSectionId\}` : null; \}/);
+  assert.match(src('menu/FloatingMenu.svelte'), /class="[^"]*block-menu-body" \{@attach keepScroll\(ed\.settingsOf\)\}/, 'the card');
+  assert.match(src('menu/SettingsColumn.svelte'), /<ScrollArea class="settings-body" \{@attach keepScroll\(ed\.settingsOf\)\}>/, 'the column');
   const picker = src('lib/kit/DesignPicker.svelte');
   assert.match(picker, /const listPlace = \$derived\(place \? `picker:\$\{place\}` : null\);/);
   assert.match(picker, /class="dp-list"[^\n]*\{@attach keepScroll\(listPlace\)\}/);

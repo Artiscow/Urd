@@ -33,6 +33,7 @@ function ctx(over = {}) {
     MORE_CONTRAST_OPTIONS: pairs('system', 'on'), moreContrast: 'system',
     SMALL_TABS_OPTIONS: pairs('grey', 'accent'), smallTabs: 'grey',
     PANEL_HOVER_OPTIONS: pairs('rest', 'off'), panelHover: 'rest',
+    SELECTION_PLACE_OPTIONS: pairs('card', 'docked'), selectionPlace: 'card',
     SEARCH_PLACE_OPTIONS: pairs('middle', 'left'), searchPlace: 'middle',
     PANELS_PREF_OPTIONS: pairs('remember', 'reset', 'fixed'), panelsPref: 'remember',
     PANELS_START_OPTIONS: pairs('pages', 'site'), panelsStart: 'pages',

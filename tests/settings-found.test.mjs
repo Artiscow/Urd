@@ -19,7 +19,7 @@ const { ta } = await engineImport('i18n.js');
 const { default: SettingsTablet } = await import('../editor/src/settings/SettingsTablet.svelte');
 
 /** «Layout» as the layout's own state gives it (layout.svelte.js). */
-const LAYOUT = { LAYOUT_OPTIONS: { value: [['window', 'By the window'], ['phone', 'Phone layout']] }, layoutChoice: { value: 'window' } };
+const LAYOUT = { LAYOUT_OPTIONS: { value: [['window', 'By the window'], ['phone', 'Phone layout']] }, layoutChoice: { value: 'window' }, SELECTION_PLACE_OPTIONS: { value: [['card', 'A card when narrow'], ['docked', 'Always docked']] }, selectionPlace: { value: 'card' } };
 /** The settings drawn with `query` typed, in the phone layout or a computer's. */
 function drawn(query, phoneLayout) {
   const ed = Object.create(shellState, { phoneLayout: { value: phoneLayout }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, ...LAYOUT, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] } });

@@ -62,7 +62,8 @@ export const SETTINGS_GROUPS = [
     settings: [
       { id: 'panelHover', labelKey: 'settings.panelHover', whereKey: 'settings.where.mouse', tipKey: 'tip.settings.panelHover', kind: 'seg', standard: 'rest',
         options: (c) => c.ed.PANEL_HOVER_OPTIONS, get: (c) => c.ed.panelHover, set: (c, v) => c.ed.setPanelHover(v) },
-      { id: 'selectionPlace', labelKey: 'settings.selectionPlace', whereKey: 'settings.where.computer', coming: SOON },
+      { id: 'selectionPlace', labelKey: 'settings.selectionPlace', whereKey: 'settings.where.computer', tipKey: 'tip.settings.selectionPlace', kind: 'seg', standard: 'card',
+        options: (c) => c.ed.SELECTION_PLACE_OPTIONS, get: (c) => c.ed.selectionPlace, set: (c, v) => c.ed.setSelectionPlace(v) },
       { id: 'searchPlace', labelKey: 'settings.searchPlace', whereKey: 'settings.where.computer', tipKey: 'tip.settings.searchPlace', kind: 'seg', standard: 'middle',
         options: (c) => c.ed.SEARCH_PLACE_OPTIONS, get: (c) => c.ed.searchPlace, set: (c, v) => c.ed.setSearchPlace(v) },
       { id: 'panels', labelKey: 'settings.panels', tipKey: 'tip.settings.panels', kind: 'choice', standard: 'remember',

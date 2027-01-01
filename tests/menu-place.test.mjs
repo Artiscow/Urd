@@ -2,12 +2,11 @@
  * The floating element menu's place (editor/src/lib/menu-place.js,
  * 0.7.20.6): beside the block, to the right, else to the left, else below,
  * never over it where the window allows; and a dragged place clamped into
- * the window. Whether the wide menu gives way to one column beside its
- * block (wideFits, givesWay).
+ * the window.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeBesideBlock, clampPlace, wideFits, givesWay, placeByButton, placeTextBar, placeClearOf } from '../editor/src/lib/menu-place.js';
+import { placeBesideBlock, clampPlace, placeByBar, placeByButton, placeTextBar, placeClearOf } from '../editor/src/lib/menu-place.js';
 
 const VIEW = { w: 1600, h: 1000 };
 const SIZE = { w: 400, h: 600 };
@@ -50,41 +49,16 @@ test('clampPlace: a dragged place stays inside the window and clear of the panel
   assert.deepEqual(clampPlace({ left: 700, top: 100 }, SIZE, VIEW, 240), { left: 700, top: 100 });
 });
 
-test('wideFits: the wide menu stands beside the block where it covers none of it or a sliver, and gives way to one column where that covers clearly less', () => {
-  const view = { w: 1024, h: 768 };
-  const wide = { w: 660, h: 600 };
-  const narrow = { w: 400, h: 600 };
-  // A small block at the left of a wide window: the wide menu stands to its right.
-  assert.equal(wideFits({ left: 320, top: 200, right: 420, bottom: 300 }, wide, narrow, { w: 1500, h: 900 }, { min: 308 }), true);
-  // A block in a narrow canvas: the wide menu covers it wherever it stands, and one column covers less.
-  assert.equal(wideFits({ left: 680, top: 300, right: 1000, bottom: 420 }, wide, narrow, view, { min: 308 }), false);
-  // A sliver of the block under the wide menu, less than a tenth of it, keeps the wide form.
-  const sliver = { left: 320, top: 200, right: 850, bottom: 400 };
-  assert.ok(placeBesideBlock(sliver, wide, { w: 1500, h: 900 }, { min: 308 }).left < sliver.right, 'the wide menu reaches over the block\'s edge');
-  assert.equal(wideFits(sliver, wide, narrow, { w: 1500, h: 900 }, { min: 308 }), true);
-  // Where one column would cover as much (a window too small for either beside a small block), the wide menu keeps its form.
-  assert.equal(wideFits({ left: 100, top: 100, right: 150, bottom: 150 }, wide, narrow, { w: 420, h: 640 }), true);
-});
-
-test('wideFits: the tenth of the block decides, on both sides of it', () => {
-  const view = { w: 1500, h: 900 };
-  const wide = { w: 660, h: 600 };
-  const narrow = { w: 400, h: 600 };
-  // The wide menu clamped at the window's right reaches over the block's right edge, and one column stands clear of it: 44 of 556 px (8 %) keeps the wide form, 70 of 582 px (12 %) gives way.
-  assert.equal(wideFits({ left: 320, top: 200, right: 876, bottom: 400 }, wide, narrow, view, { min: 308 }), true);
-  assert.equal(wideFits({ left: 320, top: 200, right: 902, bottom: 400 }, wide, narrow, view, { min: 308 }), false);
-});
-
-test('givesWay: only a wide menu beside a block gives way, never a section\'s or a dragged one', () => {
-  const view = { w: 1024, h: 768 };
-  const block = { left: 680, top: 300, right: 1000, bottom: 420 };
-  const opts = { wide: true, wideW: 660, narrowW: 400, h: 600, min: 308 };
-  assert.equal(givesWay(block, view, opts), true);
-  assert.equal(givesWay(block, view, { ...opts, section: true }), false, 'a section spans the canvas and keeps the form');
-  assert.equal(givesWay(block, view, { ...opts, dragged: true }), false, 'a menu the owner dragged keeps its form');
-  assert.equal(givesWay(block, view, { ...opts, wide: false }), false, 'a menu not wide has nothing to give');
-  assert.equal(givesWay(null, view, opts), false, 'without the canvas there is no block to keep clear');
-  assert.equal(givesWay({ left: 320, top: 200, right: 420, bottom: 300 }, { w: 1500, h: 900 }, opts), false, 'with room beside the block it stays wide');
+test('placeByBar: a section\'s settings stand under its bar, level with its right end, and beside it where the window ends too soon', () => {
+  const view = { w: 1280, h: 800 };
+  const size = { w: 360, h: 500 };
+  const bar = { left: 900, top: 140, right: 1200, bottom: 176 };
+  assert.deepEqual(placeByBar(bar, size, view), { left: 840, top: 182 });
+  assert.deepEqual(placeByBar({ ...bar, left: 320, right: 500 }, size, view, 308), { left: 308, top: 182 }, 'clear of the admin\'s panels');
+  const low = { left: 900, top: 600, right: 1200, bottom: 636 };
+  const beside = placeByBar(low, size, view);
+  assert.ok(beside.left + size.w <= low.left, 'to the left of a low bar');
+  assert.ok(beside.top + size.h <= view.h - 8);
 });
 
 test('a window that stands by a button stands under it, at the top right without one, and inside the window', () => {
@@ -143,17 +117,10 @@ test('placeBesideBlock: the left first where asked, as the phone view asks away 
   assert.equal(placeBesideBlock({ ...phone, left: 300, right: 690 }, size, view, { first: 'left' }).side, 'right');
 });
 
-test('placeBesideBlock and givesWay: kept clear of the whole phone in the phone view, the menu stands beside it rather than below the block, in one column where only that fits', () => {
+test('placeBesideBlock: kept clear of the whole phone in the phone view, the card stands beside it rather than below the block', () => {
   const view = { w: 1920, h: 1080 };
   const strip = { left: 909, top: 300, right: 1302, bottom: 400 };
   const phone = { left: 909, top: 110, right: 1302, bottom: 1080 };
-  // Kept clear of the block alone, the wide menu stands below it, over the page.
   assert.equal(placeBesideBlock(strip, { w: 660, h: 600 }, view, { min: 383 }).side, 'below');
-  // Kept clear of the phone, the wide menu would cover part of it: the one column stands beside it instead.
-  assert.equal(givesWay(strip, view, { wide: true, wideW: 660, narrowW: 400, h: 600, min: 383, cover: phone }), true);
-  assert.deepEqual(placeBesideBlock(strip, { w: 400, h: 600 }, view, { min: 383, cover: phone }), { left: 1314, top: 300, side: 'right' });
-  // A tall section: its tenth would let the wide menu cover the phone's edge; strict, it gives way all the same.
-  const section = { left: 909, top: 120, right: 1302, bottom: 1060 };
-  assert.equal(givesWay(section, view, { wide: true, wideW: 660, narrowW: 400, h: 600, min: 383, cover: phone }), false);
-  assert.equal(givesWay(section, view, { wide: true, wideW: 660, narrowW: 400, h: 600, min: 383, cover: phone, strict: true }), true);
+  assert.deepEqual(placeBesideBlock(strip, { w: 360, h: 600 }, view, { min: 383, cover: phone }), { left: 1314, top: 300, side: 'right' });
 });

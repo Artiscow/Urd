@@ -1,8 +1,8 @@
 <script>
-  /* The element menu (ADR-0016): Pinned, Content, Style and Placement in two columns, stacked or as tabs; a pinned setting stands in Pinned alone. */
+  /* A block's settings (ADR-0016): Pinned, then Content, Style and Placement as tabs; a pinned setting stands in Pinned alone. */
   import { getContext, setContext } from 'svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
-  import Tabs from '../lib/kit/Tabs.svelte';
+  import AreaTabs from './AreaTabs.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import LookChoice from '../lib/kit/LookChoice.svelte';
   import NumberRow from '../lib/kit/NumberRow.svelte';
@@ -70,11 +70,10 @@
   /** The family of each block type; a type without one of its own shows the field contract. */
   const FAMILIES = { text: Text, button: Button, image: Image, video: Video, icon: Icon, shape: Shape, gallery: Gallery, ribbon: Ribbon, calendar: Calendar, form: Form, faq: Faq, timeline: Timeline, quote: Quote, stats: Stats, table: Table, share: Share, contact: Contact, privacy: Privacy, terms: Terms, countdown: Countdown, audio: Audio, collection: Collection, product: Product, cart: Cart, checkout: Checkout };
   const Family = $derived(FAMILIES[selectedBlock.type] ?? Fields);
-  /** `layout` is 'wide', 'narrow' or 'tabs'; `only` draws one group alone, for a tool of the bar (lib/only-group.js): a group, an area's loose rows or an area. */
-  let { layout = 'narrow', query = '', only = null } = $props();
+  /** `only` draws one group alone, for a tool of the bar (lib/only-group.js): a group, an area's loose rows or an area. */
+  let { query = '', only = null } = $props();
   // What a small panel keeps (lib/only-group.js): the design's pictures stand in its own panel.
   setContext('menu-only', { get only() { return only; } });
-  const wide = $derived(layout === 'wide');
   const shortcuts = $derived(menu.shortcutsPref);
   /** The Pinned rows stand while the shortcuts are the rows or the tiles. */
   const pinnedShown = $derived(shortcuts === 'pinned' || shortcuts === 'tiles');
@@ -89,7 +88,7 @@
   });
   const pinnedIds = $derived(new Set(pinnedItems.map((item) => item.id)));
   const NONE_PINNED = new Set();
-  /** The settings that leave their areas: those in Pinned while Pinned is drawn, none while the search or the chips stand first. */
+  /** The settings that leave their areas: those in Pinned while Pinned is drawn, none while the search stands first. */
   const areaAway = $derived(pinnedShown ? pinnedIds : NONE_PINNED);
   /** The selected block's designs, drawn as the first rows of Style; the calendar draws its own three in its family. */
   const designs = $derived(selectedBlock.type === 'calendar' ? null : blockDesigns(selectedBlock.type, ed.pluginBlocks));
@@ -203,67 +202,6 @@
     return items;
   }
 
-  /* Wide, Pinned and the three areas stand whole in two columns, cut where they come out most even, as the menu opens. */
-  const PARTS = ['pinned', 'content', 'style', 'placement'];
-  /** How many of the parts stand in the left column. */
-  let cut = $state(2);
-  /** The selected block's id alone, so an edit to the block does not measure the columns anew. */
-  const blockId = $derived(selectedBlock.blockId);
-  /** Measures the parts once the menu stands, and again for another block or another width. */
-  function balanceAreas(node) {
-    const measuredFor = blockId;
-    if (!wide) return;
-    const frame = requestAnimationFrame(() => {
-      const heights = PARTS.map((part) => node.querySelector(`[data-area="${part}"]`)?.offsetHeight ?? 0);
-      const gap = 16;
-      const column = (list) => list.reduce((sum, h) => (h ? sum + h + (sum ? gap : 0) : sum), 0);
-      let best = cut;
-      let bestTall = Infinity;
-      for (let k = 1; k < PARTS.length; k++) {
-        const left = column(heights.slice(0, k));
-        const right = column(heights.slice(k));
-        // An empty column wastes its half, so a cut that leaves one counts as the whole height
-        const tall = left && right ? Math.max(left, right) : left + right;
-        if (tall < bestTall) { best = k; bestTall = tall; }
-      }
-      if (measuredFor === blockId) cut = best;
-    });
-    return () => cancelAnimationFrame(frame);
-  }
-
-  /** The areas with nothing in them for this block, read from what is drawn, so their tabs are left out; the view moves off an empty area. */
-  let emptyAreas = $state(new Set());
-  function tabsIn(node) {
-    const measuredFor = blockId;
-    void areaAway;
-    void menu.tab;
-    void menu.capAddPref;
-    const frame = requestAnimationFrame(() => {
-      if (measuredFor !== blockId) return;
-      const empty = new Set(MENU_AREAS.filter((area) => {
-        const col = node.querySelector(`[data-area="${area}"]`);
-        return !col || !col.querySelector(':scope > :not(.emenu-title, .emenu-none, .emenu-head), :scope > .emenu-head .cap-icons');
-      }));
-      emptyAreas = empty;
-      if (empty.has(menu.tab)) menu.tab = MENU_AREAS.find((area) => !empty.has(area)) ?? 'content';
-    });
-    return () => cancelAnimationFrame(frame);
-  }
-
-  /** With the chips, the area in view marks its chip: the first area whose top is within the upper part of the menu's scroll. */
-  function areaInView(node) {
-    if (shortcuts !== 'chips' || layout === 'tabs') return;
-    const root = node.closest('.block-menu-body, .sheet-body, .panel');
-    const seen = new Map();
-    const observer = new IntersectionObserver((entries) => {
-      for (const entry of entries) seen.set(entry.target.dataset.area, entry.isIntersecting);
-      const first = MENU_AREAS.find((area) => seen.get(area));
-      if (first) menu.tab = first;
-    }, { root, rootMargin: '0px 0px -55% 0px' });
-    for (const col of node.querySelectorAll(':scope [data-area]')) if (MENU_AREAS.includes(col.dataset.area)) observer.observe(col);
-    return () => observer.disconnect();
-  }
-
   /* With the focus in the menu and not in a field, 1, 2 and 3 choose Content, Style and Placement, and / goes to the menu's search field. */
   function menuKeys(event) {
     const t = event.target;
@@ -277,7 +215,7 @@
     }
     if (event.key === '/') {
       event.preventDefault();
-      // The floating menu's field stands in its head, above the body; the panel's over the menu.
+      // The field stands over the menu, outside what hears the keys.
       const field = (root.closest('.block-menu') ?? root.closest('.panel-body'))?.querySelector('.menu-search input');
       field?.focus();
       field?.select();
@@ -286,7 +224,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="emenu-root" class:narrow={!wide} onkeydown={menuKeys}>
+<div class="emenu-root" onkeydown={menuKeys}>
 
 {#snippet menuContent()}
   <Family area="content" />
@@ -370,56 +308,21 @@
   {#snippet foundContent()}<section class="emenu-col" data-area="content"><p class="emenu-title">{ta('props.tabContent')}</p>{@render menuContent()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
   {#snippet foundStyle()}<section class="emenu-col" data-area="style"><p class="emenu-title">{ta('props.tabStyle')}</p>{@render menuStyle()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
   {#snippet foundPlacement()}<section class="emenu-col" data-area="placement"><p class="emenu-title">{ta('props.tabPlacement')}</p>{@render menuPlacement()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
-  <div class="emenu-cols emenu-search" class:emenu-two={wide} {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
+  <div class="emenu-cols emenu-search" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
     <PinScope away={() => NONE_PINNED} pins={pinnedShown}>
       <!-- Every capability stands in the search's copy, so a setting in one the block has not taken is found where it stands (ADR-0031) -->
       <CapScope forced={() => true}>
-        {#if wide}
-          <div class="emenu-column">{@render foundContent()}{@render foundStyle()}</div>
-          <div class="emenu-column">{@render foundPlacement()}</div>
-        {:else}
-          {@render foundContent()}{@render foundStyle()}{@render foundPlacement()}
-        {/if}
+        {@render foundContent()}{@render foundStyle()}{@render foundPlacement()}
       </CapScope>
     </PinScope>
   </div>
 {:else}
-  <!-- Wide: two columns; narrow: Pinned, then the areas under each other.
-       Pinned stands outside the scope that takes its settings out of the areas. -->
-  {#snippet areaContent()}<PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="content" title={ta('props.tabContent')} counts={layout === 'narrow'} adds>{@render menuContent()}</MenuArea></PinScope>{/snippet}
-  {#snippet areaStyle()}<PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="style" title={ta('props.tabStyle')} counts={layout === 'narrow'} adds>{@render menuStyle()}</MenuArea></PinScope>{/snippet}
-  {#snippet areaPlacement()}<PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="placement" title={ta('props.tabPlacement')} counts={layout === 'narrow'} adds>{@render menuPlacement()}</MenuArea></PinScope>{/snippet}
-  <!-- The chips: one for each area, jumping to where it starts, the area in view marked -->
-  {#snippet chips()}
-    {#if shortcuts === 'chips' && layout !== 'tabs'}
-      <div class="emenu-chips" role="group" aria-label={ta('menu.areas')}>
-        {#each AREA_TABS as [area, word] (area)}
-          <Button small round pressed={menu.tab === area} onclick={(e) => chooseArea(area, e.currentTarget.closest('.block-menu') ?? e.currentTarget.closest('.panel-body'))}>{word}</Button>
-        {/each}
-      </div>
-    {/if}
-  {/snippet}
-  {@const parts = { pinned: pinnedPart, content: areaContent, style: areaStyle, placement: areaPlacement }}
-  {#if wide}
-    {@render chips()}
-    <div class="emenu-cols emenu-two" {@attach balanceAreas} {@attach areaInView}>
-      <div class="emenu-column">{#each PARTS.slice(0, cut) as part (part)}{@render parts[part]()}{/each}</div>
-      <div class="emenu-column">{#each PARTS.slice(cut) as part (part)}{@render parts[part]()}{/each}</div>
-    </div>
-  {:else if layout === 'tabs'}
-    <!-- With tabs: Pinned, then the areas as tabs, each drawn so a tab whose area holds nothing for this block can be left out (`tabsIn`) -->
-    {@render pinnedPart()}
-    <Tabs class="emenu-tabs" label={ta('menu.areas')} tabs={AREA_TABS.filter(([area]) => !emptyAreas.has(area))} value={menu.tab} onpick={(v) => (menu.tab = v)}
-      idOf={(area) => `emenu-tab-${area}`} controls="emenu-tab-body" />
-    <div class="emenu-cols emenu-stack emenu-tabbed" id="emenu-tab-body" role="tabpanel" aria-labelledby="emenu-tab-{menu.tab}" data-tab={menu.tab} {@attach tabsIn}>
-      {@render areaContent()}{@render areaStyle()}{@render areaPlacement()}
-    </div>
-  {:else}
-    {@render pinnedPart()}
-    {@render chips()}
-    <div class="emenu-cols emenu-stack" {@attach areaInView}>
-      {@render areaContent()}{@render areaStyle()}{@render areaPlacement()}
-    </div>
-  {/if}
+  <!-- Pinned stands outside the scope that takes its settings out of the areas; every area is drawn, so a tab whose area holds nothing for this block is left out. -->
+  {@render pinnedPart()}
+  <AreaTabs tabs={AREA_TABS} of={selectedBlock.blockId} reread={[areaAway, menu.capAddPref]}>
+    <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="content" title={ta('props.tabContent')} adds>{@render menuContent()}</MenuArea></PinScope>
+    <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="style" title={ta('props.tabStyle')} adds>{@render menuStyle()}</MenuArea></PinScope>
+    <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="placement" title={ta('props.tabPlacement')} adds>{@render menuPlacement()}</MenuArea></PinScope>
+  </AreaTabs>
 {/if}
 </div>

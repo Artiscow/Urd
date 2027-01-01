@@ -2,15 +2,12 @@
   /* One area of the element menu (Content, Style or Placement): its heading, its groups, the cards added to it, its closing controls and its add list. */
   import { setContext } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
-  import { ta } from '$engine/i18n.js';
   import CapabilityAdd from './CapabilityAdd.svelte';
   import AddedGroup from '../lib/kit/AddedGroup.svelte';
   import { rowMotion } from '../lib/motion.svelte.js';
   import { menu } from './state.svelte.js';
-  /** `area` names the area ('content', 'style' or 'placement') for the keys that reach it and the split of the wide menu. */
-  let { area, title, counts = false, adds = false, children } = $props();
-  /** The groups in the area, by their ids. */
-  const groups = new SvelteMap();
+  /** `area` names the area ('content', 'style' or 'placement') for its tab and the keys that reach it. */
+  let { area, title, adds = false, children } = $props();
   /** The cards added from the add list, by the capability's id: its place among them, its group and its settings, as the family writes them. */
   const placed = new SvelteMap();
   /** The area's own closing controls, each a snippet. */
@@ -20,14 +17,11 @@
   setContext('menu-area', {
     get area() { return area; },
     get group() { return `menu-${area}-${uid}`; },
-    register: (id) => groups.set(id, true),
-    unregister: (id) => groups.delete(id),
     place: (id, card) => placed.set(id, card),
     unplace: (id) => placed.delete(id),
     foot: (key, snippet) => feet.set(key, snippet),
     unfoot: (key) => feet.delete(key),
   });
-  const total = $derived(groups.size);
   const placedCards = $derived([...placed].sort(([, a], [, b]) => a.at - b.at));
   /** Whether the column of names at the foot draws the added cards. */
   const inColumn = $derived(adds && menu.capAddPref === 'folded');
@@ -37,9 +31,6 @@
   <header class="emenu-head">
     <span class="emenu-head-title"><span class="emenu-head-name">{title}</span></span>
     {#if adds}<CapabilityAdd form="icons" {area} />{/if}
-    {#if counts && total}
-      <span class="emenu-head-meta">{total === 1 ? ta('menu.areaGroups.one') : ta('menu.areaGroups.other', { n: total })}</span>
-    {/if}
   </header>
   {@render children()}
   {#if !inColumn}

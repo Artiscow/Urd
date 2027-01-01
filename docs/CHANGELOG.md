@@ -6,6 +6,27 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.2 - Where the settings stand - 1 January 2027
+
+- The settings of what is selected floated over the page in every window. From 1440 px they stand in a column at the right, which folds to a slim tab, and below that in a card beside the block, opened with the gear. Under 1280 px they take the open panel's place, and a phone and a tablet have them in the sheet (`selection-settings.svelte.js`, `SettingsColumn.svelte`, ADR-0016 decision 3).
+- The menu stood in two columns, stacked or in tabs by its width. Content, Style and Placement are tabs in every place, and an area with nothing in it has no tab (`AreaTabs.svelte`).
+- A tool on a block's bar opened its group in a small window over the page, also where the settings stood open. It opens the group in the column when it is there, and in the small window otherwise.
+- «The selection's settings» in «Settings» › Panels is «A card when narrow» or «Always docked», kept in each browser.
+- Copy, «To the front», «To the back» and delete are gone from the settings' head, which has the name and «Fold» or «Close». They are in the block's right-click menu.
+- In the Phone view at 1280 px the card covered its own block to stay clear of «Blocks in their order». It goes over the order instead (`coversBlock` in `menu-place.js`).
+- The slim tab of a folded column is a piece of its own, which «Blocks in their order» uses too (`FoldTab.svelte`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+1. With a panel open, a text half typed in the settings was lost as the window changed width, and the focus went to the rail. The field is looked for in the settings alone (`keep-focus.js`).
+2. A tool on the bar did nothing while the settings' search held words, and neither did the keys 1, 2 and 3 on the page. Both empty the search first.
+3. A panel opened with the keyboard, or «Always docked» chosen, left the card open beside the settings in their new place. The card closes.
+4. A card that took over from the column was placed before the page had grown into the column's room. It follows its block until the page stands still (`followPage` in `page.svelte.js`).
+5. ARCHITECTURE and two user guides still said that every tool opens a small window, and ARCHITECTURE named a function that is gone. They say how it is.
+6. Two texts and a style that nothing used, and comments that no longer fitted the code, are gone or put right.
+7. Escape in the card leaves the focus on nothing. It did so before this step, and is written in BACKLOG, under Bugs.
+
 ### 0.7.43.1.20 - Publishing while GitHub is down - 1 January 2027
 
 - A publish that GitHub answered with a server error ended in GitHub's raw error text, and the owner had to find «Publish» again. The line at the foot of the page says «Publishing failed: GitHub is not answering right now», and stays until it is closed, with «Try again», which publishes what is ticked (`commit.js`, `blobs.js`, `publish.svelte.js`).

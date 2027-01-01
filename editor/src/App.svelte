@@ -8,7 +8,6 @@
   import { ICONS } from './lib/icons.js';
   import { panelMotion } from './lib/motion.svelte.js';
   import CapabilityAdd from './menu/CapabilityAdd.svelte';
-  import BlockActions from './menu/BlockActions.svelte';
   import { menu } from './menu/state.svelte.js';
   import PagesPanel from './panels/PagesPanel.svelte';
   import BlocksPanel from './panels/BlocksPanel.svelte';
@@ -26,6 +25,7 @@
   import ScrollArea from './lib/kit/ScrollArea.svelte';
   import Sheet from './lib/kit/Sheet.svelte';
   import FloatingMenu from './menu/FloatingMenu.svelte';
+  import SettingsColumn from './menu/SettingsColumn.svelte';
   import TextToolbar from './lib/TextToolbar.svelte';
   import CanvasBar from './lib/CanvasBar.svelte';
   import AttentionCards from './lib/AttentionCards.svelte';
@@ -49,6 +49,7 @@
   import { shellState } from './state/shell.svelte.js';
   import { layoutState } from './state/layout.svelte.js';
   import { touchState } from './state/touch.svelte.js';
+  import { selectionSettings } from './state/selection-settings.svelte.js';
   import { siteState } from './state/site.svelte.js';
   import { pageState } from './state/page.svelte.js';
   import { collectionsState } from './state/collections.svelte.js';
@@ -70,11 +71,11 @@
   import { draftsState } from './state/drafts.svelte.js';
   import { keepScroll } from './lib/scroll-place.js';
 
-  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, accessState, savedState, draftsState, paletteState, searchState, layoutState, touchState];
+  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, accessState, savedState, draftsState, paletteState, searchState, layoutState, touchState, selectionSettings];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
-  /** The side panel's place: per block or section in the docked menu, per open collection, per page in stepped page settings, else the panel; none until drawn. */
-  const panelPlace = $derived(!ed.panelDrawn ? null : ed.activePanel === 'properties' ? (ed.selectedBlock ? `menu:dock:${ed.selectedBlock.blockId}` : ed.activeSectionId ? `menu:dock:section:${ed.activeSectionId}` : null)
+  /** Where the side panel's scroll is kept: per selection, per collection, per page in stepped page settings, else the panel; none while not drawn. */
+  const panelPlace = $derived(!ed.panelDrawn || ed.settingsInPanel ? null : ed.activePanel === 'properties' ? ed.settingsOf
     : ed.activePanel === 'collections' ? `panel:collections:${ed.panelCollection ?? ''}`
     : ed.activePanel === 'pages' && ed.pageSettingsForm === 'step' && ed.pageSettingsFor ? `page-settings:step:${ed.pageSettingsFor}`
     : ed.activePanel ? `panel:${ed.activePanel}` : null);
@@ -128,7 +129,7 @@
   /** The two columns name the open collection in the panel's heading (panels/collections/CollectionHeading.svelte). */
   const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
   /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views have names of theirs, and a sheet of settings the block's. */
-  const headTitle = $derived(ed.touchLayout && ed.activePanel === 'properties' ? (ed.selectedBlock ? ed.blockLabel(ed.selectedBlock.type) : ta('lbl.section')) : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ed.personWords : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  const headTitle = $derived(ed.activePanel === 'properties' ? ed.settingsName : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ed.personWords : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
   /** What the panel says of itself behind its «?». */
   const headHelp = $derived(!ed.sheetView && ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
   /** Whether the tablet layout's sheet stands open, which holds the settings of the selection; its panels lie over the page beside the rail. */
@@ -145,10 +146,9 @@
 </script>
 
 {#snippet headTools()}
-  <!-- The docked menu's actions for the selected block and its way to add a capability to it (ADR-0031), as in the floating menu's head -->
+  <!-- In the sheet with a block's settings their way to add a capability (ADR-0031), as in their head on a computer -->
   <span class="head-tools">
-    {#if ed.activePanel === 'properties' && ed.selectedBlock}<BlockActions />{/if}
-    {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.propsQuery.trim()}<CapabilityAdd />{/if}
+    {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.query.trim()}<CapabilityAdd />{/if}
     {#if ed.panelHasGroups}
       <IconButton class={ed.panelAllOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')} onclick={ed.togglePanelGroups} />
     {/if}
@@ -229,9 +229,10 @@
         {/if}
       {:else if ed.activePanel}
         <!-- A panel pinned beside the page, or lying over it while the pointer rests on its destination -->
-        <!-- The panel opens where it was left: each panel, each block's and section's docked menu, and each collection in the Collections panel (lib/scroll-place.js) -->
+        <!-- The panel opens where it was left: each panel, and each collection in the Collections panel (lib/scroll-place.js) -->
+        <!-- It rests out of sight while the settings of what is selected have its place, and comes back as it was -->
         <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
-        <aside class="panel" class:over={!ed.panelPinned} class:hidden={!ed.chromeVisible} inert={Boolean(ed.looking)} bind:this={ed.panelEl} {@attach keepScroll(ed.activePanel === 'settings' ? null : panelPlace)}
+        <aside class="panel" class:over={!ed.panelPinned} class:hidden={!ed.chromeVisible || ed.settingsInPanel} inert={Boolean(ed.looking)} bind:this={ed.panelEl} {@attach keepScroll(ed.activePanel === 'settings' ? null : panelPlace)}
           transition:panelMotion={{ over: !ed.panelPinned }}
           class:panel-wide={ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)}
           class:panel-still={collectionHeading || ed.activePanel === 'settings'} class:panel-settings={ed.activePanel === 'settings'} aria-label={headTitle}
@@ -247,6 +248,8 @@
           <div id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined}>{@render panelBody()}</div>
         </aside>
       {/if}
+
+      {#if ed.settingsInPanel}<SettingsColumn atLeft />{/if}
 
       {#if ed.settingsOver}
         <!-- Urd settings in the tablet layout: over the page beside the rail, and in a narrower window over the bar and the rail too -->
@@ -275,6 +278,8 @@
           <LazyPart name="CollectionsTable" />
         {/if}
       </div>
+      <!-- The settings of what is selected at the window's right edge, away while a table stands over the stage -->
+      {#if ed.settingsPlace === 'column' && !stageTable}<SettingsColumn />{/if}
     </div>
     {#if ed.phoneLayout}<TabBar />{/if}
   {:else}

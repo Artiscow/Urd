@@ -2,6 +2,40 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.2): Where the settings stand
+
+On a computer, in a window at least 1440 px wide:
+
+- [ ] Press a block: its settings stand in a column at the right, under its name, with the search and the tabs Content, Style and Placement. Press another block: the same tab stays open. With nothing selected the column has a short hint. This replaces the menu in two columns and «Top of the menu» in the older batches
+- [ ] «Fold» takes the column to a slim tab at the window's edge, and it is still folded after a reload. The tab brings it back, and so does the gear on a block
+- [ ] Press another tool on a block's bar, such as Motion: its group opens in the column. Fold the column and press it again: the group opens alone in a small window beside the block
+- [ ] Write a word in the settings' search and press Motion on the bar: the search is emptied and the group opens
+- [ ] Write a word in the settings' search with Content open, and drag the window narrower than 1440 px: the card opens beside the block with the word and the caret still in the search
+- [ ] The head has the name and «Fold» alone; copy, «To the front», «To the back» and delete are in the block's right-click menu
+- [ ] Press «Preview»: the column is gone with the rest of the tools, and «Back to editing» brings it back
+- [ ] Choose «Phone»: «Blocks in their order» stands beside the column, and both fold
+
+In a narrower window, 1280 to 1439 px:
+
+- [ ] The gear opens the settings in a card beside the block, never over it, on the page and in the Phone view. «Close», Esc and a press on the page close it
+- [ ] Drag the card by its head and open another block's settings: the card stands where you left it, and the link button in its head puts it beside the block again
+- [ ] The gear on a section's bar opens the section's settings in a card under the bar
+- [ ] «Settings», «Panels», «The selection's settings»: «Always docked» gives the column here too
+
+In a window under 1280 px:
+
+- [ ] Open «Content» and press a block: its settings take the panel's place. Press Esc: Content is back. Press the block again and then «Content» in the rail: Content comes at once, and the next block's settings take its place again
+- [ ] «Fold» on the settings there closes them and Content, and the page has the room
+
+On a phone and a tablet:
+
+- [ ] A block's settings open in a sheet over the lower half, with the block's name and the button that opens all groups in the head. On a phone, pulled up by its handle, it stops just under the top bar
+
+On every device:
+
+- [ ] Type half a word in «Search settings …» and change the window's width: the settings take their new place with the word and the cursor kept
+- [ ] The keys 1, 2 and 3 choose the tabs, and / goes to the search
+
 ### Test batch (0.7.43.1.20): Publishing while GitHub is down
 
 On the deployed site. GitHub's outages cannot be called up, so the first item waits for one (githubstatus.com tells):

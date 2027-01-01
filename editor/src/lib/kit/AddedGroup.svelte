@@ -53,11 +53,6 @@
   $effect(() => {
     if (inUse && block) untrack(() => keepCapability(block.blockId, id));
   });
-  $effect(() => {
-    if (!shown || toFoot) return;
-    area?.register(`cap:${id}`);
-    return () => area?.unregister(`cap:${id}`);
-  });
   let groupEl = $state(null);
   /** The block the group was just added to, or null: a string, so an edit of the block does not count as a new add. */
   const freshOn = $derived(block && isFresh(block.blockId, id) ? block.blockId : null);

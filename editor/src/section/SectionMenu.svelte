@@ -1,5 +1,5 @@
 <script>
-  /* A section's settings in the element menu's form: Style (its theme, background, edges and motion) and Placement (its size and grid, name and actions). */
+  /* A section's settings in the same tabs as a block's: Style (its theme, background, edges and motion) and Placement (its size and grid, name and actions). */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { DIVIDER_SHAPES, DIVIDER_HEIGHT } from '$engine/divider-model.js';
@@ -23,6 +23,7 @@
   import TextRow from '../lib/kit/TextRow.svelte';
   import ActionRow from '../lib/kit/ActionRow.svelte';
   import Button from '../lib/kit/Button.svelte';
+  import AreaTabs from '../menu/AreaTabs.svelte';
   import MenuArea from '../menu/MenuArea.svelte';
   import { onlyGroup } from '../lib/only-group.js';
   import { ICONS } from '../lib/icons.js';
@@ -31,7 +32,7 @@
   import { SECTION_WIDTH_MIN, SECTION_WIDTH_MAX, SECTION_WIDTH_STEP, sectionWidthOf, sectionWidthValue } from '../lib/content-width.js';
   const ed = getContext('urd-editor');
   /** `only` draws one group alone, for a tool of the bar (lib/only-group.js). */
-  let { wide = false, query = '', only = null } = $props();
+  let { query = '', only = null } = $props();
   // A typed query loads the other languages once; the search runs again when they are in.
   $effect(() => searchLangs.need(query));
 
@@ -269,7 +270,7 @@
   ]} />
 {/snippet}
 
-<div class="emenu-root" class:narrow={!wide}>
+<div class="emenu-root">
   {#if only}
     <!-- A small panel from a tool on the section's bar: the areas drawn as ever, everything but the one group hidden -->
     <div class="emenu-cols emenu-stack emenu-only" {@attach onlyGroup(only)}>
@@ -280,25 +281,13 @@
     <!-- The search: a copy of the two areas, narrowed to what matches, each saying when nothing in it matches -->
     {#snippet foundStyle()}<section class="emenu-col" data-area="style"><p class="emenu-title">{ta('props.tabStyle')}</p>{@render sectionStyle()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
     {#snippet foundPlacement()}<section class="emenu-col" data-area="placement"><p class="emenu-title">{ta('props.tabPlacement')}</p>{@render sectionPlacement()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
-    <div class="emenu-cols emenu-search" class:emenu-two={wide} {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
-      {#if wide}
-        <div class="emenu-column">{@render foundStyle()}</div>
-        <div class="emenu-column">{@render foundPlacement()}</div>
-      {:else}
-        {@render foundStyle()}{@render foundPlacement()}
-      {/if}
-    </div>
-  {:else if wide}
-    <!-- Wide: Style beside Placement -->
-    <div class="emenu-cols emenu-two">
-      <div class="emenu-column"><MenuArea area="style" title={ta('props.tabStyle')}>{@render sectionStyle()}</MenuArea></div>
-      <div class="emenu-column"><MenuArea area="placement" title={ta('props.tabPlacement')}>{@render sectionPlacement()}</MenuArea></div>
+    <div class="emenu-cols emenu-search" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
+      {@render foundStyle()}{@render foundPlacement()}
     </div>
   {:else}
-    <!-- Narrow: under each other, each heading sticking to the top of its area and counting its groups -->
-    <div class="emenu-cols emenu-stack">
-      <MenuArea area="style" title={ta('props.tabStyle')} counts>{@render sectionStyle()}</MenuArea>
-      <MenuArea area="placement" title={ta('props.tabPlacement')} counts>{@render sectionPlacement()}</MenuArea>
-    </div>
+    <AreaTabs tabs={[['style', ta('props.tabStyle')], ['placement', ta('props.tabPlacement')]]} of={activeSectionId}>
+      <MenuArea area="style" title={ta('props.tabStyle')}>{@render sectionStyle()}</MenuArea>
+      <MenuArea area="placement" title={ta('props.tabPlacement')}>{@render sectionPlacement()}</MenuArea>
+    </AreaTabs>
   {/if}
 </div>

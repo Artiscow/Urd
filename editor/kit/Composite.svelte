@@ -15,6 +15,7 @@
   import Dialog from '../src/lib/kit/Dialog.svelte';
   import EmptyState from '../src/lib/kit/EmptyState.svelte';
   import ErrorLine from '../src/lib/kit/ErrorLine.svelte';
+  import FoldTab from '../src/lib/kit/FoldTab.svelte';
   import GlyphPicker from '../src/lib/kit/GlyphPicker.svelte';
   import HelpMark from '../src/lib/kit/HelpMark.svelte';
   import IconButton from '../src/lib/kit/IconButton.svelte';
@@ -184,6 +185,10 @@
   <State name="Over the page in the tablet layout, closed by «Close»"><PanelHead name="Content" help={HELP} onclose={nothing} inWords /></State>
   <State name="As high as the top bar beside it"><PanelHead bar name="Settings" onclose={nothing} inWords /></State>
   <State name="As high as the top bar, with the way back"><PanelHead bar name="Size" back={{ name: 'Settings', go: nothing }} /></State>
+</Piece>
+
+<Piece name="Tab of a folded column" from="lib/kit/FoldTab.svelte">
+  <State name="At the window's right edge, the whole strip pressed"><div style="display: flex; justify-content: end; height: 160px"><FoldTab label="Show settings" onclick={nothing} /></div></State>
 </Piece>
 
 <Piece name="Tip of a sheet" from="lib/kit/SheetTip.svelte">

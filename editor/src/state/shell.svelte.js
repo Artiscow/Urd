@@ -35,6 +35,7 @@ import { paletteState } from './palette.svelte.js';
 import { touchState } from './touch.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { previewState } from './preview.svelte.js';
+import { selectionSettings } from './selection-settings.svelte.js';
 import { siteState } from './site.svelte.js';
 import { pictureEditorState } from './picture-editor.svelte.js';
 import { templatesState } from './templates.svelte.js';
@@ -535,14 +536,15 @@ const destTabbed = $derived((DESTINATIONS.find((d) => d.id === activeDestination
 /** Opens a destination on the tab it was left on, pinned beside the page or over it. */
 function openDestination(dest, { pin = true } = {}) {
   clearTimeout(restTimer);
+  selectionSettings.stepAside();
   activePanel = tabOf(dest, destTabs);
   panelPinned = pin;
   toolMenu = null;
 }
 
-/** A press on a destination: it pins the panel standing over the page, closes its own pinned panel, and opens any other pinned. */
+/** A press on a destination: it pins the panel standing over the page, closes its own pinned panel in sight, and opens any other pinned. */
 function pressDestination(dest) {
-  if (activeDestination === dest && panelPinned) closePanel();
+  if (activeDestination === dest && panelPinned && !selectionSettings.settingsInPanel) closePanel();
   else openDestination(dest, { pin: true });
 }
 
@@ -579,11 +581,11 @@ function closePanel() {
   panelPinned = false;
 }
 
-/** The panels the column can hold: the destinations' tabs, then the loose panels, among them the docked menu's. */
-const PANEL_IDS = [...DESTINATION_PANELS, ...LOOSE_PANELS, 'properties'];
+/** The panels the column can hold: the destinations' tabs, then the loose panels. */
+const PANEL_IDS = [...DESTINATION_PANELS, ...LOOSE_PANELS];
 
-/** The panels' names, and the settings panel's (panels/SettingsPanel.svelte), which the gear opens. */
-const PANEL_LABELS = $derived({ ...Object.fromEntries(PANEL_IDS.map((id) => [id, ta(`panel.${id}`)])), settings: ta('settings.title') });
+/** The panels' names, that of the selection's settings, and the settings panel's (panels/SettingsPanel.svelte), which the gear opens. */
+const PANEL_LABELS = $derived({ ...Object.fromEntries([...PANEL_IDS, 'properties'].map((id) => [id, ta(`panel.${id}`)])), settings: ta('settings.title') });
 
 /** The panel the admin starts with, until it first stands: it opens with the admin, not at the owner's press (openedAtStart). */
 let startedWith = null;
@@ -949,6 +951,7 @@ function showSettings(on) {
     }
     settingsOpen = on;
   } else {
+    if (on) selectionSettings.stepAside();
     activePanel = on ? 'settings' : null;
     panelPinned = on;
   }
@@ -1183,6 +1186,7 @@ let foldFocus = $state(null);
 /** Opens a panel at a fold, by its `data-fold`: `press` presses its one button instead, `part` opens a card in it, and `row` marks a row by its name. */
 function showFold(panel, fold, { press = false, part = null, row = null } = {}) {
   foldFocus = { panel, fold, press, part, row };
+  selectionSettings.stepAside();
   activePanel = panel;
   panelPinned = true;
   const dest = destinationOf(panel);
@@ -1572,6 +1576,7 @@ export const shellState = {
   get activePanel() { return activePanel; },
   get panelDrawn() { return panelDrawn; },
   set activePanel(v) {
+    if (v) selectionSettings.stepAside();
     activePanel = v;
     // A panel opened from anywhere but a rest on its destination stands pinned beside the page, and its destination opens on it next.
     panelPinned = Boolean(v);

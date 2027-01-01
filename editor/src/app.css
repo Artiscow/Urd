@@ -772,7 +772,7 @@
   }
 
   /* Two columns that scroll on their own (panels/CollectionsPanel.svelte), the panel standing still; a CSV import scrolls the panel as any other. */
-  .panel.panel-still {
+  .panel.panel-still:not(.hidden) {
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -810,6 +810,32 @@
     display: flex;
     min-width: 0;
     min-height: 0;
+  }
+
+  /* The settings of what is selected, beside the page: their head stands still and their rows scroll under it, in line with its name */
+  .panel.settings-place {
+    box-sizing: border-box;
+    padding: 0;
+    outline: none;
+  }
+
+  .panel.settings-place > .column-head {
+    margin: 0;
+  }
+
+  .settings-dock > .panel.settings-place {
+    border: 0;
+    border-left: 1px solid var(--urd-wash-2);
+  }
+
+  .panel.settings-place > .settings-body {
+    flex: 1;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
+  }
+
+  .settings-rows {
+    padding: 0 0.6rem 0.9rem 1rem;
   }
 
   /* The head reaches over the panel's own room, its name in line with the rows */
@@ -865,9 +891,9 @@
     gap: 0.6rem;
   }
 
-  /* The block menu: a floating version of the Properties content next to the block */
+  /* The card beside the selection with its settings, 360 px wide (MENU_CARD_W in menu/state.svelte.js) */
   .block-menu {
-    --menu-w: min(400px, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
+    --menu-w: min(360px, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
     position: fixed;
     z-index: 320;
     left: clamp(var(--menu-min, 8px), var(--menu-left), calc(100vw / var(--urd-zoom-here)) - var(--menu-w) - 8px);
@@ -898,8 +924,15 @@
     touch-action: none;
   }
 
+  .card-handle {
+    flex: none;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+  }
+
   .block-menu.dragging,
-  .block-menu.dragging .block-menu-head {
+  .block-menu.dragging :is(.block-menu-head, .card-handle) {
     cursor: grabbing;
   }
 
@@ -908,11 +941,6 @@
     display: inline-flex;
     flex: none;
     color: var(--urd-color-accent);
-  }
-
-  /* Wide: room for two columns of settings (MENU_WIDE_W in menu/state.svelte.js) */
-  .block-menu.wide {
-    --menu-w: min(660px, calc(100vw / var(--urd-zoom-here)) - var(--menu-min, 8px) - 8px);
   }
 
   /* Small: one group of a tool from the bar, 18 to 25 rem wide, kept inside the window by its measured size (fitSmallMenu in state/page.svelte.js). */
@@ -949,11 +977,6 @@
     display: none;
   }
 
-  .block-menu-head .menu-width {
-    margin-left: auto;
-  }
-
-  /* The title gives way to the search field where the head is narrow */
   .block-menu-title {
     min-width: 0;
     overflow: hidden;
@@ -961,7 +984,7 @@
     white-space: nowrap;
   }
 
-  /* The element menu's search field, in the menu's head and over the menu in the Properties panel */
+  /* The element menu's search field, over the menu */
   .menu-search {
     flex: 1 1 9rem;
     min-width: 6rem;
@@ -972,7 +995,7 @@
     max-width: none;
   }
 
-  /* The search's copy of the areas: what does not match is left out, an empty area says so, and the narrow menu stacks them. */
+  /* The search's copy of the areas: what does not match is left out, and an empty area says so. */
   .emenu-search .menu-miss {
     display: none !important;
   }
@@ -1006,46 +1029,12 @@
     border-radius: var(--urd-radius-float);
   }
 
-  /* Wide: two plain columns, each area whole in one of them (ElementMenu.svelte places them), so a fold that opens grows in its own column. */
-  .emenu-cols.emenu-two {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: 1.1rem;
-  }
-
-  .emenu-column {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: start;
-    gap: 1rem;
-    min-width: 0;
-  }
-
-  .emenu-two .emenu-col {
-    gap: 0.5rem;
-    padding: 0;
-    background: none;
-    border-radius: 0;
-  }
-
-  .emenu-two .emenu-col > :is(.emenu-head, .emenu-title) {
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--urd-wash-2);
-  }
-
-  /* An area with nothing in it but its heading is not drawn: no empty column, no empty heading */
+  /* An area with nothing in it but its heading is not drawn: no empty heading */
   .emenu-cols .emenu-col:not(:has(> :not(.emenu-title, .emenu-none, .emenu-head), > .emenu-head .cap-icons)) {
     display: none;
   }
 
-  /* The shortcuts «Chips»: one chip for each area, jumping to where it starts, the one whose area is in view filled */
-  .emenu-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin-bottom: 0.6rem;
-  }
-
-  /* The forms with tabs: the three areas over one area in view, the area's own heading left out since the tab names it */
+  /* The areas' tabs over the one in view, its own heading left out since the tab names it */
   .emenu-tabs {
     margin-bottom: 0.6rem;
   }
@@ -1104,42 +1093,6 @@
     text-align: start;
   }
 
-  /* The shortcuts «The search field»: the field alone over the menu's body, the head without it */
-  .menu-search-first {
-    display: flex;
-    margin-bottom: 0.6rem;
-  }
-
-  .menu-search-first .menu-search {
-    flex: 1;
-    max-width: none;
-  }
-
-  /* «Docked, with tabs»: a card naming the block over the search and the tabs */
-  .emenu-card {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.55rem 0.7rem;
-    background: var(--urd-wash-1);
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    border: 1px solid var(--urd-wash-3);
-    border-radius: var(--urd-radius-float);
-  }
-
-  .emenu-card-name {
-    font-size: 0.92rem;
-    font-weight: 600;
-  }
-
-  .emenu-card-kind {
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
   @keyframes cap-glow {
     from { box-shadow: 0 0 0 3px color-mix(in srgb, var(--urd-color-accent) 50%, transparent); }
     to { box-shadow: 0 0 0 0 transparent; }
@@ -1151,53 +1104,8 @@
     display: inline-flex;
   }
 
-  /* In the floating menu's head the block's actions and the «+» stand at the right, before the width and close buttons, each the size of the «+». */
-  .block-menu-head .block-actions,
-  .block-menu-head .cap-add-wrap {
-    margin-left: auto;
-  }
-
-  .block-menu-head .block-actions ~ .cap-add-wrap,
-  .block-menu-head :is(.block-actions, .cap-add-wrap) ~ .menu-width {
-    margin-left: 0;
-  }
-
-  .block-actions {
-    display: inline-flex;
-    gap: 2px;
-    align-items: center;
-  }
-
   .head-tools {
     display: contents;
-  }
-
-  /* In a sheet the actions keep together, on a line of their own where the block's name needs the room, and always in a column beside the page */
-  .sheet .line:has(.block-actions) {
-    flex-wrap: wrap;
-  }
-
-  .sheet .line:has(.block-actions) > .names {
-    flex: 999 1 auto;
-  }
-
-  .sheet .line:has(.block-actions) > .head-tools {
-    display: flex;
-    flex: 1 0 auto;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-
-  .sheet.from-left .line:has(.block-actions) > .head-tools {
-    order: 1;
-    flex-basis: 100%;
-  }
-
-  /* Where the search field stands in a narrow head, the actions take a line of their own under it */
-  .block-menu-actions {
-    display: flex;
-    padding: 0.4rem 0.8rem;
-    border-bottom: 1px solid var(--urd-wash-3);
   }
 
   /* The add list in the top layer, placed under its «+» by CapabilityAdd.svelte, without the browser's popover look or the head's weight and cursor. */
@@ -1365,22 +1273,14 @@
     background: transparent;
   }
 
-  /* Pinned: the settings used most, each with its pin; narrow, over the areas with a rule under it; wide, the first part of the columns. */
+  /* Pinned: the settings used most, each with its pin, over the areas with a rule under it */
   .emenu-pinned {
     display: grid;
     gap: 0.45rem;
     min-width: 0;
-  }
-
-  .emenu-root.narrow .emenu-pinned {
     margin-bottom: 0.8rem;
     padding-bottom: 0.8rem;
     border-bottom: 1px solid var(--urd-wash-3);
-  }
-
-  .emenu-two .emenu-pinned > .emenu-head {
-    padding-bottom: 0.35rem;
-    border-bottom: 1px solid var(--urd-wash-2);
   }
 
   .emenu-pinned-rows {
@@ -1396,7 +1296,7 @@
     min-width: 0;
   }
 
-  /* An area's heading (MenuArea): the title with the Placement area's «?» chip, and narrow the count of its groups */
+  /* An area's heading (MenuArea): the title with the Placement area's «?» chip */
   .emenu-head {
     display: flex;
     align-items: center;
@@ -1419,15 +1319,7 @@
     min-width: 0;
   }
 
-  .emenu-head-meta {
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
-    white-space: nowrap;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  /* Narrow: the three areas stacked on the panel's surface, each heading a small accent line that sticks to the top as its area scrolls. */
+  /* The areas on the panel's surface; the line that holds an area's add list as icons sticks to the top as the area scrolls. */
   .emenu-stack {
     gap: 0.4rem;
   }
@@ -1452,15 +1344,7 @@
     scroll-margin-top: 2.5rem;
   }
 
-  .emenu-stack .emenu-head .emenu-head-name {
-    font-size: var(--urd-text-small);
-    letter-spacing: var(--urd-small-track);
-    color: var(--urd-color-accent);
-    font-weight: 600;
-    word-spacing: var(--urd-small-word);
-  }
-
-  .emenu-root.narrow .emenu-pinned .emenu-head-name {
+  .emenu-pinned .emenu-head-name {
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
     color: var(--urd-color-accent);
@@ -1512,6 +1396,12 @@
     padding: 0.7rem 0.8rem 0.9rem;
     overflow-y: auto;
     min-height: 0;
+  }
+
+  .card-handle + .block-menu-body {
+    padding: 0 0.6rem 0.9rem 1rem;
+    scrollbar-gutter: stable;
+    scrollbar-width: thin;
   }
 
   .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {

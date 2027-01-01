@@ -3,9 +3,11 @@
  */
 import { nodeAt, pathTo } from '$engine/caret-path.js';
 
-/** What holds the search's field, and a panel's own fields, in each layout: the panel's or the sheet's content, the floating menu's, and Urd settings' window. */
+/** What holds the search's field, and a panel's own fields, in each layout: the panel's or the sheet's content, the small window's, and Urd settings' window. */
 const SEARCH = '.search-list';
 const BODY = `#dest-panel, .block-menu-body, .st-card, .st-two, ${SEARCH}`;
+/** What holds the settings of what is selected in every place they stand, whatever panel stands beside them. */
+const SETTINGS = '[data-selection-settings]';
 /** How many frames a panel is waited for. */
 const FRAMES = 30;
 
@@ -55,7 +57,8 @@ function putText(el, { html, value, caret, owed }) {
 export function holdFocus() {
   const el = document.activeElement;
   if (!el || el === document.body || el.localName === 'iframe') return null;
-  const body = el.closest(BODY);
+  const kind = el.closest(SETTINGS) ? SETTINGS : BODY;
+  const body = el.closest(kind);
   const at = body ? alike(body, el).indexOf(el) : -1;
   const name = nameOf(el);
   const setting = el.closest('[data-st-row]');
@@ -66,7 +69,7 @@ export function holdFocus() {
   const search = body?.matches(SEARCH) ?? false;
   /** The same setting's control; else the field with the same name in what is drawn anew: at the same place in it, else the first. */
   const again = () => {
-    const drawn = [...document.querySelectorAll(BODY)].find((other) => other !== body && other.matches(SEARCH) === search && !other.closest('[inert]'));
+    const drawn = [...document.querySelectorAll(kind)].find((other) => other !== body && other.matches(SEARCH) === search && !other.closest('[inert]'));
     const row = setting && drawn?.querySelector(`[data-st-row="${setting.dataset.stRow}"]`);
     if (row) return alike(row, el)[inSetting] ?? row.querySelector('button, input');
     const all = drawn ? alike(drawn, el) : [];

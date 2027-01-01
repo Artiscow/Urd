@@ -6,12 +6,12 @@ import { BARS, barsAfterScroll, leftOpen, openOver, pullEnd, sheetHeight, swipeE
 import { folds } from '../lib/folds.svelte.js';
 import { holdFocus } from '../lib/keep-focus.js';
 import { groupOfRow } from '../lib/settings-model.js';
-import { menuDocked } from '../menu/state.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 import { layoutState } from './layout.svelte.js';
 import { pageState } from './page.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { searchState } from './search.svelte.js';
+import { selectionSettings } from './selection-settings.svelte.js';
 import { shellState } from './shell.svelte.js';
 
 /** The views opened inside another, each by the one it is opened from, which is the way back over its name. */
@@ -256,6 +256,9 @@ function stepBack() {
 /** The group of Urd settings the focus stood in as the layout changed. */
 let groupHeld = null;
 
+/** Whether the focus stood in the settings of what is selected as the layout changed. */
+let settingsHeld = false;
+
 /** The group what is in focus stands in: a setting's, an open fold's or the tablet layout's page; null outside Urd settings. */
 function groupInFocus() {
   const within = (what) => document.activeElement?.closest?.(what);
@@ -301,6 +304,7 @@ export function effects() {
     drawnAs = layout;
     const focus = holdFocus();
     groupHeld = untrack(groupInFocus);
+    settingsHeld = Boolean(document.activeElement?.closest?.('[data-selection-settings]'));
     if (focus) tick().then(() => focus.back(untrack(() => sheetOf ?? (settingsOver ? 'settings' : shellState.activeDestination))));
   });
 
@@ -347,22 +351,26 @@ export function effects() {
     if (previewState.looking && settingsOver) untrack(closeSettings);
   });
 
-  // A window that becomes a phone's or a tablet's takes the open menu into the sheet, and a computer's leaves the sheet's settings to the menu's own place.
+  // The selection's open settings follow the layout into the sheet, unless a panel stands beside them, and out of it where the focus stood in them.
   let wasTouch = layoutState.touchLayout;
+  let stood = false;
   $effect(() => {
     const touch = layoutState.touchLayout;
-    const floating = touch && pageState.blockMenu;
+    const open = touch ? Boolean(pageState.blockMenu) || (!wasTouch && stood)
+      : selectionSettings.settingsStanding && Boolean(pageState.selectedBlock) && (selectionSettings.settingsInPanel || !shellState.activePanel);
     untrack(() => {
-      if (floating) {
+      if (touch && (open || (!wasTouch && settingsHeld))) {
         pageState.blockMenu = null;
         shellState.activePanel = 'properties';
       }
       if (wasTouch && !touch && ofSelection) {
-        if (menuDocked()) shellState.panelPinned = true;
-        else shellState.closePanel();
+        shellState.closePanel();
+        if (settingsHeld) pageState.openSelection({ held: true });
       }
     });
+    if (touch !== wasTouch) settingsHeld = false;
     wasTouch = touch;
+    stood = open;
   });
 
   // The settings' sheet goes with what they were of.

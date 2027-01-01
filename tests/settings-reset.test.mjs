@@ -25,12 +25,12 @@ const { EVERY_GROUP, settingsContext, resetSettings, undoReset, canUndo, forgetR
 function editor() {
   const ed = {
     adminTheme: 'grey', adminScheme: 'system', selectionColour: 'blue', adminCorners: 'medium', pressFeel: 'ripple', canvasCover: 'circle', phoneView: 'outline', adminTextSize: 100, adminDensity: 'comfortable', moreContrast: 'system', smallTabs: 'grey',
-    panelHover: 'rest', searchPlace: 'middle', panelsPref: 'remember', panelsStart: 'pages', layoutChoice: 'window', dragMark: 'slot', spellcheckPref: 'on', blocksFirst: 'suggested', gridLook: 'lines', gapLook: 'measures', guideColour: 'quiet', guideStrength: 'medium', snapColour: 'auto', adminLangChoice: 'auto', reloads: 0,
+    panelHover: 'rest', selectionPlace: 'card', searchPlace: 'middle', panelsPref: 'remember', panelsStart: 'pages', layoutChoice: 'window', dragMark: 'slot', spellcheckPref: 'on', blocksFirst: 'suggested', gridLook: 'lines', gapLook: 'measures', guideColour: 'quiet', guideStrength: 'medium', snapColour: 'auto', adminLangChoice: 'auto', reloads: 0,
   };
   const setter = (field) => (v) => { ed[field] = v; };
   Object.defineProperty(ed, 'adminTextSizeChosen', { configurable: true, get: () => ed.adminTextSize });
   return Object.assign(ed, {
-    setSelectionColour: setter('selectionColour'), setPressFeel: setter('pressFeel'), setCanvasCover: setter('canvasCover'), setPanelHover: setter('panelHover'), setSearchPlace: setter('searchPlace'), setPanelsPref: setter('panelsPref'), setPanelsStart: setter('panelsStart'),
+    setSelectionColour: setter('selectionColour'), setPressFeel: setter('pressFeel'), setCanvasCover: setter('canvasCover'), setPanelHover: setter('panelHover'), setSelectionPlace: setter('selectionPlace'), setSearchPlace: setter('searchPlace'), setPanelsPref: setter('panelsPref'), setPanelsStart: setter('panelsStart'),
     setDragMark: setter('dragMark'), setSpellcheck: setter('spellcheckPref'), setBlocksFirst: setter('blocksFirst'), setGridLook: setter('gridLook'), setGapLook: setter('gapLook'), setGuideColour: setter('guideColour'), setGuideStrength: setter('guideStrength'), setSnapColour: setter('snapColour'),
     setAdminLang: (v) => { ed.adminLangChoice = v; ed.reloads += 1; },
   });
@@ -122,7 +122,7 @@ test('a language set back loads the admin again after every other row, and the w
 
 test('with an earlier version\'s choices stored, the menu, the bars and the settings stand as for everyone, and what is stored is left', async () => {
   const { menu } = await import('../editor/src/menu/state.svelte.js');
-  assert.deepEqual([menu.formPref, menu.capAddPref, menu.foldsPref, menu.shortcutsPref], ['wide', 'folded', 'left', 'search']);
+  assert.deepEqual([menu.capAddPref, menu.foldsPref, menu.shortcutsPref], ['folded', 'left', 'search']);
   const { shellState } = await import('../editor/src/state/shell.svelte.js');
   assert.equal(shellState.collectionsForm, 'drill');
   assert.equal(shellState.blocksFirst, 'suggested');

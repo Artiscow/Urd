@@ -42,7 +42,7 @@ test('what reaches into a panel loaded on demand waits until the panel is drawn'
   const shell = src('state/shell.svelte.js');
   assert.match(shell, /const panelDrawn = \$derived\(!PANEL_PARTS\[activePanel\] \|\| Boolean\(partsState\.loaded\[PANEL_PARTS\[activePanel\]\]\)\);/);
   assert.match(shell, /if \(!want \|\| activePanel !== want\.panel \|\| !panelEl \|\| !panelDrawn\) return;/, 'a fold asked for');
-  assert.match(app, /const panelPlace = \$derived\(!ed\.panelDrawn \? null :/, 'the place the panel was left');
+  assert.match(app, /const panelPlace = \$derived\(!ed\.panelDrawn \|\| ed\.settingsInPanel \? null :/, 'the place the panel was left');
   const site = src('state/site.svelte.js');
   for (const flag of ['!id || !shellState.panelDrawn', '!focusShopCurrency || !shellState.panelDrawn']) assert.ok(site.includes(`if (${flag}) return;`), flag);
   assert.equal((site.match(/!shellState\.panelDrawn\) return;/g) ?? []).length, 3, 'the Site panel\'s three fields to focus');

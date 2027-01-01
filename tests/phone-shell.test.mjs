@@ -28,7 +28,7 @@ const { searchState } = await import('../editor/src/state/search.svelte.js');
 const { layoutState } = await import('../editor/src/state/layout.svelte.js');
 const { touchState } = await import('../editor/src/state/touch.svelte.js');
 const { previewState } = await import('../editor/src/state/preview.svelte.js');
-const { menuDocked } = await import('../editor/src/menu/state.svelte.js');
+const { selectionSettings } = await import('../editor/src/state/selection-settings.svelte.js');
 const { liftSiteFile } = await import('$engine/migrate.js');
 
 const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
@@ -256,15 +256,12 @@ test('«Text size» zooms the search once: its sheet stands outside the top bar,
   assert.match(css, /\.phone-bar > \.phone-publish \{[^}]*flex: none;/);
 });
 
-test('no word in the bar along the bottom is broken or laid over another, and a block\'s name keeps its room beside the actions in the sheet\'s head', () => {
+test('no word in the bar along the bottom is broken or laid over another', () => {
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   assert.match(css, /\.tab-dest:not\([^{]*\{[^}]*flex: 1 1 0;[^}]*min-width: min-content;/, 'a destination is as wide as its word');
   assert.match(css, /\.tab-dest > \.rail-word \{\s*overflow-wrap: normal;/);
-  assert.match(css, /\.sheet \.line:has\(\.block-actions\) \{\s*flex-wrap: wrap;/, 'the actions take a line of their own where the name needs the room');
-  assert.match(css, /\.sheet \.line:has\(\.block-actions\) > \.names \{\s*flex: 999 1 auto;/);
-  assert.match(css, /\.sheet\.from-left \.line:has\(\.block-actions\) > \.head-tools \{\s*order: 1;\s*flex-basis: 100%;/, 'always in the column beside the page');
   const app = readFileSync(new URL('../editor/src/App.svelte', import.meta.url), 'utf8');
-  inOrder(between(app, '{#snippet headTools()}', '{/snippet}'), ['class="head-tools"', '<BlockActions />', '<CapabilityAdd />', 'fold-toggle', '</span>']);
+  inOrder(between(app, '{#snippet headTools()}', '{/snippet}'), ['class="head-tools"', '<CapabilityAdd />', 'fold-toggle', '</span>']);
 });
 
 test('the canvas is told what the sheet covers, and the forms that need width give way', () => {
@@ -273,7 +270,7 @@ test('the canvas is told what the sheet covers, and the forms that need width gi
   touchState.pageTapped({ blockId: 'b1' });
   assert.equal(touchState.canvasLayout.settings, true);
   assert.ok(touchState.canvasLayout.covered > 200);
-  assert.equal(menuDocked(), true, 'an element\'s menu stands in the sheet');
+  assert.deepEqual([selectionSettings.settingsPlace, selectionSettings.settingsStanding], ['sheet', true], 'an element\'s menu stands in the sheet');
   assert.deepEqual([shellState.collectionsForm, shellState.pageSettingsForm, shellState.csvPreviewForm], ['drill', 'step', 'panel']);
   inWindow(830, 390);
   touchState.pageTapped({ blockId: 'b1' });

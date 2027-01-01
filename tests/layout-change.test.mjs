@@ -40,7 +40,7 @@ const { accessState } = await import('../editor/src/state/access.svelte.js');
 const { searchState } = await import('../editor/src/state/search.svelte.js');
 const { settingsContext, resetSettings, canUndo } = await import('../editor/src/state/settings.svelte.js');
 const { folds } = await import('../editor/src/lib/folds.svelte.js');
-const { menu } = await import('../editor/src/menu/state.svelte.js');
+const { selectionSettings } = await import('../editor/src/state/selection-settings.svelte.js');
 const { runEffects } = await import('./_effects.svelte.js');
 
 siteState.siteDraft = { breakpoints: { mobile: 640 }, pages: [] };
@@ -303,7 +303,7 @@ test('what is typed in «Find a setting» follows a change of layout, and is gon
   clear(1300, 800);
 });
 
-test('Urd settings go from the panel to their window in the phone layout and back in the computer\'s, and docked settings are pinned in the computer\'s', () => {
+test('Urd settings go from the panel to their window in the phone layout and back in the computer\'s, and a sheet of a selection\'s settings is no panel in the computer\'s', () => {
   clear(1300, 800);
   shellState.activePanel = 'settings';
   resize(500, 900);
@@ -312,17 +312,13 @@ test('Urd settings go from the panel to their window in the phone layout and bac
   assert.deepEqual([shellState.activePanel, shellState.settingsOpen], ['settings', false]);
 
   clear(820, 1180);
-  const before = menu.formPref;
+  pageState.activeSectionId = 'a';
   try {
-    menu.formPref = 'docked';
-    pageState.activeSectionId = 'a';
     shellState.activePanel = 'properties';
-    shellState.panelPinned = false;
     flushSync();
     resize(1300, 800);
-    assert.deepEqual([shellState.activePanel, shellState.panelPinned], ['properties', true]);
+    assert.equal(shellState.activePanel, null);
   } finally {
-    menu.formPref = before;
     pageState.activeSectionId = null;
   }
 });
@@ -547,7 +543,7 @@ test('a reset that changes the layout can be taken back in the new one, until Ur
   layoutState.layoutChoice = 'computer';
   flushSync();
   const ed = {};
-  for (const part of [siteState, pageState, shellState, layoutState]) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
+  for (const part of [siteState, pageState, shellState, layoutState, selectionSettings]) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   const c = settingsContext(ed);
   try {
     shellState.activePanel = 'settings';
@@ -568,7 +564,7 @@ test('a reset that changes the layout can be taken back in the new one, until Ur
 test('a reset that leaves «Layout» as it is leaves the layout too, whatever else waits to count', () => {
   clear(1376, 960);
   const ed = {};
-  for (const part of [siteState, pageState, shellState, layoutState]) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
+  for (const part of [siteState, pageState, shellState, layoutState, selectionSettings]) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   const c = settingsContext(ed);
   try {
     point(true);

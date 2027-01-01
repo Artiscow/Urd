@@ -14,7 +14,7 @@
 
   function toggleSettings() {
     ed.toolMenu = null;
-    ed.showSettings(!ed.settingsShown);
+    ed.showSettings(ed.settingsInPanel || !ed.settingsShown);
   }
 
   /** The shortcut sheet from the Help menu. */
@@ -30,7 +30,7 @@
     {#each DESTINATIONS as dest (dest.id)}
       {@const on = ed.activeDestination === dest.id}
       {@const legal = dest.id === 'site' && ed.legal?.dot === true}
-      <button type="button" class="rail-dest" class:active={on} aria-expanded={on} data-opens-sheet={dest.id} disabled={ed.tabletLayout && Boolean(ed.looking)}
+      <button type="button" class="rail-dest" class:active={on} aria-expanded={on && !ed.settingsInPanel} data-opens-sheet={dest.id} disabled={ed.tabletLayout && Boolean(ed.looking)}
         onpointerenter={(e) => ed.restOnDestination(dest.id, e)} onclick={() => ed.pressDestination(dest.id)}>
         <span class="rail-mark-at">{@html adminIcon(dest.icon, 20)}{#if legal}<span class="rail-mark" aria-hidden="true"></span>{/if}</span><span class="rail-word">{ta(`shell.${dest.id}`)}</span>
         {#if legal}<span class="sr-only">{ta('legal.dotLabel')}</span>{/if}
@@ -51,7 +51,7 @@
       </div>
     {/if}
   </div>{/if}
-  <button type="button" class="rail-dest" class:active={ed.settingsShown} aria-expanded={ed.settingsShown} data-opens-sheet="settings" disabled={ed.tabletLayout && Boolean(ed.looking)} onclick={toggleSettings}>
+  <button type="button" class="rail-dest" class:active={ed.settingsShown} aria-expanded={ed.settingsShown && !ed.settingsInPanel} data-opens-sheet="settings" disabled={ed.tabletLayout && Boolean(ed.looking)} onclick={toggleSettings}>
     <span class="rail-mark-at">{@html adminIcon('gear', 20)}{#if ed.updateNotice}<span class="rail-mark" aria-hidden="true"></span>{/if}</span>
     <!-- Its word says where a long one breaks -->
     <span class="rail-word">{ta('settings.railWord')}</span>

@@ -52,13 +52,15 @@ test('the shell draws the rail of destinations, «Help» and «Settings» at its
   siteState.site = site;
   siteState.siteDraft = structuredClone(site);
   shellState.closePanel();
-  let body = render(App).body;
+  // The column of the selection's settings stands in this window whatever panel is open, and is left out here.
+  const drawn = () => render(App).body.replace(/<aside class="panel[^"]*\bsettings-place\b[^]*?<\/aside>/, '');
+  let body = drawn();
   assert.equal([...body.matchAll(/class="rail-dest[ "]/g)].length, 7, 'five destinations, Help and Urd settings');
   assert.match(body, /class="kit coming [^"]*stacked[^]*?shell\.shop[^]*?v1\.1[^]*?shell\.help/, 'and «Store» to come over them');
   for (const word of ['shell.pages', 'shell.add', 'shell.design', 'shell.content', 'shell.site', 'shell.help', 'settings.railWord']) assert.match(body, new RegExp(`class="rail-word">${word.replace('.', '\\.')}<`), word);
   assert.doesNotMatch(body, /<aside class="panel/, 'no panel until one is opened');
   shellState.openDestination('design');
-  body = render(App).body;
+  body = drawn();
   assert.match(body, /<aside class="panel(?![^"]*\bover\b)/, 'a press pins the panel beside the page');
   assert.match(body, /class="rail-dest[^"]*\bactive\b[^"]*"[^>]*>[\s\S]*?shell\.design/, 'its destination is marked');
   const keep = () => body.match(/<button[^>]*\bcolumn-fold\b[^]*?<\/button>/g).map((one) => [...one.matchAll(/>([^<]+)/g)].map(([, words]) => words).join(''));
@@ -66,15 +68,39 @@ test('the shell draws the rail of destinations, «Help» and «Settings» at its
   assert.equal([...body.matchAll(/role="tab"/g)].length, 4, 'Design\'s four tabs');
   assert.match(body, /aria-selected="true"[^>]*>panel\.theme</, 'on its first tab');
   shellState.openDestination('pages', { pin: false });
-  body = render(App).body;
+  body = drawn();
   assert.match(body, /<aside class="panel[^"]*\bover\b/, 'a rest lays the panel over the page');
   assert.deepEqual(keep(), ['shell.keepOpen']);
   assert.doesNotMatch(body, /role="tablist"/, 'Pages is one list, with no tabs');
   shellState.activePanel = 'history';
-  body = render(App).body;
+  body = drawn();
   assert.match(body, /<h2[^>]*>(?:<!---->)*panel\.history</, 'a loose panel stands under its own name');
   assert.doesNotMatch(body, /class="rail-dest[^"]*\bactive\b/, 'with no destination marked');
   shellState.closePanel();
+});
+
+test('the settings of what is selected stand in a column at the right, a hint in it with nothing selected, and a slim tab once it is folded', async () => {
+  const { default: App } = await import('../editor/src/App.svelte');
+  const { pageState } = await import('../editor/src/state/page.svelte.js');
+  const { selectionSettings } = await import('../editor/src/state/selection-settings.svelte.js');
+  const column = () => render(App).body.match(/<aside class="panel[^"]*\bsettings-place\b[^]*?<\/aside>/)?.[0] ?? '';
+  assert.match(column(), /panel\.properties[^]*?ui\.fold[^]*?hint\.props\.empty/, 'its head, with «Fold», and the hint');
+  const before = pageState.store;
+  pageState.store = { data: { sections: [{ id: 's1', blocks: [{ id: 'b1', type: 'text', props: {}, frames: { desktop: { x: 0, y: 0, w: 10, h: 10, z: 1, rot: 0 } } }] }] }, save() {} };
+  pageState.onSelectBlock({ sectionId: 's1', blockId: 'b1' });
+  try {
+    const drawn = column();
+    assert.match(drawn, /blocks\.text[^]*?class="[^"]*emenu-tabs/, 'the block\'s name over its areas as tabs');
+    assert.doesNotMatch(drawn, /hint\.props\.empty/);
+    assert.doesNotMatch(drawn, /canvas\.ctx\./, 'copy, the layer order and delete stand in the block\'s right-click menu alone');
+    selectionSettings.foldAway();
+    assert.equal(column(), '');
+    assert.match(render(App).body, /<button[^>]*class="kit fold-tab settings-tab[^>]*aria-label="menu\.showSettings"/);
+  } finally {
+    selectionSettings.unfold();
+    pageState.onSelectBlock({});
+    Object.assign(pageState, { activeSectionId: null, store: before });
+  }
 });
 
 test('a new Urd puts the yellow mark on «Settings» while it is ready, and nothing while up to date', async () => {

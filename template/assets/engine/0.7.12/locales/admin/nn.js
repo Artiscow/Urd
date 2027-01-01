@@ -36,7 +36,6 @@ export default {
     'blocks.icon': 'Ikon',
     'blocks.gallery': 'Galleri',
     'blocks.faq': 'FAQ',
-    'blocks.suffix': '{label}-blokk',
     'collectionKind.news': 'Nyheiter',
     'collectionKind.notices': 'Oppslag',
     'collectionKind.publications': 'Publikasjonar',

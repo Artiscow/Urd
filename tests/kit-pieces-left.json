@@ -53,7 +53,6 @@
   "panels/pages/PageSettingsDialog.svelte": { "button": 1, "opens": ["ps-overlay dx dx-large"] },
   "panels/pages/PageSettingsFields.svelte": { "look": [".ps-wide .ps-switches :global(.row-switch)", ".ps-address > :global(input)"] },
   "panels/pages/PageSettingsTable.svelte": { "button": 1, "tick": 1 },
-  "panels/phone/PhoneDock.svelte": { "button": 1 },
   "panels/phone/PhoneOrder.svelte": { "button": 8, "opens": ["pp-menu"] },
   "panels/phone/PhoneOutline.svelte": { "button": 1 },
   "section/PhoneSectionRows.svelte": { "button": 4 },

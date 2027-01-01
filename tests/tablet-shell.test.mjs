@@ -29,7 +29,7 @@ const { searchState } = await import('../editor/src/state/search.svelte.js');
 const { layoutState } = await import('../editor/src/state/layout.svelte.js');
 const { touchState } = await import('../editor/src/state/touch.svelte.js');
 const { previewState } = await import('../editor/src/state/preview.svelte.js');
-const { menuDocked } = await import('../editor/src/menu/state.svelte.js');
+const { selectionSettings } = await import('../editor/src/state/selection-settings.svelte.js');
 const { liftSiteFile } = await import('$engine/migrate.js');
 
 const site = liftSiteFile(JSON.parse(readFileSync(new URL('../template/content/site.json', import.meta.url), 'utf8')));
@@ -198,7 +198,7 @@ test('the settings of the selection open in a sheet over the page\'s lower half 
   shellState.openDestination('content');
   assert.equal(touchState.canvasLayout.covered, 0, 'a panel at the side covers none of its foot');
   touchState.pageTapped({ blockId: 'b1' });
-  assert.equal(menuDocked(), true);
+  assert.deepEqual([selectionSettings.settingsPlace, selectionSettings.settingsStanding], ['sheet', true]);
   const html = body();
   assert.match(html, /<aside class="sheet from-bottom/);
   assert.match(sheet(html), /sheet-tip/);

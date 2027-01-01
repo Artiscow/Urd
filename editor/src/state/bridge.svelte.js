@@ -11,6 +11,7 @@ import { fitMoves, shapeHeight, followsContent, PHONE_DESIGNS, PHONE_WORDS, phon
 import { wholeStyleHtml } from '$engine/text-whole.js';
 import { flowing, unpinned } from '$engine/phone-moves.js';
 import { historyState } from './history.svelte.js';
+import { layoutState } from './layout.svelte.js';
 import { pageState } from './page.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { shellState } from './shell.svelte.js';
@@ -292,12 +293,11 @@ function handleAddSection(msg) {
   pageState.store.save();
   historyState.updateDirty();
   previewState.bridge?.sendPage(pageState.pageId, pageState.store.data);
-  // The new section is selected, on the page too, and Properties opens, ready for tuning.
+  // The new section is selected, on the page too; in the phone and the tablet layout its settings open.
   previewState.bridge?.sendActiveSection(msg.section.id);
   pageState.activeSectionId = msg.section.id;
   pageState.syncSectionMirrors(msg.section);
-  // The grid overlay has its own toggle; a panel switch does not touch it.
-  shellState.activePanel = 'properties';
+  if (layoutState.touchLayout) pageState.openSelection();
 }
 
 /** Duplicates a section from its toolbar or right-click menu: the copy lands below with fresh ids and free anchor names, selected, in one undo step. */
@@ -312,7 +312,7 @@ function handleDuplicateSection(msg) {
   previewState.bridge?.sendActiveSection(copy.section.id);
   pageState.activeSectionId = copy.section.id;
   pageState.syncSectionMirrors(copy.section);
-  shellState.activePanel = 'properties';
+  if (layoutState.touchLayout) pageState.openSelection();
 }
 
 /** The last copy or cut on the page (the urd-clipboard message, a plain object): handed to every page the preview loads, so it pastes on another page. */

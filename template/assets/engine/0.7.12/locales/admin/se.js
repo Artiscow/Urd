@@ -37,7 +37,6 @@ export default {
     'blocks.icon': 'Ikona',
     'blocks.gallery': 'Galleriija',
     'blocks.faq': 'FAQ',
-    'blocks.suffix': '{label}-blohkka',
     'collectionKind.news': 'Ođđasat',
     'collectionKind.notices': 'Dieđáhusat',
     'collectionKind.publications': 'Almmuheamit',

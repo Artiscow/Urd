@@ -81,7 +81,6 @@ export default {
     'blocks.timeline': 'Tidslinje',
     'blocks.quote': 'Citat',
     'blocks.stats': 'Statistik',
-    'blocks.suffix': '{label}-block',
     'collectionKind.news': 'Nyheter',
     'collectionKind.notices': 'Anslag',
     'collectionKind.publications': 'Publikationer',

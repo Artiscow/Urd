@@ -1,6 +1,5 @@
 <script>
-  /* The Settings panel (id properties): the selected block's element menu or the section's settings, with the search over it, where the menu docks. */
-  // In the phone and the tablet layout the sheet's head names what the settings are of.
+  /* The settings of what is selected, a block's or a section's, with their search over them, in every place they stand; the head over them names what they are of. */
   import { getContext } from 'svelte';
   import { menu } from '../menu/state.svelte.js';
   import ElementMenu from '../menu/ElementMenu.svelte';
@@ -11,22 +10,15 @@
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const activeSectionId = $derived(ed.activeSectionId);
-  const tabbed = $derived(menu.formPref === 'docked-tabs');
 </script>
 
-<div class="panel-body">
+<div class="panel-body" data-selection-settings>
   {#if selectedBlock}
-    {#if tabbed && !ed.touchLayout}
-      <div class="emenu-card"><span class="emenu-card-name">{ed.BLOCK_LABELS[selectedBlock.type] ?? selectedBlock.type}</span><span class="emenu-card-kind">{ta('lbl.block')}</span></div>
-    {:else if !ed.touchLayout}
-      <p class="emenu-title">{ta('blocks.suffix', { label: ed.BLOCK_LABELS[selectedBlock.type] ?? selectedBlock.type })}</p>
-    {/if}
-    <MenuSearch get={() => menu.propsQuery} set={(v) => (menu.propsQuery = v)} />
-    <ElementMenu layout={tabbed ? 'tabs' : 'narrow'} query={menu.propsQuery} />
+    <MenuSearch get={() => menu.query} set={(v) => (menu.query = v)} />
+    <ElementMenu query={menu.query} />
   {:else if activeSectionId}
-    {#if !ed.touchLayout}<p class="emenu-title">{ta('lbl.section')}</p>{/if}
-    <MenuSearch get={() => menu.propsQuery} set={(v) => (menu.propsQuery = v)} />
-    <SectionMenu wide={false} query={menu.propsQuery} />
+    <MenuSearch get={() => menu.query} set={(v) => (menu.query = v)} />
+    <SectionMenu query={menu.query} />
   {:else}
     <EmptyState text={ta('hint.props.empty')} />
   {/if}

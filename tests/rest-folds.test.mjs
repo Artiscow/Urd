@@ -16,5 +16,5 @@ test('a mouse resting on a destination lays its panel over the page, a press pin
   const shell = editorFile('state/shell.svelte.js');
   assert.match(shell, /function restOnDestination\(dest, event\) \{\s*if \(event\?\.pointerType !== 'mouse' \|\| panelHover === 'off' \|\| panelPinned \|\| settingsOpen\) return;/, 'a mouse alone, never a tap, and never over a pinned panel or the open Urd settings');
   assert.match(shell, /function restOff\(event\) \{\s*if \(event\?\.pointerType !== 'mouse' \|\| panelPinned\) return;/);
-  assert.match(shell, /function pressDestination\(dest\) \{\s*if \(activeDestination === dest && panelPinned\) closePanel\(\);\s*else openDestination\(dest, \{ pin: true \}\);/);
+  assert.match(shell, /function pressDestination\(dest\) \{\s*if \(activeDestination === dest && panelPinned && !selectionSettings\.settingsInPanel\) closePanel\(\);\s*else openDestination\(dest, \{ pin: true \}\);/);
 });

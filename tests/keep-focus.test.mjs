@@ -10,13 +10,14 @@ import { ENGINE_DIR } from './_engine.mjs';
 
 const { holdFocus } = await import('../editor/src/lib/keep-focus.js');
 
+const SETTINGS = '[data-selection-settings]';
 /** A field that takes text, in a panel's content. */
 function field(label, value = '', type = 'text') {
   const heard = {};
   return {
     localName: 'input', type, value, selectionStart: value.length, selectionEnd: value.length, selectionDirection: 'none', told: [], textContent: '',
     getAttribute: (name) => (name === 'aria-label' ? label : null),
-    closest(what) { return what === '[inert]' ? null : what === '[data-st-row]' ? this.row ?? null : this.body; },
+    closest(what) { return what === '[inert]' ? null : what === '[data-st-row]' ? this.row ?? null : what === SETTINGS && !this.body?.settings ? null : this.body; },
     focus() { document.activeElement = this; },
     setSelectionRange(...caret) { this.caret = caret; },
     addEventListener(type, run) { heard[type] = run; },
@@ -29,7 +30,7 @@ const panel = (fields, search = false) => {
   return body;
 };
 const page = (drawn, openers = {}) => {
-  globalThis.document = { body: {}, activeElement: null, querySelectorAll: () => drawn, querySelector: (selector) => openers[selector] ?? null };
+  globalThis.document = { body: {}, activeElement: null, querySelectorAll: (selector) => (selector === SETTINGS ? drawn.filter((one) => one.settings) : drawn), querySelector: (selector) => openers[selector] ?? null };
 };
 globalThis.requestAnimationFrame = (run) => run();
 
@@ -87,6 +88,22 @@ test('a field that stands elsewhere in the new form is found by its name, and on
   document.activeElement = document.body;
   held.back('design');
   assert.equal(document.activeElement, opener);
+});
+
+test('a field of the selection\'s settings is found in the settings drawn anew, whatever panel stands open before them in the page', () => {
+  const settings = (...fields) => Object.assign(panel(fields), { settings: true });
+  const pages = panel([field('Find a page')]);
+  const search = field('Find a setting', 'vi');
+  const drawn = [pages, settings(search)];
+  page(drawn);
+  search.focus();
+  const held = holdFocus();
+  const again = field('Find a setting', '');
+  drawn.push(settings(again));
+  document.activeElement = document.body;
+  held.back('pages');
+  assert.equal(document.activeElement, again);
+  assert.deepEqual([again.value, again.caret], ['vi', [2, 2, 'none']]);
 });
 
 test('a text half typed through two changes of layout is told of once, as the last field is left', () => {

@@ -76,7 +76,8 @@ function tabEntries() {
   const panel = (id, place) => ({ id: `panel:${id}`, kind: 'setting', label: shellState.PANEL_LABELS[id], dest: place, place, run: () => { shellState.activePanel = id; }, pin: true });
   return [
     ...DESTINATIONS.flatMap((dest) => dest.tabs.map((id) => panel(id, ta(`shell.${dest.id}`)))),
-    ...[...LOOSE_PANELS, 'properties'].map((id) => panel(id, '')),
+    ...LOOSE_PANELS.map((id) => panel(id, '')),
+    ...(pageState.selectedBlock || pageState.activeSectionId ? [{ ...panel('properties', ''), run: pageState.openSelection }] : []),
     { id: 'panel:drafts', kind: 'setting', label: ta('panel.drafts'), run: () => draftsState.openDrafts(), pin: true },
   ];
 }

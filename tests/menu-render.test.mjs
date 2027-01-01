@@ -27,7 +27,7 @@ const { keepCapability, dropCapability } = await import('../editor/src/menu/capa
 const { default: CapabilityAdd } = await import('../editor/src/menu/CapabilityAdd.svelte');
 const { default: ElementMenu } = await import('../editor/src/menu/ElementMenu.svelte');
 const { default: FloatingMenu } = await import('../editor/src/menu/FloatingMenu.svelte');
-const { setQuickChoice, menu: menuState, MENU_SMALL_W, MENU_WIDE_W } = await import('../editor/src/menu/state.svelte.js');
+const { setQuickChoice, menu: menuState, MENU_SMALL_W, MENU_CARD_W } = await import('../editor/src/menu/state.svelte.js');
 // The menu opens on its search field and adds a capability from the quiet line of names; these tests draw Pinned and the head's «+», so they set those two.
 assert.equal(menuState.shortcutsPref, 'search', 'the menu opens on its search field');
 assert.equal(menuState.capAddPref, 'folded', 'and adds from the names');
@@ -125,19 +125,19 @@ const block = (type, props, extra) => ({
 });
 
 for (const [type, propsList] of Object.entries(BLOCKS)) {
-  test(`the element menu renders a ${type} block in every width, with and without a search, in both views`, () => {
+  test(`the element menu renders a ${type} block with and without a search, in both views, and its card`, () => {
     for (const props of propsList) {
       for (const extra of PLACEMENTS) {
         for (const viewMode of ['desktop', 'mobile']) {
           const context = new Map([['urd-editor', handleFor(block(type, props, extra), viewMode)]]);
-          for (const [wide, query] of [[true, ''], [false, ''], [true, 'colour'], [false, 'x']]) {
-            const { body } = render(ElementMenu, { props: { wide, query }, context });
+          for (const query of ['', 'colour', 'x']) {
+            const { body } = render(ElementMenu, { props: { query }, context });
             if (query) assert.match(body, /emenu-search/, `${type}: the search draws its copy of the areas`);
             else assert.match(body, /emenu-pinned/, `${type}: Pinned is drawn`);
             assert.match(body, /menu-pin/, `${type}: a pin is drawn`);
           }
           const floating = render(FloatingMenu, { props: { pos: { left: 10, top: 10 }, onclose: noop }, context });
-          assert.match(floating.body, /block-menu-head/);
+          assert.match(floating.body, /card-handle/);
         }
       }
     }
@@ -177,7 +177,7 @@ test('the announcement is an extra: offered while it is off, a card of its setti
   for (const show of [false, true]) {
     setQuickChoice('calendar', { pinned: [], removed: PIN_IDS });
     const context = new Map([['urd-editor', handleFor(block('calendar', { sources: [], showSubscribe: false, design: noticeDesign, notice: { show } }, {}))]]);
-    const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
+    const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
     setQuickChoice('calendar', NO_CHOICE);
     const card = find(tree, (n) => n.attrs['data-cap'] === 'cal-notice')[0];
     assert.equal(Boolean(card), show, show ? 'on: a card of its settings' : 'off: no card, the add list offers it');
@@ -186,7 +186,7 @@ test('the announcement is an extra: offered while it is off, a card of its setti
 
 test('a plugin block\'s link field draws the link row the core blocks have, with where it goes', () => {
   const context = new Map([['urd-editor', handleFor(block('plugin-thing', { more: { page: 'hjem', target: 'kontakt' } }, {}))]]);
-  const { body } = render(ElementMenu, { props: { wide: true, query: '' }, context });
+  const { body } = render(ElementMenu, { props: { query: '' }, context });
   assert.match(body, /class="kit link-line[ "]/);
   assert.match(body, /More/);
   assert.match(body, /value="Hjem › #kontakt"/);
@@ -194,7 +194,7 @@ test('a plugin block\'s link field draws the link row the core blocks have, with
 
 test('Pinned shows a block type\'s own settings first, then the shared ones', () => {
   const context = new Map([['urd-editor', handleFor(block('ribbon', { items: ['a'], motion: 'roll', speed: 80 }, {}))]]);
-  const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
+  const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
   // The ribbon's own motion, with the speed that belongs to it drawn under it, then the shared fit and phone; the size can be pinned but is no default.
   assert.deepEqual(pinsIn(find(tree, (n) => hasClass(n, 'emenu-pinned'))[0]), ['ribbonMotion', 'speed', 'fit', 'phone']);
   assert.deepEqual(pinsIn(find(tree, (n) => hasClass(n, 'emenu-pinned-item'))[0]), ['ribbonMotion', 'speed'], 'the motion\'s own settings stand under it in Pinned');
@@ -247,10 +247,10 @@ const foldRows = (fold) => find(fold, (n) => hasClass(n, 'fold-rows'))[0].childr
 /** Whether a node holds anything a reader would see: words, a control, a picture. */
 const holdsSomething = (node) => node.text.trim() !== '' || ['input', 'img', 'svg', 'button', 'textarea', 'select'].includes(node.tag) || node.children.some(holdsSomething);
 
-/** The menu of a block, wide or narrow, as a tree, and its parts. */
-function menuOf(type, props, wide) {
+/** The menu of a block as a tree, and its parts. */
+function menuOf(type, props) {
   const context = new Map([['urd-editor', handleFor(block(type, props, {}))]]);
-  const tree = parseHtml(render(ElementMenu, { props: { wide, query: '' }, context }).body);
+  const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
   const areas = find(tree, (n) => hasClass(n, 'emenu-area'));
   const pinned = find(tree, (n) => hasClass(n, 'emenu-pinned'))[0] ?? null;
   return { tree, areas, pinned };
@@ -267,24 +267,22 @@ test('the menu frame: no fold left empty, no area holding an empty part, and no 
     for (const props of BLOCKS[type]) {
       // Every setting that can stand in Pinned, read from the menu with nothing pinned; each one Pinned can hold stands in an area then, or in a capability the block can add (ADR-0031), so no setting is lost from both.
       setQuickChoice(type, { pinned: [], removed: PIN_IDS });
-      const all = [...new Set(pinsIn(menuOf(type, props, true).tree))];
+      const all = [...new Set(pinsIn(menuOf(type, props).tree))];
       setQuickChoice(type, { pinned: PIN_IDS, removed: [] });
-      const pinnable = pinsIn(menuOf(type, props, true).pinned);
+      const pinnable = pinsIn(menuOf(type, props).pinned);
       assert.deepEqual(pinnable.filter((id) => !all.includes(id) && !capabilityOfPin(id)), [], `${type} ${JSON.stringify(props).slice(0, 40)}: a setting Pinned can hold stands in no area`);
       for (const choice of [NO_CHOICE, { pinned: [], removed: all }, { pinned: all, removed: [] }]) {
         setQuickChoice(type, choice);
-        for (const wide of [true, false]) {
-          const { tree, areas, pinned } = menuOf(type, props, wide);
-          const where = `${type} ${JSON.stringify(props).slice(0, 40)} ${wide ? 'wide' : 'narrow'} ${JSON.stringify(choice)}`;
-          const pins = pinsIn(tree);
-          assert.deepEqual(pins.filter((id, i) => pins.indexOf(id) !== i), [], `${where}: a setting drawn twice`);
-          if (choice.pinned === all) assert.deepEqual(all.filter((id) => !pinsIn(pinned).includes(id)), [], `${where}: every pinned setting stands in Pinned`);
-          for (const fold of find(tree, (n) => n.tag === 'details')) {
-            assert.ok(foldRows(fold).some(holdsSomething), `${where}: the fold «${foldName(fold)}» stands empty`);
-          }
-          for (const area of areas) {
-            for (const part of area.children.filter((n) => !hasClass(n, 'emenu-head'))) assert.ok(holdsSomething(part), `${where}: an empty ${part.tag}.${part.attrs.class} in an area`);
-          }
+        const { tree, areas, pinned } = menuOf(type, props);
+        const where = `${type} ${JSON.stringify(props).slice(0, 40)} ${JSON.stringify(choice)}`;
+        const pins = pinsIn(tree);
+        assert.deepEqual(pins.filter((id, i) => pins.indexOf(id) !== i), [], `${where}: a setting drawn twice`);
+        if (choice.pinned === all) assert.deepEqual(all.filter((id) => !pinsIn(pinned).includes(id)), [], `${where}: every pinned setting stands in Pinned`);
+        for (const fold of find(tree, (n) => n.tag === 'details')) {
+          assert.ok(foldRows(fold).some(holdsSomething), `${where}: the fold «${foldName(fold)}» stands empty`);
+        }
+        for (const area of areas) {
+          for (const part of area.children.filter((n) => !hasClass(n, 'emenu-head'))) assert.ok(holdsSomething(part), `${where}: an empty ${part.tag}.${part.attrs.class} in an area`);
         }
       }
     }
@@ -318,7 +316,7 @@ test('a setting draws the same control with the same words, and the same way bac
     for (const props of BLOCKS[type]) {
       const kinds = (choice, inPinned) => {
         setQuickChoice(type, choice);
-        const { areas, pinned } = menuOf(type, props, true);
+        const { areas, pinned } = menuOf(type, props);
         const where = inPinned ? [pinned].filter(Boolean) : areas;
         // A row's control and its words (its label, its options and its value), and whether it shows its way back
         const wordsOf = (n) => `${n.text} ${n.children.map(wordsOf).join(' ')}`;
@@ -345,7 +343,7 @@ test('no fold holds one setting alone, with nothing pinned or with the defaults 
         setQuickChoice(type, choice);
         for (const viewMode of ['desktop', 'mobile']) {
           const context = new Map([['urd-editor', handleFor(block(type, props, {}), viewMode)]]);
-          const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
+          const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
           for (const fold of find(tree, (n) => n.tag === 'details' && !hasClass(n, 'bare'))) {
             const rows = foldRows(fold);
             const list = find(fold, (n) => n.attrs.role === 'list').length > 0;
@@ -377,7 +375,7 @@ test('the lightbox, «Ask before loading» and the image editor stand in Content
   for (const type of KIT_TYPES) {
     for (const props of BLOCKS[type]) {
       setQuickChoice(type, { pinned: [], removed: PIN_IDS });
-      const { areas } = menuOf(type, props, true);
+      const { areas } = menuOf(type, props);
       const textOf = (n) => n.text + n.children.map(textOf).join(' ');
       for (const [words, area] of Object.entries(SETTING_AREA)) {
         for (const [i, node] of areas.entries()) {
@@ -404,7 +402,7 @@ test('each way into a selected block the search offers is a setting its menu dra
       assert.equal(ways.length, type === 'plugin-bare' ? 0 : SUGGEST_SHOWN, `${type} ${JSON.stringify(props)}`);
       const folds = ways.map((way) => way.fold).filter((id) => id && capability(id));
       for (const id of folds) keepCapability('b1', id);
-      const { areas } = menuOf(type, props, true);
+      const { areas } = menuOf(type, props);
       for (const { act, fold, words: key, label = key } of ways) {
         if (act) {
           assert.ok(act === 'design' ? type === 'calendar' || DESIGN_BLOCK_TYPES.includes(type) : type === 'image', `${type}: ${act}`);
@@ -437,7 +435,7 @@ test('a way in found in the drawn menu is its own row or a group with a name, an
       const ways = blockSuggestions({ type, props }, handleFor(null).pluginBlocks).filter((way) => !way.act).map(({ words, label, fold }) => ({ words: words ?? label, fold }));
       const caps = ways.map((way) => way.fold).filter((id) => id && capability(id));
       for (const id of caps) keepCapability('b1', id);
-      const { body } = render(ElementMenu, { props: { wide: true, query: '' }, context: new Map([['urd-editor', handleFor(block(type, props, {}))]]) });
+      const { body } = render(ElementMenu, { props: { query: '' }, context: new Map([['urd-editor', handleFor(block(type, props, {}))]]) });
       menus.push({ name: `${type} ${JSON.stringify(props).slice(0, 60)}`, ways, body });
       for (const id of caps) dropCapability('b1', id);
       setQuickChoice(type, NO_CHOICE);
@@ -474,36 +472,32 @@ test('a way in found in the drawn menu is its own row or a group with a name, an
 test('the way into a block\'s own editor stands first in Content, and a text, written on the page, has no Content in its menu', () => {
   for (const type of ['text', 'terms']) {
     setQuickChoice(type, { pinned: [], removed: PIN_IDS });
-    const content = menuOf(type, BLOCKS[type][0], true).areas[0].children.filter((n) => !hasClass(n, 'emenu-head'));
+    const content = menuOf(type, BLOCKS[type][0]).areas[0].children.filter((n) => !hasClass(n, 'emenu-head'));
     assert.deepEqual(content, [], `${type}: nothing in Content`);
     setQuickChoice(type, NO_CHOICE);
   }
   for (const [type, props, words] of [['image', { src: 'x', alt: '' }, 'canvas.bar.editImage']]) {
-    for (const wide of [true, false]) {
-      const content = menuOf(type, props, wide).areas[0].children.filter((n) => !hasClass(n, 'emenu-head'));
-      assert.equal(content[0]?.tag, 'button', `${type}: a button first in Content`);
-      assert.match(find(content[0], (n) => hasClass(n, 'words'))[0]?.text ?? '', new RegExp(words.replace('.', '\\.')), type);
-    }
+    const content = menuOf(type, props).areas[0].children.filter((n) => !hasClass(n, 'emenu-head'));
+    assert.equal(content[0]?.tag, 'button', `${type}: a button first in Content`);
+    assert.match(find(content[0], (n) => hasClass(n, 'words'))[0]?.text ?? '', new RegExp(words.replace('.', '\\.')), type);
   }
 });
 
 test('a block with designs has its design row first in Style, or in Pinned while it is pinned there', () => {
   for (const type of CORE_TYPES) {
-    for (const wide of [true, false]) {
-      for (const choice of [NO_CHOICE, { pinned: [], removed: ['design'] }]) {
-        setQuickChoice(type, choice);
-        const { areas, pinned } = menuOf(type, BLOCKS[type][0], wide);
-        const style = areas[1].children.filter((n) => !hasClass(n, 'emenu-head'));
-        const inPinned = pinsIn(pinned).includes('design');
-        if (!DESIGN_TYPES.has(type)) {
-          assert.ok(!pinsIn({ children: style }).includes('design') && !inPinned || type === 'calendar', `${type}: no block design row`);
-          continue;
-        }
-        if (inPinned) assert.ok(!pinsIn({ children: style }).includes('design'), `${type}: the design stands in Pinned, not again in Style`);
-        const first = style[0];
-        if (!inPinned) assert.equal(first?.attrs['data-pin'], 'design', `${type} ${wide ? 'wide' : 'narrow'}: the design row first in Style`);
-        assert.ok(inPinned || find({ children: [first] }, (n) => hasClass(n, 'row-picture')).length === 1, `${type}: the design row is a picture row`);
+    for (const choice of [NO_CHOICE, { pinned: [], removed: ['design'] }]) {
+      setQuickChoice(type, choice);
+      const { areas, pinned } = menuOf(type, BLOCKS[type][0]);
+      const style = areas[1].children.filter((n) => !hasClass(n, 'emenu-head'));
+      const inPinned = pinsIn(pinned).includes('design');
+      if (!DESIGN_TYPES.has(type)) {
+        assert.ok(!pinsIn({ children: style }).includes('design') && !inPinned || type === 'calendar', `${type}: no block design row`);
+        continue;
       }
+      if (inPinned) assert.ok(!pinsIn({ children: style }).includes('design'), `${type}: the design stands in Pinned, not again in Style`);
+      const first = style[0];
+      if (!inPinned) assert.equal(first?.attrs['data-pin'], 'design', `${type}: the design row first in Style`);
+      assert.ok(inPinned || find({ children: [first] }, (n) => hasClass(n, 'row-picture')).length === 1, `${type}: the design row is a picture row`);
     }
     setQuickChoice(type, NO_CHOICE);
   }
@@ -531,7 +525,7 @@ test('hiding on phones goes back to what the block type starts with: a shape sta
     setQuickChoice(type, { pinned: ['phone'], removed: [] });
     const handle = handleFor(block(type, type === 'shape' ? { kind: 'line' } : {}, { hideMobile, decor: type === 'shape' }));
     const context = new Map([['urd-editor', handle]]);
-    const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
+    const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
     const row = find(tree, (n) => n.attrs['data-pin'] === 'phone')[0];
     setQuickChoice(type, NO_CHOICE);
     const inPinned = row ? row.attrs['data-own'] !== undefined : 'no row';
@@ -546,7 +540,7 @@ test('hiding on phones goes back to what the block type starts with: a shape sta
 
 test('an archive has no «Newest first», which would change nothing in it; the other views have', async () => {
   const { ta } = await import('$engine/i18n.js');
-  const shown = (view) => render(ElementMenu, { props: { wide: true, query: '' }, context: new Map([['urd-editor', handleFor(block('collection', { view }))]]) }).body.includes(ta('lbl.newestFirst'));
+  const shown = (view) => render(ElementMenu, { props: { query: '' }, context: new Map([['urd-editor', handleFor(block('collection', { view }))]]) }).body.includes(ta('lbl.newestFirst'));
   assert.deepEqual(['cards', 'list', 'archive'].map(shown), [true, true, false]);
 });
 
@@ -554,7 +548,7 @@ test('the image\'s and the calendar\'s own capabilities stand as cards while the
   const cards = (type, props) => {
     setQuickChoice(type, { pinned: [], removed: PIN_IDS });
     const context = new Map([['urd-editor', handleFor(block(type, props, {}))]]);
-    const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
+    const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
     setQuickChoice(type, NO_CHOICE);
     return find(tree, (n) => n.attrs['data-cap'] !== undefined).map((n) => n.attrs['data-cap']).filter((id) => /^(img|cal)-/.test(id)).sort();
   };
@@ -574,7 +568,7 @@ test('the image\'s and the calendar\'s own capabilities stand as cards while the
 test('a capability of one switch is drawn as its switch alone, with no name and bin over it', () => {
   keepCapability('b1', 'decor');
   setQuickChoice('text', { pinned: [], removed: PIN_IDS });
-  const draw = (decor) => parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context: new Map([['urd-editor', handleFor(block('text', {}, { decor }))]]) }).body);
+  const draw = (decor) => parseHtml(render(ElementMenu, { props: { query: '' }, context: new Map([['urd-editor', handleFor(block('text', {}, { decor }))]]) }).body);
   for (const decor of [true, false]) {
     const group = find(draw(decor), (n) => n.attrs['data-cap'] === 'decor')[0];
     assert.ok(group, 'the group stands');
@@ -591,7 +585,7 @@ test('«Size on the phone» stands under «Size» for a type that takes a size, 
   const draw = (type, props, extra) => {
     setQuickChoice(type, { pinned: [], removed: PIN_IDS });
     const context = new Map([['urd-editor', handleFor(block(type, props, extra))]]);
-    const body = render(ElementMenu, { props: { wide: true, query: '' }, context }).body;
+    const body = render(ElementMenu, { props: { query: '' }, context }).body;
     setQuickChoice(type, NO_CHOICE);
     return body;
   };
@@ -610,7 +604,7 @@ test('what belongs to the size and the fit stands under their line, in Placement
   const draw = (choice) => {
     setQuickChoice('text', choice);
     const context = new Map([['urd-editor', handleFor(block('text', {}, extra))]]);
-    return parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body);
+    return parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
   };
   /** How many rows under a node are named by a key: the size, its text's bounds, the fit and its smallest scale. */
   const count = (node, key) => find(node, (n) => hasClass(n, 'row-label') && n.text.trim() === key).length;
@@ -671,6 +665,8 @@ test('every control in a block\'s menu stands in a setting row, but for a list a
   // A list's rows are what the owner writes and orders, so the walk leaves a list alone.
   const walk = (n, inside, row, type) => {
     if (n.attrs.role === 'list') return;
+    // The areas' own tabs choose what is shown, and set nothing.
+    if (hasClass(n, 'emenu-tabs')) return;
     // A capability of one switch is its setting row (AddedGroup.svelte).
     const here = inside || hasClass(n, 'setting') || Boolean(capability(n.attrs['data-cap'])?.single);
     const rowHere = hasClass(n, 'row') || hasClass(n, 'row-slider') ? n : row;
@@ -689,7 +685,7 @@ test('every control in a block\'s menu stands in a setting row, but for a list a
       for (const extra of PLACEMENTS) {
         setQuickChoice(type, { pinned: [], removed: PIN_IDS });
         const context = new Map([['urd-editor', handleFor(block(type, props, extra))]]);
-        walk(parseHtml(render(ElementMenu, { props: { wide: true, query: '' }, context }).body), false, null, type);
+        walk(parseHtml(render(ElementMenu, { props: { query: '' }, context }).body), false, null, type);
       }
     }
     setQuickChoice(type, NO_CHOICE);
@@ -700,7 +696,7 @@ test('every control in a block\'s menu stands in a setting row, but for a list a
 test('a plugin block\'s and the map\'s fields go back to what the block starts with', () => {
   const resets = (type, props) => {
     setQuickChoice(type, { pinned: [], removed: PIN_IDS });
-    const { areas } = menuOf(type, props, true);
+    const { areas } = menuOf(type, props);
     setQuickChoice(type, NO_CHOICE);
     return areas.flatMap((a) => find(a, (n) => hasClass(n, 'setting') && n.attrs['data-own'] !== undefined))
       .map((n) => n.attrs['data-setting'] ?? (find(n, (x) => hasClass(x, 'row-label') || hasClass(x, 'row-switch'))[0] ? wordsOf(n).split(' ')[0] : ''))
@@ -731,7 +727,7 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
   const draw = (props, extra = {}, menuProps = {}) => {
     setQuickChoice('text', { pinned: [], removed: PIN_IDS });
     const context = new Map([['urd-editor', handleFor(block('text', props, extra))]]);
-    const tree = parseHtml(render(ElementMenu, { props: { wide: true, query: '', ...menuProps }, context }).body);
+    const tree = parseHtml(render(ElementMenu, { props: { query: '', ...menuProps }, context }).body);
     setQuickChoice('text', NO_CHOICE);
     const card = (id) => find(tree, (n) => n.attrs['data-cap'] === id)[0] ?? null;
     return { card, takes: (id) => Boolean(card(id) && find(card(id), (n) => hasClass(n, 'danger')).length) };
@@ -842,9 +838,9 @@ test('one way to add a capability is drawn at a time: the head\'s «+», chips a
   // The heading holds the drawings, so an area holding nothing else still stands, in the tabbed menu too.
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   assert.match(css, /\.emenu-tabbed \.emenu-head:not\(:has\(\.cap-icons\)\)/);
-  assert.match(element, /:scope > \.emenu-head \.cap-icons'\);/, 'and its tab stays');
+  assert.match(editorSource('menu/AreaTabs.svelte'), /:scope > \.emenu-head \.cap-icons'\);/, 'and its tab stays');
   // The element menu's own areas end with the way to add; the small panels, the search's copy and a section's menu never draw it.
-  assert.equal((element.match(/counts=\{layout === 'narrow'\} adds>/g) ?? []).length, 3);
+  assert.equal((element.match(/<MenuArea [^>]*\badds>/g) ?? []).length, 3);
   assert.doesNotMatch(readFileSync(new URL('../editor/src/section/SectionMenu.svelte', import.meta.url), 'utf8'), /<MenuArea[^>]*\badds\b/);
 });
 
@@ -862,8 +858,6 @@ test('the menu\'s head offers what the block can take, and nothing when the bloc
   for (const fn of ['hoverIn', 'hoverOut']) assert.match(add, new RegExp(`function ${fn}\\(event\\) \\{\\s*if \\(event\\.pointerType !== 'mouse'\\) return;`), fn);
   const full = offers('text', { box: true }, { animation: { type: 'fade-in', props: {} }, sticky: { offset: 16, until: null }, anchor: 'priser', decor: true, hideMobile: true, hideDesktop: true });
   assert.equal(find(full, (n) => hasClass(n, 'cap-add-head')).length, 0, 'a block that uses every capability is offered none');
-  // Delete in the head draws a bin, never the cross that closes things.
-  assert.match(readFileSync(new URL('../editor/src/menu/BlockActions.svelte', import.meta.url), 'utf8'), /<IconButton icon=\{ICONS\.bin\} danger label=\{ta\('canvas\.ctx\.delete'\)\}/);
 });
 
 test('a fold opens once for what asked, and stays as the owner leaves it', () => {
@@ -885,17 +879,17 @@ function scriptFunction(source, name) {
   return source.slice(start, source.indexOf('\n  }\n', start) + 4);
 }
 
-test('a small panel stands as wide as the menu places it until it is measured, and the wide menu as wide as its two columns', () => {
+test('a small panel stands as wide as the menu places it until it is measured, and the card as wide as its number', () => {
   const css = editorSource('app.css');
   const small = css.match(/\n\s*\.block-menu\.small \{\s*--menu-w: min\(var\(--menu-fit-w, (\d+)px\), /);
   assert.ok(small, 'the small panel\'s width falls back to a number until it is measured');
   assert.equal(Number(small[1]), MENU_SMALL_W);
-  const wide = css.match(/\n\s*\.block-menu\.wide \{\s*--menu-w: min\((\d+)px, /);
-  assert.ok(wide, 'the wide menu\'s width');
-  assert.equal(Number(wide[1]), MENU_WIDE_W);
+  const card = css.match(/\n\s*\.block-menu \{\s*--menu-w: min\((\d+)px, /);
+  assert.ok(card, 'the card\'s width');
+  assert.equal(Number(card[1]), MENU_CARD_W);
   // The menu is placed by the same numbers.
   const page = editorSource('state/page.svelte.js');
-  assert.match(page, /small \? \(smallMenuSize\?\.w \?\? MENU_SMALL_W\) : menuIsWide\(\) \? MENU_WIDE_W : /);
+  assert.match(page, /small \? \(smallMenuSize\?\.w \?\? MENU_SMALL_W\) : MENU_CARD_W\)/);
 });
 
 test('a place found after the selection moved to another block is kept on its own block, never written to the one selected now', async () => {
@@ -996,6 +990,6 @@ test('a setting\'s way back is an undo step of its own wherever it is pressed, n
   }
   const floating = editorSource('menu/FloatingMenu.svelte');
   assert.match(floating, /onclick=\{\(\) => historyState\.asOwnStep\(headReset\)\}/);
-  const rest = floating.replace(/const headReset = \$derived\([^\n]*\);/, '').replaceAll('historyState.asOwnStep(headReset)', '').replaceAll('{#if only && headReset}', '');
+  const rest = floating.replace(/const headReset = \$derived\([^\n]*\);/, '').replaceAll('historyState.asOwnStep(headReset)', '').replaceAll('{#if headReset}', '');
   assert.doesNotMatch(rest, /\bheadReset\b/, 'the head runs the way it is offered only as a step of its own');
 });

@@ -20,7 +20,7 @@
   /* `mark` stands after the name, `below` puts the value under it, and with `twice`, as { again, done, undo }, the reset acts at its second press. */
   let { id, title, value, tip = undefined, mark = undefined, below = false, reset = null, twice = null, group = null, rows = undefined, defaultOpen = false, surface = 'menu', ontoggle = undefined, children } = $props();
   const folded = $derived(rows === undefined || rows > 1);
-  // The area's heading counts its groups (MenuArea); the area also names the group its folds open one at a time in.
+  // The area names the group its folds open one at a time in (MenuArea).
   const area = getContext('menu-area');
   /** Whether the element menu's own choices reach this fold: a fold in an area of a menu drawn for a block or a section. */
   const inMenu = $derived(surface === 'menu' && Boolean(area));
@@ -203,11 +203,6 @@
     return () => head.withdraw(headOwner);
   });
   const isOpen = $derived(!folded || folds.isOpen(surface, id));
-  $effect(() => {
-    if (!folded) return;
-    area?.register(id);
-    return () => area?.unregister(id);
-  });
   setContext('menu-group', {
     own: (key) => Boolean(group?.own(key)),
     resetKey: (key) => group?.resetKey(key),

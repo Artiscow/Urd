@@ -200,6 +200,8 @@ export const layoutState = {
   /** The window's size, in the admin's px. */
   get windowW() { return counted.width; },
   get windowH() { return counted.height; },
+  /** The window's width as the layout was last read from it, in the admin's px: a «Text size» being set leaves it as it is. */
+  get readW() { return (was.width * 100) / was.textSize; },
   /** The width the page has in the window: as last read, so a page being written on keeps its form. */
   get pageW() { return was.width / chrome; },
   /** «Text size», in per cent: the one drawn, whose choice is kept, and the largest the window takes. */

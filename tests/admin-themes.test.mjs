@@ -250,7 +250,7 @@ const plain = (selector) => selector.replace(/:not\(:where\([^)]*\)\)/g, '');
 test('words are made quiet by their colour, never by opacity: a rule that fades is a sign\'s, a picture\'s, a disabled control\'s or a drag\'s', () => {
   const SIGN = /(?:-(?:grip|chev|caret|mark|icon|ico|sign|dot|arrow|handle|gear)|\bsvg\)?)(?::hover)?$/;
   /** What fades with no such name: icon buttons and icons, pictures, a line, a wash, a drag, what cannot be used, and the button left on the page while the tools are hidden. */
-  const FADES = new Set(['.chrome-restore', '.page-row-sw > :global(.btn-icon:not(:hover))', '.phone-dock-tab', '.pp-flag',
+  const FADES = new Set(['.chrome-restore', '.page-row-sw > :global(.btn-icon:not(:hover))', '.pp-flag',
     '.ip-d-missing', '.ip-d-same', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button',
     '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '.palcells.autopal .palcol > :not(.palcap, .palhex)', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
     '.step-field.off', '.search-field.off', '.row.off', '.row-slider.off', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', 'from']);

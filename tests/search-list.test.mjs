@@ -134,7 +134,7 @@ test('words typed end the tab «Pages» in the outline of what comes, and no oth
 });
 
 test('a setting is looked for in the menu, never in the search\'s own sheet as it closes', () => {
-  assert.match(readFileSync(new URL('../editor/src/state/page.svelte.js', import.meta.url), 'utf8'), /const fullMenu = \(\) => [^\n]*'\.panel, \.sheet:not\(\.from-top\)'/);
+  assert.match(readFileSync(new URL('../editor/src/state/page.svelte.js', import.meta.url), 'utf8'), /const fullMenu = \(\) => [^\n]*'\[data-selection-settings\]'/);
 });
 
 test('rows that read the same say under their name what tells them apart', () => {

@@ -20,33 +20,6 @@ function overlap(place, size, block) {
 }
 
 /**
- * Whether the wide menu has its place beside the block: covering none of `cover`, or at most a tenth of the block more than one column (none with `strict`).
- * @param {{left: number, top: number, right: number, bottom: number}} block The block in window px
- * @param {{w: number, h: number}} wide The wide menu's box
- * @param {{w: number, h: number}} narrow The one-column menu's box
- * @param {{w: number, h: number}} view The window
- * @param {{min?: number, gap?: number, margin?: number, cover?: {left: number, top: number, right: number, bottom: number}, strict?: boolean}} [opts]
- */
-export function wideFits(block, wide, narrow, view, opts = {}) {
-  const target = opts.cover ?? block;
-  const covered = (size) => overlap(placeBesideBlock(block, size, view, opts), size, target);
-  const wideCovers = covered(wide);
-  const area = (block.right - block.left) * (block.bottom - block.top);
-  return wideCovers === 0 || wideCovers - covered(narrow) <= (opts.strict ? 0 : area / 10);
-}
-
-/**
- * Whether the wide menu gives way to one column beside the block it was opened at: never for a section or a dragged menu, and only where wideFits says no.
- * @param {{left: number, top: number, right: number, bottom: number}|null} block The block in window px
- * @param {{w: number, h: number}} view The window
- * @param {{ wide: boolean, wideW: number, narrowW: number, h: number, min?: number, dragged?: boolean, section?: boolean, cover?: {left: number, top: number, right: number, bottom: number}, strict?: boolean }} opts whether it would stand wide, the two widths, its height, the left edge the panels leave free, and what it keeps clear of and how strictly (wideFits)
- */
-export function givesWay(block, view, { wide, wideW, narrowW, h, min = 8, dragged = false, section = false, cover = undefined, strict = false }) {
-  if (!wide || !block || dragged || section) return false;
-  return !wideFits(block, { w: Math.min(wideW, view.w - 16), h }, { w: Math.min(narrowW, view.w - 16), h }, view, { min, cover, strict });
-}
-
-/**
  * The first of right, left and below beside the block that covers none of `cover` when clamped, else the one covering least; `first` 'left' starts at the left.
  * @param {{left: number, top: number, right: number, bottom: number}} block The block in window px
  * @param {{w: number, h: number}} size The menu's box
@@ -66,6 +39,24 @@ export function placeBesideBlock(block, size, view, { min = 8, gap = 12, margin 
   });
   const best = candidates.find((c) => c.covers === 0) ?? candidates.reduce((a, b) => (b.covers < a.covers ? b : a));
   return { left: best.left, top: best.top, side: best.side };
+}
+
+/** Whether a box at a place covers any of `block`. */
+export const coversBlock = (place, size, block) => overlap(place, size, block) > 0;
+
+/**
+ * Where a section's settings stand by its bar: under it, level with its right end, else beside it where the window ends too soon.
+ * @param {{left: number, top: number, right: number, bottom: number}} bar The bar in window px
+ * @param {{w: number, h: number}} size
+ * @param {{w: number, h: number}} view
+ * @param {number} [min] The left edge the admin's panels leave free
+ * @returns {{left: number, top: number}}
+ */
+export function placeByBar(bar, size, view, min = 8, gap = 6) {
+  const under = clampPlace({ left: bar.right - size.w, top: bar.bottom + gap }, size, view, min);
+  if (under.top >= bar.bottom) return under;
+  const { left, top } = placeBesideBlock(bar, size, view, { min });
+  return { left, top };
 }
 
 /**
