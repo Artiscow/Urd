@@ -2,6 +2,19 @@
 
 The earlier wording of [ADR-0031](../0031-capabilities-in-the-element-menu.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-01
+
+Decision 1 amended 1 January 2027 (hiding on phones a setting in «Phone», no capability).
+
+1. **A capability is a group of settings a block can carry but does not use, and it takes no room until it is added.** The capabilities stand in one pure catalogue, `editor/src/menu/capabilities.js`. Each entry says:
+   - its tab;
+   - the block types and the view that carry it;
+   - when the block uses it;
+   - what adding it sets (a switch-like capability is switched on);
+   - how it is taken back.
+
+   The catalogue is read wherever the settings are drawn, including where effects do not run. The shared capabilities stand on every block: the motion, the box (where the block has one), pinning while scrolling, hiding on phones, the name for links and the decor. A block's own capabilities are listed with its family.
+
 ## Until 2026-12-27
 
 Decision 3 amended 27 December 2026 (a card drawn as its name over its settings, and a capability of one switch as that switch; decided 27 December 2026).

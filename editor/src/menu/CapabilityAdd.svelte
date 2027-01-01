@@ -2,6 +2,7 @@
   /* Adds a capability to the selected block (ADR-0031) in the form the menu's `capAddPref` names: the head's «+», a button, chips, a column or icons. */
   import IconButton from '../lib/kit/IconButton.svelte';
   import Button from '../lib/kit/Button.svelte';
+  import Link from '../lib/kit/Link.svelte';
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS, CAP_ICONS } from '../lib/icons.js';
@@ -58,7 +59,7 @@
     card?.scrollIntoView({ block: 'nearest', behavior: still ? 'auto' : 'smooth' });
     (card?.querySelector('.rows :is(input, button:not(.btn-icon), select, textarea, [tabindex="0"])') ?? card?.querySelector('[role="switch"], .fold'))?.focus({ preventScroll: true });
   }
-  /** The words of an area's add button and list: «Add to Style». */
+  /** The words of an area's add button and list: «Add to Design». */
   const addWords = $derived(area ? ta('cap.addTo', { area: ta(AREA_WORDS[area]) }) : ta('cap.add'));
   const tiles = $derived(menu.capListPref === 'tiles');
   let open = $state(false);
@@ -206,7 +207,7 @@
       {#if card}
         <div class="cap-placed" transition:rowMotion><AddedGroup id={cap.id} group={card.group} children={card.children} atFoot /></div>
       {:else}
-        <Button kind="quiet" small icon={ICONS.plus} data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{ta(`cap.${cap.id}`)}</Button>
+        <Link plain icon={ICONS.plus} data-cap-add={cap.id} data-tip={ta(`cap.about.${cap.id}`)} aria-label={ta('cap.addNamed', { name: ta(`cap.${cap.id}`) })} onclick={() => pick(cap)}>{ta(`cap.${cap.id}`)}</Link>
       {/if}
     {/each}
   </div>

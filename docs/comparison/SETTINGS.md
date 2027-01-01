@@ -168,11 +168,11 @@ Urd: the button block (ELEMENTS.md #153, #154 and #155).
 | nofollow and sponsored | WP, KB, SP, GB | Has, for a web address (0.7.27) | - |
 | Download | WS, KB | Has, for a file (0.7.27.9) | - |
 | A style variant (filled, outline, ghost, plain or a text link) | WP, EL, PK, KB, SP, ST, SQ | Partial: «Filled (accent colour)» and «Outline», each in colours of the owner's own (0.7.0.84); no pill, ghost, plain or text-link look | v0.8 DS-3 (component tokens: pill and ghost looks beside the text-link style) |
-| Size presets | EL, KB, SP, SQ | Partial: the dragged frame and «Size» | v0.8 DS-3 (size presets for the button) |
+| Size presets | EL, KB, SP, SQ | Partial: the dragged frame and «Size» | v0.8 DS-3 (a button's own corners, padding and size) |
 | An icon before or after the label, or an icon alone | EL, KB, SP, ST, GB | Missing | v0.8 ER-G (an icon in the button block) |
 | Hover colours or an effect | EL, KB, SP, ST, GB | Partial: the shared lift and an own fill under the pointer (0.7.0.84); no colour of its own for the words or the outline under the pointer | v0.8 DS-3 (component tokens); v0.8 AC-11 (focus and pressed styles) |
 | A gradient background | WP, KB, SP, GB | Missing | v0.8 BE-4 (gradient fills) |
-| Border, radius and shadow | WP, EL, KB, SP, ST, SQ | Partial: the theme's small corners and an own outline colour (0.7.0.84); no radius, border width or shadow of its own | v0.8 DS-3 (component tokens: radius, border width); v0.8 ER-I (box styles: a shadow) |
+| Border, radius and shadow | WP, EL, KB, SP, ST, SQ | Partial: the theme's small corners and an own outline colour (0.7.0.84); no radius, border width or shadow of its own | v0.8 DS-3 (component tokens: radius, border width; a button's own corners, padding and size); v0.8 ER-I (box styles: a shadow) |
 | Width or full width | WP, KB, ST, GB, SQ | Has: the dragged width | - |
 | An accessible name apart from the label | WS, KB, GB | Missing | v0.8 ER-G (an accessible name in the link editor) |
 | An id for the button | EL, ST | Has: a name and a stable id (0.7.27) | - |

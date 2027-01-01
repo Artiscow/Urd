@@ -1,5 +1,5 @@
 <script>
-  /* The button block in the element menu: its Content and Style areas.
+  /* The button block in the element menu: its Content and Design areas.
      Its colours are a capability (ADR-0031), each empty while it follows the design. */
   import { getContext } from 'svelte';
   import LinkRow from '../../lib/kit/LinkRow.svelte';

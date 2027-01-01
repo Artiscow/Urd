@@ -6,6 +6,7 @@
   import { BAR_ICONS } from '$engine/bar-tools.js';
   import { ICONS } from '../lib/icons.js';
   import { historyState } from '../state/history.svelte.js';
+  import { settingsHead } from './settings-head.js';
   import { menu } from './state.svelte.js';
   import { chromeZoom } from '../lib/chrome-zoom.js';
   import ElementMenu from './ElementMenu.svelte';
@@ -14,7 +15,6 @@
   import PropertiesPanel from '../panels/PropertiesPanel.svelte';
   import PanelHead from '../lib/kit/PanelHead.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
-  import { keepScroll } from '../lib/scroll-place.js';
   import { chromeZoomState } from '../lib/zoom-state.svelte.js';
   import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
@@ -116,9 +116,8 @@
   {:else}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="card-handle" data-tip={ta('tip.menu.dragHead')} data-tip-whole onpointerdown={dragHead}>
-      <PanelHead name={ed.settingsName} {tools} onclose={close} inWords />
+      <PanelHead {...settingsHead(ed)} {tools} onclose={close} inWords />
     </div>
-    <!-- The card opens where the settings of its block or section were left (lib/scroll-place.js) -->
-    <div class="block-menu-body" {@attach keepScroll(ed.settingsOf)}><PropertiesPanel /></div>
+    <PropertiesPanel />
   {/if}
 </div>

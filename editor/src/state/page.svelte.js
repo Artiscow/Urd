@@ -352,6 +352,7 @@ const fullMenu = () => [...document.querySelectorAll('[data-selection-settings]'
  * What a tool of the bar asks for inside the full menu open for its block: its group opened and in view, its capability's card kept, or its area chosen.
  */
 async function revealInMenu(only) {
+  menu.phoneFor = null;
   const [kind, id] = only.split(':');
   const root = fullMenu();
   // What a search leaves out is drawn again before it is asked for.
@@ -509,6 +510,7 @@ async function settled(find) {
 /** Brings a setting of the open full menu into view: its group opened, its row shown, lit and given the focus. */
 async function showSetting({ words, fold = '' }) {
   menu.query = '';
+  menu.phoneFor = null;
   if (fold) await revealInMenu(`fold:${fold}`);
   let row = null;
   const target = await settled(() => {
@@ -1816,10 +1818,11 @@ export function effects() {
   });
 
   $effect(() => {
-    // A block's menu, or a section's when no block is selected: another one empties the search.
+    // A block's menu, or a section's when no block is selected: another one empties the search and leaves the phone's settings.
     const id = selectedBlock?.blockId ?? (activeSectionId ? `section:${activeSectionId}` : null);
     if (id === searchBlockId) return;
     searchBlockId = id;
+    menu.phoneFor = null;
     menu.query = '';
   });
 

@@ -32,21 +32,6 @@ export const CAPABILITIES = [
     },
   },
   {
-    id: 'phone', area: 'placement', icon: 'phone', pins: ['phone'],
-    single: { value: (block) => Boolean(block.hideMobile), set: (ed, on) => ed.setBlockHideMobile(on) },
-    inUse: (block, ed) => Boolean(block.hideMobile) !== starts(ed, block, 'hideMobile'),
-    add: (ed, block) => { if (!block.hideMobile) ed.setBlockHideMobile(true); },
-    clear: (ed, block) => ed.setBlockHideMobile(starts(ed, block, 'hideMobile')),
-  },
-  {
-    // Shown on phones only; on the desktop canvas the section's bar lists it.
-    id: 'phoneOnly', area: 'placement', icon: 'phoneOnly', pins: [],
-    single: { value: (block) => Boolean(block.hideDesktop), set: (ed, on) => ed.setBlockHideDesktop(on) },
-    inUse: (block) => Boolean(block.hideDesktop),
-    add: (ed, block) => { if (!block.hideDesktop) ed.setBlockHideDesktop(true); },
-    clear: (ed) => ed.setBlockHideDesktop(false),
-  },
-  {
     id: 'sticky', area: 'placement', icon: 'stick', pins: [],
     inUse: (block) => Boolean(block.sticky),
     add: (ed, block) => ed.mutateBlock(`edit:${block.blockId}`, (b) => { b.sticky = { offset: 16, until: null }; }),

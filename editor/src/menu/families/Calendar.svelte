@@ -4,7 +4,7 @@
 </script>
 
 <script>
-  /* The calendar block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
+  /* The calendar block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
   import Setting from '../../lib/kit/Setting.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
@@ -28,7 +28,7 @@
   import Button from '../../lib/kit/Button.svelte';
   import Link from '../../lib/kit/Link.svelte';
   import { CAL_GRID_VIEWS, calShowsWeek } from '../capabilities.js';
-  import { calDesign, calView, calOptionDefs, calOptions, calOptionShown, calStripe, calHasExcerpt, calDescription, calSwitcherViews, CAL_SWITCH_VIEWS, CAL_SWITCH_WEEKS, CAL_SWITCH_MONTHS, CAL_FIELDS, CAL_SIZE, calHasTextOverrides, calResetTexts, calPhoneView, calPhoneDesignDef, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
+  import { calDesign, calView, calOptionDefs, calOptions, calOptionShown, calStripe, calHasExcerpt, calDescription, calSwitcherViews, CAL_SWITCH_VIEWS, CAL_SWITCH_WEEKS, CAL_SWITCH_MONTHS, CAL_FIELDS, CAL_SIZE, calHasTextOverrides, calResetTexts, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
   import { fontChoices } from '$engine/fonts.js';
   import { ta, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { swatchCss } from '../../lib/swatch.js';
@@ -222,7 +222,7 @@
   <Link onclick={() => ed.openPanel('site', { calendars: true })}>{ta('calendar.editSiteCalendars')}</Link>
   {/snippet}
   {#snippet calViewGroup()}
-  <!-- A design with a view of its own (Style) fixes the view -->
+  <!-- A design with a view of its own fixes the view -->
   {#if !calDesign(selectedBlock.props.design).view}
     <!-- The view is the calendar's kind, which a new calendar starts with from its place in Blocks, so it stands as a plain row -->
     <DropdownRow label={ta('lbl.view')} title={ta('tip.calendar.view')} value={selectedBlock.props.view ?? 'list'}
@@ -396,16 +396,11 @@
   {/if}
 {:else if area === 'style'}
   {@const calDef = calDesign(selectedBlock.props.design)}
-  <!-- The calendar's three looks, each a row that opens its picker, first in Style as every block's design -->
+  <!-- The calendar's two looks, each a row that opens its picker, first in Design as every block's design -->
   <!-- The design: a row naming it that opens the picker over the whole menu, or its pictures in place -->
   <Setting pin="design" own={calDef.id !== 'plain'} reset={() => ed.setCalendarDesign('plain')}>
     <LookChoice label={ta('calendar.design')} value={ta(calDef.labelKey)} picture={calendarDesignSource({}).picture(calDef.id)} title={ta('tip.calendar.design')} current={calDef.id}
       designs={() => pictureList(calendarDesignSource({}))} onpick={(id) => ed.setCalendarDesign(id)} onopen={ed.openDesignPicker} />
-  </Setting>
-  <!-- The phone design: what the calendar draws on a phone, the design's own default until the owner picks another -->
-  <Setting pin="phoneView" own={selectedBlock.props.phoneView != null || selectedBlock.props.phoneDesign != null} reset={() => setBlockProps('phoneView', { phoneView: undefined, phoneDesign: undefined })}>
-    <PictureRow label={ta('calendar.phoneView')} value={ta(calPhoneDesignDef(calPhoneView(selectedBlock.props), selectedBlock.props).labelKey)}
-      picture={calendarDesignSource({ mode: 'phone' }).picture(calPhoneView(selectedBlock.props))} title={ta('tip.calendar.phoneView')} onclick={ed.openPhonePicker} />
   </Setting>
   <!-- The card design: how the card that opens at a press looks, the design's own default until the owner picks another -->
   <Setting pin="card" own={selectedBlock.props.card != null} reset={() => setBlockProp('card', undefined)}>

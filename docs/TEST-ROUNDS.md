@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.3): The settings from top to foot
+
+On every device:
+
+- [ ] Press a button: its settings have, from the top, «Button» with «Changes this button» under it, the tabs Content, Design and Placement, the search, the groups, and «Phone» at the foot. Only the groups scroll. The tab «Style» is now «Design», in the older batches too
+- [ ] Press a text: it has no tab Content. Press a button with Placement open, and then another block: Placement is still the open tab
+- [ ] Scroll far down in Placement, open Design and go back: Placement stands where you left it
+- [ ] Press «Phone» at the foot: «Phone: changes here are for phones only» stands over the page, and the settings have everything the block has for phones. The block's name at the top takes you back, and the line goes, in the Phone view too
+- [ ] With «Phone» open, press another block: its own tabs are shown, and the line is gone
+- [ ] Set «Size on the phone» to «Its own» and go back: the row says «Its own». Press ↶ beside it in «Phone»: the row says «Same»
+- [ ] Turn on «Hide on phones» on a text: only that switch and «Only on phones» are left in «Phone». On a gallery «Phone design» stands there too, since a narrow gallery draws it on a computer as well
+- [ ] Write «size» in the search: it finds the size in Placement and the phone's own under «Phone». What it finds is shown from the top, also where the settings were scrolled far down. A press on a tab empties the search and opens that tab
+- [ ] At the foot of Design and Placement the names of what can be added stand as quiet words with a plus, one on each line
+
+On a computer:
+
+- [ ] Open «Phone» in the card and drag the window wider than 1440 px: «Phone» is still open, in the column
+- [ ] Press a section and then its gear: the head says «Section» and «Changes this section», with the tabs Design and Placement over the search, and no «Phone» row
+
+On a tablet:
+
+- [ ] With the page in the Desktop view, open «Phone» in a text's settings: the page still looks as on a computer
+
 ### Test batch (0.7.43.2.2): Where the settings stand
 
 On a computer, in a window at least 1440 px wide:

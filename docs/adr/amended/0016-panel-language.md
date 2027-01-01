@@ -2,6 +2,13 @@
 
 The earlier wording of [ADR-0016](../0016-panel-language.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-01
+
+Decision 3 amended 1 January 2027 (the search under the tabs, as the agreed boards have it). Its opening and its point on the search read:
+
+3. **The selection's settings: Content, Design and Placement.** What is selected on the page (a block, a section, a text) has its settings in one place, drawn by the same parts whatever is selected. From the top they hold the scope line, the search, the tabs and the groups, the capabilities' names at the foot of each tab ([ADR-0031](../0031-capabilities-in-the-element-menu.md)), and the «Phone» row at the settings' foot (BACKLOG 0.7.43.2):
+   - **The search under it.** The search field finds a setting in every tab, and a capability the block does not hold yet, which it adds.
+
 ## Until 2026-12-28
 
 Decision 1 amended 28 December 2026 (the empty state and the error line in the UI kit's folder too; decided 4 December 2026).

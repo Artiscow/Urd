@@ -3,13 +3,12 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { dockMotion } from '../lib/motion.svelte.js';
-  import { keepScroll } from '../lib/scroll-place.js';
+  import { settingsHead } from './settings-head.js';
   import { menu } from './state.svelte.js';
   import CapabilityAdd from './CapabilityAdd.svelte';
   import PropertiesPanel from '../panels/PropertiesPanel.svelte';
   import FoldTab from '../lib/kit/FoldTab.svelte';
   import PanelHead from '../lib/kit/PanelHead.svelte';
-  import ScrollArea from '../lib/kit/ScrollArea.svelte';
   const ed = getContext('urd-editor');
   let { atLeft = false } = $props();
   const still = $derived(Boolean(ed.looking));
@@ -21,8 +20,8 @@
 
 {#snippet settings()}
   <aside class="panel panel-still settings-place" class:hidden={!ed.chromeVisible} inert={still} aria-label={ta('panel.properties')} tabindex="-1">
-    <PanelHead name={ed.settingsName} side={atLeft ? 'left' : 'right'} {tools} onfold={ed.foldAway} />
-    <ScrollArea class="settings-body" {@attach keepScroll(ed.settingsOf)}><div class="settings-rows"><PropertiesPanel /></div></ScrollArea>
+    <PanelHead {...settingsHead(ed)} side={atLeft ? 'left' : 'right'} {tools} onfold={ed.foldAway} />
+    <PropertiesPanel />
   </aside>
 {/snippet}
 

@@ -1,5 +1,5 @@
 <script>
-  /* The shape block in the element menu: its Content and Style areas, drawn where the menu asks for one. */
+  /* The shape block in the element menu: its Content and Design areas, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
@@ -34,7 +34,7 @@
 </script>
 
 {#if area === 'content'}
-  <!-- The words and the mark a line carries; the shape itself is the design, first in Style -->
+  <!-- The words and the mark a line carries; the shape itself is the design, first in Design -->
   {#if selectedBlock.props.kind === 'line'}
     {@const marked = Boolean(iconSvg(selectedBlock.props.icon) || String(selectedBlock.props.glyph ?? '').trim())}
     <TextRow label={ta('lbl.shapeLabel')} title={ta('tip.shape.label')} value={selectedBlock.props.label ?? ''}

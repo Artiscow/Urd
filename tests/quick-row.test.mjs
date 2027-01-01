@@ -12,18 +12,18 @@ import {
 const all = (...ids) => new Set(ids);
 
 test('quickDefaults: a type\'s own tiles first, then the shared ones', () => {
-  assert.deepEqual(quickDefaults('calendar'), ['design', 'limit', 'fit', 'phone'], 'four tiles: one row in the wide menu');
-  assert.deepEqual(quickDefaults('text'), ['align', 'textBox', 'fit', 'phone']);
-  assert.deepEqual(quickDefaults('some-plugin-block'), ['fit', 'phone']);
+  assert.deepEqual(quickDefaults('calendar'), ['design', 'limit', 'fit'], 'its own first, then the shared one');
+  assert.deepEqual(quickDefaults('text'), ['align', 'textBox', 'fit']);
+  assert.deepEqual(quickDefaults('some-plugin-block'), ['fit']);
 });
 
 test('quickIds: the defaults, then the pins in pin order, only those the block has now', () => {
   const choice = { pinned: ['size', 'design'], removed: ['fit'] };
-  assert.deepEqual(quickIds('text', choice, all('fit', 'phone', 'size')), ['phone', 'size']);
-  assert.deepEqual(quickIds('text', NO_CHOICE, all('align', 'textBox', 'fit', 'phone')), ['align', 'textBox', 'fit', 'phone']);
+  assert.deepEqual(quickIds('text', choice, all('fit', 'size')), ['size']);
+  assert.deepEqual(quickIds('text', NO_CHOICE, all('align', 'textBox', 'fit')), ['align', 'textBox', 'fit']);
   // The count is a default but is drawn only for the views that have one; the subscribe button stands in the row once pinned.
-  assert.deepEqual(quickIds('calendar', NO_CHOICE, all('design', 'subscribe', 'fit', 'phone')), ['design', 'fit', 'phone']);
-  assert.deepEqual(quickIds('calendar', { pinned: ['subscribe'], removed: [] }, all('design', 'limit', 'subscribe', 'fit', 'phone')), ['design', 'limit', 'fit', 'phone', 'subscribe']);
+  assert.deepEqual(quickIds('calendar', NO_CHOICE, all('design', 'subscribe', 'fit')), ['design', 'fit']);
+  assert.deepEqual(quickIds('calendar', { pinned: ['subscribe'], removed: [] }, all('design', 'limit', 'subscribe', 'fit')), ['design', 'limit', 'fit', 'subscribe']);
 });
 
 test('togglePin: a pin joins at the end and leaves again; a default leaves and returns to its own place', () => {
@@ -33,9 +33,9 @@ test('togglePin: a pin joins at the end and leaves again; a default leaves and r
   assert.equal(isInRow('text', c, 'size'), true);
   c = togglePin('text', c, 'fit');
   assert.deepEqual(c, { pinned: ['size'], removed: ['fit'] });
-  assert.deepEqual(quickIds('text', c, all('fit', 'phone', 'size')), ['phone', 'size']);
+  assert.deepEqual(quickIds('text', c, all('fit', 'size')), ['size']);
   c = togglePin('text', c, 'fit');
-  assert.deepEqual(quickIds('text', c, all('fit', 'phone', 'size')), ['fit', 'phone', 'size']);
+  assert.deepEqual(quickIds('text', c, all('fit', 'size')), ['fit', 'size']);
   c = togglePin('text', c, 'size');
   assert.equal(choiceChanged(c), false);
 });
@@ -49,7 +49,7 @@ test('cleanChoice: a design kept under its older id reads as the one id every de
   assert.deepEqual(cleanChoice({ pinned: ['galleryView', 'size'], removed: ['variant'] }), { pinned: ['design', 'size'], removed: ['design'] });
   assert.deepEqual(cleanChoice({ pinned: ['btnStyle', 'design'], removed: [] }), { pinned: ['design'], removed: [] });
   // A quote whose design was taken out stays without it in Pinned.
-  assert.deepEqual(quickIds('quote', cleanChoice({ pinned: [], removed: ['variant'] }), all('design', 'fit', 'phone')), ['fit', 'phone']);
+  assert.deepEqual(quickIds('quote', cleanChoice({ pinned: [], removed: ['variant'] }), all('design', 'fit')), ['fit']);
 });
 
 test('quickDefaults: every block with designs that starts with its design pinned has it under the one id', () => {

@@ -1516,6 +1516,6 @@ export default {
     'calendar.fieldNormal': 'Normal',
     'calendar.fieldUnderline': 'Understrek',
     'calendar.fieldColor': 'Tekstfarge',
-    'hintCalendar.l8': 'Alle orda i blokka («Neste arrangement», «Seinare», knappane) blir redigerte ved å klikke på dei i førehandsvisinga, og talet i ein tekst står fast; ei eiga line som blir tømd, forsvinn for besøkjande. Stil-fana styrer fargar, kantstripe og skrift per felt',
+    'hintCalendar.l8': 'Alle orda i blokka («Neste arrangement», «Seinare», knappane) blir redigerte ved å klikke på dei i førehandsvisinga, og talet i ein tekst står fast; ei eiga line som blir tømd, forsvinn for besøkjande. Design-fana styrer fargar, kantstripe og skrift per felt',
   },
 };

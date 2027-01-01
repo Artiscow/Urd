@@ -3861,7 +3861,7 @@ window.addEventListener('keydown', (event) => {
   const ctx = el?._urdCtx;
   if (!ctx) return;
 
-  // 1, 2 and 3 on a selected block choose Content, Style and Placement in the editor's element menu.
+  // 1, 2 and 3 on a selected block choose Content, Design and Placement in the editor's element menu.
   if (['1', '2', '3'].includes(event.key) && !ctrl && !event.altKey) {
     event.preventDefault();
     post({ type: 'urd-menu-area', area: ['content', 'style', 'placement'][Number(event.key) - 1] });
@@ -4997,7 +4997,7 @@ function enhanceBlock(el, block, section, grid, host) {
       // Without deselecting, a phantom selection of the deleted block would survive in the module state.
       selectBlock(null);
     },
-    // The phone layout's bar: up to the section with its settings, and the block's own settings at their Style area.
+    // The phone layout's bar: up to the section with its settings, and the block's own settings at their Design area.
     up: () => {
       selectBlock(null);
       openSectionSettings(host, section);

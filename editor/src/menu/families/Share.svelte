@@ -1,5 +1,5 @@
 <script>
-  /* The links block's (type id share) Content and Style areas in the element menu. */
+  /* The links block's (type id share) Content and Design areas in the element menu. */
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';

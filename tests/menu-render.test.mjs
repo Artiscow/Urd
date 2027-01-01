@@ -27,6 +27,7 @@ const { keepCapability, dropCapability } = await import('../editor/src/menu/capa
 const { default: CapabilityAdd } = await import('../editor/src/menu/CapabilityAdd.svelte');
 const { default: ElementMenu } = await import('../editor/src/menu/ElementMenu.svelte');
 const { default: FloatingMenu } = await import('../editor/src/menu/FloatingMenu.svelte');
+const { default: PhoneSettings } = await import('../editor/src/menu/PhoneSettings.svelte');
 const { setQuickChoice, menu: menuState, MENU_SMALL_W, MENU_CARD_W } = await import('../editor/src/menu/state.svelte.js');
 // The menu opens on its search field and adds a capability from the quiet line of names; these tests draw Pinned and the head's «+», so they set those two.
 assert.equal(menuState.shortcutsPref, 'search', 'the menu opens on its search field');
@@ -195,8 +196,8 @@ test('a plugin block\'s link field draws the link row the core blocks have, with
 test('Pinned shows a block type\'s own settings first, then the shared ones', () => {
   const context = new Map([['urd-editor', handleFor(block('ribbon', { items: ['a'], motion: 'roll', speed: 80 }, {}))]]);
   const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
-  // The ribbon's own motion, with the speed that belongs to it drawn under it, then the shared fit and phone; the size can be pinned but is no default.
-  assert.deepEqual(pinsIn(find(tree, (n) => hasClass(n, 'emenu-pinned'))[0]), ['ribbonMotion', 'speed', 'fit', 'phone']);
+  // The ribbon's own motion, with the speed that belongs to it drawn under it, then the shared fit; the size can be pinned but is no default.
+  assert.deepEqual(pinsIn(find(tree, (n) => hasClass(n, 'emenu-pinned'))[0]), ['ribbonMotion', 'speed', 'fit']);
   assert.deepEqual(pinsIn(find(tree, (n) => hasClass(n, 'emenu-pinned-item'))[0]), ['ribbonMotion', 'speed'], 'the motion\'s own settings stand under it in Pinned');
 });
 
@@ -256,8 +257,11 @@ function menuOf(type, props) {
   return { tree, areas, pinned };
 }
 
+/** The phone's settings of a block, as a tree. */
+const phoneSettingsOf = (type, props, extra) => parseHtml(render(PhoneSettings, { context: new Map([['urd-editor', handleFor(block(type, props, extra))]]) }).body);
+
 const CORE_TYPES = Object.keys(BLOCKS).filter((type) => !type.startsWith('plugin-'));
-/** The core blocks with designs drawn as the first rows of Style; the calendar draws its own three in its family. */
+/** The core blocks with designs drawn as the first rows of Design; the calendar draws its own two in its family. */
 const DESIGN_TYPES = new Set(DESIGN_BLOCK_TYPES);
 
 test('the menu frame: no fold left empty, no area holding an empty part, and no setting drawn twice, with Pinned as it starts, emptied, and holding every setting that can be pinned', () => {
@@ -308,7 +312,7 @@ function controlOf(node) {
 
 /** Every block type, core and plugin, its menu built from the kit (0.7.30.4 and 0.7.30.5). */
 const KIT_TYPES = Object.keys(BLOCKS);
-const PIN_IDS = ['fit', 'phone', 'size', 'design', 'phoneDesign', 'phoneView', 'card', 'limit', 'subscribe', 'align', 'textBox', 'goesTo', 'imgFit', 'radius', 'videoSource', 'iconSize', 'iconColor', 'shapeColor', 'thickness', 'columns', 'ribbonMotion', 'speed', 'tableLines', 'sendMode', 'vippsButton', 'paypalButton', 'seconds', 'loop', 'zoom'];
+const PIN_IDS = ['fit', 'size', 'design', 'card', 'limit', 'subscribe', 'align', 'textBox', 'goesTo', 'imgFit', 'radius', 'videoSource', 'iconSize', 'iconColor', 'shapeColor', 'thickness', 'columns', 'ribbonMotion', 'speed', 'tableLines', 'sendMode', 'vippsButton', 'paypalButton', 'seconds', 'loop', 'zoom'];
 
 test('a setting draws the same control with the same words, and the same way back, in Pinned as in its area', () => {
   const differ = [];
@@ -359,7 +363,7 @@ test('no fold holds one setting alone, with nothing pinned or with the defaults 
   assert.deepEqual([...new Set(alone)], [], 'folds of one setting');
 });
 
-/** The area every block keeps a shared setting in, by the key of its words: what happens on a press (the lightbox), what a visitor agrees to first (ask before loading) and the picture's editor in Content, the fonts in Style. */
+/** The area every block keeps a shared setting in, by the key of its words: what happens on a press (the lightbox), what a visitor agrees to first (ask before loading) and the picture's editor in Content, the fonts in Design. */
 const SETTING_AREA = {
   'lbl.lightbox': 0,
   'lbl.embedAskFirst': 0,
@@ -370,7 +374,7 @@ const SETTING_AREA = {
   'lbl.wholeSize': 1,
 };
 
-test('the lightbox, «Ask before loading» and the image editor stand in Content, and the fonts in Style, on every block that has them', () => {
+test('the lightbox, «Ask before loading» and the image editor stand in Content, and the fonts in Design, on every block that has them', () => {
   const seen = new Set();
   for (const type of KIT_TYPES) {
     for (const props of BLOCKS[type]) {
@@ -381,7 +385,7 @@ test('the lightbox, «Ask before loading» and the image editor stand in Content
         for (const [i, node] of areas.entries()) {
           if (!textOf(node).includes(words)) continue;
           seen.add(words);
-          assert.equal(i, area, `${type}: «${words}» stands in ${['Content', 'Style', 'Placement'][i]}`);
+          assert.equal(i, area, `${type}: «${words}» stands in ${['Content', 'Design', 'Placement'][i]}`);
         }
       }
     }
@@ -483,7 +487,7 @@ test('the way into a block\'s own editor stands first in Content, and a text, wr
   }
 });
 
-test('a block with designs has its design row first in Style, or in Pinned while it is pinned there', () => {
+test('a block with designs has its design row first in Design, or in Pinned while it is pinned there', () => {
   for (const type of CORE_TYPES) {
     for (const choice of [NO_CHOICE, { pinned: [], removed: ['design'] }]) {
       setQuickChoice(type, choice);
@@ -494,9 +498,9 @@ test('a block with designs has its design row first in Style, or in Pinned while
         assert.ok(!pinsIn({ children: style }).includes('design') && !inPinned || type === 'calendar', `${type}: no block design row`);
         continue;
       }
-      if (inPinned) assert.ok(!pinsIn({ children: style }).includes('design'), `${type}: the design stands in Pinned, not again in Style`);
+      if (inPinned) assert.ok(!pinsIn({ children: style }).includes('design'), `${type}: the design stands in Pinned, not again in Design`);
       const first = style[0];
-      if (!inPinned) assert.equal(first?.attrs['data-pin'], 'design', `${type}: the design row first in Style`);
+      if (!inPinned) assert.equal(first?.attrs['data-pin'], 'design', `${type}: the design row first in Design`);
       assert.ok(inPinned || find({ children: [first] }, (n) => hasClass(n, 'row-picture')).length === 1, `${type}: the design row is a picture row`);
     }
     setQuickChoice(type, NO_CHOICE);
@@ -519,18 +523,9 @@ test('the rows under a ribbon\'s motion hold their own value in Pinned as in the
 });
 
 test('hiding on phones goes back to what the block type starts with: a shape starts hidden, a text shown', () => {
-  // In Pinned the switch is a setting row that says whether it holds its own value; in Placement it is its capability's card of one line, in use where it differs from the type's start (ADR-0031).
-  const phone = capability('phone');
   const ownOf = (type, hideMobile) => {
-    setQuickChoice(type, { pinned: ['phone'], removed: [] });
-    const handle = handleFor(block(type, type === 'shape' ? { kind: 'line' } : {}, { hideMobile, decor: type === 'shape' }));
-    const context = new Map([['urd-editor', handle]]);
-    const tree = parseHtml(render(ElementMenu, { props: { query: '' }, context }).body);
-    const row = find(tree, (n) => n.attrs['data-pin'] === 'phone')[0];
-    setQuickChoice(type, NO_CHOICE);
-    const inPinned = row ? row.attrs['data-own'] !== undefined : 'no row';
-    assert.equal(phone.inUse(handle.selectedBlock, handle), inPinned, `${type} hidden ${hideMobile}: the capability in use as Pinned's row holds its own value`);
-    return inPinned;
+    const tree = phoneSettingsOf(type, type === 'shape' ? { kind: 'line' } : {}, { hideMobile, decor: type === 'shape' });
+    return find(tree, (n) => hasClass(n, 'setting'))[0].attrs['data-own'] !== undefined;
   };
   assert.equal(ownOf('shape', true), false, 'a shape hidden on phones holds its standard');
   assert.equal(ownOf('shape', false), true, 'a shape shown on phones holds its own value');
@@ -581,17 +576,9 @@ test('a capability of one switch is drawn as its switch alone, with no name and 
   dropCapability('b1', 'decor');
 });
 
-test('«Size on the phone» stands under «Size» for a type that takes a size, as the desktop\'s or its own with its slider, and not for a frame-sized type', () => {
-  const draw = (type, props, extra) => {
-    setQuickChoice(type, { pinned: [], removed: PIN_IDS });
-    const context = new Map([['urd-editor', handleFor(block(type, props, extra))]]);
-    const body = render(ElementMenu, { props: { query: '' }, context }).body;
-    setQuickChoice(type, NO_CHOICE);
-    return body;
-  };
+test('«Size on the phone» stands in the phone\'s settings for a type that takes a size, as the desktop\'s or its own with its slider, and not for a frame-sized type', () => {
+  const draw = (type, props, extra) => render(PhoneSettings, { context: new Map([['urd-editor', handleFor(block(type, props, extra))]]) }).body;
   const follows = draw('text', {}, {});
-  assert.ok(follows.includes('lbl.phoneSize'), 'the row is drawn');
-  assert.ok(follows.indexOf('lbl.scale') < follows.indexOf('lbl.phoneSize'), 'it stands under «Size»');
   assert.ok(follows.includes('opt.phoneSize.desktop') && follows.includes('opt.phoneSize.own'), 'as on the desktop, or its own');
   assert.ok(!follows.includes('80 %'), 'no slider while the phone follows the desktop');
   const own = draw('text', {}, { phoneSize: 0.8 });
@@ -755,7 +742,7 @@ test('a capability\'s card stands while the block uses it or took it, in the sea
   assert.match(readFileSync(new URL('../editor/src/state/page.svelte.js', import.meta.url), 'utf8'), /if \(capability\(id\)\) folds\.set\('cap-folded', id, false\);/);
   // Not used and not taken: no card, no room.
   const bare = draw({});
-  for (const id of ['motion', 'text-box', 'sticky', 'link-target', 'decor', 'phone']) assert.equal(bare.card(id), null, `${id}: no card on a block that does not use it`);
+  for (const id of ['motion', 'text-box', 'sticky', 'link-target', 'decor']) assert.equal(bare.card(id), null, `${id}: no card on a block that does not use it`);
   // In use: its card, with the way back.
   const used = draw({ box: true }, { animation: { type: 'fade-in', props: { duration: 600 } }, sticky: { offset: 16, until: null }, anchor: 'priser', decor: true });
   for (const id of ['motion', 'text-box', 'sticky', 'link-target']) assert.ok(used.takes(id), `${id}: a group with its bin while in use`);
@@ -788,7 +775,7 @@ test('one way to add a capability is drawn at a time: the head\'s «+», chips a
     menuState.capAddPref = 'chips';
     assert.equal(named(draw(), 'cap-add-head').length, 0, 'no «+» in the head while the chips are chosen');
     const style = draw({ form: 'chips', area: 'style' });
-    assert.deepEqual(offeredIn(style), ['motion'], 'the text\'s Style takes motion; its box stands in Pinned, which holds it');
+    assert.deepEqual(offeredIn(style), ['motion'], 'the text\'s Design takes motion; its box stands in Pinned, which holds it');
     assert.ok(find(style, (n) => n.attrs?.['data-cap-add']).every((chip) => chip.attrs['data-tip']), 'each chip says what it does');
     assert.ok(!offeredIn(draw({ form: 'chips', area: 'placement' })).includes('motion'), 'an area offers only its own');
     // The add button: one per area that names the area, and opens its list; no tooltip, since it opens on hover.
@@ -800,7 +787,8 @@ test('one way to add a capability is drawn at a time: the head\'s «+», chips a
     // Folded cards: the area's capabilities as a quiet column of names at its foot.
     menuState.capAddPref = 'folded';
     assert.deepEqual(offeredIn(draw({ form: 'folded', area: 'style' })), ['motion']);
-    assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-names').flatMap((names) => named(names, 'btn')).every((n) => n.attrs['data-tip']), 'each name says what it does');
+    assert.ok(named(draw({ form: 'folded', area: 'style' }), 'cap-names').flatMap((names) => named(names, 'text-link')).every((n) => n.attrs['data-tip']), 'each name says what it does');
+    assert.equal(named(draw({ form: 'folded', area: 'style' }), 'text-link').length, 1, 'in quiet words, and no button\'s look');
     // A column in the catalogue's order, where a capability added from it stands as its card in its name's place.
     const names = offeredIn(draw({ form: 'folded', area: 'placement' }));
     assert.ok(names.length >= 3, 'the text\'s Placement offers several');

@@ -485,7 +485,7 @@ export default {
     'props.place.search': 'Sök',
     'props.place.searching': 'Söker …',
     'props.tabContent': 'Innehåll',
-    'props.tabStyle': 'Stil',
+    'props.tabStyle': 'Design',
     'hint.plugins.autoDiscover': 'Nya tillägg dyker upp här automatiskt när deras mapp är lagd i plugins/ i repot.',
     'hint.plugins.empty': 'Inga tillägg i listan ännu. Lägg en tilläggsmapp i plugins/ i repot och skriv mappnamnet nedan.',
     'hint.plugins.intro': 'Tillägg utökar Urd med nya block, sektionsmallar, bakgrunder och animationer. Ett tillägg är en mapp i plugins/ i ditt repo; här styr du vilka som är aktiva. Ändringar gäller från nästa publicering.',
@@ -1880,6 +1880,6 @@ export default {
     'calendar.fieldNormal': 'Normal',
     'calendar.fieldUnderline': 'Understruken',
     'calendar.fieldColor': 'Textfärg',
-    'hintCalendar.l8': 'Alla ord i blocket («Nästa evenemang», «Senare», knapparna) redigeras genom att klicka på dem i förhandsvisningen, och talet i en text står kvar; en egen rad som töms försvinner för besökarna. Fliken Stil styr färger, kantrand och typsnitt per fält',
+    'hintCalendar.l8': 'Alla ord i blocket («Nästa evenemang», «Senare», knapparna) redigeras genom att klicka på dem i förhandsvisningen, och talet i en text står kvar; en egen rad som töms försvinner för besökarna. Fliken Design styr färger, kantrand och typsnitt per fält',
   },
 };

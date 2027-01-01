@@ -40,7 +40,7 @@ Skjermen har tre delar:
   - × slett blokka
 - **Rotere**: dra i den vesle ⟳-sirkelen i det øvre høgre hjørnet av blokka (snappar til 15°-steg; hald Shift for fri vinkel). Nøyaktig gradtal kan òg setjast i Eigenskapar.
 - **Tastatur på markert blokk**: piltastane flyttar eitt grid-steg (Shift = 1 px), Delete slettar, Esc avmarkerer, Ctrl+D dupliserer, Ctrl+Alt+C og Ctrl+Alt+V kopierer og limer inn stilen til blokka, Ctrl+Shift+↑ og ↓ legg henne øvst eller nedst, Shift+F10 opnar høgreklikkmenyen til blokka (høgreklikk på tom seksjonsflate opnar menyen til seksjonen).
-- **Tastatur i blokkmenyen**: 1, 2 og 3 vel Innhald, Stil og Plassering, / går til søket, Esc lukkar kortet.
+- **Tastatur i blokkmenyen**: 1, 2 og 3 vel Innhald, Design og Plassering, / går til søket, Esc lukkar kortet.
 - **Snappelinjer**: når du dreg ei blokk nær kanten eller midten av ei anna blokk, blir ei linje vist mellom dei to og blokka snappar på plass; når avstanden til ein nabo blir lik avstanden mellom to naboar, blir avstandane viste som band med talet i. Linjene gjeld òg seksjonen du dreg blokka over. Hald Shift for å flytte rett bortover eller rett nedover, og Ctrl (Cmd på Mac) for heilt fri plassering utan rutenett og linjer.
 - **Angre**: Ctrl+Z (og Ctrl+Shift+Z for å gjenta) verkar på alt: flytting, storleik, tekst, sletting, seksjonar og grid.
 

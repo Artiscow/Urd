@@ -22,6 +22,8 @@
   import ColorPicker from './lib/kit/ColorPicker.svelte';
   import IconButton from './lib/kit/IconButton.svelte';
   import PanelHead from './lib/kit/PanelHead.svelte';
+  import { settingsHead } from './menu/settings-head.js';
+  import PhoneScopeLine from './shell/PhoneScopeLine.svelte';
   import ScrollArea from './lib/kit/ScrollArea.svelte';
   import Sheet from './lib/kit/Sheet.svelte';
   import FloatingMenu from './menu/FloatingMenu.svelte';
@@ -74,9 +76,8 @@
   const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, accessState, savedState, draftsState, paletteState, searchState, layoutState, touchState, selectionSettings];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
-  /** Where the side panel's scroll is kept: per selection, per collection, per page in stepped page settings, else the panel; none while not drawn. */
-  const panelPlace = $derived(!ed.panelDrawn || ed.settingsInPanel ? null : ed.activePanel === 'properties' ? ed.settingsOf
-    : ed.activePanel === 'collections' ? `panel:collections:${ed.panelCollection ?? ''}`
+  /** Where the side panel's scroll is kept: per collection, per page in stepped page settings, else the panel; none while not drawn. */
+  const panelPlace = $derived(!ed.panelDrawn || ed.settingsInPanel ? null : ed.activePanel === 'collections' ? `panel:collections:${ed.panelCollection ?? ''}`
     : ed.activePanel === 'pages' && ed.pageSettingsForm === 'step' && ed.pageSettingsFor ? `page-settings:step:${ed.pageSettingsFor}`
     : ed.activePanel ? `panel:${ed.activePanel}` : null);
   /* The handle's own closures: what the element menu and the panels open or read across the modules. */
@@ -128,8 +129,10 @@
   });
   /** The two columns name the open collection in the panel's heading (panels/collections/CollectionHeading.svelte). */
   const collectionHeading = $derived(ed.activePanel === 'collections' && ed.collectionsForm === 'columns' && ed.collectionIds.includes(ed.panelCollection) && ed.csvImport?.view !== 'panel');
-  /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views have names of theirs, and a sheet of settings the block's. */
-  const headTitle = $derived(ed.activePanel === 'properties' ? ed.settingsName : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ed.personWords : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  /** The head of a selection's settings, while they stand in the sheet. */
+  const settings = $derived(ed.activePanel === 'properties' && !ed.sheetView ? settingsHead(ed) : null);
+  /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views and a selection's settings have names of theirs. */
+  const headTitle = $derived(settings ? settings.name : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ed.personWords : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
   /** What the panel says of itself behind its «?». */
   const headHelp = $derived(!ed.sheetView && ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
   /** Whether the tablet layout's sheet stands open, which holds the settings of the selection; its panels lie over the page beside the rail. */
@@ -172,8 +175,6 @@
     <BlocksPanel />
   {:else if ed.activePanel === 'phone'}
     <PhonePanel />
-  {:else if ed.activePanel === 'properties'}
-    <PropertiesPanel />
   {:else if ed.activePanel === 'footer'}
     <LazyPart name="FooterPanel" />
   {:else if ed.activePanel === 'collections'}
@@ -217,13 +218,14 @@
           {#key ed.tabletLayout && comesFrom}
           <Sheet hidden={!ed.chromeVisible} from={comesFrom} over={ed.tabletLayout} tip={ta('sheet.tip')} tall={ed.sheetTall} height={ed.sheetBox.height} down={ed.sheetBox.down} held={ed.sheetHeld}
             onpull={ed.pullSheet} onend={ed.endPull} bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={headTitle} {...rests}>
-            <PanelHead name={headTitle} help={headHelp} back={ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
+            <PanelHead name={headTitle} detail={settings?.detail} help={headHelp} back={settings?.back ?? (ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined)} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
             {#if ed.activePanel}<DestTabs />{/if}
-            <ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>
+            {#if settings}<PropertiesPanel />
+            {:else}<ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>
               {#if ed.sheetView === 'publish'}<div class="publish-pop"><PublishMenu onclose={ed.closeView} /></div>
               {:else if ed.sheetView}<MoreRows view={ed.sheetView} />
               {:else}{@render panelBody()}{/if}
-            </ScrollArea>
+            </ScrollArea>{/if}
           </Sheet>
           {/key}
         {/if}
@@ -261,7 +263,10 @@
       <!-- The stage: the preview stays mounted under a collections table or a CSV import's table standing over it -->
       <div class="stage-area">
         <!-- The page's own room, with the status line at its foot, in the middle whatever stands beside it, and the layout button at its lower left -->
-        <div class="page-room"><PreviewStage /><LayoutButton /><StatusLines /></div>
+        <div class="page-column">
+          <PhoneScopeLine />
+          <div class="page-room"><PreviewStage /><LayoutButton /><StatusLines /></div>
+        </div>
         <!-- The live phone beside the desktop canvas, in the desktop view only; not in Clean view, while a saved draft is looked at, or under a stage table -->
         {#if ed.livePhoneBeside && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
           <LazyPart name="LivePhone" />

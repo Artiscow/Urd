@@ -60,7 +60,6 @@ const DRAWINGS = {
   tablet: '<rect x="3.5" y="1.5" width="9" height="13" rx="1.25"/><path d="M7.25 12.25L8.75 12.25"/>',
   phone: '<rect x="4.5" y="1.5" width="7" height="13" rx="1.75"/><path d="M7 12.25L9 12.25"/>',
   phoneOff: '<rect x="4.5" y="1.5" width="7" height="13" rx="1.75"/><path d="M7 12.25L9 12.25"/><path d="M2.25 2.25L13.75 13.75"/>',
-  phoneHidden: '<rect x="5.5" y="2" width="5" height="12" rx="1.25"/><path d="M7.25 11.75L8.75 11.75"/><path d="M2.75 2.75L13.25 13.25"/>',
   phoneOnly: '<rect x="5.5" y="2" width="5" height="12" rx="1.25"/><path d="M7.25 11.75L8.75 11.75"/><path d="M7 6.25L8 7.25 10 5.25"/>',
   phoneLayout: '<rect x="4" y="1.5" width="8" height="13" rx="1.25"/><path d="M4 6L12 6M8 6L8 11.25M4 11.25L12 11.25"/>',
   livePhone: '<rect x="3.5" y="2" width="6" height="12" rx="1.25"/><path d="M5.75 11.75L7 11.75"/><path d="M11.75 6A2.63 2.63 0 0 1 11.75 10"/><path d="M13.25 4.25A5.38 5.38 0 0 1 13.25 11.75"/>',

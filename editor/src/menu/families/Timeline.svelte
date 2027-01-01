@@ -1,5 +1,5 @@
 <script>
-  /* The timeline block in the element menu: its Content and Style areas, drawn where the menu asks for one. */
+  /* The timeline block in the element menu: its Content and Design areas, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';

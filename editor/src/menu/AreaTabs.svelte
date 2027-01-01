@@ -1,13 +1,20 @@
 <script>
-  /* The areas of the settings as tabs, [id, words] each, one in view at a time; an area with nothing in it for this selection has no tab. */
+  /* The settings from their tabs down: the areas, [id, words] each, as tabs over the search, and under it the groups, which scroll. */
+  import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
+  import ScrollArea from '../lib/kit/ScrollArea.svelte';
   import Tabs from '../lib/kit/Tabs.svelte';
+  import { keepScroll } from '../lib/scroll-place.js';
+  import MenuSearch from './MenuSearch.svelte';
   import { menu } from './state.svelte.js';
-  /** `of` names what the settings are of, whose areas are read anew when it changes or `reread` does. */
-  let { tabs, of, reread = null, children } = $props();
+  const ed = getContext('urd-editor');
+  /** `of` names what the settings are of, whose areas are read anew when it changes or `reread` does; an area with nothing in it has no tab. */
+  // `found` is what a `query` finds, drawn in the areas' place, `above` what stands over them, and `whole` names settings with no areas, drawn without tabs.
+  let { tabs = [], of, reread = null, query = '', whole = '', found = undefined, above = undefined, children } = $props();
 
   let empty = $state.raw(new Set());
   const full = $derived(tabs.filter(([area]) => !empty.has(area)));
+  const searching = $derived(Boolean(query.trim()));
   /** The open tab, kept from one selection to the next; the first where this one has nothing in it. */
   const open = $derived(full.some(([area]) => area === menu.tab) ? menu.tab : (full[0]?.[0] ?? menu.tab));
 
@@ -26,11 +33,41 @@
     const frame = requestAnimationFrame(read);
     return () => cancelAnimationFrame(frame);
   }
+
+  /** Tells how wide the scrollbar's place is, so the groups end in line with the search over them. */
+  function gutter(node) {
+    node.style.setProperty('--settings-bar', `${node.offsetWidth - node.clientWidth}px`);
+  }
+
+  /** What a search finds is read from its top, at every word written. */
+  function fromTop(node) {
+    void query;
+    node.scrollTop = 0;
+  }
+
+  /** A tab pressed leaves the search for what it holds. */
+  function pick(area) {
+    menu.tab = area;
+    menu.query = '';
+  }
 </script>
 
-{#if full.length > 1}
-  <Tabs class="emenu-tabs" label={ta('menu.areas')} tabs={full} value={open} onpick={(v) => (menu.tab = v)} idOf={(area) => `emenu-tab-${area}`} controls="emenu-tab-body" />
-{/if}
-<div class="emenu-cols emenu-stack emenu-tabbed" id="emenu-tab-body" role={full.length > 1 ? 'tabpanel' : undefined} aria-labelledby={full.length > 1 ? `emenu-tab-${open}` : undefined} data-tab={open} {@attach readAreas}>
-  {@render children()}
+<div class="emenu-top">
+  {#if !whole && full.length > 1}
+    <Tabs class="emenu-tabs" label={ta('menu.areas')} tabs={full} value={searching ? null : open} onpick={pick} idOf={(area) => `emenu-tab-${area}`} controls="emenu-tab-body" />
+  {/if}
+  <MenuSearch get={() => query} set={(v) => (menu.query = v)} areas={!whole} />
 </div>
+<!-- Each tab, and what stands without them, is drawn where it was left, and a search from its top -->
+<ScrollArea class="settings-scroll" {@attach searching ? fromTop : keepScroll(ed.settingsOf ? `${ed.settingsOf}:${whole || open}` : null)} {@attach gutter}>
+  <div class="settings-groups">
+    {#if whole}{@render children()}
+    {:else if searching}{@render found()}
+    {:else}
+      {@render above?.()}
+      <div class="emenu-cols emenu-stack emenu-tabbed" id="emenu-tab-body" role={full.length > 1 ? 'tabpanel' : undefined} aria-labelledby={full.length > 1 ? `emenu-tab-${open}` : undefined} data-tab={open} {@attach readAreas}>
+        {@render children()}
+      </div>
+    {/if}
+  </div>
+</ScrollArea>

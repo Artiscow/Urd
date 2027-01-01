@@ -1,5 +1,5 @@
 <script>
-  /* The quote block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
+  /* The quote block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';

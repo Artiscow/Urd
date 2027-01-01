@@ -1,5 +1,5 @@
 <script>
-  /* The countdown block's Content and Style areas in the element menu. */
+  /* The countdown block's Content and Design areas in the element menu. */
   import DatePicker from '../../lib/kit/DatePicker.svelte';
   import { getContext } from 'svelte';
   import Fold from '../../lib/kit/Fold.svelte';

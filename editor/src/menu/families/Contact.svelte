@@ -56,7 +56,7 @@
     group={groupOf('contact-parts', { parts: DEFAULT_PARTS, askFirst: true })}>{@render contactParts()}</Fold>
 {:else if area === 'style'}
   {#snippet contactLook()}
-    <!-- The design's own choices, under the design row the menu draws first in Style -->
+    <!-- The design's own choices, under the design row the menu draws first in Design -->
     {#if design.band}
       <Setting key="band">
         <SwitchRow label={ta('lbl.contactBand')} title={ta('tip.contact.band')} checked={selectedBlock.props.band !== false} onchange={(on) => setBlockProp('band', on)} />

@@ -1,6 +1,6 @@
 <script>
-  /* A block's settings (ADR-0016): Pinned, then Content, Style and Placement as tabs; a pinned setting stands in Pinned alone. */
-  import { getContext, setContext } from 'svelte';
+  /* A block's settings (ADR-0016): the tabs Content, Design and Placement, the search, the groups, and the «Phone» row that opens the phone's settings. */
+  import { getContext, setContext, tick, untrack } from 'svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import AreaTabs from './AreaTabs.svelte';
   import Setting from '../lib/kit/Setting.svelte';
@@ -19,14 +19,14 @@
   import SizeBounds from './SizeBounds.svelte';
   import BoxStyle from './BoxStyle.svelte';
   import RibbonMotion from './families/RibbonMotion.svelte';
-  import { calDesign, calView, calPhoneView, calPhoneDesignDef, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
+  import { calDesign, calView, calCardDesign, calCardDesignDef, calLimitStart } from '$engine/calendar-designs.js';
   import { paymentsOf } from '$engine/shop.js';
   import { GRID_VIEWS, galleryView as blockGalleryView } from '$engine/gallery-model.js';
-  import { blockDesigns, phoneDesignName, phoneDesignOf, pictureList, calendarDesignSource, SAME_DESIGN } from '../lib/design-sources.js';
+  import { blockDesigns, pictureList, calendarDesignSource } from '../lib/design-sources.js';
   import { ta } from '$engine/i18n.js';
   import { FIT_BY_WIDTH, SIZE, SIZE_BY_FRAME, DRAWS_NOTHING, blockSize, sizeRange } from '$engine/push-model.js';
   import { ribbonMotions } from './options.js';
-  import { menu, quickChoice, setQuickChoice, chooseArea, MENU_AREAS } from './state.svelte.js';
+  import { menu, phoneOpen, quickChoice, setQuickChoice, chooseArea, MENU_AREAS } from './state.svelte.js';
   import { quickIds, choiceChanged, NO_CHOICE } from '../lib/quick-row.js';
   import { matchWords } from '$engine/palette-search.js';
   import { matchAny } from '$engine/search-langs.js';
@@ -37,6 +37,8 @@
   import MotionFold from './MotionFold.svelte';
   import { onlyGroup } from '../lib/only-group.js';
   import MenuArea from './MenuArea.svelte';
+  import PhoneRow from './PhoneRow.svelte';
+  import PhoneSettings from './PhoneSettings.svelte';
   import Text from './families/Text.svelte';
   import Button from './families/Button.svelte';
   import Image from './families/Image.svelte';
@@ -66,7 +68,7 @@
   import Terms from './families/Terms.svelte';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
-  const { setBlockProp, setBlockFit, setBlockSize, endSizeGesture, setBlockHideMobile, designWidth, themeSwatches } = ed;
+  const { setBlockProp, setBlockFit, setBlockSize, endSizeGesture, designWidth, themeSwatches } = ed;
   /** The family of each block type; a type without one of its own shows the field contract. */
   const FAMILIES = { text: Text, button: Button, image: Image, video: Video, icon: Icon, shape: Shape, gallery: Gallery, ribbon: Ribbon, calendar: Calendar, form: Form, faq: Faq, timeline: Timeline, quote: Quote, stats: Stats, table: Table, share: Share, contact: Contact, privacy: Privacy, terms: Terms, countdown: Countdown, audio: Audio, collection: Collection, product: Product, cart: Cart, checkout: Checkout };
   const Family = $derived(FAMILIES[selectedBlock.type] ?? Fields);
@@ -90,7 +92,7 @@
   const NONE_PINNED = new Set();
   /** The settings that leave their areas: those in Pinned while Pinned is drawn, none while the search stands first. */
   const areaAway = $derived(pinnedShown ? pinnedIds : NONE_PINNED);
-  /** The selected block's designs, drawn as the first rows of Style; the calendar draws its own three in its family. */
+  /** The selected block's designs, drawn as the first rows of Design; the calendar draws its own two in its family. */
   const designs = $derived(selectedBlock.type === 'calendar' ? null : blockDesigns(selectedBlock.type, ed.pluginBlocks));
   /** Every setting the selected block can show in Pinned now, each as its row there. */
   function quickItemsAvailable() {
@@ -100,8 +102,6 @@
       items.push({ id: 'design', label: ta('calendar.design'), tip: ta('tip.calendar.design'), kind: 'open', value: ta(calDesign(b.props.design).labelKey), picture: calendarDesignSource({}).picture(calDesign(b.props.design).id), run: ed.openDesignPicker,
         current: calDesign(b.props.design).id, designs: () => pictureList(calendarDesignSource({})), pick: (id) => ed.setCalendarDesign(id),
         own: calDesign(b.props.design).id !== 'plain', reset: () => ed.setCalendarDesign('plain') });
-      items.push({ id: 'phoneView', label: ta('calendar.phoneView'), tip: ta('tip.calendar.phoneView'), kind: 'open', value: ta(calPhoneDesignDef(calPhoneView(b.props), b.props).labelKey), picture: calendarDesignSource({ mode: 'phone' }).picture(calPhoneView(b.props)), run: ed.openPhonePicker,
-        own: b.props.phoneView != null || b.props.phoneDesign != null, reset: () => ed.setBlockProps('phoneView', { phoneView: undefined, phoneDesign: undefined }) });
       items.push({ id: 'card', label: ta('calendar.card'), tip: ta('tip.calendar.card'), kind: 'open', value: ta(calCardDesignDef(calCardDesign(b.props)).labelKey), picture: calendarDesignSource({ mode: 'card' }).picture(calCardDesign(b.props)), run: ed.openCardPicker,
         own: b.props.card != null, reset: () => setBlockProp('card', undefined) });
       if (['list', 'cards', 'agenda'].includes(calView(b.props))) {
@@ -121,9 +121,6 @@
           : [['wrap', ta('quick.fit.wrap'), ta('tip.fit.wrap')], ...(designWidth() || b.fit === 'shrink' ? [['shrink', ta('quick.fit.shrink'), ta('tip.fit.shrink')]] : []), ['both', ta('quick.fit.both'), ta('tip.fit.both')]],
         set: (v) => setBlockFit(v) });
     }
-    const hidden0 = ed.blockStarts(b.type, 'hideMobile');
-    items.push({ id: 'phone', label: ta('lbl.hideMobile'), tip: ta('tip.hideMobile'), kind: 'switch', value: Boolean(b.hideMobile), set: (on) => setBlockHideMobile(on),
-      own: Boolean(b.hideMobile) !== hidden0, reset: () => setBlockHideMobile(hidden0) });
     const p = b.props;
     /** A prop's own value against its standard, as the group of its row in its area counts it (menu/groups.js), and the way back to it. */
     const standard = (key, value) => ({ own: p[key] !== undefined && JSON.stringify(p[key]) !== JSON.stringify(value), reset: () => setBlockProp(key, value) });
@@ -131,10 +128,6 @@
     if (designs) items.push({ id: 'design', label: ta('lbl.design'), tip: ta('tip.picker.design'), kind: 'open', value: designs.name(designs.read(p)), picture: designs.picture?.(designs.read(p)) ?? '', run: ed.openBlockDesignPicker,
       current: designs.read(p), designs: () => pictureList(designs), pick: (id) => setBlockProp(designs.prop, id),
       own: designs.read(p) !== designs.read({}), reset: () => setBlockProp(designs.prop, undefined) });
-    // A block with a phone design can pin its row too, which opens the phone design picker.
-    if (designs?.phone) items.push({ id: 'phoneDesign', label: ta('lbl.phoneDesign'), tip: ta('tip.picker.phoneDesign'), kind: 'open', value: phoneDesignName(designs, p),
-      picture: (phoneDesignOf(designs, p) === SAME_DESIGN ? designs.picture?.(designs.read(p)) : designs.phonePicture?.(phoneDesignOf(designs, p))) ?? '', run: ed.openBlockPhonePicker,
-      own: p.phoneDesign !== undefined, reset: () => setBlockProp('phoneDesign', undefined) });
     if (b.type === 'text') {
       items.push({ id: 'align', label: ta('lbl.align'), tip: ta('tip.text.align'), kind: 'choice', value: p.align ?? 'left',
         options: [['left', ta('common.left')], ['center', ta('common.center')], ['right', ta('common.right')]], set: (v) => setBlockProp('align', v),
@@ -168,7 +161,7 @@
       }
     } else if (b.type === 'shape') {
       items.push({ id: 'shapeColor', label: ta('lbl.color'), tip: ta('tip.shape.color'), kind: 'color', value: p.color ?? 'accent', set: (v) => setBlockProp('color', v), ...standard('color', 'accent') });
-      // The thickness only where the shape draws a stroke, as in Style.
+      // The thickness only where the shape draws a stroke, as in Design.
       if (['line', 'arrow'].includes(p.kind) || (['circle', 'rect'].includes(p.kind) && !p.fill)) items.push({ id: 'thickness', label: ta('lbl.thickness'), tip: ta('tip.shape.thickness'), kind: 'number', unit: 'px', min: 1, max: 40, value: p.thickness ?? 2, set: (v) => setBlockProp('thickness', Math.max(1, Math.min(40, Number(v) || 2))), ...standard('thickness', 2) });
     } else if (b.type === 'table') {
       items.push({ id: 'tableLines', label: ta('lbl.tableLines'), tip: ta('tip.table.lines'), kind: 'choice', value: p.lines ?? 'rows',
@@ -202,21 +195,37 @@
     return items;
   }
 
-  /* With the focus in the menu and not in a field, 1, 2 and 3 choose Content, Style and Placement, and / goes to the menu's search field. */
+  /** Whether the phone's settings stand in the tabs' place: for this block, and never in a small window of one group. */
+  const phone = $derived(!only && phoneOpen(selectedBlock));
+  const searching = $derived(Boolean(query.trim()));
+  let rootEl;
+  /** The phone's settings opened from their row, read from the top, the focus on their first setting. */
+  async function openPhone() {
+    menu.phoneFor = selectedBlock.blockId;
+    menu.query = '';
+    await tick();
+    const scroller = rootEl?.querySelector('.settings-scroll');
+    if (scroller) scroller.scrollTop = 0;
+    rootEl?.querySelector('.emenu-phone [role="switch"]')?.focus({ preventScroll: true });
+  }
+  /** The phone's settings are left with the menu they stand in, unless it is drawn anew in another place. */
+  $effect(() => () => {
+    if (!untrack(() => only)) tick().then(() => { if (!document.querySelector('.emenu-root.whole')) menu.phoneFor = null; });
+  });
+  /* With the focus in the menu and not in a field, 1, 2 and 3 choose Content, Design and Placement, and / goes to the menu's search field. */
   function menuKeys(event) {
     const t = event.target;
     if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const root = event.currentTarget;
-    if (['1', '2', '3'].includes(event.key)) {
+    if (['1', '2', '3'].includes(event.key) && !phone) {
       event.preventDefault();
       chooseArea(MENU_AREAS[Number(event.key) - 1], root.closest('.block-menu') ?? root.closest('.panel-body'));
       return;
     }
     if (event.key === '/') {
       event.preventDefault();
-      // The field stands over the menu, outside what hears the keys.
-      const field = (root.closest('.block-menu') ?? root.closest('.panel-body'))?.querySelector('.menu-search input');
+      const field = root.querySelector('.menu-search input');
       field?.focus();
       field?.select();
     }
@@ -224,16 +233,15 @@
 </script>
 
 <!-- svelte-ignore a11y_no_static_element_interactions -->
-<div class="emenu-root" onkeydown={menuKeys}>
+<div class="emenu-root" class:whole={!only} onkeydown={menuKeys} bind:this={rootEl}>
 
 {#snippet menuContent()}
   <Family area="content" />
 {/snippet}
 {#snippet menuStyle()}
   {#if designs}
-    <!-- The block's looks, each a row that opens its picker; a design other than the block's first, or a phone design, is its own -->
+    <!-- The block's looks, a row that opens the picker; a design other than the block's first is its own -->
     <Setting pin="design" own={designs.read(selectedBlock.props) !== designs.read({})} reset={() => setBlockProp(designs.prop, undefined)}><DesignRow /></Setting>
-    {#if designs.phone}<Setting pin="phoneDesign" own={selectedBlock.props.phoneDesign !== undefined} reset={() => setBlockProp('phoneDesign', undefined)}><DesignRow phone /></Setting>{/if}
   {/if}
   <Family area="style" />
   <MotionFold />
@@ -241,6 +249,8 @@
 {#snippet menuPlacement()}
   <Placement />
 {/snippet}
+
+{#snippet foundPhone()}<section class="emenu-col emenu-area" data-area="phone"><p class="emenu-title">{ta('settings.phone.word')}</p><PhoneSettings /><p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
 
 {#snippet pinnedPart()}
   {#if pinnedShown && pinnedItems.length}
@@ -303,26 +313,36 @@
       </div>
     </CapScope>
   </PinScope>
-{:else if query.trim()}
-  <!-- The search: a copy of the three areas narrowed to what matches (menu-search.js), each saying when nothing in it matches -->
+{:else}
+{#snippet found()}
+  <!-- The search: a copy of the three areas and the phone's settings narrowed to what matches (menu-search.js), an area saying when nothing in it matches -->
   {#snippet foundContent()}<section class="emenu-col" data-area="content"><p class="emenu-title">{ta('props.tabContent')}</p>{@render menuContent()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
   {#snippet foundStyle()}<section class="emenu-col" data-area="style"><p class="emenu-title">{ta('props.tabStyle')}</p>{@render menuStyle()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
   {#snippet foundPlacement()}<section class="emenu-col" data-area="placement"><p class="emenu-title">{ta('props.tabPlacement')}</p>{@render menuPlacement()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
-  <div class="emenu-cols emenu-search" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
+  <div class="emenu-cols emenu-search" id="emenu-tab-body" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
     <PinScope away={() => NONE_PINNED} pins={pinnedShown}>
       <!-- Every capability stands in the search's copy, so a setting in one the block has not taken is found where it stands (ADR-0031) -->
       <CapScope forced={() => true}>
-        {@render foundContent()}{@render foundStyle()}{@render foundPlacement()}
+        {@render foundContent()}{@render foundStyle()}{@render foundPlacement()}{@render foundPhone()}
       </CapScope>
     </PinScope>
   </div>
-{:else}
-  <!-- Pinned stands outside the scope that takes its settings out of the areas; every area is drawn, so a tab whose area holds nothing for this block is left out. -->
-  {@render pinnedPart()}
-  <AreaTabs tabs={AREA_TABS} of={selectedBlock.blockId} reread={[areaAway, menu.capAddPref]}>
+{/snippet}
+<!-- Pinned stands outside the scope that takes its settings out of the areas; every area is drawn, so a tab whose area holds nothing for this block is left out. -->
+<AreaTabs tabs={AREA_TABS} of={selectedBlock.blockId} reread={[areaAway, menu.capAddPref]} {query} whole={phone ? 'phone' : ''} {found} above={pinnedPart}>
+  {#if phone}
+    <!-- Everything the block has for the phone, narrowed to what is searched for -->
+    {#key searching}
+      <div class="emenu-cols emenu-stack emenu-tabbed emenu-phone" class:emenu-search={searching} {@attach searching && menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
+        <PinScope away={() => NONE_PINNED} pins={false}>{@render foundPhone()}</PinScope>
+      </div>
+    {/key}
+  {:else}
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="content" title={ta('props.tabContent')} adds>{@render menuContent()}</MenuArea></PinScope>
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="style" title={ta('props.tabStyle')} adds>{@render menuStyle()}</MenuArea></PinScope>
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="placement" title={ta('props.tabPlacement')} adds>{@render menuPlacement()}</MenuArea></PinScope>
-  </AreaTabs>
+  {/if}
+</AreaTabs>
+{#if !phone && !searching}<PhoneRow onopen={openPhone} />{/if}
 {/if}
 </div>

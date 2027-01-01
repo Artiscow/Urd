@@ -47,7 +47,7 @@
 
   /* «Text size» scales the chrome here and the page by its own scale; a help card on the body by the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .layout-at, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .layout-at, .phone-scope, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
     :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel, .sheet) *) {
       zoom: var(--urd-text-size, 1);
@@ -698,10 +698,13 @@
   }
 
   /* The settings of the selection stand in a column as wide as a panel's */
-  .tablet-layout .sheet.from-bottom > .column-head,
-  .tablet-layout .sheet.from-bottom > .sheet-body > * {
+  .tablet-layout .sheet.from-bottom > .column-head {
     box-sizing: border-box;
     width: 100%;
+    max-width: 360px;
+  }
+
+  .tablet-layout .sheet.from-bottom > .settings-panel :is(.emenu-top > *, .settings-groups > *, .phone-row > *) {
     max-width: 360px;
   }
 
@@ -803,6 +806,15 @@
     min-height: 0;
   }
 
+  /* The page with the line over it */
+  .page-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    min-height: 0;
+  }
+
   /* The page's room in the stage, beside the live phone and the blocks' order; the status line stands at its foot */
   .page-room {
     position: relative;
@@ -826,16 +838,6 @@
   .settings-dock > .panel.settings-place {
     border: 0;
     border-left: 1px solid var(--urd-wash-2);
-  }
-
-  .panel.settings-place > .settings-body {
-    flex: 1;
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
-  }
-
-  .settings-rows {
-    padding: 0 0.6rem 0.9rem 1rem;
   }
 
   /* The head reaches over the panel's own room, its name in line with the rows */
@@ -1034,9 +1036,50 @@
     display: none;
   }
 
-  /* The areas' tabs over the one in view, its own heading left out since the tab names it */
-  .emenu-tabs {
-    margin-bottom: 0.6rem;
+  /* The settings of what is selected, from top to foot: the tabs and the search, the groups scrolling, and the «Phone» row */
+  .settings-panel {
+    --settings-pad: 12px;
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 0;
+    min-height: 0;
+  }
+
+  .sheet > .settings-panel {
+    --settings-pad: 14px;
+  }
+
+  .emenu-root.whole {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .emenu-top {
+    flex: none;
+    display: grid;
+    gap: 8px;
+    padding: 4px var(--settings-pad) 8px;
+  }
+
+  .emenu-top > .menu-search {
+    max-width: none;
+  }
+
+  .settings-scroll {
+    flex: 1;
+    scrollbar-width: thin;
+    scrollbar-gutter: stable;
+  }
+
+  .settings-groups {
+    padding: 4px max(0px, var(--settings-pad) - var(--settings-bar, 0px)) 16px var(--settings-pad);
+  }
+
+  .emenu-phone .emenu-title {
+    display: none;
   }
 
   .emenu-tabbed .emenu-head .emenu-head-name {
@@ -1216,12 +1259,13 @@
   .cap-names {
     display: grid;
     justify-items: start;
-    gap: 0.15rem;
     margin-top: 0.4rem;
+    padding-left: 8px;
   }
 
   .cap-names > .cap-placed {
     justify-self: stretch;
+    margin-left: -8px;
   }
 
   /* Icons in an area's heading: each capability's drawing, pressed while it is in use. */
@@ -1396,12 +1440,6 @@
     padding: 0.7rem 0.8rem 0.9rem;
     overflow-y: auto;
     min-height: 0;
-  }
-
-  .card-handle + .block-menu-body {
-    padding: 0 0.6rem 0.9rem 1rem;
-    scrollbar-gutter: stable;
-    scrollbar-width: thin;
   }
 
   .panel-body button:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {

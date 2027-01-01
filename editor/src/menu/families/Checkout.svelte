@@ -1,5 +1,5 @@
 <script>
-  /* The checkout block in the element menu: its Content and Style areas.
+  /* The checkout block in the element menu: its Content and Design areas.
      The payment settings (ADR-0028) are one object, written whole through paymentsOf. */
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';

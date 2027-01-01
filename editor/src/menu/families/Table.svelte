@@ -1,5 +1,5 @@
 <script>
-  /* The table block's Content and Style areas in the element menu. */
+  /* The table block's Content and Design areas in the element menu. */
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';

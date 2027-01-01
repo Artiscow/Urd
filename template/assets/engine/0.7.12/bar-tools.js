@@ -57,7 +57,7 @@ const loose = (area, labelKey, icon, when = null) => ({ only: `loose:${area}`, l
 const CONTENT = 'props.tabContent';
 const STYLE = 'props.tabStyle';
 
-/** The groups and loose rows of each block type's Content and Style. */
+/** The groups and loose rows of each block type's Content and Design. */
 export const BAR_GROUPS = {
   audio: [fold('audio-file', 'blocks.audio', 'content', 'file')],
   button: [fold('btn-link', 'group.textLink', 'content', 'link'), fold('btn-colours', 'group.btnColours', 'style', 'palette')],
@@ -114,14 +114,14 @@ export const BAR_GROUPS = {
   video: [loose('content', CONTENT, 'pencil'), fold('video-what', 'blocks.video', 'content', 'film'), fold('video-play', 'group.playback', 'content', 'play'), loose('style', STYLE, 'brush')],
 };
 
-/** The groups a block type not listed has: its Content and Style, each drawn whole. */
+/** The groups a block type not listed has: its Content and Design, each drawn whole. */
 const AREAS = [
   { only: 'area:content', labelKey: CONTENT, area: 'content', icon: 'pencil' },
   { only: 'area:style', labelKey: STYLE, area: 'style', icon: 'brush' },
 ];
 
 /**
- * A block's tools on the bar, in order: its groups drawn now, its design first in Style where it has designs, its motion, and its Placement.
+ * A block's tools on the bar, in order: its groups drawn now, its design first in Design where it has designs, its motion, and its Placement.
  * @param {string} type The block's type
  * @param {{ designs?: boolean, block?: object }} [opts] Whether the block has designs, which opens the design picker, and the block, whose state decides the groups drawn in some states only
  * @returns {Array<{ only: string|null, labelKey: string, area: string, icon: string, design?: boolean }>}
@@ -141,7 +141,7 @@ export function barTools(type, { designs = false, block = null } = {}) {
   ];
 }
 
-/** A section's tools on the bar in its menu's order, Style then Placement, each a group of section/SectionMenu.svelte. */
+/** A section's tools on the bar in its menu's order, Design then Placement, each a group of section/SectionMenu.svelte. */
 export const SECTION_TOOLS = [
   fold('sec-theme', 'lbl.sectionTheme', 'style', 'palette'),
   fold('sec-bg', 'lbl.background', 'style', 'picture'),

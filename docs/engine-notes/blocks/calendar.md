@@ -15,7 +15,7 @@ A source can carry a name and a colour: the name is then the category of everyth
 A view with nothing to show draws a visible empty state, with the owner's own words and icon when set.
 Conventions: "Category: Title" gives category chips with a filter, and a signup link in the description becomes a button.
 
-The look is a design (calendar-designs.js): the plain one draws every view on the theme's colours, and every design exposes its colour slots, an optional edge stripe on its boxes, the sign-up and subscribe buttons as switches, and a style per event field, all set in the Style tab.
+The look is a design (calendar-designs.js): the plain one draws every view on the theme's colours, and every design exposes its colour slots, an optional edge stripe on its boxes, the sign-up and subscribe buttons as switches, and a style per event field, all set in the Design tab.
 Every word a design draws that is not the calendar's own (the labels, the buttons, the words of a time and of a countdown, the texts with a number in them) is rewritten by clicking it in the preview, with the text toolbar, and stored as HTML under `texts`.
 The parser (ics.js) and the design model are loaded on the first render, never in the visitor closure.
 The sources, the view and the count are edited in the Properties panel; the help chip (ADR-0008) explains the conventions.

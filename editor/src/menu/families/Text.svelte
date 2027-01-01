@@ -1,5 +1,5 @@
 <script>
-  /* The text block in the element menu: its Style area, with the alignment, font and size open at its top and the text box as a capability. */
+  /* The text block in the element menu: its Design area, with the alignment, font and size open at its top and the text box as a capability. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import WholeText from '../WholeText.svelte';
@@ -57,7 +57,7 @@
       <BoxStyle />
     {/if}
   {/snippet}
-  <!-- The alignment, the font and the size stand open first in Style, not in a group -->
+  <!-- The alignment, the font and the size stand open first in Design, not in a group -->
   {@render textType()}
   <!-- The box, a capability; with its switch in Pinned the box's own style goes there with it -->
   <AddedGroup id="text-box" group={groupOf('text-box', { box: false, boxStyle: null })}>{@render textBox()}</AddedGroup>

@@ -10,7 +10,7 @@ const from = (names) => Object.fromEntries(Object.entries(names).map(([key, name
 
 /** The capabilities' drawings (menu/capabilities.js) on their cards and in the add list. */
 export const CAP_ICONS = from({
-  play: 'play', notice: 'notice', buttons: 'button', motion: 'motion', box: 'box', phone: 'phoneHidden', phoneOnly: 'phoneOnly',
+  play: 'play', notice: 'notice', buttons: 'button', motion: 'motion', box: 'box', phoneOnly: 'phoneOnly',
   stick: 'stick', link: 'link', decor: 'decor', views: 'calendarList', clock: 'clock', filter: 'filter', signup: 'signup',
   type: 'type', stripes: 'stripes', palette: 'palette',
 });

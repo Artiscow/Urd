@@ -112,12 +112,12 @@ test('the design button opens the small window, a phone\'s design the picker, an
   assert.match(open, /if \(!phone\) \{/);
   assert.match(open, /openBlockTool\(el, section, block, 'look:design'/);
   assert.match(open, /type: 'urd-block-design'/);
-  // lib/only-group.js keeps `look:design` among the Style area's own children: the design row stands first in the area, in no group.
+  // lib/only-group.js keeps `look:design` among the Design area's own children: the design row stands first in the area, in no group.
   const designFirst = /^<Setting pin="design"[\s>]/;
   const menuStyle = firstAfter(read('../editor/src/menu/ElementMenu.svelte'), '{#snippet menuStyle()}');
-  assert.ok(menuStyle.startsWith('{#if designs}'), 'the Style area opens on the block\'s designs');
-  assert.match(firstAfter(menuStyle, '{#if designs}'), designFirst, 'the design row stands first in the Style area');
-  assert.match(firstAfter(read('../editor/src/menu/families/Calendar.svelte'), "{:else if area === 'style'}"), designFirst, 'the calendar\'s design row stands first in its Style area');
+  assert.ok(menuStyle.startsWith('{#if designs}'), 'the Design area opens on the block\'s designs');
+  assert.match(firstAfter(menuStyle, '{#if designs}'), designFirst, 'the design row stands first in the Design area');
+  assert.match(firstAfter(read('../editor/src/menu/families/Calendar.svelte'), "{:else if area === 'style'}"), designFirst, 'the calendar\'s design row stands first in its Design area');
   const only = read('../editor/src/lib/only-group.js');
   assert.match(only, /if \(kind === 'look'\) return child\.matches\(`\[data-pin="\$\{id\}"\]`\);/, 'the small window keeps the design\'s row');
 });
@@ -128,7 +128,7 @@ test('every group on a section\'s bar is a fold of the section\'s menu, and ever
   assert.deepEqual([...folds.keys()].sort(), SECTION_TOOLS.map((t) => t.only.slice(5)).sort());
 });
 
-test('a block\'s bar ends in its motion and its placement, with its design first in Style where it has designs', async () => {
+test('a block\'s bar ends in its motion and its placement, with its design first in Design where it has designs', async () => {
   const tools = barTools('image', { designs: true });
   assert.deepEqual(tools.slice(-2).map((t) => t.only), ['fold:motion', 'area:placement']);
   const design = tools.findIndex((t) => t.design);

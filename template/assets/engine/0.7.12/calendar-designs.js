@@ -1,5 +1,5 @@
 /**
- * The calendar block's designs: the pure model behind the Design picker and the Style tab, and the renderer's look-up, free of the DOM and of ta().
+ * The calendar block's designs: the pure model behind the Design picker and the Design tab, and the renderer's look-up, free of the DOM and of ta().
  * Notes: docs/engine-notes/calendar-designs.md (Urd repository).
  */
 
@@ -8,7 +8,7 @@ import { isSafeHref, resolveLink } from './nav-model.js';
 /** The data views a design can stand on; `null` on a design means the block's own `view`. */
 export const CAL_VIEWS = ['list', 'cards', 'month', 'agenda', 'next', 'week', 'day', 'year'];
 
-/** The event fields whose look the owner can set per block (the Style tab's field styles). */
+/** The event fields whose look the owner can set per block (the Design tab's field styles). */
 export const CAL_FIELDS = ['title', 'date', 'time', 'place', 'description', 'category', 'number'];
 
 /**

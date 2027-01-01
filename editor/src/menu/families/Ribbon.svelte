@@ -1,5 +1,5 @@
 <script>
-  /* The ribbon block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
+  /* The ribbon block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import Tile from '../../lib/kit/Tile.svelte';

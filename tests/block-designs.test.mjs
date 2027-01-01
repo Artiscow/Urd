@@ -59,7 +59,7 @@ test('every design has its picture', () => {
   }
 });
 
-test('every block with designs opens the picker from the design row the menu draws first in Style, and no family draws one of its own', () => {
+test('every block with designs opens the picker from the design row the menu draws first in Design, and no family draws one of its own', () => {
   // The row itself, per block type and width, is checked in tests/menu-render.test.mjs.
   const menu = readFileSync(new URL('../editor/src/menu/ElementMenu.svelte', import.meta.url), 'utf8');
   assert.match(menu, /\{#snippet menuStyle\(\)\}\s*\{#if designs\}\s*(?:<!--[^>]*-->\s*)?<Setting pin="design"[\s\S]*?><DesignRow \/><\/Setting>/);
@@ -115,14 +115,14 @@ test('the preview page keeps a block at its real width and fills the pane with i
   assert.equal(designPreviewFrame({ layout: { contentWidth: 1100, gutter: 6 } }, 100, 'full').width, 1440);
 });
 
-test('the blocks with a phone design: each keeps its design in the prop its catalogue names, has a picture of every design at a phone\'s width, and opens its phone picker from a row under its design', () => {
+test('the blocks with a phone design: each keeps its design in the prop its catalogue names, has a picture of every design at a phone\'s width, and opens its phone picker from a row in the phone\'s settings', () => {
   assert.deepEqual(PHONE_DESIGN_TYPES, ['contact', 'gallery', 'stats', 'collection', 'privacy', 'terms']);
   for (const type of PHONE_DESIGN_TYPES) {
     assert.equal(PHONE_DESIGNS[type], BLOCK_DESIGNS[type].prop, `${type}: the phone design stands in for its design`);
     assert.deepEqual([...phoneDesignIds(type)].sort(), [...BLOCK_DESIGNS[type].ids].sort(), `${type}: a phone design names one of the block's own designs`);
     for (const id of BLOCK_DESIGNS[type].ids) assert.ok(existsSync(new URL(designPhonePicture(type, id), PICTURES)), designPhonePicture(type, id));
   }
-  assert.match(readFileSync(new URL('../editor/src/menu/ElementMenu.svelte', import.meta.url), 'utf8'), /<Setting pin="design"[\s\S]*?><DesignRow \/><\/Setting>\s*\{#if designs\.phone\}<Setting pin="phoneDesign"[\s\S]*?><DesignRow phone \/><\/Setting>\{\/if\}/);
+  assert.match(readFileSync(new URL('../editor/src/menu/PhoneSettings.svelte', import.meta.url), 'utf8'), /\{:else if designs\?\.phone\}\s*<Setting [^\n]*><DesignRow phone \/><\/Setting>/);
   for (const [lang, strings] of Object.entries(DICTS)) {
     for (const key of ['lbl.phoneDesign', 'tip.picker.phoneDesign', 'picker.phoneTitle', 'picker.phoneSame', 'picker.phoneSameShort', 'picker.phoneSameAbout', 'canvas.blockPhoneDesign']) assert.ok(strings[key], `${lang} ${key}`);
   }

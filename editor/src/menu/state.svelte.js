@@ -20,8 +20,10 @@ export const menu = $state({
   capListPref: 'list',
   /** How a capability is added: `folded` in a column of names, from the menu's `head`, or by `chips`, a `button` or `icons`. */
   capAddPref: 'folded',
-  /** The area in view, for the session. */
+  /** The tab chosen, for the session, so another block opens at the same one. */
   tab: 'content',
+  /** The block whose phone settings stand open in place of its tabs, by its id, or null. */
+  phoneFor: null,
   /** The left edge the admin's own panels leave free for the floating menu. */
   min: 8,
   /** What stands in the settings' search. */
@@ -29,6 +31,11 @@ export const menu = $state({
   /** Where the owner dragged the floating menu, kept for the session; null = beside the block (lib/menu-place.js). */
   place: null,
 });
+
+/** Whether a block's phone settings stand open. */
+export function phoneOpen(block) {
+  return menu.phoneFor !== null && menu.phoneFor === block?.blockId;
+}
 
 /** The room the menu has from the preview frame's left edge, so it never lies over the panels. */
 export function measureMenuRoom(left) {
@@ -43,6 +50,7 @@ export const MENU_AREAS = ['content', 'style', 'placement'];
  */
 export function chooseArea(area, root = null) {
   if (!MENU_AREAS.includes(area)) return;
+  menu.phoneFor = null;
   menu.tab = area;
   // The area is drawn once its tab is chosen, so it is found on the next frame.
   requestAnimationFrame(() => {

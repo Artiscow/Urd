@@ -1799,7 +1799,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   --urd-line-in: -4px;
 }
 
-/* By area: the tools in three joined clusters, Content, Style and Placement, each its own shade of the accent */
+/* By area: the tools in three joined clusters, Content, Design and Placement, each its own shade of the accent */
 .urd-preview .urd-bar-areas .urd-bar-body {
   gap: 6px;
 }
@@ -1919,7 +1919,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   background: var(--urd-admin-danger-hover, #7a222a);
 }
 
-/* Areas apart: one capsule, a line between Content, Style and Placement */
+/* Areas apart: one capsule, a line between Content, Design and Placement */
 .urd-preview .urd-bar-capsule-areas .urd-bar-cluster + .urd-bar-cluster {
   margin-left: 4px;
   padding-left: 4px;

@@ -168,6 +168,7 @@
 
 <Piece name="Link" from="lib/kit/Link.svelte">
   <State name="An act"><span><Link>Reset group</Link></span></State>
+  <State name="On a line of its own"><span><Link plain icon={ICONS.plus}>Motion</Link></span></State>
   <State name="To another place"><span><Link href="#controls-link">Site › Legal</Link></span></State>
 </Piece>
 

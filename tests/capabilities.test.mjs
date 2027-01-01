@@ -45,8 +45,6 @@ const fresh = (type = 'text') => ({ blockId: 'b1', sectionId: 's1', type, props:
 const IN_USE = {
   'text-box': (b) => { b.props.box = true; b.props.boxStyle = { shadow: 'soft' }; },
   motion: (b) => { b.animation = { type: 'fade-in', props: {} }; b.hover = { type: 'lift' }; },
-  phone: (b) => { b.hideMobile = true; },
-  phoneOnly: (b) => { b.hideDesktop = true; },
   sticky: (b) => { b.sticky = { offset: 16, until: null }; },
   'link-target': (b) => { b.anchor = 'priser'; },
   decor: (b) => { b.decor = true; },
@@ -93,10 +91,10 @@ test('the way back takes every capability out of use, and adding a switch-like o
       assert.equal(cap.inUse(block, ed), true, `${cap.id}: adding it puts it in use`);
     }
   }
-  // A shape starts hidden on phones and as decor: adding those switches them on, which they already are, so the shape stays as it was, and taking them back keeps it so.
+  // A shape starts as decor: adding it switches it on, which it already is, so the shape stays as it was, and taking it back keeps it so.
   const shape = { ...fresh('shape'), decor: true, hideMobile: true };
   const ed = standIn(shape);
-  for (const [id, flag] of [['phone', 'hideMobile'], ['decor', 'decor']]) {
+  for (const [id, flag] of [['decor', 'decor']]) {
     assert.equal(capability(id).inUse(shape, ed), false, `${id}: a new shape holds its standard`);
     capability(id).add(ed, shape);
     assert.equal(shape[flag], true, `${id}: adding it switches it on, as the list says`);

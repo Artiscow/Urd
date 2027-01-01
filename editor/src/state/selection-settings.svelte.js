@@ -6,7 +6,6 @@ import { ta } from '$engine/i18n.js';
 import { pressThenHome } from '../lib/focus-home.js';
 import { holdFocus } from '../lib/keep-focus.js';
 import { settingsPlace } from '../lib/layout.js';
-import { blocksState } from './blocks.svelte.js';
 import { layoutState } from './layout.svelte.js';
 import { pageState } from './page.svelte.js';
 import { shellState } from './shell.svelte.js';
@@ -133,11 +132,6 @@ export const selectionSettings = {
   get settingsInPanel() { return inPanel; },
   get settingsStanding() { return standing; },
   get settingsFolded() { return folded; },
-  /** The name over the settings: the block's kind, the section's, or the settings' own with nothing selected. */
-  get settingsName() {
-    if (pageState.selectedBlock) return blocksState.BLOCK_LABELS[pageState.selectedBlock.type] ?? pageState.selectedBlock.type;
-    return pageState.activeSectionId ? ta('lbl.section') : ta('panel.properties');
-  },
   /** What the settings are of, the key their scroll is kept under in every form; null with nothing selected. */
   get settingsOf() { return pageState.selectedBlock ? `menu:${pageState.selectedBlock.blockId}` : pageState.activeSectionId ? `menu:section:${pageState.activeSectionId}` : null; },
   get selectionPlace() { return choice; },

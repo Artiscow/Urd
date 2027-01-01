@@ -283,7 +283,7 @@
       <span class="pp-num">{numbers.get(r.id)}</span>
       <span class="pp-name">{nameOf(block)}</span>
       {#if r.level === 0 && cellsMark(block)}<span class="pp-cells" data-tip={ta('lbl.phoneWidth')}>{cellsMark(block)}</span>{/if}
-      {#if block.hideDesktop}<span class="pp-flag" role="img" data-tip={ta('cap.phoneOnly')} aria-label={ta('cap.phoneOnly')}>{@html CAP_ICONS.phoneOnly}</span>{/if}
+      {#if block.hideDesktop}<span class="pp-flag" role="img" data-tip={ta('lbl.phoneOnly')} aria-label={ta('lbl.phoneOnly')}>{@html CAP_ICONS.phoneOnly}</span>{/if}
       <span class="pp-ways">
         <!-- A block alone, or a block of a column the rule reads whole, can hold a place of its own; a block of the owner's stack reads where its stack does -->
         {#if (r.level === 0 || r.kind === 'column') && !setup.list && hasPhonePlace(block, section.blocks, setup)}

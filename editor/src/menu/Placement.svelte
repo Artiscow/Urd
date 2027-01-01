@@ -8,10 +8,8 @@
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
-  import IconButton from '../lib/kit/IconButton.svelte';
   import NumberRow from '../lib/kit/NumberRow.svelte';
   import NumberField from '../lib/kit/NumberField.svelte';
-  import Row from '../lib/kit/Row.svelte';
   import SubHeading from '../lib/kit/SubHeading.svelte';
   import FitMin from './FitMin.svelte';
   import SizeBounds from './SizeBounds.svelte';
@@ -21,13 +19,11 @@
   import { DOCK_OPTIONS } from './options.js';
   import AnchorField from '../lib/AnchorField.svelte';
   import { blockWords } from '$engine/anchor-model.js';
-  import { stackOrder, phoneSetupOf } from '$engine/phone-order.js';
-  import { phonePlaceKeeping, hasPhonePlace, phoneStackOf, flowing, phoneSideCells, phoneHasMiddle } from '$engine/phone-moves.js';
   import { adminIcon } from '$engine/admin-icons.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const sections = $derived(ed.sections);
-  const { setBlockAnchor, mutateBlock, setBlockFrame, setBlockFit, setBlockSize, setBlockPhoneSize, setBlockHeightMode, setBlockHeightAlign, canStretch, designWidth, setStickyPhone, setBlockPhonePlace, setBlockPhoneCells, setBlockPhoneHeight, resetPhoneWords, handlePhoneUnpin } = ed;
+  const { setBlockAnchor, mutateBlock, setBlockFrame, setBlockFit, setBlockSize, setBlockHeightMode, setBlockHeightAlign, canStretch, designWidth } = ed;
   /** The frame's numbers as their fields show them. */
   const FRAME_NUMBERS = [
     { key: 'x', letter: 'X', unit: '%', step: 0.5, decimals: 2, tip: 'tip.frame.x' },
@@ -45,53 +41,6 @@
       for (const key of Object.keys(next)) if (next[key] === undefined) delete next[key];
       b.sticky = next;
     });
-  }
-
-  /** The selected block's section, read again after every change and every undo, so its phone order follows. */
-  const blockSection = $derived.by(() => {
-    void ed.edits;
-    void ed.restores;
-    const found = ed.sections.find((s) => s.id === selectedBlock?.sectionId);
-    return found ? { ...found, blocks: found.blocks.slice() } : null;
-  });
-  const phoneSetup = $derived(blockSection ? phoneSetupOf(blockSection) : null);
-  /** The section's flowing blocks in the phone's order: a block placed by hand stands on rows of its own. */
-  const phoneFlow = $derived(blockSection ? stackOrder(blockSection.blocks, phoneSetup).filter(flowing) : []);
-  /** The stack of the owner's the block stands in (phone-moves.js), or null. */
-  const phoneStack = $derived(blockSection ? phoneStackOf(blockSection.blocks, phoneSetup, selectedBlock.blockId) : null);
-  /** Whether a place of the block's own counts: not in a custom order, nor for a block inside a stack, which reads where its stack's first block puts it. */
-  const phonePlaceCounts = $derived(Boolean(phoneSetup) && !phoneSetup.list && (!phoneStack || phoneStack[0] === selectedBlock.blockId));
-  /** The block's exception in the phone order, where it holds: '' where it follows the section's rule. */
-  const phoneSide = $derived.by(() => {
-    const block = blockSection?.blocks.find((b) => b.id === selectedBlock.blockId);
-    if (!block || !hasPhonePlace(block, blockSection.blocks, phoneSetup)) return '';
-    return typeof block.phonePlace.before === 'string' ? 'before' : 'after';
-  });
-  /** The other flowing blocks it can stand before or after, in the phone's order, each named by its kind and its first words; its own stack's are left out. */
-  const phoneNeighbours = $derived(phoneFlow.filter((b) => b.id !== selectedBlock.blockId && !phoneStack?.includes(b.id)).map((b) => {
-    const words = blockWords(b);
-    return [b.id, words ? `${ed.blockLabel(b.type)}: ${words}` : ed.blockLabel(b.type)];
-  }));
-  /** Before or after: next to the block beside it, so nothing moves where that can be (phonePlaceKeeping), until another block is picked. */
-  function pickPhoneSide(side) {
-    if (!side) {
-      setBlockPhonePlace(null);
-      return;
-    }
-    const place = blockSection ? phonePlaceKeeping(blockSection.blocks, phoneSetup, selectedBlock.blockId, side) : null;
-    if (place) setBlockPhonePlace(place);
-  }
-
-  /** Where in the phone's width a block in cells stands: at the left edge, in the middle or at the right edge, or '' where its cells stand elsewhere in the eight. */
-  function phoneSideOf(cells) {
-    if (!cells) return '';
-    if (cells.col === 1) return 'left';
-    if (cells.col + cells.cols - 1 === 8) return 'right';
-    return cells.col === phoneSideCells(cells.cols, 'middle').col ? 'middle' : '';
-  }
-  /** The cells for a width and a side (phoneSideCells): the full row writes none. */
-  function phoneCellsFor(cols, side) {
-    return cols >= 8 ? null : phoneSideCells(cols, side);
   }
 
   /** The pinning's «Release» options: the block's own section and the sections after it. */
@@ -113,17 +62,6 @@
       value={Math.round(blockSize(selectedBlock) * 100)} unit="%"
       oninput={(v) => setBlockSize(v / 100)} onchange={ed.endSizeGesture} />
     {#snippet more()}<SizeBounds />{/snippet}
-  </Setting>
-  <!-- Its own size on the phone (ADR-0019): as on the desktop, or its own, starting at the desktop's size -->
-  <Setting own={selectedBlock.phoneSize !== undefined} reset={() => setBlockPhoneSize(undefined)}>
-    <ChoiceRow label={ta('lbl.phoneSize')} title={ta('tip.phoneSize')} value={selectedBlock.phoneSize === undefined ? 'desktop' : 'own'}
-      options={[['desktop', ta('opt.phoneSize.desktop')], ['own', ta('opt.phoneSize.own')]]}
-      onchange={(v) => setBlockPhoneSize(v === 'own' ? blockSize(selectedBlock) : undefined)} />
-    {#if selectedBlock.phoneSize !== undefined}
-      <SliderRow label={ta('lbl.scale')} min={Math.round(sizeRange(selectedBlock).min * 100)} max={Math.round(sizeRange(selectedBlock).max * 100)} step={Math.round(SIZE.step * 100)}
-        value={Math.round(selectedBlock.phoneSize * 100)} unit="%"
-        oninput={(v) => setBlockPhoneSize(v / 100)} />
-    {/if}
   </Setting>
 {/snippet}
 {#snippet menuFit()}
@@ -152,10 +90,6 @@
             options={[['scroll', ta('opt.sticky.modeScroll')], ['screen', ta('opt.sticky.modeScreen')]]}
             onchange={(v) => setSticky({ mode: v })} />
         </Setting>
-        <!-- Pinning while scrolling on the phone too, directly under the choice it belongs to; a block docked to the screen docks on every screen -->
-        {#if (selectedBlock.sticky.mode ?? 'scroll') === 'scroll'}
-          <SwitchRow label={ta('lbl.stickyPhone')} title={ta('tip.stickyPhone')} checked={selectedBlock.sticky.phone === true} onchange={(on) => setStickyPhone(on)} />
-        {/if}
         <!-- The offset applies only to the edges the block is docked to, so with both axes centred it has no effect and is hidden. -->
         {#if selectedBlock.sticky.mode !== 'screen' || (selectedBlock.sticky.dock ?? 'bottom-right') !== 'middle-center'}
           <Setting own={(selectedBlock.sticky.offset ?? 16) !== 16} reset={() => setSticky({ offset: 16 })}>
@@ -188,54 +122,6 @@
       <NumberField wide {letter} {icon} {unit} {step} {decimals} {min} label={ta(`frame.${key}`)} title={ta(tip)} value={selectedBlock.frame[key] ?? none} onchange={(v) => setBlockFrame(key, v)} />
     {/each}
   </div>
-  <!-- The phone: a block flows in the reading order as on desktop, or is pinned to its own place in the row grid (ADR-0019), which the crossed pin unpins -->
-  {@const held = selectedBlock.mobileRow !== null}
-  <Setting>
-    <Row label={ta('lbl.phonePlacement')} strong={held} value={held ? ta('menu.phoneRow', { n: selectedBlock.mobileRow + 1 }) : ta('menu.followsDesktop', { v: ta('menu.phoneFlow') })}>
-      {#snippet end()}{#if held}<IconButton quiet icon={ICONS.unpin} label={ta('phone.unpin')} onclick={() => handlePhoneUnpin({ sectionId: selectedBlock.sectionId, blockId: selectedBlock.blockId })} />{/if}{/snippet}
-    </Row>
-  </Setting>
-  <!-- Its words on the phone: the desktop's, or its own, written in the phone view (ADR-0033), with the way back to the desktop's -->
-  {#if selectedBlock.phoneWordsAble}
-    <Setting own={Boolean(selectedBlock.phoneWords)} reset={() => resetPhoneWords(selectedBlock.sectionId, selectedBlock.blockId)}>
-      <Row label={ta('lbl.phoneWords')} title={ta('tip.phoneWords')} value={ta(selectedBlock.phoneWords ? 'opt.phoneWords.own' : 'opt.phoneWords.desktop')} backLabel={ta('tip.phoneWordsReset')} />
-    </Setting>
-  {/if}
-  <!-- Its width on the phone: the whole row, or cells beside the blocks before it (migrate.js phoneCells), and where in the row it stands -->
-  {#if !selectedBlock.hideMobile && selectedBlock.mobileRow === null}
-    <Setting own={Boolean(selectedBlock.phoneCells)} reset={() => setBlockPhoneCells(null)}>
-      <ChoiceRow label={ta('lbl.phoneWidth')} title={ta('tip.phoneWidth')} value={String(selectedBlock.phoneCells?.cols ?? 8)}
-        options={[8, 6, 4, 2].map((n) => [String(n), ta(`opt.phoneWidth.${n}`)])}
-        onchange={(v) => setBlockPhoneCells(phoneCellsFor(Number(v), phoneSideOf(selectedBlock.phoneCells) || 'left'))} />
-      {#if selectedBlock.phoneCells}
-        <ChoiceRow label={ta('lbl.phoneSide')} title={ta('tip.phoneSide')} value={phoneSideOf(selectedBlock.phoneCells)}
-          options={[['left', ta('opt.phoneSide.left')], ...(phoneHasMiddle(selectedBlock.phoneCells.cols) ? [['middle', ta('opt.phoneSide.middle')]] : []), ['right', ta('opt.phoneSide.right')]]}
-          onchange={(v) => setBlockPhoneCells(phoneCellsFor(selectedBlock.phoneCells.cols, v))} />
-      {/if}
-    </Setting>
-    <!-- Its own height on the phone: its words' or its desktop height, or one of its own that words still grow past -->
-    <Setting own={selectedBlock.phoneHeight !== null} reset={() => setBlockPhoneHeight(null)}>
-      <ChoiceRow label={ta('lbl.phoneHeight')} title={ta('tip.phoneHeight')} value={selectedBlock.phoneHeight === null ? 'auto' : 'own'}
-        options={[['auto', ta('opt.phoneHeight.auto')], ['own', ta('opt.phoneHeight.own')]]}
-        onchange={(v) => setBlockPhoneHeight(v === 'own' ? Math.max(24, Math.round((selectedBlock.frame?.h ?? 120) / 8) * 8) : null)} />
-      {#if selectedBlock.phoneHeight !== null}
-        <NumberRow label={ta('lbl.height')} value={selectedBlock.phoneHeight} min={24} max={2000} step={8} unit="px"
-          onchange={(v) => setBlockPhoneHeight(v)} />
-      {/if}
-    </Setting>
-  {/if}
-  <!-- Its place in the phone's order: as the section's rule puts it, or directly before or after a block it names -->
-  {#if !selectedBlock.hideMobile && selectedBlock.mobileRow === null && phonePlaceCounts && phoneNeighbours.length}
-    <Setting own={Boolean(phoneSide)} reset={() => setBlockPhonePlace(null)}>
-      <ChoiceRow label={ta('lbl.phoneOrder')} title={ta('tip.phonePlace')} value={phoneSide}
-        options={[['', ta('opt.phonePlace.rule')], ['before', ta('opt.phonePlace.before')], ['after', ta('opt.phonePlace.after')]]}
-        onchange={(v) => pickPhoneSide(v)} />
-      {#if phoneSide}
-        <DropdownRow label={ta('lbl.phonePlaceOf')} value={selectedBlock.phonePlace[phoneSide]} options={phoneNeighbours}
-          onchange={(id) => setBlockPhonePlace({ [phoneSide]: id })} />
-      {/if}
-    </Setting>
-  {/if}
 {/snippet}
 
 <!-- The height, the size and the narrow-screen fit stand open; the frame is a group, and the capabilities' cards follow it -->
@@ -270,12 +156,9 @@
     <span class="field-note" data-tip={ta('menu.anchorHiddenMobile')}><i class="note-dot"></i>{ta('lbl.hideMobile')}</span>
   {/if}
 {/snippet}
-<!-- The frame's numbers on the desktop and the line of the phone's placement, a group of their own -->
+<!-- The frame's numbers on the desktop, a group of their own -->
 <Fold id="frame" title={ta('group.placement')} value={`${selectedBlock.frame.w} % × ${selectedBlock.frame.h}`}>{@render menuFrame()}</Fold>
-<!-- The capabilities of Placement, after its core rows -->
-<!-- Hiding on phones and showing at once are one switch each (menu/capabilities.js `single`) -->
-<AddedGroup id="phone" />
-<AddedGroup id="phoneOnly" />
+<!-- The capabilities of Placement, after its core rows; showing at once is one switch (menu/capabilities.js `single`) -->
 {@render menuSticky()}
 <AddedGroup id="link-target">{@render menuTarget()}</AddedGroup>
 <AddedGroup id="decor" />

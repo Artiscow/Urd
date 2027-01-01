@@ -1,9 +1,10 @@
 <script>
   /* The search that narrows a menu or a panel's list to what holds the words; `menu={false}` is a panel's field, named by `label`. */
+  // `areas` says whether 1, 2 and 3 choose the menu's tabs from the empty field.
   import { ta } from '$engine/i18n.js';
   import SearchField from '../lib/kit/SearchField.svelte';
   import { chooseArea, MENU_AREAS } from './state.svelte.js';
-  let { get, set, menu = true, label = undefined, title = undefined } = $props();
+  let { get, set, menu = true, areas = menu, label = undefined, title = undefined } = $props();
 
   /** Escape empties the field; Enter goes to the first setting the words leave; 1, 2 and 3 in an empty field choose the area. */
   function keys(e) {
@@ -17,7 +18,7 @@
       next?.focus();
       return;
     }
-    if (menu && !get() && ['1', '2', '3'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    if (areas && !get() && ['1', '2', '3'].includes(e.key) && !e.ctrlKey && !e.metaKey && !e.altKey) {
       e.preventDefault();
       chooseArea(MENU_AREAS[Number(e.key) - 1], e.currentTarget.closest('.block-menu') ?? e.currentTarget.closest('.panel-body'));
     }

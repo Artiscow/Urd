@@ -1,5 +1,5 @@
 <script>
-  /* One area of the element menu (Content, Style or Placement): its heading, its groups, the cards added to it, its closing controls and its add list. */
+  /* One area of the element menu (Content, Design or Placement): its heading, its groups, the cards added to it, its closing controls and its add list. */
   import { setContext } from 'svelte';
   import { SvelteMap } from 'svelte/reactivity';
   import CapabilityAdd from './CapabilityAdd.svelte';

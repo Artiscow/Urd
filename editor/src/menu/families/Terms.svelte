@@ -1,5 +1,5 @@
 <script>
-  /* The terms of sale in the element menu: the words are written on the page; Style holds the look of its design (DocLook) and the whole text's font and size. */
+  /* The terms of sale in the element menu: the words are written on the page; Design holds the look of its design (DocLook) and the whole text's font and size. */
   import { getContext } from 'svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import DocLook from '../DocLook.svelte';

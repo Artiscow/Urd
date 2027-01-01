@@ -1,5 +1,5 @@
 <script>
-  /* The audio block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
+  /* The audio block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import { WARN_BYTES } from '$engine/imageTools.js';
   import Button from '../../lib/kit/Button.svelte';

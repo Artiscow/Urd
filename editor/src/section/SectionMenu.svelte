@@ -1,5 +1,5 @@
 <script>
-  /* A section's settings in the same tabs as a block's: Style (its theme, background, edges and motion) and Placement (its size and grid, name and actions). */
+  /* A section's settings in the same tabs as a block's: Design (its theme, background, edges and motion) and Placement (its size and grid, name and actions). */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { DIVIDER_SHAPES, DIVIDER_HEIGHT } from '$engine/divider-model.js';
@@ -270,22 +270,23 @@
   ]} />
 {/snippet}
 
-<div class="emenu-root">
+<div class="emenu-root" class:whole={!only}>
   {#if only}
     <!-- A small panel from a tool on the section's bar: the areas drawn as ever, everything but the one group hidden -->
     <div class="emenu-cols emenu-stack emenu-only" {@attach onlyGroup(only)}>
       <MenuArea area="style" title={ta('props.tabStyle')}>{@render sectionStyle()}</MenuArea>
       <MenuArea area="placement" title={ta('props.tabPlacement')}>{@render sectionPlacement()}</MenuArea>
     </div>
-  {:else if query.trim()}
-    <!-- The search: a copy of the two areas, narrowed to what matches, each saying when nothing in it matches -->
-    {#snippet foundStyle()}<section class="emenu-col" data-area="style"><p class="emenu-title">{ta('props.tabStyle')}</p>{@render sectionStyle()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
-    {#snippet foundPlacement()}<section class="emenu-col" data-area="placement"><p class="emenu-title">{ta('props.tabPlacement')}</p>{@render sectionPlacement()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
-    <div class="emenu-cols emenu-search" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
-      {@render foundStyle()}{@render foundPlacement()}
-    </div>
   {:else}
-    <AreaTabs tabs={[['style', ta('props.tabStyle')], ['placement', ta('props.tabPlacement')]]} of={activeSectionId}>
+    {#snippet found()}
+      <!-- The search: a copy of the two areas, narrowed to what matches, each saying when nothing in it matches -->
+      {#snippet foundStyle()}<section class="emenu-col" data-area="style"><p class="emenu-title">{ta('props.tabStyle')}</p>{@render sectionStyle()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
+      {#snippet foundPlacement()}<section class="emenu-col" data-area="placement"><p class="emenu-title">{ta('props.tabPlacement')}</p>{@render sectionPlacement()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
+      <div class="emenu-cols emenu-search" id="emenu-tab-body" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
+        {@render foundStyle()}{@render foundPlacement()}
+      </div>
+    {/snippet}
+    <AreaTabs tabs={[['style', ta('props.tabStyle')], ['placement', ta('props.tabPlacement')]]} of={activeSectionId} {query} {found}>
       <MenuArea area="style" title={ta('props.tabStyle')}>{@render sectionStyle()}</MenuArea>
       <MenuArea area="placement" title={ta('props.tabPlacement')}>{@render sectionPlacement()}</MenuArea>
     </AreaTabs>

@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.3 - The settings from top to foot - 1 January 2027
+
+- The head of the settings had the block's name alone. Under it stands what a change reaches, as «Changes this button», and a shape is named by its kind (`settings-head.js`).
+- The search stood over the tabs, and everything scrolled away together. The tabs stand over the search, and only the groups scroll, each tab from where it was left (`AreaTabs.svelte`). ADR-0016 decision 3 says it so.
+- The tab «Style» is «Design» in every language.
+- A block's settings for the phone were spread over Design, Placement and Motion. They are gathered behind a «Phone» row at the foot of the settings, which says «Same» or «Its own» (`PhoneRow.svelte`, `PhoneSettings.svelte`).
+- While «Phone» is open, the line «Phone: changes here are for phones only» stands over the page, and the block's name leads back (`PhoneScopeLine.svelte`).
+- «Hide on phones» and «Only on phones» are no longer added from Placement's foot, and the phone is no longer among the settings that can be pinned.
+- The names of what can be added stood in bold as buttons. They are quiet words with a plus, each on a line of its own, a form the UI kit's link has for them (`Link.svelte`).
+- With no tab chosen, as during a search, a row of tabs could not be reached with Tab. The first one can (`Tabs.svelte`).
+- The v0.8 backlog gets a button's own corners, padding and size, which the button's drawing promises and no step had (DS-3).
+- The user guides, the calendar guides, two help cards, the admin rules, ADR-0016, ADR-0031, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- A plugin's block had a raw dictionary key in its scope line, and its type id as its name. It says «Changes this block», under the name the plugin gives it (`settings-head.js`).
+- A search written far down in the settings opened in the middle of what it found. It is shown from the top, and so is «Phone» when opened from its row.
+- «Phone design» was gone for a block hidden on phones, which still draws it in a narrow column on a computer. It stands in «Phone» there too.
+- The line over the page did not grow with «Text size» (`app.css`, `chrome-zoom.js`).
+- During a search the arrow keys did nothing on the tabs (`Tabs.svelte`).
+- A tool of the block's bar, pressed while «Phone» was open, moved the focus to the «Phone» row. Only the way back does (`leavePhone`).
+- The «Phone» row could say «Its own» for a value «Phone» does not show, as a place in an order the section has given up. Both read the same rule (`phone-own.js`).
+- ADR-0031 listed hiding on phones as a capability, «Only on phones» had lost its tooltip, and one drawing was left without a use.
+
 ### 0.7.43.2.2 - Where the settings stand - 1 January 2027
 
 - The settings of what is selected floated over the page in every window. From 1440 px they stand in a column at the right, which folds to a slim tab, and below that in a card beside the block, opened with the gear. Under 1280 px they take the open panel's place, and a phone and a tablet have them in the sheet (`selection-settings.svelte.js`, `SettingsColumn.svelte`, ADR-0016 decision 3).

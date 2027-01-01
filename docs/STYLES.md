@@ -1360,7 +1360,7 @@ The site's own button colours, as on the checkout: the theme's accent under its 
 
 ### `.urd-product-cardlist`
 
-The shop: product cards from a product collection. The card list is a responsive grid; the block can lock the column count in Style.
+The shop: product cards from a product collection. The card list is a responsive grid; the block can lock the column count in Design.
 
 ### `.urd-product-cardlist.urd-product-cols`
 
@@ -1784,7 +1784,7 @@ blocks/calendar.css holds the rules every calendar draws with: its plain views, 
 
 The calendar block: the four views share the collection block's rows and cards; the chips, the next panel and the month grid are its own.
 
-Its colours are slots the owner can override in the Style tab (calendar-designs.js writes --urd-cal-s-<slot> on the host); every slot falls back to the theme, so a block without overrides follows the theme. --urd-cal-color is the event's own calendar colour, set per box by the block.
+Its colours are slots the owner can override in the Design tab (calendar-designs.js writes --urd-cal-s-<slot> on the host); every slot falls back to the theme, so a block without overrides follows the theme. --urd-cal-color is the event's own calendar colour, set per box by the block.
 
 A design drawn as another calendar's phone view (`.urd-cal-pd`) works its variables out again in its own box, from its own set and colours.
 

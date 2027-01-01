@@ -1,5 +1,5 @@
 <script>
-  /* The form block's Content and Style areas in the element menu. */
+  /* The form block's Content and Design areas in the element menu. */
   import { getContext } from 'svelte';
   import Dropdown from '../../lib/kit/Dropdown.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';

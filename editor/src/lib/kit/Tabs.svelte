@@ -6,10 +6,12 @@
   import { tabStep } from '../destinations.js';
   let { tabs, value, label, onpick, small = false, idOf = undefined, controls = undefined, mark = undefined, views = false, menus = [], menu = undefined, opened = null, onrest = undefined, off = [], class: own = '' } = $props();
   let rowEl = $state(null);
+  /** With no tab open the first one is the Tab stop, and the arrows start from it. */
+  const noneOpen = $derived(!tabs.some(([id]) => id === value));
 
   /** The row is one Tab stop: the arrow keys, Home and End move along it and open the tab they reach. */
   async function onKey(event) {
-    const to = tabStep(tabs.map(([id]) => id), value, event.key);
+    const to = tabStep(tabs.map(([id]) => id), noneOpen ? tabs[0]?.[0] : value, event.key);
     if (!to) return;
     event.preventDefault();
     onpick(to);
@@ -35,9 +37,9 @@
 </div>
 {:else}
 <div class="kit tabs {own}" class:small role="tablist" aria-label={label} bind:this={rowEl}>
-  {#each tabs as [id, words, tip] (id)}
+  {#each tabs as [id, words, tip], i (id)}
     {@const on = id === value}
-    <button type="button" role="tab" class:on data-tab={id} id={idOf?.(id)} aria-controls={controls} aria-selected={on} tabindex={on ? 0 : -1} data-tip={tip ?? ''}
+    <button type="button" role="tab" class:on data-tab={id} id={idOf?.(id)} aria-controls={controls} aria-selected={on} tabindex={on || (i === 0 && noneOpen) ? 0 : -1} data-tip={tip ?? ''}
       onclick={() => onpick(id)} onkeydown={onKey}>{words}{@render mark?.(id)}</button>
   {/each}
 </div>

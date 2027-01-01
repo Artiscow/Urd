@@ -1,5 +1,5 @@
 <script>
-  /* The product block in the element menu: its Content and Style areas, and the settings it writes through the editor handle. */
+  /* The product block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';

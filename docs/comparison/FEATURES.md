@@ -134,8 +134,8 @@ The source marks, the ID scheme and the status words are explained in [README.md
 - **Mobile.** A synced row grid with per-block overrides ([ADR-0019](../adr/0019-synced-mobile-model.md)), hide on mobile, a mobile review where a pinned block or the phone's own words fell behind the desktop, and a phone check before publishing that lists the sections whose layout changed since they were last seen in the phone view (Delivered 0.7.3.22), the nearest Urd has to Wix Studio's Site Checker, since nothing scans for blocks that overlap or run past the edge (0.7.43.9.32 What does not fit on the phone, decided 23 December 2026).
 - **Preview.** Two devices, the Desktop (the window, four common sizes, five ratios or an own size) and the Phone (five sizes, the width alone, five ratios or an own size), any width dragged at the edge, and Clean view.
 - **The editor.**
-  - 12 panels, and an element menu in Content, Style and Placement areas ([ADR-0016](../adr/0016-panel-language.md)).
-  - The selection's settings, docked in a column at the right of a wide window and in a card beside the block in a narrower one, with search, the tabs Content, Style and Placement, groups in every block, capabilities that take no room until added as cards, the block's designs first in Style, a reset per setting of its own, keys 1, 2 and 3 for the tabs and / for the search; the card is dragged by its head.
+  - 12 panels, and an element menu in Content, Design and Placement areas ([ADR-0016](../adr/0016-panel-language.md)).
+  - The selection's settings, docked in a column at the right of a wide window and in a card beside the block in a narrower one, with a line that says what a change reaches, the tabs Content, Design and Placement, search, groups in every block, capabilities that take no room until added as cards, a «Phone» row at the foot that opens all a block has for the phone, the block's designs first in Design, a reset per setting of its own, keys 1, 2 and 3 for the tabs and / for the search; the card is dragged by its head.
   - «/» opens the block menu on the canvas.
   - «Save as template» and «Change layout».
 - **The theme.**
@@ -2038,7 +2038,7 @@ Urd places blocks freely on a grid, so the flex, grid and selector controls of t
 
 | Function | Builders | How it works | Urd | Where |
 |---|---|---|---|---|
-| Content and style tabs | EL, TI, WF, WT, WP, BR, SQ | Separate panels or tabs with shortcuts | Has: Content, Style and Placement areas, reached with the keys 1, 2 and 3 | - |
+| Content and style tabs | EL, TI, WF, WT, WP, BR, SQ | Separate panels or tabs with shortcuts | Has: Content, Design and Placement tabs, reached with the keys 1, 2 and 3 | - |
 | Flexbox layout controls | EL, DV, BR, WS, DU, FR, FS, WT | Direction, align, wrap, gap; stacks or auto layout | n/a: free placement | - |
 | CSS Grid editor | BR, DV, EL, WS, DU, WT, OX, FR | Visual tracks, fr, spans, placement, masonry or bento | n/a: free placement | - |
 | Spacing with linked sides or presets | WP, WF, WT, OX, BR, EL | Link toggle; Shift/⌘-drag; preset slider; Apply All / Opposite; named steps drawn on the canvas; also Kadence Blocks (SM to XXL, linked, per device, a green band on the canvas), Stackable (named steps for all sides), Spectra (linked fields), GenerateBlocks («Link all sides») and Puck (0 to 160 px in steps of 8) | Partial: the nav bar's four size steps with side and vertical padding; no padding on a section or a box, whose space is the pill dragged on the section's seam | 0.7.43.2 Editing an element (chosen 30 November 2026: a section's or a box's space as None, S, M, L and XL for the top and the bottom, linked, «…» for the exact number and a band on the page while it is set; ELEMENTS.md E51) |
