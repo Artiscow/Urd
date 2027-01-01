@@ -70,7 +70,9 @@ export const SETTINGS_GROUPS = [
       { id: 'panelsStart', parent: 'panels', labelKey: 'settings.panelsStart', tipKey: 'tip.settings.panelsStart', kind: 'choice', standard: PANELS_START_DEFAULT,
         when: (c) => c.ed.panelsPref === 'fixed',
         options: (c) => c.ed.PANELS_START_OPTIONS, get: (c) => c.ed.panelsStart, set: (c, v) => c.ed.setPanelsStart(v) },
-      { id: 'layout', labelKey: 'settings.layout', coming: SOON },
+      /* `perBrowser`: each browser keeps its own choice, which the row says. */
+      { id: 'layout', labelKey: 'settings.layout', perBrowser: true, kind: 'choice', standard: 'window',
+        options: (c) => c.ed.LAYOUT_OPTIONS, get: (c) => c.ed.layoutChoice, set: (c, v) => { c.ed.layoutChoice = v; } },
     ],
   },
   {

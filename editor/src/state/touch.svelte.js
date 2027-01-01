@@ -5,6 +5,7 @@ import { tick, untrack } from 'svelte';
 import { BARS, barsAfterScroll, leftOpen, openOver, pullEnd, sheetHeight, swipeEnd } from '../lib/layout.js';
 import { folds } from '../lib/folds.svelte.js';
 import { holdFocus } from '../lib/keep-focus.js';
+import { groupOfRow } from '../lib/settings-model.js';
 import { menuDocked } from '../menu/state.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -252,6 +253,17 @@ function stepBack() {
   CLOSES[over[0]]?.();
 }
 
+/** The group of Urd settings the focus stood in as the layout changed. */
+let groupHeld = null;
+
+/** The group what is in focus stands in: a setting's, an open fold's or the tablet layout's page; null outside Urd settings. */
+function groupInFocus() {
+  const within = (what) => document.activeElement?.closest?.(what);
+  const row = within('[data-st-row]');
+  if (row) return groupOfRow(row.dataset.stRow)?.id ?? null;
+  return within('.st-groups [data-fold]')?.dataset.fold ?? (within('.st-page') ? shellState.settingsGroup : null);
+}
+
 /**
  * Urd settings and Updates in the layout's form: a panel, a phone's window or sheet, or a tablet's pages, which any other panel takes the place of.
  */
@@ -261,10 +273,11 @@ function carrySettings(layout, before) {
     if (activePanel === 'update') untrack(() => shellState.openSettingsPage('update'));
     else if (activePanel === 'settings') untrack(() => shellState.showSettings(true));
     else if (settingsOpen && (activePanel || searchState.searchOpen)) shellState.settingsOpen = false;
+    if (groupHeld) untrack(() => shellState.openSettingsPage(groupHeld));
     return;
   }
   untrack(() => {
-    const page = before === 'tablet' && settingsOpen && shellState.settingsInside ? shellState.settingsGroup : null;
+    const page = groupHeld ?? (before === 'tablet' && settingsOpen && shellState.settingsInside ? shellState.settingsGroup : null);
     if (page === 'update') {
       shellState.settingsOpen = false;
       Object.assign(shellState, { activePanel: 'update', panelPinned: true });
@@ -287,6 +300,7 @@ export function effects() {
     if (layout === drawnAs) return;
     drawnAs = layout;
     const focus = holdFocus();
+    groupHeld = untrack(groupInFocus);
     if (focus) tick().then(() => focus.back(untrack(() => sheetOf ?? (settingsOver ? 'settings' : shellState.activeDestination))));
   });
 
@@ -306,6 +320,7 @@ export function effects() {
     if ((changed && (layout === 'computer' || !SHARED.includes(untrack(() => view)))) || (layout === 'phone' && shellState.activePanel)) view = null;
     if (changed) shellState.toolMenu = null;
     carrySettings(layout, stands);
+    groupHeld = null;
     stands = layout;
   });
 

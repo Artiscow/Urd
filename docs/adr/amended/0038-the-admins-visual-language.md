@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0038](../0038-the-admins-visual-language.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2027-01-01
+
+Decision 6 amended 1 January 2027 (the round layout button over the page stands without a word; decided 1 January 2027).
+
+6. **Words beside icons, a drawn tooltip, and a «?» opened by a press.** Every icon that is not universal has its word beside it; undo, redo, close, the bin and the «?» stand alone, and so do the three dots at the end of a row or a bar, which open a menu of acts in words, and the eye on a background layer's row, which hides and shows the layer, and the search's magnifier where the top bar has no room for its word, in the phone layout and a narrow tablet window, as «Publish» stands as its count, or a save mark while nothing waits, in a window under 360 px wide, its name kept for a screen reader ([ADR-0041](../0041-the-admins-layout-follows-the-window.md)); on a narrow canvas the text strip turns its least used words into their marks before it moves any tool into «⋯». One tooltip drawn by the admin names a control and its shortcut (on a worded button, only the shortcut), at most about 40 characters wide, shown after 500 ms of the pointer's rest and on keyboard focus, after 100 ms when the pointer moves on from another, open while the pointer is on it, and closed with Escape, never on a timer. A «?» opens its explanation by a press on every device, as help text; the browser's title text is not the admin's tooltip.
+
 ## Until 2026-12-31 (2)
 
 Decisions 3 and 4 amended 31 December 2026 (the faint edge of fields and tracks, and the top bar's open search without the focus line; decided 31 December 2026).

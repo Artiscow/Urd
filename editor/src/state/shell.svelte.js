@@ -28,6 +28,7 @@ import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
 import { savedState } from './saved.svelte.js';
+import { forgetReset } from './settings.svelte.js';
 import { draftsState } from './drafts.svelte.js';
 import { pageState } from './page.svelte.js';
 import { paletteState } from './palette.svelte.js';
@@ -110,7 +111,7 @@ const adminTokens = $derived(deriveTokens(adminFive, { more: adminMore }));
 
 /** Draws the admin's root with the tokens and the owner's choices of look. */
 function applyAdminTokens(tokens) {
-  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: layoutState.adminTextSize, touch: layoutState.touch });
+  drawLook(document.documentElement, tokens, { selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: layoutState.adminTextSize, touch: layoutState.touchLayout });
 }
 if (typeof document !== 'undefined') applyAdminTokens(adminTokens);
 
@@ -1258,6 +1259,7 @@ export function effects() {
       keepChoice('urd-admin-selection', selectionColour, 'blue');
       keepChoice('urd-admin-small-tabs', smallTabs, 'grey');
       layoutState.keepTextSize();
+      layoutState.keepLayout();
       keepChoice('urd-admin-density', adminDensity, 'comfortable');
       keepChoice('urd-admin-corners', adminCorners, 'medium');
       keepChoice('urd-admin-phone-view', phoneView, 'outline');
@@ -1311,12 +1313,15 @@ export function effects() {
   });
 
 
-  // Urd settings open with nothing in their search, and the layout is read again as they close.
+  // Urd settings open with nothing in their search; as they close, the way back from a reset ends and the layout is read again.
   let stoodOpen = false;
   $effect(() => {
     const open = settingsShown;
     if (open && !stoodOpen) settingsQuery = '';
-    if (stoodOpen && !open) untrack(layoutState.settingsClosed);
+    if (stoodOpen && !open) {
+      forgetReset();
+      untrack(layoutState.settingsClosed);
+    }
     stoodOpen = open;
   });
 

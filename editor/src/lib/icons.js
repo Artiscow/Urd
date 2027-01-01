@@ -28,7 +28,7 @@ export const ICONS = from({
   designs: 'designs', copy: 'copy', stack: 'stack', phone: 'phone', shuffle: 'shuffle', pencil: 'pencil', undo: 'undo', redo: 'redo',
   search: 'search', searchOff: 'searchOff', text: 'text', home: 'home', eye: 'eye', eyeOff: 'eyeOff', rotateLeft: 'rotateLeft',
   rotateRight: 'rotateRight', flipX: 'flipX', flipY: 'flipY', redirect: 'redirect', paste: 'paste', warn: 'warn', alert: 'alert', clock: 'clock', foldPill: 'foldPill',
-  pin: 'pin', pinOn: 'pinOn', unpin: 'unpinBlock', livePhone: 'livePhone', scrollTogether: 'scrollTogether', liveFloat: 'liveFloat',
+  pin: 'pin', pinOn: 'pinOn', unpin: 'unpinBlock', livePhone: 'livePhone', layoutFoot: 'layoutFoot', layoutSide: 'layoutSide', scrollTogether: 'scrollTogether', liveFloat: 'liveFloat',
   liveDock: 'liveDock', download: 'download', upload: 'upload', save: 'save', navThickness: 'spacer', navLogo: 'navLogo', navText: 'letter',
   sameHeight: 'sameHeight', sameWidth: 'sameWidth', bin: 'bin', keyboard: 'keyboard', gear: 'gear', guides: 'guides', image: 'image',
   book: 'book', bookmark: 'bookmark', expand: 'expand', fit: 'fit', gridToggle: 'grid', reset: 'reset', restore: 'restore',

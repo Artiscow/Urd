@@ -83,9 +83,9 @@ test('the rail\'s rows are 58 px high, and 48 px in a window lower than 528 px',
 
 test('targets stand at touch sizes with a mouse too', () => {
   inWindow(820, 1180, { finger: false });
-  assert.deepEqual([layoutState.layout, layoutState.touch], ['tablet', true]);
+  assert.deepEqual([layoutState.layout, layoutState.touchLayout], ['tablet', true]);
   inWindow(1280, 800, { finger: false });
-  assert.deepEqual([layoutState.layout, layoutState.touch], ['computer', false]);
+  assert.deepEqual([layoutState.layout, layoutState.touchLayout], ['computer', false]);
 });
 
 test('one panel at a time lies over the page beside the rail, closed by «Close» in words, and its destination is marked', () => {

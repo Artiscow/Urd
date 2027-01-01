@@ -47,7 +47,7 @@
 
   /* «Text size» scales the chrome here and the page by its own scale; a help card on the body by the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .layout-at, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
     :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel, .sheet) *) {
       zoom: var(--urd-text-size, 1);
@@ -227,7 +227,7 @@
   :root[data-admin-corners="small"] { --urd-radius-control: 4px; --urd-radius-float: 8px; }
   :root[data-admin-corners="large"] { --urd-radius-control: 12px; --urd-radius-float: 18px; }
   :root[data-admin-corners="full"] { --urd-radius-control: 999px; --urd-radius-float: 24px; }
-  /* Touch sizes, where the main pointer is a finger and in the phone layout whatever it is (state/layout.svelte.js) */
+  /* Touch sizes, in the phone and the tablet layout whatever the pointer (state/layout.svelte.js) */
   :root[data-admin-touch="on"] { --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; }
   :root[data-admin-touch="on"][data-admin-density="compact"] { --urd-row: 44px; --urd-row-pad: 6px; }
 

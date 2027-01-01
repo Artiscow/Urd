@@ -28,6 +28,7 @@ const DRAWN = [
   ['lib/kit/Button.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/Button.svelte', 'iconAfter', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/IconButton.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
+  ['lib/kit/Pill.svelte', 'icon', 'a drawing handed in by the caller, of the set'],
   ['lib/kit/StatusLine.svelte', 'icon || MARKS[kind]', 'an ICONS drawing: the one handed in by setStatus\'s caller, or the kind\'s'],
   ['lib/kit/Tile.svelte', 'icon', 'a drawing handed in by the tile\'s caller: one of the editor\'s, or a block\'s from the block palette (PALETTE_KINDS in block-palette.js)'],
   ['lib/kit/MenuRow.svelte', 'icon', 'a drawing handed in by the menu'],

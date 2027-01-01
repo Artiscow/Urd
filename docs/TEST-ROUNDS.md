@@ -2,6 +2,25 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.17): The layout button and «Layout»
+
+On a computer, and in a tablet's window:
+
+- [ ] Open the admin: a round button stands at the lower left of the page, and is gone after about six seconds. It comes up again when the window's size changes
+- [ ] Press it: «Phone layout», «Tablet layout» and «Computer layout» are listed, the one in use ticked, and the button stays while the menu is open. In a window narrower than 1024 px «Computer layout» is not listed, and in a phone's window the button never comes up
+- [ ] Choose «Tablet layout» and reload: the tablet layout stands. In another browser the admin still takes its layout from the window
+- [ ] «Settings» › Panels: «Layout» shows the same choice, with «This browser» after its name. Choosing there changes the layout, and the settings stay at Panels. «By the window» goes back to the window's own. «Layout» is no longer among the outlines named in the batch 0.7.43.1.12
+- [ ] Choose a layout, then «Reset group» in Panels: the layout goes back to the window's, and «Undo» is still there and brings the choice back
+- [ ] With a panel open over the page in the tablet layout, the button stands right of the panel; a line at the foot of the page stands clear of it
+
+On a laptop with a touchscreen:
+
+- [ ] Use the mouse, wait until the button is gone, and press the page or a panel with a finger: the button comes up and the layout stays. It comes up again at the next press with the mouse
+
+On a tablet wider than 1024 px:
+
+- [ ] Choose «Computer layout»: the computer's bar stands whole, with the search in the middle
+
 ### Test batch (0.7.43.1.16): The person's menu
 
 Signed in on the deployed site, on a computer:

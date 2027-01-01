@@ -1,4 +1,4 @@
-/** The lines at the foot of the page that say what happens (shell/StatusLines.svelte): which stand, which wait, and for how long each stands. */
+/** The lines at the foot of the page that say what happens (shell/StatusLines.svelte), and how long they and the layout button stand. */
 
 /** How many lines stand at a time; the next waits until there is room. */
 const AT_ONCE = 2;
@@ -28,21 +28,29 @@ export function said(lines, line) {
 export const standing = (lines) => lines.slice(0, AT_ONCE);
 
 /**
- * A line leaves after its time, which starts anew once the mouse and the focus have left it, what lay over it is gone and the tab is looked at.
+ * A line leaves after its time (`standFor`), which waits for what lies over the line where the line does.
  * @param {HTMLElement} node
  * @param {{words: string, kind: string, action: object|null}} line
  * @param {{sheet: boolean, leave: () => void, focusFrom: (from: Element|null) => void}} on `sheet`: a sheet lies over it; `focusFrom`: where a focus came from
  * @returns {() => void} what ends the watch
  */
-export function standLine(node, line, { sheet, leave, focusFrom }) {
+export const standLine = (node, line, on) => standFor(node, { ...on, ms: standsFor(line), under: waitsUnder(line) });
+
+/**
+ * What stands over the page for a time, which starts anew once the mouse and the focus have left it, what lay over it is gone and the tab is looked at.
+ * @param {HTMLElement} node
+ * @param {{ms: number, under: boolean, sheet: boolean, leave: () => void, focusFrom?: (from: Element|null) => void, focused?: () => boolean}} on
+ *   `under`: whether it waits for what lies over it; `focused`: whether a focus holds it, any inside it without one
+ * @returns {() => void} what ends the watch
+ */
+export function standFor(node, { ms, under, sheet, leave, focusFrom = () => {}, focused = () => node.contains(document.activeElement) }) {
   let over = matchMedia('(hover: hover)').matches && node.matches(':hover');
   let timer = 0;
-  const under = waitsUnder(line);
-  const held = () => over || (under && sheet) || node.contains(document.activeElement) || document.visibilityState === 'hidden';
+  const held = () => over || (under && sheet) || focused() || document.visibilityState === 'hidden';
   const dialog = () => under && document.querySelector('dialog:modal') !== null;
   const wait = () => {
     clearTimeout(timer);
-    if (!held()) timer = setTimeout(() => (dialog() ? wait() : held() || leave()), standsFor(line));
+    if (!held()) timer = setTimeout(() => (dialog() ? wait() : held() || leave()), ms);
   };
   const pointer = (e) => {
     if (e.pointerType !== 'mouse') return;

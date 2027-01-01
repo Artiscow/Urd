@@ -1,5 +1,8 @@
 /** The layout the admin takes from its window (ADR-0041), counted in the admin's own px, and what the bars, the sheet and the rail go by. */
 
+/** The layouts, the smallest first. */
+export const LAYOUTS = ['phone', 'tablet', 'computer'];
+
 /** The phone layout stands in a window narrower or lower than this, in px. */
 export const PHONE_UNDER = { width: 600, height: 500 };
 
@@ -44,7 +47,7 @@ export const fitsComputer = ({ width }) => width >= COMPUTER_FROM;
  */
 export function layoutsFor(win) {
   if (win.width < PHONE_UNDER.width || win.height < PHONE_UNDER.height) return ['phone'];
-  return fitsComputer(win) ? ['phone', 'tablet', 'computer'] : ['phone', 'tablet'];
+  return fitsComputer(win) ? LAYOUTS : LAYOUTS.slice(0, 2);
 }
 
 /**

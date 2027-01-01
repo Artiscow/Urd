@@ -1,10 +1,10 @@
 <script>
   /* A raised button that is its icon alone, named by `label` to a screen reader and in its tooltip; `tip={false}` leaves the tooltip out. */
-  // `quiet` lies flat, `small` is as high as a part of a choice, `armed` is a removal waiting for its second press, and `children` is a picture in the icon's place.
-  let { icon = '', label, accent = false, quiet = false, small = false, tip = true, danger = false, armed = false, pressed = undefined, expanded = undefined, class: own = '', el = $bindable(null), children = undefined, ...rest } = $props();
+  // `quiet` lies flat, `small` is a choice's part high, `floats` is round over the page, `armed` a removal waiting for a second press, `children` its picture.
+  let { icon = '', label, accent = false, quiet = false, small = false, floats = false, tip = true, danger = false, armed = false, pressed = undefined, expanded = undefined, class: own = '', el = $bindable(null), children = undefined, ...rest } = $props();
 </script>
 
-<button type="button" bind:this={el} class="kit btn-icon {own}" class:accent class:quiet class:small class:danger class:armed data-tip={tip ? label : undefined} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} {...rest}>{#if children}{@render children()}{:else}{@html icon}{/if}</button>
+<button type="button" bind:this={el} class="kit btn-icon {own}" class:accent class:quiet class:small class:floats class:danger class:armed data-tip={tip ? label : undefined} aria-label={label} aria-pressed={pressed} aria-expanded={expanded} {...rest}>{#if children}{@render children()}{:else}{@html icon}{/if}</button>
 
 <style>
   .btn-icon {
@@ -27,6 +27,17 @@
   .btn-icon.small {
     width: var(--urd-part);
     height: var(--urd-part);
+  }
+
+  .btn-icon.floats {
+    --urd-icon: 20px;
+    --urd-icon-line: 1.2;
+    width: 52px;
+    height: 52px;
+    background: var(--urd-color-surface);
+    border: 1px solid var(--urd-color-edge);
+    border-radius: 50%;
+    box-shadow: var(--urd-shadow-menu);
   }
 
   .btn-icon:hover {

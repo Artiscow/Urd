@@ -41,7 +41,7 @@ const PICTURES = {
 /** The badges whose mark is smaller than an icon, by the size each sets: the tick of what is chosen, a swatch's bin, and a block's pin, phone words and pinning on the canvas. */
 const BADGES = {
   'app.css .chosen-tick': '12px',
-  'settings/SettingsBody.svelte .st-shared': '12px',
+  'lib/kit/Pill.svelte .pill': '12px',
   'app.css .chosen-tick.small': '9px',
   'lib/kit/ColorPicker.svelte .cp-cell-del': '7px',
   'lib/kit/ColorPicker.svelte .cp-del': '9px',
@@ -222,6 +222,7 @@ test('the parts that show icons at 20 px: the rail\'s icons and the phone layout
     'app.css .rail',
     'app.css .tab-bar',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
+    'lib/kit/IconButton.svelte .btn-icon.floats',
     'lib/kit/IconButton.svelte :global([data-admin-touch=\'on\']) .btn-icon',
     'lib/kit/StatusLine.svelte :global([data-admin-touch=\'on\']) .status-line',
     'lib/kit/Tile.svelte .icontile',

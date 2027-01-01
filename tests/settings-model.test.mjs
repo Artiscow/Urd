@@ -36,6 +36,7 @@ function ctx(over = {}) {
     SEARCH_PLACE_OPTIONS: pairs('middle', 'left'), searchPlace: 'middle',
     PANELS_PREF_OPTIONS: pairs('remember', 'reset', 'fixed'), panelsPref: 'remember',
     PANELS_START_OPTIONS: pairs('pages', 'site'), panelsStart: 'pages',
+    LAYOUT_OPTIONS: pairs('window', 'phone', 'tablet', 'computer'), layoutChoice: 'window',
     DRAG_MARK_OPTIONS: pairs('slot', 'line'), dragMark: 'slot',
     spellcheckPref: 'on',
     BLOCKS_FIRST_OPTIONS: pairs(...BLOCKS_FIRST), blocksFirst: 'suggested',

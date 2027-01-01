@@ -40,6 +40,7 @@
   import DestTabs from './shell/DestTabs.svelte';
   import PreviewStage from './shell/PreviewStage.svelte';
   import StatusLines from './shell/StatusLines.svelte';
+  import LayoutButton from './shell/LayoutButton.svelte';
   import ConfirmDialog from './shell/ConfirmDialog.svelte';
   import { mediaState } from './state/media.svelte.js';
   import { historyState } from './state/history.svelte.js';
@@ -250,8 +251,8 @@
 
       <!-- The stage: the preview stays mounted under a collections table or a CSV import's table standing over it -->
       <div class="stage-area">
-        <!-- The page's own room, with the status line at its foot, in the middle whatever stands beside it -->
-        <div class="page-room"><PreviewStage /><StatusLines /></div>
+        <!-- The page's own room, with the status line at its foot, in the middle whatever stands beside it, and the layout button at its lower left -->
+        <div class="page-room"><PreviewStage /><LayoutButton /><StatusLines /></div>
         <!-- The live phone beside the desktop canvas, in the desktop view only; not in Clean view, while a saved draft is looked at, or under a stage table -->
         {#if ed.livePhoneBeside && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
           <LazyPart name="LivePhone" />

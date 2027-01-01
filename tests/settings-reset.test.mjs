@@ -25,7 +25,7 @@ const { EVERY_GROUP, settingsContext, resetSettings, undoReset, canUndo, forgetR
 function editor() {
   const ed = {
     adminTheme: 'grey', adminScheme: 'system', selectionColour: 'blue', adminCorners: 'medium', pressFeel: 'ripple', canvasCover: 'circle', phoneView: 'outline', adminTextSize: 100, adminDensity: 'comfortable', moreContrast: 'system', smallTabs: 'grey',
-    panelHover: 'rest', searchPlace: 'middle', panelsPref: 'remember', panelsStart: 'pages', dragMark: 'slot', spellcheckPref: 'on', blocksFirst: 'suggested', gridLook: 'lines', gapLook: 'measures', guideColour: 'quiet', guideStrength: 'medium', snapColour: 'auto', adminLangChoice: 'auto', reloads: 0,
+    panelHover: 'rest', searchPlace: 'middle', panelsPref: 'remember', panelsStart: 'pages', layoutChoice: 'window', dragMark: 'slot', spellcheckPref: 'on', blocksFirst: 'suggested', gridLook: 'lines', gapLook: 'measures', guideColour: 'quiet', guideStrength: 'medium', snapColour: 'auto', adminLangChoice: 'auto', reloads: 0,
   };
   const setter = (field) => (v) => { ed[field] = v; };
   Object.defineProperty(ed, 'adminTextSizeChosen', { configurable: true, get: () => ed.adminTextSize });

@@ -73,6 +73,7 @@
   <State name="A removal"><IconButton icon={ICONS.bin} label="Delete" danger /></State>
   <State name="A removal that waits for its second press"><IconButton icon={ICONS.bin} label="Press again to delete" danger armed /></State>
   <State name="A removal, disabled"><IconButton icon={ICONS.bin} label="Delete" danger disabled /></State>
+  <State name="Round, over the page"><IconButton floats icon={ICONS.layoutFoot} label="Change layout" /></State>
   <State name="A 16 px icon beside a 20 px one"><span class="sizes">{@html adminIcon('pages')}<span class="large">{@html adminIcon('pages', 20)}</span>{@html adminIcon('search')}<span class="large">{@html adminIcon('search', 20)}</span></span></State>
 </Piece>
 

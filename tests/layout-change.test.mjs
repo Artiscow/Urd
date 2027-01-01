@@ -12,7 +12,8 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
 globalThis.sessionStorage = globalThis.localStorage;
 globalThis.window = globalThis;
 let finger = false;
-globalThis.matchMedia = (query) => ({ get matches() { return query === '(pointer: coarse)' && finger; }, addEventListener() {}, removeEventListener() {} });
+const pointerChanged = new Set();
+globalThis.matchMedia = (query) => ({ get matches() { return query === '(pointer: coarse)' && finger; }, addEventListener(type, run) { if (query === '(pointer: coarse)') pointerChanged.add(run); }, removeEventListener() {} });
 globalThis.location = { search: '', origin: 'http://localhost', href: 'http://localhost/admin/', pathname: '/admin/' };
 globalThis.history = { state: null, pushState() {}, replaceState() {} };
 globalThis.Node = class { get firstChild() { return null; } get nextSibling() { return null; } };
@@ -37,6 +38,7 @@ const { previewState } = await import('../editor/src/state/preview.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
 const { accessState } = await import('../editor/src/state/access.svelte.js');
 const { searchState } = await import('../editor/src/state/search.svelte.js');
+const { settingsContext, resetSettings, canUndo } = await import('../editor/src/state/settings.svelte.js');
 const { folds } = await import('../editor/src/lib/folds.svelte.js');
 const { menu } = await import('../editor/src/menu/state.svelte.js');
 const { runEffects } = await import('./_effects.svelte.js');
@@ -50,6 +52,12 @@ const press = (type, event) => heard[type].forEach((run) => run(event));
 function resize(width, height) {
   Object.assign(root, { clientWidth: width, clientHeight: height });
   press('resize', {});
+  flushSync();
+}
+/** The main pointer made a finger or a mouse, as the device toolbar and a keyboard folded away do, the window as it was. */
+function point(withFinger) {
+  finger = withFinger;
+  pointerChanged.forEach((run) => run({ matches: withFinger }));
   flushSync();
 }
 /** Nothing open in a window of this size. */
@@ -433,4 +441,201 @@ test('the text bar stands clear of a panel over the page, and the computer\'s ra
   assert.equal(bar.match(/const stage = stageOf\(wrap\);/g)?.length, 2, 'for its place and its width');
   const css = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8');
   assert.match(css, /\.editor:not\(\.tablet-layout\) \.rail :is\(\.rail-dests > \.rail-dest, \.rail-help\) \{\s*flex: 0 1 54px;\s*min-height: min-content;/);
+});
+
+test('the layout chosen stands in this browser alone, over a reload too, and «By the window» is kept as no entry', async () => {
+  const KEY = 'urd-admin-layout';
+  finger = true;
+  try {
+    clear(1376, 960);
+    assert.deepEqual([layoutState.layout, layoutState.layoutChoice, store.has(KEY)], ['tablet', 'window', false]);
+    layoutState.layoutChoice = 'computer';
+    flushSync();
+    assert.deepEqual([layoutState.layout, layoutState.layoutChoice, store.get(KEY)], ['computer', 'computer', 'computer']);
+    assert.equal(root.dataset.adminTouch, 'off', 'at pointer sizes, though a finger points');
+    const loaded = await import('../editor/src/state/layout.svelte.js?reloaded=1');
+    assert.deepEqual([loaded.layoutState.layout, loaded.layoutState.layoutChoice], ['computer', 'computer'], 'the admin loaded again');
+
+    resize(900, 960);
+    assert.deepEqual([layoutState.layout, layoutState.layoutChoice], ['tablet', 'computer'], 'a window without room for it leaves the choice');
+    assert.deepEqual(layoutState.LAYOUTS_HERE.map(([id]) => id), ['phone', 'tablet']);
+    assert.deepEqual(layoutState.LAYOUT_OPTIONS.map(([id]) => id), ['window', 'phone', 'tablet', 'computer'], 'the one chosen is named still');
+    resize(1376, 960);
+    assert.equal(layoutState.layout, 'computer');
+
+    layoutState.layoutChoice = 'window';
+    flushSync();
+    assert.deepEqual([layoutState.layout, store.has(KEY)], ['tablet', false]);
+    resize(900, 960);
+    assert.deepEqual(layoutState.LAYOUT_OPTIONS.map(([id]) => id), ['window', 'phone', 'tablet']);
+  } finally {
+    finger = false;
+    layoutState.layoutChoice = 'window';
+    clear(1300, 800);
+  }
+});
+
+test('a choice kept that names no layout leaves the layout to the window', async () => {
+  store.set('urd-admin-layout', 'watch');
+  const loaded = await import('../editor/src/state/layout.svelte.js?reloaded=2');
+  assert.deepEqual([loaded.layoutState.layout, loaded.layoutState.layoutChoice], ['computer', 'window']);
+  store.delete('urd-admin-layout');
+});
+
+test('the layout button comes up as the window or the main pointer changes, waits while a text is written, and never in a window with one layout', () => {
+  clear(1300, 800);
+  const gone = () => { layoutState.layoutButtonLeft(); flushSync(); return layoutState.layoutButton; };
+  assert.equal(gone(), false, 'its time is up');
+  resize(1300, 800);
+  assert.equal(layoutState.layoutButton, false, 'the same window told of again');
+  let came = layoutState.layoutButtonCame;
+  resize(1200, 800);
+  assert.deepEqual([layoutState.layoutButton, layoutState.layoutButtonCame > came], [true, true]);
+  gone();
+  point(true);
+  assert.equal(layoutState.layoutButton, true, 'the pointer');
+  gone();
+  document.activeElement = { tagName: 'TEXTAREA' };
+  resize(1200, 420);
+  assert.equal(layoutState.layoutButton, false, 'the on-screen keys are up');
+  document.activeElement = null;
+  point(false);
+  clear(390, 844);
+  assert.equal(layoutState.layoutButton, false, 'a phone');
+  clear(1300, 800);
+});
+
+test('a finger on the screen of a computer with a mouse brings the layout button up, in the admin and on the page, and the mouse does again, the layout left as it is', () => {
+  clear(1300, 800);
+  const page = canvas();
+  const left = () => { layoutState.layoutButtonLeft(); flushSync(); };
+  const inAdmin = (pointerType) => { press('pointerdown', { button: 0, pointerType }); press('pointerup', { button: 0, pointerType }); flushSync(); return layoutState.layoutButton; };
+  const onPage = (pointerType) => { page.tell('pointerdown', { button: 0, pointerType }); page.tell('pointerup', { button: 0, pointerType }); flushSync(); return layoutState.layoutButton; };
+  left();
+  assert.equal(inAdmin('mouse'), false, 'the mouse it has');
+  assert.equal(onPage('touch'), true, 'a finger on the page');
+  left();
+  assert.deepEqual([inAdmin('touch'), inAdmin('pen')], [false, false], 'the finger again, and a pen');
+  assert.equal(inAdmin('mouse'), true, 'back to the mouse');
+  left();
+  assert.equal(inAdmin('touch'), true, 'a finger in the admin');
+  left();
+  point(true);
+  left();
+  assert.equal(inAdmin('touch'), false, 'the main pointer already');
+  point(false);
+  assert.equal(layoutState.layout, 'computer');
+  clear(1300, 800);
+});
+
+test('a main pointer swapped leaves the layout as it is until the layout button is pressed', () => {
+  clear(1376, 960);
+  point(true);
+  try {
+    assert.equal(layoutState.layout, 'computer');
+    layoutState.pressLayoutButton();
+    assert.equal(layoutState.layout, 'tablet');
+  } finally {
+    point(false);
+    clear(1300, 800);
+  }
+});
+
+test('a reset that changes the layout can be taken back in the new one, until Urd settings close', () => {
+  finger = true;
+  clear(1376, 960);
+  layoutState.layoutChoice = 'computer';
+  flushSync();
+  const ed = {};
+  for (const part of [siteState, pageState, shellState, layoutState]) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
+  const c = settingsContext(ed);
+  try {
+    shellState.activePanel = 'settings';
+    flushSync();
+    resetSettings('panels', c);
+    flushSync();
+    assert.deepEqual([layoutState.layout, touchState.settingsOver, canUndo('panels', c)], ['tablet', true, true]);
+    shellState.showSettings(false);
+    flushSync();
+    assert.equal(canUndo('panels', c), false);
+  } finally {
+    finger = false;
+    layoutState.layoutChoice = 'window';
+    clear(1300, 800);
+  }
+});
+
+test('a reset that leaves «Layout» as it is leaves the layout too, whatever else waits to count', () => {
+  clear(1376, 960);
+  const ed = {};
+  for (const part of [siteState, pageState, shellState, layoutState]) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
+  const c = settingsContext(ed);
+  try {
+    point(true);
+    shellState.setPanelHover('off');
+    resetSettings('panels', c);
+    flushSync();
+    assert.deepEqual([shellState.panelHover, layoutState.layout], ['rest', 'computer'], 'a main pointer swapped meanwhile');
+    layoutState.pressLayoutButton();
+    assert.equal(layoutState.layout, 'tablet');
+  } finally {
+    point(false);
+    clear(1300, 800);
+  }
+});
+
+test('a group reset from its head stands open in the layout the reset gives, with «Undo» in it', () => {
+  finger = true;
+  clear(1376, 960);
+  layoutState.layoutChoice = 'computer';
+  flushSync();
+  shellState.activePanel = 'settings';
+  flushSync();
+  const button = (inside) => ({ localName: 'button', type: 'button', textContent: 'Reset group', getAttribute: () => null, closest: (what) => inside[what] ?? null });
+  try {
+    document.activeElement = button({ '.st-groups [data-fold]': { dataset: { fold: 'panels' } } });
+    layoutState.layoutChoice = 'window';
+    flushSync();
+    assert.deepEqual([layoutState.layout, shellState.settingsPage], ['tablet', 'panels']);
+    folds.set('settings', 'panels', false);
+    document.activeElement = button({ '.st-page': {} });
+    layoutState.layoutChoice = 'computer';
+    flushSync();
+    assert.deepEqual([shellState.activePanel, folds.isOpen('settings', 'panels')], ['settings', true]);
+  } finally {
+    finger = false;
+    document.activeElement = null;
+    layoutState.layoutChoice = 'window';
+    clear(1300, 800);
+  }
+});
+
+test('a layout chosen in Urd settings leaves them at its group, in every layout', () => {
+  const inRow = { localName: 'button', type: 'button', textContent: 'By the window', getAttribute: () => null, closest: (what) => (what === '[data-st-row]' ? { dataset: { stRow: 'layout' }, querySelectorAll: () => [] } : null) };
+  const choose = (v) => {
+    document.activeElement = inRow;
+    layoutState.layoutChoice = v;
+    flushSync();
+    document.activeElement = null;
+  };
+  clear(1300, 800);
+  shellState.openSettingsPage('look');
+  shellState.showSettings(false);
+  folds.set('settings', 'panels', false);
+  shellState.activePanel = 'settings';
+  flushSync();
+  try {
+    choose('tablet');
+    assert.deepEqual([touchState.settingsOver, shellState.settingsPage], [true, 'panels']);
+    choose('computer');
+    assert.deepEqual([shellState.activePanel, folds.isOpen('settings', 'panels')], ['settings', true]);
+    folds.set('settings', 'panels', false);
+    choose('phone');
+    assert.deepEqual([shellState.settingsOpen, folds.isOpen('settings', 'panels')], [true, true]);
+    choose('tablet');
+    assert.equal(shellState.settingsPage, 'panels');
+  } finally {
+    layoutState.layoutChoice = 'window';
+    clear(1300, 800);
+  }
 });

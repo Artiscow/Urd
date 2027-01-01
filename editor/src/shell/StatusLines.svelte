@@ -21,7 +21,7 @@
   const live = globalThis.document?.ariaNotify ? undefined : 'polite';
 </script>
 
-<div class="status-lines" class:on-phone={ed.phoneLayout} class:on-tablet={ed.tabletLayout} class:in-preview={!ed.chromeVisible}
+<div class="status-lines" class:on-phone={ed.phoneLayout} class:on-tablet={ed.tabletLayout} class:in-preview={!ed.chromeVisible} class:beside-button={ed.layoutButton && ed.chromeVisible}
   style:--status-over="{ed.statusOver}px" aria-live={live}>
   {#each ed.statusLines as line (line.id)}
     <div class="stand" class:acts={line.action} transition:lineMotion animate:lineShift {@attach stands(line)}>
@@ -61,9 +61,21 @@
     width: 100%;
   }
 
+  /* Clear of the layout button at the lower left, and in the middle still */
+  .beside-button {
+    right: 76px;
+    left: 76px;
+  }
+
   /* In the tablet layout a panel lies over the page at its left side, and leaves the lines the room beside it */
   :global(.editor:has(.sheet.from-left:not(.settings-alone))) .on-tablet:not(.in-preview) {
     left: 336px;
+  }
+
+  :global(.editor:has(.sheet.from-left:not(.settings-alone))) .on-tablet.beside-button,
+  :global(.editor:has(.panel.over:not(.hidden))) .beside-button {
+    right: 16px;
+    left: 396px;
   }
 
   /* In Preview they stand over the way back to editing */

@@ -2,6 +2,13 @@
 
 The earlier wording of [ADR-0041](../0041-the-admins-layout-follows-the-window.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2027-01-01
+
+Decisions 3 and 5 amended 1 January 2027 (the layout button shows as the owner goes from the mouse to a finger or back; decided 1 January 2027 as the step was built).
+
+3. **`pointer` is the one feature read, and a change of it alone rearranges nothing.** The main pointer is a finger where `pointer: coarse` matches; `hover`, `any-hover`, `any-pointer` and the kind of the last press are never read for the layout. When the main pointer changes and the window does not, the layout stays and the layout button shows; the new layout comes when it is pressed or when the admin next opens.
+5. **The owner may choose any layout the window has room for, and the choice is the browser's.** The layout button comes up at the lower left of the page's area when the admin opens, when the window changes and when the main pointer changes, in any window with room for more than one layout, and leaves after six seconds; while its menu is open it stays. It opens the layouts the window has room for, the one in use ticked, so a tablet from 1024 px may take the computer layout, and a computer window the tablet's. The same choice stands in Urd settings as «Layout», in the Panels group: «By the window», the default, «Phone layout», «Tablet layout» and «Computer layout». The choice is kept per browser, since it belongs to the device, an exception to [ADR-0030](../0030-admin-designs.md) decision 2.
+
 ## Until 2026-12-31
 
 Decisions 1, 7 and 8 amended 31 December 2026 (the window's height counts, the layout while a text is written, the page following «Text size», and the page's form in the phone layout; decided 31 December 2026 as the step was built).

@@ -18,9 +18,11 @@ const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { ta } = await engineImport('i18n.js');
 const { default: SettingsTablet } = await import('../editor/src/settings/SettingsTablet.svelte');
 
+/** «Layout» as the layout's own state gives it (layout.svelte.js). */
+const LAYOUT = { LAYOUT_OPTIONS: { value: [['window', 'By the window'], ['phone', 'Phone layout']] }, layoutChoice: { value: 'window' } };
 /** The settings drawn with `query` typed, in the phone layout or a computer's. */
 function drawn(query, phoneLayout) {
-  const ed = Object.create(shellState, { phoneLayout: { value: phoneLayout }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] } });
+  const ed = Object.create(shellState, { phoneLayout: { value: phoneLayout }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, ...LAYOUT, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] } });
   return render(SettingsBody, { props: { query }, context: new Map([['urd-editor', ed]]) }).body.replace(/<!--.*?-->/g, '');
 }
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
@@ -58,11 +60,18 @@ test('a closed group says its values under its name on a phone, and beside it on
   assert.doesNotMatch(drawn('', false), /<summary class="kit fold-row [^"]*\bbelow\b/);
 });
 
+test('«Layout» says after its name that this browser alone keeps it, and no other row does', () => {
+  const html = drawn('', false);
+  const row = html.slice(html.indexOf('data-st-row="layout"'));
+  assert.ok(row.indexOf(ta('settings.thisBrowser')) > 0 && row.indexOf(ta('settings.thisBrowser')) < row.indexOf('By the window'));
+  assert.equal(html.split(`</svg>${ta('settings.thisBrowser')}</span>`).length, 2);
+});
+
 /** The tablet layout's settings at a group, beside its page, or `alone` with the page in the list's place where `inside`. */
 function onTablet(group, { alone = false, inside = false, own = {} } = {}) {
   const ed = Object.create(shellState, {
     touchLayout: { value: true }, phoneLayout: { value: false }, settingsAlone: { value: alone }, settingsInside: { value: inside }, settingsGroup: { value: group },
-    settingsPage: { value: alone && !inside ? null : group }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] },
+    settingsPage: { value: alone && !inside ? null : group }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, ...LAYOUT, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] },
     ...Object.fromEntries(Object.entries(own).map(([key, value]) => [key, { value }])),
   });
   return render(SettingsTablet, { context: new Map([['urd-editor', ed]]) }).body.replace(/<!--.*?-->/g, '');

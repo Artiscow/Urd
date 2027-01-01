@@ -3,7 +3,7 @@
  * Reduced motion makes each instant.
  */
 import { flip } from 'svelte/animate';
-import { fly, slide } from 'svelte/transition';
+import { fade, fly, slide } from 'svelte/transition';
 import { cubicOut } from 'svelte/easing';
 
 /** The motion tokens of app.css (ADR-0038 decision 5) in milliseconds: a change of state, and what opens and closes. */
@@ -51,6 +51,9 @@ export function rowMotion(node, params = {}) {
 export function lineMotion(node) {
   return fly(node, { y: 10, duration: still() ? 0 : MOTION.open });
 }
+
+/** What floats over the page for a moment (shell/LayoutButton.svelte): it fades in and out. */
+export const floatMotion = (node) => fade(node, { duration: still() ? 0 : MOTION.open });
 
 /** The line left standing falls down, or moves up for a new one, into its place. */
 export function lineShift(node, boxes) {

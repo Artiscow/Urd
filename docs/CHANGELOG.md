@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.17 - The layout button, and «Layout» in Settings - 1 January 2027
+
+- The admin's layout followed the window alone, with no way to choose another. A round button comes up at the lower left of the page for six seconds, as the admin opens and as its window or its main pointer changes, with a menu of the layouts the window has room for (`LayoutButton.svelte`).
+- On a laptop with a touchscreen the main pointer stays the mouse, so a finger on the screen did not bring the button up. It comes up as a press goes from the mouse to a finger or back (`layout.svelte.js`, ADR-0041 decisions 3 and 5).
+- «Layout» in «Settings» › Panels was an outline. It is a choice, «By the window» first, kept in each browser, which the mark «This browser» after its name says.
+- The computer layout stood at touch sizes where the main pointer is a finger, and its search was cut off in the bar. It stands at pointer sizes, as ADR-0041 decision 4 has it.
+- A change of layout closed the way back from «Restore defaults» and «Reset group», and took the settings to «Look». «Undo» lasts until the settings close, and the group whose setting has the focus stays open (`touch.svelte.js`, `keep-focus.js`).
+- The lines at the foot of the page stand clear of the button (`StatusLines.svelte`).
+- In the kit, an icon button can be round over the page, and a mark in words has a piece of its own (`IconButton`, `Pill`). The icons have a browser and a device with its bar at its foot or its side.
+- The admin rules listed the icons that stand without a word a second time. The list stands in ADR-0038 decision 6 alone, with the layout button on it.
+
+The independent review before the commit found these:
+
+1. A reset read the layout again though «Layout» was at its default already, so a main pointer swapped or a «Text size» not yet counted changed the layout. It is read where the choice changes (`layout.svelte.js`).
+2. Where the window shrank to one layout with the button's menu open, the button came back later and never left. Its time runs again (`LayoutButton.svelte`).
+3. Under the settings on a tablet the button could be reached with the keyboard, unseen. It rests meanwhile.
+4. «Reset group» that changed the layout led to another group's page, without its «Undo». The group the focus stands in stays open (`touch.svelte.js`).
+5. On a computer, a line at the foot of the page covered the button while a panel lay over the page. It stands clear of it (`StatusLines.svelte`).
+6. The comment on what brings the button up left out the press with another kind of pointer. It names it.
+
 ### 0.7.43.1.16 - The login/out info menu - 1 January 2027
 
 - The menu under the round mark in the top bar held the name and «Log out» alone. It has «GitHub profile», «Who can publish» with «Site › Access» at its right, and «Settings», under «Also here now» as an outline for after v1.0. «Log out» stands last, in the middle, as a plain button off the removal's red (`PersonMenu.svelte`).

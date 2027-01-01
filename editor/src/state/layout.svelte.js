@@ -1,8 +1,9 @@
 /**
- * The admin's layout, read from its window in the admin's own px (ADR-0041, lib/layout.js), «Text size», and whether targets stand at touch sizes.
+ * The admin's layout, read from its window in the admin's own px (ADR-0041, lib/layout.js), and «Text size».
  */
 import { untrack } from 'svelte';
-import { TEXT_SIZE, barsSlide, countAlone, fitsComputer, layoutOf, layoutWaits, opensBeside, settingsBeside, textSizeIn, textSizeMost } from '../lib/layout.js';
+import { ta } from '$engine/i18n.js';
+import { LAYOUTS, TEXT_SIZE, barsSlide, countAlone, fitsComputer, layoutOf, layoutWaits, layoutsFor, opensBeside, settingsBeside, textSizeIn, textSizeMost } from '../lib/layout.js';
 
 const fingerQuery = globalThis.matchMedia?.('(pointer: coarse)');
 
@@ -25,7 +26,28 @@ let chosenSize = $state((() => {
 /** The window as it stands. */
 let win = $state.raw(windowNow());
 let finger = $state(Boolean(fingerQuery?.matches));
-fingerQuery?.addEventListener?.('change', (e) => { finger = e.matches; });
+fingerQuery?.addEventListener?.('change', (e) => {
+  finger = e.matches;
+  pressedWith = finger ? 'touch' : 'mouse';
+  showLayoutButton();
+});
+
+/** What the last press came from, a finger (`touch`) or a mouse; the main pointer until there is one. */
+let pressedWith = untrack(() => (finger ? 'touch' : 'mouse'));
+
+/** A press from a finger after a mouse, or the other way, brings the layout button up and leaves the layout. */
+function pressedBy(kind) {
+  if ((kind !== 'touch' && kind !== 'mouse') || kind === pressedWith) return;
+  pressedWith = kind;
+  showLayoutButton();
+}
+
+/** «Layout» as the owner chose it in this browser, null while the window decides. */
+const LAYOUT_KEY = 'urd-admin-layout';
+let choice = $state((() => {
+  const kept = globalThis.localStorage?.getItem(LAYOUT_KEY);
+  return LAYOUTS.includes(kept) ? kept : null;
+})());
 
 const textSize = $derived(textSizeIn(chosenSize, win.width));
 /** The size the window is counted by, in per cent. */
@@ -37,7 +59,7 @@ const counted = $derived({ width: win.width / chrome, height: win.height / chrom
 
 /** The window, the pointer and the size, as they stand. */
 function asItStands() {
-  return { ...win, finger, textSize: counts };
+  return { ...win, finger, textSize: counts, choice };
 }
 
 /** The window the layout was last read from: a change of the pointer or of «Text size» alone leaves it as it is. */
@@ -71,7 +93,28 @@ function windowChanged() {
   win = windowNow();
   finger = Boolean(fingerQuery?.matches);
   waits = layoutWaits({ dragging: held, writing: writing(), finger, widened: win.width !== was.width });
-  if (!waits) read();
+  if (waits) return;
+  const changed = win.width !== was.width || win.height !== was.height;
+  read();
+  if (changed) showLayoutButton();
+}
+
+/** The layouts the window has room for. */
+const room = $derived(layoutsFor(counted));
+
+/** How many times the layout button has come up, and whether it has left since. */
+let came = $state(1);
+let left = $state(false);
+
+/** The layout button comes up, or stands anew: the window, the main pointer or what a press comes from changed. */
+function showLayoutButton() {
+  came += 1;
+  left = false;
+}
+
+/** The layout button is pressed: a main pointer swapped since the layout was read now counts. */
+function pressLayoutButton() {
+  if (finger !== was.finger) read();
 }
 
 /** How long after the writing ends the on-screen keys have gone down, in ms. */
@@ -85,10 +128,13 @@ function mayRead() {
   ended = setTimeout(() => { if (waits) windowChanged(); }, KEYS_DOWN_MS);
 }
 
-/** Follows the writing and the presses that can drag, the main button's, in a window: the admin's own, and each document of the canvas. */
+/** Follows the writing, what a press comes from and the presses that can drag, the main button's, in a window: the admin's own, and each document of the canvas. */
 function followHand(target) {
   held = false;
-  const down = (event) => { if (event.button === 0) held = true; };
+  const down = (event) => {
+    if (event.button === 0) held = true;
+    pressedBy(event.pointerType);
+  };
   const up = () => { held = false; mayRead(); };
   target.addEventListener('pointerdown', down, true);
   target.addEventListener('pointerup', up, true);
@@ -120,14 +166,37 @@ export function effects() {
   });
 }
 
+const named = (id) => [id, ta(`layout.${id}`)];
+
 /** What the other parts read. */
 export const layoutState = {
   /** `phone`, `tablet` or `computer`. */
   get layout() { return layout; },
   get phoneLayout() { return layout === 'phone'; },
   get tabletLayout() { return layout === 'tablet'; },
-  /** The phone's or the tablet's, where what opens lies over the page and a tap on a block opens its settings. */
+  /** The phone's or the tablet's: targets stand at touch sizes, what opens lies over the page and a tap on a block opens its settings. */
   get touchLayout() { return touchLayout; },
+  /** The choice «Layout» as the settings and the layout button read and write it: a layout by name, or `window`. */
+  get layoutChoice() { return choice ?? 'window'; },
+  set layoutChoice(v) {
+    const next = LAYOUTS.includes(v) ? v : null;
+    if (next === choice) return;
+    choice = next;
+    read();
+  },
+  /** Keeps the choice; «By the window» is kept as no entry. */
+  keepLayout() {
+    if (choice) localStorage.setItem(LAYOUT_KEY, choice);
+    else localStorage.removeItem(LAYOUT_KEY);
+  },
+  /** The layouts the window has room for, each with its name, and the same after «By the window», the one chosen among them always. */
+  get LAYOUTS_HERE() { return room.map(named); },
+  get LAYOUT_OPTIONS() { return ['window', ...LAYOUTS.filter((id) => room.includes(id) || id === choice)].map(named); },
+  /** Whether the layout button stands, and how many times it has come up. */
+  get layoutButton() { return !left && room.length > 1; },
+  get layoutButtonCame() { return came; },
+  layoutButtonLeft() { left = true; },
+  pressLayoutButton,
   /** The window's size, in the admin's px. */
   get windowW() { return counted.width; },
   get windowH() { return counted.height; },
@@ -156,8 +225,6 @@ export const layoutState = {
   get barsSlide() { return layout === 'phone' && barsSlide(counted); },
   /** In the phone layout: whether Publish shows its count alone. */
   get countAlone() { return layout === 'phone' && countAlone(counted); },
-  /** Whether targets stand at touch sizes: where the main pointer is a finger, and in the phone and the tablet layout whatever it is. */
-  get touch() { return finger || touchLayout; },
   windowChanged,
   followHand,
   settingsClosed,

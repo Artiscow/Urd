@@ -16,7 +16,7 @@ function field(label, value = '', type = 'text') {
   return {
     localName: 'input', type, value, selectionStart: value.length, selectionEnd: value.length, selectionDirection: 'none', told: [], textContent: '',
     getAttribute: (name) => (name === 'aria-label' ? label : null),
-    closest(what) { return what === '[inert]' ? null : this.body; },
+    closest(what) { return what === '[inert]' ? null : what === '[data-st-row]' ? this.row ?? null : this.body; },
     focus() { document.activeElement = this; },
     setSelectionRange(...caret) { this.caret = caret; },
     addEventListener(type, run) { heard[type] = run; },
@@ -48,6 +48,26 @@ test('the field at the same place gets the focus, the half typed text and the ca
   assert.deepEqual([again.value, again.caret, again.told], ['half', [2, 3, 'none'], ['input']]);
   again.dispatchEvent(new Event('blur'));
   assert.deepEqual(again.told, ['input', 'blur', 'change'], 'as the browser tells of a text that was typed');
+});
+
+test('a setting\'s control is found in the same setting, whatever it says now, also where a row of its menu had the focus', () => {
+  const settingsWith = (...controls) => {
+    const row = { dataset: { stRow: 'layout' }, querySelectorAll: () => controls, querySelector: () => controls[0] };
+    for (const one of controls) one.row = row;
+    return Object.assign(panel([field('Find a setting'), ...controls]), { querySelector: (selector) => (selector === '[data-st-row="layout"]' ? row : null) });
+  };
+  for (const inFocus of [0, 1]) {
+    const old = [field('By the window'), field('Tablet layout')];
+    const drawn = [settingsWith(...old)];
+    page(drawn);
+    old[inFocus].focus();
+    const held = holdFocus();
+    const now = field('Tablet layout, chosen');
+    drawn.push(settingsWith(now));
+    document.activeElement = document.body;
+    held.back('settings');
+    assert.equal(document.activeElement, now);
+  }
 });
 
 test('a field that stands elsewhere in the new form is found by its name, and one that is gone gives the focus to the panel\'s button', () => {

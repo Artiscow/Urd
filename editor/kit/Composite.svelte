@@ -24,6 +24,7 @@
   import MenuRow from '../src/lib/kit/MenuRow.svelte';
   import Panel from '../src/lib/kit/Panel.svelte';
   import PanelHead from '../src/lib/kit/PanelHead.svelte';
+  import Pill from '../src/lib/kit/Pill.svelte';
   import PopUp from '../src/lib/kit/PopUp.svelte';
   import RemoveRow from '../src/lib/kit/RemoveRow.svelte';
   import Dropdown from '../src/lib/kit/Dropdown.svelte';
@@ -151,6 +152,11 @@
 <Piece name="Removal in a menu" from="lib/kit/RemoveRow.svelte">
   <State name="With a warning at the first press"><RemoveRow label="Delete" sure="Delete Nyheter" {warning} onremove={nothing} /></State>
   <State name="Without a question, with its key"><RemoveRow label="Delete" keys="Delete" onremove={nothing} /></State>
+</Piece>
+
+<Piece name="Mark in words" from="lib/kit/Pill.svelte">
+  <State name="What holds for a group"><span><Pill icon={adminIcon('globe')} tip="Stored in the site">Shared</Pill></span></State>
+  <State name="What holds for a setting"><span><Pill icon={adminIcon('browser')} tip="Kept in this browser alone">This browser</Pill></span></State>
 </Piece>
 
 <Piece name="What comes later" from="lib/kit/Coming.svelte">

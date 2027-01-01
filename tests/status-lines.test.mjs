@@ -199,9 +199,9 @@ test('the Publish menu begins with the last thing done, the newer of the publish
 
 test('the lines stand over the page alone, so nothing beside it moves them, and scale with «Text size»', () => {
   const read = (path) => readFileSync(new URL(`../editor/src/${path}`, import.meta.url), 'utf-8');
-  assert.match(read('App.svelte'), /<div class="page-room"><PreviewStage \/><StatusLines \/><\/div>/);
+  assert.match(read('App.svelte'), /<div class="page-room"><PreviewStage \/><LayoutButton \/><StatusLines \/><\/div>/);
   assert.match(read('app.css'), /\.page-room \{\s*position: relative;/);
-  assert.ok(read('lib/chrome-zoom.js').includes('.status-lines,'));
+  assert.ok(read('lib/chrome-zoom.js').includes('.status-lines, .layout-at,'));
 });
 
 test('Ctrl+S on the page saves the drafts, also while a text is written in: its listener stands apart from the block keys, which leave a text alone', () => {

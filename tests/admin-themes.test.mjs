@@ -78,7 +78,7 @@ test('the selection is one blue in every theme, or the theme\'s accent when chos
 
 test('app.css holds no theme of its own, and the admin writes the module\'s tokens on its root and sends them to the canvas', () => {
   assert.doesNotMatch(CSS, /data-admin-theme/, 'no theme blocks are left in app.css');
-  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: layoutState\.adminTextSize, touch: layoutState\.touch \}\);/, 'the root is drawn with the tokens and every choice of look');
+  assert.match(SHELL, /drawLook\(document\.documentElement, tokens, \{ selection: selectionColour, smallTabs, density: adminDensity, corners: adminCorners, more: adminMore, textSize: layoutState\.adminTextSize, touch: layoutState\.touchLayout \}\);/, 'the root is drawn with the tokens and every choice of look');
   const t = deriveTokens(THEMES.ember.dark);
   assert.equal(canvasColours(t)['accent-text'], t.onAccent, 'the canvas gets the theme\'s own text on its accent');
   assert.deepEqual([canvasColours(t).select, canvasColours(t, { selection: 'accent' }).select], [SELECTION_BLUE, t.accent], 'and the selection\'s colour');

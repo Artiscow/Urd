@@ -58,13 +58,17 @@ export function holdFocus() {
   const body = el.closest(BODY);
   const at = body ? alike(body, el).indexOf(el) : -1;
   const name = nameOf(el);
+  const setting = el.closest('[data-st-row]');
+  const inSetting = setting ? alike(setting, el).indexOf(el) : -1;
   const text = textOf(el);
   // A field taken away by the new layout is not left: the one drawn in its place tells of the text.
   owes = null;
   const search = body?.matches(SEARCH) ?? false;
-  /** The field with the same name in what is drawn anew: at the same place in it, else the first. */
+  /** The same setting's control; else the field with the same name in what is drawn anew: at the same place in it, else the first. */
   const again = () => {
     const drawn = [...document.querySelectorAll(BODY)].find((other) => other !== body && other.matches(SEARCH) === search && !other.closest('[inert]'));
+    const row = setting && drawn?.querySelector(`[data-st-row="${setting.dataset.stRow}"]`);
+    if (row) return alike(row, el)[inSetting] ?? row.querySelector('button, input');
     const all = drawn ? alike(drawn, el) : [];
     return nameOf(all[at] ?? document.body) === name ? all[at] : all.find((other) => nameOf(other) === name);
   };
