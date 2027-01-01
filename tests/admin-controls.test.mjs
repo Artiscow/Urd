@@ -27,6 +27,7 @@ const OUTSIDE = [
   ['panels/collections/EntryList.svelte', '.cl-row', 'an entry in its list, a row with a grip, a tick box and a picture'],
   ['panels/collections/EntryList.svelte', '.cl-row:hover', 'the same row under the pointer'],
   ['lib/LinkDialog.svelte', ":global(:root[data-admin-small-tabs='accent']) .ld-kind.on", 'the open small tab, on the accent when «Small tabs» says so'],
+  ['shell/UndoButtons.svelte', '.undo-parts', 'the one raised button that undo, redo and their arrow are the quiet parts of'],
 ];
 
 test('outside the kit no button and no field is drawn raised or sunk: the kit draws them, and what else has the look is named here', () => {
@@ -232,7 +233,7 @@ test('a row of tabs too narrow for its words wraps, where a panel would otherwis
 });
 
 /** A class or an attribute that marks an item as the current or the chosen one; a new name for such a class goes in here. */
-const CURRENT = /\.(?:on|active|current|chosen|selected|sel|picked|ticked|today|step-now|pp-selected|pc-at)(?![\w-])|\[aria-(?:current|pressed|selected|checked)(?:=(?!["']?false)[^\]]*)?\]/;
+const CURRENT = /\.(?:on|active|current|chosen|selected|sel|picked|ticked|today|pp-selected|pc-at)(?![\w-])|\[aria-(?:current|pressed|selected|checked)(?:=(?!["']?false)[^\]]*)?\]/;
 /** What the chosen tick marks in place of a fill, each with the file that draws the tick. */
 const TICKED = {
   'app.css .page-template-card.picked': 'panels/PagesPanel.svelte',

@@ -6,6 +6,26 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.22 - The latest changes and their button - 1 January 2027
+
+- Undo, redo and the arrow were three quiet buttons. They are one raised button as high as «Preview», each part lighting up by itself (`UndoButtons.svelte`).
+- The arrow could not be pressed before something was changed. It opens a list that says «No changes yet».
+- The list was called «This session», with «kept over a reload» beside it, and «Steps» in «More». It is «Latest changes» in both, and its tooltips say «changes».
+- The list had no way back past the first change. Its last row, «Before these changes», undoes them all (`stepRows` in `history-model.js`).
+- A change said how long ago it was made. It says «just now», then the time, then the day and the time.
+- In «More» the rows scrolled away together with the buttons. Only the rows scroll, and the change the site stands on is kept in sight (`StepsList.svelte`, `MoreRows.svelte`).
+- «Redo everything» stood beside «Discard drafts». It stands over it, each as wide as the list.
+- The rows were drawn by hand. They are the UI kit's menu rows, with two forms the kit lacked: the change the site stands on, and one taken back (`MenuRow.svelte`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- The change the site stands on could be scrolled to inside the fade at the list's foot, and was hard to read there. It stops above it.
+- In «More» the line over the buttons shrank away when there were many changes. It keeps its height (`MenuDivider.svelte`).
+- The list said «No changes yet» where there were drafts but no changes kept to undo. It says «No changes to go back to».
+- «Redo everything» could leave the focus on nothing. The change the site then stands on takes it.
+- Undone changes can be lost by a press in the list, as before this commit. It is written in BACKLOG.
+
 ### 0.7.43.1.21 - Undo and redo tell you what was changed - 1 January 2027
 
 - The undo list and the tooltips of undo and redo said only the kind of a change, as «Moved blocks». They name the block, the section, the page or the entry and the setting, as «Moved Hero», «Text colour of Les mer» and «Price of Sjokoladekake», in English, Norwegian and Turkish (`step-name.js`, `pressed-setting.js`, `step-words.js`). The names are kept over a reload.

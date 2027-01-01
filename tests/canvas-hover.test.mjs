@@ -1,7 +1,7 @@
 /**
  * What opens or stays under a resting mouse:
  * the block whose own bar or handles stand topmost under the pointer stays raised, so the bar of a block just under another can be reached over the one above (template/assets/engine/<version>/preview-edit.js raiseSmallestUnder);
- * and the undo and redo caret opens the session's steps on a mouse's rest, as the top bar's other menus do, with no tooltip (editor/src/shell/UndoButtons.svelte).
+ * and the arrow beside undo and redo opens the latest changes on a mouse's rest, as the top bar's other menus do, with no tooltip (editor/src/shell/UndoButtons.svelte).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -24,11 +24,13 @@ test('a block whose own bar or handles stand topmost under the pointer stays rai
   for (const name of ['urd-edit-resize', 'urd-edit-rotate']) assert.match(handles, new RegExp(`handle\\.className = '${name}';(?:(?!\\n\\}\\n)[\\s\\S])*return el\\.appendChild\\(handle\\);`), name);
 });
 
-test('the undo and redo caret opens the steps on a mouse\'s rest, keeps a list a press opened, and has no tooltip', () => {
+test('the arrow beside undo and redo opens the latest changes on a mouse\'s rest, before anything is changed too, keeps a list a press opened, and has no tooltip', () => {
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf8');
-  const caret = undo.match(/<IconButton quiet class="undo-caret"[^]*?\/>/)[0];
+  const caret = undo.match(/<IconButton quiet small class="undo-caret"[^]*?\/>/)[0];
   assert.match(caret, / tip=\{false\} /, 'a menu that opens on hover has no tooltip');
   assert.match(caret, / label=\{ta\('tip\.steps'\)\}/, 'the caret is named for a screen reader');
+  assert.match(caret, / disabled=\{Boolean\(ed\.looking\)\}\s/, 'it rests only while a saved draft is looked at');
+  assert.match(undo, /if \(on && !open\) \{\s*ed\.toolMenu = 'steps';/, 'the rest asks for no change to show');
   assert.match(caret, /onpointerenter=\{\(e\) => rest\(true, e\)\} onpointerleave=\{\(e\) => rest\(false, e\)\}/);
   assert.match(undo, /function rest\(on, event\) \{\s*if \(event\.pointerType !== 'mouse' \|\| ed\.looking\) return;/, 'a touch is no hover, and no list opens while a saved draft is looked at');
   assert.match(undo, /\} else if \(!on && open && restOpened && !pop\?\.contains\(document\.activeElement\)\) \{/, 'only a list a rest opened closes as the mouse leaves, unless the focus is in the list itself');

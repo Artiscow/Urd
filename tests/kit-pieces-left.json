@@ -69,7 +69,6 @@
   "shell/PublishMenu.svelte": { "button": 5 },
   "shell/RedirectsDialog.svelte": { "opens": ["rd-overlay dx dx-large"] },
   "shell/SetupWizard.svelte": { "opens": ["setup-card"] },
-  "shell/StepsList.svelte": { "button": 2 },
   "shell/TopBar.svelte": { "opens": ["tool-pop device-pop", "tool-pop", "tool-pop publish-pop"] },
   "shell/UndoButtons.svelte": { "opens": ["tool-pop steps-pop"] },
   "preview-edit.js, in the engine": { "button": 18, "field": 2, "opens": ["urd-add-block-menu", "urd-preset-menu", "urd-hidden-list"] }

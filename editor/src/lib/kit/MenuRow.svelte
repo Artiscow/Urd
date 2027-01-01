@@ -4,7 +4,9 @@
   import { getContext } from 'svelte';
   import { spacedKeys } from '$engine/tip.js';
   import { ICONS } from '../icons.js';
-  let { icon = '', note = '', keys = '', reason = '', end = undefined, chosen = false, danger = false, armed = false, expanded = undefined, stays = false, href = undefined, onclick = undefined, class: own = '', el = $bindable(null), children, ...rest } = $props();
+  let { icon = '', note = '', keys = '', reason = '', end = undefined, chosen = false, danger = false, armed = false, expanded = undefined, stays = false, href = undefined, onclick = undefined, class: own = '', el = $bindable(null), children,
+    /* In a list of changes: the one the site stands on, as an `aria-current` word, and one taken back. */
+    current = undefined, undone = false, ...rest } = $props();
   const menu = getContext('kit-menu');
 
   /** A press on a row of a menu closes the menu, unless the row `stays` or cannot be used. */
@@ -27,7 +29,7 @@
 {#if href}
   <a {href} target="_blank" rel="noopener" bind:this={el} class="kit menu-line {own}" onclick={press} {...rest}>{@render inner()}</a>
 {:else}
-  <button type="button" bind:this={el} class="kit menu-line {own}" class:chosen class:danger class:armed aria-current={chosen ? 'true' : undefined} aria-expanded={expanded} aria-disabled={reason ? 'true' : undefined} onclick={press} {...rest}>{@render inner()}</button>
+  <button type="button" bind:this={el} class="kit menu-line {own}" class:chosen class:current class:undone class:danger class:armed aria-current={current ?? (chosen ? 'true' : undefined)} aria-expanded={expanded} aria-disabled={reason ? 'true' : undefined} onclick={press} {...rest}>{@render inner()}</button>
 {/if}
 
 <style>
@@ -96,11 +98,15 @@
     color: var(--urd-color-quiet);
   }
 
-  .menu-line.chosen {
+  .menu-line:is(.chosen, .current) {
     font-weight: 700;
   }
 
-  .menu-line[aria-expanded='true'] {
+  .menu-line.undone {
+    color: var(--urd-color-quiet);
+  }
+
+  .menu-line:is(.current, [aria-expanded='true']) {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-chosen);
   }

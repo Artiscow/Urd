@@ -1,4 +1,4 @@
-/** A step of the session in words, as the steps' list, undo and redo name it. */
+/** A step in words, as the list of the latest changes, undo and redo name it. */
 import { ta, adminLang } from '$engine/i18n.js';
 import { ICONS } from './icons.js';
 import { stepKind } from './history-model.js';

@@ -177,6 +177,8 @@
   <State name="With an icon and its shortcut"><MenuRow icon={ICONS.copy} end="Ctrl D">Duplicate</MenuRow></State>
   <State name="With a line under it"><MenuRow note="The page is in no menu and asks not to be found.">Those with the link</MenuRow></State>
   <State name="Chosen"><MenuRow chosen>Medium</MenuRow></State>
+  <State name="The change the site stands on"><MenuRow icon={ICONS.fit} end="12:38" current="step">Moved Hero</MenuRow></State>
+  <State name="A change taken back"><MenuRow icon={ICONS.fit} end="undone" undone>Moved Hero</MenuRow></State>
   <State name="Disabled"><MenuRow icon={ICONS.paste} disabled>Paste</MenuRow></State>
   <State name="A removal"><MenuRow icon={ICONS.bin} danger>Delete</MenuRow></State>
   <State name="A removal that waits for its second press"><MenuRow icon={ICONS.bin} danger armed>Press again to delete</MenuRow></State>

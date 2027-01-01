@@ -61,8 +61,23 @@ test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the dr
   assert.match(topbar, /<Button data-opens-preview disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
   assert.match(readFileSync(new URL('../editor/src/shell/PageSwitcher.svelte', import.meta.url), 'utf-8'), /<Button class="page-btn"/, 'the page\'s name');
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf-8');
-  assert.equal((undo.match(/<IconButton quiet /g) ?? []).length, 3, 'undo, redo and their steps, flat');
-  assert.doesNotMatch(undo.match(/\.undo-group \{[^}]*\}/)[0], /border:/, 'without a frame');
+  assert.equal((undo.match(/<IconButton quiet small /g) ?? []).length, 3, 'undo, redo and their arrow, flat parts that light up by themselves');
+  const parts = undo.match(/\.undo-parts \{[^}]*\}/)[0];
+  assert.match(parts, /--urd-part: calc\(var\(--urd-control\) - 4px\);/, 'each part inside the button, whatever the density');
+  assert.match(parts, /height: var\(--urd-control\);[^}]*background: var\(--urd-color-raised\);/, 'in one raised button as high as «Preview»');
+});
+
+test('in the latest changes only the rows scroll, a long name wraps, and the one the site stands on is clear of the fade', () => {
+  const src = (name) => readFileSync(new URL(`../editor/src/${name}.svelte`, import.meta.url), 'utf-8');
+  const list = src('shell/StepsList');
+  assert.match(list, /<div class="steps-rows"><ScrollArea bind:el=\{list\}>[\s\S]*<\/ScrollArea><\/div>[\s\S]*<MenuDivider \/>\s*<div class="steps-foot">/, 'the buttons stand outside what scrolls');
+  assert.match(list, /\.steps-rows \{[^}]*flex: 0 1 auto;[^}]*min-height: 4rem;[^}]*max-height: min\(24rem, /);
+  assert.match(list, /\.step-words \{[^}]*white-space: normal;/, 'the top bar holds its own words on one line');
+  const fade = src('lib/kit/ScrollArea').match(/--urd-fade: (\d+px)/)[1];
+  assert.match(list, new RegExp(`\\.steps-list > :global\\(\\*\\) \\{\\s*scroll-margin-block-end: ${fade};`), 'as far up as the fade is high');
+  assert.match(list, /ta\(ed\.dirty \? 'history\.noneKept' : 'history\.none'\)/, 'drafts without a step kept are not «No changes yet»');
+  assert.match(src('shell/MoreRows'), /:has\(> \.sheet-steps\)\) \{\s*display: flex;\s*flex-direction: column;/, 'in the sheet and the pop-up too');
+  assert.match(src('lib/kit/MenuDivider'), /\.menu-divider \{\s*flex: none;/, 'the line keeps its height where the rows give way');
 });
 
 test('the Publish count is centred on its digits, and the Publish menu ends inside the window with what waits scrolling in a box of its own', () => {

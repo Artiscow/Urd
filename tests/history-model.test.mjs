@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './_svelte-loader.mjs';
 
-const { joinsLast, emptyTail, stepKind, walkSteps, heldPages, stepTyped, stepPage, keptHolds, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
+const { joinsLast, emptyTail, stepKind, stepRows, walkSteps, heldPages, stepTyped, stepPage, keptHolds, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
 import { engineImport } from './_engine.mjs';
 const dict = (await engineImport('locales/admin/en-GB.js')).default.strings;
 const { ICONS } = await import('../editor/src/lib/icons.js');
@@ -77,6 +77,20 @@ test('stepKind: every words key is in the admin base and every icon is drawn', (
     assert.ok(dict[key.labelKey], `${key.labelKey} in en-GB`);
     assert.ok(ICONS[key.icon], `${key.icon} drawn`);
   }
+});
+
+test('stepRows: the newest change first and the site before them all last, each with the way to it', () => {
+  assert.deepEqual(stepRows({ undo: [], redo: [] }), [], 'nothing changed yet');
+  // Made in the order a to d, with c and d undone: the nearest undone step stands first in `redo`.
+  const [a, b, c, d] = ['a', 'b', 'c', 'd'].map((key) => ({ key }));
+  const told = (rows) => rows.map(({ step, undone, now, way, count }) => `${step?.key ?? 'before'}${undone ? ' undone' : ''} ${now ? 'now' : `${way} ${count}`}`);
+  const rows = stepRows({ undo: [b, a], redo: [c, d] });
+  assert.deepEqual(told(rows), ['d undone forward 2', 'c undone forward 1', 'b now', 'a back 1', 'before back 2']);
+  // Every change undone: the site stands on the last row, and the rows are the ones they were.
+  const all = stepRows({ undo: [], redo: [a, b, c, d] });
+  assert.deepEqual(told(all), ['d undone forward 4', 'c undone forward 3', 'b undone forward 2', 'a undone forward 1', 'before now']);
+  assert.deepEqual(all.map((row) => row.id), rows.map((row) => row.id));
+  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
 });
 
 /* A state as the history's snapshot shapes it: the open page, the site, and the drafts of other pages a step wrote. */

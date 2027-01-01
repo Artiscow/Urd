@@ -76,6 +76,20 @@
 {#snippet update()}{ed.updateWord}<span class="dest-mark" aria-hidden="true"></span>{/snippet}
 
 <style>
+  /* The changes scroll between what stands over and under them, within the sheet or the pop-up */
+  :global(:is(.sheet-body, .pop-body):has(> .sheet-steps)) {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .sheet-steps {
+    display: flex;
+    flex: 0 1 auto;
+    flex-direction: column;
+    gap: 2px;
+    min-height: 0;
+  }
+
   .person {
     display: flex;
     align-items: center;

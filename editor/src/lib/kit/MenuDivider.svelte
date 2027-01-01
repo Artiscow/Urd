@@ -3,6 +3,7 @@
 
 <style>
   .menu-divider {
+    flex: none;
     width: calc(100% - 4px);
     height: 1px;
     margin: 4px 2px;

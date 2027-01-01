@@ -1,19 +1,24 @@
 <script>
-  /* The session's steps, newest first, each row a jump to it, with «Discard drafts» and «Redo everything» at the foot. */
+  /* The latest changes, newest first, each row a jump to it, down to the site before the first of them; «Redo everything» and «Discard drafts» at the foot. */
   import { getContext } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
-  import { timeAgo } from '../lib/time-ago.js';
+  import { pressThenHome } from '../lib/focus-home.js';
+  import { whenDone } from '../lib/time-ago.js';
   import { stepWords } from '../lib/step-words.js';
+  import { stepRows } from '../lib/history-model.js';
   import Button from '../lib/kit/Button.svelte';
+  import MenuDivider from '../lib/kit/MenuDivider.svelte';
+  import MenuRow from '../lib/kit/MenuRow.svelte';
+  import ScrollArea from '../lib/kit/ScrollArea.svelte';
 
   const ed = getContext('urd-editor');
   const steps = $derived(ed.steps);
-  /** The redo steps above «now», the farthest first. */
-  const ahead = $derived([...steps.redo].reverse());
+  const rows = $derived(stepRows(steps));
+  const TIPS = { back: 'tip.stepBack', forward: 'tip.stepForward' };
 
-  /** How long ago a step was made, in the admin's language (lib/time-ago.js): «now» under a minute. */
-  const ago = (at) => timeAgo(at, adminLang()) || ta('history.now');
+  /** When a change was made: «just now» under a minute, then its clock, and its day before today. */
+  const when = (at) => (Date.now() - at < 60_000 ? ta('history.now') : whenDone(at, adminLang()));
 
   /** The undone steps «Redo everything» brings back: the nearest ones up to a discard, which it never redoes, since that would take the drafts again. */
   const redoCount = $derived.by(() => {
@@ -26,156 +31,86 @@
     if (redoCount) ed.goSteps('forward', redoCount);
     else if (discardOnTop) ed.undo();
   }
+
+  /** The row the site stands on is kept in sight, as the list opens and after an undo or a redo. */
+  let list = $state(null);
+  const nowRow = () => list?.querySelector('[aria-current]');
+  $effect(() => {
+    void steps;
+    nowRow()?.scrollIntoView({ block: 'nearest' });
+  });
 </script>
 
-<span class="steps-head"><b>{ta('history.title')}</b><small>{ta('history.kept')}</small></span>
-<div class="steps-list">
-  {#each ahead as step, i (`r${i}`)}
-    {@const l = stepWords(step, ed.siteDraft?.pages)}
-    <!-- An undone step: forward to it, as many redos as it stands from «now» -->
-    <button type="button" class="ghost step-row step-ahead" data-tip={ta('tip.stepForward')} onclick={() => ed.goSteps('forward', ahead.length - i)}>
-      <span class="step-ico">{@html l.icon}</span><span class="step-words">{l.text}{#if l.page}<span class="step-page">{` · ${l.page}`}</span>{/if}</span><small>{ta('history.undone')}</small>
-    </button>
-  {/each}
-  {#each steps.undo as step, i (`u${i}`)}
-    {@const l = stepWords(step, ed.siteDraft?.pages)}
-    <button type="button" class="ghost step-row" class:step-now={i === 0} data-tip={i === 0 ? ta('tip.stepNow') : ta('tip.stepBack')} aria-current={i === 0 ? 'step' : undefined}
-      onclick={() => { if (i) ed.goSteps('back', i); }}>
-      <span class="step-ico">{@html l.icon}</span><span class="step-words">{l.text}{#if l.page}<span class="step-page">{` · ${l.page}`}</span>{/if}</span><small>{ago(step.at)}</small>
-    </button>
-  {/each}
-</div>
-<span class="steps-sep" aria-hidden="true"></span>
-<!-- The two ends: every draft discarded, and every undone step (or the discard) brought back -->
-<span class="steps-foot">
-  <Button kind="danger" icon={ICONS.restore} disabled={!ed.dirty} onclick={() => ed.askDiscard()}>{ta('ui.discard')}</Button>
+{#if rows.length}
+  <div class="steps-rows"><ScrollArea bind:el={list}><div class="steps-list">
+    {#each rows as row (row.id)}
+      {@const said = row.step && stepWords(row.step, ed.siteDraft?.pages)}
+      <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
+        data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => { if (!row.now) ed.goSteps(row.way, row.count); }}>
+        <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
+      </MenuRow>
+    {/each}
+  </div></ScrollArea></div>
+{:else}
+  <p class="steps-none">{ta(ed.dirty ? 'history.noneKept' : 'history.none')}</p>
+{/if}
+<MenuDivider />
+<div class="steps-foot">
   {#if redoCount || discardOnTop}
-    <Button icon={ICONS.redo} data-tip={ta('tip.redoAll')} onclick={redoAll}>{ta('ui.redoAll')}</Button>
+    <Button icon={ICONS.redo} data-tip={ta('tip.redoAll')} onclick={() => pressThenHome(redoAll, nowRow)}>{ta('ui.redoAll')}</Button>
   {/if}
-</span>
+  <Button kind="danger" icon={ICONS.restore} disabled={!ed.dirty} onclick={() => ed.askDiscard()}>{ta('ui.discard')}</Button>
+</div>
 
 <style>
-  .steps-head {
+  /* About eleven rows, or 60 % of a low window; then they scroll, and what stands over and under them stands still */
+  .steps-rows {
     display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.6rem;
-    padding: 0.3rem 0.55rem 0.4rem;
+    flex: 0 1 auto;
+    flex-direction: column;
+    min-height: 4rem;
+    max-height: min(24rem, calc(60vh / var(--urd-zoom-here)));
   }
 
-  .steps-head small {
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  /* One column the rows can never widen past the menu: the words give way, never the time */
   .steps-list {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     gap: 2px;
-    max-height: min(24rem, calc(60vh / var(--urd-zoom-here)));
-    overflow-x: hidden;
-    overflow-y: auto;
-    scrollbar-width: thin;
   }
 
-  /* In the phone layout's sheet the rows scroll with it */
-  :global(.sheet-steps) > .steps-list {
+  /* A row brought into sight stops clear of the fade at the foot */
+  .steps-list > :global(*) {
+    scroll-margin-block-end: 48px;
+  }
+
+  /* In the phone layout's sheet and the tablet layout's pop-up they have the room there is */
+  :global(.sheet-steps) > .steps-rows {
     max-height: none;
-    overflow: visible;
-  }
-
-  .step-row {
-    display: flex;
-    min-width: 0;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.4rem 0.55rem;
-    text-align: left;
-    background: transparent;
-    border-color: transparent;
-  }
-
-  :global([data-admin-touch='on']) .step-row {
-    min-height: 44px;
-  }
-
-  /* A row's hover is a faint surface, without the shell's button border */
-  .step-row:hover:not(:disabled) {
-    background: var(--urd-wash-2);
-    --urd-color-quiet: var(--urd-color-quiet-field);
-    border-color: transparent;
-  }
-
-  /* The time at the row's right edge */
-  .step-row small {
-    flex: none;
-    margin-left: auto;
-    padding-left: 0.6rem;
-    font-size: var(--urd-text-small);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-    color: var(--urd-color-quiet);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .step-ico {
-    display: grid;
-    flex: none;
-    place-items: center;
-    width: 1.1rem;
-    opacity: 0.75;
   }
 
   /* A long name takes a second line */
   .step-words {
-    flex: 1 1 0;
-    min-width: 0;
-    line-height: 1.3;
     white-space: normal;
     overflow-wrap: anywhere;
   }
 
   .step-page {
+    font-weight: 400;
     color: var(--urd-color-quiet);
   }
 
-  /* The steps undone stand greyed above «now» */
-  .step-ahead {
+  .steps-none {
+    margin: 0;
+    padding: 4px 8px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
     color: var(--urd-color-quiet);
   }
 
-  .step-ahead:hover {
-    color: var(--urd-color-text);
-  }
-
-  /* «now»: the step the draft stands on, bold on a faint accent surface */
-  .step-row.step-now,
-  .step-row.step-now:hover:not(:disabled) {
-    background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
-    --urd-color-quiet: var(--urd-color-quiet-chosen);
-  }
-
-  .step-row.step-now .step-words {
-    font-weight: 700;
-  }
-
-  /* The foot: «Discard drafts» takes the row, «Redo everything» stands at its right while there is something to bring back */
   .steps-foot {
-    display: flex;
+    display: grid;
+    flex: none;
     gap: 6px;
-  }
-
-  .steps-foot > :global(:first-child) {
-    flex: 1 1 auto;
-  }
-
-  .steps-sep {
-    height: 1px;
-    margin: 0.25rem 0.2rem;
-    background: var(--urd-wash-3);
   }
 </style>

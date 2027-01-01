@@ -90,6 +90,19 @@ export function emptyTail(steps, now) {
   return n;
 }
 
+/**
+ * The rows of the list of changes, the newest first and the site before the first of them last; none where nothing was changed.
+ * @param {{undo: Array<object>, redo: Array<object>}} steps The steps done, the newest first, and those undone, the nearest first
+ * @returns {Array<{id: number, step: object|null, undone: boolean, now: boolean, way: 'back'|'forward', count: number}>} `id` counts from the oldest, so a row is the same as it is undone and redone; `now` is the one the site stands on, and `way` and `count` lead to any other
+ */
+export function stepRows({ undo, redo }) {
+  const done = undo.length;
+  if (!done && !redo.length) return [];
+  const ahead = redo.map((step, i) => ({ id: done + i + 1, step, undone: true, now: false, way: 'forward', count: i + 1 }));
+  const behind = [...undo, null].map((step, i) => ({ id: done - i, step, undone: false, now: i === 0, way: 'back', count: i }));
+  return [...ahead.reverse(), ...behind];
+}
+
 /** Whether a step was typing: its own mark, or for a step kept by an older session, its view's caret. */
 export const stepTyped = (step) => !!(step.typed ?? step.view?.caret);
 

@@ -106,11 +106,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       Drawing: page «The shell», UH1 to UH6.
       Done when: the steps below are delivered.
       - [x] Each step names what it changed. DELIVERED 0.7.43.1.21
-      - [ ] The list and its button in the agreed look: undo, redo and the arrow that opens the list are one raised button in the top bar on a computer, as high as «Preview», each part lighting up by itself. The list is called «Latest changes», with nothing beside the name, and so is its row in «More» on a phone and a tablet. It ends with «Before these changes», a row that goes back to the site as it was before the first change kept.
-        Exists today: three quiet buttons (`shell/UndoButtons.svelte`); a list headed «This session» with «kept over a reload» beside it, which already scrolls in itself past 24rem or 60 % of the window's height (`shell/StepsList.svelte`); and the row «Steps» in «More» (`shell/MoreRows.svelte`).
-        Needs: nothing first. It comes before the other open steps here, which stand in this list.
-        Drawing: page «The shell», UH1, UH4 and UH6.
-        Done when: undo, redo and the arrow stand in one raised button, and the arrow has no tooltip, since a mouse resting on it opens the list. Before anything is changed undo and redo are grey, and the arrow opens a list that says «No changes yet». After many changes the list grows to about eleven rows, or 60 % of the window's height, and then the rows scroll while the heading and the buttons under them stand still. A press on «Before these changes» undoes every change in the list. What is built is shown beside UH1, UH4 and UH6 in one picture, and approved.
+      - [x] The list and its button in the agreed look. DELIVERED 0.7.43.1.22
       - [ ] Hovering a change outlines its block or section on the page; a press on a change made on another page opens that page with the block selected. On a phone, where nothing hovers, the press shows the block: the list drops to half the screen's height and the page scrolls so the block stands over it.
         Needs: «The list and its button in the agreed look».
         Drawing: page «The shell», UH1 and UH4.
@@ -1496,6 +1492,10 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **Folding phones**: a folding phone half open with the fold across takes the admin's phone layout, read from the viewport's segments. Needs: the gate of the Viewport Segments API on the watch list. [Full text](backlog/after-v1.0.md#folding-phones)
 
 ## Bugs, (bad) functions and stuff that needs fixing
+- [ ] **Undone changes can be lost for good by a press in the list of the latest changes** (found 1 January 2027, in the review of 0.7.43.1.22): the owner undoes three changes and then does something that writes a step but changes nothing. Ctrl+Z gives the three back to redo. A press on an earlier row in the list, or on «Before these changes», does not, and they are gone.
+  Exists today: the undone steps a new step sets aside (`redoAside` in `editor/src/state/history.svelte.js`), which `undo` gives back where the step changed nothing and `goSteps` lets go.
+  Needs: nothing first.
+  Done when: after three undos and a step that changed nothing, a press on an earlier row leaves the three in the list as undone, and «Redo everything» brings them back; and a test holds it.
 - [ ] **A publish can go over another person's that came in before one's own last publish** (found 1 January 2027, in the review of 0.7.43.1.20): two people have the admin open. Kari publishes the page Om oss, and then Ola, who has an older copy of it with changes of Ola's own kept for later, publishes the front page. Ola is not asked, since the two pages are not the same. When Ola then publishes Om oss, nobody is asked either, and Kari's changes are gone from the site; they still stand in History. A reload leads to the same: Ola's draft of Om oss is kept over it, and the check then counts only from Kari's publish on.
   Exists today: the check before a publish (`checkConflict` in `editor/src/state/updater.svelte.js`), which compares the files with what others have published since the baseline; and the baseline, which moves to one's own commit at every publish (`baseSha` in `state/publish.svelte.js`), past what others published before it and the editor never read. A reload reads the newest commit as the baseline, whatever a kept draft was begun from.
   Needs: nothing first.

@@ -36,7 +36,8 @@ const TAKE = {
 
 /**
  * The pieces used in one place alone, which ADR-0039 decision 1 keeps out of the kit, by the file and the class each is written with:
- * a login or the owner on a card in Access, a destination in the rail, a colour's stop on the gradient's line, and the edge that sizes the page, whose look is the kit's Handle.
+ * a login or the owner on a card in Access, a destination in the rail, a colour's stop on the gradient's line, the edge that sizes the page, whose look is the kit's Handle,
+ * and the one raised button undo, redo and their arrow are parts of.
  */
 const ONE_PLACE = {
   'panels/AccessPanel.svelte': ['who'],
@@ -45,6 +46,7 @@ const ONE_PLACE = {
   'shell/PreviewStage.svelte': ['stage-handle'],
   'shell/SignInWindow.svelte': ['sign-in-window'],
   'shell/TabBar.svelte': ['tab-dest'],
+  'shell/UndoButtons.svelte': ['undo-parts'],
 };
 
 /** What app.css draws that is no piece built again, each a rule whose every selector names it. */
@@ -335,7 +337,7 @@ test('every piece outside the kit stands on the list, and a file that has moved 
 });
 
 /** How many pieces the list holds of each kind, brought down with it. */
-const TOTALS = { button: 105, field: 2, tick: 2, opens: 40, look: 42 };
+const TOTALS = { button: 103, field: 2, tick: 2, opens: 40, look: 42 };
 
 test('the list only shrinks: its totals come down with it, and none goes up', () => {
   assert.deepEqual(totals(LEFT), TOTALS, 'fewer than TOTALS: bring them down; more: a piece was built by hand and written onto the list');

@@ -2,6 +2,23 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.22): The latest changes and their button
+
+On a computer:
+
+- [ ] Undo, redo and the arrow beside them stand in one raised button, as high as «Preview». Each part lights up by itself under the mouse, and the arrow has no tooltip
+- [ ] Open a site with nothing changed: undo and redo are grey. Rest the mouse on the arrow: the list «Latest changes» opens and says «No changes yet»
+- [ ] Change a few things and open the list: the change the site stands on is bold on a fill, and the last row is «Before these changes»
+- [ ] Press «Before these changes»: the site is as it was before the first change in the list, and that row is the one on the fill. «Redo everything» brings every change back
+- [ ] A change made just now says «just now», an older one from today its time, and one from yesterday «yesterday» and the time
+- [ ] Make more than eleven changes: the rows scroll, and «Latest changes» and the buttons under the rows stand still. In a low window the list takes 60 % of its height
+- [ ] Undo with Ctrl+Z while the list is open: the fill moves down a row, and the row is kept in sight
+- [ ] The same in a light theme, and with a larger «Text size» in Urd settings
+
+On a phone and a tablet:
+
+- [ ] «More», «Latest changes» (it was «Steps», in the older batches too): the same list, each row easy to hit. With many changes only the rows scroll, and «Discard drafts» stays in sight
+
 ### Test batch (0.7.43.1.21): Undo and redo tell you what was changed
 
 On a computer:
