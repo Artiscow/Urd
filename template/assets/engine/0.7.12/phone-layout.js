@@ -38,18 +38,27 @@ export function keepClear() {
   if (!settings) return;
   requestAnimationFrame(() => {
     const el = document.querySelector('.urd-block.urd-selected') ?? document.querySelector('.urd-section-active');
-    if (!settings || !el) return;
-    const css = getComputedStyle(document.documentElement);
-    const scale = Number.parseFloat(css.getPropertyValue('--urd-chrome-scale')) || 1;
-    const nav = Number.parseFloat(css.getPropertyValue('--urd-nav-h-base')) || Number.parseFloat(css.getPropertyValue('--urd-nav-h')) || 0;
-    const box = el.getBoundingClientRect();
-    const bar = el.querySelector(':scope > .urd-edit-toolbar')?.getBoundingClientRect();
-    const by = scrollClear(
-      { top: bar?.height ? Math.min(bar.top, box.top) : box.top, bottom: box.bottom },
-      { head: nav + 8 * scale, foot: window.innerHeight - covered - OVER_SHEET * scale },
-    );
-    if (by) window.scrollBy({ top: by, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+    if (settings && el) bringClear([el]);
   });
+}
+
+/** Scrolls the elements, as one box, clear of the menu and of an open sheet; returns false where they stand clear. */
+export function bringClear(els) {
+  const css = getComputedStyle(document.documentElement);
+  const scale = Number.parseFloat(css.getPropertyValue('--urd-chrome-scale')) || 1;
+  const nav = Number.parseFloat(css.getPropertyValue('--urd-nav-h-base')) || Number.parseFloat(css.getPropertyValue('--urd-nav-h')) || 0;
+  const boxes = els.flatMap((el) => [el, el.querySelector(':scope > .urd-edit-toolbar')]).map((el) => el?.getBoundingClientRect()).filter((box) => box?.height);
+  if (!boxes.length) return false;
+  const by = scrollClear(
+    { top: Math.min(...boxes.map((box) => box.top)), bottom: Math.max(...boxes.map((box) => box.bottom)) },
+    { head: nav + 8 * scale, foot: window.innerHeight - covered - OVER_SHEET * scale },
+  );
+  // No further than the page reaches: a scroll that moves nothing has no end to wait for.
+  const reach = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  const to = Math.min(Math.max(0, window.scrollY + by), reach);
+  if (Math.abs(to - window.scrollY) < 1) return false;
+  window.scrollTo({ top: to, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
+  return true;
 }
 
 /** Runs `tap` as a press ends where it began; a scroll, a drag and a press held for the right-click menu run nothing. */

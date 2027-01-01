@@ -26,7 +26,7 @@ import { makeId } from '$engine/sections/presets.js';
 import { anchorError, takenAnchors } from '$engine/anchor-model.js';
 import { setLinkOn } from '../lib/link-edit.js';
 import { readCart, writeCart, cartAdd, itemKey, pageWithCheckout } from '$engine/shop.js';
-import { createDraftStore, flushDrafts } from '../lib/draftStore.js';
+import { dropDraft, createDraftStore, flushDrafts } from '../lib/draftStore.js';
 import { layoutKey, layoutKeys, uncheckedSections, seeSections } from '../lib/phone-check.js';
 import { createHeld } from '../lib/held-publish.js';
 import { collectionsState } from './collections.svelte.js';
@@ -1591,6 +1591,9 @@ function setSectionGrid(field, value) {
 
 /** Runs while a page's data loads; urd-ready waits on this. */
 let pageLoading = null;
+/** Which opening of a page is the newest, and whether its content is still on its way to the store. */
+let openings = 0;
+let pageOpening = false;
 
 /** Empty page for newly created pages (must validate against the page schema). */
 function blankPage(entry) {
@@ -1624,6 +1627,8 @@ async function selectPage(id, { keepHistory = false } = {}) {
   flushDrafts();
   if (!keepHistory) historyState.nameTop();
   pageId = id;
+  const own = ++openings;
+  pageOpening = true;
   keepAddress();
   pageLoading = (async () => {
     const entry = pageEntry();
@@ -1643,6 +1648,8 @@ async function selectPage(id, { keepHistory = false } = {}) {
     } else {
       published = blankPage(entry);
     }
+    // A page was asked for meanwhile: the newest opening fills the store.
+    if (own !== openings) return;
     store = createDraftStore(`urd-draft-${id}`, () => published, shellState.draftSaveError);
     // A draft of a later schemaVersion than the engine's can neither be edited nor published safely, so it is discarded for the published page.
     if ((store.data.schemaVersion ?? 1) > PAGE_SCHEMA_VERSION) {
@@ -1655,6 +1662,7 @@ async function selectPage(id, { keepHistory = false } = {}) {
     // The phone check's baseline, where this browser has none for the page or holds no change of it: the page as published (lib/phone-check.js).
     if (!phoneBases()[id] || !store.hasDraft()) phoneChecked(id, published.sections);
     storePage = id;
+    pageOpening = false;
     // The undo history lasts across pages; without keepHistory only the coalesce key is cleared, so the next change gets a step of its own.
     if (!keepHistory) historyState.lastHistoryKey = null;
     activeSectionId = null;
@@ -1674,6 +1682,18 @@ async function readPageDraft(entry) {
     try { return JSON.parse(raw); } catch { /* corrupt: fetched again */ }
   }
   return readPagePublished(entry);
+}
+
+/** Takes away the stored draft of a page that is not open where it is the page as the site has it, so it does not wait to be published. */
+async function settleDraft(id) {
+  const entry = siteState.siteDraft.pages.find((p) => p.id === id);
+  if (!entry) return;
+  const published = await readPagePublished(entry);
+  // A change that waits to be written is part of the draft.
+  flushDrafts();
+  if (id === pageId || localStorage.getItem(`urd-draft-${id}`) !== JSON.stringify(published)) return;
+  dropDraft(`urd-draft-${id}`);
+  historyState.updateDirty();
 }
 
 /** Another page as the site has it: the file a publish holds, else the published one, else blank. */
@@ -2029,9 +2049,12 @@ export const pageState = {
   toggleSectionGrid,
   setSectionGrid,
   get pageLoading() { return pageLoading; },
+  /** Whether a page is being opened, whose content is not in the store yet. */
+  get pageOpening() { return pageOpening; },
   set pageLoading(v) { pageLoading = v; },
   blankPage,
   selectPage,
+  settleDraft,
   keepAddress,
   readPageDraft,
   readPagePublished,

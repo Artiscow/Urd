@@ -1374,21 +1374,21 @@ body.urd-preview:not(.urd-chrome-off) .urd-gallery-frame-empty .urd-gallery-skin
   color: #1a1508;
 }
 
-/* A section lit from its heading in the order's column: a frame and a tint over the whole section that take no press. */
+/* A section lit from a row under the pointer in the editor's lists: a frame and a tint over the whole section that take no press. */
 .urd-preview .urd-section.urd-lit::after {
   content: '';
   position: absolute;
   inset: 0;
   z-index: 99997;
   box-sizing: border-box;
-  border: calc(3px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-accent, #2cc7a8);
-  background: color-mix(in srgb, var(--urd-admin-accent, #2cc7a8) 14%, transparent);
+  border: calc(3px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-select, #3b6fd8);
+  background: color-mix(in srgb, var(--urd-admin-select, #3b6fd8) 14%, transparent);
   pointer-events: none;
 }
 
-/* A block lit from a row under the pointer in the editor's lists (preview-edit.js lightBlocks): the Phone panel's order, a stack lighting all of its blocks */
+/* A block lit from a row under the pointer in the editor's lists (preview-edit.js lightBlocks), outlined as a selected one is */
 .urd-preview .urd-block.urd-lit {
-  outline: calc(2px * var(--urd-chrome-scale, 1)) dashed var(--urd-admin-accent, #2cc7a8);
+  outline: calc(2px * var(--urd-chrome-scale, 1)) solid var(--urd-admin-select, #3b6fd8);
   outline-offset: -1px;
 }
 

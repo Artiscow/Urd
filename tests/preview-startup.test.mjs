@@ -71,7 +71,7 @@ test('the saved drafts hold the stores back only where the meeting may let a par
 
 test('the Legal panel reads the other pages and the beacon once the canvas has opened', () => {
   const preview = editorFile('state/preview.svelte.js');
-  assert.match(preview, /async function onReady\(\) \{[\s\S]*?try \{\s*await answerReady\(\);\s*\} finally \{\s*canvasOpened = true;/, 'set as the first handshake is answered, however the answer ends');
+  assert.match(preview, /async function onReady\(\) \{[\s\S]*?try \{\s*await answerReady\(round\);\s*\} finally \{\s*canvasOpened = true;/, 'set as the first handshake is answered, however the answer ends');
   assert.match(preview, /if \(!canvasOpened\) setTimeout\(\(\) => \{ canvasOpened = true; \}, CANVAS_WAIT\);/, 'and a while after the frame has loaded where it never reports ready');
   const legal = editorFile('state/legal.svelte.js');
   assert.match(legal, /if \(siteState\.siteDraft && previewState\.canvasOpened\) readBeacon\(\);/);
@@ -104,9 +104,9 @@ test('one change that moves the site and the page draws the page once: the site 
   assert.match(urd, /msg\?\.type === 'urd-site' && msg\.site && !msg\.page && onlyColoursChanged/);
   // The editor sends what changed, both together where one change moved both.
   const history = editorFile('state/history.svelte.js');
-  const restore = history.slice(history.indexOf('function restore(snap)'), history.indexOf('function restoreCollections'));
+  const restore = history.slice(history.indexOf('function restore(snap, '), history.indexOf('function restoreCollections'));
   assert.match(restore, /const siteChanged = !sameJSON\(siteSnap, \$state\.snapshot\(siteState\.siteDraft\)\);\s*siteState\.siteStore\.replace\(siteSnap\);/, 'the site as it stood before the step is put back');
-  assert.match(restore, /const pageChanged = !sameJSON\(page, pageState\.store\.data\);\s*pageState\.store\.replace\(page\);/);
+  assert.match(restore, /const pageChanged = !sameJSON\(openPage, pageState\.store\.data\);\s*pageState\.store\.replace\(openPage\);/);
   assert.match(restore, /\} else if \(siteChanged\) \{\s*siteState\.pushSiteToPreview\(\{ page: pageChanged \}\);\s*\} else if \(pageChanged\) \{\s*previewState\.bridge\?\.sendPage\(pageState\.pageId, pageState\.store\.data\);\s*\}/);
   assert.equal((restore.match(/pushSiteToPreview\(\)/g) ?? []).length, 2, 'a step that leaves the page sends the site alone, the canvas reloading for the other page');
   const site = editorFile('state/site.svelte.js');

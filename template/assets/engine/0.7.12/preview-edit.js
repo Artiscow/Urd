@@ -40,7 +40,7 @@ import { BAR } from './bar-tools.js';
 import { isMobile, phoneBars, toolOf, touchLayout } from './canvas-bar.js';
 import { showContextMenu, phoneMenuOpen } from './canvas-menu.js';
 import { drawBlockBar } from './block-bar.js';
-import { keepClear, onTap, setAdminLayout } from './phone-layout.js';
+import { bringClear, keepClear, onTap, setAdminLayout } from './phone-layout.js';
 import { drawSectionBar, drawHandoffBar } from './section-bar.js';
 import { drawSetBar, drawPhoneSetBar } from './set-bar.js';
 import { drawSizeHandles, drawTurnHandle, pullOf, sizeReadout } from './block-handles.js';
@@ -1117,6 +1117,7 @@ export function enhanceSection(host, section, grid) {
   document.body.classList.toggle('urd-bars-beside', !touchLayout() && BAR.place === 'beside');
   // The section's data on its element, for the right-click menu on its surface.
   host._urdSection = section;
+  if (litIds.has(section.id)) host.classList.add('urd-lit');
   // A section drawn in its phone layout on the desktop (render.js urd-handoff, ADR-0034) is not edited: its canvas is inert, and its bar opens the phone view.
   if (host.classList.contains('urd-handoff')) {
     host.querySelector(':scope > .urd-canvas')?.setAttribute('inert', '');
@@ -4551,13 +4552,12 @@ function duplicateSelection(ctx) {
 }
 
 /**
- * Selects a block by id after the re-render, outside urd-handoff; one `picked` in the editor's lists is brought into view, the focus kept there.
+ * Selects a block by id after the re-render, outside urd-handoff; the focus is kept in the editor's list a block was `picked` in.
  */
 export function selectById(blockId, picked = false) {
   const el = document.querySelector(`.urd-section:not(.urd-handoff) .urd-block[data-block-id="${CSS.escape(blockId)}"]`);
   if (!el) return;
   selectBlock(el, { keepFocus: picked });
-  if (picked) el.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
 }
 
 /** The blocks just added that wait for their box fitted to what they draw, by id: their section and the width they were added at, in percent (fitNewBlock). */
@@ -4732,6 +4732,9 @@ function beginNewFit(el, block) {
   }, { once: true });
 }
 
+/** The ids of the blocks and the section lit, which a redraw lights again. */
+let litIds = new Set();
+
 /**
  * Lights the blocks, or the section, a row under the pointer in the editor's lists stands for (urd-light); an empty list and no section clear the light.
  * @param {string[]} ids
@@ -4739,10 +4742,20 @@ function beginNewFit(el, block) {
  */
 export function lightBlocks(ids, sectionId) {
   document.querySelectorAll('.urd-block.urd-lit, .urd-section.urd-lit').forEach((el) => el.classList.remove('urd-lit'));
-  if (typeof sectionId === 'string') document.querySelector(`.urd-section[data-section-id="${CSS.escape(sectionId)}"]`)?.classList.add('urd-lit');
-  for (const id of ids) {
-    if (typeof id === 'string') document.querySelector(`.urd-block[data-block-id="${CSS.escape(id)}"]`)?.classList.add('urd-lit');
-  }
+  litIds = new Set([...ids, sectionId].filter((id) => typeof id === 'string'));
+  for (const el of drawnOf(ids, sectionId)) el.classList.add('urd-lit');
+}
+
+/** The blocks, and the section, by their ids as they stand drawn. */
+function drawnOf(ids, sectionId) {
+  const section = typeof sectionId === 'string' ? document.querySelector(`.urd-section[data-section-id="${CSS.escape(sectionId)}"]`) : null;
+  return [section, ...ids.map((id) => (typeof id === 'string' ? document.querySelector(`.urd-block[data-block-id="${CSS.escape(id)}"]`) : null))].filter(Boolean);
+}
+
+/** Brings the blocks, or the section, clear of the menu and an open sheet (urd-show); returns whether the page scrolls, or null where none stands drawn. */
+export function showBlocks(ids, sectionId) {
+  const els = drawnOf(ids, sectionId);
+  return els.length ? bringClear(els) : null;
 }
 
 /**
@@ -4959,6 +4972,7 @@ function dragMarkLayer(container) {
 function enhanceBlock(el, block, section, grid, host) {
   el.classList.add('urd-editable');
   if (block.id === selectedBlockId) el.classList.add('urd-selected');
+  if (litIds.has(block.id)) el.classList.add('urd-lit');
   if (block.decor) el.classList.add('urd-decor');
   // The keyboard handler (arrow keys/Delete) needs the block's context.
   el._urdCtx = { block, section, grid, host };

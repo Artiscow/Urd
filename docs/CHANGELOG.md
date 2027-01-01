@@ -6,6 +6,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.23 - A change in the list shows where it is on the page - 1 January 2027
+
+- The list «Latest changes» did not show where on the page a change was made. The mouse on a change outlines its block or section, when it is on the open page, and the page stands still (`step-shown.svelte.js`, `urd-light`).
+- A press on a change showed the change that was taken back, not the one pressed. It opens the page the change was made on, selects the block and brings it into sight, with the list still open. A section, or several blocks, is outlined (`urd-show`, `show` in `urd.js`).
+- On a phone the list could cover the block. A press drops it to half height, and the page scrolls so the block stands over it (`restSheet` in `touch.svelte.js`).
+- On a tablet the list closed by itself when a press took the selection away under it, or put an earlier one back. It stays open (`closeSheet`), and a press on a change that stands on no block, such as the theme's, selects none (`goSteps`).
+- A block lit from a list had a dashed frame in the admin's accent colour. It has the same blue outline as a selected one, in the phone's order too (`preview.css`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- Undo, redo or a press in the list, made while another page was still opening, could write one page's content into the other's draft. It waits until the page has opened (`inTurn` in `history.svelte.js`). A change made in that moment is kept with the page it belongs to, and of two pages opened in a row the last one stands (`selectPage`). `step-jump.test.mjs` holds it, with a slow server.
+- Undoing a change made just as a page was deleted could write the deleted page over the one that opened. The open page is left as it is (`restore`).
+- A press on a change could select its block in the page that was being left. Only the page that is opened answers (`answerReady` in `preview.svelte.js`).
+- A press on a change to a section left the block selected before it, with its settings open. It is let go.
+- One failed redraw could stop every later scroll to a block from a list, and a page already at its top or foot was waited for. Neither happens (`keepScroll`, `bringClear`).
+
 ### 0.7.0.122 - Bug Fixes: CodeQL's six alerts in two test files - 1 January 2027
 
 - CodeQL gave six alerts (High) on main, «Incomplete multi-character sanitization» and «Bad HTML filtering regexp», where two test files took the comments out of rendered markup with a regex. They use `markupOf` (`settings-found.test.mjs`, `layout-button.test.mjs`).

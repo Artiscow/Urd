@@ -5,7 +5,7 @@
 import { untrack } from 'svelte';
 import { createDraftStore, dropDraft, flushDrafts, onDraftsWritten } from '../lib/draftStore.js';
 import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepTold, heldPages, keptHolds, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
-import { stepName, draftsFor, namedByPage } from '../lib/step-name.js';
+import { stepName, draftsFor, namedByPage, stepPlace } from '../lib/step-name.js';
 import { pressedSetting, watchPresses } from '../lib/pressed-setting.js';
 import { readKept, writeKept } from '../lib/history-store.js';
 import { createMediaTable } from '../lib/history-media.js';
@@ -23,6 +23,7 @@ import { pluginsState } from './plugins.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { siteState } from './site.svelte.js';
+import { stepShownState } from './step-shown.svelte.js';
 import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
 
@@ -327,10 +328,13 @@ async function loadKept() {
   }
 }
 
+/** The page whose content the store holds: the one being left while another opens. */
+const storePageId = () => pageState.storePage ?? pageState.pageId;
+
 /** The selection and the caret a change is made with: the page, the active section, the selected block and, for typing, the caret's place in its text. */
 function currentView(caret = null) {
   return {
-    pageId: pageState.pageId,
+    pageId: storePageId(),
     sectionId: pageState.activeSectionId ?? null,
     blockId: pageState.selectedBlock?.blockId ?? null,
     caret: caret && Number.isFinite(caret.offset) ? caret : null,
@@ -365,7 +369,7 @@ function snapshot(pageIds = []) {
 function stateObject() {
   // The page's id goes with it; the collections and templates are null until all their stores are filled, and a restore skips them.
   return {
-    pageId: pageState.pageId,
+    pageId: storePageId(),
     page: pageState.store.data,
     site: siteState.siteStore.data,
     collectionsIndex: collectionsState.collectionsReady ? collectionsState.collectionsIndexStore.data : null,
@@ -446,7 +450,12 @@ function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
   stepsChanged();
 }
 
-function restore(snap) {
+/**
+ * Puts every draft back as a snapshot holds it.
+ * @param {string} snap
+ * @param {string|null} [endOn] The page to stand on afterwards, where that is not the one the snapshot was taken on
+ */
+function restore(snap, endOn = null) {
   const { pageId: snapPageId, page, site: siteSnap, collectionsIndex, collections, templatesIndex, templates, plugins, redirects, others } = media.parse(snap);
   restores += 1;
   // Pages beside the open one the step wrote: their drafts as they were, written back without leaving the page.
@@ -466,17 +475,27 @@ function restore(snap) {
   restorePlugins(plugins);
   redirectsState.restoreRedirects(redirects);
 
-  // A step made on another page writes that page's draft and switches to it.
-  if (snapPageId && snapPageId !== pageState.pageId && siteState.siteDraft.pages.some((p) => p.id === snapPageId)) {
-    if (siteChanged) siteState.pushSiteToPreview();
-    shellState.writeDraftKey(`urd-draft-${snapPageId}`, JSON.stringify(page));
-    pageState.selectPage(snapPageId, { keepHistory: true });
-    updateDirty();
-    return;
+  const isPage = (id) => siteState.siteDraft.pages.some((p) => p.id === id);
+  const goTo = [endOn, snapPageId, pageState.pageId].find(isPage) ?? siteState.siteDraft.pages[0].id;
+  let openPage = page;
+  // A step made on another page writes that page's draft and switches to it; one on a page that is gone writes none.
+  if (snapPageId && snapPageId !== pageState.pageId) {
+    if (isPage(snapPageId)) shellState.writeDraftKey(`urd-draft-${snapPageId}`, JSON.stringify(page));
+    if (goTo !== pageState.pageId) {
+      if (siteChanged) siteState.pushSiteToPreview();
+      // The page left is as the snapshot holds it in the store too, which a change made before the other page is in reads.
+      const left = storePageId();
+      if (others && left in others) pageState.store.replace(others[left] ?? pageState.store.published());
+      pageState.selectPage(goTo, { keepHistory: true });
+      updateDirty();
+      return;
+    }
+    // The open page stays: as the snapshot holds it beside its own, else as it is.
+    openPage = others && goTo in others ? others[goTo] ?? pageState.store.published() : pageState.store.data;
   }
 
-  const pageChanged = !sameJSON(page, pageState.store.data);
-  pageState.store.replace(page);
+  const pageChanged = !sameJSON(openPage, pageState.store.data);
+  pageState.store.replace(openPage);
   pageState.store.save();
   updateDirty();
   shellState.updateAttention();
@@ -484,9 +503,9 @@ function restore(snap) {
   pageState.syncSelectedBlock();
   pageState.syncSectionMirrors(pageState.store.data.sections.find((s) => s.id === pageState.activeSectionId));
   // Where the undo took away the open page, the front page opens.
-  if (!siteState.siteDraft.pages.some((p) => p.id === pageState.pageId)) {
+  if (goTo !== pageState.pageId) {
     if (siteChanged) siteState.pushSiteToPreview();
-    pageState.selectPage(siteState.siteDraft.pages[0].id, { keepHistory: true });
+    pageState.selectPage(goTo, { keepHistory: true });
   } else if (siteChanged) {
     siteState.pushSiteToPreview({ page: pageChanged });
   } else if (pageChanged) {
@@ -566,8 +585,10 @@ function restorePlugins(pluginsSnap) {
 
 /**
  * Goes back one step that changed something, passing the steps at the end that hold the state as it is now.
+ * @param {object} [only] The step an «Undo» is for: nothing is undone where another is the last
  */
-function undo() {
+function undo(only) {
+  if (only && history.at(-1) !== only) return;
   // The stored drafts of the pages a step names are read and written: a change waiting to be written goes first.
   flushDrafts();
   // The state now, once for the steps that hold the open page alone and once per step that holds other pages too.
@@ -610,8 +631,50 @@ function redo() {
   shellState.setStatus(ta('status.redone'), 'ok', null, { about: 'step' });
 }
 
+/** The undos, redos and jumps that wait for the page being opened, in the order they were asked for. */
+const turns = [];
+let turnsTaken = null;
+
+/** Runs an undo, a redo or a jump on the open page's own content: at once, or in its turn once the page being opened is in. */
+function inTurn(run) {
+  if (!turns.length && !pageState.pageOpening) {
+    run();
+    return null;
+  }
+  turns.push(run);
+  if (turns.length === 1) turnsTaken = takeTurns();
+  return turnsTaken;
+}
+
+/** Takes what waits one by one; where the page could not be opened, they are let go. */
+async function takeTurns() {
+  try {
+    while (turns.length) {
+      while (pageState.pageOpening) {
+        const loading = pageState.pageLoading;
+        await loading;
+        if (pageState.pageOpening && loading === pageState.pageLoading) return;
+      }
+      turns[0]();
+      turns.shift();
+    }
+  } finally {
+    turns.length = 0;
+  }
+}
+
+/** A jump asked for, held as the number of steps done where it ends, so those taken before it do not move it. */
+function askSteps(way, count) {
+  const end = history.length + (way === 'back' ? -count : count);
+  return inTurn(() => {
+    const by = end - history.length;
+    if (by) goSteps(by < 0 ? 'back' : 'forward', Math.abs(by));
+    else stepShownState.showStep(history.at(-1));
+  });
+}
+
 /**
- * The list of steps' jump: that many undos or redos, the state drawn once at the end and the last passed step's selection put back.
+ * The list of steps' jump: that many undos or redos drawn once, and the change pressed shown where it stands on a page.
  * @param {'back'|'forward'} way
  * @param {number} count How many steps to go
  */
@@ -628,8 +691,11 @@ function goSteps(way, count) {
   for (let i = 0; i < n; i += 1) steps.push(from.pop());
   const walk = walkSteps(steps, { state: snapshot(), view: currentView() }, readDraft, media.stringify);
   to.push(...walk.passed.map(withId));
-  restore(walk.state);
-  restoreView(walk.view);
+  const pressed = history.at(-1);
+  restore(walk.state, stepPlace(pressed)?.pageId);
+  const { pageId, others } = JSON.parse(walk.state);
+  for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.pageId) pageState.settleDraft(id);
+  stepShownState.showStep(pressed);
   lastHistoryKey = null;
   stepsChanged();
   shellState.setStatus(ta(way === 'back' ? 'status.undone' : 'status.redone'), 'ok', null, { about: 'step' });
@@ -658,7 +724,7 @@ export const historyState = {
     const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step), name: step.name ?? null });
     return { undo: history.map(describe).reverse(), redo: redoStack.map(describe).reverse() };
   },
-  goSteps,
+  goSteps: askSteps,
   loadKept,
   snapshot,
   pushHistory,
@@ -670,6 +736,6 @@ export const historyState = {
   restoreCollections,
   restoreTemplates,
   restorePlugins,
-  undo,
-  redo,
+  undo: (only) => inTurn(() => undo(only)),
+  redo: () => inTurn(redo),
 };

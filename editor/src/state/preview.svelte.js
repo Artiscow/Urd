@@ -377,7 +377,10 @@ function coverCanvas() {
   canvasCovered = true;
   canvasStep = 0;
   clearTimeout(coverWait);
+  standsFor = null;
 }
+/** The page that stands in the canvas with the editor's start sent to it; null from when another document is asked for. */
+let standsFor = null;
 /** How long after its frame has loaded a canvas that has not reported ready is waited for. */
 const CANVAS_WAIT = 5000;
 
@@ -389,6 +392,16 @@ function scrollOnReady(sectionId) {
   pendingSection = sectionId;
 }
 
+/** What runs once its page stands in the canvas (onceReady). */
+let pendingRun = null;
+
+/** Runs `run` once the page stands in the canvas, at once where it does; let go of where another page is opened first. */
+function onceReady(pageId, run) {
+  pendingRun = null;
+  if (standsFor === pageId) run();
+  else pendingRun = { pageId, run };
+}
+
 /** The engine in the iframe is listening now: send the draft and the current editor state. */
 /** The canvas's ready handshake answered: whatever happens in the answer, what waits for the canvas to open (canvasOpened) is let go. */
 async function onReady() {
@@ -397,7 +410,7 @@ async function onReady() {
   const own = bridge;
   if (canvasStep < 2) canvasStep = 2;
   try {
-    await answerReady();
+    await answerReady(round);
   } finally {
     canvasOpened = true;
     // The start is sent, or failed: the preview answers with the round once it has drawn what came, and the cover lifts.
@@ -419,7 +432,8 @@ function liftCover() {
   pageState.fitMissingPhoneHeights();
 }
 
-async function answerReady() {
+/** @param {number} round The round of the document that reported ready */
+async function answerReady(round) {
   // A canvas drawn anew holds no text being written, no set and no bar or menu of its own, and reports its review cards again.
   textBarState.reset();
   pageState.onSelectSet({ count: 0 });
@@ -448,6 +462,8 @@ async function answerReady() {
   if (shellState.spellcheckPref === 'off') bridge?.sendSpellcheck(false);
   if (shellState.guidesOn) bridge?.sendShowGuides(true);
   shellState.sendAdminTheme();
+  // What waits for a page belongs to the document that holds it: one asked for meanwhile answers for itself.
+  if (round !== canvasRound) return;
   // A link from another page to a spot on this one: the jump follows the draft, so it lands in the page as edited.
   if (pendingAnchor) bridge?.sendScrollAnchor(pendingAnchor);
   pendingAnchor = '';
@@ -470,6 +486,10 @@ async function answerReady() {
     // A section chosen while the canvas loaded (the Phone panel's, as another page opens) is marked once the canvas stands.
     bridge?.sendActiveSection(pageState.activeSectionId);
   }
+  standsFor = pageState.pageId;
+  const waited = pendingRun;
+  pendingRun = null;
+  if (waited?.pageId === pageState.pageId) waited.run();
 }
 
 /** Internal link clicked in the preview: switch page properly, and jump to the spot the link's fragment names. */
@@ -758,6 +778,7 @@ export const previewState = {
   onReady,
   onNavigate,
   scrollOnReady,
+  onceReady,
   reloadPreview,
   get panelScroll() { return panelScroll; },
   set panelScroll(v) { panelScroll = v; },

@@ -51,6 +51,7 @@
   import { shellState } from './state/shell.svelte.js';
   import { layoutState } from './state/layout.svelte.js';
   import { touchState } from './state/touch.svelte.js';
+  import { stepShownState } from './state/step-shown.svelte.js';
   import { selectionSettings } from './state/selection-settings.svelte.js';
   import { siteState } from './state/site.svelte.js';
   import { pageState } from './state/page.svelte.js';
@@ -73,7 +74,7 @@
   import { draftsState } from './state/drafts.svelte.js';
   import { keepScroll } from './lib/scroll-place.js';
 
-  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, accessState, savedState, draftsState, paletteState, searchState, layoutState, touchState, selectionSettings];
+  const parts = [mediaState, historyState, previewState, shellState, siteState, pageState, collectionsState, templatesState, pluginsState, updaterState, blocksState, bridgeState, publishState, linkState, pageSettingsState, redirectsState, pictureEditorState, legalPanelState, accessState, savedState, draftsState, paletteState, searchState, layoutState, touchState, selectionSettings, stepShownState];
   const ed = {};
   for (const part of parts) Object.defineProperties(ed, Object.getOwnPropertyDescriptors(part));
   /** Where the side panel's scroll is kept: per collection, per page in stepped page settings, else the panel; none while not drawn. */

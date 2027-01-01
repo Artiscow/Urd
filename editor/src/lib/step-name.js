@@ -3,11 +3,11 @@
  * Pure, node-tested.
  */
 import { blockWords, sectionWords } from '$engine/anchor-model.js';
-import { stepKind } from './history-model.js';
+import { stepKind, stepPage } from './history-model.js';
 
 /**
- * @typedef {{ act: string, of?: string, name?: string, cut?: boolean, type?: string, n?: number, to?: string, part?: string, setting?: string, settingKey?: string }} StepName
- * `name` is what the step changed, `cut` where it is a text's first words alone, `type` a block's kind where it has no words.
+ * @typedef {{ act: string, of?: string, name?: string, cut?: boolean, type?: string, n?: number, to?: string, part?: string, setting?: string, settingKey?: string, at?: { blocks?: string[], section?: string } }} StepName
+ * `name` is what the step changed, `cut` a text's first words alone, `type` the kind of a block without words, `at` the blocks or the section on its page.
  */
 
 /** How many of a text's first words name it. */
@@ -41,15 +41,17 @@ function shortened(words) {
   return all.length > WORDS ? { name: all.slice(0, WORDS).join(' '), cut: true } : { name: all.join(' ') };
 }
 
-/** A block by its name for links, its first words, an image's description, or its kind. */
-function blockNamed(block) {
+/** A block by its name for links, its first words, an image's description, or its kind, and where it stands. */
+const blockNamed = (block) => ({ ...blockWord(block), at: { blocks: [block.id] } });
+function blockWord(block) {
   if (block.anchor) return { name: block.anchor };
   const words = blockWords(block, Infinity) || (block.type === 'image' && blockWords({ props: { text: block.props?.alt } }));
   return words ? shortened(words) : { type: block.type };
 }
 
-/** A section by its name for links or its first words; without either it has no name. */
-function sectionNamed(section) {
+/** A section by its name for links or its first words, without either by where it stands alone. */
+const sectionNamed = (section) => ({ ...sectionWord(section), at: { section: section.id } });
+function sectionWord(section) {
   if (section.anchor) return { name: section.anchor };
   const words = sectionWords(section, Infinity);
   return words ? shortened(words) : {};
@@ -105,9 +107,10 @@ function pageStep(kind, step, before, after, pages) {
   const added = [...is.keys()].filter((id) => !was.has(id));
   const gone = [...was.keys()].filter((id) => !is.has(id));
   const other = [...is.keys()].filter((id) => was.has(id) && differs(was.get(id), is.get(id)));
-  const block = (id) => blockNamed(is.get(id));
-  if (kind === 'addBlock' && added.length) return counted('added', 'block', added, block);
-  if (kind === 'deleteBlock' && gone.length) return counted('deleted', 'block', gone, (id) => blockNamed(was.get(id)));
+  const block = (id) => blockNamed(is.get(id) ?? was.get(id));
+  const blocks = (act, ids) => ({ ...counted(act, 'block', ids, block), at: { blocks: ids } });
+  if (kind === 'addBlock' && added.length) return blocks('added', added);
+  if (kind === 'deleteBlock' && gone.length) return blocks('deleted', gone);
   if (kind === 'phone' && PHONE_ORDER.test(step.key)) {
     const title = pages.find((page) => page.id === step.pageId)?.title;
     return title ? { act: 'phoneOrder', of: 'page', name: title } : null;
@@ -119,7 +122,7 @@ function pageStep(kind, step, before, after, pages) {
     const about = other.filter((id) => step.about?.includes(id));
     const moved = kind === 'block' || (selected && step.key.includes(selected)) ? [selected] : about.length ? about : other;
     if (moved.length === 1 && turned(was.get(moved[0]), is.get(moved[0]))) return { act: 'changed', of: 'block', ...block(moved[0]) };
-    if (moved.length !== 1) return moved.length ? counted('moved', 'block', moved, block) : null;
+    if (moved.length !== 1) return moved.length ? blocks('moved', moved) : null;
     // A gallery's picture moved among the others leaves the block where it stood.
     if (!differs(was.get(moved[0]).frames, is.get(moved[0]).frames)) return { act: 'changed', of: 'block', ...block(moved[0]) };
     const [a, b] = [was.get(moved[0]).frames ?? {}, is.get(moved[0]).frames ?? {}];
@@ -241,4 +244,15 @@ export function stepName(step, before, after) {
   }
   if (kind.endsWith('Section')) return sectionStep(kind, step, before.page, after.page);
   return pageStep(kind, step, before.page, after.page, after.site.pages ?? []);
+}
+
+/**
+ * Where a step's change stands: its page, and the blocks or the section on it; null for a change that is on no page, or whose place is not known.
+ * @param {{ name?: StepName|null, pageId?: string|null, view?: object }} step
+ * @returns {{ pageId: string, blocks: string[], section: string|null }|null}
+ */
+export function stepPlace(step) {
+  const at = step?.name?.at;
+  const pageId = at && stepPage(step);
+  return pageId ? { pageId, blocks: at.blocks ?? [], section: at.section ?? null } : null;
 }

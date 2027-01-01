@@ -353,11 +353,46 @@ function enablePreview(state, opts, queue) {
   const keepScroll = (fn) => {
     const y = window.scrollY;
     fn();
-    // A jump being followed owns the scroll position, and the restore is never animated.
+    restoring += 1;
+    // A jump being followed, or a change being shown, owns the scroll position, and the restore is never animated.
     requestAnimationFrame(() => requestAnimationFrame(() => {
-      if (jumpControl && !jumpControl.signal.aborted) return;
-      window.scrollTo({ top: y, behavior: 'instant' });
+      if (!scrolling && (!jumpControl || jumpControl.signal.aborted)) window.scrollTo({ top: y, behavior: 'instant' });
+      // A scroll begun in the frame of a restore can be lost with the one the restore ended.
+      requestAnimationFrame(() => {
+        restoring -= 1;
+        if (!restoring) showing?.();
+      });
     }));
+  };
+  /** The scroll positions waiting to be restored after a redraw. */
+  let restoring = 0;
+  /** Scrolls what the editor shows into sight, again after a redraw, until a press, a wheel or a key of the owner's takes the page over. */
+  let showing = null;
+  let showControl = null;
+  /** Whether what is shown has set the page scrolling. */
+  let scrolling = false;
+  const show = (ids, sectionId) => {
+    showControl?.abort();
+    showControl = new AbortController();
+    const { signal } = showControl;
+    let before = scrolling;
+    scrolling = false;
+    const stop = () => { showing = null; scrolling = false; };
+    for (const type of ['wheel', 'touchstart', 'keydown', 'pointerdown']) {
+      window.addEventListener(type, stop, { capture: true, passive: true, once: true, signal });
+    }
+    document.addEventListener('scrollend', () => { scrolling = false; }, { signal });
+    const timer = setTimeout(stop, 4000);
+    signal.addEventListener('abort', () => clearTimeout(timer));
+    showing = () => {
+      const scrolls = window.UrdPreviewEdit?.showBlocks?.(ids, sectionId) ?? null;
+      // The scroll of what was shown before ends where it has come.
+      if (!scrolls && before) window.scrollTo({ top: window.scrollY, behavior: 'instant' });
+      before = false;
+      if (scrolls === null) stop();
+      else scrolling ||= scrolls;
+    };
+    if (!restoring) showing();
   };
   /** A redraw that keeps the field the owner is typing in (keepTyping), once the editing module has loaded. */
   const typing = (paint) => (window.UrdPreviewEdit?.keepTyping ?? ((fn) => fn()))(paint);
@@ -543,6 +578,7 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-select' && msg.blockId) {
       // The editor built a block itself (the + New block menu), or one was picked in its lists (the Phone panel's order, `picked`): select it.
       window.UrdPreviewEdit?.selectById(msg.blockId, msg.picked === true);
+      if (msg.picked === true) show([msg.blockId]);
     } else if (msg?.type === 'urd-text-cmd' && typeof msg.cmd === 'string') {
       // A command of the editor's text bar on the text being written.
       window.UrdPreviewEdit?.textCommand?.(msg.cmd, msg.value, msg.focus === true);
@@ -584,8 +620,11 @@ function enablePreview(state, opts, queue) {
       // «Open the image editor» in the block's menu: the editor opens as a press on the picture opens it, measured as drawn.
       window.UrdPreviewEdit?.askPictureAt?.(msg.sectionId, msg.blockId, msg.kind === 'cover' ? 'cover' : 'image');
     } else if (msg?.type === 'urd-light' && Array.isArray(msg.ids)) {
-      // A row under the pointer in the editor's lists (the Phone panel's order) lights its block, or its stack's blocks.
+      // A row under the pointer in the editor's lists (the Phone panel's order, the undo list) lights its block, its blocks or its section.
       window.UrdPreviewEdit?.lightBlocks?.(msg.ids, msg.sectionId);
+    } else if (msg?.type === 'urd-show' && Array.isArray(msg.ids)) {
+      // A change in the editor's undo list: what it was made to comes into sight.
+      show(msg.ids, msg.sectionId);
     } else if (msg?.type === 'urd-startup-done') {
       // The start is drawn: the answer waits for its language, and its plugins where the page draws their type or language; then the rest of the engine comes in.
       const needed = langOutOfSync() || needsPlugins(pageTypes(state.page, state.site.nav, state.site.footer), Urd);

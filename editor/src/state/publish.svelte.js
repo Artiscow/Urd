@@ -195,7 +195,7 @@ async function askDiscard() {
   // The person's own saved drafts go with this browser's (ADR-0032), and what was kept for later with them; an undo brings back this browser's drafts alone.
   void savedState.discardSaved();
   draftsState.clearLater();
-  historyState.atNextStep(shellState.setStatus(ta('ui.discarded'), 'ok', { label: ta('ui.redoAll'), run: () => { if (historyState.steps.undo[0]?.key === 'discard') historyState.undo(); } }));
+  historyState.atNextStep(shellState.setStatus(ta('ui.discarded'), 'ok', { label: ta('ui.redoAll'), run: () => { const step = historyState.history.at(-1); if (step?.key === 'discard') historyState.undo(step); } }));
   return true;
 }
 

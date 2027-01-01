@@ -113,11 +113,11 @@ function focusIn(selector) {
   tick().then(() => (popView ? popEl : shellState.panelEl)?.querySelector(selector)?.focus({ preventScroll: true }));
 }
 
-/** Closes the sheet; the focus, where it stood in it, goes back to the button that opens it. */
-function closeSheet() {
+/** Closes the sheet, and a pop-up over it unless `keepPopUp`; the focus, where it stood in the sheet, goes back to the button that opens it. */
+function closeSheet({ keepPopUp = false } = {}) {
   const of = sheetOf;
   if (shellState.panelEl?.contains(document.activeElement)) document.querySelector(`[data-opens-sheet="${of}"]`)?.focus({ preventScroll: true });
-  view = null;
+  if (!keepPopUp || layoutState.phoneLayout) view = null;
   if (shellState.activePanel) shellState.closePanel();
 }
 
@@ -130,6 +130,12 @@ function closeSettings() {
   const inside = settingsOver && shellState.panelEl?.contains(document.activeElement);
   shellState.settingsOpen = false;
   if (inside) tick().then(() => document.querySelector('[data-opens-sheet="settings"]')?.focus({ preventScroll: true }));
+}
+
+/** The sheet back at the height it opens at, so the page is seen over it. */
+function restSheet() {
+  pull = null;
+  tallFor = null;
 }
 
 /** The sheet follows the finger on its tip. */
@@ -373,9 +379,9 @@ export function effects() {
     stood = open;
   });
 
-  // The settings' sheet goes with what they were of.
+  // The settings' sheet goes with what they were of; the tablet layout's pop-up stands.
   $effect(() => {
-    if (layoutState.touchLayout && ofSelection && !pageState.selectedBlock && !pageState.activeSectionId) untrack(closeSheet);
+    if (layoutState.touchLayout && ofSelection && !pageState.selectedBlock && !pageState.activeSectionId) untrack(() => closeSheet({ keepPopUp: true }));
   });
 
   // Another page starts at its top, with the bars over it.
@@ -446,6 +452,7 @@ export const touchState = {
   openInside,
   stepOut,
   closeSheet,
+  restSheet,
   pullSheet,
   endPull,
   startSwipe,

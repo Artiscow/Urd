@@ -107,10 +107,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       Done when: the steps below are delivered.
       - [x] Each step names what it changed. DELIVERED 0.7.43.1.21
       - [x] The list and its button in the agreed look. DELIVERED 0.7.43.1.22
-      - [ ] Hovering a change outlines its block or section on the page; a press on a change made on another page opens that page with the block selected. On a phone, where nothing hovers, the press shows the block: the list drops to half the screen's height and the page scrolls so the block stands over it.
-        Needs: «The list and its button in the agreed look».
-        Drawing: page «The shell», UH1 and UH4.
-        Done when: the owner rests the pointer on a change made on the open page and sees its block outlined, with the page standing still; the outline goes when the pointer leaves. With the page Hjem open, a press on a change made on the page Kaker shows Kaker with the block selected and the list still open. On a phone a press on a change drops the list to half height with the block outlined over it. What is built is shown beside UH1 and UH4 in one picture, and approved.
+      - [x] Hovering a change outlines its block or section on the page. DELIVERED 0.7.43.1.23
       - [ ] Undo and redo say what they did: the line at the foot of the page says «Undone: Moved Hero», with «Redo» on it, and «Redone: Moved Hero» with «Undo». The page scrolls to the block where it is out of sight, and outlines it for about a second and a half.
         Exists today: the line says «Undone» alone.
         Needs: the outline of «Hovering a change».

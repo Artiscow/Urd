@@ -201,6 +201,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendLight(ids, sectionId = undefined) {
       post({ type: 'urd-light', ids, ...(sectionId ? { sectionId } : {}) });
     },
+    /** Brings blocks, or a section, into sight where they do not stand clear of the menu and an open sheet. */
+    sendShow(ids, sectionId = undefined) {
+      post({ type: 'urd-show', ids, ...(sectionId ? { sectionId } : {}) });
+    },
     /** A block's words written on the page, its props and the phone's own words (null where it has none), for the page's copy of the section, without drawing it again. */
     sendBlockWords(sectionId, blockId, props, phoneProps) {
       draftPost({ type: 'urd-block-words', sectionId, blockId, props, phoneProps });

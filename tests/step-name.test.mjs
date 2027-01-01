@@ -7,7 +7,7 @@ import './_site-paths.mjs';
 import './_svelte-loader.mjs';
 import { engineImport } from './_engine.mjs';
 
-const { stepName, draftsFor, namedByPage } = await import('../editor/src/lib/step-name.js');
+const { stepName, stepPlace, draftsFor, namedByPage } = await import('../editor/src/lib/step-name.js');
 const { stepWords, undoWords } = await import('../editor/src/lib/step-words.js');
 const { settingOf, watchPresses, pressedSetting, fromCanvas } = await import('../editor/src/lib/pressed-setting.js');
 const { walkSteps } = await import('../editor/src/lib/history-model.js');
@@ -104,8 +104,8 @@ test('the words follow the admin\'s language, and a setting inside them stands i
 
 test('what follows a change moves no name: the blocks pushed along, and another block\'s fitted height', () => {
   const { name } = named({ key: 'move-block', about: ['blk-hero'] }, (s) => { blocks(s)[0].frames.desktop.x = 5; blocks(s)[1].frames.desktop.y = 90; });
-  assert.deepEqual(name, { act: 'moved', of: 'block', name: 'Hero' });
-  assert.deepEqual(named({ key: 'edit:blk-btn:size', setting: 'Size' }, (s) => { blocks(s)[1].size = 2; blocks(s)[2].frames.desktop.y = 90; }).name, { act: 'setting', of: 'block', name: 'Les mer', setting: 'Size' });
+  assert.deepEqual(name, { act: 'moved', of: 'block', name: 'Hero', at: { blocks: ['blk-hero'] } });
+  assert.deepEqual(named({ key: 'edit:blk-btn:size', setting: 'Size' }, (s) => { blocks(s)[1].size = 2; blocks(s)[2].frames.desktop.y = 90; }).name, { act: 'setting', of: 'block', name: 'Les mer', at: { blocks: ['blk-btn'] }, setting: 'Size' });
 });
 
 test('a text that grew and pushed the blocks under it is named by the text, and a block put in front by itself', () => {
@@ -113,7 +113,7 @@ test('a text that grew and pushed the blocks under it is named by the text, and 
   const grown = named({ key: 'edit:blk-text', about: pushed }, (s) => { blocks(s)[2].props.html += ' igjen'; blocks(s)[1].frames.desktop.y = 90; blocks(s)[3].frames.desktop.y = 95; });
   assert.deepEqual([grown.name.act, grown.name.name], ['changed', 'Bli med i Urd og støtt']);
   const raised = named({ key: 'edit:z-blk-hero', about: ['blk-hero', 'blk-btn'] }, (s) => { blocks(s)[0].frames.desktop.z = 2; blocks(s)[1].frames.desktop.z = 1; });
-  assert.deepEqual(raised.name, { act: 'moved', of: 'block', name: 'Hero' });
+  assert.deepEqual(raised.name, { act: 'moved', of: 'block', name: 'Hero', at: { blocks: ['blk-hero'] } });
 });
 
 test('a step that changed nothing, or whose drafts are not read yet, has no name', () => {
@@ -122,6 +122,21 @@ test('a step that changed nothing, or whose drafts are not read yet, has no name
   assert.deepEqual(draftsFor({ key: 'theme' }), []);
   assert.equal(namedByPage({ key: 'move-block' }), true);
   assert.equal(namedByPage({ key: 'collections' }), false);
+});
+
+test('where a change stands: its own blocks or section alone, on its page, and nowhere for what is on no page', () => {
+  const at = (step, change) => stepPlace({ pageId: 'hjem', name: named(step, change).name });
+  const block = (...blocks) => ({ pageId: 'hjem', blocks, section: null });
+  const section = { pageId: 'hjem', blocks: [], section: 'sec-1' };
+  assert.deepEqual(at({ key: 'move-block', about: ['blk-hero'] }, (s) => { blocks(s)[0].frames.desktop.x = 5; blocks(s)[1].frames.desktop.y = 90; }), block('blk-hero'), 'not the block pushed along');
+  assert.deepEqual(at({ key: 'edit:multi-arrow', about: ['blk-hero', 'blk-btn'] }, (s) => { for (const b of blocks(s).slice(0, 2)) b.frames.desktop.x = 5; }), block('blk-hero', 'blk-btn'));
+  assert.deepEqual(at({ key: 'delete-block' }, (s) => { blocks(s).splice(1, 1); }), block('blk-btn'), 'a deleted block, which an undo brings back');
+  assert.deepEqual(at({ key: 'section-size' }, (s) => { s.page.sections[0].size = { minHeight: '300px' }; }), section);
+  assert.deepEqual(at({ key: 'move-section', about: ['sec-1'] }, (s) => { s.page.sections.reverse(); }), section);
+  assert.equal(at({ key: 'edit:theme-color-accent', setting: 'Accent colour' }), null);
+  assert.equal(at({ key: 'collection:produkter:add-entry' }, (s) => { entries(s).push({ id: 'e-9', title: 'Årsmøte' }); }), null);
+  assert.equal(stepPlace({ key: 'block-style', pageId: 'hjem', name: null }), null);
+  assert.deepEqual(stepPlace({ view: { pageId: 'kaker' }, name: { at: { blocks: ['blk-hero'] } } }), { pageId: 'kaker', blocks: ['blk-hero'], section: null }, 'a step kept with its view alone');
 });
 
 test('the undo button names its step, and a jump in the list carries each step\'s name', () => {

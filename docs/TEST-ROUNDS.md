@@ -2,6 +2,30 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.23): A change in the list shows where it is on the page
+
+On a computer:
+
+- [ ] Change a few blocks on Hjem and one on Kaker, and open «Latest changes» with Hjem open. Rest the mouse on a change made on Hjem: its block gets a blue outline, and the page stands still. The outline goes when the mouse leaves the row
+- [ ] Rest the mouse on the change made on Kaker: nothing on the page is outlined
+- [ ] Press the change made on Kaker: Kaker opens with the block selected and in sight, and the list is still open
+- [ ] Press a change further down in the list, far down the page: the page scrolls to the block
+- [ ] Press the change the site already stands on, the bold one: nothing is undone, and the page shows its block
+- [ ] Move a section, and move several blocks together: the mouse on each change outlines the section, or all the blocks
+- [ ] Press a change of the theme: the site goes back to it, and nothing is outlined
+- [ ] Press a change, and scroll the page yourself while it moves: the page stays where you scroll it
+- [ ] Press several changes on Hjem and Kaker quickly after each other, before the pages have opened, and then «Redo everything»: both pages have their own content, with every change back. The same with Ctrl+Z and Ctrl+Y held or pressed quickly
+- [ ] With an outlined block on the page, press «Redo everything»: the block of the last change is selected, and no outline is left on another
+
+On a phone and a tablet:
+
+- [ ] On a phone: pull the list in «More» up to its full height and press a change. The list drops to half height, and the block stands over it, selected
+- [ ] On a tablet: select a block so its settings are open, open the list in «More» and press several changes: the list stays open each time, and the block is in sight
+
+In the phone's order (the «Phone» panel):
+
+- [ ] The mouse on a row outlines its block with the same solid blue line, and a press selects it and scrolls to it
+
 ### Test batch (0.7.43.1.22): The latest changes and their button
 
 On a computer:

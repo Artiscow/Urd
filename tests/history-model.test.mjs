@@ -196,11 +196,11 @@ test('a change that follows another as part of it joins its step shortly after, 
 });
 
 test('an undo puts back the collections, the templates, the plugins and the redirects before it turns to the page its step was made on', () => {
-  const restore = editorFile('state/history.svelte.js').split('function restore(snap) {')[1].split('\n}\n')[0];
+  const restore = editorFile('state/history.svelte.js').split('function restore(snap, endOn = null) {')[1].split('\n}\n')[0];
   assert.match(restore, /const \{ pageId: snapPageId, page, site: siteSnap, collectionsIndex, collections, templatesIndex, templates, plugins, redirects, others \} = media\.parse\(snap\);/);
   const branch = restore.indexOf('if (snapPageId && snapPageId !== pageState.pageId');
   assert.ok(branch > 0, 'the step of another page takes its own way');
-  assert.match(restore.slice(branch), /^if \(snapPageId[^\n]*\{[\s\S]*?pageState\.selectPage\(snapPageId, \{ keepHistory: true \}\);[\s\S]*?return;/, 'and leaves there');
+  assert.match(restore.slice(branch), /^if \(snapPageId[^\n]*\{[\s\S]*?pageState\.selectPage\(goTo, \{ keepHistory: true \}\);[\s\S]*?return;/, 'and leaves there');
   const before = restore.slice(0, branch);
   assert.doesNotMatch(before, /\breturn\b/);
   // Each a statement of the function itself, so it runs whatever page the step was made on.

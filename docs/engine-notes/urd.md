@@ -125,6 +125,12 @@ Preserves the scroll position across a full rerender: the document
  the browser otherwise clamps scrollY. Restored after two rAF (after the
  regrow layout).
 
+Nothing is restored while `show` scrolls to what the editor asked to have
+in sight (`urd-show`, a picked `urd-select`), since the old position would
+take it out of sight again. `show` scrolls anew one frame after the last
+restore: a smooth scroll begun in the same frame as an instant one that
+ended another is lost in some browsers.
+
 ## `enablePreview › handle › if (msg?.startup === true && ((msg.type`
 
 The view, site and page the editor sends as the preview reports ready (marked `startup`) repeat what the preview drew from the same drafts as it booted: one that changes nothing draws nothing again, so the page does not flicker as the editor opens.

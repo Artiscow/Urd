@@ -1,6 +1,6 @@
 <script>
   /* The latest changes, newest first, each row a jump to it, down to the site before the first of them; «Redo everything» and «Discard drafts» at the foot. */
-  import { getContext } from 'svelte';
+  import { getContext, onDestroy, tick } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { pressThenHome } from '../lib/focus-home.js';
@@ -27,9 +27,11 @@
   });
   /** Right after a discard, with nothing to redo before one: «Redo everything» undoes the discard. */
   const discardOnTop = $derived(!redoCount && steps.undo[0]?.key === 'discard');
-  function redoAll() {
-    if (redoCount) ed.goSteps('forward', redoCount);
-    else if (discardOnTop) ed.undo();
+  async function redoAll() {
+    if (redoCount) await ed.goSteps('forward', redoCount);
+    else if (discardOnTop) await ed.undo();
+    // No row stands under the pointer that would put the light out, and the button may be gone.
+    pressThenHome(() => ed.lightStep(null), nowRow);
   }
 
   /** The row the site stands on is kept in sight, as the list opens and after an undo or a redo. */
@@ -37,8 +39,22 @@
   const nowRow = () => list?.querySelector('[aria-current]');
   $effect(() => {
     void steps;
-    nowRow()?.scrollIntoView({ block: 'nearest' });
+    keepInSight();
   });
+  const keepInSight = () => nowRow()?.scrollIntoView({ block: 'nearest' });
+
+  /** What a change was made to stands lit on the page while the mouse is on its row. */
+  const light = (event, step) => { if (event.pointerType === 'mouse') ed.lightStep(step); };
+  onDestroy(() => ed.lightStep(null));
+
+  /** A press goes to its change, or shows the one the site stands on; its row is in sight again once the phone layout's sheet has dropped. */
+  async function press(row) {
+    if (row.now && row.step) ed.showStep(row.step);
+    else if (!row.now) await ed.goSteps(row.way, row.count);
+    await tick();
+    await Promise.allSettled(list?.closest('.sheet')?.getAnimations().map((motion) => motion.finished) ?? []);
+    keepInSight();
+  }
 </script>
 
 {#if rows.length}
@@ -46,7 +62,8 @@
     {#each rows as row (row.id)}
       {@const said = row.step && stepWords(row.step, ed.siteDraft?.pages)}
       <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
-        data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => { if (!row.now) ed.goSteps(row.way, row.count); }}>
+        data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => press(row)}
+        onpointerenter={(e) => light(e, row.step)} onpointerleave={(e) => light(e, null)}>
         <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
       </MenuRow>
     {/each}
@@ -57,7 +74,7 @@
 <MenuDivider />
 <div class="steps-foot">
   {#if redoCount || discardOnTop}
-    <Button icon={ICONS.redo} data-tip={ta('tip.redoAll')} onclick={() => pressThenHome(redoAll, nowRow)}>{ta('ui.redoAll')}</Button>
+    <Button icon={ICONS.redo} data-tip={ta('tip.redoAll')} onclick={redoAll}>{ta('ui.redoAll')}</Button>
   {/if}
   <Button kind="danger" icon={ICONS.restore} disabled={!ed.dirty} onclick={() => ed.askDiscard()}>{ta('ui.discard')}</Button>
 </div>

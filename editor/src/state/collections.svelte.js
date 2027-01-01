@@ -159,7 +159,7 @@ const counted = (key, n, params = {}) => ta(n === 1 ? `${key}.one` : key, { ...p
 function doneWithUndo(message) {
   const step = historyState.history.at(-1);
   historyState.atNextStep(shellState.setStatus(message, 'ok', { label: ta('ui.undo'), run: () => {
-    if (historyState.history.at(-1) === step) historyState.undo();
+    if (historyState.history.at(-1) === step) historyState.undo(step);
     else shellState.setStatus(ta('status.undoLater'));
   } }));
 }
