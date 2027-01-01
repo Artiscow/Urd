@@ -130,12 +130,13 @@
     opacity: 0.75;
   }
 
-
+  /* A long name takes a second line */
   .step-words {
+    flex: 1 1 0;
     min-width: 0;
-    overflow: hidden;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    line-height: 1.3;
+    white-space: normal;
+    overflow-wrap: anywhere;
   }
 
   .step-page {

@@ -33,7 +33,7 @@ export function collectionActions(ed) {
   function moveEntry(id, entryId, dir) {
     mutateCollection(id, `collection:${id}:move-entry`, (data) => {
       data.entries = stepAmong(data.entries, (en) => movable(data.kind, en), (en) => en.id, entryId, dir);
-    });
+    }, true, [entryId]);
   }
 
   function removeEntry(id, entryId) {

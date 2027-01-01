@@ -3,6 +3,8 @@
  * docs/ARCHITECTURE.md lists the messages, «The preview's messages».
  */
 
+import { fromCanvas } from './pressed-setting.js';
+
 /** The page's messages that still reach the editor while a saved draft is looked at, none of which changes the draft. */
 const LOOK_PASSES = new Set(['urd-ready', 'urd-shown', 'urd-navigate', 'urd-shortcuts', 'urd-palette', 'urd-save-key', 'urd-commands', 'urd-plugin-blocks', 'urd-toggle-grid', 'urd-attention-cards', 'urd-block-bar', 'urd-section-bar', 'urd-nav-bar', 'urd-ctx-close']);
 
@@ -14,7 +16,7 @@ const LOOK_PASSES = new Set(['urd-ready', 'urd-shown', 'urd-navigate', 'urd-shor
 export function createPreviewBridge(iframe, handlers = {}) {
   /** While a saved draft is looked at in the canvas: the draft's own sends wait, and the page's edits are dropped. */
   let looking = false;
-  const listener = (event) => {
+  const hear = (event) => {
     // The bridge's own iframe alone: another preview iframe (the design picker's) has a bridge of its own.
     if (event.origin !== location.origin || event.source !== iframe.contentWindow) return;
     const msg = event.data;
@@ -88,6 +90,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-delete-template') handlers.onDeleteTemplate?.(msg);
     if (msg?.type === 'urd-apply-layout') handlers.onApplyLayout?.(msg);
   };
+  const listener = (event) => fromCanvas(() => hear(event));
   window.addEventListener('message', listener);
 
   const post = (msg) => iframe.contentWindow?.postMessage(msg, location.origin);

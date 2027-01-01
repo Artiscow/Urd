@@ -97,8 +97,22 @@ export const stepTyped = (step) => !!(step.typed ?? step.view?.caret);
 export const stepPage = (step) => step.pageId ?? step.view?.pageId ?? null;
 
 /**
+ * The pages beside the open one a state holds as it is passed by a step: those the step wrote, and the one it was made on, so a redo finds the change again.
+ * @param {{pages?: string[], pageId?: string|null, view?: object}} step
+ * @param {string|null} openId The page open in that state
+ */
+export function heldPages(step, openId) {
+  const own = stepPage(step);
+  const pages = step.pages ?? [];
+  return !own || !openId || own === openId || pages.includes(own) ? pages : [...pages, own];
+}
+
+/** What a step is told by, carried as it goes between the undo and the redo steps. */
+export const stepTold = (step) => ({ pages: step.pages, key: step.key, at: step.at, made: step.made, typed: stepTyped(step), pageId: stepPage(step), name: step.name ?? null, setting: step.setting ?? null, about: step.about ?? [] });
+
+/**
  * A jump in the list of steps as a walk over a stack (goSteps): the other stack's entries, and the state and view to put back with each page a passed step wrote.
- * @param {Array<{snap: string, view: object, pages?: string[], key: string, at: number, typed?: boolean, pageId?: string}>} steps The steps in the order the walk passes them, the nearest first
+ * @param {Array<{snap: string, view: object, pages?: string[], key: string, at: number, typed?: boolean, pageId?: string, name?: object|null}>} steps The steps in the order the walk passes them, the nearest first
  * @param {{state: string, view: object}} start The state and the view the walk starts from
  * @param {(id: string) => any} readDraft A page's draft as stored now
  * @param {(value: any) => string} [stringify] How a state is written as text: the history's, which keeps its pictures as tokens (lib/history-media.js)
@@ -115,14 +129,20 @@ export function walkSteps(steps, start, readDraft, stringify = JSON.stringify) {
     return stringify(state);
   };
   let { state, view } = start;
+  let open = JSON.parse(state);
   const passed = [];
   for (const step of steps) {
-    passed.push({ snap: withPages(state, step.pages), view, pages: step.pages, key: step.key, at: step.at, made: step.made, typed: stepTyped(step), pageId: stepPage(step) });
-    for (const [id, doc] of Object.entries(JSON.parse(step.snap).others ?? {})) drafts[id] = doc;
+    const pages = heldPages(step, open.pageId);
+    passed.push({ snap: withPages(state, pages), view, ...stepTold(step), pages });
+    const next = JSON.parse(step.snap);
+    // A page the walk put back and now leaves keeps what it was put back to.
+    if (state !== start.state && open.pageId && open.pageId !== next.pageId) drafts[open.pageId] = open.page;
+    for (const [id, doc] of Object.entries(next.others ?? {})) drafts[id] = doc;
     state = step.snap;
+    open = next;
     view = step.view;
   }
-  return { passed, state: withPages(state, Object.keys(drafts)), view };
+  return { passed, state: withPages(state, Object.keys(drafts).filter((id) => id !== open.pageId)), view };
 }
 
 /**

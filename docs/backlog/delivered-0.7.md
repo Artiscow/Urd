@@ -211,6 +211,10 @@ Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list si
   Drawing: none.
   Done when: when a publish ends in a 5xx from GitHub, the owner sees a short message without GitHub's raw detail text; a press on «Publish now» under it, or on «Try again» in it before that menu is built, publishes the same changes once GitHub answers.
 
+- [x] Each step names what it changed (the undo history said and shown). DELIVERED 0.7.43.1.21 (1 January 2027): its block or section, by the name or the first words, and the setting it changed. «Moved Hero image» and «Colour of Les mer» then stand where «Moved blocks» and «Changed a block» stand now, in the list and in the tooltips of the undo and redo buttons. A collection's step names its entry and the field the same way, «Price of Sjokoladekake» and «Moved 3 entries to Arkiv» (decided 12 December 2026, round 5).
+  Drawing: page «The shell», UH5.
+  Done when: the owner moves an image block named «Hero» and sees «Moved Hero» in the list and in the undo button's tooltip. When the owner changes a button's colour, the step is named by the button's words and «colour». When the owner moves several blocks in one step, the step names how many. When the owner changes Sjokoladekake's price, the step reads «Price of Sjokoladekake».
+
 - [x] A complete «Strip under the top bar» preset WEIGHED 3 December 2026 and not taken (0.7.43.6.2): the admin designs are retired, one admin standing in their place (ADR-0030). The original: «A complete "Strip under the top bar" preset».
 
 - [x] Publishing many files at once may fail on Cloudflare's free plan DELIVERED 0.7.43.1.4 (5 December 2026) (found 28 November 2026 in the map round, read in the code, not yet seen live): `commitFiles` in `template/functions/_lib/github.js` sends one request to GitHub per changed file, the commit function takes up to 200 files, and a Pages Function on the free plan may make at most 50 subrequests, so a publish of more than about 42 changed files would stop with «Too many subrequests», as the updater did before its batching.

@@ -635,7 +635,7 @@ function postSettled(section, settle, own, groupKey) {
   for (const id of settle?.ids ?? []) {
     if (own.includes(id)) continue;
     const frame = section.blocks.find((b) => b.id === id)?.frames?.desktop;
-    if (frame) post({ type: 'urd-move', sectionId: section.id, blockId: id, frame, frameKey: 'desktop', coalesce: true, groupKey });
+    if (frame) post({ type: 'urd-move', sectionId: section.id, blockId: id, frame, frameKey: 'desktop', coalesce: true, groupKey, settled: true });
   }
 }
 
@@ -6859,7 +6859,7 @@ function enhanceBlock(el, block, section, grid, host) {
           return;
         }
         // A settled drag is one undo step with the frames it settled.
-        const placeKey = settle ? makeId('place') : null;
+        const placeKey = settle ? makeId(kind === 'move' ? 'place' : 'size') : null;
 
         // A block released wholly outside its own section moves to the section under its centre; one that still overlaps stays (ADR-0025 decision 8).
         if (kind === 'move') {
@@ -6892,7 +6892,7 @@ function enhanceBlock(el, block, section, grid, host) {
           postSettled(section, settle, [block.id], placeKey);
           post({ type: 'urd-move', sectionId: section.id, blockId: block.id, frame: current, frameKey, coalesce: true, groupKey: placeKey });
         } else {
-          post({ type: 'urd-move', sectionId: section.id, blockId: block.id, frame: current, frameKey });
+          post({ type: 'urd-move', sectionId: section.id, blockId: block.id, frame: current, frameKey, ...(kind === 'move' ? {} : { sized: true }) });
         }
       };
 

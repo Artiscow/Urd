@@ -4,7 +4,9 @@
  */
 import { untrack } from 'svelte';
 import { createDraftStore, dropDraft, flushDrafts, onDraftsWritten } from '../lib/draftStore.js';
-import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, keptHolds, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
+import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepTold, heldPages, keptHolds, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
+import { stepName, draftsFor, namedByPage } from '../lib/step-name.js';
+import { pressedSetting, watchPresses } from '../lib/pressed-setting.js';
 import { readKept, writeKept } from '../lib/history-store.js';
 import { createMediaTable } from '../lib/history-media.js';
 import { indexPending } from '../lib/collection-index.js';
@@ -77,6 +79,7 @@ function siteWaits() {
 function updateDirty() {
   // Read without tracking, so an effect that saves never follows its own count.
   edits = untrack(() => edits) + 1;
+  nameSoon();
   // Every page's draft counts, the open page's store too; a page waiting for its deploy counts where edited since it went.
   const pages = [...(siteState.siteDraft?.pages ?? [])];
   if (pageState.pageId && !pages.some((p) => p.id === pageState.pageId)) pages.push({ id: pageState.pageId });
@@ -195,6 +198,53 @@ function atNextStep(run) {
   nextStep.push(run);
 }
 
+/** The steps given a new name since they were last kept, by id. */
+let renamed = new Set();
+/** The drafts the newest step holds, parsed once for its id. */
+let topBefore = { id: null, state: null };
+
+/**
+ * Names the newest step by what has changed since it was pushed; a step on a page that is not the open one keeps the name it has.
+ */
+function nameTop() {
+  const top = history.at(-1);
+  if (!top) return;
+  const wanted = draftsFor(top);
+  const page = stepPage(top);
+  if (namedByPage(top) && (pageState.pageId !== page || pageState.storePage !== page)) return;
+  let after = null;
+  if (wanted.length) {
+    if (topBefore.id !== top.id) topBefore = { id: top.id, state: JSON.parse(top.snap) };
+    // A step done again from another page holds that page, which says nothing of what it changed.
+    if (namedByPage(top) && topBefore.state.pageId !== page) return;
+    const now = stateObject();
+    after = JSON.parse(media.stringify(Object.fromEntries(wanted.map((draft) => [draft, now[draft]]))));
+  }
+  const name = stepName({ key: top.key, view: top.view, setting: top.setting, about: top.about, typed: stepTyped(top), pageId: page }, topBefore.state, after);
+  if (name?.of === 'plugin') name.name = pluginsState.pluginInfo[name.name]?.name ?? name.name;
+  // A plugin's block without words goes by the plugin's name for it.
+  const label = name?.type && pluginsState.pluginBlocks.find((block) => block.type === name.type)?.label;
+  if (label) Object.assign(name, { name: label, type: undefined });
+  if (sameJSON(name, top.name ?? null)) return;
+  top.name = name;
+  renamed.add(top.id);
+  stepsTick = untrack(() => stepsTick) + 1;
+  scheduleKeep();
+}
+
+/** How long after a change its step is named, in ms, so a slider's ticks are compared now and then and not one by one. */
+const NAME_MS = 120;
+let nameTimer = 0;
+
+/** Names the newest step a moment after a change. */
+function nameSoon() {
+  if (nameTimer) return;
+  nameTimer = setTimeout(() => {
+    nameTimer = 0;
+    nameTop();
+  }, NAME_MS);
+}
+
 /** Marks the steps changed: the buttons and the list redraw, and the history is kept for a reload. */
 function stepsChanged() {
   for (const run of nextStep.splice(0)) run();
@@ -207,9 +257,12 @@ const MARK_KEY = 'urd-history-mark';
 
 /** Writes the steps for the next session in this browser (lib/history-store.js), and the mark of the state they lead to. */
 function keep() {
-  keepTimer = 0;
   flushDrafts();
-  writeKept({ history, redoStack }, media);
+  nameTop();
+  clearTimeout(keepTimer);
+  keepTimer = 0;
+  writeKept({ history, redoStack, renamed }, media);
+  renamed = new Set();
   // The pictures no step holds any longer are let go; the redo steps a step set aside hold theirs, since they come back when that step changed nothing.
   media.keepOnly(new Set([...history, ...redoStack, ...(redoAside ?? [])].flatMap((step) => media.tokensIn(step.snap))));
   writeMark();
@@ -268,6 +321,7 @@ async function loadKept() {
     stepsTick += 1;
   } finally {
     keptTaken = true;
+    watchPresses(window);
     window.addEventListener('pagehide', keepOnLeave);
     document.addEventListener('visibilitychange', keepOnLeave);
   }
@@ -349,9 +403,9 @@ function startAnew() {
 /**
  * Records the state before a change as a step; a change that joins the step before records nothing, and a step that changed nothing gives way.
  * @param {string} key The kind of change, which decides what joins
- * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[]}} [options] The caret the change was typed at, and pages beside the open one the change writes, whose drafts the step holds
+ * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], about?: string[]}} [options] The caret the change was typed at, pages beside the open one the change writes, whose drafts the step holds, and the ids of what it moves
  */
-function pushHistory(key, { caret = null, pages = [] } = {}) {
+function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
   if (ownStepDepth > 0) key = ownStepNow ??= ownStepKey(key, ownSteps);
   else if (ownNext.delete(key)) key = ownStepKey(key, (ownSteps += 1));
   const now = Date.now();
@@ -359,10 +413,22 @@ function pushHistory(key, { caret = null, pages = [] } = {}) {
     lastHistoryAt = now;
     // The step's time follows the change it gathers, so the list of steps says when it last grew.
     const top = history.at(-1);
-    if (top) top.at = now;
+    if (top) {
+      top.at = now;
+      // A step of several settings is named by none of them.
+      const setting = pressedSetting();
+      if (setting && top.setting !== setting) top.setting = top.setting === null ? setting : '';
+      top.about = [...new Set([...(top.about ?? []), ...about])];
+      // Words that make a text taller arrive after the frames they move: the step is typing, and its undo puts the caret back.
+      if (caret && !top.view.caret && !top.setting) {
+        top.view = { ...top.view, caret: currentView(caret).caret };
+        top.typed = !!top.view.caret;
+      }
+    }
     stepsTick += 1;
     return;
   }
+  nameTop();
   const snap = snapshot(pages);
   const top = history.at(-1);
   // The state now as the step before holds it: the same string unless either names other pages.
@@ -372,7 +438,7 @@ function pushHistory(key, { caret = null, pages = [] } = {}) {
     redoStack.splice(0, redoStack.length, ...redoAside);
   }
   const view = currentView(caret);
-  history.push(withId({ snap, view, pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId }));
+  history.push(withId({ snap, view, pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId, name: null, setting: pressedSetting(), about }));
   if (history.length > HISTORY_LIMIT) history.shift();
   redoAside = redoStack.splice(0);
   lastHistoryKey = key;
@@ -518,8 +584,10 @@ function undo() {
     return;
   }
   pageState.dropFits();
+  nameTop();
   const step = history.pop();
-  redoStack.push(withId({ snap: nowFor(step.pages), view: currentView(), pages: step.pages, key: step.key, at: step.at, made: step.made, typed: stepTyped(step), pageId: stepPage(step) }));
+  const pages = heldPages(step, pageState.pageId);
+  redoStack.push(withId({ snap: nowFor(pages), view: currentView(), ...stepTold(step), pages }));
   restore(step.snap);
   restoreView(step.view);
   lastHistoryKey = null;
@@ -533,7 +601,8 @@ function redo() {
   redoAside = null;
   pageState.dropFits();
   const step = redoStack.pop();
-  history.push(withId({ snap: snapshot(step.pages), view: currentView(), pages: step.pages, key: step.key, at: step.at, made: step.made, typed: stepTyped(step), pageId: stepPage(step) }));
+  const pages = heldPages(step, pageState.pageId);
+  history.push(withId({ snap: snapshot(pages), view: currentView(), ...stepTold(step), pages }));
   restore(step.snap);
   restoreView(step.view);
   lastHistoryKey = null;
@@ -553,6 +622,7 @@ function goSteps(way, count) {
   const n = Math.min(Math.max(0, count), from.length);
   if (!n) return;
   pageState.dropFits();
+  nameTop();
   redoAside = null;
   const steps = [];
   for (let i = 0; i < n; i += 1) steps.push(from.pop());
@@ -585,13 +655,14 @@ export const historyState = {
   /** The steps as the buttons and the list show them: the history newest first, the redo steps nearest first. */
   get steps() {
     void stepsTick;
-    const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step) });
+    const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step), name: step.name ?? null });
     return { undo: history.map(describe).reverse(), redo: redoStack.map(describe).reverse() };
   },
   goSteps,
   loadKept,
   snapshot,
   pushHistory,
+  nameTop,
   startAnew,
   asOwnStep,
   ownStepNext,

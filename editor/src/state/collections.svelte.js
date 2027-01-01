@@ -130,11 +130,11 @@ function pushCollectionsToPreview() {
   previewState.bridge?.sendCollections($state.snapshot(collectionsView) ?? {});
 }
 
-/** A change to a collection: the undo step under `key`, the change, the save, and the view and the preview updated. */
-function mutateCollection(id, key, fn, pushPreview = true) {
+/** A change to a collection: the undo step under `key`, the change, the save, and the view and the preview updated; `about` is the entry a move is of. */
+function mutateCollection(id, key, fn, pushPreview = true, about = []) {
   const store = collectionStores[id];
   if (!store) return;
-  historyState.pushHistory(key);
+  historyState.pushHistory(key, { about });
   fn(store.data);
   store.save();
   historyState.updateDirty();

@@ -3,6 +3,7 @@
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from './icons.js';
   import { stepsForPart } from './unpublished.js';
+  import { stepWords } from './step-words.js';
   import { partName } from './saved-model.js';
   import { PART_KINDS } from './part-kinds.js';
   import { timeAgo } from './time-ago.js';
@@ -81,7 +82,7 @@
         {@const list = stepsForPart(part, steps, typeof publishedAt === 'function' ? publishedAt(partName(part)) : publishedAt)}
         <div class="unpub-steps" id={`unpub-steps-${uid}-${keyOf(part)}`} transition:rowMotion>
           {#each list as step, i (`${step.at}:${i}`)}
-            <div class="unpub-step"><span class="unpub-step-ico">{@html ICONS[step.icon] ?? ICONS.pencil}</span><span class="unpub-step-words">{ta(step.labelKey)}</span><small>{ago(step.at)}</small></div>
+            <div class="unpub-step"><span class="unpub-step-ico">{@html ICONS[step.icon] ?? ICONS.pencil}</span><span class="unpub-step-words">{stepWords(step).text}</span><small>{ago(step.at)}</small></div>
           {:else}
             <div class="unpub-step unpub-step-none">{ta('unpublished.noSteps')}</div>
           {/each}

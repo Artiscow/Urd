@@ -67,10 +67,9 @@
     width: 24px;
   }
 
-  /* As wide as the longest step needs, from 21rem to 30rem; a longer one is cut short with an ellipsis */
+  /* One width, in which a long step takes a second line */
   .steps-pop {
-    width: max-content;
-    min-width: 21rem;
-    max-width: min(30rem, calc(calc(100vw / var(--urd-zoom-here)) - 2rem));
+    width: 21.75rem;
+    max-width: calc(calc(100vw / var(--urd-zoom-here)) - 2rem);
   }
 </style>

@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.21 - Undo and redo tell you what was changed - 1 January 2027
+
+- The undo list and the tooltips of undo and redo said only the kind of a change, as «Moved blocks». They name the block, the section, the page or the entry and the setting, as «Moved Hero», «Text colour of Les mer» and «Price of Sjokoladekake», in English, Norwegian and Turkish (`step-name.js`, `pressed-setting.js`, `step-words.js`). The names are kept over a reload.
+- A resize and an arrow key's move could not be told from a drag. The canvas says which it was (`sized`, `settled` in `urd-move`).
+- A long name ran out of the undo list. The list has one width, and a long name takes a second line (`StepsList.svelte`, `UndoButtons.svelte`).
+- A change made on one page was lost when it was undone from another page and then redone, also when the list was used to jump over both. The page that is left is held for the redo (`heldPages` in `history-model.js`).
+- An entry in a collection was «innslag» in some Norwegian texts and «oppføring» in others. It is «innlegg» in the admin, the guides and the sample news.
+- The rest of «The undo history said and shown» is written in BACKLOG as it was drawn, with two steps it lacked: the list and its button in the agreed look, and undo and redo saying what they did. The comparison maps, ARCHITECTURE and the user guides follow it.
+
+The independent review before the commit found these:
+
+- A step redone from another page was compared with that page and could get a wrong name, as «Added 3 blocks» for one. It keeps the name it has (`nameTop` in `history.svelte.js`).
+- An entry moved one place was told as «Changed the collection». The step is given which entry it was (`mutateCollection`).
+- A picture moved in a gallery was told as the gallery moved. It is «Changed …».
+- The newest step could have an older name after a reload, as the first letters of a sentence. The name is kept each time it changes.
+- A plugin's block without words had its type id as its name. It has the name the plugin gives it.
+- A `$` in the owner's words was read as a sign of its own when a text was put together, in the admin and on the site. It stands as written (`format` in `i18n.js`).
+- A gradient's handle dragged over other rows lost the setting's name. A drag belongs to where it began (`pressed-setting.js`, which has tests now).
+
 ### 0.7.43.2.4 - The settings every block shares - 1 January 2027
 
 - Placement began with other rows on other blocks, and the frame's numbers stood in a fold at its end. They stand first, and «Size», «Height» and «On narrower screens» follow in the same order on every block (`Placement.svelte`).

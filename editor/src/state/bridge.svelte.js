@@ -119,8 +119,10 @@ function handleMove(msg) {
   const section = pageState.store.data.sections.find((s) => s.id === msg.sectionId);
   const block = section?.blocks.find((b) => b.id === msg.blockId);
   if (!block) return;
+  // `settled` marks a block under the gesture whose frame only follows its box.
+  const about = msg.settled ? [] : [msg.blockId];
   // coalesce: growth while typing joins the typing's undo step; groupKey (the z reordering) gathers the moves of several blocks into one step.
-  historyState.pushHistory(msg.coalesce ? `edit:${msg.groupKey ?? msg.blockId}` : 'move-block');
+  historyState.pushHistory(msg.coalesce ? `edit:${msg.groupKey ?? msg.blockId}` : msg.sized ? 'resize-block' : 'move-block', { about });
   const key = msg.frameKey === 'mobile' ? 'mobile' : 'desktop';
   const width = block.frames.desktop?.w;
   const phoneWidth = block.frames.mobile?.w;
@@ -343,7 +345,7 @@ function handleMoveSection(msg) {
   const i = s.findIndex((x) => x.id === msg.sectionId);
   const j = i + msg.dir;
   if (i < 0 || j < 0 || j >= s.length) return;
-  historyState.pushHistory('move-section');
+  historyState.pushHistory('move-section', { about: [msg.sectionId] });
   [s[i], s[j]] = [s[j], s[i]];
   pageState.store.save();
   historyState.updateDirty();
@@ -393,7 +395,7 @@ function handleMoveBlockSection(msg) {
   const block = from?.blocks.find((b) => b.id === msg.blockId);
   if (!from || !to || !block) return;
   // groupKey: the drop joins the undo step of the frames its drag settled in the source section.
-  historyState.pushHistory(msg.groupKey ? `edit:${msg.groupKey}` : 'move-block');
+  historyState.pushHistory(msg.groupKey ? `edit:${msg.groupKey}` : 'move-block', { about: [msg.blockId] });
   from.blocks = from.blocks.filter((b) => b.id !== msg.blockId);
   block.frames.desktop = msg.frame;
   // The mobile layout is re-derived in the new section, and a place in the phone order, which names blocks of the old one, is left behind.

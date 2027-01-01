@@ -102,9 +102,7 @@ const admin = { lang: 'nb', dict: {} };
 /** {var} interpolation: simple and predictable, no ICU syntax. */
 function format(str, params) {
   if (!params) return str;
-  let out = str;
-  for (const [k, v] of Object.entries(params)) out = out.replaceAll(`{${k}}`, String(v));
-  return out;
+  return str.replace(/\{(\w+)\}/g, (token, key) => (Object.hasOwn(params, key) ? String(params[key]) : token));
 }
 
 /** Visitor text (follows site.lang). */

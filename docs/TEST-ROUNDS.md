@@ -2,6 +2,33 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.21): Undo and redo tell you what was changed
+
+On a computer:
+
+- [ ] Move a button, make another wider and delete a third, and rest the pointer on the arrow beside undo and redo: the list says «Moved …», «Size of …» and «Deleted …», each with the button's words, and the page after it. The tooltips of undo and redo say the same
+- [ ] Change a button's colour in its settings: the step is «Text colour of …», or the name its row has
+- [ ] Write in a text: the step is «Typed in …» with the text's first words. A long text has six words and three dots, over two lines in the list
+- [ ] Select several blocks and move them together: the step says how many
+- [ ] Press a block, open «Phone» and change «Width on phones»: the step is «…: width on phones»
+- [ ] Change the corners in Design: «Theme: …». Change a section's background: the section's name or first words stand in the step
+- [ ] Change a product's price in Content: «Price of …». Add, delete and move an entry, and rename a page: each is named
+- [ ] Reload the page: the names are still there. A step made before this version has its old words, until it is the newest one and something more is done
+- [ ] Change something on Hjem, open Kaker and change something there. Undo both, and redo both: both changes are back. Press the lowest and the topmost row in the list: the same
+- [ ] Save a template and add a redirect: each step has the name of it
+
+In Norwegian:
+
+- [ ] In Content, the undo list and the guides an entry is «innlegg» everywhere; «innslag» and «oppføring» in the older batches are the same thing
+
+In Turkish:
+
+- [ ] The names in the undo list read well to someone who speaks Turkish
+
+On a phone and a tablet:
+
+- [ ] «More», «Steps»: the same names, and a long one takes a second line
+
 ### Test batch (0.7.43.2.4): The settings every block shares
 
 On every device:

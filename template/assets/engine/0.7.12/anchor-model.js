@@ -128,13 +128,14 @@ const WORD_PROPS = ['title', 'heading', 'label', 'name', 'text', 'quote'];
 /**
  * The words that name a block: a text block's first heading, else its first words; another block's title, label or text.
  * @param {object} block
+ * @param {number} [most] How many of a text block's words
  * @returns {string}
  */
-export function blockWords(block) {
+export function blockWords(block, most = 6) {
   const props = block?.props ?? {};
   if (typeof props.html === 'string') {
     const heading = props.html.match(HEADING_RE);
-    return plainWords(heading ? heading[1] : props.html).split(' ').slice(0, 6).join(' ');
+    return plainWords(heading ? heading[1] : props.html).split(' ').slice(0, most).join(' ');
   }
   for (const key of WORD_PROPS) {
     if (typeof props[key] === 'string' && props[key].trim()) return plainWords(props[key]);
@@ -145,9 +146,10 @@ export function blockWords(block) {
 /**
  * The words that name a section: the first heading from the top of the section, else the first block with words.
  * @param {object} section
+ * @param {number} [most] How many of a text block's words, where no block has a heading
  * @returns {string}
  */
-export function sectionWords(section) {
+export function sectionWords(section, most = 6) {
   const blocks = [...(section?.blocks ?? [])]
     .sort((a, b) => (a.frames?.desktop?.y ?? 0) - (b.frames?.desktop?.y ?? 0));
   for (const block of blocks) {
@@ -155,7 +157,7 @@ export function sectionWords(section) {
     if (heading && plainWords(heading[1])) return plainWords(heading[1]);
   }
   for (const block of blocks) {
-    const words = blockWords(block);
+    const words = blockWords(block, most);
     if (words) return words;
   }
   return '';

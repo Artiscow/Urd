@@ -91,7 +91,7 @@
   const drag = new RowDrag((from, to) => {
     ed.mutateCollection(id, `collection:${id}:move-entry`, (data) => {
       data.entries = reorderRows(data.entries, (en) => en.id, from, to);
-    });
+    }, true, [from]);
   }, (entryId) => {
     const en = view.entries.find((x) => x.id === entryId);
     return en ? { name: ed.plainTitle(en.title), detail: columns.filter((col) => col.key !== 'text').map((col) => cellText(col.key, en, ed.plainTitle)).filter(Boolean).slice(0, 2).join(' · '), src: en.image ?? '', icon: en.image ? '' : ICONS.image } : null;

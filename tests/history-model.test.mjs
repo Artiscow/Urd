@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './_svelte-loader.mjs';
 
-const { joinsLast, emptyTail, stepKind, walkSteps, stepTyped, stepPage, keptHolds, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
+const { joinsLast, emptyTail, stepKind, walkSteps, heldPages, stepTyped, stepPage, keptHolds, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
 import { engineImport } from './_engine.mjs';
 const dict = (await engineImport('locales/admin/en-GB.js')).default.strings;
 const { ICONS } = await import('../editor/src/lib/icons.js');
@@ -111,6 +111,30 @@ test('walkSteps: a page two passed steps wrote ends with its draft from the fart
   const walk = walkSteps(steps, { state: state('s2'), view: null }, () => ({ v: 2 }));
   assert.deepEqual(JSON.parse(walk.state).others, { kaker: { v: 0 } });
   assert.deepEqual(walk.passed.map((e) => JSON.parse(e.snap).others.kaker.v), [2, 1]);
+});
+
+test('heldPages: a step passed with another page open holds the page it was made on', () => {
+  assert.deepEqual(heldPages({ pageId: 'hjem' }, 'hjem'), []);
+  assert.deepEqual(heldPages({ pageId: 'hjem' }, 'kaker'), ['hjem']);
+  assert.deepEqual(heldPages({ pageId: 'hjem', pages: ['om'] }, 'kaker'), ['om', 'hjem']);
+  assert.deepEqual(heldPages({ pageId: 'hjem', pages: ['hjem'] }, 'kaker'), ['hjem']);
+  const history = editorFile('state/history.svelte.js');
+  assert.equal(history.match(/const pages = heldPages\(step, pageState\.pageId\);/g)?.length, 2, 'undo and redo both hold it');
+});
+
+test('walkSteps: a jump over steps made on two pages puts both back, and its redo brings both again', () => {
+  const on = (pageId, v, others) => JSON.stringify({ pageId, page: { v }, site: 's', ...(others ? { others } : {}) });
+  // Hjem changed from 0 to 1, then Kaker from 0 to 1; Kaker is open.
+  const steps = [
+    { snap: on('kaker', 0), view: null, key: 'move-block', at: 2, pageId: 'kaker' },
+    { snap: on('hjem', 0), view: null, key: 'move-block', at: 1, pageId: 'hjem' },
+  ];
+  const stored = { hjem: { v: 1 }, kaker: { v: 1 } };
+  const back = walkSteps(steps, { state: on('kaker', 1), view: null }, (id) => stored[id]);
+  assert.deepEqual(JSON.parse(back.state), { pageId: 'hjem', page: { v: 0 }, site: 's', others: { kaker: { v: 0 } } });
+  const undone = { hjem: { v: 0 }, kaker: { v: 0 } };
+  const forth = JSON.parse(walkSteps([...back.passed].reverse(), { state: on('hjem', 0), view: null }, (id) => undone[id]).state);
+  assert.deepEqual({ [forth.pageId]: forth.page, ...forth.others }, { hjem: { v: 1 }, kaker: { v: 1 } });
 });
 
 test('stepTyped and stepPage: a step\'s own marks, else its view\'s', () => {

@@ -1620,8 +1620,9 @@ function keepAddress() {
 }
 
 async function selectPage(id, { keepHistory = false } = {}) {
-  // The page left is written before another is read.
+  // The page left is written before another is read, and the step last made on it named by it; an undo's steps have their names.
   flushDrafts();
+  if (!keepHistory) historyState.nameTop();
   pageId = id;
   keepAddress();
   pageLoading = (async () => {
@@ -1876,6 +1877,8 @@ export const pageState = {
   phoneUnchecked,
   phoneChecked,
   get store() { return store; },
+  /** The page the store holds, another than pageId while the page is read. */
+  get storePage() { return storePage; },
   set store(v) { store = v; },
   pendingPublished,
   markPending,
