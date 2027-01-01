@@ -281,9 +281,11 @@ test('setRichHtml and cleanRichHtml parse in an inert document and draw only the
   globalThis.document = doc;
   try {
     const node = new Element('div');
+    node.dataset = {};
     node.appendChild(new Text('old'));
     setRichHtml(node, '<p onclick="x()">new <a href="/gammel" data-urd-page="kaker">link</a></p>', [{ id: 'kaker', path: '/kaker' }]);
     assert.equal(node.innerHTML, '<p>new <a href="/kaker" data-urd-page="kaker">link</a></p>');
+    assert.equal(node.dataset.urdRich, '', 'marked, for the colours picked in it');
     assert.equal(cleanRichHtml('<meta charset="utf-8"><!--StartFragment--><p class="MsoNormal" style="mso-line-height-rule: exactly; color: red">Fra Word<o:p></o:p></p><!--EndFragment-->'), '<p>Fra Word</p>');
   } finally {
     globalThis.DOMParser = realParser;

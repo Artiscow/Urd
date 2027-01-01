@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { engineImport, ENGINE_DIR } from './_engine.mjs';
 const {
   resolveThemeMode, activeTokens,
-  applySectionTheme, sectionThemeVars, SECTION_THEMES, relativeLuminance, contrastRatio, inkOn,
+  applySectionTheme, sectionThemeVars, sectionVarsOn, SECTION_THEMES, relativeLuminance, contrastRatio, inkOn, resolveColor,
   buildThemeCss, safeCssValue,
   wordsVars,
 } = await engineImport('theme.js');
@@ -74,13 +74,29 @@ test('applySectionTheme: a role with a text colour of its own writes the section
     applySectionTheme({ style }, role);
     assert.equal(style.color, '--urd-color-text' in vars ? 'var(--urd-color-text)' : undefined, role);
   }
-  // A colour laid over the role's ground has the words that read on it.
-  for (const [ground, ink] of [['#ffffff', '#14161c'], ['#101010', '#ffffff'], ['text', 'var(--urd-color-bg)'], ['bg', 'var(--urd-color-text)']]) {
+  // A colour laid over the role's ground has the words that read on it, and a theme colour is the role's own of that name.
+  const base = (name) => `var(--urd-base-${name})`;
+  for (const [ground, bg, ink] of [['#ffffff', '#ffffff', '#14161c'], ['#101010', '#101010', '#ffffff'], ['text', base('bg'), base('text')], ['accent', 'var(--urd-color-accent)', 'var(--urd-color-accent-text)'], ['bg', base('text'), base('bg')]]) {
     applySectionTheme({ style }, 'inverse', ground);
-    assert.equal(style.color, ink, ground);
+    assert.deepEqual([style.color, style['--urd-color-bg'], style['--urd-color-text']], ['var(--urd-color-text)', bg, ink], ground);
+  }
+  // A set that names a token it sets is a cycle, and no colour at all.
+  for (const role of Object.keys(SECTION_THEMES)) {
+    for (const ground of ['#ffffff', '#101010', 'text', 'accent', 'bg', 'surface']) {
+      const vars = sectionVarsOn(role, ground);
+      for (const value of Object.values(vars)) for (const key of Object.keys(vars)) assert.ok(!value.includes(`var(${key})`), `${role} under ${ground}: ${value}`);
+    }
+  }
+  // What the owner has picked by name is what it is in the role with no colour over it.
+  for (const role of ['inverse', 'deep', 'accent']) {
+    for (const ground of ['#ffffff', '#101010', 'text', 'accent']) {
+      const vars = sectionVarsOn(role, ground);
+      for (const name of ['bg', 'surface', 'text', 'accent', 'accent-text']) assert.equal(vars[`--urd-pick-${name}`], SECTION_THEMES[role][`--urd-color-${name}`] ?? `var(--urd-color-${name})`, `${name} picked, ${role} under ${ground}`);
+    }
   }
   applySectionTheme({ style }, 'muted', '#1b2a49');
-  assert.equal(style.color, 'var(--urd-color-text)', 'words that are the page\'s own stay, as its cards are made for them');
+  assert.equal(style['--urd-color-text'], SECTION_THEMES.muted['--urd-color-text'], 'words that are the page\'s own stay, as its cards are made for them');
+  assert.equal(sectionVarsOn('inverse', undefined), SECTION_THEMES.inverse, 'and with no colour over it the role is as it was');
   applySectionTheme({ style }, undefined, '#ffffff');
   assert.deepEqual(Object.keys(style), ['setProperty', 'removeProperty'], 'with no role nothing is left');
 });
@@ -233,8 +249,8 @@ test('inkOn: dark text on a light colour, light on a dark one, the theme pair on
   assert.equal(inkOn('#ffd36b'), '#14161c');
   assert.equal(inkOn('#1c2340'), '#ffffff');
   assert.equal(inkOn('#fff'), '#14161c');
-  assert.equal(inkOn('accent'), 'var(--urd-color-accent-text)');
-  assert.equal(inkOn('text'), 'var(--urd-color-bg)');
+  assert.equal(inkOn('accent'), resolveColor('accent-text'));
+  assert.equal(inkOn('text'), resolveColor('bg'));
   assert.equal(inkOn('rgb(0 0 0)'), null);
   assert.equal(inkOn(''), null);
   assert.equal(inkOn('toString'), null);

@@ -98,7 +98,8 @@ function editorClasses() {
 const editorOnly = editorClasses();
 /** A rule the preview alone draws: it needs the preview's body class (on the body, or in a `:has` that asks for it), or names a class only the editing layer writes. */
 const needsPreview = (sel) => classes(sel).includes('urd-preview') || /:has\((?:[^()]|\([^()]*\))*\.urd-preview(?![\w-])/.test(sel) || classes(sel).some(editorOnly);
-const isCalendar = (sel) => classes(sel).some((c) => c === 'urd-cal' || c.startsWith('urd-cal-')) && !/urd-cal-loading|aria-busy/.test(sel);
+/** A rule of the calendar's: it names one of its classes, in a :where() around it too. */
+const isCalendar = (sel) => classes(sel.replace(/^:where\(/, '')).some((c) => c === 'urd-cal' || c.startsWith('urd-cal-')) && !/urd-cal-loading|aria-busy/.test(sel);
 
 test('every rule in preview.css needs the preview\'s body class or names a class only the editing layer writes', () => {
   const rules = selectorsOf(PREVIEW);

@@ -25,7 +25,7 @@ test('a stored design reads as one of the block\'s, a missing or unknown one as 
 
 test('the look: a colour is a hex value or a theme token, a font a plain stack, the corners one of four', () => {
   assert.equal(docColor('#15b39a'), '#15b39a');
-  assert.equal(docColor('accent'), 'var(--urd-color-accent)');
+  assert.equal(docColor('accent'), 'var(--urd-pick-accent, var(--urd-color-accent))');
   assert.equal(docColor('red; background: url(x)'), null);
   assert.equal(docColor(undefined), null);
   assert.deepEqual(DOC_CORNERS, ['none', 'sm', 'md', 'round']);
@@ -34,9 +34,9 @@ test('the look: a colour is a hex value or a theme token, a font a plain stack, 
   assert.equal(docRadius('nope'), null);
   assert.deepEqual(docLookVars({}), {}, 'nothing set, nothing written: the theme draws it');
   assert.deepEqual(docLookVars({ accent: 'text', headingColor: '#123', cardColor: 'surface', corners: 'round', headingFont: "Georgia, 'Times New Roman', serif", font: 'system-ui, sans-serif' }), {
-    '--urd-doc-accent': 'var(--urd-color-text)',
+    '--urd-doc-accent': 'var(--urd-pick-text, var(--urd-color-text))',
     '--urd-doc-heading': '#123',
-    '--urd-doc-card': 'var(--urd-color-surface)',
+    '--urd-doc-card': 'var(--urd-pick-surface, var(--urd-color-surface))',
     '--urd-doc-radius': 'calc(var(--urd-radius-md) * 2.2)',
     '--urd-doc-heading-font': "Georgia, 'Times New Roman', serif",
     '--urd-doc-font': 'system-ui, sans-serif',

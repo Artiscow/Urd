@@ -4,8 +4,9 @@
 import { ta, taApiError } from '$engine/i18n.js';
 import { awaitServed, deployTargets } from '../lib/deploy-wait.js';
 import { TEST_CASES, testUpdate, runsLocally } from '../lib/test-update.js';
-import { begunBefore, begunThen, draftKeyOf, heldBack, keepBase, publishedBefore, UNKNOWN } from '../lib/publish-base.js';
-import { onDraftGone } from '../lib/draftStore.js';
+import { baseBefore, begunBefore, begunThen, draftKeyOf, heldBack, keepBase, keepBegun, keepMine, keptBegun, publishedBefore, UNKNOWN } from '../lib/publish-base.js';
+import { onDraftGone, onDraftStored } from '../lib/draftStore.js';
+import { partOfKey } from '../lib/saved-model.js';
 import { shellState } from './shell.svelte.js';
 
 /**
@@ -21,58 +22,118 @@ let readAt = {};
 let mine = {};
 /** How the commits stand, for the steps of the undo history made until one of them changes. */
 let now = null;
+/** The draft key of the page that is open. */
+let openKey = null;
+/** The baseline this browser knew as the editor loaded. */
+let baseThen = null;
+/** The drafts stored before HEAD was read, kept under `baseThen` until it is. */
+let early = new Set();
 
-/** Takes the drafts' commits as they now stand, and keeps them. */
+/** Takes the drafts' commits as they now stand. */
 function takeBegun(next) {
   begun = next;
   now = null;
-  keepBase(baseSha, begun, mine);
+}
+
+const isPage = (key) => Boolean(partOfKey(key)?.startsWith('page-'));
+
+/** Keeps the commits of those among the drafts that are stored; one still to be written is kept as it is. */
+const keepStored = (commits) => keepBegun(Object.fromEntries(Object.entries(commits).filter(([key]) => localStorage.getItem(key) !== null)));
+
+/** The same for the pages alone, stored as they are put back; what is stored of another part may be another tab's until this one stores it. */
+const keepPages = (commits) => keepStored(Object.fromEntries(Object.entries(commits).filter(([key]) => isPage(key))));
+
+/** A page that is not open here goes out as it is stored, also by another tab: its commit is the one kept with it. */
+function takeStored() {
+  const theirs = Object.entries(keptBegun()).filter(([key, sha]) => key !== openKey && begun[key] !== sha && !early.has(key) && isPage(key));
+  if (theirs.length) takeBegun({ ...begun, ...Object.fromEntries(theirs) });
 }
 
 /** As the editor loads, before the stores are built: the drafts kept from the session before are as old as they were. */
 function meetDrafts() {
   mine = publishedBefore();
+  baseThen = baseBefore();
   begun = begunBefore();
   readAt = {};
   now = null;
+  openKey = null;
+  early = new Set();
 }
+
+/** A draft is kept with its commit each time it is stored, so it is as old in every tab and after a reload. */
+onDraftStored((key) => {
+  takeStored();
+  const sha = begun[key] ?? baseSha;
+  if (sha === null) early.add(key);
+  keepBegun({ [key]: sha ?? baseThen ?? UNKNOWN });
+});
 
 const without = (map, key) => Object.fromEntries(Object.entries(map).filter(([k]) => k !== key));
 
+/** A page's draft is read from the storage, where another tab may have written it since. */
+function pageOpens() {
+  openKey = null;
+}
+
 /** What is published under this key was read now; `draft`: a draft of it stands, as old as it was; `own`: it is as one's own last publish left it. */
 function readNow(key, draft, own) {
+  openKey = key;
   const sha = own ? mine[key]?.sha : null;
   readAt = sha ? { ...readAt, [key]: sha } : without(readAt, key);
   if (!draft && begun[key] !== readAt[key]) takeBegun(sha ? { ...begun, [key]: sha } : without(begun, key));
 }
 
 /** The draft under this key comes from one begun at `sha`. */
-const begunAs = (key, sha) => takeBegun({ ...begun, [key]: sha ?? UNKNOWN });
+function begunAs(key, sha) {
+  takeBegun({ ...begun, [key]: sha ?? UNKNOWN });
+  keepPages({ [key]: begun[key] });
+}
 
 /** A draft that is gone leaves what is published, as old as its reading. */
 onDraftGone((key) => {
+  early.delete(key);
+  keepBegun({ [key]: null });
   if (begun[key] !== readAt[key]) takeBegun(key in readAt ? { ...begun, [key]: readAt[key] } : without(begun, key));
 });
 
 /** How the commits stand, for a step of the undo history. */
-const began = () => (now ??= { base: baseSha, begun, at: Date.now() });
+function began() {
+  takeStored();
+  return (now ??= { base: baseSha, begun, at: Date.now() });
+}
 
 /** An undo or a redo put back the drafts under `keys` as they were in a step made with `from`. */
 function begunAgain(from, keys) {
-  if (from) takeBegun({ ...begun, ...Object.fromEntries(begunThen(from, mine, keys)) });
+  if (!from) return;
+  const then = Object.fromEntries(begunThen(from, mine, keys));
+  takeBegun({ ...begun, ...then });
+  keepPages(then);
 }
 
-/** The commit the draft under one of these keys was begun from, for the copy saved on the drafts branch; null where it is not known. */
-const begunAt = (keys) => (keys.map((key) => begun[key]).find((sha) => sha !== undefined) ?? baseSha) || null;
+/** The oldest commit the drafts stored under these keys were begun from, for the copy on the drafts branch; null where not known, as with two before the baseline. */
+function begunAt(keys) {
+  const kept = keptBegun();
+  const older = new Set(keys.map((key) => (early.has(key) ? undefined : kept[key]) ?? begun[key]).filter((sha) => sha !== undefined && sha !== baseSha));
+  return (older.size > 1 ? null : [...older][0] ?? baseSha) || null;
+}
 
 /** One's own publish of `went` is out as `sha`: it is the baseline, and what is held here under `keys` stays on the commit it was begun from. */
 function publishedAs(sha, keys, went = []) {
+  takeStored();
   const at = Date.now();
-  mine = { ...mine, ...Object.fromEntries(went.map((key) => [key, { sha: sha ?? null, at }])) };
+  const gone = Object.fromEntries(went.map((key) => [key, { sha: sha ?? null, at }]));
+  mine = { ...mine, ...gone };
+  keepMine(gone);
   readAt = heldBack(readAt, baseSha, keys);
   const next = heldBack(begun, baseSha, keys);
   baseSha = sha ?? null;
   takeBegun(next);
+  // A draft that stays is kept with its commit already, but for one stored without.
+  const kept = keptBegun();
+  keepStored(Object.fromEntries(Object.entries(next).filter(([key]) => !(key in kept))));
+  keepBegun(Object.fromEntries(went.map((key) => [key, null])));
+  early = new Set();
+  if (sha) keepBase(sha);
   // An answer that names no commit: unknown until HEAD is read.
   if (!sha) void refreshBaseSha();
 }
@@ -89,7 +150,12 @@ async function readHead() {
 
 async function refreshBaseSha() {
   baseSha = await readHead() ?? baseSha;
-  takeBegun(begun);
+  now = null;
+  if (baseSha === null) return;
+  keepBase(baseSha);
+  const kept = keptBegun();
+  keepStored(Object.fromEntries([...early].filter((key) => begun[key] === undefined && kept[key] === (baseThen ?? UNKNOWN)).map((key) => [key, baseSha])));
+  early = new Set();
 }
 
 /** HEAD and what has changed from `base` to it, null where it cannot be read. */
@@ -113,6 +179,7 @@ const apart = (read) => new Set(read.filter(({ data }) => data).map(({ data }) =
  * @param {Array<{id: string, file: string}>} [before] The pages it has now, a deleted one among them
  */
 async function checkConflict(files, pages = [], before = []) {
+  takeStored();
   /** The files by the commit they were begun from, the baseline's among them always. */
   const from = new Map([[baseSha ?? UNKNOWN, []]]);
   for (const file of files) {
@@ -146,8 +213,10 @@ async function checkConflict(files, pages = [], before = []) {
     const folders = its.filter((f) => f.delete).map((f) => `${f.path}/`);
     for (const path of data.changedFiles ?? []) if (paths.has(path) || folders.some((folder) => path.startsWith(folder))) overlap.add(path);
   }
-  // One's own last publish of a file changed it too: what has not changed since that is no other's.
-  const last = new Map([...overlap].map((path) => [path, mine[draftKeyOf({ path }, [...pages, ...before])]?.sha]));
+  // A file deleted with its list changed in one's own last publish of it too: what has not changed since that is no other's.
+  const listed = new Map(files.map((file) => [file.path, draftKeyOf(file, pages)]));
+  const own = (path) => { const key = draftKeyOf({ path }, [...pages, ...before]); return key === listed.get(path) ? undefined : mine[key]?.sha; };
+  const last = new Map([...overlap].map((path) => [path, own(path)]));
   const since = new Map(await Promise.all([...new Set(last.values())].filter(Boolean).map(async (sha) => [sha, await changesSince(sha)])));
   for (const [path, sha] of last) {
     const data = since.get(sha);
@@ -310,6 +379,7 @@ export const updaterState = {
   set baseSha(v) { baseSha = v; now = null; },
   refreshBaseSha,
   meetDrafts,
+  pageOpens,
   readNow,
   begunAs,
   began,

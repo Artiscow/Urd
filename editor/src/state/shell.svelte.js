@@ -5,7 +5,7 @@ import { ta, taApiError } from '$engine/i18n.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
 import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
-import { createDraftStore } from '../lib/draftStore.js';
+import { createDraftStore, writeDraft } from '../lib/draftStore.js';
 import { mount, tick, unmount, untrack } from 'svelte';
 import { ICONS } from '../lib/icons.js';
 import IconButton from '../lib/kit/IconButton.svelte';
@@ -191,7 +191,7 @@ function draftSaveError() {
 /** Direct draft write (outside draftStore) with the same quota guard. */
 function writeDraftKey(key, value) {
   try {
-    localStorage.setItem(key, value);
+    writeDraft(key, value);
   } catch {
     draftSaveError();
   }

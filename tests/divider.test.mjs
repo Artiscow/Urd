@@ -125,7 +125,7 @@ test('the pattern layer: masks its colour with the pattern, and draws nothing wi
   try {
     const el = stub();
     patternLayer.render(el, { pattern: 'dots', color: 'accent', opacity: 0.3, size: 20 });
-    assert.equal(el.style.backgroundColor, 'var(--urd-color-accent)');
+    assert.equal(el.style.backgroundColor, 'var(--urd-pick-accent, var(--urd-color-accent))');
     assert.equal(el.style.opacity, '0.3');
     assert.match(el.style.maskImage, /^url\("data:image\/svg\+xml,%3Csvg/);
     assert.equal(el.style.webkitMaskImage, el.style.maskImage);

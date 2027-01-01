@@ -30,7 +30,7 @@ test('the stops are read in position order, stable at one position, so a hard ed
 
 test('a stop with its own opacity is mixed towards transparent', () => {
   const r = gradientRender({ kind: 'linear', angle: 180, stops: [{ color: '#000000', at: 0, alpha: 0 }, { color: 'accent', at: 100, alpha: 0.7 }] });
-  assert.equal(r.background, 'linear-gradient(180deg, color-mix(in srgb, #000000 0%, transparent) 0%, color-mix(in srgb, var(--urd-color-accent) 70%, transparent) 100%)');
+  assert.equal(r.background, 'linear-gradient(180deg, color-mix(in srgb, #000000 0%, transparent) 0%, color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 70%, transparent) 100%)');
 });
 
 test('missing positions spread the stops evenly, a bare color string is a stop, and a position outside 0 to 100 is clamped', () => {
@@ -69,8 +69,8 @@ test('radial gradient uses center x/y in percent', () => {
 
 test('theme color token resolves to a CSS variable', () => {
   const r = gradientRender({ kind: 'linear', angle: 45, stops: [{ color: 'accent', at: 25 }, { color: 'bg', at: 75 }] });
-  assert.ok(r.background.includes('var(--urd-color-accent) 25%'));
-  assert.ok(r.background.includes('var(--urd-color-bg) 75%'));
+  assert.ok(r.background.includes('var(--urd-pick-accent, var(--urd-color-accent)) 25%'));
+  assert.ok(r.background.includes('var(--urd-pick-bg, var(--urd-color-bg)) 75%'));
 });
 
 test('pan-loop gives a circular cycle that follows the angle, with the widest band as the period\'s room', () => {
@@ -133,7 +133,7 @@ test('loopGradientCss builds a repeating gradient in px of the period, with a st
     160,
     800,
   );
-  assert.equal(css, 'repeating-linear-gradient(160deg, #ff0000 0px, color-mix(in srgb, var(--urd-color-accent) 50%, transparent) 400px, #ff0000 800px)');
+  assert.equal(css, 'repeating-linear-gradient(160deg, #ff0000 0px, color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 50%, transparent) 400px, #ff0000 800px)');
 });
 
 test('rotate uses the registered angle variable', () => {

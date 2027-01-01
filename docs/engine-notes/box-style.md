@@ -16,7 +16,7 @@ style in .urd-text-box), so data without them renders unchanged.
 
 The result: style properties (camelCase) to lay ON TOP of the base style. An empty object = the plain base style. border: undefined = the theme's thin border (from the CSS).
 
-In a section whose theme writes its words in a colour of its own, a box writes its words in the ink that reads on its own colour (`inkOn`), the picked one or the theme's surface, since the section's own is chosen for the section's ground. In any other section the box keeps the words it inherits.
+In a section whose theme writes its words in a colour of its own, a box writes its words in the ink that reads on its own colour (`inkOn`), the picked one or the theme's surface, which it then paints itself, since the section's own words are chosen for the section's ground. Glass with no colour of its own lets that ground through, so it is the section's surface with the section's words, and base.css gives every other box the theme's own colours for its links and its border (STYLES.md). In any other section the box keeps the words it inherits.
 
 ## `boxStyleCss › const base`
 

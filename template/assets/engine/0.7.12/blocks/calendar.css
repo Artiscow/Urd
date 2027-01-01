@@ -3097,3 +3097,111 @@
   background: var(--urd-cal-ap-gold, #d0a74a);
   border-color: transparent;
 }
+
+/* The boxes of a calendar the owner has coloured, in the section's theme */
+:where(
+  .urd-section[style*="--urd-pick-"] .urd-cal-own :is(
+    .urd-collection-card,
+    .urd-collection-badge,
+    .urd-cal-sub-btn,
+    .urd-cal-next,
+    .urd-cal-day,
+    .urd-cal-booklet,
+    .urd-cal-poster,
+    .urd-cal-ticket,
+    .urd-cal-daycard,
+    .urd-cal-photo,
+    .urd-cal-bento-tile,
+    .urd-cal-stack-card,
+    .urd-cal-stack-row,
+    .urd-cal-bb,
+    .urd-cal-split,
+    .urd-cal-line-row,
+    .urd-cal-band-tag,
+    .urd-cal-ring,
+    .urd-cal-nbento-tile,
+    .urd-cal-wstrip-day,
+    .urd-cal-wplan,
+    .urd-cal-dplan,
+    .urd-cal-layers,
+    .urd-cal-layers-switch,
+    .urd-cal-side,
+    .urd-cal-side-card,
+    .urd-cal-wheel-card,
+    .urd-cal-heat
+  )
+) {
+  --urd-color-bg: var(--urd-pick-bg);
+  --urd-color-surface: var(--urd-pick-surface);
+  --urd-color-text: var(--urd-pick-text);
+  --urd-color-accent: var(--urd-pick-accent);
+  --urd-color-accent-text: var(--urd-pick-accent-text);
+  --urd-cal-accent: var(--urd-cal-s-accent, var(--urd-pick-accent));
+  --urd-cal-accent-text: var(--urd-cal-s-accent-ink, var(--urd-pick-accent-text));
+  --urd-cal-surface: var(--urd-cal-s-surface, var(--urd-pick-surface));
+  --urd-cal-line: var(--urd-cal-s-line, color-mix(in srgb, var(--urd-pick-text) 12%, transparent));
+  color: var(--urd-cal-s-surface-ink, var(--urd-pick-text));
+}
+
+/* What stands in a colour of its own in them */
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own .urd-collection-badge) {
+  color: var(--urd-pick-text);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own :is(.urd-cal-bento-tile, .urd-cal-nbento-tile)) {
+  color: var(--urd-cal-s-tile-ink, var(--urd-pick-text));
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own :is(.urd-cal-bento-event, .urd-cal-bento-subscribe, .urd-cal-nbento-link)) {
+  color: var(--urd-cal-s-soft-ink, var(--urd-pick-text));
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own :is(.urd-cal-side-panel, .urd-cal-heat-readout)) {
+  color: var(--urd-cal-s-panel-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own .urd-cal-plan-event) {
+  color: var(--urd-cal-s-event-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own :is(.urd-cal-wstrip-today, .urd-cal-side-today)) {
+  color: var(--urd-cal-s-todayBg-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own .urd-cal-side-picked) {
+  color: var(--urd-cal-s-selected-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own .urd-cal-split-later) {
+  color: var(--urd-cal-s-laterBg-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own :is(.urd-cal-chip, .urd-cal-side-chip)) {
+  color: var(--urd-cal-s-chip-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own .urd-cal-band) {
+  --urd-cal-accent-text: var(--urd-cal-s-band-ink, inherit);
+}
+
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own .urd-cal-table th) {
+  --urd-cal-accent-text: var(--urd-cal-s-head-ink, inherit);
+}
+
+/* The switcher's days and the finding tools in the bento set */
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own.urd-cal-set-bento[style*="--urd-cal-s-soft-ink"] :is(.urd-cal-switch, .urd-cal-chipbtn, .urd-cal-searchbtn, .urd-cal-search, .urd-cal-nav, .urd-cal-earlier-row, .urd-cal-nomatch, .urd-cal-swview .urd-cal-day, .urd-cal-swview .urd-cal-wstrip-day)) {
+  --urd-cal-set-ink: var(--urd-cal-s-soft-ink);
+  --urd-cal-set-muted: color-mix(in srgb, var(--urd-cal-s-soft-ink) 60%, transparent);
+  --urd-cal-set-label: color-mix(in srgb, var(--urd-cal-s-soft-ink) 60%, transparent);
+}
+
+/* Another design on a phone, on the glass design's own ground */
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own.urd-cal-d-glass > .urd-cal-pd[style*="--urd-cal-ground-ink"]) {
+  --urd-color-text: var(--urd-cal-ground-ink);
+  color: var(--urd-cal-ground-ink);
+}
+
+/* And the two buttons, which take their words from around them */
+:where(.urd-section[style*="--urd-pick-"] .urd-cal-own) :is(.urd-cal-sub-btn, .urd-cal-layers-switch) {
+  color: var(--urd-cal-s-surface-ink, var(--urd-pick-text));
+}

@@ -132,6 +132,20 @@ Content inside text blocks: lists, quotes and links from the formatting bar (the
 
 Headings four to six in a text (the text toolbar's level list): the browser's own sizes put H5 and H6 below the body text, so H4 stands a step above the text, H5 at its size, and H6 at its size in small capitals with a little letter spacing, each in the heading font and its weight, with no margin of their own, as the other levels have none. In a document design they take the document's heading font and colour (`.urd-doc :is(h1, h2, h3, h4, h5, h6)`) and room above as H3 has (doc-look.css). A size per level belongs to the text styles (v0.8 DS-2).
 
+### `.urd-section[style*="--urd-pick-"] :is(...)`
+
+What the owner has coloured keeps the section's theme where a colour over the section's ground turns the section's own colours (`sectionVarsOn` in theme.js), so nothing chosen to suit the theme's dark cards loses its words or its ground. The rule gives each of these the theme's five colours back:
+
+- a theme colour picked inside a rich text, which is stored in the text as the theme's variable. Every node a rich text is drawn in is known by `data-urd-rich` (`setRichHtml`) or `.urd-text`, so the words look alike in the editor and on the page
+- a text box or a question's card, which paints itself in a colour of the theme's or the owner's (`boxStyleCss` in box-style.js), with its links and its border. Glass with no colour of its own is the one box that shows the section's surface, `color-mix(in srgb, var(--urd-color-surface) 55%, transparent)`, and goes with the section
+- a product's or an entry's card with a coloured word in it, and a timeline's cards where the timeline has an accent of its own. A second rule gives these the theme's words too, which they would otherwise inherit from the section
+- a button or a row of share buttons with colours of its own, whose other colours are the theme's
+- a document with a card colour of its own
+
+A calendar with colours of the owner's has a rule of its own, in blocks/calendar.css.
+
+The first rule stands in `:where()`, so a design that writes these colours itself, as the calendar's dark agenda does, is left alone.
+
 ### `.urd-text[data-urd-text]`
 
 Long words in a text block's words (ADR-0034, blocks/text.js data-urd-text): kept whole, the standard, or hyphenated at the page's language and broken where a word still does not fit, as the theme's «Long words» says (theme.js wordsVars) or the block's own. The rule holds in the editor as on the published page, in the place of the browser's own breaking for a text being typed in.
@@ -1951,6 +1965,10 @@ The ApeironLF set: the colours its designs in four families share.
 ### `.urd-cal-apempty`
 
 The ApeironLF empty state: a pill, the dashed box and the subscribe button in gold.
+
+### `.urd-section[style*="--urd-pick-"] .urd-cal-own :is(...)`
+
+Where a colour over the section's ground turns the section's own colours (`sectionVarsOn` in theme.js), a calendar in which the owner has coloured a ground, an event's field or a word (`calOwnColours` in calendar-designs.js) has its boxes in the section's theme, since the colour was picked against those. What stands straight on the section's ground, as a month's name or the weekdays, follows the section, so both can be read. The rule names every box that stands in the calendar's surface, and is in `:where()`, so a box with words or colours of its own keeps them. Words on a colour of the owner's are written in the ink that reads on it (`--urd-cal-s-<slot>-ink`, `calSlotInks`), for the boxes' surface and, in the rules after it, for each part with a colour slot of its own. In the bento set the switcher's days and the finding tools stand in the soft colour, and take its ink. The glass design's ground stays behind another design drawn on it on a phone, which wears none of the slots, so the box it is drawn in is given the ground's ink by itself (`--urd-cal-ground-ink`). The two buttons take their words from around them, and get a rule that is stronger.
 
 # blocks/calendar-list.css, rule by rule
 

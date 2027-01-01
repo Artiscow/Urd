@@ -1162,7 +1162,8 @@ function drawCalendar(ics, cd, cf, maps, links, mod, weekMod, phoneMod, cardMod,
   if (host.dataset.calCopy === 'wait') host.classList.add('urd-cal-wait');
   // The size of the finding tools (the switcher, the chips, the search and the week's and month's arrows): small, normal or large.
   if (props.toolsSize === 's' || props.toolsSize === 'l') host.classList.add(`urd-cal-tools-${props.toolsSize}`);
-  for (const [name, value] of Object.entries(cd.calSlotVars(design, props.colors))) host.style.setProperty(name, value);
+  for (const [name, value] of Object.entries({ ...cd.calSlotVars(design, props.colors), ...cd.calSlotInks(design, props.colors) })) host.style.setProperty(name, value);
+  host.classList.toggle('urd-cal-own', cd.calOwnColours(design, props));
   // The text on the calendar's accent follows the accent the owner picked.
   const accentInk = props.colors?.accent ? inkOn(props.colors.accent) : null;
   if (accentInk) host.style.setProperty('--urd-cal-accent-text', accentInk);
@@ -1310,6 +1311,9 @@ function drawCalendar(ics, cd, cf, maps, links, mod, weekMod, phoneMod, cardMod,
         // On a phone another design is drawn in a box of its own with its set, class, options and words, the owner's colours cleared so it wears its own.
         const look = cd.calDesign(phoneDef.look);
         const box = el2('div', `urd-cal-pd urd-cal-set-${look.set}${phoneDef.desktop ? ` urd-cal-d-${look.id}` : ''}`);
+        // What stands behind the box is the block's own ground still.
+        const groundInk = host.style.getPropertyValue('--urd-cal-s-ground-ink');
+        if (groundInk) box.style.setProperty('--urd-cal-ground-ink', groundInk);
         if (look.id !== design.id) for (const name of host.style) if (name.startsWith('--urd-cal-s-') || name === '--urd-cal-accent-text') box.style.setProperty(name, 'initial');
         for (const [key, value] of Object.entries(cd.calOptions({ ...props, design: look.id }))) box.classList.add(`urd-cal-o-${key}-${typeof value === 'boolean' ? (value ? 'on' : 'off') : value}`);
         host.appendChild(box);

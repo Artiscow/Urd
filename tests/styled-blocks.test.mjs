@@ -120,7 +120,7 @@ test('the line with a label draws the word between two strokes, as text', () => 
     for (const [lineStyle, drawn] of [[undefined, '2px solid'], ['dotted', '2px dotted'], ['wavy', '2px solid'], ['double', '3px double']]) {
       const plain = node('div');
       shapeBlock.render(plain, { kind: 'line', color: 'accent', thickness: 2, fill: null, lineStyle }, {});
-      assert.match(plain.children[0].style.cssText, new RegExp(`border-top:${drawn} var\\(--urd-color-accent\\)`), String(lineStyle));
+      assert.match(plain.children[0].style.cssText, new RegExp(`border-top:${drawn} var\\(--urd-pick-accent, var\\(--urd-color-accent\\)\\)`), String(lineStyle));
     }
     const shaft = node('div');
     shapeBlock.render(shaft, { kind: 'arrow', color: 'accent', thickness: 2, fill: null, lineStyle: 'dashed', glyph: '§' }, {});

@@ -2,6 +2,23 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.125): two tabs, and cards on a light colour
+
+On a published site, where someone else can publish too, or you from another browser:
+
+- [ ] Open a page in the admin. Let the other publish a change to it, and open the admin in a second tab. Change a word on the page in the first tab, reload it and press «Publish now»: it says «Someone else has published» and names the page
+- [ ] Let the other publish a page, open the admin anew and change that page, and publish from a tab that was open before: nothing is asked, and both changes are live
+- [ ] Publish from one tab while a page with changes waits in another: the page still waits, and goes out from there
+
+On any site, in the light and the dark look:
+
+- [ ] Give a section the theme «Inverse» and a light colour as its background, and put in product cards, a contact card, a form, a statistic in a card, a quote and a calendar: every word can be read, and the cards are a lighter shade of the colour. The same with «Deep» and «Accent», and with a dark colour, where the cards are darker
+- [ ] In such a section, give a shape, a button and a word in a text the theme colours «Text» and «Background», and lay the theme colour «Text» over the section: each picked colour stays as it is without a colour over the section
+- [ ] In such a section, give a button a fill of its own, colour a word in a product card, and give a calendar a surface of its own: the button and the card look as they do without a colour over the section, and the calendar's words can be read both in its boxes and outside them
+- [ ] A text box and a question in such a section, with no colour of their own, are as dark as the theme has them, with light words and links that can be read. With «Glass effect (frosted)» on, they follow the section's colour instead
+- [ ] Take the colour away again: the section looks as «Inverse» did before
+- [ ] Look at sections with a theme and no colour over it, and with a picture over it: they look as before
+
 ### Test batch (0.7.0.124): a change made during a publish
 
 On a published site, in any window:

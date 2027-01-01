@@ -68,7 +68,7 @@ test('formatStatValue: the shape follows the target value (separator and groupin
 
 test('accentCss: hex and theme tokens pass, everything else is rejected', () => {
   assert.equal(accentCss('#a1b2c3'), '#a1b2c3');
-  assert.equal(accentCss('accent'), 'var(--urd-color-accent)');
+  assert.equal(accentCss('accent'), 'var(--urd-pick-accent, var(--urd-color-accent))');
   assert.equal(accentCss('url(x)'), null);
   assert.equal(accentCss('#zzz'), null);
   assert.equal(accentCss(null), null);

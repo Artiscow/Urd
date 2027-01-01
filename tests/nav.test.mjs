@@ -254,7 +254,7 @@ test('navSurface: without style the CSS defaults apply', () => {
 test('navSurface: theme token with opacity gives color-mix over the CSS variable', () => {
   assert.equal(
     navSurface({ bg: 'accent', bgOpacity: 0.5 }).bg,
-    'color-mix(in srgb, var(--urd-color-accent) 50%, transparent)',
+    'color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 50%, transparent)',
   );
 });
 
@@ -274,22 +274,22 @@ test('navSurface: raw color is used unchanged in the mix', () => {
 test('navSurface: opacity alone gives the surface token as default color', () => {
   assert.equal(
     navSurface({ bgOpacity: 1 }).bg,
-    'color-mix(in srgb, var(--urd-color-surface) 100%, transparent)',
+    'color-mix(in srgb, var(--urd-pick-surface, var(--urd-color-surface)) 100%, transparent)',
   );
 });
 
 test('navSurface: blur off and custom text color', () => {
   const out = navSurface({ blur: false, textColor: 'text' });
   assert.equal(out.blur, false);
-  assert.equal(out.color, 'var(--urd-color-text)');
+  assert.equal(out.color, 'var(--urd-pick-text, var(--urd-color-text))');
   assert.equal(out.bg, undefined);
 });
 
 test('navSurface: background image gets the default veil over it', () => {
   assert.equal(
     navSurface({ image: '/media/meny-abc.webp' }).bg,
-    'linear-gradient(color-mix(in srgb, var(--urd-color-surface) 85%, transparent), '
-      + 'color-mix(in srgb, var(--urd-color-surface) 85%, transparent)), '
+    'linear-gradient(color-mix(in srgb, var(--urd-pick-surface, var(--urd-color-surface)) 85%, transparent), '
+      + 'color-mix(in srgb, var(--urd-pick-surface, var(--urd-color-surface)) 85%, transparent)), '
       + 'url("/media/meny-abc.webp") 50% 50% / cover',
   );
 });
@@ -297,7 +297,7 @@ test('navSurface: background image gets the default veil over it', () => {
 test('navSurface: image strength below 1 gives its own tint layer under the veil', () => {
   const bg = navSurface({ image: '/media/meny-abc.webp', imageOpacity: 0.4 }).bg;
   // The tint layer uses the background color at 60% (1 - 0.4) opacity
-  assert.ok(bg.includes('color-mix(in srgb, var(--urd-color-surface) 60%, transparent)'));
+  assert.ok(bg.includes('color-mix(in srgb, var(--urd-pick-surface, var(--urd-color-surface)) 60%, transparent)'));
   // Full strength gives NO extra layer (two gradients would double the veil)
   const full = navSurface({ image: '/media/meny-abc.webp', imageOpacity: 1 }).bg;
   assert.equal(full.split('linear-gradient').length - 1, 1);
@@ -318,15 +318,15 @@ test('navSurface: invalid image is ignored (guard against url() breakouts and ex
   // The veil survives even when the image is discarded
   assert.equal(
     navSurface({ image: svg, bg: 'accent', bgOpacity: 0.4 }).bg,
-    'color-mix(in srgb, var(--urd-color-accent) 40%, transparent)',
+    'color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 40%, transparent)',
   );
 });
 
 test('navSurface: image with custom color and opacity in the veil', () => {
   assert.equal(
     navSurface({ image: 'data:image/webp;base64,AA==', bg: 'accent', bgOpacity: 0.3 }).bg,
-    'linear-gradient(color-mix(in srgb, var(--urd-color-accent) 30%, transparent), '
-      + 'color-mix(in srgb, var(--urd-color-accent) 30%, transparent)), '
+    'linear-gradient(color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 30%, transparent), '
+      + 'color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 30%, transparent)), '
       + 'url("data:image/webp;base64,AA==") 50% 50% / cover',
   );
 });
@@ -431,7 +431,7 @@ test('navSubSurface: the submenu gets only the veil, never the image, by default
   // With custom colors: the veil alone
   assert.equal(
     navSubSurface({ image: '/media/m.webp', bg: 'accent', bgOpacity: 0.4 }),
-    'color-mix(in srgb, var(--urd-color-accent) 40%, transparent)',
+    'color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 40%, transparent)',
   );
   // subImage: true gives the full background with the image layers
   const withImage = navSubSurface({ image: '/media/m.webp', subImage: true });
@@ -448,7 +448,7 @@ test('navLayerVeil: the color layers are flattened to one veil, image/gradient k
   // One color layer with strength: the veil with the layer's opacity
   assert.equal(
     navLayerVeil([{ type: 'color', props: { value: 'surface', opacity: 0.45 } }]),
-    'color-mix(in srgb, var(--urd-color-surface) 45%, transparent)',
+    'color-mix(in srgb, var(--urd-pick-surface, var(--urd-color-surface)) 45%, transparent)',
   );
   // Multiple color layers are mixed in paint order (later layers over earlier)
   assert.equal(
@@ -457,11 +457,11 @@ test('navLayerVeil: the color layers are flattened to one veil, image/gradient k
       { type: 'gradient', props: {} },
       { type: 'color', props: { value: 'accent', opacity: 0.2 } },
     ]),
-    'color-mix(in srgb, var(--urd-color-accent) 20%, color-mix(in srgb, var(--urd-color-bg) 100%, transparent))',
+    'color-mix(in srgb, var(--urd-pick-accent, var(--urd-color-accent)) 20%, color-mix(in srgb, var(--urd-pick-bg, var(--urd-color-bg)) 100%, transparent))',
   );
   // Strength 0 and missing props are tolerated (opacity without value = 1, value without color = bg)
   assert.equal(navLayerVeil([{ type: 'color', props: { value: 'text', opacity: 0 } }]), null);
-  assert.equal(navLayerVeil([{ type: 'color' }]), 'color-mix(in srgb, var(--urd-color-bg) 100%, transparent)');
+  assert.equal(navLayerVeil([{ type: 'color' }]), 'color-mix(in srgb, var(--urd-pick-bg, var(--urd-color-bg)) 100%, transparent)');
 });
 
 test('clampSideWidth: clamped to 180-400, garbage gives the default 250', () => {
@@ -844,7 +844,7 @@ test('announcementModel: a page resolves through the register, a free link passe
   const m = announcementModel({ show: true, text: 'x', sticky: false, dismiss: false, color: 'accent', textColor: '#fff' });
   assert.equal(m.sticky, false);
   assert.equal(m.dismiss, false);
-  assert.equal(m.bg, 'var(--urd-color-accent)');
+  assert.equal(m.bg, 'var(--urd-pick-accent, var(--urd-color-accent))');
   assert.equal(m.color, '#fff');
 });
 

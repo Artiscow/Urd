@@ -3,6 +3,7 @@
  * Notes: docs/engine-notes/doc-look.md (Urd repository).
  */
 import { t } from './i18n.js';
+import { pickedColor } from './theme.js';
 
 /** The corners a document's boxes take: none, the theme's small and medium radius, and round. */
 export const DOC_CORNERS = ['none', 'sm', 'md', 'round'];
@@ -16,7 +17,7 @@ const SAFE_FONT = /^[A-Za-z0-9 ,'"-]{1,200}$/;
 export function docColor(value) {
   if (typeof value !== 'string') return null;
   if (SAFE_HEX.test(value)) return value;
-  if (SAFE_TOKEN.test(value)) return `var(--urd-color-${value})`;
+  if (SAFE_TOKEN.test(value)) return pickedColor(value);
   return null;
 }
 

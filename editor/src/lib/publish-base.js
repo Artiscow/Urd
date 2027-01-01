@@ -1,5 +1,5 @@
 /**
- * The commit each draft was begun from, for the check before a publish; kept in this browser, as a kept draft is as old after a reload.
+ * The commit each draft was begun from, for the check before a publish; kept in this browser beside the drafts, which every tab of the admin shares.
  */
 import { INDEX_PATH, LEGACY_INDEX_PATH, INDEX_DRAFT_KEY } from './collection-index.js';
 
@@ -11,7 +11,7 @@ export const UNKNOWN = '';
 /** The keys of the drafts stored in this browser. */
 export const storedDrafts = () => Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i)).filter((key) => key?.startsWith('urd-draft-'));
 
-/** What was kept: the baseline last known, the drafts begun from another commit, and one's own publishes, each by key. */
+/** What was kept: the baseline last known, the commit of each stored draft, and one's own publishes, the two by key. */
 function readKept() {
   const held = (value) => (value && typeof value === 'object' ? value : {});
   try {
@@ -22,18 +22,45 @@ function readKept() {
   }
 }
 
-/** Keeps the baseline, or the last one known where it is null, the drafts begun from another commit, and one's own publishes. */
-export function keepBase(base, begun, mine) {
+/** Changes what is kept through `fn`, on what stands there now, so what another tab kept stands. */
+function change(fn) {
+  const kept = readKept();
+  const before = JSON.stringify(kept);
+  fn(kept);
+  const after = JSON.stringify(kept);
+  if (after === before) return;
   try {
-    localStorage.setItem(KEY, JSON.stringify({ base: base ?? readKept().base, begun, mine }));
+    localStorage.setItem(KEY, after);
   } catch { /* the storage is full: it holds for this session */ }
 }
 
-/** As the editor loads: the stored drafts, each with its own commit or the baseline of the session that left it. */
+/** Keeps the baseline as the last one known. */
+export const keepBase = (base) => change((kept) => { kept.base = base; });
+
+/** Keeps the commits of the stored drafts named, by key; one without a commit is let go. */
+export const keepBegun = (commits) => change(({ begun }) => {
+  for (const [key, sha] of Object.entries(commits)) {
+    if (sha === undefined || sha === null) delete begun[key];
+    else begun[key] = sha;
+  }
+});
+
+/** Keeps one's own publishes, by key. */
+export const keepMine = (publishes) => change(({ mine }) => { Object.assign(mine, publishes); });
+
+/** The commits of the stored drafts, by key, as the tab that wrote each of them kept it. */
+export const keptBegun = () => readKept().begun;
+
+/** As the editor loads: the stored drafts, each with its own commit or the baseline of the session that left it, kept so from now on. */
 export function begunBefore() {
   const { base, begun } = readKept();
-  return Object.fromEntries(storedDrafts().map((key) => [key, begun[key] ?? base]).filter(([, sha]) => sha !== null));
+  const drafts = Object.fromEntries(storedDrafts().map((key) => [key, begun[key] ?? base]).filter(([, sha]) => sha !== null));
+  change((kept) => { kept.begun = drafts; });
+  return drafts;
 }
+
+/** The baseline last known in this browser, null for none. */
+export const baseBefore = () => readKept().base;
 
 /** One's own last publish of each part, by key, as the session before left them: the commit, null where it was not told, and when. */
 export const publishedBefore = () => readKept().mine;

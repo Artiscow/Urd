@@ -23,6 +23,10 @@ With the page register a link to a page or a spot on it (data-urd-page, data-urd
 
 A rich text as the page draws it (text blocks, FAQ answers, collection and product titles and text, the calendar's own words): parsed in an inert document, where nothing in it loads or runs, and rebuilt from the allowlist (buildRich).
 
+## `setRichHtml`
+
+Fills a node with a rich text in place of what it held, and marks the node with `data-urd-rich`. The stylesheet knows a colour picked in a text by that mark, on the published page too, where not every such node has the class `urd-text`.
+
 ## `pasteCommand`
 
 What a paste or a drop into an editable text inserts, or null to leave it to the browser: a field that is not rich (`plaintext-only`) and a paste with no HTML are left alone, a plain paste (Ctrl+Shift+V) inserts the words, and HTML goes in cleaned (cleanRichHtml), or as its words where nothing of it is left.

@@ -1659,6 +1659,7 @@ async function selectPage(id, { keepHistory = false } = {}) {
     // A page was asked for meanwhile: the newest opening fills the store.
     if (own !== openings) return;
     store = createDraftStore(`urd-draft-${id}`, () => published, shellState.draftSaveError);
+    updaterState.pageOpens();
     // A draft of a later schemaVersion than the engine's can neither be edited nor published safely, so it is discarded for the published page.
     if ((store.data.schemaVersion ?? 1) > PAGE_SCHEMA_VERSION) {
       console.warn(`Urd: the draft for '${id}' has schemaVersion ${store.data.schemaVersion} (the engine has ${PAGE_SCHEMA_VERSION}) and is discarded`);

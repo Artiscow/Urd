@@ -366,6 +366,33 @@ html {
   letter-spacing: 0.04em;
 }
 
+/* What the owner has coloured, in the section's own theme */
+:where(
+  .urd-section[style*="--urd-pick-"] :is(
+    :is(.urd-text, [data-urd-rich]) [style*="var(--urd-color-"],
+    .urd-text-box:not([style*="srgb, var(--urd-color-surface)"]),
+    :is(.urd-product-card, .urd-collection-card):has(:is(.urd-text, [data-urd-rich]) :is([style*="color:"], font[color])),
+    .urd-button[style*="--urd-btn-"],
+    .urd-share[style*="--urd-share-color"],
+    .urd-timeline-alternating[style*="--urd-timeline-accent"] .urd-timeline-item,
+    [style*="--urd-doc-card"]
+  )
+) {
+  --urd-color-bg: var(--urd-pick-bg);
+  --urd-color-surface: var(--urd-pick-surface);
+  --urd-color-text: var(--urd-pick-text);
+  --urd-color-accent: var(--urd-pick-accent);
+  --urd-color-accent-text: var(--urd-pick-accent-text);
+}
+
+/* And the words such a card is given */
+.urd-section[style*="--urd-pick-"] :is(
+  :is(.urd-product-card, .urd-collection-card):has(:is(.urd-text, [data-urd-rich]) :is([style*="color:"], font[color])),
+  .urd-timeline-alternating[style*="--urd-timeline-accent"] .urd-timeline-item
+) {
+  color: var(--urd-pick-text);
+}
+
 /* Long words in a text block's words */
 .urd-text[data-urd-text] {
   hyphens: var(--urd-text-hyphens, manual);

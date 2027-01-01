@@ -4,6 +4,7 @@
  */
 // Only called in preview (after the admin dictionary has loaded): never at module level.
 import { ta } from '../i18n.js';
+import { pickedColor } from '../theme.js';
 
 const SAFE_HEX = /^#[0-9a-fA-F]{3,8}$/;
 const SAFE_TOKEN = /^[a-z][a-z0-9-]*$/;
@@ -12,7 +13,7 @@ const SAFE_TOKEN = /^[a-z][a-z0-9-]*$/;
 export function accentCss(value) {
   if (typeof value !== 'string') return null;
   if (SAFE_HEX.test(value)) return value;
-  if (SAFE_TOKEN.test(value)) return `var(--urd-color-${value})`;
+  if (SAFE_TOKEN.test(value)) return pickedColor(value);
   return null;
 }
 

@@ -11,7 +11,7 @@ import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
 
 const {
   CAL_DESIGNS, CAL_VIEWS, CAL_FIELDS, CAL_TEXTS, CAL_SIZE, CAL_MODULES,
-  CAL_SWITCH_VIEWS, calSwitcher, calFolds, calProgramHref, calNoticeHref, CAL_OPTIONS, calOptionDefs, calOptionShown, calOptions, calDesignGroups, calDesign, calView, calLimitStart, calColorCss, calSlotVars, calStripe, calFieldCss, calHasTextOverrides,
+  CAL_SWITCH_VIEWS, calSwitcher, calFolds, calProgramHref, calNoticeHref, CAL_OPTIONS, calOptionDefs, calOptionShown, calOptions, calDesignGroups, calDesign, calView, calLimitStart, calColorCss, calSlotVars, calSlotInks, calOwnColours, calStripe, calFieldCss, calHasTextOverrides,
   CAL_PLURAL_TEXTS, CAL_CONTENT_TEXTS, CAL_HINT_TEXTS, CAL_TEXT_PARAMS, calTextSlot, calBlankHtml, calTextValue, calSplitTokens, calResetTexts,
   CAL_SETS, CAL_SWITCH_WEEKS, CAL_SWITCH_MONTHS, calSwitcherViews, calDescription, calHasExcerpt, CAL_PHONE_MODES, calPhoneDesign, CAL_FAMILIES, calDesignFamilies,
   CAL_SHARED_OPTIONS, calThemeKey, calThemeTexts, calRewrites, CAL_PHONE_DESIGNS, calPhoneDesignDef, calPhoneFamilies, calPhoneView, calPhoneCandidates, CAL_CARD_DESIGNS, calCardDesignDef, calCardFamilies, calCardDesign, calCardCandidates, calCardDress,
@@ -120,26 +120,41 @@ test('calColorCss: hex as it is, a theme token as its variable, anything else nu
   assert.equal(calColorCss('#abc'), '#abc');
   assert.equal(calColorCss('#A1B2C3'), '#A1B2C3');
   assert.equal(calColorCss('#a1b2c3d4'), '#a1b2c3d4');
-  assert.equal(calColorCss('accent'), 'var(--urd-color-accent)');
-  assert.equal(calColorCss('accent-text'), 'var(--urd-color-accent-text)');
+  assert.equal(calColorCss('accent'), 'var(--urd-pick-accent, var(--urd-color-accent))');
+  assert.equal(calColorCss('accent-text'), 'var(--urd-pick-accent-text, var(--urd-color-accent-text))');
   assert.equal(calColorCss('red; background: url(x)'), null);
   assert.equal(calColorCss('url(x)'), null);
   assert.equal(calColorCss(''), null);
   assert.equal(calColorCss(12), null);
 });
 
+test('calSlotInks: the ink that reads on each colour the owner has picked, for a box of the calendar that stands in it', () => {
+  assert.deepEqual(calSlotInks(plain, undefined), {});
+  assert.deepEqual(calSlotInks(plain, { surface: '#101010', accent: '#ffe9a8', chip: 'text', line: 'nope;' }), {
+    '--urd-cal-s-accent-ink': '#14161c', '--urd-cal-s-surface-ink': '#ffffff', '--urd-cal-s-chip-ink': 'var(--urd-pick-bg, var(--urd-color-bg))',
+  });
+});
+
+test('calOwnColours: a ground or words the owner has coloured, not the accent or a line', () => {
+  for (const colors of [undefined, {}, { accent: '#ff6b4a', line: '#000000' }, { surface: 'nope;' }]) assert.equal(calOwnColours(plain, { colors }), false);
+  assert.equal(calOwnColours(plain, { colors: { accent: '#ff6b4a', surface: '#101010' } }), true);
+  assert.equal(calOwnColours(plain, { fieldStyle: { title: { bold: true } }, texts: { allDay: 'In <b>colour</b>', later: false } }), false);
+  assert.equal(calOwnColours(plain, { fieldStyle: { title: { color: '#ffffff' } } }), true, 'an event\'s field');
+  assert.equal(calOwnColours(plain, { texts: { allDay: '<span style="color: #ffffff">All day</span>' } }), true, 'a word in a text');
+});
+
 test('calSlotVars: one variable per set and valid slot of the design, nothing for the rest', () => {
   assert.deepEqual(calSlotVars(plain, undefined), {});
   assert.deepEqual(calSlotVars(plain, { accent: '#ff6b4a', surface: 'bg', chip: 'nope;', unknown: '#000' }), {
     '--urd-cal-s-accent': '#ff6b4a',
-    '--urd-cal-s-surface': 'var(--urd-color-bg)',
+    '--urd-cal-s-surface': 'var(--urd-pick-bg, var(--urd-color-bg))',
   });
 });
 
 test('calStripe: the design decides until the owner does, and the colour counts only when the stripe is on', () => {
   assert.deepEqual(calStripe(plain, undefined), { show: plain.stripe, color: null });
   assert.deepEqual(calStripe(plain, { show: true }), { show: true, color: null });
-  assert.deepEqual(calStripe(plain, { show: true, color: 'accent' }), { show: true, color: 'var(--urd-color-accent)' });
+  assert.deepEqual(calStripe(plain, { show: true, color: 'accent' }), { show: true, color: 'var(--urd-pick-accent, var(--urd-color-accent))' });
   assert.deepEqual(calStripe(plain, { show: false, color: '#123456' }), { show: false, color: null });
   assert.deepEqual(calStripe({ ...plain, stripe: true }, { color: 'bad value' }), { show: true, color: null });
 });
@@ -152,7 +167,7 @@ test('calFieldCss: only the set and valid parts are written', () => {
     fontWeight: '700',
     fontStyle: 'italic',
     textDecoration: 'underline',
-    color: 'var(--urd-color-accent)',
+    color: 'var(--urd-pick-accent, var(--urd-color-accent))',
   });
   assert.deepEqual(calFieldCss({ bold: false }), { fontWeight: '400' });
   assert.deepEqual(calFieldCss({ size: CAL_SIZE.max + 1 }), {});

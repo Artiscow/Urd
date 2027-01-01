@@ -112,10 +112,37 @@ Applies (or resets) a section's role set on an element. Removes every
 possible role key the role does not set and sets the ones it does, so switching role (or back to Standard) on an
 incremental rerender never leaves the previous role's overrides behind.
 A role with a text colour of its own also gets it as the element's `color`: the page's is written once, on the body, and a
-section inherits the colour the body ended on, not the variable. Where the section's topmost background layer is a whole
-colour of the owner's, the words take the ink that reads on that colour instead (`inkOn`), in the roles whose words are
-turned from the page's (`inverse`, `deep`, `accent`). A role that keeps the page's text colour in its own (`muted`) keeps it
-there too, since its cards stand in a surface made for those words.
+section inherits the colour the body ended on, not the variable. What the set holds where the owner has a colour over the
+role's ground is `sectionVarsOn`'s.
+
+## `sectionVarsOn`
+
+Where the section's topmost background layer is a whole colour of the owner's, a role whose words are turned from the page's
+(`inverse`, `deep`, `accent`) takes its ground, its cards' surface and its words from that colour: the words are the ink that
+reads on it (`inkOn`), and the cards a lighter shade under dark words, and a darker one under white (a little lighter on a ground
+that is nearly black, where a darker card cannot be told from it). It is done in the tokens, so every block follows, a calendar's
+design and a plugin's block too, and so does a part that reads `--urd-color-text` itself instead of inheriting. A role that
+writes its accent as its words (`accent`) writes it as the new words.
+
+What the owner has coloured stays as it was. A colour picked by its name is written through `pickedColor`, and the role's own
+five colours stand in the set as `--urd-pick-*`: the colour laid over the ground is itself such a pick, and would otherwise turn
+with the words on it. A theme colour picked inside a text is stored in the text as `var(--urd-color-*)`, and base.css gives it
+the same (STYLES.md). A text box and a question's card with no colour of their own keep the role's surface and words
+(`boxStyleCss`), since an owner may have coloured their words for it. So does whatever else the owner has coloured a part of: a
+card with a coloured word in it, a button with its own fill, the boxes of a calendar with colours of its own (base.css and
+blocks/calendar.css, STYLES.md).
+
+A theme colour laid over the ground is read from the role's set: a token set to itself is a cycle. «Background» and «Surface»
+have the role's own words, so the role stands as it is. So does a role that keeps the page's text colour in its own (`muted`),
+since its cards stand in a surface made for those words, and any role under a picture, a gradient or a colour that is
+see-through, whose brightness is not known.
+
+An error is written in base.css's red on a light ground, in a lighter one on a dark, and in the words' colour between them and on
+a theme colour, where no red can be read on every one.
+
+## `pickedColor`
+
+A theme colour picked by name: `--urd-pick-<name>` where a section has it (`sectionVarsOn`), and the theme's own everywhere else.
 
 ## `inkOn`
 

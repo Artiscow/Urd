@@ -4,6 +4,7 @@
  */
 
 import { isSafeHref, resolveLink } from './nav-model.js';
+import { inkOn, pickedColor } from './theme.js';
 
 /** The data views a design can stand on; `null` on a design means the block's own `view`. */
 export const CAL_VIEWS = ['list', 'cards', 'month', 'agenda', 'next', 'week', 'day', 'year'];
@@ -1076,7 +1077,7 @@ const SAFE_TOKEN = /^[a-z][a-z0-9-]*$/;
 export function calColorCss(value) {
   if (typeof value !== 'string') return null;
   if (SAFE_HEX.test(value)) return value;
-  if (SAFE_TOKEN.test(value)) return `var(--urd-color-${value})`;
+  if (SAFE_TOKEN.test(value)) return pickedColor(value);
   return null;
 }
 
@@ -1092,6 +1093,20 @@ export function calSlotVars(design, colors) {
   }
   return out;
 }
+
+/** The slots no words stand on or are written in. */
+const BARE_SLOTS = ['accent', 'line', 'rule', 'dot', 'dotOff'];
+
+/** The ink that reads on each colour the owner has picked, as `--urd-cal-s-<slot>-ink`: the boxes of a calendar with colours of its own write in it. */
+export function calSlotInks(design, colors) {
+  const inks = design.slots.filter(({ key }) => calColorCss(colors?.[key])).map(({ key }) => [`--urd-cal-s-${key}-ink`, inkOn(colors[key])]);
+  return Object.fromEntries(inks.filter(([, ink]) => ink));
+}
+
+/** True where the owner has coloured a ground or words of the calendar's: a slot, an event's field or a word in a text. */
+export const calOwnColours = (design, props) => Object.keys(calSlotVars(design, props?.colors)).some((name) => !BARE_SLOTS.includes(name.slice('--urd-cal-s-'.length)))
+  || Object.values(props?.fieldStyle ?? {}).some((style) => calFieldCss(style).color)
+  || Object.values(props?.texts ?? {}).some((html) => /<[^<>]*\bcolor\b/.test(String(html)));
 
 /** True when the block draws a phone design on a phone rather than the design itself (calPhoneView). */
 export function calPhoneDesign(props) {

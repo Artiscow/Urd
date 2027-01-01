@@ -163,6 +163,8 @@ function richFragment(html, options) {
  */
 export function setRichHtml(node, html, pages = null, options = {}) {
   node.replaceChildren(richFragment(html, { ...options, pages }));
+  // A colour picked in the text is known by this (base.css).
+  node.dataset.urdRich = '';
 }
 
 /** The editing handles a text stored by an older Urd can hold, left out when it is drawn. */

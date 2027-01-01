@@ -32,10 +32,10 @@ function renderButton(props) {
 
 test('the owner\'s colours stand as the button\'s own, a theme name as the theme\'s colour and an own colour as it is', () => {
   const a = renderButton({ bg: 'text', color: '#ffffff', borderColor: 'accent', hoverBg: 'surface' });
-  assert.equal(a.vars.get('--urd-btn-bg'), 'var(--urd-color-text)');
+  assert.equal(a.vars.get('--urd-btn-bg'), 'var(--urd-pick-text, var(--urd-color-text))');
   assert.equal(a.vars.get('--urd-btn-text'), '#ffffff');
-  assert.equal(a.vars.get('--urd-btn-border'), 'var(--urd-color-accent)');
-  assert.equal(a.vars.get('--urd-btn-hover'), 'var(--urd-color-surface)');
+  assert.equal(a.vars.get('--urd-btn-border'), 'var(--urd-pick-accent, var(--urd-color-accent))');
+  assert.equal(a.vars.get('--urd-btn-hover'), 'var(--urd-pick-surface, var(--urd-color-surface))');
   assert.ok(a.classList.contains('urd-button-own-hover'), 'its own fill under the pointer');
   assert.ok(a.classList.contains('urd-button-own-border'), 'its own line');
 });

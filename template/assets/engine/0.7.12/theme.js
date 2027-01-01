@@ -250,13 +250,16 @@ export function onlyColoursChanged(before, after) {
   return !sameData(a, b);
 }
 
+/** A theme colour the owner has picked, by name: what it is in the section's theme, also where a colour over the section's ground turns its tokens. */
+export const pickedColor = (name) => `var(--urd-pick-${name}, var(--urd-color-${name}))`;
+
 /**
- * A colour from content as CSS: a simple name ('accent', 'bg') becomes var(--urd-color-<name>), anything else ('#7c5cff', 'rgb(...)') stays raw.
+ * A colour from content as CSS: a simple name ('accent', 'bg') becomes the theme's colour of that name, anything else ('#7c5cff', 'rgb(...)') stays raw.
  * @param {string} value
  * @returns {string}
  */
 export function resolveColor(value) {
-  return /^[a-z][a-z0-9-]*$/.test(value) ? `var(--urd-color-${value})` : value;
+  return /^[a-z][a-z0-9-]*$/.test(value) ? pickedColor(value) : value;
 }
 
 /**
@@ -320,8 +323,11 @@ export const SECTION_THEME_LABELS = {
   highlighted: 'sectionTheme.highlighted',
 };
 
+/** The theme colours an owner picks among. */
+const PICKED = ['bg', 'surface', 'text', 'accent', 'accent-text'];
+
 /** Every token key any role can set, reset before a new role is applied. */
-const SECTION_THEME_KEYS = [...new Set(Object.values(SECTION_THEMES).flatMap(Object.keys))];
+const SECTION_THEME_KEYS = [...new Set([...Object.values(SECTION_THEMES).flatMap(Object.keys), ...PICKED.map((name) => `--urd-pick-${name}`)])];
 
 /**
  * The token overrides for a role (pure function, node-tested).
@@ -333,6 +339,45 @@ export function sectionThemeVars(role) {
   return SECTION_THEMES[role] ?? {};
 }
 
+/** The luminance a ground is light from, where the error's red can be read on it, and the one it is dark under, where a lighter red can. */
+const LIGHT_GROUND = 0.6;
+const DARK_GROUND = 0.05;
+
+/**
+ * A role's set with the owner's colour over its ground: a role whose words are turned from the page's takes ground, cards and words from that colour.
+ * @param {string|undefined} role
+ * @param {string} [ground] A hex colour or a theme colour name
+ * @returns {Record<string, string>} The role's own colours too, as the owner's picks (`pickedColor`)
+ */
+export function sectionVarsOn(role, ground) {
+  const vars = sectionThemeVars(role);
+  const words = vars['--urd-color-text'];
+  const ink = words && !words.includes('base-text') ? inkOn(ground) : null;
+  const name = String(ground ?? '').trim();
+  if (!ink || ['bg', 'surface'].includes(name)) return vars;
+  const own = (token) => vars[`--urd-color-${token}`] ?? `var(--urd-color-${token})`;
+  const lum = relativeLuminance(name);
+  const bg = lum === null ? own(name) : name;
+  const text = lum === null ? own(INK_NAME[name]) : ink;
+  return {
+    ...Object.fromEntries(PICKED.map((token) => [`--urd-pick-${token}`, own(token)])),
+    '--urd-color-bg': bg,
+    '--urd-color-surface': cardOn(bg, ink, lum),
+    '--urd-color-text': text,
+    // A role that writes its accent as its words does so here too.
+    ...('--urd-color-accent' in vars ? { '--urd-color-accent': text, '--urd-color-accent-text': bg } : {}),
+    // On a light ground an error is base.css's red, and where no red can be read it is as the words are.
+    ...(lum >= LIGHT_GROUND ? {} : { '--urd-error': lum !== null && lum < DARK_GROUND ? 'color-mix(in srgb, #e5383b 40%, #ffffff)' : text }),
+  };
+}
+
+/** The cards on a ground: lighter under dark words, darker under white ones but on a dark ground, and a theme colour as it is. */
+function cardOn(bg, ink, lum) {
+  if (lum === null) return bg;
+  if (ink === INK_DARK) return `color-mix(in srgb, #ffffff 50%, ${bg})`;
+  return lum < DARK_GROUND ? `color-mix(in srgb, #ffffff 7%, ${bg})` : `color-mix(in srgb, #000000 18%, ${bg})`;
+}
+
 /**
  * Applies a section's role set on an element, removing every role key the role does not set, so a switch of role never leaves the last one's overrides.
  * @param {HTMLElement} host
@@ -340,16 +385,13 @@ export function sectionThemeVars(role) {
  * @param {string} [ground] The colour the owner has laid over the role's ground
  */
 export function applySectionTheme(host, role, ground) {
-  const vars = sectionThemeVars(role);
+  const vars = sectionVarsOn(role, ground);
   for (const key of SECTION_THEME_KEYS) {
     if (key in vars) host.style.setProperty(key, vars[key]);
     else host.style.removeProperty(key);
   }
   // The words are written in the role's own text colour; what is inherited from the body is the page's.
-  const words = vars['--urd-color-text'];
-  // Words turned to suit the role's ground turn again on the owner's.
-  const ink = words?.includes('base-text') ? null : inkOn(ground);
-  if (words) host.style.setProperty('color', ink ?? 'var(--urd-color-text)');
+  if (vars['--urd-color-text']) host.style.setProperty('color', 'var(--urd-color-text)');
   else host.style.removeProperty('color');
 }
 
@@ -371,7 +413,7 @@ export function relativeLuminance(hex) {
 }
 
 /** The theme colour a text on each theme colour is drawn in. */
-const INK_ON_TOKEN = { accent: 'var(--urd-color-accent-text)', text: 'var(--urd-color-bg)', bg: 'var(--urd-color-text)', surface: 'var(--urd-color-text)' };
+const INK_NAME = { accent: 'accent-text', text: 'bg', bg: 'text', surface: 'text' };
 /** The dark ink, the default theme's text colour. */
 const INK_DARK = '#14161c';
 
@@ -382,7 +424,7 @@ const INK_DARK = '#14161c';
  */
 export function inkOn(value) {
   const colour = String(value ?? '').trim();
-  if (Object.hasOwn(INK_ON_TOKEN, colour)) return INK_ON_TOKEN[colour];
+  if (Object.hasOwn(INK_NAME, colour)) return pickedColor(INK_NAME[colour]);
   const lum = relativeLuminance(colour);
   if (lum == null) return null;
   // The dark ink or white, whichever stands out more against the colour.

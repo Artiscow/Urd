@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { engineImport, ENGINE_DIR } from './_engine.mjs';
 
-const { applySectionTheme, contrastRatio, SECTION_THEMES } = await engineImport('theme.js');
+const { applySectionTheme, contrastRatio, SECTION_THEMES, sectionVarsOn } = await engineImport('theme.js');
 const read = (path) => readFileSync(new URL(path, ENGINE_DIR), 'utf8');
 const BASE = readFileSync(new URL('../template/assets/styles/base.css', import.meta.url), 'utf8');
 const CHECKOUT = read('blocks/checkout.css');
@@ -87,6 +87,52 @@ test('the words on every section theme can be read on its ground, and a form\'s 
   }
 });
 
+test('with a colour of the owner\'s over a theme that turns its words, the words, an error and the accent role\'s accent can be read on the ground as it is painted and on the cards', () => {
+  const [, red, share] = /--urd-error: color-mix\(in srgb, (#[0-9a-f]{6}) (\d+)%, var\(--urd-color-text\)\);/.exec(BASE);
+  for (const [name, own] of Object.entries(LOOKS)) {
+    const look = { accent: '#7c5cff', 'accent-text': '#ffffff', ...own };
+    for (const role of ['inverse', 'deep', 'accent']) {
+      for (const ground of ['#ffffff', '#ffe9a8', '#cfe8ff', '#e07b39', '#8a8a8a', '#767676', '#5a872d', '#2f6fdb', '#b3261e', '#1b2a49', '#101010', 'text', 'accent']) {
+        const vars = sectionVarsOn(role, ground);
+        const here = (key) => colourOf(vars[key], look);
+        const words = here('--urd-color-text');
+        // The layer is the owner's pick, and is drawn inside the section.
+        const painted = /^#/.test(ground) ? ground : here(`--urd-pick-${ground}`);
+        const pair = Math.min(4.5, contrastRatio(words, painted));
+        assert.ok(pair >= 4.5 || contrastRatio(words, painted) >= 4.2 || !/^#/.test(ground), `${name}, ${role} under ${ground}: ${words} on ${painted}`);
+        // With no red of its own the section has base.css's, which leans to its words.
+        const error = '--urd-error' in vars ? here('--urd-error') : mix(red, words, Number(share) / 100);
+        const read = { 'the words': words, 'an error': error, ...('--urd-color-accent' in vars ? { 'the accent': here('--urd-color-accent') } : {}) };
+        for (const at of [painted, here('--urd-color-surface')]) {
+          for (const [what, colour] of Object.entries(read)) {
+            const ratio = contrastRatio(colour, at);
+            assert.ok(ratio >= pair, `${name}, ${role} under ${ground}: ${what}, ${colour} on ${at}, is ${ratio.toFixed(2)}:1`);
+          }
+        }
+      }
+    }
+  }
+});
+
+test('whatever the owner has coloured has the section\'s own theme, also where a colour over the ground turns it, and words that suit it', () => {
+  const [, owned, rule] = /\n:where\(\n {2}\.urd-section\[style\*="--urd-pick-"\] :is\(\n([\s\S]*?)\n {2}\)\n\) \{([^}]*)\}/.exec(BASE);
+  const set = [...rule.matchAll(/--urd-color-([\w-]+): var\(--urd-pick-([\w-]+)\);/g)].map((m) => [m[1], m[2]]);
+  assert.deepEqual(set, ['bg', 'surface', 'text', 'accent', 'accent-text'].map((name) => [name, name]));
+  const word = ':is(.urd-text, [data-urd-rich]) :is([style*="color:"], font[color])';
+  const cards = [`:is(.urd-product-card, .urd-collection-card):has(${word})`, '.urd-timeline-alternating[style*="--urd-timeline-accent"] .urd-timeline-item'];
+  const others = [
+    ':is(.urd-text, [data-urd-rich]) [style*="var(--urd-color-"]', '.urd-text-box:not([style*="srgb, var(--urd-color-surface)"])',
+    '.urd-button[style*="--urd-btn-"]', '.urd-share[style*="--urd-share-color"]', '[style*="--urd-doc-card"]',
+  ];
+  const lines = (text) => text.split('\n').map((line) => line.trim().replace(/,$/, '')).sort();
+  assert.deepEqual(lines(owned), [...others, ...cards].sort());
+  // A card inherits its words from the section, so these are given the theme's.
+  const [, dressed] = /\.urd-section\[style\*="--urd-pick-"\] :is\(\n([^{}]*?)\n\) \{\n {2}color: var\(--urd-pick-text\);\n\}/.exec(BASE);
+  assert.deepEqual(lines(dressed), cards.sort());
+  // Each mark the rule goes by is written by the code that draws the part.
+  for (const [file, mark] of [['blocks/button.js', '--urd-btn-bg'], ['blocks/share.js', '--urd-share-color'], ['blocks/timeline.js', '--urd-timeline-accent'], ['blocks/timeline.js', 'urd-timeline-item'], ['doc-look.js', '--urd-doc-card'], ['sanitize.js', 'dataset.urdRich'], ['blocks/product.js', 'urd-product-card'], ['blocks/collection.js', 'urd-collection-card']]) assert.ok(read(file).includes(mark), `${file}: ${mark}`);
+});
+
 test('every error a visitor reads takes that red, and no sheet writes one of its own', () => {
   const rules = {
     'blocks/form.css': ['.urd-form-error'],
@@ -132,4 +178,27 @@ test('the form\'s, the order\'s and the card\'s button are the site\'s own, the 
 test('a form\'s dropdown and date field take the site\'s light or dark look from the page, never the device\'s (ADR-0009)', () => {
   assert.doesNotMatch(read('blocks/form.css'), /color-scheme/);
   assert.doesNotMatch(read('blocks/form.js'), /colorScheme|color-scheme/);
+});
+
+test('in a calendar with colours of the owner\'s, every box that stands in the theme\'s surface has the section\'s own theme', () => {
+  const files = ['calendar', 'calendar-list', 'calendar-cards', 'calendar-time', 'calendar-next', 'calendar-more', 'calendar-retro'];
+  const sheets = files.map((name) => read(`blocks/${name}.css`).replace(/\/\*[\s\S]*?\*\//g, ''));
+  const [, list] = /\.urd-cal-own :is\(\n([^{}]*?)\n {2}\)\n\) \{/.exec(sheets[0]);
+  const named = new Set(list.split(',').map((line) => line.trim()));
+  assert.ok(read('blocks/calendar.js').includes('urd-cal-own'));
+  const missed = new Set();
+  for (const sheet of sheets) {
+    for (const [, selector, body] of sheet.matchAll(/([^{}]+)\{([^{}]*)\}/g)) {
+      if (!/(?<![\w-])background: [^;]*var\(--urd-cal-surface\)/.test(body)) continue;
+      for (const one of selector.split(',').map((part) => part.trim())) if (![...named].some((box) => one.includes(box))) missed.add(one);
+    }
+  }
+  // These are drawn inside a box that is named, and a rule after it gives each the ink of a colour of its own.
+  assert.deepEqual([...missed].sort(), ['.urd-cal-nbento-link', '.urd-cal-plan-event', '.urd-cal-wstrip-today']);
+  const inks = Object.fromEntries([...sheets[0].matchAll(/\.urd-cal-own (?:\.([\w -]+)|:is\(([^()]*)\))\) \{\n {2}(?:color|--urd-cal-accent-text): var\(--urd-cal-s-(\w+)-ink, /g)].map((m) => [m[3], (m[1] ?? m[2]).replaceAll('.', '').split(', ')]));
+  assert.deepEqual(inks, {
+    tile: ['urd-cal-bento-tile', 'urd-cal-nbento-tile'], soft: ['urd-cal-bento-event', 'urd-cal-bento-subscribe', 'urd-cal-nbento-link'], panel: ['urd-cal-side-panel', 'urd-cal-heat-readout'],
+    event: ['urd-cal-plan-event'], todayBg: ['urd-cal-wstrip-today', 'urd-cal-side-today'], selected: ['urd-cal-side-picked'], laterBg: ['urd-cal-split-later'], chip: ['urd-cal-chip', 'urd-cal-side-chip'],
+    band: ['urd-cal-band'], head: ['urd-cal-table th'],
+  });
 });

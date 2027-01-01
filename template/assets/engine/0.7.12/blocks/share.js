@@ -4,6 +4,7 @@
  */
 // Only called in preview (after the admin dictionary has loaded): never at module level.
 import { ta, adminLocaleReady } from '../i18n.js';
+import { pickedColor } from '../theme.js';
 import { blockLinks, linkIconHtml, leavesSite } from '../links-model.js';
 
 export const shareBlock = {
@@ -41,7 +42,7 @@ export const shareBlock = {
     // The colour is validated as hex or theme token; anything else gives the accent colour.
     const color = String(props.color ?? '');
     if (/^#[0-9a-fA-F]{3,8}$/.test(color)) host.style.setProperty('--urd-share-color', color);
-    else if (/^[a-z][a-z0-9-]*$/.test(color)) host.style.setProperty('--urd-share-color', `var(--urd-color-${color})`);
+    else if (/^[a-z][a-z0-9-]*$/.test(color)) host.style.setProperty('--urd-share-color', pickedColor(color));
     el.appendChild(host);
     const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 

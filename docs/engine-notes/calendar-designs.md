@@ -159,6 +159,15 @@ The link the announcement goes to (`props.notice`, one link: a page, a spot on i
 The CSS variables for the owner's colour overrides: `--urd-cal-s-<slot>` for every slot of the design that holds a valid colour.
 The base style reads each slot with the theme's colour as the fallback, so an unset slot follows the theme.
 
+## `calSlotInks`
+
+The ink that reads on each colour the owner has picked (`inkOn` in theme.js), as `--urd-cal-s-<slot>-ink`. Only the boxes of a calendar the owner has coloured, in a section with a colour over its ground, write in it (blocks/calendar.css); everywhere else the calendar's words are as they are without it. The name starts as the slot's own variable does, so it goes along where the slots are copied to an event's card, and is cleared with them on a phone design that wears its own colours.
+
+## `calOwnColours`
+
+True where the owner has coloured a ground or words of the calendar's: a colour slot, an event's field (`fieldStyle`) or a word in a text of the calendar's own. In a section whose colours are turned by a colour over its ground (`sectionVarsOn` in theme.js) the boxes of such a calendar keep the theme's own colours (blocks/calendar.css), since the owner's were picked against those.
+A slot nothing is written on or in (the accent, a line, a dot) does not count: the words on the accent follow the accent already.
+
 ## `calStripe`
 
 The edge stripe on the design's boxes: on or off (the owner's choice, else the design's own), and the stripe's colour as CSS when the owner set one.

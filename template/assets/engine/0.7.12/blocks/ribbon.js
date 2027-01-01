@@ -317,7 +317,7 @@ export const ribbonBlock = {
     host.style.setProperty('--urd-ribbon-gap', `${Math.min(120, Math.max(8, Number(props.gap) || 40))}px`);
     host.style.setProperty('--urd-ribbon-thin', `${clampThickness(props.thickness)}px`);
     if (props.variant !== 'plain') host.style.background = resolveColor(props.bg || 'accent');
-    const ink = resolveColor(props.color || (props.variant === 'plain' ? 'text' : 'accent-text'));
+    const ink = props.color || props.variant !== 'plain' ? resolveColor(props.color || 'accent-text') : 'var(--urd-color-text)';
     host.style.color = ink;
     // The outline strokes with the resolved colour, never currentColor: an outlined word has no fill, so currentColor would be transparent too.
     host.style.setProperty('--urd-ribbon-ink', ink);

@@ -33,7 +33,7 @@ function load(url, context, next) {
   if (/\.svelte(?:\.js)?(?:\?|$)/.test(url)) {
     const filename = fileURLToPath(url);
     const source = readFileSync(filename, 'utf8');
-    const { js } = url.endsWith('.svelte')
+    const { js } = filename.endsWith('.svelte')
       ? compile(source, { generate, filename })
       : compileModule(source, { generate, filename });
     return { format: 'module', source: js.code, shortCircuit: true };

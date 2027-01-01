@@ -16,6 +16,14 @@ const writtenListeners = new Set();
 /** Told the key of a draft that is gone: discarded, deleted, or back at the published state. */
 const goneListeners = new Set();
 const tellGone = (key) => { for (const listener of goneListeners) listener(key); };
+/** Told the key of a draft each time it is stored. */
+const storedListeners = new Set();
+
+/** Stores a draft's text; throws where the browser's storage is full or blocked. */
+export function writeDraft(key, text) {
+  localStorage.setItem(key, text);
+  for (const listener of storedListeners) listener(key);
+}
 
 function schedule() {
   const now = Date.now();
@@ -51,6 +59,11 @@ export function cancelWaitingDrafts() {
 export function onDraftsWritten(fn) {
   writtenListeners.add(fn);
   return () => writtenListeners.delete(fn);
+}
+
+/** Calls `fn` with the key of each draft as it is stored. */
+export function onDraftStored(fn) {
+  storedListeners.add(fn);
 }
 
 /** Calls `fn` with the key of each draft that is gone. */
@@ -125,7 +138,7 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
         return true;
       }
       try {
-        localStorage.setItem(key, now);
+        writeDraft(key, now);
         held = false;
         return true;
       } catch (err) {

@@ -35,11 +35,15 @@ export function boxStyleCss(style, role) {
   }
   // Custom background color (block color).
   if (s.bg) css.background = resolveColor(s.bg);
-  const ink = '--urd-color-text' in sectionThemeVars(role) ? inkOn(s.bg ?? 'surface') : null;
-  if (ink) css.color = ink;
+  // Glass with no colour of its own is the section's surface and words; any other box stands in the theme's, whose words the owner may have coloured.
+  if ('--urd-color-text' in sectionThemeVars(role) && (s.bg || !s.glass)) {
+    css.background = resolveColor(s.bg ?? 'surface');
+    const ink = inkOn(s.bg ?? 'surface');
+    if (ink) css.color = ink;
+  }
   if (s.glass) {
     // Frosted glass: a translucent surface, tinted by the block colour where set, over a blurred backdrop; without backdrop-filter the surface remains.
-    const base = s.bg ? resolveColor(s.bg) : 'var(--urd-color-surface)';
+    const base = css.background ?? 'var(--urd-color-surface)';
     css.background = `color-mix(in srgb, ${base} 55%, transparent)`;
     css.backdropFilter = 'blur(12px) saturate(1.4)';
     css.webkitBackdropFilter = css.backdropFilter;
