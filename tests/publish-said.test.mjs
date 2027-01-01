@@ -109,6 +109,53 @@ test('the last save is this person\'s own, and the save a publish makes of the p
   assert.equal(savedState.lastSaveAt, Date.parse(branch.now), 'a save after it counts');
 });
 
+test('a change saved while the publish is on its way keeps its saved copy, and one saved before it is taken away', async () => {
+  drafted('hjem', 'om-oss');
+  branch.now = '2026-12-30T10:00:00.000Z';
+  assert.equal(await savedState.saveDrafts(), true);
+  const send = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === '/api/github/commit') {
+      memory.set('urd-draft-hjem', JSON.stringify({ ...clone(PAGES.hjem), title: 'changed since' }));
+      historyState.updateDirty();
+      await savedState.saveDrafts({ names: ['page-hjem'] });
+    }
+    return send(url, init);
+  };
+  try {
+    await publishState.publish();
+    await settle();
+  } finally {
+    globalThis.fetch = send;
+  }
+  assert.deepEqual(Object.keys(branch.parts), ['page-hjem']);
+  assert.ok(memory.get('urd-draft-hjem')?.includes('changed since'), 'and the change waits here too');
+});
+
+test('a save of just what went, made while the publish is on its way, leaves no saved copy behind', async () => {
+  // One part saved before, and one whose first save this is.
+  drafted('hjem');
+  branch.now = '2026-12-30T10:00:00.000Z';
+  assert.equal(await savedState.saveDrafts(), true);
+  memory.set('urd-draft-hjem', JSON.stringify({ ...clone(PAGES.hjem), title: 'changed again' }));
+  drafted('om-oss');
+  const send = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    if (String(url) === '/api/github/commit') {
+      await savedState.saveDrafts({ names: ['page-hjem', 'page-om-oss'] });
+      assert.deepEqual(Object.keys(branch.parts).sort(), ['page-hjem', 'page-om-oss']);
+    }
+    return send(url, init);
+  };
+  try {
+    await publishState.publish();
+    await settle();
+  } finally {
+    globalThis.fetch = send;
+  }
+  assert.deepEqual(Object.keys(branch.parts), []);
+});
+
 test('a part another person saved is not this person\'s last save', async () => {
   branch.parts = { 'page-hjem': { savedAt: '2026-12-30T10:00:00.000Z', saver: 'per', hash: 'x' } };
   savedState.meetOnLoad();

@@ -148,12 +148,11 @@ export function overwrites(names, saved, seen) {
 }
 
 /**
- * The saved parts a publish of every draft here makes stale: those whose saved copy this browser holds or has gone on from, never one saved elsewhere since.
+ * The parts whose saved copies a publish of every draft here makes stale, one still on its way to the branch too, never one saved elsewhere since.
  * @param {ReturnType<typeof standing>} rows
- * @param {Record<string, {hash: string}>} saved
  */
-export function publishedSaves(rows, saved) {
-  return rows.filter((r) => r.draft && saved?.[r.part] && !r.elsewhere).map((r) => r.part);
+export function publishedSaves(rows) {
+  return rows.filter((r) => r.draft && !r.elsewhere).map((r) => r.part);
 }
 
 /**

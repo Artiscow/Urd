@@ -6,7 +6,7 @@ import { liftPageFile } from '$engine/migrate.js';
 import { buildThemeCss } from '$engine/theme.js';
 import { resolveLink } from '$engine/nav-model.js';
 import { FEED_KINDS, buildRssXml, buildSitemapXml, buildRobotsTxt } from '$engine/feeds.js';
-import { createDraftStore, dropDraft, flushDrafts } from '../lib/draftStore.js';
+import { createDraftStore, dropDraft, flushDrafts, onItsWay, storeAfterPublish } from '../lib/draftStore.js';
 import { materializeField, materializeImages, materializeSiteImages, materializeEntryImages, materializeBackground, materializeSection, materializeBlockImages } from '../lib/materialize.js';
 import { tidyMedia as planTidy, rootMediaFiles, tidyRoom } from '../lib/media-tidy.js';
 import {
@@ -19,6 +19,7 @@ import { partName } from '../lib/saved-model.js';
 import { pickParts, outSite, keptNotLive } from '../lib/publish-pick.js';
 import { picturesAhead } from '../lib/publish-ahead.js';
 import { storedDrafts } from '../lib/publish-base.js';
+import { keepRemovedPage } from '../lib/removed-pages.js';
 import { readNotLive, stillNotLive, writeNotLive } from '../lib/not-live.js';
 import { draftsState } from './drafts.svelte.js';
 import { pageState } from './page.svelte.js';
@@ -99,10 +100,8 @@ async function tidyMedia({ withChanges = false } = {}) {
   mediaBusy = true;
   try {
     if (pick.going.size) {
-      // What waits goes first, as Publish sends it: the ticked parts, the kept ones staying back.
-      await publishTicked();
-      // A publish that did not go through has said why, and the tidy waits.
-      if (pick.going.size) return;
+      // What waits goes first, as Publish sends it, the kept parts staying back; a publish that did not go through has said why, and the tidy waits.
+      if (!(await publishTicked())) return;
     }
     await loadMediaFiles();
     if (!mediaFiles) return;
@@ -326,6 +325,7 @@ let lastPublishAt = $state(0);
 /**
  * Publishes the parts waiting, or those named in `parts` with their ties, one at a time; the parts left behind keep their drafts and are saved to the branch.
  * @param {{parts?: Set<string>|null}} [opts]
+ * @returns {Promise<boolean|undefined>} true once it has gone through
  */
 async function publish(opts) {
   if (publishing) return;
@@ -334,7 +334,109 @@ async function publish(opts) {
     return await publishOnce(opts);
   } finally {
     publishing = false;
+    onItsWay.clear();
     historyState.publishEnds();
+  }
+}
+
+const copyJSON = (value) => JSON.parse(JSON.stringify(value));
+
+/** A template's pictures: its section's, its blocks' or its page's. */
+function materializeTemplate(template, files) {
+  if (template?.section) materializeSection(template.section, files);
+  for (const block of template?.blocks ?? []) materializeBlockImages(block, files);
+  for (const section of template?.page?.sections ?? []) materializeSection(section, files);
+}
+
+/** Whether a page is the one in the store: open, and not still on its way there. */
+const standsOpen = (id) => id === pageState.pageId && !pageState.pageOpening;
+
+/**
+ * Writes the drafts once the page being opened stands, so the publish can take its parts in one go.
+ * @param {Map<string, {entry: object, raw: string|null}>} sentPages
+ * @param {object[]} removed The entries of the pages whose files the publish deleted
+ * @returns {Promise<Map<string, object|null>>} The pages without a stored draft as they were published before: those sent and since taken back, and those deleted
+ */
+async function readUndone(sentPages, removed) {
+  const before = new Map();
+  for (;;) {
+    while (pageState.pageOpening) {
+      const loading = pageState.pageLoading;
+      await Promise.resolve(loading).catch(() => {});
+      // An opening that failed leaves the page before it in the store.
+      if (pageState.pageOpening && loading === pageState.pageLoading) break;
+    }
+    flushDrafts();
+    const takenBack = [...sentPages.values()].filter(({ entry, raw }) => raw !== null && siteState.siteDraft.pages.some((p) => p.id === entry.id)).map(({ entry }) => entry);
+    const undone = [...takenBack, ...removed].filter(({ id }) => !before.has(id) && !standsOpen(id) && localStorage.getItem(`urd-draft-${id}`) === null);
+    if (!undone.length) return before;
+    for (const entry of undone) before.set(entry.id, await pageState.readPageFile(entry));
+  }
+}
+
+/** The page as it stands where it may have been changed since it went, or null where its stored draft is the one that went. */
+function pageSince(id, { out, raw, blank }, before) {
+  // A blank page made for the publish is the page, until the owner changes the one that stands open.
+  if (standsOpen(id)) return blank && !pageState.store.hasDraft() ? copyJSON(out) : copyJSON(pageState.store.data);
+  const text = localStorage.getItem(`urd-draft-${id}`);
+  if (text === raw) return null;
+  if (text === null) return before.get(id) ?? null;
+  try {
+    return liftPageFile(JSON.parse(text), siteState.siteStore.data);
+  } catch {
+    return null;
+  }
+}
+
+/** The open page as one that is not live: kept against a blank page as the server answers, so no save takes its draft away. */
+function standNew(entry, page) {
+  const blank = pageState.blankPage(entry);
+  pageState.store = createDraftStore(`urd-draft-${entry.id}`, () => blank, shellState.draftSaveError);
+  // In memory too, where a full storage kept the draft from being written.
+  pageState.store.replace(page);
+}
+
+/** A page whose file was deleted: its content is kept for an undo of the deletion, and is its draft where the page is back already. */
+function keepRemoved(entry, before) {
+  const { id } = entry;
+  const key = `urd-draft-${id}`;
+  pageState.pendingPublished.delete(id);
+  const open = standsOpen(id);
+  const page = open ? copyJSON(pageState.store.data) : before.get(id);
+  const text = page ? JSON.stringify(page) : localStorage.getItem(key);
+  if (!text) return;
+  const back = siteState.siteDraft.pages.some((p) => p.id === id);
+  // The draft goes first, so the storage has room for what is kept of it.
+  if (!back) dropDraft(key);
+  keepRemovedPage(id, text);
+  if (back) shellState.writeDraftKey(key, text);
+  if (open) standNew(entry, page);
+}
+
+/** A page whose file went: that is its published state, and a change made since its draft; a new page keeps its draft until the deploy, marked with what went. */
+function landPage(id, page, isNew, before, paths) {
+  const key = `urd-draft-${id}`;
+  const open = standsOpen(id);
+  const now = pageSince(id, page, before);
+  if (now) materializeImages(now, paths);
+  const went = JSON.stringify(page.out);
+  if (isNew) {
+    // A draft still as it went is its own mark.
+    const kept = now ?? (page.raw === null && !page.blank ? page.out : null);
+    if (kept) shellState.writeDraftKey(key, JSON.stringify(kept));
+    if (open) {
+      // A blank page opened since has a section of its own, which the canvas changes for the one that went.
+      const redraw = JSON.stringify(now.sections) !== JSON.stringify(pageState.store.data.sections) && page.blank;
+      standNew(page.entry, now);
+      if (redraw) previewState.bridge?.sendPage(id, pageState.store.data);
+    }
+    pageState.markPending(id, kept ? went : page.raw ?? '');
+  } else if (open) {
+    pageState.store = storeAfterPublish(key, page.out, now, shellState.draftSaveError);
+  } else if (now && JSON.stringify(now) !== went) {
+    shellState.writeDraftKey(key, JSON.stringify(now));
+  } else {
+    localStorage.removeItem(key);
   }
 }
 
@@ -364,12 +466,13 @@ async function publishOnce({ parts = null } = {}) {
   }
   // What goes: a part named, or every part; the pages and collections not live yet that stay behind, and the parts that wait still.
   const want = (name) => !parts || parts.has(name);
+  const readAt = Date.now();
   if (!parts) historyState.publishReads();
   const left = parts ? keptNotLive(parts, notLiveNow()) : { pages: [], collections: [] };
   const notLiveIds = stillNotLive(readNotLive(), siteState.site.pages);
   const keptParts = parts ? historyState.unpublished.map(partName).filter((name) => !parts.has(name)) : [];
   // The saved copies this publish makes stale, read while the drafts still stand: those of the parts that go.
-  const staleSaves = savedState.staleOnPublish().filter((name) => want(name));
+  const staleSaves = savedState.staleOnPublish().filter(({ name }) => want(name));
   const files = [];
   const publishedTitles = [];
   const draftKeys = [];
@@ -382,8 +485,8 @@ async function publishOnce({ parts = null } = {}) {
   // The committed files the editor reads in place of the server's until the deploy serves them.
   const committed = [];
 
-  /** The pages whose file this publish sends. */
-  const sentPages = new Set();
+  /** The pages whose file this publish sends, by id: the file's content, and the stored draft it was read from, null for none. */
+  const sentPages = new Map();
   // Every page with a draft that goes, not just the open one; a page committed and waiting for its deploy goes again only with an edit made since.
   for (const entry of siteState.siteDraft.pages) {
     if (!want(`page-${entry.id}`) || (pageState.pendingPublished.has(entry.id) && !pageState.pendingChanged(entry.id))) continue;
@@ -391,11 +494,11 @@ async function publishOnce({ parts = null } = {}) {
     // Not live: committed and waiting for its deploy, marked as gone out hidden before its file, or not on the live site at all.
     const marked = notLiveIds.has(entry.id) && !pageState.pendingPublished.has(entry.id);
     const isNew = pageState.pendingPublished.has(entry.id) || marked || !siteState.site.pages.some((p) => p.id === entry.id);
+    const raw = localStorage.getItem(key);
     let page = null;
     if (entry.id === pageState.pageId && (pageState.store.hasDraft() || isNew)) {
       page = pageState.store.data;
     } else if (entry.id !== pageState.pageId) {
-      const raw = localStorage.getItem(key);
       if (raw) {
         try {
           page = liftPageFile(JSON.parse(raw), siteState.siteStore.data);
@@ -408,14 +511,16 @@ async function publishOnce({ parts = null } = {}) {
       continue;
     }
     // A new page always goes with a page file, a blank one where its draft is missing.
-    if (!page && isNew) page = pageState.blankPage(entry);
+    const blank = !page;
+    if (blank && isNew) page = pageState.blankPage(entry);
     if (!page) continue;
     // A copy is materialised, the draft in memory untouched until the commit is in.
-    const out = JSON.parse(JSON.stringify(page));
+    const out = copyJSON(page);
     // Unpublished images become their own files in media/ in the same commit.
     files.push(...materializeImages(out));
     files.push({ path: entry.file, content: JSON.stringify(out, null, 2) + '\n', encoding: 'utf-8' });
-    sentPages.add(entry.id);
+    sentPages.set(entry.id, { entry, out, raw, blank });
+    onItsWay.set(key, out);
     publishedTitles.push(entry.title);
     const notOnPhone = pageState.phoneUnchecked(entry.id, out.sections);
     if (notOnPhone.length) unchecked.push({ id: entry.id, title: entry.title, sections: notOnPhone });
@@ -424,21 +529,19 @@ async function publishOnce({ parts = null } = {}) {
     if (open && open.own + open.contact) unfilled.push({ title: entry.title, ...open });
     // A new page keeps its draft as the source until its deploy is served.
     if (isNew) newPageIds.push(entry.id);
-    else {
-      draftKeys.push(key);
-      committed.push([entry.file, out]);
-    }
+    // A page back after a publish deleted it is read as it goes, and not as deleted.
+    if (!isNew || pageState.held.has(entry.file)) committed.push([entry.file, out]);
   }
 
   // Pages that wait and do not go though every part was to: their stored draft cannot be read.
   const pagesWait = historyState.unpublished.some((part) => part.kind === 'page' && !sentPages.has(part.id));
 
   // The site settings as they go out, each page not live yet that stays behind marked hidden; they go with a page whose entry went out hidden.
-  const siteGoes = want('site') || [...sentPages].some((id) => notLiveIds.has(id));
+  const siteGoes = want('site') || [...sentPages.keys()].some((id) => notLiveIds.has(id));
   let siteOut = null;
   if (siteGoes && siteState.siteStore.hasDraft()) {
     // A copy here too, the draft in memory untouched until the commit is in.
-    siteOut = outSite(JSON.parse(JSON.stringify(siteState.siteDraft)), left.pages);
+    siteOut = outSite(copyJSON(siteState.siteDraft), left.pages);
     files.push(...materializeSiteImages(siteOut));
     files.push({ path: 'content/site.json', content: JSON.stringify(siteOut, null, 2) + '\n', encoding: 'utf-8' });
     committed.push(['content/site.json', siteOut]);
@@ -459,16 +562,20 @@ async function publishOnce({ parts = null } = {}) {
   }
 
   // The site the commit stands on: the settings as they go out, else the draft where they go, else the live ones.
-  const siteGoing = siteOut ?? (siteGoes ? siteState.siteDraft : siteState.site);
+  const siteGoing = siteOut ?? copyJSON(siteGoes ? siteState.siteDraft : siteState.site);
 
   // Collections: the changed files, the index and the deletions; while the index could not be read, nothing of them is written or deleted.
   const changedCollections = collectionsState.collectionsUnavailable ? [] : Object.entries(collectionsState.collectionStores).filter(([id, st]) => st.hasDraft() && want(`collection-${id}`));
   // The collections' list, its deletes and the legacy index go with the list's own part.
   const indexGoes = want('collections');
   let indexOut = null;
+  /** The collections that go, by id, and every collection as the publish was read. */
+  const sentCollections = new Map();
+  const listedCollections = [...collectionsState.collectionIds];
   if (!collectionsState.collectionsUnavailable && (changedCollections.length || (indexGoes && (indexPending(collectionsState.collectionsIndexStore?.hasDraft() ?? false, collectionsState.legacyIndexIds) || collectionsState.legacyIndexIds !== null)))) {
     for (const [id, st] of changedCollections) {
-      const out = JSON.parse(JSON.stringify(st.data));
+      const out = copyJSON(st.data);
+      sentCollections.set(id, out);
       for (const entry of out.entries) materializeEntryImages(entry, files, collectionsState.plainTitle(entry.title));
       files.push({ path: `content/samlinger/${id}.json`, content: JSON.stringify(out, null, 2) + '\n', encoding: 'utf-8' });
       // A dated collection gets its RSS feed in the same publish, its addresses from the admin's origin.
@@ -494,15 +601,16 @@ async function publishOnce({ parts = null } = {}) {
       }
       draftKeys.push(`urd-draft-collection-${id}`, `urd-draft-samling-${id}`);
     }
+    const index = copyJSON(collectionsState.collectionsIndexStore?.data ?? null);
     const plan = planIndexPublish({
-      ids: collectionsState.collectionIds,
+      ids: listedCollections,
       hasDraft: collectionsState.collectionsIndexStore?.hasDraft() ?? false,
       published: (await fetchIndex(INDEX_PATH))?.samlinger ?? null,
       legacy: collectionsState.legacyIndexIds,
     });
     if (indexGoes && plan.writeIndex) {
       // The list as it goes out: without a new collection that stays behind.
-      indexOut = JSON.parse(JSON.stringify(collectionsState.collectionsIndexStore.data));
+      indexOut = index;
       indexOut.samlinger = (indexOut.samlinger ?? []).filter((id) => !left.collections.includes(id));
       files.push({ path: INDEX_PATH, content: JSON.stringify(indexOut, null, 2) + '\n', encoding: 'utf-8' });
       draftKeys.push(INDEX_DRAFT_KEY);
@@ -520,18 +628,20 @@ async function publishOnce({ parts = null } = {}) {
 
   // The templates go as their files in content/maler/ and their index, their images materialised.
   const templatesGo = want('templates');
+  const sentTemplates = new Map();
+  let templatesOut = null;
   const changedTemplates = templatesGo ? Object.entries(templatesState.templateStores).filter(([, st]) => st.hasDraft()) : [];
   if (templatesGo && (changedTemplates.length || templatesState.templatesIndexStore?.hasDraft())) {
     for (const [id, st] of changedTemplates) {
-      const out = JSON.parse(JSON.stringify(st.data));
-      if (out.section) materializeSection(out.section, files);
-      for (const block of out.blocks ?? []) materializeBlockImages(block, files);
-      for (const section of out.page?.sections ?? []) materializeSection(section, files);
+      const out = copyJSON(st.data);
+      materializeTemplate(out, files);
+      sentTemplates.set(id, out);
       files.push({ path: `content/maler/${id}.json`, content: JSON.stringify(out, null, 2) + '\n', encoding: 'utf-8' });
       draftKeys.push(`urd-draft-template-${id}`, `urd-draft-mal-${id}`);
     }
     if (templatesState.templatesIndexStore?.hasDraft()) {
-      files.push({ path: 'content/maler.json', content: JSON.stringify(templatesState.templatesIndexStore.data, null, 2) + '\n', encoding: 'utf-8' });
+      templatesOut = copyJSON(templatesState.templatesIndexStore.data);
+      files.push({ path: 'content/maler.json', content: JSON.stringify(templatesOut, null, 2) + '\n', encoding: 'utf-8' });
       draftKeys.push('urd-draft-templates', 'urd-draft-maler');
       // A template taken off the index is deleted, unless the same publish creates it.
       let publishedIndex = { maler: [] };
@@ -541,15 +651,17 @@ async function publishOnce({ parts = null } = {}) {
       const created = new Set(files.map((f) => f.path));
       for (const id of publishedIndex.maler ?? []) {
         const path = `content/maler/${id}.json`;
-        if (!templatesState.templateIds.includes(id) && !created.has(path)) files.push({ path, delete: true });
+        if (!templatesOut.maler?.includes(id) && !created.has(path)) files.push({ path, delete: true });
       }
     }
     publishedTitles.push(ta('publish.part.templates'));
   }
 
   // Plugin changes (enabled/disabled/added) are published as plugins.json, and a removed plugin's folder is deleted in the same commit.
+  let pluginsOut = null;
   if (want('plugins') && pluginsState.pluginsStore?.hasDraft()) {
     const { remove = [], ...index } = $state.snapshot(pluginsState.pluginsStore.data);
+    pluginsOut = { index, remove };
     files.push({ path: 'plugins/plugins.json', content: JSON.stringify(index, null, 2) + '\n', encoding: 'utf-8' });
     // A folder name the guard would refuse is left out, so it never stops the rest of the publish.
     for (const id of remove) if (/^[a-z0-9][a-z0-9-]*$/.test(id)) files.push({ path: `plugins/${id}`, delete: true });
@@ -559,9 +671,11 @@ async function publishOnce({ parts = null } = {}) {
 
   // The redirects (ADR-0015): the list and the host's file, the repository's `_redirects` read first; where it cannot be read, the list waits.
   let redirectsWait = false;
+  let redirectsOut = null;
   if (want('redirects') && redirectsState.redirectsStore?.hasDraft()) {
     if (await redirectsState.ensureHostFileKnown()) {
-      const list = { version: 1, rules: $state.snapshot(redirectsState.redirectsDraft.rules) };
+      redirectsOut = copyJSON(redirectsState.redirectsStore.data);
+      const list = { version: 1, rules: redirectsOut.rules };
       files.push({ path: 'content/redirects.json', content: JSON.stringify(list, null, 2) + '\n', encoding: 'utf-8' });
       files.push({ path: '_redirects', content: toHostFile(list.rules), encoding: 'utf-8' });
       draftKeys.push('urd-draft-redirects');
@@ -592,10 +706,12 @@ async function publishOnce({ parts = null } = {}) {
   const created = new Set(files.map((f) => f.path));
   // Deleted and moved pages, against the published site.json; a path the same commit creates is never deleted.
   const del = (path) => { if (!created.has(path)) files.push({ path, delete: true }); };
+  const removed = siteState.site.pages.filter((p) => !siteGoing.pages.some((q) => q.id === p.id));
   for (const p of siteState.site.pages) {
     const still = siteGoing.pages.find((q) => q.id === p.id);
     if (!still) {
       del(p.file);
+      if (!created.has(p.file)) committed.push([p.file, null]);
       if (p.path !== '/') del(`${p.path.slice(1)}/index.html`);
     } else if (still.path !== p.path && p.path !== '/') {
       del(`${p.path.slice(1)}/index.html`);
@@ -708,106 +824,87 @@ async function publishOnce({ parts = null } = {}) {
   }
 
   if (res?.ok) {
-    // A change made while the commit was on its way is written before the drafts that went are let go, so no store left waiting writes over them later.
-    flushDrafts();
-    // New HEAD = our commit: the conflict baseline moves forward, for what went; what stays here is as old as it was.
     const { sha } = await res.json().catch(() => ({}));
-    const went = new Set([...draftKeys, ...[...sentPages].map((id) => `urd-draft-${id}`)]);
+    // What stands now is set against what went: a change made while the commit was on its way still waits.
+    const before = await readUndone(sentPages, removed);
+    const paths = new Set(files.map((f) => f.path));
+    const deleted = new Set(files.filter((f) => f.delete).map((f) => f.path));
+    // New HEAD = our commit: the conflict baseline moves forward, for what went; what stays here is as old as it was.
+    const went = new Set([...draftKeys, ...[...sentPages.keys()].map((id) => `urd-draft-${id}`)]);
     updaterState.publishedAs(sha, [...new Set([...storedDrafts(), ...heldStores().map((store) => store.key)])].filter((key) => !went.has(key)), [...went]);
     setMoves([]);
-    // The materialised paths written into memory for the parts that went.
-    if (sentPages.has(pageState.pageId)) materializeImages(pageState.store.data);
-    // The drafts that went are the published state: their data stays in memory and their keys go.
     for (const key of draftKeys) localStorage.removeItem(key);
     // The pages that went count as checked on the phone as they went (lib/phone-check.js).
     for (const [id, sections] of goneOut) pageState.phoneChecked(id, sections);
-    // Each store that went takes what went out as its baseline; a store kept back keeps its own.
+    // Each store that went takes what went out as its baseline, and the paths of the pictures that went; a store kept back keeps its own.
     if (siteOut) {
-      materializeSiteImages(siteState.siteDraft);
       // The draft keeps a page left behind shown, and stands as a draft where it differs from the settings as they went out.
-      const draft = JSON.parse(JSON.stringify(siteState.siteDraft));
+      const draft = copyJSON(siteState.siteDraft);
+      materializeSiteImages(draft, paths);
       siteState.site = siteOut;
-      siteState.siteStore = createDraftStore('urd-draft-site', () => siteState.site, shellState.draftSaveError);
-      siteState.siteStore.replace(draft);
-      siteState.siteStore.save();
+      siteState.siteStore = storeAfterPublish('urd-draft-site', siteOut, draft, shellState.draftSaveError);
       siteState.linkSiteDraft();
     }
-    if (files.some((f) => f.path === 'content/redirects.json')) redirectsState.adoptPublished();
-    if (pluginsState.pluginsStore && want('plugins')) {
-      // The published index: the removals are done, and are not carried into the next draft.
-      const { remove: _done, ...publishedPlugins } = JSON.parse(JSON.stringify(pluginsState.pluginsStore.data));
-      pluginsState.pluginsStore = createDraftStore('urd-draft-plugins', () => publishedPlugins, shellState.draftSaveError);
+    if (redirectsOut) redirectsState.adoptPublished(redirectsOut);
+    if (pluginsOut) {
+      // The removals that went are done, and are not carried into the next draft.
+      const { remove = [], ...draft } = copyJSON(pluginsState.pluginsStore.data);
+      const since = remove.filter((id) => !pluginsOut.remove.includes(id));
+      pluginsState.pluginsStore = storeAfterPublish('urd-draft-plugins', pluginsOut.index, since.length ? { ...draft, remove: since } : draft, shellState.draftSaveError);
       pluginsState.syncPluginsView();
     }
     if (collectionsState.collectionsIndexStore) {
-      // Mirror the materialization into memory (the same deterministic paths the clones got).
-      for (const [, st] of changedCollections) {
-        for (const entry of st.data.entries) materializeEntryImages(entry, [], collectionsState.plainTitle(entry.title));
-      }
-      if (indexGoes) {
-        // The list as it went out; the draft keeps a collection left behind.
-        const draftIndex = JSON.parse(JSON.stringify(collectionsState.collectionsIndexStore.data));
-        const publishedIndex = indexOut ?? draftIndex;
-        collectionsState.collectionsIndexStore = createDraftStore(INDEX_DRAFT_KEY, () => publishedIndex, shellState.draftSaveError);
-        collectionsState.collectionsIndexStore.replace(draftIndex);
-        collectionsState.collectionsIndexStore.save();
-      }
-      if (files.some((f) => f.path === LEGACY_INDEX_PATH)) {
+      // The list as it went out; the draft keeps a collection left behind.
+      if (indexOut) collectionsState.collectionsIndexStore = storeAfterPublish(INDEX_DRAFT_KEY, indexOut, copyJSON(collectionsState.collectionsIndexStore.data), shellState.draftSaveError);
+      if (paths.has(LEGACY_INDEX_PATH)) {
         collectionsState.legacyIndexIds = null;
         try { localStorage.setItem(LEGACY_DELETED_KEY, '1'); } catch { /* without the marker, a reload before the deploy merges the legacy index again */ }
       }
-      // The collections that went are published as they stand; with the list, one taken off it is gone.
-      const published = Object.fromEntries(Object.entries(collectionsState.publishedCollections)
-        .filter(([id]) => !indexGoes || collectionsState.collectionIds.includes(id)));
-      for (const id of parts ? changedCollections.map(([id]) => id) : collectionsState.collectionIds) {
+      // With the list, a collection taken off it is gone.
+      collectionsState.publishedCollections = {
+        ...Object.fromEntries(Object.entries(collectionsState.publishedCollections).filter(([id]) => !indexGoes || listedCollections.includes(id))),
+        ...Object.fromEntries(sentCollections),
+      };
+      for (const [id, out] of sentCollections) {
+        // A collection deleted since has no store.
         if (!collectionsState.collectionStores[id]) continue;
-        const publishedCollection = JSON.parse(JSON.stringify(collectionsState.collectionStores[id].data));
-        published[id] = publishedCollection;
-        collectionsState.collectionStores[id] = createDraftStore(`urd-draft-collection-${id}`, () => publishedCollection, shellState.draftSaveError, `urd-draft-samling-${id}`);
+        const now = copyJSON(collectionsState.collectionStores[id].data);
+        for (const entry of now.entries) materializeEntryImages(entry, paths, collectionsState.plainTitle(entry.title));
+        collectionsState.collectionStores[id] = storeAfterPublish(`urd-draft-collection-${id}`, out, now, shellState.draftSaveError, `urd-draft-samling-${id}`);
       }
-      collectionsState.publishedCollections = published;
+      // One deleted by the publish and brought back since is a new one, which goes with its file.
+      for (const [id, store] of Object.entries(collectionsState.collectionStores)) {
+        if (deleted.has(`content/samlinger/${id}.json`)) collectionsState.collectionStores[id] = storeAfterPublish(`urd-draft-collection-${id}`, null, copyJSON(store.data), shellState.draftSaveError);
+      }
       collectionsState.syncCollectionsView();
     }
     if (templatesState.templatesIndexStore && templatesGo) {
-      // Mirror the materialization into memory (the same deterministic paths the clones got).
-      for (const st of Object.values(templatesState.templateStores)) {
-        if (st.data?.section) materializeSection(st.data.section, []);
-        for (const block of st.data?.blocks ?? []) materializeBlockImages(block, []);
-        for (const section of st.data?.page?.sections ?? []) materializeSection(section, []);
+      if (templatesOut) {
+        templatesState.templatesIndexStore = storeAfterPublish('urd-draft-templates', templatesOut, copyJSON(templatesState.templatesIndexStore.data), shellState.draftSaveError, 'urd-draft-maler');
       }
-      const publishedTemplateIndex = JSON.parse(JSON.stringify(templatesState.templatesIndexStore.data));
-      templatesState.templatesIndexStore = createDraftStore('urd-draft-templates', () => publishedTemplateIndex, shellState.draftSaveError, 'urd-draft-maler');
-      templatesState.publishedTemplates = {};
-      for (const id of templatesState.templateIds) {
+      templatesState.publishedTemplates = {
+        ...Object.fromEntries(Object.entries(templatesState.publishedTemplates).filter(([id]) => !templatesOut || templatesOut.maler?.includes(id))),
+        ...Object.fromEntries(sentTemplates),
+      };
+      for (const [id, out] of sentTemplates) {
         if (!templatesState.templateStores[id]) continue;
-        const publishedTemplate = JSON.parse(JSON.stringify(templatesState.templateStores[id].data));
-        templatesState.publishedTemplates[id] = publishedTemplate;
-        templatesState.templateStores[id] = createDraftStore(`urd-draft-template-${id}`, () => publishedTemplate, shellState.draftSaveError, `urd-draft-mal-${id}`);
+        const now = copyJSON(templatesState.templateStores[id].data);
+        materializeTemplate(now, paths);
+        templatesState.templateStores[id] = storeAfterPublish(`urd-draft-template-${id}`, out, now, shellState.draftSaveError, `urd-draft-mal-${id}`);
+      }
+      for (const [id, store] of Object.entries(templatesState.templateStores)) {
+        if (deleted.has(`content/maler/${id}.json`)) templatesState.templateStores[id] = storeAfterPublish(`urd-draft-template-${id}`, null, copyJSON(store.data), shellState.draftSaveError);
       }
       templatesState.pushTemplatesToPreview();
     }
     siteState.grid = { snap: true, ...siteState.siteDraft.grid };
-    if (sentPages.has(pageState.pageId)) {
-      const pageSnap = JSON.parse(JSON.stringify(pageState.store.data));
-      const key = `urd-draft-${pageState.pageId}`;
-      if (newPageIds.includes(pageState.pageId)) {
-        // New page: the draft is the source until the deploy finishes, kept against a blank page as the server still answers, so no save takes it away.
-        shellState.writeDraftKey(key, JSON.stringify(pageSnap));
-        const blank = pageState.blankPage(pageState.pageEntry());
-        pageState.store = createDraftStore(key, () => blank, shellState.draftSaveError);
-        // The page as it went stays in memory, also where a full storage kept the key from being written.
-        pageState.store.replace(pageSnap);
-      } else {
-        pageState.store = createDraftStore(key, () => pageSnap, shellState.draftSaveError);
-      }
-    }
-    // A new page waits for its deploy holding its draft as it went, so an edit since counts as a change.
-    for (const id of newPageIds) pageState.markPending(id, id === pageState.pageId ? JSON.stringify(pageState.store.data) : (localStorage.getItem(`urd-draft-${id}`) ?? ''));
+    for (const [id, page] of sentPages) landPage(id, page, newPageIds.includes(id), before, paths);
+    for (const entry of removed) keepRemoved(entry, before);
     // A page whose file went is live; one not live yet left behind while the site settings went out stands hidden in them, and is marked not live until its file goes.
     const notLive = new Set([...notLiveIds].filter((id) => !sentPages.has(id) && siteState.siteDraft.pages.some((p) => p.id === id)));
     if (siteOut) for (const id of left.pages) notLive.add(id);
     writeNotLive(notLive);
-    historyState.markPublished(parts ? [...parts, ...(siteOut ? ['site'] : [])] : null, !parts && !pagesWait && !redirectsWait);
+    historyState.markPublished(parts ? [...parts, ...(siteOut ? ['site'] : [])] : null, { whole: !parts && !pagesWait && !redirectsWait, readAt });
     historyState.updateDirty();
     void (async () => {
       await savedState.afterPublish(staleSaves);
@@ -822,6 +919,7 @@ async function publishOnce({ parts = null } = {}) {
     void updaterState.loadHistory();
     sayPublish(ta('status.published'), 'busy');
     updaterState.awaitPublishDeploy(files, () => pageState.held.release(wave));
+    return true;
   } else if (res?.status === 401) {
     const data = await res.json().catch(() => null);
     sayPublish(data?.code === 'loginExpired'

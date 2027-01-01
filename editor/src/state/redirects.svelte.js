@@ -2,7 +2,7 @@
  * The site's redirects (content/redirects.json, ADR-0015): the list as a draft of its own, the Redirects dialog's open flag, and the writes.
  */
 import { ta } from '$engine/i18n.js';
-import { createDraftStore } from '../lib/draftStore.js';
+import { createDraftStore, storeAfterPublish } from '../lib/draftStore.js';
 import { parseHostFile, isUrdHostFile, mergeRules } from '../lib/redirects-model.js';
 import { historyState } from './history.svelte.js';
 import { shellState } from './shell.svelte.js';
@@ -119,11 +119,9 @@ function restoreRedirects(data) {
   redirectsStore.save();
 }
 
-/** After a publish: the list as it went out is the published state. */
-function adoptPublished() {
-  if (!redirectsStore) return;
-  const published = JSON.parse(JSON.stringify(redirectsStore.data));
-  redirectsStore = createDraftStore(DRAFT_KEY, () => published, shellState.draftSaveError);
+/** After a publish: the list as it went out is the published state, and a change made since is its draft. */
+function adoptPublished(went) {
+  redirectsStore = storeAfterPublish(DRAFT_KEY, went, JSON.parse(JSON.stringify(redirectsStore.data)), shellState.draftSaveError);
   linkRedirects();
   hostFileKnown = true;
   unkeptLines = 0;

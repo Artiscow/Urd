@@ -2,6 +2,17 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.124): a change made during a publish
+
+On a published site, in any window:
+
+- [ ] Press «Publish now» and change a word on the page before the publish has gone through: «Publish» still shows one change waiting, and the word goes out with the next publish
+- [ ] The same, and open another page before the publish has gone through, then go back: the word stands there, and it waits to go out
+- [ ] Press «Publish now» and change a colour in the theme, an entry in a collection and a redirect before it has gone through: all three wait for the next publish
+- [ ] Press «Publish now» and undo the last change before the publish has gone through: what was sent is live, and the undo waits to go out
+- [ ] Delete a page, press «Publish now» and undo the deletion before the publish has gone through: the page and «Site settings» wait, and the next publish puts the page back with everything on it. The same with the undo after the publish has gone through, and with a collection
+- [ ] Publish without changing anything meanwhile: nothing waits, and «Published» stands over the newest change in «Latest changes»
+
 ### Test batch (0.7.0.123): nine bug fixes
 
 On a computer:

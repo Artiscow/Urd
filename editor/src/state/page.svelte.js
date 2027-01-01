@@ -1640,9 +1640,9 @@ async function selectPage(id, { keepHistory = false } = {}) {
   pageLoading = (async () => {
     const entry = pageEntry();
     // A page not yet on the server answers 404 or with HTML, so a blank page is the baseline, and a stored draft wins.
-    const committed = held.get(entry.file);
-    let published = committed;
-    if (!published) {
+    const committed = held.has(entry.file);
+    let published = held.get(entry.file);
+    if (!committed) {
       try {
         const res = await fetch(`/${entry.file}`);
         // An older page file is lifted to the current format before editing, and so is a stored draft below.
@@ -1667,7 +1667,7 @@ async function selectPage(id, { keepHistory = false } = {}) {
     store.replace(liftPageFile(store.data, siteState.siteStore.data));
     // Written at once, so the stored draft says whether the page as lifted differs from the published one.
     store.saveNow();
-    updaterState.readNow(store.key, store.hasDraft(), Boolean(committed));
+    updaterState.readNow(store.key, store.hasDraft(), committed);
     // The phone check's baseline, where this browser has none for the page or holds no change of it: the page as published (lib/phone-check.js).
     if (!phoneBases()[id] || !store.hasDraft()) phoneChecked(id, published.sections);
     storePage = id;
@@ -1697,7 +1697,9 @@ async function readPageDraft(entry) {
 async function settleDraft(id) {
   const entry = siteState.siteDraft.pages.find((p) => p.id === id);
   if (!entry) return;
-  const published = await readPagePublished(entry);
+  const read = await readPagePublished(entry);
+  // A publish that landed meanwhile holds the file as it went.
+  const published = held.has(entry.file) ? held.get(entry.file) : read;
   // A change that waits to be written is part of the draft.
   flushDrafts();
   if (id === pageId || localStorage.getItem(`urd-draft-${id}`) !== JSON.stringify(published)) return;
@@ -1705,16 +1707,18 @@ async function settleDraft(id) {
   historyState.updateDirty();
 }
 
-/** Another page as the site has it: the file a publish holds, else the published one, else blank. */
-async function readPagePublished(entry) {
-  const committed = held.get(entry.file);
-  if (committed) return committed;
+/** A page's file as the site has it: the one a publish holds, else the published one; null where there is none to read. */
+async function readPageFile(entry) {
+  if (held.has(entry.file)) return held.get(entry.file);
   try {
     const res = await fetch(`/${entry.file}`);
     if (res.ok) return liftPageFile(await res.json(), siteState.siteStore.data);
   } catch { /* unpublished page without a draft */ }
-  return blankPage(entry);
+  return null;
 }
+
+/** Another page as the site has it, else blank. */
+const readPagePublished = async (entry) => (await readPageFile(entry)) ?? blankPage(entry);
 
 /**
  * «Test the payment»: the checkout page in a new tab as the draft view (`?draft=1`); an empty basket gets the first published product with a price.
@@ -2067,6 +2071,7 @@ export const pageState = {
   settleDraft,
   keepAddress,
   readPageDraft,
+  readPageFile,
   readPagePublished,
   checkoutPage,
   openPageWith,

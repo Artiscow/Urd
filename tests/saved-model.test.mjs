@@ -138,7 +138,7 @@ test('a save asks before writing over a part saved elsewhere since; a publish ma
     { part: 'page-hjem', draft: true, elsewhere: null },
     { part: 'page-gone', draft: false, elsewhere: null },
   ];
-  assert.deepEqual(publishedSaves(rows, { ...saved, 'page-gone': { hash: 'G' } }), ['page-hjem']);
+  assert.deepEqual(publishedSaves(rows), ['page-hjem']);
 });
 
 test('a new page never takes an id whose draft is another part\'s, the old Norwegian names among them', () => {

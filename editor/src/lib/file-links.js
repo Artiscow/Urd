@@ -70,7 +70,7 @@ export function siteFiles(...values) {
 /**
  * Writes the PDFs held under `href` and `url` in a value to the commit's files, once per path, and sets each address to its path, in place.
  * @param {unknown} value A page, a section, a block's props, the site or a collection entry
- * @param {Array<{path: string, content: string, encoding: string}>} files The commit's files, added to
+ * @param {Array<{path: string, content: string, encoding: string}>|Set<string>} files The commit's files, added to, or the paths a publish sent, the only ones then set
  */
 export function publishHeldFiles(value, files) {
   if (Array.isArray(value)) {
@@ -86,7 +86,9 @@ export function publishHeldFiles(value, files) {
     }
     const base64 = item.split(',', 2)[1] ?? '';
     const path = mediaPath(name, base64, item);
-    if (!files.some((file) => file.path === path)) files.push({ path, content: base64, encoding: 'base64' });
+    if (files instanceof Set) {
+      if (!files.has(path)) continue;
+    } else if (!files.some((file) => file.path === path)) files.push({ path, content: base64, encoding: 'base64' });
     value[key] = `/${path}`;
   }
 }

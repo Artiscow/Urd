@@ -107,8 +107,8 @@ test('the draft view reads the drafts under the keys the editor writes them unde
   /** The key forms a source writes, an id in a key written as <id>. */
   const forms = (src, re) => new Set([...src.matchAll(re)].map((m) => m[2].replace(/\$\{[^}]+\}/g, '<id>')));
   const publish = source('publish.svelte.js');
-  const stores = forms(publish, /createDraftStore\(\s*(['`])(urd-[^'`]+)\1/g);
-  const pageKeys = forms(publish, /const key = (`)(urd-[^`]+)`;\s*if \(newPageIds\.includes\(pageState\.pageId\)\)/g);
+  const stores = forms(publish, /(?:createDraftStore|storeAfterPublish)\(\s*(['`])(urd-[^'`]+)\1/g);
+  const pageKeys = forms(publish, /function landPage\([^)]*\) \{\s*const key = (`)(urd-[^`]+)`;/g);
   const handed = forms(source('saved.svelte.js'), /localStorage\.setItem\((`)(urd-look-[^`]+)`/g);
   const KEYS = { site: 'urd-draft-site', page: 'urd-draft-<id>', collection: 'urd-draft-collection-<id>', look: 'urd-look-<id>' };
   assert.ok(stores.has(KEYS.site), 'publish.svelte.js keeps the site\'s draft under urd-draft-site');

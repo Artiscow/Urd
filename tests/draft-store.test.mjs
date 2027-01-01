@@ -268,15 +268,17 @@ test('a collection or template not yet published is held to the baseline null, n
   // Every store the editor makes for a collection or a template, by the baseline it is given.
   const made = [];
   for (const file of ['state/collections.svelte.js', 'state/templates.svelte.js', 'state/history.svelte.js', 'state/publish.svelte.js']) {
-    for (const [, key, loader] of editorFile(file).matchAll(/createDraftStore\(`(urd-draft-(?:collection|template)-)\$\{id\}`, \(\) => ([^,]+), /g)) made.push(`${file} ${key} ${loader}`);
+    for (const [, key, loader] of editorFile(file).matchAll(/(?:createDraftStore|storeAfterPublish)\(`(urd-draft-(?:collection|template)-)\$\{id\}`, (?:\(\) => )?([^,]+), /g)) made.push(`${file} ${key} ${loader}`);
   }
   assert.deepEqual(made.sort(), [
     'state/collections.svelte.js urd-draft-collection- null',
     'state/collections.svelte.js urd-draft-collection- published',
     'state/history.svelte.js urd-draft-collection- baseline',
     'state/history.svelte.js urd-draft-template- templatesState.publishedTemplates[id] ?? null',
-    'state/publish.svelte.js urd-draft-collection- publishedCollection',
-    'state/publish.svelte.js urd-draft-template- publishedTemplate',
+    'state/publish.svelte.js urd-draft-collection- null',
+    'state/publish.svelte.js urd-draft-collection- out',
+    'state/publish.svelte.js urd-draft-template- null',
+    'state/publish.svelte.js urd-draft-template- out',
     'state/templates.svelte.js urd-draft-template- null',
     'state/templates.svelte.js urd-draft-template- published',
   ]);

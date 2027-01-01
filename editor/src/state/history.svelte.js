@@ -13,6 +13,7 @@ import { createMediaTable } from '../lib/history-media.js';
 import { indexPending } from '../lib/collection-index.js';
 import { unpublishedParts } from '../lib/unpublished.js';
 import { outSite } from '../lib/publish-pick.js';
+import { forgetRemovedPages, keepRemovedPage, removedPages } from '../lib/removed-pages.js';
 import { readNotLive, stillNotLive } from '../lib/not-live.js';
 import { partName } from '../lib/saved-model.js';
 import { keysIn } from '../lib/publish-base.js';
@@ -74,9 +75,9 @@ function dropPublishedLine() {
 /**
  * A publish went out: of everything, or of the parts named, so a part kept back still lists the steps made on it before.
  * @param {string[]|null} [parts]
- * @param {boolean} [whole] Whether nothing that waited stayed behind: the publish then has the line in the list of changes
+ * @param {{whole?: boolean, readAt?: number}} [opts] `whole`: nothing that waited stayed behind, so it has the line in the list of changes; `readAt`: when the drafts were read, in ms
  */
-function markPublished(parts = null, whole = !parts) {
+function markPublished(parts = null, { whole = !parts, readAt = Date.now() } = {}) {
   const now = Date.now();
   if (whole) {
     const landed = ({ going }) => ({ published: going && { at: now, over: going.over }, going: null });
@@ -86,7 +87,7 @@ function markPublished(parts = null, whole = !parts) {
     scheduleKeep();
   }
   if (!parts) {
-    publishedAt = now;
+    publishedAt = readAt;
     publishedParts = {};
     localStorage.setItem('urd-published-at', String(publishedAt));
     localStorage.removeItem('urd-published-at-parts');
@@ -94,7 +95,7 @@ function markPublished(parts = null, whole = !parts) {
   }
   // The times of the parts still waiting are kept, the rest pruned, so a part gone (a deleted page) leaves no time behind.
   const waiting = new Set(unpublished.map(partName));
-  publishedParts = { ...Object.fromEntries(Object.entries(publishedParts).filter(([name]) => waiting.has(name))), ...Object.fromEntries([...parts].map((name) => [name, now])) };
+  publishedParts = { ...Object.fromEntries(Object.entries(publishedParts).filter(([name]) => waiting.has(name))), ...Object.fromEntries([...parts].map((name) => [name, readAt])) };
   try {
     localStorage.setItem('urd-published-at-parts', JSON.stringify(publishedParts));
   } catch { /* the storage is full: the times hold for this session */ }
@@ -377,6 +378,7 @@ async function loadKept() {
     lines = { published: mark.published ?? null, going: null };
     stepsTick += 1;
   } finally {
+    if (!history.length && !redoStack.length) forgetRemovedPages();
     keptTaken = true;
     watchPresses(window);
     window.addEventListener('pagehide', keepOnLeave);
@@ -458,6 +460,7 @@ function startAnew() {
   redoAside = null;
   lines = linesAside = NO_LINES;
   lastHistoryKey = null;
+  forgetRemovedPages();
   stepsChanged();
 }
 
@@ -532,6 +535,18 @@ function restore(snap, endOn = null) {
   siteState.siteStore.replace(siteSnap);
   siteState.linkSiteDraft();
   siteState.siteStore.save();
+  // A page back after a publish deleted it has the content kept of it as its draft, and one gone again has none.
+  for (const [id, kept] of removedPages()) {
+    if (siteState.site.pages.some((p) => p.id === id)) continue;
+    const key = `urd-draft-${id}`;
+    const draft = localStorage.getItem(key);
+    if (siteState.siteDraft.pages.some((p) => p.id === id)) {
+      if (draft === null) shellState.writeDraftKey(key, kept);
+    } else if (draft !== null) {
+      dropDraft(key);
+      keepRemovedPage(id, draft);
+    }
+  }
   siteState.grid = { snap: true, ...siteState.siteDraft.grid };
   // The collections, templates, plugins and redirects are restored before the page switch below.
   restoreCollections(collectionsIndex, collections ?? {});

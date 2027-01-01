@@ -6,6 +6,7 @@ import { publishHeldFiles } from './file-links.js';
 
 /**
  * Turns a base64 data URL in obj[field] into a media file, in place; an SVG that can run something (svgProblem) is never written, and stays a data address.
+ * @param {Array<object>|Set<string>} files The commit's files, added to, or the paths a publish sent, the only ones then set
  */
 export function materializeField(obj, field, name, files) {
   const src = obj?.[field];
@@ -13,7 +14,8 @@ export function materializeField(obj, field, name, files) {
   if (src.startsWith('data:image/svg+xml') && svgProblem(svgDataText(src) ?? '') !== null) return;
   const base64 = src.split(',', 2)[1];
   const path = mediaPath(slugify(name || 'image'), base64, src);
-  files.push({ path, content: base64, encoding: 'base64' });
+  if (!(files instanceof Set)) files.push({ path, content: base64, encoding: 'base64' });
+  else if (!files.has(path)) return;
   obj[field] = `/${path}`;
 }
 
@@ -67,8 +69,8 @@ export function materializeSection(section, files) {
   for (const block of section.blocks) materializeBlockImages(block, files);
 }
 
-export function materializeImages(page) {
-  const files = [];
+/** A page's images and PDFs, its sharing image among them. */
+export function materializeImages(page, files = []) {
   // The sharing image (meta.og.image) is materialized like the block images, and its kept original beside it.
   if (page.meta?.og) materializeField(page.meta.og, 'image', 'share', files);
   if (page.meta?.og?.imageSource) materializeField(page.meta.og.imageSource, 'src', 'share-original', files);
@@ -77,8 +79,7 @@ export function materializeImages(page) {
 }
 
 /** Logo uploads in the site draft (nav.logo) are materialized the same way. */
-export function materializeSiteImages(site) {
-  const files = [];
+export function materializeSiteImages(site, files = []) {
   const logo = site.nav?.logo;
   if (logo?.type === 'image') materializeField(logo, 'value', 'logo', files);
   if (logo?.type === 'both') materializeField(logo, 'image', 'logo', files);

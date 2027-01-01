@@ -9,6 +9,8 @@ let timer = 0;
 let firstAt = 0;
 const QUIET_MS = 250;
 const LONGEST_MS = 2000;
+/** What a publish on its way sent, by draft key: what is measured meanwhile goes into it as into the baseline (amendBaseline). */
+export const onItsWay = new Map();
 /** Told once waiting writes have gone out, so the marks of what waits to be published follow what was written. */
 const writtenListeners = new Set();
 /** Told the key of a draft that is gone: discarded, deleted, or back at the published state. */
@@ -152,6 +154,7 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
       const base = JSON.parse(baseline);
       fn(base);
       baseline = JSON.stringify(base);
+      if (onItsWay.has(key)) fn(onItsWay.get(key));
     },
     /** The published state the draft is compared against, as a fresh object. */
     published() {
@@ -162,6 +165,21 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
       return held || due || localStorage.getItem(key) !== null;
     },
   };
+  return store;
+}
+
+/**
+ * The store a part goes on with once its publish is in: what went is the published state, and a change made since is its draft.
+ * @param {string} key
+ * @param {object} went What the publish sent
+ * @param {object} data The part as it stands
+ * @param {(err: Error) => void} [onSaveError]
+ * @param {string} [legacyKey]
+ */
+export function storeAfterPublish(key, went, data, onSaveError, legacyKey) {
+  const store = createDraftStore(key, () => went, onSaveError, legacyKey);
+  store.replace(data);
+  store.saveNow();
   return store;
 }
 

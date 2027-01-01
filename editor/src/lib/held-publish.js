@@ -15,7 +15,7 @@ export function createHeld() {
   const files = new Map();
   let waves = 0;
   return {
-    /** Holds the committed data per path; returns the publish's number, which `release` takes. */
+    /** Holds the committed data per path, null for a deleted file; returns the publish's number, which `release` takes. */
     hold(entries) {
       const wave = ++waves;
       for (const [path, data] of entries) files.set(path, { wave, data: structuredClone(data) });
@@ -25,7 +25,7 @@ export function createHeld() {
     release(wave) {
       for (const [path, held] of files) if (held.wave === wave) files.delete(path);
     },
-    /** A copy of the held data, or null when the server is the source. */
+    /** A copy of the held data, or null for a deleted file and where the server is the source (`has`). */
     get(path) {
       const held = files.get(path);
       return held ? structuredClone(held.data) : null;

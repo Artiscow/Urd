@@ -622,19 +622,20 @@ function markNoticed() {
   keepNoticed(next);
 }
 
-/** The saved parts a publish of every draft here makes stale, read before the publish clears the drafts. */
+/** The saved parts a publish of every draft here makes stale, each with the hashes of its saved copy and of the draft, read before the publish clears it. */
 function staleOnPublish() {
-  return available ? publishedSaves(rows, index.parts) : [];
+  const byPart = keysByPart(storedKeys());
+  return available ? publishedSaves(rows).map((name) => ({ name, hashes: [index.parts[name]?.hash, hashOf(name, byPart)].filter(Boolean) })) : [];
 }
 
-/** After a publish: the saved copies it made stale are removed from the branch, never one saved elsewhere since. */
-async function afterPublish(names, again = true) {
+/** After a publish: the saved copies it made stale are removed from the branch, one of what went saved meanwhile too, never one of something else. */
+async function afterPublish(stale, again = true) {
+  const names = stale.filter(({ name, hashes }) => hashes.includes(index.parts[name]?.hash)).map(({ name }) => name);
   if (!available || !names.length) return;
   const res = await post({ expect: head, removes: names });
   if (res.status === 409 && res.body?.code === 'draftsRace') {
     if (!again || !(await readAgain())) return;
-    const still = names.filter((name) => index.parts[name] && index.parts[name].hash === seen[name]);
-    if (still.length) await afterPublish(still, false);
+    await afterPublish(stale.filter(({ name }) => index.parts[name]?.hash === seen[name]), false);
     return;
   }
   if (!res.ok || !indexOf(res.body)) {
