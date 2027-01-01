@@ -1639,9 +1639,19 @@
     justify-content: center;
   }
 
-  /* The page open on the canvas: its name in the accent */
-  .page-row.current .page-title {
-    --urd-color-text: var(--urd-color-accent);
+  /* The page open on the canvas: its row on the fill, its words bold */
+  .page-row.current {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    margin: -4px;
+    padding: 4px;
+    border-radius: min(var(--urd-radius-control) + min(var(--urd-radius-control), 4px), 16px);
+    background: var(--urd-color-chosen);
+    font-weight: 700;
+  }
+
+  /* The pressed eye stands apart from the row's fill */
+  .page-row.current .row-tools {
+    --urd-color-chosen: var(--urd-wash-3);
   }
 
   /* The pull tab's own mark, shown beside the picker's trigger */

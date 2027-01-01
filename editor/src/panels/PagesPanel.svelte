@@ -63,7 +63,7 @@
   {:else}
   {#each siteDraft.pages as p (p.id)}
     <div class="page-row" class:current={p.id === pageId} class:page-hidden={p.hidden}>
-      <TextField class="page-title" value={ed.pageFieldValue(p, 'title')} data-tip={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-label={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} invalid={Boolean(ed.pageFieldError(p.id, 'title'))} oninput={(e) => ed.typePageField(p.id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(p, 'title', e.target.value)} />
+      <TextField class="page-title" aria-current={p.id === pageId ? 'true' : undefined} value={ed.pageFieldValue(p, 'title')} data-tip={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} aria-label={ed.pageFieldError(p.id, 'title') ?? ta('tip.pages.title')} invalid={Boolean(ed.pageFieldError(p.id, 'title'))} oninput={(e) => ed.typePageField(p.id, 'title', e.target.value)} onchange={(e) => ed.commitPageField(p, 'title', e.target.value)} />
       {#if p.path === '/'}
         <span class="page-path" data-tip={ta('tip.pages.homeLocked')}>/</span>
       {:else}
@@ -142,7 +142,7 @@
     min-width: 1.2rem;
     padding: 0 0.3rem;
     border-radius: 999px;
-    background: color-mix(in srgb, var(--urd-color-mark) 14%, transparent);
+    background: color-mix(in srgb, var(--urd-color-mark) 14%, var(--urd-color-surface));
     color: var(--urd-color-mark);
     font-family: var(--urd-font-mono);
     font-size: var(--urd-text-small);

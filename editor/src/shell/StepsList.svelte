@@ -151,11 +151,15 @@
     color: var(--urd-color-text);
   }
 
-  /* «now»: the step the draft stands on, on a faint accent surface, never a line at the edge */
+  /* «now»: the step the draft stands on, bold on a faint accent surface */
   .step-row.step-now,
   .step-row.step-now:hover:not(:disabled) {
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
+  }
+
+  .step-row.step-now .step-words {
+    font-weight: 700;
   }
 
   /* The foot: «Discard drafts» takes the row, «Redo everything» stands at its right while there is something to bring back */

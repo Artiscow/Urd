@@ -150,8 +150,9 @@
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
 
-  /* The chosen page: its name on a faint accent surface, never a line at the edge */
+  /* The chosen page: its name bold on a faint accent surface */
   .ps-page[aria-current='true'] {
+    font-weight: 700;
     background: color-mix(in srgb, var(--urd-color-accent) 16%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }

@@ -313,3 +313,12 @@ test('a frame of the kit is no .kit part itself, only its head and its foot, so 
   assert.match(of('Window'), /<div class="kit float-head"/);
   assert.match(of('Dialog'), /<header class="kit">[\s\S]*<footer class="kit">/);
 });
+
+test('of the resets only the one that sets a whole back stands on the removal\'s red at rest, in its words and without the bin', () => {
+  const red = svelteFiles(ROOT).flatMap((file) => [...readFileSync(file, 'utf8').matchAll(/<ResetTwice\b(?:=>|[^>])*>/g)].map(([tag]) => tag))
+    .filter((tag) => !/\s(?:quiet|outlined)\b/.test(tag)).map((tag) => /\blabel=\{ta\('([\w.]+)'\)\}/.exec(tag)?.[1]);
+  assert.deepEqual(red, ['settings.restore']);
+  const kit = readFileSync(join(ROOT, 'lib/kit/ResetTwice.svelte'), 'utf8');
+  assert.match(kit, /\{:else\}<Button kind=\{outlined \? 'outlined' : 'danger'\} icon=\{ICONS\.reset\}/);
+  assert.doesNotMatch(kit, /ICONS\.bin/);
+});

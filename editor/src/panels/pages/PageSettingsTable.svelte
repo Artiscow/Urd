@@ -181,7 +181,7 @@
     text-align: center;
   }
 
-  /* The chosen row: its name in the accent, never a line at the edge */
+  /* The chosen row: its name bold, never a line at the edge */
   .pt-table tr.selected td {
     background: color-mix(in srgb, var(--urd-color-accent) 8%, transparent);
     --urd-color-quiet: var(--urd-color-quiet-field);
@@ -199,7 +199,7 @@
   }
 
   .pt-open[aria-current='true'] {
-    color: var(--urd-color-accent);
+    font-weight: 700;
   }
 
   .pt-path {

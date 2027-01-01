@@ -230,3 +230,76 @@ test('a row of tabs too narrow for its words wraps, where a panel would otherwis
   assert.match(ruleOf('lib/kit/Tabs.svelte', '.tabs button'), /min-width: max-content;/);
   assert.match(ruleOf('lib/kit/Tabs.svelte', '.tabs.views'), /flex-wrap: nowrap;/);
 });
+
+/** A class or an attribute that marks an item as the current or the chosen one; a new name for such a class goes in here. */
+const CURRENT = /\.(?:on|active|current|chosen|selected|sel|picked|ticked|today|step-now|pp-selected|pc-at)(?![\w-])|\[aria-(?:current|pressed|selected|checked)(?:=(?!["']?false)[^\]]*)?\]/;
+/** What the chosen tick marks in place of a fill, each with the file that draws the tick. */
+const TICKED = {
+  'app.css .page-template-card.picked': 'panels/PagesPanel.svelte',
+  'app.css .rs-card.on': 'section/SectionMenu.svelte',
+  'app.css .po-card.on': 'section/PhoneSectionRows.svelte',
+  'app.css .theme-preset.sel': 'panels/ThemePanel.svelte',
+  'lib/PictureEditor.svelte .pe-look.on': 'lib/PictureEditor.svelte',
+  'lib/ShapeWindow.svelte .sw-tile.on': 'lib/ShapeWindow.svelte',
+  'lib/kit/ColorPicker.svelte .cp-tile.active': 'lib/kit/ColorPicker.svelte',
+  'lib/kit/ColorPicker.svelte .cp-cell.active': 'lib/kit/ColorPicker.svelte',
+  'lib/kit/DesignPicker.svelte .dp-tile.on': 'lib/kit/DesignPicker.svelte',
+  'lib/kit/LookChoice.svelte .look.on': 'lib/kit/LookChoice.svelte',
+  'lib/kit/MenuRow.svelte .menu-line.chosen': 'lib/kit/MenuRow.svelte',
+};
+/** What stands without a fill of its own and without the tick, each with what it is. */
+const NO_FILL = {
+  'app.css .tab-dest.active': 'the open destination in the phone\'s tab bar, bold in the text\'s colour',
+  'app.css .gp-cell.picked': 'the cell the arrow keys stand on, which shows the focus',
+  'app.css .mp-cell.picked': 'the same in the mark picker',
+  'app.css .pp-row.pp-selected': 'the selected block\'s row, filled in PhoneOutline.svelte',
+  'lib/kit/DatePicker.svelte .dp-day.today': 'today, which is no chosen day: bold and underlined',
+  'shell/ConfirmDialog.svelte .on': 'the mark of a choice that is filled by .dest-choice.on',
+  'app.css .menu-pin.on': 'a pin, filled in its drawing',
+  'lib/kit/SearchList.svelte .pin.on': 'a pin, filled in its drawing',
+  'panels/pages/HideButton.svelte .hide-btn.on': 'the eye of a hidden page, crossed out in its drawing',
+  'panels/collections/CollectionsTable.svelte .ct-open[aria-current=\'true\']': 'an entry\'s name, whose row stands on the fill',
+  'panels/pages/PageSettingsTable.svelte .pt-open[aria-current=\'true\']': 'a page\'s name, whose row stands on the fill',
+  'shell/LivePhone.svelte .lp-ring.picked': 'the selection on the page',
+};
+
+/** The items a sheet marks as current, each under its class and mark, with whether a rule at rest fills the item itself, its cells or a box over the whole of it. */
+function currentItems(rules) {
+  const items = new Map();
+  for (const [sel, body] of rules) {
+    if (/(?:CanvasText|Highlight)/.test(body)) continue;
+    const fills = /(?:^|[;\s])background(?:-color)?:(?!\s*(?:transparent|none|inherit|[^;]*gradient))/.test(body);
+    const spread = sel.replace(/([\w.-]+):is\(([^()]*)\)/g, (all, item, marks) => marks.split(',').map((m) => item + m.trim()).join(', '));
+    const plain = spread.replace(/:not\((?:[^()]|\([^()]*\))*\)/g, '').replace(/:global\(|\)/g, ' ').replace(/:(?:is|where|has)\(/g, ' ');
+    for (const one of plain.split(',')) {
+      const parts = one.trim().split(/[\s>+~]+/).filter(Boolean);
+      parts.forEach((part, i) => {
+        const mark = CURRENT.exec(part);
+        if (!mark) return;
+        const name = `${/(?:\.[\w-]+|\w*)$/.exec(part.slice(0, mark.index))[0]}${mark[0]}`;
+        const own = !/:(?:hover|active|focus)/.test(one) && parts.slice(i + 1).every((after) => after === 'td') && (!/::(?:before|after)/.test(one) || /inset: 0;/.test(body));
+        items.set(name, Boolean(items.get(name)) || (fills && own));
+      });
+    }
+  }
+  return items;
+}
+
+test('what is current stands on a fill or has the chosen tick, and is never told by a line or a colour alone', () => {
+  const told = (css) => [...currentItems([...css.matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(([, s, b]) => [s, b]))];
+  assert.deepEqual(told('.row.on { border-left: 3px solid red; } .tab.on { background: red; } .tab.on b { color: blue; }'), [['.row.on', false], ['.tab.on', true]]);
+  assert.deepEqual(told('.a.current:hover { background: red; } .b.on .dot { background: red; } .c[aria-current="page"] { color: red; } tr.selected td { background: red; } .d.on::before { left: 0; width: 3px; background: red; } .e.on { background: inherit; }').map(([, filled]) => filled), [false, false, false, true, false, false]);
+  const sheets = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.slice(SRC.length));
+  const bare = sheets.flatMap((name) => [...currentItems(rulesOf(name))].filter(([, filled]) => !filled).map(([item]) => `${name} ${item}`));
+  assert.deepEqual(bare.sort(), [...Object.keys(TICKED), ...Object.keys(NO_FILL)].sort());
+  for (const [item, file] of Object.entries(TICKED)) assert.match(readFileSync(SRC + file, 'utf8'), /<ChosenTick\b|\{#if chosen\}\{@html ICONS\.check\}/, item);
+});
+
+test('the count of parts still to fill in reads in every theme, on the open page\'s fill too', () => {
+  assert.match(ruleOf('panels/PagesPanel.svelte', '.page-fills'), /background: color-mix\(in srgb, var\(--urd-color-mark\) 14%, var\(--urd-color-surface\)\);\s*color: var\(--urd-color-mark\);/);
+  for (const id of Object.keys(THEMES)) for (const v of ['dark', 'light']) {
+    const set = cssVars(deriveTokens(THEMES[id][v]));
+    const ratio = contrast(set['--urd-color-mark'], mix(set['--urd-color-surface'], set['--urd-color-mark'], 0.14));
+    assert.ok(ratio >= 4.5, `${id} ${v}: ${ratio.toFixed(2)}:1`);
+  }
+});

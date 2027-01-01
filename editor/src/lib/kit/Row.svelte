@@ -291,6 +291,10 @@
     background: var(--urd-color-chosen);
   }
 
+  .row.pressed:has(> .press[aria-current='true']) .row-label {
+    font-weight: 700;
+  }
+
   /* While the menu of its ⋮ is open the row is marked, its name bold, and stands over its neighbours */
   .row:not(.over):has(> .at-end :global([data-menu])) {
     --urd-color-quiet: var(--urd-color-quiet-chosen);

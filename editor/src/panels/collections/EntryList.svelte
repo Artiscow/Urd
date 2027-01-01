@@ -281,4 +281,8 @@
     background: var(--urd-color-chosen);
     --urd-color-quiet: var(--urd-color-quiet-chosen);
   }
+
+  .cl-row.selected .cl-name {
+    font-weight: 700;
+  }
 </style>

@@ -238,7 +238,7 @@
   }
 
   .page-row-sw.current .page-name {
-    font-weight: 600;
+    font-weight: 700;
   }
 
   .page-name {

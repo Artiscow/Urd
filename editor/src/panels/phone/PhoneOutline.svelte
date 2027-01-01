@@ -335,6 +335,11 @@
     --urd-color-quiet: currentColor;
   }
 
+  .pc-sec.pc-at > .pc-name,
+  .pc-rows :global(.pp-row.pp-selected .pp-name) {
+    font-weight: 700;
+  }
+
   /* The row a dragged row would join keeps its fill */
   .pc-rows :global(.pp-row.drop-target) {
     background: color-mix(in srgb, var(--urd-color-accent) 18%, transparent);

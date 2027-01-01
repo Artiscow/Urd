@@ -2,6 +2,14 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.18): What is current, on a fill and in bold
+
+- [ ] Open «Pages»: the page you edit has its whole row on a lighter fill (darker in a light theme) with bold words. Open another page: the mark follows. Look at it on a phone too
+- [ ] On a computer, press the gear on a page in «Pages»: in the list at the left the open page is bold on a fill, and the mark follows as you press another
+- [ ] Change something twice and open the list of steps beside undo: the step you stand on is bold on a fill, and the mark follows as you press an earlier step
+- [ ] Choose «Phone» and press a block on the page: its row in «Blocks in their order» is bold on a fill
+- [ ] Change a setting in «Settings»: «Restore defaults» stands on the red without a bin, and «Reset group» does not stand on the red until it is pressed once
+
 ### Test batch (0.7.43.1.17): The layout button and «Layout»
 
 On a computer, and in a tablet's window:

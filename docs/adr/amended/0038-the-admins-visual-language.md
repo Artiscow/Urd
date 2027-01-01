@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0038](../0038-the-admins-visual-language.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2027-01-01 (2)
+
+Decision 4 amended 1 January 2027 (how what is current and what is chosen are marked; decided 1 January 2027).
+
+4. **The selection, removals and the focus keep looks of their own.** The selection on the page is one blue in every theme by default, so it stands apart from whatever colours the owner's page has; «Selection colour» in Urd settings can give it the theme's accent instead. Removals («Delete», the bins) and the two resets of a whole («Restore defaults» and «Reset to template's look») stand on the removal's red: a dark red in the dark versions and a clearer red with white in the light ones, and in «Custom» the one that suits the lightness of its Background. Keyboard focus is shown on the control itself and never as a ring around it: a 2 px line on the control's own edge in the focus line's colour, its fill and shadow kept; on the accent and on the removal's red the line stands 2 px inside the edge in the colour of the button's words, and the pointer moves the fill instead; a field that is typed in takes the line at 1 px, 2 px under «More contrast», but the search in the computer layout's top bar, while its list is open, shows the focus by the list and the caret alone; a row is framed whole, the row of a switch or a tick box too, or the switch alone where the row holds another control; a slider's thumb grows; and a handle over a picture or beside the page turns white in a thin near-black casing and grows. What is chosen is marked by a fill, or by the accent with a tick, never by a neutral line, and the pointer and the focus never share a look. In forced colours the focus is a real outline in the system's highlight, and what is chosen has a thicker border with a tick.
+
 ## Until 2027-01-01
 
 Decision 6 amended 1 January 2027 (the round layout button over the page stands without a word; decided 1 January 2027).

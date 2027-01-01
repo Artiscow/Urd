@@ -314,6 +314,10 @@
     border: 0;
   }
 
+  .ct-open[aria-current='true'] {
+    font-weight: 700;
+  }
+
   .ct-table .num {
     text-align: right;
     font-variant-numeric: tabular-nums;
