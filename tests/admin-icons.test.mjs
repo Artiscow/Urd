@@ -56,7 +56,7 @@ const PICTURE_RULES = [
   'app.css .footer-soc-preview svg, .footer-soc-preview img',
   'app.css .page-template-thumb svg',
   'app.css .frame-wrap.mobile .phone-status svg',
-  'lib/CanvasCover.svelte .cc-art :global(svg)',
+  'lib/CoverArt.svelte .cc-art :global(svg)',
   'lib/kit/DesignPicker.svelte .dp-pic > img, .dp-pic > :global(svg)',
   'lib/kit/GlyphPicker.svelte .gp-svg :global(svg)',
   'lib/kit/LookChoice.svelte .look-picture > :global(svg)',

@@ -43,6 +43,7 @@ const ONE_PLACE = {
   'shell/Rail.svelte': ['rail-dest'],
   'section/BackgroundEditor.svelte': ['grad-handle'],
   'shell/PreviewStage.svelte': ['stage-handle'],
+  'shell/SignInWindow.svelte': ['sign-in-window'],
   'shell/TabBar.svelte': ['tab-dest'],
 };
 

@@ -41,7 +41,7 @@ test('sameData walks plain data and stops at the first difference', async () => 
 
 test('the editor asks for the sign-in first, and reads the page, the plugins, the collections, the templates and the redirects together', () => {
   const init = editorFile('state/shell.svelte.js').split('async function init()')[1].split('\n}\n')[0];
-  const asked = init.indexOf('const signedIn = checkAuth();');
+  const asked = init.indexOf('const signedIn = firstAuth();');
   assert.ok(asked > 0 && asked < init.indexOf('savedState.meetOnLoad()'), 'the sign-in is asked for before anything is read');
   assert.match(init, /await Promise\.all\(\[\s*pageState\.selectPage\([^\n]*\),\s*pluginsState\.initPlugins\(\),\s*collectionsState\.initCollections\(\),\s*templatesState\.initTemplates\(\),\s*redirectsState\.initRedirects\(\),\s*\]\);\s*\/\/[^\n]*\n\s*await historyState\.loadKept\(\);\s*await signedIn;/, 'the kept history is taken up once every store is built');
   assert.doesNotMatch(init, /await checkAuth\(\)/);

@@ -3582,6 +3582,16 @@
     text-align: center;
   }
 
+  /* Over the whole admin, in front of its windows and menus too */
+  .sign-in-asked {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    margin: 0;
+    --urd-color-quiet: var(--urd-color-quiet-field);
+    background: var(--urd-color-bg);
+  }
+
   /* The Legal panel: the state on each fold's heading, the marks on the fields it asks for, and the amber dot on its tab. */
   .legal-chip {
     display: inline-flex;

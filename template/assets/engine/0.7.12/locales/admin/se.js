@@ -706,6 +706,8 @@ export default {
     'ui.galleryWithImages': 'Galleriija govaiguin',
     'ui.loading': 'Viežžá…',
     'ui.logIn': 'Logge sisa',
+    'signIn.title': 'Logge sisa rievdadan dihtii',
+    'signIn.withGitHub': 'Logge sisa GitHubain',
     'ui.previewTitle': 'Ovdačájeheapmi',
     'ui.publish': 'Almmut',
     'ui.removeDrawnIcon': 'Váldde sárgojuvvon ikona eret',

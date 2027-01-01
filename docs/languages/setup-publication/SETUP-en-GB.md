@@ -80,8 +80,8 @@ Only in these cases:
 
 ## 5. Check that it works
 
-1. Open `https://<name>.pages.dev/admin/`, press **Log in**, and then **Authorize** on GitHub's page.
-2. Your GitHub username appears in the top bar. If the admin says «This GitHub account does not have access to this site» instead, the username is not in `ALLOWED_LOGINS`: check the spelling, and deploy again.
+1. Open `https://<name>.pages.dev/admin/`, press **Log in with GitHub**, and then **Authorize** on GitHub's page.
+2. The editor opens, with your GitHub username in the top bar. If the window says «This GitHub account does not have access to this site» instead, the username is not in `ALLOWED_LOGINS`: check the spelling, and deploy again.
 3. Change a text, press **Publish**, then **Publish now**. After a moment the change is saved in your repo, and about a minute later it is on the site.
 
 The site is set up. The rest of this guide is for when you need it.
@@ -233,7 +233,7 @@ cd template
 npx wrangler pages dev . --port 8788
 ```
 
-The site, the editor and the functions then all run on `http://localhost:8788`. A full login needs a real GitHub App with a **Redirect URI** on localhost, `http://localhost:8788/api/github/callback`, but the error answers and the path checks can be tested without one.
+The site, the editor and the functions then all run on `http://localhost:8788`. With the functions running, `/admin` shows the sign-in window as on a deployed site; to work in the editor without signing in, use `python3 dev-server.py` instead. A full login needs a real GitHub App with a **Redirect URI** on localhost, `http://localhost:8788/api/github/callback`, but the error answers and the path checks can be tested without one.
 
 ## Troubleshooting
 
@@ -243,7 +243,7 @@ The site, the editor and the functions then all run on `http://localhost:8788`. 
 | GitHub says «The redirect_uri is not associated with this application» when you log in | No **Redirect URI** in the GitHub App has the address you opened the editor at; your own domain needs one of its own (see «Your own domain») |
 | «Invalid OAuth state (try signing in again)» when logging in | You pressed Cancel on GitHub's page, more than ten minutes passed there, or the browser blocks cookies; log in again |
 | GitHub shows a 404 page when you log in | The Client ID in Cloudflare is not the app's, or the site has not been deployed since it was added |
-| «GitHub rejected the login (expired token?) - sign in again» when publishing, or «Invalid or expired sign-in» in Drafts, History or Updates | The login has run out, or it was ended on GitHub's side. Log out and in again |
+| «GitHub rejected the login (expired token?) - sign in again» when publishing, or «Invalid or expired sign-in» in Drafts, History or Updates | The login has run out, or it was ended on GitHub's side. Press **Log in** on the line at the bottom of the editor, or reload the page and log in |
 | «This GitHub account does not have access to this site» when you log in | The username is not in `ALLOWED_LOGINS` (check the spelling; capital letters do not matter) |
 | «The GitHub user "X" does not have publishing access» | The username is not in `ALLOWED_LOGINS` (check the spelling; capital letters do not matter) |
 | «Could not commit to GitHub» | The GitHub App is not installed on the site's repo, or its **Contents** permission is not **Read and write**; with an OAuth App, the repo is private and `GITHUB_SCOPE` is not `repo`. It can also be someone changing the branch at the same moment |

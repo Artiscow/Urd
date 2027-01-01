@@ -74,12 +74,13 @@ export function endSessionCookies() {
 }
 
 /**
- * Renews a sign-in at GitHub with its refresh token: the new sign-in, or null for any answer without one, a refused renewal included.
+ * Renews a sign-in at GitHub with its refresh token; null where GitHub refuses, and an Error marked `unanswered` where it gives no answer.
  * @param {{clientId: string, clientSecret: string}} config
  * @param {string} refreshToken
  * @returns {Promise<{access_token: string, expires_in?: number, refresh_token?: string}|null>}
  */
 export async function renewToken(config, refreshToken) {
+  let answer = null;
   try {
     const res = await fetch('https://github.com/login/oauth/access_token', {
       method: 'POST',
@@ -91,12 +92,12 @@ export async function renewToken(config, refreshToken) {
         refresh_token: refreshToken,
       }),
     });
-    if (!res.ok) return null;
-    const answer = await res.json();
-    return typeof answer?.access_token === 'string' && answer.access_token ? answer : null;
-  } catch {
-    return null;
+    if (res.status >= 500 || res.status === 429) throw new Error(`GitHub responded ${res.status}`);
+    answer = res.ok ? await res.json() : null;
+  } catch (err) {
+    throw Object.assign(new Error(`GitHub did not answer the renewal: ${err.message}`), { unanswered: true });
   }
+  return typeof answer?.access_token === 'string' && answer.access_token ? answer : null;
 }
 
 /**

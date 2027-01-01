@@ -15,7 +15,7 @@
   /** Its time runs while it is left alone, and starts anew each time it comes up; its open menu and the keyboard's focus hold it. */
   const stands = (node) => {
     void ed.layoutButtonCame;
-    if (open || !ed.canvasOpened) return undefined;
+    if (open || !ed.canvasOpened || ed.signInStand === 'asked') return undefined;
     return standFor(node, { ms: STANDS.plain, under: true, sheet: ed.statusCovered || ed.settingsOver, focused: () => node.querySelector(':focus-visible') !== null, leave: () => {
       if (node.contains(document.activeElement)) ed.iframeEl?.focus({ preventScroll: true });
       ed.layoutButtonLeft();

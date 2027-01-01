@@ -26,7 +26,7 @@
 
 **Pronunciation:** *Urd* [ʉːɖ], roughly **oord**.
 
-**Status: under development - not ready for use yet.** See [the roadmap](docs/ROADMAP.md) for how far we have come, https://urdweb.pages.dev/admin/ to see the latest pre-release and https://urd-web.pages.dev/admin/ for the latest release.
+**Status: under development - not ready for use yet.** See [the roadmap](docs/ROADMAP.md) for how far we have come, https://urdweb.pages.dev/ for a site on the latest pre-release and https://urd-web.pages.dev/ for one on the latest release. The editor of a published site opens only to those who can publish it; to try it, run `python3 dev-server.py` in your copy of this repo and open `/admin/` at the address it prints.
 
 ## What is Urd?
 

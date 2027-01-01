@@ -38,7 +38,7 @@ test('under Urd settings on a tablet it takes no press and no focus', () => {
 test('its menu is written with a row for each layout the window has room for, the one in use ticked, and what a press on one does', () => {
   const source = readFileSync(new URL('../editor/src/shell/LayoutButton.svelte', import.meta.url), 'utf8');
   assert.match(source, /\{#each ed\.LAYOUTS_HERE as \[id, name\] \(id\)\}\s*<MenuRow chosen=\{ed\.layout === id\} onclick=\{\(\) => \(ed\.layoutChoice = id\)\}>/);
-  assert.match(source, /if \(open \|\| !ed\.canvasOpened\) return undefined;/, 'its time stands still while the menu is open');
+  assert.match(source, /if \(open \|\| !ed\.canvasOpened \|\| ed\.signInStand === 'asked'\) return undefined;/, 'its time stands still while the menu is open');
   assert.match(source, /const goes = \(\) => \(\) => \{ open = false; \};[^]*\{@attach goes\}/, 'and runs again where the button went with its menu open');
 });
 

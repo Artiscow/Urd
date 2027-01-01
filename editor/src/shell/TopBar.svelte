@@ -173,11 +173,7 @@
       <span class="topbar-group" bind:offsetWidth={sessionW}>
         <UndoButtons />
         <Button data-opens-preview disabled={Boolean(ed.looking)} onclick={ed.toggleChrome}>{ta('ui.preview')}</Button>
-        {#if ed.auth?.loggedIn || ed.authLocal}
-          <PersonMenu />
-        {:else if ed.auth}
-          <Button href="/api/github/login">{ta('ui.logIn')}</Button>
-        {/if}
+        {#if ed.auth?.loggedIn || ed.authLocal}<PersonMenu />{/if}
       </span>
       <!-- Publish with its count, opening on a press or a mouse's rest: what waits, Drafts, the latest publishes and «Every publish». -->
       <!-- svelte-ignore a11y_no_static_element_interactions -->

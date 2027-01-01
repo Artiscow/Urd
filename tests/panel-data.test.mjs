@@ -12,7 +12,7 @@ globalThis.localStorage = { getItem: (k) => store.get(k) ?? null, setItem: (k, v
 globalThis.sessionStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.window = globalThis;
 globalThis.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-globalThis.location = { search: '', origin: 'http://localhost', href: 'http://localhost/admin/', pathname: '/admin/', hostname: 'localhost' };
+globalThis.location = { search: '', origin: 'http://localhost', href: 'http://localhost/admin/', pathname: '/admin/', hostname: 'localhost', reload() {} };
 globalThis.history = { state: null, pushState() {}, replaceState() {} };
 globalThis.Node = class { get firstChild() { return null; } get nextSibling() { return null; } };
 globalThis.Element = class extends Node {};
@@ -172,13 +172,14 @@ test('one login alone on the list is told so once in a browser, anew after a sec
 test('an update under way is not checked over', async () => {
   shellState.closePanel();
   await settled();
+  const before = times('/api/github/update');
   updaterState.updateBusy = true;
   shellState.activePanel = 'update';
   await settled();
-  assert.equal(times('/api/github/update'), 2);
+  assert.equal(times('/api/github/update'), before);
   updaterState.updateBusy = false;
   await settled();
-  assert.equal(times('/api/github/update'), 2, 'nor as it ends, which the panel sees to itself');
+  assert.equal(times('/api/github/update'), before, 'nor as it ends, which the panel sees to itself');
 });
 
 test('going to a setting empties «Find a setting», so its row is drawn whatever was searched for', () => {

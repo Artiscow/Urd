@@ -82,7 +82,7 @@ Dušše dáin dilálašvuođain:
 
 ## 5. Dárkkis ahte dat doaibmá
 
-1. Raba `https://<name>.pages.dev/admin/`, deaddil **Logge sisa**, ja de **Authorize** GitHub-siiddus.
+1. Raba `https://<name>.pages.dev/admin/`, deaddil **Logge sisa GitHubain**, ja de **Authorize** GitHub-siiddus.
 2. Du GitHub-geavaheaddjinamma oidno bajimuš holggas. Jos sisačáliheapmi biehttaluvvo («Denne GitHub-kontoen har ikke tilgang til dette nettstedet»), de geavaheaddjinamma ii leat `ALLOWED_LOGINS`-listtus: dárkkis čállinvuogi, ja álggat ođđa deploya.
 3. Rievdat teavstta, deaddil **Almmut**, ja de **Publiser nå**. Veaháš maŋŋel lea rievdadus vurkejuvvon du repoi, ja minuhta maŋŋel dat lea neahttabáikkis.
 

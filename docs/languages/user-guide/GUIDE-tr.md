@@ -14,7 +14,7 @@ Urd ile kurulmuş bir siteye sahip olan ya da onu düzenleyen senin için. Kod y
 ## Başlarken
 
 1. Sitende `/admin` adresine git (örneğin `siten.pages.dev/admin`).
-2. GitHub hesabınla giriş yap (sağ üstteki **Giriş yap** düğmesi). Düzenleyiciyi giriş yapmadan görebilir ve deneyebilirsin, ama yayımlayamazsın. **Oturumu kapat** (adının baş harfini taşıyan yuvarlak işaretin menüsünde, telefonda ve tablette **Diğer** altında) bu tarayıcıdaki oturumu bitirir ve GitHub'da da geri alır.
+2. **GitHub ile giriş yap** düğmesine bas. GitHub kullanıcı adın sitenin yayımlayabilenler listesindeyse düzenleyici açılır; değilse pencere, hesabın erişimi olmadığını söyler. Çalışırken oturumunun süresi dolarsa düzenleyici taslaklarınla açık kalır ve alttaki bir satır seni yeniden giriş yapman için GitHub'a götürür. **Oturumu kapat** (adının baş harfini taşıyan yuvarlak işaretin menüsünde, telefonda ve tablette **Diğer** altında) bu tarayıcıdaki oturumu bitirir ve GitHub'da da geri alır.
 3. Değiştirdiğin her şey hemen tarayıcında **taslak** olarak kaydedilir. **Yayımla** düğmesine basana kadar hiçbir şey ziyaretçilere görünmez.
 
 ## Düzenleyici

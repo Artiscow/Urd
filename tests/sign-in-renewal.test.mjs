@@ -189,6 +189,21 @@ test('a refused renewal leaves the cookies alone and says so, so the editor asks
   assert.deepEqual(cookies(res), []);
 });
 
+test('a renewal GitHub does not answer leaves who is signed in unknown: no sign-out is told and no cookie ended', async () => {
+  const down = [() => new Response('down', { status: 503 }), () => new Response('<html>'), () => { throw new Error('offline'); }];
+  for (const answer of down) {
+    for (const [live, token, code] of [[[], 'ghu_old', 503], [[], null, 503], [['ghu_old'], 'ghu_old', 200]]) {
+      github({ live });
+      const inner = globalThis.fetch;
+      globalThis.fetch = async (url, init) => (String(url) === 'https://github.com/login/oauth/access_token' ? answer() : inner(url, init));
+      const res = await status(now() - 60, { token });
+      assert.equal(res.status, code);
+      assert.equal((await res.json()).code, code === 503 ? 'githubUnavailable' : undefined);
+      assert.deepEqual(cookies(res), []);
+    }
+  }
+});
+
 test('signing out renews a sign-in that can be renewed and revokes the new one, so neither cookie works when copied, and expires both', async () => {
   const request = (cookie) => new Request(`${ORIGIN}/api/github/logout`, { method: 'POST', headers: { cookie, 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' }, body: '{}' });
   let seen = github();
@@ -274,33 +289,27 @@ test('a sign-in renewed and refused in the same status call: the renewed token i
   assert.ok(written.every((c) => /^urd_ghr?=; Max-Age=0;/.test(c)), 'both cookies end, and the renewed sign-in is not written');
 });
 
-test('the editor tells a refused sign-in once, to who is not signed in, takes its mark off the address, and tells a sign-out by the status call', () => {
-  const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
-  const init = shell.slice(shell.indexOf('async function init()'));
-  assert.match(init, /await signedIn;\n\s*tellRefusedSignIn\(\);/, 'told once the sign-in status is known');
-  assert.match(shell, /if \(url\.searchParams\.get\('signin'\) !== 'refused'\) return;\n\s*url\.searchParams\.delete\('signin'\);\n\s*history\.replaceState\(history\.state, '', url\);\n\s*if \(!auth\) setStatus\(ta\('status\.signInRefused'\), 'error'\);/);
-  assert.match(shell, /if \(data\.refused\) setStatus\(ta\('status\.signInRefused'\), 'error'\);/);
-});
-
 test('the editor asks for the sign-in at the planned moment, before its other calls when it opens with a renewal due, and before publishing or saving drafts, one call at a time', () => {
   const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
   const init = shell.slice(shell.indexOf('async function init()'));
-  assert.match(init, /^async function init\(\) \{\n\s*(?:\/\/.*\n\s*)*const due = renewDue\(\);\n\s*const signedIn = checkAuth\(\);\n\s*if \(due\) await signedIn;/, 'a due renewal comes before the drafts, the plugins and the redirects are asked for');
+  assert.match(init, /^async function init\(\) \{\n\s*(?:\/\/.*\n\s*)*const due = renewDue\(\);\n\s*const signedIn = firstAuth\(\);\n\s*if \(due\) await signedIn;/, 'a due renewal comes before the drafts, the plugins and the redirects are asked for');
   assert.ok(init.indexOf('if (due) await signedIn;') < init.indexOf('savedState.meetOnLoad()'));
   assert.match(shell, /planRenewal\(data\.renewIn\);/);
   assert.match(shell, /const wait = typeof seconds === 'number' && seconds > 0 \? Math\.min\(seconds, RENEW_LONGEST\) : 0;/, 'a far time never overflows the timer');
   assert.match(shell, /renewTimer = setTimeout\(\(\) => checkAuth\(\), wait \* 1000\);/);
   // Without an answer, or with the host down, the sign-in shown is kept: a computer waking before its network is back is not signed out.
   assert.match(shell, /if \(!data\) \{\s*if \(renewDue\(\)\) planRenewal\(60\);\s*return;\s*\}/);
-  assert.match(shell, /else if \(res\.status < 500\) \{\s*auth = null;/);
+  assert.match(shell, /else if \(res\.status === 404 \|\| res\.status === 405\) \{\s*(?:\/\/.*\n\s*)*auth = null;/);
   // One status call at a time: shared in the tab, and across tabs by a Web Lock where there is one.
   assert.match(shell, /asking \?\?= readStatus\(opts\)\.finally\(\(\) => \{ asking = null; \}\);/);
   assert.match(shell, /navigator\.locks\?\.request \? navigator\.locks\.request\('urd-sign-in', ask\) : ask\(\)/);
-  assert.match(shell, /if \(event\.key === RENEW_KEY && event\.newValue && !auth\?\.loggedIn\) checkAuth\(\);/, 'a tab shown as signed out asks again when another tab renews');
+  assert.match(shell, /if \(event\.key === RENEW_KEY && Boolean\(event\.newValue\) !== Boolean\(auth\?\.loggedIn\)\) checkAuth\(\);/, 'a tab asks again when another tab signs in or out');
   // The editor's lead before a publish or a save is the server's RENEW_SOON.
   assert.equal(Number(shell.match(/const RENEW_LEAD = (\d+) \* 60 \* 1000;/)[1]) * 60, RENEW_SOON);
   assert.match(shell, /if \(renewDue\(RENEW_LEAD\)\) await checkAuth\(\{ soon: true \}\);/);
-  assert.match(shell, /const ask = \(\) => fetch\(soon \? '\/api\/github\/me\?soon=1' : '\/api\/github\/me'\);/);
+  assert.match(shell, /inTurn\(soon \? '\/api\/github\/me\?soon=1' : '\/api\/github\/me'\)/);
+  assert.match(shell, /await inTurn\('\/api\/github\/logout'/, 'signing out waits for a renewal in another tab');
+  assert.match(shell, /const ask = \(\) => fetch\(address, \{ \.\.\.init, signal: AbortSignal\.timeout\(STATUS_LONGEST\) \}\);/, 'a call that hangs ends, and lets go of the lock');
   assert.match(shell, /if \(data\.renewFailed && !data\.loggedIn && !retried\) \{/);
   const publish = readFileSync(new URL('../editor/src/state/publish.svelte.js', import.meta.url), 'utf8');
   const once = publish.slice(publish.indexOf('async function publishOnce('));

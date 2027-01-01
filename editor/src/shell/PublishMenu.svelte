@@ -13,6 +13,7 @@
   const publishes = $derived((ed.historyList ?? []).filter((p) => p?.date).slice(0, 2)
     .map((p) => ({ sha: p.sha, at: Date.parse(p.date), who: p.author })));
   $effect(() => ed.freshenHistory());
+  $effect(() => ed.remindSignIn());
 
   /** The menu's first row: the last publish or this person's last save to drafts, the newer of the two; nothing on a site with neither. */
   const done = $derived.by(() => {

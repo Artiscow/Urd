@@ -26,8 +26,9 @@ export async function onRequestPost({ request, env }) {
     let token = readCookie(request, SESSION_COOKIE);
     const renewal = readRenewal(request);
     if (renewal) {
-      const answer = await renewToken(config, renewal.refreshToken);
-      if (answer) token = answer.access_token;
+      try {
+        token = (await renewToken(config, renewal.refreshToken))?.access_token ?? token;
+      } catch { /* GitHub did not answer: the sign-in the cookie holds is revoked as it stands */ }
     }
     if (token) await revokeToken(config, token);
   }

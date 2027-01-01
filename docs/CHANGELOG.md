@@ -6,6 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.19 - The sign-in window - 1 January 2027
+
+- A deployed site's admin opened for anyone, and only publishing asked for a sign-in. Until a login on the site's list is signed in, and again after «Log out», it shows only a window with «Log in to edit», «Log in with GitHub» and «View published site» (`SignInWindow.svelte`). The local server opens the admin straight away.
+- A login without access was told in a line at the foot of the open admin. The window says it.
+- With nobody on the list, or a variable missing at Cloudflare, the login led to an error. The window says what is missing, with «Open Cloudflare» in the login's place (`me.js`).
+- A sign-in that ran out during work was told only as a publish failed. The admin stays open with the drafts kept, and a line that stays leads to GitHub; where GitHub does not answer at the start, the line has «Try again» (`shell.svelte.js`).
+- «Log in» is gone from the top bar and from «More», and «View the published site» is «View published site» (ADR-0040).
+- The rune circle of «Canvas loading» is a piece of its own, drawn in the window too (`CoverArt.svelte`).
+- «No admin password» in ADR-0003 and ARCHITECTURE.md, and the user and setup guides, say who the admin opens to.
+
+The independent review before the commit found these:
+
+1. With GitHub's renewal down, a sign-in that could still be renewed was read as ended, and the window shut its owner out. No answer is told apart from a refusal (`renewToken` in `session.js`).
+2. A visitor never signed in was told that the sign-in had run out, where the first answer came late. The window comes instead.
+3. A status call that hung kept «Try again» from asking anew. It ends after 20 seconds, and the line says «Loading…» meanwhile.
+4. «Log out» during a renewal left the browser signed in behind the window. It waits for the renewal, and ends its cookies.
+5. A 403 or 429 from the host opened the admin without a word on publishing. Only a 404 or 405 is read as a server without the functions.
+6. A closed line left no way to sign in but a reload. It comes again as the Publish menu opens.
+7. Another tab looked signed in after «Log out». It asks for the status as the sign-in ends.
+8. A sign-in that came back during work moved the commit a publish is checked against to the newest, so another's publish since the load was overwritten without a warning. It stays the load's, and where there is none the owner is asked first.
+9. Saving drafts stayed off after «Try again» until a reload. The saved drafts are read as the sign-in comes back (`readBack` in `saved.svelte.js`).
+10. «Log out» could cross a renewal in another tab. The two wait for each other.
+11. What floats over the canvas could be reached with the keyboard while the admin asked for the sign-in. It rests with the rest.
+12. The README sent readers to the admin of two published sites, which opens to them no more. It names the sites, and how to try the editor locally.
+13. The setup guides told an owner whose sign-in had run out to log out first, which is not possible then. They name the line.
+
 ### 0.7.43.1.18 - The admin rules of the shell - 1 January 2027
 
 - The rule «No accent line on the left» let a border alone mark what is current, which the agreed design does not. It is now «What is current stands on a fill», with its words in bold, and ADR-0038 decision 4 says how what is current and what is chosen are marked.

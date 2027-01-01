@@ -44,12 +44,13 @@ test('a look stands finished without the cover: each stroke is drawn over a span
     assert.ok(parts.some(([, , a]) => Number(a) < COVER_POINTS[0]), `${look} shows a part from the start, where its drawing begins`);
   }
   assert.ok(coverArt('stone').includes('class="cc-mote"') && /class="cc-mote"[^>]*opacity="0"/.test(coverArt('stone')), 'the sparks are hidden at rest');
+  const art = editorFile('lib/CoverArt.svelte');
   const cover = editorFile('lib/CanvasCover.svelte');
-  assert.match(cover, /\.cc-art \{\s*width: min\(108px, 36%\);\s*aspect-ratio: 1;\s*animation: cc-in 0\.1s ease both;/, 'the drawing shows at once, with no wait');
-  assert.match(cover, /style:--p=\{COVER_POINTS\[0\]\}/, 'its first part drawn from the start');
+  assert.match(art, /\.cc-art \{\s*width: min\(108px, 36%\);\s*aspect-ratio: 1;\s*animation: cc-in 0\.1s ease both;/, 'the drawing shows at once, with no wait');
+  assert.match(cover, /<CoverArt \{look\} p=\{COVER_POINTS\[0\]\} bind:el=\{artEl\} \/>/, 'its first part drawn from the start');
   assert.match(cover, /let progress = COVER_POINTS\[0\];/, 'and its progress from the first step\'s point');
-  assert.match(cover, /stroke-dashoffset: calc\(1 - clamp\(0, \(var\(--p\) - var\(--a, 0\)\) \/ \(var\(--b, 1\) - var\(--a, 0\)\), 1\)\);/, 'a stroke follows the load over its span');
-  assert.match(cover, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.cc-art \{\s*--p: 1 !important;[\s\S]*\.cc-art :global\(\*\) \{\s*animation: none !important;/, 'reduced motion stands the drawing whole and still');
+  assert.match(art, /stroke-dashoffset: calc\(1 - clamp\(0, \(var\(--p\) - var\(--a, 0\)\) \/ \(var\(--b, 1\) - var\(--a, 0\)\), 1\)\);/, 'a stroke follows the load over its span');
+  assert.match(art, /@media \(prefers-reduced-motion: reduce\) \{[\s\S]*\.cc-art \{\s*--p: 1 !important;[\s\S]*\.cc-art :global\(\*\) \{\s*animation: none !important;/, 'reduced motion stands the drawing whole and still');
   assert.match(cover, /role="status"/);
   assert.match(cover, /\{#if covered\}<span class="sr-only">\{ta\('ui\.loading'\)\}<\/span>\{\/if\}/, 'a screen reader hears «Loading…» while it stands');
 });
@@ -91,7 +92,7 @@ test('each document the canvas or the live phone is asked for is a round of cove
   assert.match(bridge, /sendStartupDone\(round\) \{\s*post\(\{ type: 'urd-startup-done', round \}\);/);
   assert.match(bridge, /const LOOK_PASSES = new Set\(\['urd-ready', 'urd-shown',/, 'a saved draft looked at lifts the cover too');
   const cover = editorFile('lib/CanvasCover.svelte');
-  assert.match(cover, /\{#key round\}<div class="cc-art"/, 'a cover raised again draws from the start');
+  assert.match(cover, /\{#key round\}<CoverArt /, 'a cover raised again draws from the start');
   assert.match(cover, /border-radius: inherit;/, 'the phone view\'s rounded canvas keeps its corners');
 });
 

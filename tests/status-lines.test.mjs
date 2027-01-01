@@ -73,6 +73,12 @@ function stood(t, more = {}, { sheet = false } = {}) {
   return seen;
 }
 
+test('a line that stays is not timed', (t) => {
+  const s = stood(t, { stays: true, action: { label: 'Log in' } });
+  s.wait(600000);
+  assert.equal(s.gone, false);
+});
+
 test('a line leaves by itself after its time', (t) => {
   const s = stood(t);
   s.wait(5999);

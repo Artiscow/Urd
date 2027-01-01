@@ -80,8 +80,8 @@ Yalnızca şu durumlarda:
 
 ## 5. Çalıştığını denetle
 
-1. `https://<ad>.pages.dev/admin/` adresini aç, **Giriş yap** düğmesine, ardından GitHub'ın sayfasında **Authorize** düğmesine bas.
-2. GitHub kullanıcı adın üst çubukta görünür. Bunun yerine yönetim paneli «Bu GitHub hesabının bu siteye erişimi yok» diyorsa, kullanıcı adı `ALLOWED_LOGINS` içinde değildir: yazımı denetle ve yeniden dağıt.
+1. `https://<ad>.pages.dev/admin/` adresini aç, **GitHub ile giriş yap** düğmesine, ardından GitHub'ın sayfasında **Authorize** düğmesine bas.
+2. Düzenleyici, üst çubukta GitHub kullanıcı adınla açılır. Bunun yerine pencere «Bu GitHub hesabının bu siteye erişimi yok» diyorsa, kullanıcı adı `ALLOWED_LOGINS` içinde değildir: yazımı denetle ve yeniden dağıt.
 3. Bir metni değiştir, **Yayımla** düğmesine, ardından **Şimdi yayımla** düğmesine bas. Bir an sonra değişiklik deponda kaydedilmiş olur, bir dakika sonra da sitededir.
 
 Site kuruldu. Kılavuzun geri kalanı ihtiyaç duyduğun zamanlar içindir.
@@ -233,7 +233,7 @@ cd template
 npx wrangler pages dev . --port 8788
 ```
 
-O zaman site, düzenleyici ve işlevler (Functions) birlikte `http://localhost:8788` üzerinde çalışır. Tam bir giriş, **Redirect URI** değeri localhost'a, `http://localhost:8788/api/github/callback` adresine giden gerçek bir GitHub uygulaması gerektirir; ancak hata yanıtları ve yol denetimleri onsuz da test edilebilir.
+O zaman site, düzenleyici ve işlevler (Functions) birlikte `http://localhost:8788` üzerinde çalışır. İşlevler çalışırken `/admin`, yayındaki bir sitede olduğu gibi giriş penceresini gösterir; giriş yapmadan düzenleyicide çalışmak için bunun yerine `python3 dev-server.py` kullan. Tam bir giriş, **Redirect URI** değeri localhost'a, `http://localhost:8788/api/github/callback` adresine giden gerçek bir GitHub uygulaması gerektirir; ancak hata yanıtları ve yol denetimleri onsuz da test edilebilir.
 
 ## Sorun giderme
 
@@ -243,7 +243,7 @@ O zaman site, düzenleyici ve işlevler (Functions) birlikte `http://localhost:8
 | Giriş yaparken GitHub «The redirect_uri is not associated with this application» diyor | GitHub uygulamasındaki hiçbir **Redirect URI**, düzenleyiciyi açtığın adresi içermiyor; kendi alan adının kendine ait bir tane olmalı (bkz. «Kendi alan adın») |
 | Girişte «Invalid OAuth state (try signing in again)» | GitHub'ın sayfasında Cancel düğmesine bastın, orada on dakikadan fazla geçti ya da tarayıcı çerezleri engelliyor; yeniden giriş yap |
 | Giriş yaparken GitHub bir 404 sayfası gösteriyor | Cloudflare'deki Client ID uygulamanınki değil ya da site, o eklendiğinden beri dağıtılmadı |
-| Yayımlarken «GitHub oturumu reddetti (süresi dolmuş token?) - yeniden oturum açın» ya da Taslaklar, Geçmiş veya Güncelleme'de «Geçersiz veya süresi dolmuş oturum» | Oturumun süresi doldu ya da GitHub tarafında sonlandırıldı. Oturumu kapatıp yeniden giriş yap |
+| Yayımlarken «GitHub oturumu reddetti (süresi dolmuş token?) - yeniden oturum açın» ya da Taslaklar, Geçmiş veya Güncelleme'de «Geçersiz veya süresi dolmuş oturum» | Oturumun süresi doldu ya da GitHub tarafında sonlandırıldı. Düzenleyicinin altındaki satırda **Giriş yap** düğmesine bas ya da sayfayı yenileyip giriş yap |
 | Giriş yaparken «Bu GitHub hesabının bu siteye erişimi yok» | Kullanıcı adı `ALLOWED_LOGINS` içinde değil (yazımı denetle; büyük ve küçük harf fark etmez) |
 | ««X» GitHub kullanıcısının yayımlama erişimi yok» | Kullanıcı adı `ALLOWED_LOGINS` içinde değil (yazımı denetle; büyük ve küçük harf fark etmez) |
 | «GitHub'a commit gönderilemedi» | GitHub uygulaması sitenin deposuna kurulmamış ya da **Contents** izni **Read and write** değil; bir OAuth uygulamasıyla: depo özel ve `GITHUB_SCOPE` değeri `repo` değil. Birinin dalı aynı anda değiştirmiş olması da mümkün |

@@ -2,6 +2,21 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.19): The sign-in window
+
+On the deployed site, on a computer and on a phone:
+
+- [ ] Open `/admin/` signed out: a window with the rune circle, «Log in to edit», «Log in with GitHub» and «View published site» stands alone, and nothing else of the admin is seen. «View published site» opens the site. This replaces the «Log in» in the top bar and under «More» in the older batches
+- [ ] «Log in with GitHub» leads to GitHub and back to the admin
+- [ ] Log in with an account that is not in `ALLOWED_LOGINS`: the window comes back and says that the account has no access
+- [ ] Change something, and press «Log out»: the window comes. Log in again: the change is still there as a draft
+- [ ] With the admin open in two tabs, log out in one: the other soon says at the foot of the page that the sign-in has run out, with «Log in». Close that line and open the Publish menu: the line comes again, and «Publish now» is greyed
+- [ ] Empty `ALLOWED_LOGINS` at Cloudflare and deploy again: the window says that no one can publish yet, with «Open Cloudflare» as its one button. Put the list back afterwards
+
+On the local server:
+
+- [ ] The admin opens straight away, with no window and no line on a sign-in
+
 ### Test batch (0.7.43.1.18): What is current, on a fill and in bold
 
 - [ ] Open «Pages»: the page you edit has its whole row on a lighter fill (darker in a light theme) with bold words. Open another page: the mark follows. Look at it on a phone too

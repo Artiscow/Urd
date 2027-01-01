@@ -16,7 +16,7 @@ Dutnje gii oamastat dahje doaimmahat siiddu mii lea huksejuvvon Urdiin. Ii koda,
 ## Álggat
 
 1. Mana čujuhussii `/admin` du siiddus (ovdamearkka dihte `dusiidu.pages.dev/admin`).
-2. Logge sisa iežat GitHub-kontuin (**Logge sisa**-boallu bajimusas olgeš bealde). Sáhtát oaidnit ja geahččalit doaimmaheaddji almmá sisaloggema haga, muhto it sáhte almmuhit.
+2. Deaddil **Logge sisa GitHubain**. Doaimmaheaddji rahpasa go du GitHub-geavaheaddjinamma lea neahttabáikki listtus sin birra geat sáhttet almmuhit.
 3. Buot maid rievdadat vurkejuvvo dakkaviđe **evttohussan** du fierpmádatlohkkis. Ii mihkkege šatta oidnosii gallededdjiide ovdal go deaddilat **Almmut**.
 
 ## Doaimmaheaddji

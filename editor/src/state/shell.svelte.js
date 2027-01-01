@@ -1,7 +1,7 @@
 /**
  * The shell's state: the admin theme and language, the status, the sign-in, the confirmation, the setup wizard, the panels, the keyboard and the startup.
  */
-import { ta } from '$engine/i18n.js';
+import { ta, taApiError } from '$engine/i18n.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
 import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
@@ -157,16 +157,16 @@ function endLine(id) {
  * @param {string} words
  * @param {'info'|'ok'|'warn'|'error'|'busy'} [kind] `busy` for work under way, whose place the line on its outcome takes
  * @param {{label: string, run: () => void}|null} [action] The line's button
- * @param {{about?: string, icon?: string}} [more] `about`: a line about the same thing takes the place of the one before it; `icon`: a mark in place of the kind's
+ * @param {{about?: string, icon?: string, stays?: boolean}} [more] `about`: takes the place of a line about the same thing; `icon`: a mark in place of the kind's; `stays`: until it is closed
  * @returns {() => void} takes the line away
  */
-function setStatus(words, kind = 'info', action = null, { about = '', icon = '' } = {}) {
+function setStatus(words, kind = 'info', action = null, { about = '', icon = '', stays = false } = {}) {
   const lines = untrack(() => statusLines);
   if (!words) {
     statusLines = lines.filter((line) => line.kind !== 'busy' || line.about);
     return () => {};
   }
-  const line = { id: ++lastLine, words, kind, about, icon, action: typeof action?.run === 'function' ? { label: String(action.label ?? ''), run: action.run } : null };
+  const line = { id: ++lastLine, words, kind, about, icon, stays, action: typeof action?.run === 'function' ? { label: String(action.label ?? ''), run: action.run } : null };
   statusLines = said(lines, line);
   // A screen reader speaks the status where the browser has ariaNotify (ADR-0011); an error goes ahead of anything it has queued.
   globalThis.document?.ariaNotify?.(words, { priority: kind === 'error' ? 'high' : 'normal' });
@@ -195,6 +195,11 @@ function writeDraftKey(key, value) {
 let auth = $state(null);
 /** Whether Urd runs on the local server, which has no functions, so no one signs in. */
 let authLocal = $state(false);
+
+/** What the sign-in lets the admin show: 'asked' while the start waits for it, 'window' for the sign-in window alone (shell/SignInWindow.svelte), else 'open'. */
+let signInStand = $state('open');
+/** Whether the login last tried is not on the site's list, which the sign-in window says. */
+let signInRefused = $state(false);
 
 /** Number of sections on the page that need mobile review */
 let attentionCount = $state(0);
@@ -244,6 +249,7 @@ function onPointerdownWindow(e) {
 }
 
 function onKeydown(e) {
+  if (signInStand !== 'open') return;
   if (e.key === 'Escape' && pageState.blockMenu && !(e.target instanceof Element && e.target.closest('dialog'))) {
     pageState.blockMenu = null;
     return;
@@ -321,14 +327,14 @@ function onKeydown(e) {
 async function init() {
   // The sign-in is asked for beside the rest of the load; one due for renewal is renewed before any other call reaches GitHub.
   const due = renewDue();
-  const signedIn = checkAuth();
+  const signedIn = firstAuth();
   if (due) await signedIn;
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && renewDue()) checkAuth();
   });
-  // A tab showing the sign-in as ended asks again as another tab plans a new renewal, which it does only with a sign-in that holds.
+  // Another tab's sign-in or sign-out is read here too: it plans a renewal with a sign-in that holds, and takes the plan away without one.
   window.addEventListener('storage', (event) => {
-    if (event.key === RENEW_KEY && event.newValue && !auth?.loggedIn) checkAuth();
+    if (event.key === RENEW_KEY && Boolean(event.newValue) !== Boolean(auth?.loggedIn)) checkAuth();
   });
   // The saved drafts are met before any store is built (ADR-0032, meetOnLoad), and the site is set together with its draft.
   const meeting = savedState.meetOnLoad();
@@ -361,11 +367,12 @@ async function init() {
   // The steps kept from the last session in this browser, taken up when the drafts are the ones they were kept with.
   await historyState.loadKept();
   await signedIn;
-  tellRefusedSignIn();
-  // The publish baseline is fetched only when signed in.
-  if (auth) updaterState.refreshBaseSha();
-  // The update check runs at the start for a publisher, so a new Urd is told in the admin's navigation without the Updates panel open.
-  if (auth?.allowed) updaterState.loadUpdateCheck();
+  // Behind the sign-in window nothing more is read: whoever signs in comes back to a new start.
+  if (signInStand === 'window') return;
+  if (auth?.allowed) {
+    updaterState.refreshBaseSha();
+    updaterState.loadUpdateCheck();
+  }
   signInRead = true;
   // A draft saved on another device that this browser has not seen is told now, and as the tab comes back into view (ADR-0032).
   savedState.watchSaves();
@@ -722,13 +729,88 @@ function planRenewal(seconds) {
   if (wait) renewTimer = setTimeout(() => checkAuth(), wait * 1000);
 }
 
-/** A sign-in the site refused (callback.js sends «?signin=refused») is told once to who is not signed in, and its mark leaves the address. */
-function tellRefusedSignIn() {
+/** What a sign-in that comes during work brings back: the saved drafts and the check for a new Urd. The base a publish is checked against stays the load's. */
+function signInBack() {
+  savedState.readBack();
+  if (!updaterState.updateBusy) updaterState.loadUpdateCheck();
+}
+
+/** How long the start waits for the sign-in, in milliseconds; without an answer the admin opens with publishing off. */
+const SIGN_IN_WAIT = 8000;
+/** How long a status call may take, in milliseconds: long enough for a renewal's new cookies to come, and then a new try asks anew. */
+const STATUS_LONGEST = 20000;
+
+/** Whether the site refused the sign-in just tried (callback.js sends «?signin=refused»); its mark leaves the address. */
+function takeRefusedMark() {
   const url = new URL(location.href);
-  if (url.searchParams.get('signin') !== 'refused') return;
+  if (url.searchParams.get('signin') !== 'refused') return false;
   url.searchParams.delete('signin');
   history.replaceState(history.state, '', url);
-  if (!auth) setStatus(ta('status.signInRefused'), 'error');
+  return true;
+}
+
+/** The start's sign-in: the admin stands behind «Loading…» until it is known, and opens without it where neither GitHub nor the site answers. */
+async function firstAuth() {
+  signInStand = 'asked';
+  signInRefused = takeRefusedMark();
+  let timer = 0;
+  await Promise.race([checkAuth(), new Promise((resolve) => { timer = setTimeout(resolve, SIGN_IN_WAIT); })]);
+  clearTimeout(timer);
+  if (signInStand !== 'asked') return;
+  signInStand = 'open';
+  tellNoAnswer(signInTrouble ?? ta('api.githubUnavailable'));
+}
+
+/** Why the last status call gave no answer, in words, and null once one has come. */
+let signInTrouble = null;
+/** Takes away the line that says how the sign-in stands. */
+let endSignInLine = () => {};
+/** Says that line again; null while there is nothing to say. */
+let saySignInLine = null;
+
+/** The line on the sign-in, where it was closed and publishing is still off: said again as the Publish menu opens. */
+function remindSignIn() {
+  untrack(() => { if (saySignInLine && !statusLines.some((line) => line.about === 'signIn')) saySignInLine(); });
+}
+
+/** The line that says publishing is off since the sign-in could not be read, with a new try. */
+function tellNoAnswer(words) {
+  saySignInLine = () => tellNoAnswer(words);
+  endSignInLine = setStatus(words, 'warn', { label: ta('update.retry'), run: askAgain }, { about: 'signIn', stays: true });
+}
+
+async function askAgain() {
+  const asked = setStatus(ta('ui.loading'), 'busy', null, { about: 'signIn', stays: true });
+  await checkAuth();
+  asked();
+  if (signInTrouble) tellNoAnswer(signInTrouble);
+}
+
+/** A sign-in that ran out during work leaves the admin open with publishing off; the line leads to GitHub, whose answer opens the admin with its drafts. */
+function tellSignInEnded() {
+  saySignInLine = tellSignInEnded;
+  endSignInLine = setStatus(ta('signIn.ended'), 'warn', { label: ta('ui.logIn'), run: () => location.assign(SIGN_IN_URL) }, { about: 'signIn', stays: true });
+}
+
+/** Where the sign-in begins (api/github/login.js). */
+const SIGN_IN_URL = '/api/github/login';
+
+/** What the admin shows by the sign-in just read: `before` is what stood, and a browser signed in from another tab starts the admin anew. */
+function standBy(before) {
+  if (!auth || auth.loggedIn) {
+    saySignInLine = null;
+    endSignInLine();
+  }
+  if (auth?.loggedIn) {
+    signInRefused = false;
+    if (signInStand === 'window') location.reload();
+    else if (signInRead && auth.allowed && !before?.allowed) signInBack();
+  } else if (auth && (!before || signInStand === 'asked' || auth.refused)) {
+    signInRefused ||= Boolean(auth.refused);
+    signInStand = 'window';
+    return;
+  } else if (auth && signInStand === 'open' && before.loggedIn) tellSignInEnded();
+  if (signInStand === 'asked') signInStand = 'open';
 }
 
 /** Renews the sign-in first where it falls due within RENEW_LEAD, before a call that reaches GitHub (a publish, a save of drafts). */
@@ -736,11 +818,13 @@ async function renewIfDue() {
   if (renewDue(RENEW_LEAD)) await checkAuth({ soon: true });
 }
 
-/** The status call, one at a time across the editor's tabs where the browser has Web Locks, so a tab asks with the cookies another was given. */
-function askStatus(soon) {
-  const ask = () => fetch(soon ? '/api/github/me?soon=1' : '/api/github/me');
+/** One call at a time across the editor's tabs where the browser has Web Locks, so each goes with the cookies the one before was given. */
+function inTurn(address, init = {}) {
+  const ask = () => fetch(address, { ...init, signal: AbortSignal.timeout(STATUS_LONGEST) });
   return navigator.locks?.request ? navigator.locks.request('urd-sign-in', ask) : ask();
 }
+
+const askStatus = (soon) => inTurn(soon ? '/api/github/me?soon=1' : '/api/github/me');
 
 /**
  * The sign-in status (api/github/me.js), which renews a sign-in that has fallen due; one call at a time in a tab.
@@ -754,16 +838,21 @@ function checkAuth(opts) {
 
 async function readStatus({ soon = false } = {}, retried = false) {
   let data = null;
+  signInTrouble = null;
   try {
     const res = await askStatus(soon);
     authLocal = runsLocally(res.status, res.headers.get('x-urd-local'), location.hostname);
     if (res.ok) data = await res.json();
-    else if (res.status < 500) {
+    else if (res.status === 404 || res.status === 405) {
+      // A server without the functions, such as the local one: there is no sign-in to ask for.
       auth = null;
       planRenewal();
+      standBy(null);
       return;
-    }
-  } catch { /* no answer: handled below */ }
+    } else signInTrouble = taApiError(await res.json().catch(() => null)) ?? ta('status.publishLayerUnreachable');
+  } catch {
+    signInTrouble = ta('status.publishLayerUnreachable');
+  }
   if (!data) {
     if (renewDue()) planRenewal(60);
     return;
@@ -772,20 +861,25 @@ async function readStatus({ soon = false } = {}, retried = false) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     return readStatus({ soon }, true);
   }
+  const before = auth;
   auth = data;
-  if (data.refused) setStatus(ta('status.signInRefused'), 'error');
   if (!data.renewFailed) planRenewal(data.renewIn);
+  standBy(before);
 }
 
-/** «Sign out» (TopBar): the server expires the session and revokes its token (api/github/logout.js), and the sign-in status is read again. */
+/** «Log out»: the server expires the session and revokes its token (api/github/logout.js), and the sign-in window takes the admin's place. */
 async function signOut() {
   try {
-    const res = await fetch('/api/github/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+    // A status call on its way may renew the sign-in, and its new cookies are the ones to end.
+    await asking;
+    const res = await inTurn('/api/github/logout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
     if (!res.ok) throw new Error(String(res.status));
-    // A status call already on its way carries the cookies from before; the status is read anew after it.
+    auth = { loggedIn: false };
+    signInRefused = false;
+    signInStand = 'window';
+    // What the window says is read with the cookies ended; a status call begun before that is not it.
     await asking;
     await checkAuth();
-    setStatus(ta('status.signedOut'));
   } catch {
     setStatus(ta('status.signOutFailed'), 'error');
   }
@@ -1427,6 +1521,10 @@ export const shellState = {
   get personWords() { return auth?.loggedIn ? ta('person.signedInAs', { login: auth.login ?? '' }) : authLocal ? ta('person.local') : ''; },
   get auth() { return auth; },
   set auth(v) { auth = v; },
+  get signInStand() { return signInStand; },
+  get signInRefused() { return signInRefused; },
+  remindSignIn,
+  SIGN_IN_URL,
   get attentionCount() { return attentionCount; },
   set attentionCount(v) { attentionCount = v; },
   /** How many sections need a look on the phone, in words; empty while none does. */

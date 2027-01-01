@@ -1,6 +1,6 @@
 # ADR-0003: Publishing via GitHub OAuth and Cloudflare Pages Functions
 
-**Status:** accepted (July 2026); the protection decision amended 29 November 2026 (the allowlist held at the sign-in too, so only a login on it is signed in), earlier text in [amended/](amended/0003-publishing-via-github-oauth-and-pages-functions.md)
+**Status:** accepted (July 2026); «No admin password» amended 1 January 2027 (a deployed site's admin opens to a login on the list alone), earlier text in [amended/](amended/0003-publishing-via-github-oauth-and-pages-functions.md)
 
 ## Context
 
@@ -16,7 +16,7 @@ Small serverless functions (`template/functions/api/github/`) ship with the repo
 - **Commit:** one publish is ONE commit, created through the GitHub Git Data API.
 - **Protection:** the `ALLOWED_LOGINS` allowlist is enforced at the sign-in and in all mutating endpoints: a login outside it is never signed in (its token is revoked and no cookie is set), and one taken off it is signed out at the next sign-in status. And a **path allowlist** limits publishing to user data (content, media and the plugin index): Urd-owned code, configuration and headers are never written through publishing. A plugin's folder is the owner's code: publishing may delete it whole, so a plugin removed in the editor leaves the repo, and never writes in it, since a deletion cannot plant code. A page's routing copy (`<slug>/index.html`) is written from the `index.html` the repository holds, never from what the request sends, so a request cannot plant other HTML there. The allowlist lives in `functions/_lib/guard.js`; `_redirects` is governed by ADR-0015.
 - **Conflict:** the editor can ask whether other people have published since load; `revert` does a forward revert of the last publish: a new commit that sets each file that publish changed back to how it stood before, and leaves every other file as it stands, so an Urd update or a change made by hand since is kept. History is never deleted.
-- **No admin password:** editing locally is harmless (draft in localStorage); the gate is GitHub login + allowlist at commit.
+- **No admin password:** a deployed site's admin opens to a login on `ALLOWED_LOGINS` alone: until one is signed in, and again after signing out, it shows only the window to sign in with GitHub, which also says when a login has no access and when nobody is on the list yet. Urd keeps no password of its own. Editing on the local server asks for no sign-in, and where the status cannot be read because GitHub does not answer, or a sign-in runs out during work, the admin stays open with publishing off and the drafts kept in the browser. The window keeps the admin to those who can use it and guards no secret, since the editor's files are public; what protects the site is the sign-in and the allowlist in every endpoint that writes.
 
 ## Consequences
 

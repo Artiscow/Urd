@@ -197,6 +197,11 @@ DELIVERED 0.7.10.30 (3 November 2026): the clipboard (`clipboard-model.js`, the 
   Needs: the «Settings» panel, whose «Restore defaults» the second rule names.
   Drawing: none.
   Done when: the two changes stand in `editor/ADMIN-RULES.md`, with the tests that held their earlier form changed.
+- [x] The sign-in window. DELIVERED 0.7.43.1.19 (1 January 2027): on a deployed site, the admin shows only a window with «Log in to edit» until someone whose GitHub login is on the site's list signs in.
+  Exists today: the rule that only a login on the site's list signs in (0.7.43.1.1; `template/functions/api/github/login.js`, `callback.js` and `me.js`); the rune circle of «Canvas loading», the drawing shown over the canvas while a page loads (`lib/CanvasCover.svelte`, 0.7.43.5). While no one is signed in, the bars have a button «Log in» (`ui.logIn`; `shell/TopBar.svelte` and `shell/MoreRows.svelte`).
+  Needs: nothing first.
+  Drawing: page «The shell», W6 to W8; page «Content and Site», AC1a.5 (the sign-in window when the list is empty).
+  Done when: on a deployed site, the admin shows only «Log in to edit» while no one is signed in, until a login on the site's list signs in, and again after «Log out». A login that is not on the list comes back to the window with the message that it has no access, and «View published site» opens the site. When GitHub does not answer, the admin stays open with publishing turned off and the drafts kept. On the local server, the admin opens straight away, with no sign-in. No bar and no menu has «Log in», which goes with this step. If the list is ever empty, the window says «No one can publish yet: add your GitHub login to ALLOWED_LOGINS at Cloudflare», with «Open Cloudflare» as its one button in place of «Log in with GitHub», and «View published site» under it (decided 12 and 26 December 2026, drawn among AC1a.5's states). ADR-0003's «No admin password», with its earlier wording in the ADR's amended file, and the same line in ARCHITECTURE.md say that a deployed site's admin opens to a login on the list alone, and that editing on the local server asks for none.
 
 Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list signs in, any other is sent back with a message, and a login taken off the list is signed out by the next status call.
 

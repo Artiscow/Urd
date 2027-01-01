@@ -42,6 +42,7 @@
   import StatusLines from './shell/StatusLines.svelte';
   import LayoutButton from './shell/LayoutButton.svelte';
   import ConfirmDialog from './shell/ConfirmDialog.svelte';
+  import SignInWindow from './shell/SignInWindow.svelte';
   import { mediaState } from './state/media.svelte.js';
   import { historyState } from './state/history.svelte.js';
   import { previewState } from './state/preview.svelte.js';
@@ -192,7 +193,12 @@
 
 <svelte:window onkeydown={ed.onKeydown} onpointerdown={ed.onPointerdownWindow} />
 
-<div class="editor" class:phone-layout={ed.phoneLayout} class:tablet-layout={ed.tabletLayout}>
+{#if ed.signInStand === 'window'}
+  <SignInWindow />
+{:else}
+<!-- While the sign-in is asked for, the admin loads under a cover, out of reach -->
+{#if ed.signInStand === 'asked'}<p class="loading sign-in-asked">{ta('ui.loading')}</p>{/if}
+<div class="editor" class:phone-layout={ed.phoneLayout} class:tablet-layout={ed.tabletLayout} inert={ed.signInStand === 'asked'}>
   {#if !ed.chromeVisible}
     <!-- Clean view: all editor UI is hidden so the page gets the full surface -->
     <Button kind="accent" round class="chrome-restore" icon={ICONS.pencil} onclick={ed.toggleChrome}>{ta('ui.backToEditing')}</Button>
@@ -355,7 +361,7 @@
   <FloatingMenu pos={ed.blockMenu} />
 {/if}
 <!-- What floats over the canvas goes out of sight with it, under the tablet layout's Urd settings -->
-<div class="over-canvas" class:covered={ed.settingsOver} inert={ed.settingsOver}>
+<div class="over-canvas" class:covered={ed.settingsOver} inert={ed.settingsOver || ed.signInStand === 'asked'}>
   <!-- The text bar: the tools of a text written on the canvas, over the stage -->
   <TextToolbar />
   {#if !ed.phoneLayout}
@@ -368,4 +374,4 @@
   <!-- The Drafts window over the canvas, or its pill, opened from «Drafts» in the Publish menu or in «More» (state/drafts.svelte.js) -->
   <LazyPart name="DraftsWindow" when={ed.draftsOpen || ed.draftsPill} />
 {/if}
-
+{/if}

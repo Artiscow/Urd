@@ -80,8 +80,8 @@ Berre i desse tilfella:
 
 ## 5. Sjekk at det verkar
 
-1. Opne `https://<namn>.pages.dev/admin/`, trykk **Logg inn**, og så **Authorize** på sida til GitHub.
-2. GitHub-brukarnamnet ditt blir vist i topplinja. Seier admin i staden «Denne GitHub-kontoen har ikkje tilgang til denne nettstaden», står ikkje brukarnamnet i `ALLOWED_LOGINS`: sjekk stavinga, og deploy på nytt.
+1. Opne `https://<namn>.pages.dev/admin/`, trykk **Logg inn med GitHub**, og så **Authorize** på sida til GitHub.
+2. Editoren opnar, med GitHub-brukarnamnet ditt i topplinja. Seier vindauget i staden «Denne GitHub-kontoen har ikkje tilgang til denne nettstaden», står ikkje brukarnamnet i `ALLOWED_LOGINS`: sjekk stavinga, og deploy på nytt.
 3. Endre ein tekst, trykk **Publiser**, og så **Publiser nå**. Etter eit augeblink er endringa lagra i repoet ditt, og eit minutt seinare er ho på nettstaden.
 
 Nettstaden er sett opp. Resten av rettleiinga er til når du treng ho.
@@ -233,7 +233,7 @@ cd template
 npx wrangler pages dev . --port 8788
 ```
 
-Då køyrer nettstaden, editoren og funksjonane på `http://localhost:8788`. Ei full innlogging krev ein ekte GitHub-app med ein **Redirect URI** mot localhost, `http://localhost:8788/api/github/callback`, men feilsvara og stisjekkane kan testast utan.
+Då køyrer nettstaden, editoren og funksjonane på `http://localhost:8788`. Når funksjonane køyrer, viser `/admin` innloggingsvindauget som på ein publisert nettstad; bruk `python3 dev-server.py` i staden for å arbeide i editoren utan innlogging. Ei full innlogging krev ein ekte GitHub-app med ein **Redirect URI** mot localhost, `http://localhost:8788/api/github/callback`, men feilsvara og stisjekkane kan testast utan.
 
 ## Feilsøking
 
@@ -243,7 +243,7 @@ Då køyrer nettstaden, editoren og funksjonane på `http://localhost:8788`. Ei 
 | GitHub seier «The redirect_uri is not associated with this application» når du loggar inn | Ingen **Redirect URI** i GitHub-appen har adressa du opna editoren på; eit eige domene treng sin eigen (sjå «Eige domene») |
 | «Invalid OAuth state (try signing in again)» ved innlogging | Du trykte Cancel på sida til GitHub, det gjekk meir enn ti minutt der, eller nettlesaren blokkerer informasjonskapslar; logg inn igjen |
 | GitHub viser ei 404-side når du loggar inn | Client ID i Cloudflare er ikkje den til appen, eller nettstaden er ikkje deploya sidan ID-en blei lagd til |
-| «GitHub avviste innlogginga (utgått token?) - logg inn på nytt» ved publisering, eller «Ugyldig eller utgått innlogging» i Utkast, Historikk eller Oppdatering | Innlogginga har gått ut, eller ho blei avslutta hos GitHub. Logg ut og inn igjen |
+| «GitHub avviste innlogginga (utgått token?) - logg inn på nytt» ved publisering, eller «Ugyldig eller utgått innlogging» i Utkast, Historikk eller Oppdatering | Innlogginga har gått ut, eller ho blei avslutta hos GitHub. Trykk **Logg inn** på linja nedst i editoren, eller last sida på nytt og logg inn |
 | «Denne GitHub-kontoen har ikkje tilgang til denne nettstaden» når du loggar inn | Brukarnamnet står ikkje i `ALLOWED_LOGINS` (sjekk stavinga; store og små bokstavar spelar inga rolle) |
 | «GitHub-brukaren «X» har ikkje publiseringstilgang» | Brukarnamnet står ikkje i `ALLOWED_LOGINS` (sjekk stavinga; store og små bokstavar spelar inga rolle) |
 | «Kunne ikkje committe til GitHub» | GitHub-appen er ikkje installert på repoet til nettstaden, eller løyvet **Contents** er ikkje **Read and write**; med ein OAuth-app er repoet privat og `GITHUB_SCOPE` ikkje `repo`. Det kan òg vere at nokon endra greina i same augeblinken |

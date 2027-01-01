@@ -6,7 +6,7 @@ const AT_ONCE = 2;
 /** How long a line stands, in ms: without a button, with one, and at least so long for each letter, for a long message to be read. */
 export const STANDS = { plain: 6000, action: 10000, letter: 70 };
 
-/** How long a line stands before it leaves by itself. */
+/** How long a line stands before it leaves by itself; one that `stays` is not timed. */
 export const standsFor = ({ words, action }) => Math.max(action ? STANDS.action : STANDS.plain, words.length * STANDS.letter);
 
 /** Whether a line waits for what lies over it to go: one with a button, or one that tells of a fault. */
@@ -30,11 +30,11 @@ export const standing = (lines) => lines.slice(0, AT_ONCE);
 /**
  * A line leaves after its time (`standFor`), which waits for what lies over the line where the line does.
  * @param {HTMLElement} node
- * @param {{words: string, kind: string, action: object|null}} line
+ * @param {{words: string, kind: string, action: object|null, stays?: boolean}} line
  * @param {{sheet: boolean, leave: () => void, focusFrom: (from: Element|null) => void}} on `sheet`: a sheet lies over it; `focusFrom`: where a focus came from
  * @returns {() => void} what ends the watch
  */
-export const standLine = (node, line, on) => standFor(node, { ...on, ms: standsFor(line), under: waitsUnder(line) });
+export const standLine = (node, line, on) => standFor(node, { ...on, ms: line.stays ? Infinity : standsFor(line), under: waitsUnder(line) });
 
 /**
  * What stands over the page for a time, which starts anew once the mouse and the focus have left it, what lay over it is gone and the tab is looked at.
@@ -50,7 +50,7 @@ export function standFor(node, { ms, under, sheet, leave, focusFrom = () => {}, 
   const dialog = () => under && document.querySelector('dialog:modal') !== null;
   const wait = () => {
     clearTimeout(timer);
-    if (!held()) timer = setTimeout(() => (dialog() ? wait() : held() || leave()), ms);
+    if (ms < Infinity && !held()) timer = setTimeout(() => (dialog() ? wait() : held() || leave()), ms);
   };
   const pointer = (e) => {
     if (e.pointerType !== 'mouse') return;

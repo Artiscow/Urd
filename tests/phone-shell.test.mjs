@@ -98,7 +98,7 @@ test('«More» holds the person, the page\'s view, Preview, Drafts, Steps, what 
   assert.match(more, /class="[^"]*\bcoming\b[^"]*"[^>]*>(?:<[^b>][^>]*>)*shell\.shop/, 'an outline');
   assert.doesNotMatch(more, /btn-danger/);
   shellState.auth = { loggedIn: false };
-  assert.match(sheet(body()), /ui\.logIn/, 'signed out: the way to log in');
+  assert.doesNotMatch(sheet(body()), /ui\.logIn|ui\.signOut/, 'no one signed in: neither logging in nor out');
   Object.assign(shellState, { auth: null, authLocal: true });
   const local = sheet(body());
   inOrder(local, ['person.local<', 'more.showAs', 'shell.help', 'ui.signOut', 'person.localTip']);

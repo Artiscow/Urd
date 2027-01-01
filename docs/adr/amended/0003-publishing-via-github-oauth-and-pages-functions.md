@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0003](../0003-publishing-via-github-oauth-and-pages-functions.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-01
+
+«No admin password» amended 1 January 2027 (a deployed site's admin opens to a login on the list alone). Until then the admin opened for anyone, and only publishing asked for the sign-in. The decision read:
+
+- **No admin password:** editing locally is harmless (draft in localStorage); the gate is GitHub login + allowlist at commit.
+
 ## Until 2026-11-29
 
 The protection decision amended 29 November 2026 (the allowlist held at the sign-in too, so only a login on it is signed in). Until then the allowlist was enforced in the mutating endpoints alone: any GitHub account could sign in, and the admin marked a signed-in login without publishing access. The decision read:

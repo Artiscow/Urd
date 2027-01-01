@@ -2,7 +2,8 @@
   /* The cover over a canvas while its page loads, in the look «Canvas loading» chooses, drawn as the load goes and lifted once the page stands whole. */
   import { untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import { coverArt, coverGoal, COVER_POINTS } from './canvas-cover.js';
+  import { coverGoal, COVER_POINTS } from './canvas-cover.js';
+  import CoverArt from './CoverArt.svelte';
 
   /**
    * `step`: how far the canvas has come: 0 its page asked for, 1 the frame loaded, 2 the page drawn.
@@ -93,8 +94,7 @@
 <div class="canvas-cover" class:lifted={!covered} role="status" bind:this={coverEl}>
   {#if covered}<span class="sr-only">{ta('ui.loading')}</span>{/if}
   {#if drawn}
-    <!-- The look's drawing, from the admin's own constant strings -->
-    {#key round}<div class="cc-art" style:--p={COVER_POINTS[0]} bind:this={artEl}>{@html coverArt(look)}</div>{/key}
+    {#key round}<CoverArt {look} p={COVER_POINTS[0]} bind:el={artEl} />{/key}
   {/if}
 </div>
 
@@ -122,81 +122,11 @@
     transition: opacity var(--urd-motion-open) ease, visibility 0s var(--urd-motion-open);
   }
 
-  /* The drawing stands at once, its first part drawn (the first step's point), so the cover is never seen without it */
-  .cc-art {
-    width: min(108px, 36%);
-    aspect-ratio: 1;
-    animation: cc-in 0.1s ease both;
-  }
-
-  .cc-art :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-  }
-
-  @keyframes cc-in {
-    from { opacity: 0; }
-  }
-
-  /* A stroke is drawn over its span of the load (--a to --b), and a mark grows in over its span */
-  .cc-art :global(.cc-draw) {
-    stroke-dasharray: 1;
-    stroke-dashoffset: calc(1 - clamp(0, (var(--p) - var(--a, 0)) / (var(--b, 1) - var(--a, 0)), 1));
-  }
-
-  .cc-art :global(.cc-pop) {
-    transform-box: fill-box;
-    transform-origin: center;
-    transform: scale(clamp(0, (var(--p) - var(--a, 0)) / (var(--b, 1) - var(--a, 0)), 1));
-  }
-
-  /* The rings turn and the sparks rise the whole time, whatever the load */
-  .cc-art :global(.cc-spin),
-  .cc-art :global(.cc-spin-back) {
-    transform-box: view-box;
-    transform-origin: 60px 60px;
-    animation: cc-spin 26s linear infinite;
-  }
-
-  .cc-art :global(.cc-spin-back) {
-    animation-duration: 18s;
-    animation-direction: reverse;
-  }
-
-  @keyframes cc-spin {
-    to { transform: rotate(360deg); }
-  }
-
-  .cc-art :global(.cc-glow) {
-    filter: drop-shadow(0 0 3px var(--urd-color-stage-accent));
-  }
-
-  .cc-art :global(.cc-mote) {
-    animation: cc-rise 2.8s ease-out var(--d, 0s) infinite backwards;
-  }
-
-  @keyframes cc-rise {
-    0% { transform: translateY(0); opacity: 0; }
-    20% { opacity: 1; }
-    100% { transform: translateY(-46px); opacity: 0; }
-  }
-
-  /* Reduced motion: the drawing stands finished and still, the sparks leave, and the cover comes and goes without a fade */
+  /* Reduced motion: the cover comes and goes without a fade */
   @media (prefers-reduced-motion: reduce) {
     .canvas-cover,
     .canvas-cover.lifted {
       transition: none;
-    }
-
-    .cc-art {
-      --p: 1 !important;
-      animation-duration: 0s;
-    }
-
-    .cc-art :global(*) {
-      animation: none !important;
     }
   }
 </style>

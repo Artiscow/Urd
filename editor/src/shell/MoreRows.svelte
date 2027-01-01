@@ -64,12 +64,11 @@
     <div data-inside="zoom"><Row label={ta('lbl.group.zoom')} value={`${Math.round(ed.zoom * 100)}%`} onpress={() => ed.openInside('zoom')} arrow /></div>
   {/if}
   <div data-inside="help"><Row label={ta('shell.help')} onpress={() => ed.openInside('help')} arrow /></div>
-  {#if ed.auth || local}
+  {#if login || local}
     <MenuDivider />
     <div class="out">
       {#if login}<Button onclick={() => leave(ed.signOut)}>{ta('ui.signOut')}</Button>
-      {:else if local}<Button disabled aria-describedby="no-sign-out">{ta('ui.signOut')}</Button><small id="no-sign-out">{ta('person.localTip')}</small>
-      {:else}<Button href="/api/github/login">{ta('ui.logIn')}</Button>{/if}
+      {:else if local}<Button disabled aria-describedby="no-sign-out">{ta('ui.signOut')}</Button><small id="no-sign-out">{ta('person.localTip')}</small>{/if}
     </div>
   {/if}
 {/if}

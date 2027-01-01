@@ -283,7 +283,7 @@ test('the bar: the person as a round mark with a menu of the name, its three row
   body = render(App).body;
   assert.match(body, />ui\.preview</);
   shellState.auth = { loggedIn: false };
-  assert.match(render(App).body, /<a href="\/api\/github\/login" class="kit btn btn-plain[^>]*>[^]*?ui\.logIn/, 'signed out: the way to log in');
+  assert.doesNotMatch(render(App).body, /person-mark|api\/github\/login/, 'nor does an admin whose sign-in has run out');
   shellState.auth = { loggedIn: true, login: 'kari', allowed: true };
   shellState.attentionCount = 2;
   body = render(App).body;

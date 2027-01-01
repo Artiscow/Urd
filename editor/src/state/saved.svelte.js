@@ -235,6 +235,11 @@ function watchSaves() {
   });
 }
 
+/** Meets the saved drafts where they could not be read until now, as the sign-in comes back during work; no part leaves this browser. */
+function readBack() {
+  if (available === false) return meetSaved(false).then(noticeNew);
+}
+
 /** The words a part goes by, for the saved index and the questions. */
 function titleOf(row) {
   const title = row.name ?? { site: ta('unpublished.site'), collections: ta('unpublished.collections'), templates: ta('canvas.tabMyTemplates'), plugins: ta('panel.plugins'), redirects: ta('ui.redirects') }[row.kind] ?? row.part;
@@ -695,6 +700,7 @@ export const savedState = {
   loadSavedPictures: loadPictures,
   markSavedNoticed: markNoticed,
   watchSaves,
+  readBack,
   staleOnPublish,
   afterPublish,
   discardSaved,
