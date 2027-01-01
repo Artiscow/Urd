@@ -3,7 +3,7 @@
  */
 import { ta, taApiError } from '$engine/i18n.js';
 import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
-import { THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
+import { FIVE, THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore, writeDraft } from '../lib/draftStore.js';
 import { mount, tick, unmount, untrack } from 'svelte';
@@ -121,8 +121,12 @@ function sendAdminTheme() {
   previewState.bridge?.sendAdminTheme(canvasColours(adminTokens, { selection: selectionColour, corners: adminCorners, more: adminMore }));
 }
 
+/** Takes away the line that says one of Custom's colours was adjusted. */
+let endAdjusted = () => {};
+
 /** Chooses a theme; Custom starts from the five colours in use the first time it is chosen. */
 function setAdminTheme(id) {
+  endAdjusted();
   if (id === 'custom' && !adminCustom) adminCustom = [...adminFive];
   adminTheme = id;
 }
@@ -134,6 +138,14 @@ function setCustomColour(index, colour) {
   const five = [...(adminCustom ?? adminFive)];
   five[index] = hex.toLowerCase();
   adminCustom = five;
+  endAdjusted();
+}
+
+/** Sets the colour Custom offers, said with «Undo» until the theme or one of its colours is changed again. */
+function adjustCustomColour(index, hex) {
+  const before = (adminCustom ?? adminFive)[index];
+  setCustomColour(index, hex);
+  endAdjusted = setStatus(ta(`customAdjust.done.${FIVE[index]}`), 'ok', { label: ta('ui.undo'), run: () => setCustomColour(index, before) });
 }
 
 /** Black or white text - whichever has the best WCAG contrast against the background. */
@@ -1550,6 +1562,7 @@ export const shellState = {
   set adminScheme(v) { adminScheme = v; },
   get adminCustom() { return adminCustom; },
   setCustomColour,
+  adjustCustomColour,
   get adminFive() { return adminFive; },
   get adminTokens() { return adminTokens; },
   get adminMore() { return adminMore; },

@@ -1,48 +1,75 @@
 <script>
-  /* «Custom»'s five colours (ADR-0038 decision 2), each a colour row, and under them the row «Contrast», which says how the pairs stand and opens on each of them. */
+  /* «Custom»'s five colours (ADR-0038 decision 2), each a colour row, and under them the row «Contrast», which says how many parts are hard to see. */
+  // Opened it shows each part in its own colours, what is hard to see first, with a button that changes one colour just enough.
   import { ta } from '$engine/i18n.js';
   import { rowMotion } from '../lib/motion.svelte.js';
+  import Button from '../lib/kit/Button.svelte';
   import ColourRow from '../lib/kit/ColourRow.svelte';
+  import SubHeading from '../lib/kit/SubHeading.svelte';
   import { ICONS } from '../lib/icons.js';
-  import { tokenPairs, weakestStatus } from '../lib/admin-themes.js';
+  import { FIVE, customRows, easierColour } from '../lib/admin-themes.js';
 
-  let { five, tokens, more = false, nameId = undefined, onchange } = $props();
+  let { five, tokens, more = false, nameId = undefined, onchange, onadjust } = $props();
 
-  const NAMES = ['customColour.bg', 'customColour.panel', 'customColour.text', 'customColour.accent', 'customColour.onAccent'];
-  const PAIRS = ['customPair.text', 'customPair.quiet', 'customPair.edge', 'customPair.accent', 'customPair.onAccent', 'customPair.focus'];
-  /* The first six pairs are shown as they are; the status colours stand as one, by the weakest of them. */
-  const all = $derived(tokenPairs(tokens, { more }));
-  const pairs = $derived([...all.slice(0, 6).map((p, i) => ({ ...p, name: ta(PAIRS[i]) })), { ...weakestStatus(all), name: ta('customPair.status') }]
-    .map((p) => ({ ...p, passes: p.ratio >= p.min, figure: `${(Math.floor(p.ratio * 10) / 10).toFixed(1)}:1` })));
-  const failing = $derived(pairs.filter((p) => !p.passes).length);
+  /** How long the colours rest before another is looked for. */
+  const REST_MS = 150;
+  const rows = $derived(customRows(tokens, { more }).map((p) => ({ ...p, figure: `${(Math.floor(p.ratio * 10) / 10).toFixed(1)}:1` })));
+  const hard = $derived(rows.filter((p) => p.hard));
+  const groups = $derived([['hard', hard], ['easy', rows.filter((p) => !p.hard)]].filter(([, of]) => of.length));
   const uid = $props.id();
   let open = $state(false);
+  let rowEl = $state(null);
+  const someHard = $derived(hard.length > 0);
+  /** The colour the button offers, looked for only while the list is open: at once at first, then once the colours have rested. */
+  let easier = $state.raw(null);
+  let atOnce = true;
+
+  $effect(() => {
+    if (!open || !someHard) {
+      [easier, atOnce] = [null, true];
+      return;
+    }
+    const [colours, opts] = [[...five], { more }];
+    const timer = setTimeout(() => (easier = easierColour(colours, opts)), atOnce ? 0 : REST_MS);
+    atOnce = false;
+    return () => clearTimeout(timer);
+  });
+
+  /** Sets the colour the button shows. The button goes, so the focus lands on the row «Contrast». */
+  function adjust() {
+    onadjust(easier.index, easier.hex);
+    rowEl.focus();
+  }
 </script>
 
 <div class="ct" role="group" aria-labelledby={nameId}>
-  {#each NAMES as key, i (key)}
-    <ColourRow label={ta(key)} value={five[i]} newSets={false} opaque onchange={(hex) => onchange(i, hex)} />
+  {#each FIVE as colour, i (colour)}
+    <ColourRow label={ta(`customColour.${colour}`)} value={five[i]} newSets={false} opaque onchange={(hex) => onchange(i, hex)} />
   {/each}
   <div class="ct-contrast">
-    <button type="button" class="ct-row" aria-expanded={open} aria-controls={open ? `ct-pairs-${uid}` : undefined} data-tip={ta('customPair.heading')} onclick={() => (open = !open)}>
+    <button type="button" class="ct-row" bind:this={rowEl} aria-expanded={open} aria-controls={open ? `ct-list-${uid}` : undefined} data-tip={ta('customPair.heading')} onclick={() => (open = !open)}>
       <span class="ct-title">{ta('customPair.row')}</span>
-      <span class="ct-state" class:fails={failing > 0}>
-        <span class="ct-mark" aria-hidden="true">{@html failing ? ICONS.warn : ICONS.check}</span>
-        {failing ? ta(`customPair.failing${failing === 1 ? '.one' : ''}`, { n: failing }) : ta('customPair.allPass')}
-      </span>
+      <span class="ct-state" class:some={hard.length > 0}>{hard.length ? ta(`customPair.someHard${hard.length === 1 ? '.one' : ''}`, { n: hard.length }) : ta('customPair.allEasy')}</span>
       <span class="ct-caret" aria-hidden="true">{@html ICONS.caret}</span>
     </button>
     {#if open}
-      <ul class="ct-pairs" id="ct-pairs-{uid}" aria-label={ta('customPair.heading')} transition:rowMotion>
-        {#each pairs as p, i (i)}
-          <li class="ct-pair" class:fails={!p.passes}>
-            <span class="ct-mark" aria-hidden="true">{@html p.passes ? ICONS.check : ICONS.warn}</span>
-            <span class="ct-name">{p.name}</span>
-            <span class="ct-figure">{p.figure}</span>
-            <span class="ct-word">{ta(p.passes ? 'customPair.passes' : 'customPair.fails')}</span>
-          </li>
+      <div class="ct-list" id="ct-list-{uid}" transition:rowMotion>
+        {#each groups as [group, of] (group)}
+          <SubHeading text={ta(`customPair.${group}`)} />
+          <ul aria-label={ta(`customPair.${group}`)}>
+            {#each of as p (p.row)}
+              <li class="ct-part">
+                <span class="ct-sample" aria-hidden="true" style:color={p.fg} style:background={p.bg}>{#if /^(?:edge|focus)/.test(p.row)}<span class="ct-box" class:thin={p.row.startsWith('edge')}></span>{:else}Aa{/if}</span>
+                <span class="ct-name">{ta(`customPair.${p.row}`)}</span>
+                <span class="ct-figure">{p.figure}</span>
+              </li>
+            {/each}
+          </ul>
+          {#if group === 'hard' && easier}
+            <Button kind="outlined" class="ct-adjust" onclick={adjust}>{#snippet lead()}<span class="ct-swatch" aria-hidden="true" style:background={easier.hex}></span>{/snippet}{ta(`customAdjust.${FIVE[easier.index]}`)}</Button>
+          {/if}
         {/each}
-      </ul>
+      </div>
     {/if}
   </div>
 </div>
@@ -90,19 +117,12 @@
   }
 
   .ct-state {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
     margin-left: auto;
     color: var(--urd-color-quiet);
   }
 
-  .ct-state.fails {
+  .ct-state.some {
     color: var(--urd-color-text);
-  }
-
-  .ct-state.fails .ct-mark {
-    color: var(--urd-color-error);
   }
 
   .ct-caret {
@@ -122,46 +142,84 @@
     }
   }
 
-  /* The pairs: one chip each in the text's colour, its mark in a done state's colour where it passes and the error's where it fails */
-  .ct-pairs {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.35rem;
-    margin: 0.3rem 0 0;
+  .ct-list {
+    display: grid;
+  }
+
+  .ct-list ul {
+    margin: 0;
     padding: 0;
     list-style: none;
   }
 
-  .ct-pair {
-    display: inline-flex;
+  /* A part: a sample in its own two colours, its name, and the figure at the end */
+  .ct-part {
+    display: flex;
     align-items: center;
-    gap: 0.3rem;
-    min-height: 24px;
-    padding: 0 0.55rem;
-    border-radius: 999px;
+    gap: 10px;
+    min-height: 32px;
+    padding: 0 8px;
+    font-size: var(--urd-text-body);
+  }
+
+  .ct-sample {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 36px;
+    height: 22px;
+    border-radius: min(var(--urd-radius-control), 5px);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--urd-color-text) 26%, transparent);
     font-size: var(--urd-text-small);
-    color: var(--urd-color-text);
-    background: var(--urd-wash-2);
-    --urd-color-quiet: var(--urd-color-quiet-field);
+    font-weight: 600;
+    line-height: 1;
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
   }
 
-  .ct-pair.fails {
-    box-shadow: inset 0 0 0 1px var(--urd-color-error);
+  /* An edge as it is drawn, and the focus line twice as thick */
+  .ct-box {
+    box-sizing: border-box;
+    width: 20px;
+    height: 12px;
+    border: 2px solid;
+    border-radius: 3px;
   }
 
-  .ct-mark {
-    display: inline-flex;
-    color: var(--urd-color-ok);
+  .ct-box.thin {
+    border-width: 1px;
   }
 
-  .ct-pair.fails .ct-mark {
-    color: var(--urd-color-error);
+  .ct-name {
+    min-width: 0;
   }
 
   .ct-figure {
+    margin-left: auto;
+    font-size: var(--urd-text-small);
     font-variant-numeric: tabular-nums;
-    font-weight: 600;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    color: var(--urd-color-quiet);
+  }
+
+  .ct-list > :global(.ct-adjust) {
+    margin: 6px 8px 8px;
+  }
+
+  .ct-swatch {
+    flex: none;
+    width: 16px;
+    height: 16px;
+    border-radius: min(var(--urd-radius-control), 4px);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-text) 26%, transparent);
+  }
+
+  /* A sample and a swatch keep their own colours in forced colours, since they are what is drawn */
+  @media (forced-colors: active) {
+    .ct-sample,
+    .ct-swatch {
+      forced-color-adjust: none;
+    }
   }
 </style>

@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
-import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, fiveFor, cssVars, canvasColours, drawLook, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
+import { THEMES, THEME_IDS, FOCUS_GROUNDS, FOCUS_EDGES, QUIET_GROUNDS, mix, deriveTokens, tokenPairs, customRows, easierColour, fiveFor, cssVars, canvasColours, drawLook, contrast, SELECTION_BLUE, SYSTEM_SHOWS_LIGHT, CUSTOM_OFFERED } from '../editor/src/lib/admin-themes.js';
 import { styleOf, withoutCssComments } from './_markup.mjs';
 
 const CSS = readFileSync(new URL('../editor/src/app.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
@@ -151,34 +151,70 @@ test('every admin rule that writes on the accent takes the accent\'s text colour
 });
 
 
-test('«Custom»\'s pairs: the five colours\' own, then the focus line on the fill of what is chosen, and the weakest status colour for them all', async () => {
-  const { weakestStatus } = await import('../editor/src/lib/admin-themes.js');
-  assert.deepEqual(tokenPairs(deriveTokens(THEMES.grey.dark)).slice(0, 6).map((p) => p.name), ['text', 'quiet text', 'edges', 'accent', 'text on accent', 'the focus line']);
-  const grey = deriveTokens(THEMES.grey.dark);
-  assert.equal(tokenPairs(grey)[5].bg, grey.chosen);
-  // A light Background with dark Panels: the six pass, while the status colours, set by the Background, fail on the Panels.
-  const mixed = deriveTokens(['#f0f0f0', '#1a1a1a', '#eeeeee', '#7aa2f7', '#000000']);
-  assert.ok(tokenPairs(mixed).slice(0, 6).every((p) => p.ratio >= p.min), 'the six pass');
-  const weak = weakestStatus(tokenPairs(mixed));
-  assert.ok(weak.ratio < weak.min, `the status colours are flagged: ${weak.name} at ${weak.ratio.toFixed(2)}:1`);
+/** A «Custom» of each kind: sound, its Background and Panels apart, a grey Background, dark on light, and one colour that alone is off. */
+const REST = ['#16b89a', '#04211b'];
+const CUSTOMS = {
+  sound: ['#0b1220', '#141c2e', '#e6e9ef', ...REST],
+  apart: ['#f0f0f0', '#1a1a1a', '#eeeeee', ...REST],
+  grey: ['#808080', '#1c1c1c', '#e8e8e8', ...REST],
+  reversed: ['#101216', '#f4f5f7', '#16181d', '#2563eb', '#ffffff'],
+  faintText: ['#0b1220', '#141c2e', '#6b7280', ...REST],
+  faintOnAccent: ['#0b1220', '#141c2e', '#e6e9ef', '#16b89a', '#8fe0d0'],
+};
+const rowsOf = (five, more = false) => customRows(deriveTokens(five, { more }), { more });
+const hardIn = (five, more) => rowsOf(five, more).filter((p) => p.hard).map((p) => p.row);
+
+test('«Custom» has a row for each part, and a part the Background makes hard to see is named after it', () => {
+  assert.deepEqual(rowsOf(CUSTOMS.sound).map((p) => p.row), ['text', 'quiet', 'edge', 'accent', 'onAccent', 'focus', 'status']);
+  assert.deepEqual(hardIn(CUSTOMS.sound), []);
+  assert.deepEqual(hardIn(CUSTOMS.apart), ['textOnBg', 'quietOnBg', 'focusOnBg', 'status']);
+  assert.deepEqual(hardIn(CUSTOMS.apart, true), ['textOnBg', 'quietOnBg', 'edgeOnBg', 'focusOnBg', 'status'], 'the edges too under more contrast');
+  assert.deepEqual(hardIn(CUSTOMS.grey), ['textOnBg', 'quietOnBg', 'focusOnEdge', 'status'], 'the focus line over the edges it is drawn on');
+  assert.deepEqual(hardIn(CUSTOMS.faintOnAccent), ['onAccent']);
+  const [faint] = rowsOf(CUSTOMS.faintText);
+  assert.deepEqual([faint.row, faint.bg], ['text', CUSTOMS.faintText[1]], 'hard to see on the panels too, a part keeps its own name and its weakest pair');
+  const [text] = rowsOf(CUSTOMS.apart);
+  assert.deepEqual([text.fg, text.bg], ['#eeeeee', '#f0f0f0'], 'the row\'s sample stands in the two colours that are hard to tell apart');
 });
 
-test('«Custom» tells how its pairs stand on one row, «Contrast», closed at first: «All pass» with a tick, or how many fail with the warning mark', async () => {
+test('every theme Urd ships has all «Custom»\'s rows easy to see', () => {
+  for (const id of THEME_IDS) for (const v of ['dark', 'light']) for (const more of [false, true]) assert.deepEqual(hardIn(THEMES[id][v], more), [], `${id} ${v}${more ? ' more' : ''}`);
+});
+
+test('the colour «Custom» offers makes every row easy to see, by the smallest change of one colour', () => {
+  const offered = Object.fromEntries(Object.entries(CUSTOMS).filter(([id]) => id !== 'sound').map(([id, five]) => [id, easierColour(five)]));
+  assert.deepEqual(Object.fromEntries(Object.entries(offered).map(([id, { index }]) => [id, index])), { apart: 0, grey: 0, reversed: 0, faintText: 2, faintOnAccent: 4 });
+  for (const [id, five] of Object.entries(CUSTOMS)) for (const more of [false, true]) {
+    if (!hardIn(five, more).length) continue;
+    const { index, hex } = easierColour(five, { more });
+    assert.deepEqual(hardIn(five.with(index, hex), more), [], `${id}${more ? ' more' : ''}: all easy with ${hex}`);
+    assert.ok(hardIn(five.with(index, mix(five[index], hex, 0.9)), more).length, `${id}${more ? ' more' : ''}: a tenth less is not enough`);
+  }
+  assert.equal(easierColour(['#ffffff', '#1a1a1a', '#333333', '#222222', '#333333']), null, 'nothing is offered where no single colour is enough');
+});
+
+test('«Custom» says on one row, «Contrast», closed at first, how many parts are hard to see, and «Adjust background» sets the offered colour with «Undo»', async () => {
   const custom = readFileSync(new URL('../editor/src/settings/CustomTheme.svelte', import.meta.url), 'utf8');
-  assert.match(custom, /const PAIRS = \['customPair\.text', 'customPair\.quiet', 'customPair\.edge', 'customPair\.accent', 'customPair\.onAccent', 'customPair\.focus'\];/);
-  assert.match(custom, /\[\.\.\.all\.slice\(0, 6\)\.map\([^\n]*, \{ \.\.\.weakestStatus\(all\), name: ta\('customPair\.status'\) \}\]/, 'the status colours last');
   assert.match(custom, /let open = \$state\(false\);/);
   assert.match(custom, /aria-expanded=\{open\}/);
-  assert.match(custom, /\{@html failing \? ICONS\.warn : ICONS\.check\}/);
-  assert.match(custom, /failing \? ta\(`customPair\.failing\$\{failing === 1 \? '\.one' : ''\}`, \{ n: failing \}\) : ta\('customPair\.allPass'\)/);
+  assert.match(custom, /\[\['hard', hard\], \['easy', [^\n]*\]\]\.filter/, 'what is hard to see stands first, and an empty group is left out');
+  assert.match(custom, /if \(!open \|\| !someHard\) \{/, 'a colour is looked for only while the list is open');
+  assert.match(custom, /atOnce \? 0 : REST_MS\)/, 'and again only once the colours have rested');
+  assert.match(custom, /rowEl\.focus\(\);/, 'the focus lands on the row as the button goes');
+  assert.doesNotMatch(custom, /color-error|ICONS\.warn/, 'a help, not a warning');
+  for (const lang of ['en-GB', 'nb', 'tr']) {
+    const words = (await engineImport(`locales/admin/${lang}.js`)).default.strings;
+    for (const { row } of Object.values(CUSTOMS).flatMap((five) => [...rowsOf(five), ...rowsOf(five, true)])) assert.ok(words[`customPair.${row}`], `${lang} ${row}`);
+    for (const colour of ['bg', 'panel', 'text', 'accent', 'onAccent']) assert.ok(words[`customAdjust.${colour}`] && words[`customAdjust.done.${colour}`], `${lang} ${colour}`);
+  }
   const en = (await engineImport('locales/admin/en-GB.js')).default.strings;
-  assert.deepEqual(['row', 'allPass', 'failing.one', 'failing', 'focus'].map((k) => en[`customPair.${k}`]), ['Contrast', 'All pass', '{n} fails', '{n} fail', 'Focus line']);
+  assert.deepEqual(['customPair.row', 'customPair.allEasy', 'customPair.someHard', 'customPair.hard', 'customAdjust.bg', 'customAdjust.done.bg'].map((k) => en[k]), ['Contrast', 'All easy to see', '{n} hard to see', 'Hard to see', 'Adjust background', 'Background adjusted']);
 });
 
-test('«Custom» takes a colour without its opacity, and the chips weigh more contrast when it is in force', () => {
+test('«Custom» takes a colour without its opacity, and the rows weigh more contrast when it is in force', () => {
   assert.match(SHELL, /function setCustomColour\(index, colour\) \{\n {2}const hex = String\(colour \?\? ''\)\.slice\(0, 7\);/, 'an opacity is left out');
   const custom = readFileSync(new URL('../editor/src/settings/CustomTheme.svelte', import.meta.url), 'utf8');
-  assert.match(custom, /tokenPairs\(tokens, \{ more \}\)/);
+  assert.match(custom, /customRows\(tokens, \{ more \}\)/);
   assert.match(custom, /newSets=\{false\} opaque/, 'the picker makes no site colour sets and shows no opacity');
 });
 

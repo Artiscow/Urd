@@ -30,7 +30,7 @@
   <SliderRow compact {label} {value} min={setting.min} max={setting.max} reach={most} step={setting.step ?? 1} unit={setting.unit} disabled={most <= setting.min}
     oninput={setting.onRelease ? undefined : set} onchange={setting.onRelease ? set : undefined} />
 {:else if setting.kind === 'custom'}
-  <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => set([index, hex])} />
+  <CustomTheme five={value} tokens={c.ed.adminTokens} more={c.ed.adminMore} {nameId} onchange={(index, hex) => set([index, hex])} onadjust={c.ed.adjustCustomColour} />
 {:else if setting.kind === 'text'}
   <TextField spellcheck="false" placeholder={setting.placeholderKey ? ta(setting.placeholderKey) : ''} aria-labelledby={nameId} {value} onchange={(e) => set(e.target.value)} />
 {/if}

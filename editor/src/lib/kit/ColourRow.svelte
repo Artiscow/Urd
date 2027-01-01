@@ -28,4 +28,11 @@
   .swatch.empty {
     box-shadow: inset 0 0 0 1px var(--urd-color-edge);
   }
+
+  /* The swatch keeps its own colour in forced colours, since it is what is drawn */
+  @media (forced-colors: active) {
+    .swatch {
+      forced-color-adjust: none;
+    }
+  }
 </style>

@@ -2,6 +2,17 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.127): «Custom» tells what is hard to see
+
+These take the place of what the batches 0.7.43.5.4 and 0.7.43.5.11 say of «Passes», «Fails» and «All pass».
+
+- [ ] In «Urd settings», choose «Custom» in «Colour theme» and give it colours that go together: the row «Contrast» says «All easy to see», and opened it lists seven parts under «Easy to see», each with a sample and a figure
+- [ ] Set Background to #f0f0f0, Panels to #1a1a1a, Text to #eeeeee, Accent to #16b89a and Text on accent to #04211b: the row says how many are hard to see, and under «Hard to see» stand «Text on background», «Quiet text on background» and «Focus line on background», their samples as hard to read as they are in the admin
+- [ ] Press «Adjust background»: the Background takes the colour shown on the button, the row says «All easy to see», and a message says «Background adjusted». «Undo» in it brings your colour back. Press the button again and change a colour yourself, or choose another theme: the message leaves, and your choice stands. On a phone the message shows once Settings is closed
+- [ ] Give the accent and its text two colours close to each other: the button is named after the one colour it changes
+- [ ] Turn on «More contrast»: the list follows, and the button still makes everything easy to see
+- [ ] With the admin in Norwegian and in Turkish: no word in the list is cut
+
 ### Test batch (0.7.0.126): the calendar, the basket, the checkout and shared photos
 
 On a published site with a calendar block fed by a real calendar:

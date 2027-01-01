@@ -84,19 +84,20 @@ export function mix(a, b, t) {
   return `#${x.map((v, i) => Math.round(v + (y[i] - v) * k).toString(16).padStart(2, '0')).join('')}`;
 }
 
+/** Each of a channel's 256 values as light. */
+const LIGHT_OF = Array.from({ length: 256 }, (_, i) => i / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
+
 /** A colour's relative luminance (WCAG 2). */
 export function luminance(hex) {
   const c = rgbOf(hex);
-  if (!c) return 0;
-  const [r, g, b] = c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return c ? 0.2126 * LIGHT_OF[c[0]] + 0.7152 * LIGHT_OF[c[1]] + 0.0722 * LIGHT_OF[c[2]] : 0;
 }
 
+/** The contrast ratio of two luminances. */
+const ratioOf = (a, b) => (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+
 /** The contrast ratio of two colours (WCAG 2). */
-export function contrast(a, b) {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-  return (hi + 0.05) / (lo + 0.05);
-}
+export const contrast = (a, b) => ratioOf(luminance(a), luminance(b));
 
 /** Whether a theme is a light one, read from its Background (ADR-0038 decision 4). */
 export function isLight(five) {
@@ -112,9 +113,12 @@ function lifted(accent, stage) {
 
 /** The first step from the panel toward the text, up from `from`, that reaches `need` against every ground; the text itself where none does. */
 function toward(panel, text, need, from, grounds = [panel]) {
-  let t = from;
-  while (grounds.some((ground) => contrast(mix(panel, text, t), ground) < need) && t < 1) t = Math.round((t + 0.01) * 100) / 100;
-  return mix(panel, text, t);
+  const under = grounds.map(luminance);
+  for (let t = from; ; t = Math.round((t + 0.01) * 100) / 100) {
+    const hex = mix(panel, text, t);
+    const own = luminance(hex);
+    if (t >= 1 || under.every((ground) => ratioOf(own, ground) >= need)) return hex;
+  }
 }
 
 /** The step from the panel to the fill of what is chosen: 0.16, or less, down to 0.1, where the text itself is under quiet text's floor on it. */
@@ -153,6 +157,11 @@ function accentUnderPointer(accent, onAccent) {
   return mix(accent, far, t);
 }
 
+/** The Background and the text as they are drawn: under more contrast a darker Background, and pure white or black for the text. */
+function drawnPair([bg, panel, text], more) {
+  return more ? { bg: mix(bg, '#000000', isLight([bg]) ? 0.08 : 0.5), text: farthest(panel) } : { bg, text };
+}
+
 /**
  * The tokens a theme's five colours give: the five, the quiet text and the edges at their floors, the fills, and the fixed colours.
  * @param {string[]} five Background, Panels, Text, Accent and Text on accent
@@ -160,10 +169,9 @@ function accentUnderPointer(accent, onAccent) {
  */
 export function deriveTokens(five, { more = false } = {}) {
   const light = isLight(five);
-  const [bg0, panel, text0, accent, onAccent] = five;
+  const [, panel, , accent, onAccent] = five;
   const floors = more ? FLOORS.more : FLOORS.normal;
-  const text = more ? farthest(panel) : text0;
-  const bg = more ? mix(bg0, '#000000', light ? 0.08 : 0.5) : bg0;
+  const { bg, text } = drawnPair(five, more);
   const fixed = FIXED[light ? 'light' : 'dark'];
   const quietFloor = light ? floors.quietLight : floors.quietDark;
   const step = chosenStep(panel, text, quietFloor);
@@ -203,12 +211,23 @@ export function deriveTokens(five, { more = false } = {}) {
   return { ...tokens, focus: focusLine(tokens) };
 }
 
-/** The pairs a theme is held to, each with its floor. The first six are the ones «Custom» shows, in its order. */
+/** The status colours' pairs, known from the five colours and the fixed ones alone. */
+const statusPairs = (t) => [
+  ...[['an error', t.error], ['a done state', t.ok], ['the mark', t.mark]].flatMap(([name, c]) => [
+    { name, fg: c, bg: t.panel, min: 4.5 },
+    { name: `${name} on its wash`, fg: c, bg: mix(t.panel, c, STATUS_WASH), min: 4.5 },
+    { name: `${name} on the Background`, fg: c, bg: t.bg, min: 4.5 },
+  ]),
+  { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
+];
+
+/** The pairs a theme is held to, each with its floor. */
 export function tokenPairs(t, { more = false } = {}) {
   const floors = more ? FLOORS.more : FLOORS.normal;
   const quietFloor = t.scheme === 'light' ? floors.quietLight : floors.quietDark;
   return [
     { name: 'text', fg: t.text, bg: t.panel, min: floors.text },
+    { name: 'text on bg', fg: t.text, bg: t.bg, min: floors.text },
     { name: 'quiet text', fg: t.quiet, bg: t.panel, min: quietFloor },
     { name: 'edges', fg: t.edge, bg: t.panel, min: floors.edge },
     { name: 'accent', fg: t.accent, bg: t.panel, min: 3 },
@@ -219,13 +238,8 @@ export function tokenPairs(t, { more = false } = {}) {
     { name: 'text on the removal\'s red', fg: t.onDanger, bg: t.danger, min: 4.5 },
     { name: 'text on the armed removal', fg: t.onDangerArmed, bg: t.dangerArmed, min: 4.5 },
     { name: 'what comes later', fg: t.coming, bg: t.panel, min: 4.5 },
-    ...[['an error', t.error], ['a done state', t.ok], ['the mark', t.mark]].flatMap(([name, c]) => [
-      { name, fg: c, bg: t.panel, min: 4.5 },
-      { name: `${name} on its wash`, fg: c, bg: mix(t.panel, c, STATUS_WASH), min: 4.5 },
-      { name: `${name} on the Background`, fg: c, bg: t.bg, min: 4.5 },
-    ]),
+    ...statusPairs(t),
     { name: 'the accent on the dark stage', fg: t.stageAccent, bg: t.stage, min: 3 },
-    { name: 'text on the mark', fg: t.onMark, bg: t.mark, min: 4.5 },
     { name: 'the scrollbar on the panels', fg: t.thumb, bg: t.panel, min: floors.edge },
     { name: 'the scrollbar on the Background', fg: t.thumb, bg: t.bg, min: floors.edge },
     ...EDGE_GROUNDS.filter((ground) => ground !== 'panel').map((ground) => ({ name: `edges on ${ground}`, fg: t.edge, bg: t[ground], min: floors.edge })),
@@ -233,10 +247,65 @@ export function tokenPairs(t, { more = false } = {}) {
   ].map((p) => ({ ...p, ratio: contrast(p.fg, p.bg) }));
 }
 
-/** The weakest of the status colours' pairs, by how near it stands to its floor, as one pair for «Custom»'s chips. */
-export function weakestStatus(pairs) {
-  const status = pairs.filter((p) => /^(?:an error|a done state|the mark|text on the mark)/.test(p.name));
-  return status.reduce((weak, p) => (p.ratio / p.min < weak.ratio / weak.min ? p : weak));
+/** The pair of a few that stands furthest under its floor, or nearest to it. */
+const weakest = (pairs) => pairs.reduce((weak, p) => (p.ratio / p.min < weak.ratio / weak.min ? p : weak));
+
+/**
+ * «Custom»'s rows, each its weakest pair, with its `row` and whether it is `hard` to see; one that holds on the panels is named after the ground it fails on.
+ */
+export function customRows(t, { more = false } = {}) {
+  const pairs = tokenPairs(t, { more });
+  const of = (...names) => pairs.filter((p) => names.includes(p.name));
+  const from = (start) => pairs.filter((p) => p.name.startsWith(start));
+  const hard = (p) => Boolean(p && p.ratio < p.min);
+  const onBg = (row, family) => {
+    const bg = family.find((p) => p.name.endsWith(' on bg'));
+    return hard(bg) && !family.some((p) => p.bg === t.panel && hard(p)) ? { ...bg, row: `${row}OnBg` } : { ...weakest(family), row };
+  };
+  const [overEdge] = of('the focus line on edge');
+  const line = onBg('focus', from('the focus line').filter((p) => p !== overEdge));
+  return [
+    onBg('text', of('text', 'text on bg')),
+    onBg('quiet', from('quiet text')),
+    onBg('edge', from('edges')),
+    { ...of('accent')[0], row: 'accent' },
+    { ...of('text on accent')[0], row: 'onAccent' },
+    !hard(line) && hard(overEdge) ? { ...overEdge, row: 'focusOnEdge' } : line,
+    { ...weakest(of(...statusPairs(t).map((p) => p.name))), row: 'status' },
+  ].map((p) => ({ ...p, hard: hard(p) }));
+}
+
+/** Whether the five colours' own pairs and the status colours are easy to see, known without deriving a theme from them. */
+function fiveHold(five, more) {
+  const [, panel, , accent, onAccent] = five;
+  const { bg, text } = drawnPair(five, more);
+  const floor = (more ? FLOORS.more : FLOORS.normal).text;
+  return [panel, bg].every((ground) => contrast(text, ground) >= floor) && contrast(accent, panel) >= 3 && contrast(onAccent, accent) >= 4.5
+    && statusPairs({ ...FIXED[isLight(five) ? 'light' : 'dark'], panel, bg }).every((p) => contrast(p.fg, p.bg) >= p.min);
+}
+
+/** How far apart two colours are, channel by channel. */
+const apart = (a, b) => Math.hypot(...rgbOf(a).map((v, i) => v - rgbOf(b)[i]));
+
+/**
+ * The smallest change of one colour, toward black, white or the Background's Panels, that makes every row easy to see, or null where none does.
+ * @returns {{index: number, hex: string}|null}
+ */
+export function easierColour(five, { more = false } = {}) {
+  let best = null;
+  const rowsIn = (colours) => customRows(deriveTokens(colours, { more }), { more });
+  // The accent and its text mend only their own two rows.
+  const mendable = rowsIn(five).every((p) => !p.hard || p.row === 'accent' || p.row === 'onAccent') ? [0, 1, 2, 3, 4] : [0, 1, 2];
+  for (const index of mendable) for (const end of [...(index === 0 ? [five[1]] : []), '#000000', '#ffffff']) for (let step = 1; step <= 50; step++) {
+    const hex = mix(five[index], end, step / 50);
+    const far = apart(five[index], hex);
+    if (best && far >= best.far) break;
+    const tried = five.map((colour, i) => (i === index ? hex : colour));
+    if (!fiveHold(tried, more) || rowsIn(tried).some((p) => p.hard)) continue;
+    best = { index, hex, far };
+    break;
+  }
+  return best && { index: best.index, hex: best.hex };
 }
 
 /**

@@ -216,3 +216,27 @@ test('Ctrl+S on the page saves the drafts, also while a text is written in: its 
   assert.ok(listener, 'the key is listened for');
   assert.doesNotMatch(listener.slice(0, listener.indexOf("'urd-save-key'")), /isContentEditable/);
 });
+
+test('«Background adjusted» offers «Undo» until the theme or one of Custom\'s colours is changed again', () => {
+  const ours = ['#f0f0f0', '#1a1a1a', '#eeeeee', '#16b89a', '#04211b'];
+  const start = () => {
+    shellState.adminTheme = 'custom';
+    ours.forEach((hex, i) => shellState.setCustomColour(i, hex));
+    shellState.adjustCustomColour(0, '#414141');
+    assert.equal(shellState.adminCustom[0], '#414141');
+    assert.equal(shellState.statusLines.length, 1);
+    return shellState.statusLines[0];
+  };
+  start().action.run();
+  assert.deepEqual(shellState.adminCustom, ours, 'the colour from before is back');
+  for (const index of [0, 3]) {
+    start();
+    shellState.setCustomColour(index, '#8fe8d6');
+    assert.equal(shellState.statusLines.length, 0, 'a colour chosen since is never undone by it');
+    assert.equal(shellState.adminCustom[index], '#8fe8d6');
+  }
+  start();
+  shellState.adminTheme = 'dusk';
+  assert.equal(shellState.statusLines.length, 0);
+  assert.equal(shellState.adminCustom[0], '#414141');
+});

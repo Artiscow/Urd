@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0038](../0038-the-admins-visual-language.md), newest first. Each section names an amendment and holds the decisions that changed.
 
+## Until 2027-01-01 (3)
+
+Decision 3 amended 1 January 2027 (Custom's parts as hard or easy to see, with a button that adjusts one colour; decided 1 January 2027).
+
+3. **Contrast is derived and checked.** A theme's lines, quiet text, fields and hover fills are derived from its five colours at these floors: text and quiet text at 4.5:1 in the light versions and quiet text at 7:1 in the dark ones, the clear edge, as on an outlined button, a tick box and a switch, at 3:1 against every surface it stands on, the panels, the Background and an open card, the accent at 3:1 against the panels, and the text on the accent and on the removal's red at 4.5:1. Quiet text holds its floor on every ground it stands on, the Background, a field, a tab strip and a chosen row as well as the panels. The focus line is the text's colour, or pure white or black where that is under 3:1 against a surface it stands on, «Custom» included. A test computes every theme, and Custom shows each pair's figure beside its colours with a mark and the word «Passes» or «Fails», never by colour alone. The main text is near-white in dark and near-black in light, as the Mac's labels are; under «more contrast», the computer's or «More contrast» in Urd settings, it is pure, quiet text rises to 7:1 in light and 9:1 in dark, and the clear edge to 4.5:1. What is typed in, and the track behind tabs and segments, has a faint edge, the theme's text at 12 %, so the panels stay calm, and the clear edge under «more contrast». What floats has the faint edge where it opens from the admin's own panels and bars, the top bar's menus and its open search among them, and the clear edge where it stands on the page itself, whose colours the admin does not set. In forced colours a floating part and a field keep a real border.
+
 ## Until 2027-01-01 (2)
 
 Decision 4 amended 1 January 2027 (how what is current and what is chosen are marked; decided 1 January 2027).
