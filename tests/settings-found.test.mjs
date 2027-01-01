@@ -7,6 +7,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import './_svelte-loader.mjs';
 import { engineImport } from './_engine.mjs';
+import { markupOf } from './_markup.mjs';
 
 globalThis.localStorage = { getItem: () => null, setItem() {}, removeItem() {} };
 globalThis.sessionStorage = globalThis.localStorage;
@@ -23,7 +24,7 @@ const LAYOUT = { LAYOUT_OPTIONS: { value: [['window', 'By the window'], ['phone'
 /** The settings drawn with `query` typed, in the phone layout or a computer's. */
 function drawn(query, phoneLayout) {
   const ed = Object.create(shellState, { phoneLayout: { value: phoneLayout }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, ...LAYOUT, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] } });
-  return render(SettingsBody, { props: { query }, context: new Map([['urd-editor', ed]]) }).body.replace(/<!--.*?-->/g, '');
+  return markupOf(render(SettingsBody, { props: { query }, context: new Map([['urd-editor', ed]]) }).body);
 }
 const plain = (html) => html.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
 
@@ -74,7 +75,7 @@ function onTablet(group, { alone = false, inside = false, own = {} } = {}) {
     settingsPage: { value: alone && !inside ? null : group }, siteDraft: { value: { admin: {}, analytics: {} } }, grid: { value: { size: 16, snap: true } }, ...LAYOUT, adminLangOptions: { value: () => [['nb', 'Norsk bokmål']] },
     ...Object.fromEntries(Object.entries(own).map(([key, value]) => [key, { value }])),
   });
-  return render(SettingsTablet, { context: new Map([['urd-editor', ed]]) }).body.replace(/<!--.*?-->/g, '');
+  return markupOf(render(SettingsTablet, { context: new Map([['urd-editor', ed]]) }).body);
 }
 const marked = (html) => [...html.matchAll(/data-st-page="(\w+)"[^>]*><button[^>]*?(aria-current="true")?[^>]*>/g)].filter(([row]) => row.includes('aria-current="true"')).map(([, id]) => id);
 

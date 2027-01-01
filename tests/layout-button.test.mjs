@@ -5,6 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import './_svelte-loader.mjs';
+import { markupOf } from './_markup.mjs';
 import { STANDS, standFor } from '../editor/src/lib/status-lines.js';
 
 globalThis.window = globalThis;
@@ -85,6 +86,6 @@ test('it waits while Urd settings lie over it', (t) => {
 });
 
 test('a mark in words is its icon, its words and its tooltip', () => {
-  const html = render(Pill, { props: { icon: '<svg></svg>', tip: 'Kept here', children: (out) => out.push('This browser') } }).body.replace(/<!--.*?-->/g, '');
+  const html = markupOf(render(Pill, { props: { icon: '<svg></svg>', tip: 'Kept here', children: (out) => out.push('This browser') } }).body);
   assert.match(html, /<span class="kit pill[^"]*" data-tip="Kept here"><svg><\/svg>This browser<\/span>/);
 });
