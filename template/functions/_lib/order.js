@@ -255,13 +255,20 @@ export function orderLineItems(order, catalogs, currency = 'NOK') {
   return lines;
 }
 
-/** The order in one line for a payment's description, read in the provider's portal: the lines and the typed contact fields. */
-export function orderDescription(order, contact, max = 100) {
+/** The order in one line for a payment's description: the contact fields, then the lines, cut with «…». */
+export function orderDescription(order, contact, max = 100, linesHere = false) {
   const lines = order
     .map((line) => `${line.qty} x ${line.id}${line.variant ? ` (${line.variant})` : ''}`)
     .join(', ');
-  const who = [contact?.name, contact?.email, contact?.phone].filter(Boolean).join(' / ');
-  return `${lines}${who ? ` - ${who}` : ''}`.slice(0, max);
+  const withBuyer = (fields) => {
+    const who = fields.filter(Boolean).join(' / ');
+    return `${who ? `${who} - ` : ''}${lines}`;
+  };
+  const reach = contact?.phone || contact?.email;
+  let text = withBuyer([contact?.name, contact?.email, contact?.phone]);
+  // With `linesHere` the lines stand nowhere else, so a long order has the name and one way to reach the buyer.
+  if (linesHere && text.length > max) text = withBuyer(`${contact?.name ?? ''}${reach ?? ''}`.length > max / 2 ? [reach] : [contact?.name, reach]);
+  return text.length > max ? `${text.slice(0, max - 1)}…` : text;
 }
 
 /** Payment reference in the form every provider takes ([a-zA-Z0-9-], 8 to 64 characters), unique per site. */

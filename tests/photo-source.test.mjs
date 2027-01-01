@@ -587,3 +587,22 @@ test('the slideshow layer 1 -> 2: the motion and folder fields are added without
   assert.equal(chosen.folder, 'https://photos.app.goo.gl/aBcDeF12');
   assert.deepEqual(slideshowLayer.defaults().source, 'upload');
 });
+
+test('a Nextcloud share lists the pictures the byte route can show, one with «#» or «?» in its name too, and no HEIC', async () => {
+  const names = ['Bilde #1.jpg', 'hva?.png', 'telefon.heic'];
+  const xml = `<d:multistatus xmlns:d="DAV:">${names.map((n) => `<d:response><d:href>/public.php/webdav/${encodeURIComponent(n)}</d:href></d:response>`).join('')}</d:multistatus>`;
+  const env = { PHOTO_HOSTS: 'sky.example.org' };
+  const { result } = await withUpstream(new Response(xml, { status: 207 }), () => call(listRoute, 'https://site.test/api/photos?p=nextcloud&host=sky.example.org&id=abcDEF123456', env));
+  const { photos } = await result.json();
+  assert.deepEqual(photos.map((p) => p.name), ['Bilde #1.jpg', 'hva?.png']);
+  for (const photo of photos) {
+    const { result: bytes, seen } = await withUpstream(() => new Response('x', { headers: { 'content-type': 'image/jpeg' } }), () => call(byteRoute, `https://site.test${photo.src}`, env));
+    assert.deepEqual([bytes.status, seen[0].url], [200, `https://sky.example.org/public.php/webdav/${encodeURIComponent(photo.name)}`]);
+  }
+});
+
+test('a folder listing that breaks off on its way is answered as a folder that could not be reached', async () => {
+  const broken = () => new Response(new ReadableStream({ pull(c) { c.error(new Error('cut')); } }), { status: 207 });
+  const { result } = await withUpstream(broken, () => call(listRoute, 'https://site.test/api/photos?p=nextcloud&host=sky.example.org&id=abcDEF123456', { PHOTO_HOSTS: 'sky.example.org' }));
+  assert.deepEqual([result.status, (await result.json()).code], [502, 'photoFolderUnreachable']);
+});

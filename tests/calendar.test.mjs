@@ -765,3 +765,88 @@ test('expandEvents over the cap keeps the coming occurrences first, and the late
   assert.equal(some.filter((o) => o.end < near).length, 10, 'and the ten latest past days');
   assert.equal(expandEvents(events, { from: Date.UTC(2026, 9, 1), to: Date.UTC(2026, 10, 1), max: 20 }).length, 20, 'without near the first twenty, as before');
 });
+
+/** The occurrences of events written as their lines, in a window. */
+const drawn = (events, from, to) => expandEvents(parseIcs(wrap(events.map((lines) => ['BEGIN:VEVENT', ...lines, 'END:VEVENT'].join('\r\n')).join('\r\n'))).events, { from, to });
+
+test('a reminder inside an event (VALARM) leaves the event\'s own title, text and length as they are', () => {
+  const [occ] = drawn([['UID:a', 'DTSTART:20270610T160000Z', 'DURATION:PT3H', 'SUMMARY:Styremøte', 'DESCRIPTION:Ta med sakspapirer',
+    'BEGIN:VALARM', 'ACTION:EMAIL', 'TRIGGER:-PT15M', 'DURATION:PT5M', 'SUMMARY:Alarm notification', 'DESCRIPTION:This is an event reminder', 'END:VALARM', 'LOCATION:Loftet']],
+  Date.UTC(2027, 5, 1), Date.UTC(2027, 6, 1));
+  assert.deepEqual([occ.summary, occ.description, occ.location, occ.end - occ.start], ['Styremøte', 'Ta med sakspapirer', 'Loftet', 3 * 3600 * 1000]);
+});
+
+test('an occurrence moved into the window from a date outside it is shown, from before it and from after it, and its old date is not', () => {
+  const series = ['UID:s', 'DTSTART:20270104T180000Z', 'DTEND:20270104T200000Z', 'RRULE:FREQ=WEEKLY', 'SUMMARY:Øvelse'];
+  const moved = (was, to) => ['UID:s', `RECURRENCE-ID:${was}T180000Z`, `DTSTART:${to}T180000Z`, `DTEND:${to}T200000Z`, 'SUMMARY:Flyttet'];
+  const days = (events) => drawn(events, Date.UTC(2027, 1, 16), Date.UTC(2027, 1, 28)).map((o) => `${new Date(o.start).getUTCDate()} ${o.summary}`);
+  assert.deepEqual(days([series, moved('20270104', '20270218')]), ['18 Flyttet', '22 Øvelse']);
+  assert.deepEqual(days([series, moved('20270301', '20270226')]), ['22 Øvelse', '26 Flyttet']);
+  assert.deepEqual(days([series, moved('20270222', '20270310')]), [], 'moved out of it');
+  assert.deepEqual(days([[...series, 'EXDATE:20270104T180000Z'], moved('20270104', '20270218')]), ['22 Øvelse'], 'a date taken out of the series stays out');
+  assert.deepEqual(days([[...series.slice(0, 3), 'RRULE:FREQ=WEEKLY;UNTIL=20270223T000000Z', 'SUMMARY:Øvelse'], moved('20270301', '20270226')]), ['22 Øvelse'], 'so does one past the end of the series');
+});
+
+test('one date of a series whose series the feed leaves out is an event by itself', () => {
+  const occs = drawn([['UID:o', 'RECURRENCE-ID:20270610T160000Z', 'DTSTART:20270610T160000Z', 'DTEND:20270610T170000Z', 'SUMMARY:Invitert']], Date.UTC(2027, 5, 1), Date.UTC(2027, 6, 1));
+  assert.deepEqual(occs.map((o) => [o.summary, o.recurring, o.series]), [['Invitert', false, null]]);
+});
+
+test('a replaced date has its own place and text, or none; one without a title takes what it lacks from the series', () => {
+  const series = ['UID:s', 'DTSTART:20270601T180000Z', 'DTEND:20270601T200000Z', 'RRULE:FREQ=DAILY;COUNT=3', 'SUMMARY:Øvelse', 'LOCATION:Hallen'];
+  const occs = drawn([series,
+    ['UID:s', 'RECURRENCE-ID:20270602T180000Z', 'DTSTART:20270602T180000Z', 'SUMMARY:Ute'],
+    ['UID:s', 'RECURRENCE-ID:20270603T180000Z', 'DTSTART:20270603T180000Z', 'STATUS:CANCELLED']], Date.UTC(2027, 5, 1), Date.UTC(2027, 6, 1));
+  assert.deepEqual(occs.map((o) => [o.summary, o.location, o.cancelled, o.end - o.start]),
+    [['Øvelse', 'Hallen', false, 7200000], ['Ute', '', false, 7200000], ['Øvelse', 'Hallen', true, 7200000]]);
+});
+
+test('a backslash before an n in a text is a backslash and an n, not a line break', () => {
+  const [occ] = drawn([['UID:b', 'DTSTART:20270610T160000Z', 'SUMMARY:C:\\\\nytt\\, og', 'DESCRIPTION:a\\nb\\Nc']], Date.UTC(2027, 5, 1), Date.UTC(2027, 6, 1));
+  assert.deepEqual([occ.summary, occ.description], ['C:\\nytt, og', 'a\nb\nc']);
+});
+
+test('a rule\'s end as a date holds that whole day, and as a time without a zone it stands in the event\'s own', () => {
+  const count = (until) => drawn([['UID:u', 'DTSTART;TZID=America/New_York:20270601T180000', `RRULE:FREQ=DAILY;UNTIL=${until}`, 'SUMMARY:Kurs']], Date.UTC(2027, 4, 30), Date.UTC(2027, 6, 1)).length;
+  assert.deepEqual([count('20270603'), count('20270603T180000'), count('20270603T175900'), count('20270603T220000Z')], [3, 3, 2, 3]);
+});
+
+test('BYMONTHDAY keeps a daily rule to the named days, a negative one from the month\'s end', () => {
+  const occs = drawn([['UID:d', 'DTSTART:20270101T120000Z', 'RRULE:FREQ=DAILY;BYMONTHDAY=1,15,-1', 'SUMMARY:x']], Date.UTC(2027, 1, 1), Date.UTC(2027, 2, 2));
+  assert.deepEqual(occs.map((o) => new Date(o.start).toISOString().slice(5, 10)), ['02-01', '02-15', '02-28', '03-01']);
+});
+
+test('a replaced date the series does not have is left out, and each one it has is drawn once', () => {
+  const series = ['UID:s', 'DTSTART:20270601T180000Z', 'DTEND:20270601T200000Z', 'RRULE:FREQ=DAILY;COUNT=4', 'SUMMARY:x'];
+  const all = (events) => drawn(events, Date.UTC(2027, 5, 1), Date.UTC(2027, 5, 20)).map((o) => `${new Date(o.start).toISOString().slice(8, 13)} ${o.summary}`);
+  const other = (was, to = '20270610T180000Z') => ['UID:s', `RECURRENCE-ID${was}`, `DTSTART:${to}`, 'SUMMARY:y'];
+  const plain = ['01T18 x', '02T18 x', '03T18 x', '04T18 x'];
+  assert.deepEqual(all([series, other(':20270602T170000Z')]), plain, 'at a time the series does not stand at');
+  assert.deepEqual(all([series, other(':20270608T180000Z')]), plain, 'past its count');
+  assert.deepEqual(all([series, other(':20270525T180000Z')]), plain, 'before its start');
+  assert.deepEqual(all([series.slice(1), other(':20270602T180000Z').slice(1)]), plain, 'neither has a UID');
+  assert.deepEqual(all([series, other(';VALUE=DATE:20270602')]), ['01T18 x', '03T18 x', '04T18 x', '10T18 y'], 'a day alone names that day\'s occurrence');
+  assert.deepEqual(all([series, ['UID:s', 'DTSTART:20270607T180000Z', 'RRULE:FREQ=DAILY;COUNT=2', 'SUMMARY:z'], other(':20270602T180000Z')]), ['01T18 x', '03T18 x', '04T18 x', '07T18 z', '08T18 z', '10T18 y'], 'two series with one UID');
+});
+
+test('a replaced date without an end of its own keeps the series\' end, and says that it has one', () => {
+  const occs = drawn([['UID:s', 'DTSTART:20270601T180000Z', 'DTEND:20270601T200000Z', 'RRULE:FREQ=DAILY;COUNT=2', 'SUMMARY:x'],
+    ['UID:s', 'RECURRENCE-ID:20270602T180000Z', 'DTSTART:20270602T190000Z', 'SUMMARY:y']], Date.UTC(2027, 5, 1), Date.UTC(2027, 5, 9));
+  assert.deepEqual(occs.map((o) => [o.summary, (o.end - o.start) / 3600000, o.hasEnd]), [['x', 2, true], ['y', 2, true]]);
+});
+
+test('a line of text that begins with «Begin:» is no part of the event, and a zone named as a word of the language is no zone', () => {
+  const occs = drawn([['UID:a', 'SUMMARY:x', 'DESCRIPTION:Program', 'Begin: 18.00', 'DTSTART;TZID=constructor:20270603T160000']], Date.UTC(2027, 5, 1), Date.UTC(2027, 5, 9));
+  assert.equal(occs.length, 1);
+});
+
+test('a feed made to be slow is read in a moment: one UID for everything, and rules for days that never come', () => {
+  const two = (n) => String(n).padStart(2, '0');
+  const many = Array.from({ length: 1500 }, (_, i) => i);
+  const began = performance.now();
+  drawn(many.flatMap((i) => [['UID:s', 'DTSTART:20270601T100000Z'],
+    ['UID:s', `RECURRENCE-ID:2027${two((i % 12) + 1)}${two((i % 28) + 1)}T${two(i % 24)}${two(i % 60)}00Z`, 'DTSTART:20270602T100000Z']]), Date.UTC(2027, 5, 1), Date.UTC(2027, 8, 1));
+  drawn(many.map((i) => [`UID:${i}`, 'DTSTART:19000601T100000Z', 'RRULE:FREQ=DAILY;COUNT=9;BYMONTH=2;BYMONTHDAY=30']), Date.UTC(2027, 5, 1), Date.UTC(2027, 8, 1));
+  drawn(many.map((i) => [`UID:${i}`, 'DTSTART:20270601T100000Z', 'RRULE:FREQ=DAILY;BYMONTH=2;BYMONTHDAY=29']), Date.UTC(2027, 5, 1), Date.UTC(2027, 8, 1));
+  assert.ok(performance.now() - began < 3000, `took ${Math.round(performance.now() - began)} ms`);
+});

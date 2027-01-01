@@ -258,13 +258,21 @@ function openQuickView(card, entry, props) {
       gallery.appendChild(mainImg);
       if (images.length > 1) {
         const thumbs = el2('div', 'urd-product-thumbs');
-        for (const src of images) {
+        images.forEach((src, i) => {
           const thumb = document.createElement('img');
           thumb.src = src;
-          thumb.alt = '';
-          thumb.addEventListener('click', () => { mainImg.src = src; });
+          thumb.alt = t('gallery.imageN', { n: i + 1 });
+          thumb.tabIndex = 0;
+          thumb.setAttribute('role', 'button');
+          const choose = () => { mainImg.src = src; };
+          thumb.addEventListener('click', choose);
+          thumb.addEventListener('keydown', (event) => {
+            if (event.key !== 'Enter' && event.key !== ' ') return;
+            event.preventDefault();
+            choose();
+          });
           thumbs.appendChild(thumb);
-        }
+        });
         gallery.appendChild(thumbs);
       }
       body.appendChild(gallery);

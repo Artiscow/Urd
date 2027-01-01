@@ -120,12 +120,8 @@ export function cartAdd(items, item) {
   if (!clean) return [...items];
   const existing = items.find((line) => line.key === clean.key);
   if (!existing) return [...items, clean];
-  // The limits the product has now hold for the whole line.
-  return items.map((line) => {
-    if (line.key !== clean.key) return line;
-    const { min: _min, max: _max, ...rest } = line;
-    return cleanItem({ ...rest, min: clean.min, max: clean.max, qty: clampQty(line.qty + clean.qty) }) ?? line;
-  });
+  // The title, the price, the picture and the limits the product has now hold for the whole line.
+  return items.map((line) => (line.key === clean.key ? cleanItem({ ...clean, qty: clampQty(line.qty + clean.qty) }) ?? line : line));
 }
 
 /** Sets the quantity on a line, held within the line's limits; 0 (or less) removes the line. */
@@ -145,16 +141,16 @@ export function cartCount(items) {
   return items.reduce((sum, line) => sum + clampQty(line.qty), 0);
 }
 
-/** Total price for the basket. */
+/** Total price for the basket, rounded to thousandths, the smallest unit a currency has. */
 export function cartTotal(items) {
-  return items.reduce((sum, line) => sum + Number(line.price) * clampQty(line.qty), 0);
+  return Math.round(items.reduce((sum, line) => sum + Number(line.price) * clampQty(line.qty), 0) * 1000) / 1000;
 }
 
 /**
  * Price display: a whole number without decimals, else two decimals with a comma, then the currency word if any ("350 kr", "49,50 kr"); no Intl.
  */
 export function formatPrice(value, currency = 'kr') {
-  const n = Number(value);
+  const n = Math.round(Number(value) * 100) / 100;
   if (!Number.isFinite(n)) return '';
   const text = Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',');
   return currency ? `${text} ${currency}` : text;
@@ -335,8 +331,12 @@ export function onCartChange(el, handler) {
   }, { signal: controller.signal });
 }
 
-/** Reads the basket from localStorage; broken or missing data gives an empty basket. */
+/** The basket of this view where the storage would not take it, else null. */
+let held = null;
+
+/** Reads the basket from localStorage, or this view's own where the storage is full or blocked; broken or missing data gives an empty basket. */
 export function readCart() {
+  if (held) return held.map(cleanItem).filter(Boolean);
   try {
     const raw = JSON.parse(localStorage.getItem(CART_KEY) ?? '[]');
     return Array.isArray(raw) ? raw.map(cleanItem).filter(Boolean) : [];
@@ -349,8 +349,10 @@ export function readCart() {
 export function writeCart(items) {
   try {
     localStorage.setItem(CART_KEY, JSON.stringify(items));
+    held = null;
   } catch {
     // Full or unavailable storage: the basket lives on in memory for this view.
+    held = items;
   }
   document.dispatchEvent(new CustomEvent('urd-cart-change', { detail: { count: cartCount(items) } }));
 }

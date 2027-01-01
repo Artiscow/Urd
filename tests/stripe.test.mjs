@@ -59,7 +59,7 @@ test('sessionForm: payment mode, the lines as price data in the currency\'s mino
   assert.equal(form.customer_email, 'kari@forening.no');
   assert.equal(form['payment_intent_data[capture_method]'], 'manual', 'held by default: the seller captures at shipping');
   assert.equal(form['payment_intent_data[metadata][reference]'], 'urd-' + 'a'.repeat(24));
-  assert.ok(form['payment_intent_data[description]'].startsWith('2 x kake (Stor), 1 x boller'));
+  assert.ok(form['payment_intent_data[description]'].endsWith('kari@forening.no - 2 x kake (Stor), 1 x boller'));
   assert.equal(form['line_items[0][quantity]'], '2');
   assert.equal(form['line_items[0][price_data][currency]'], 'eur');
   assert.equal(form['line_items[0][price_data][unit_amount]'], '35000');

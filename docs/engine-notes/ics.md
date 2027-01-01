@@ -48,6 +48,7 @@ The form is RFC 5545's: P2D, P1W, PT2H30M, P1DT2H.
 
 Parses a whole iCal text.
 The events are RAW events, one per VEVENT with its recurrences not expanded (see expandEvents); the timezone is the feed's own (X-WR-TIMEZONE).
+An event can hold parts of its own, a reminder (VALARM) above all, with a title, a text and a length that belong to the reminder; they are passed over whole.
 
 ## `parseIcs › case 'ATTACH': {`
 
@@ -58,6 +59,7 @@ A file attached inline, and any other kind of file, is skipped.
 
 Generates wall-time starts for a rule, from DTSTART onwards (sorted).
 `skipTo` (a time) lets a rule without COUNT begin at the period before that time instead of at its start, so a rule that began years ago still reaches the window within the guard.
+`stopAt` (a time) ends a daily rule a few days past it, so one whose days are few or never come is not searched for years beyond the window.
 
 ## `ruleStarts › let year`
 
@@ -86,6 +88,9 @@ A RECURRENCE-ID event overrides its base occurrence (of the rule or of an RDATE)
 An occurrence of an event with a recurrence rule or extra dates carries `recurring: true`, and one whose event has a DTEND `hasEnd: true`.
 The end of an all-day occurrence is the start of its last day.
 The result is sorted by start.
+An override is drawn where it stands, whether or not the date it replaces is in the window, so an occurrence postponed by weeks is shown on its new date. One whose base date is an EXDATE, or is no date of the series (past its UNTIL or COUNT, before its start, or at a time the series does not stand at), is not; a base date without a time is that day's occurrence. Each override is drawn once, also where a feed gives several series one UID.
+An override is a whole event (RFC 5545 §3.8.4.4): a place it does not name is a place it does not have. Some feeds write a cancelled date with no more than its status, so one without a title takes the fields it lacks from the series; an override without an end keeps the series' length.
+A feed that holds one date of a series and not the series itself, as the calendar of someone invited to that date alone, gives the date as an event by itself.
 
 ## `signupLinkOf`
 

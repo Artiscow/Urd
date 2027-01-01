@@ -358,3 +358,29 @@ test('the checkout block sends each line\'s price, keeps the buyer key with the 
   assert.match(src, /res\.status === 409 && data\?\.code === 'orderPrices'[\s\S]{0,80}cartReprice\(readCart\(\), data\.lines\)/);
   assert.match(src, /total: data\.amount/);
 });
+
+test('a pay button the buyer comes «Back» to, on the page as it was left, can be pressed again', async () => {
+  const heard = {};
+  const release = holdPage(CART);
+  const { fetch } = globalThis;
+  globalThis.window.addEventListener = (type, fn) => { heard[type] = fn; };
+  globalThis.fetch = async (url, init) => ({ ok: true, status: 200, json: async () => (init?.method === 'POST' ? { url: 'https://pay.example/1', reference: 'urd-1' } : { configured: true, test: false }) });
+  try {
+    const el = new StubElement('div');
+    checkoutBlock.render(el, { ...checkoutBlock.defaults(), payments: { vipps: true } }, { preview: false });
+    const pay = el.querySelector('.urd-checkout-pay');
+    await pay.listeners.click();
+    assert.deepEqual([location.href, pay.disabled], ['https://pay.example/1', true], 'held while the page is on its way');
+    heard.pageshow();
+    assert.equal(pay.disabled, false);
+  } finally {
+    globalThis.fetch = fetch;
+    release();
+  }
+});
+
+test('the comment is asked for only where every way to order carries it, so never beside a payment', () => {
+  const asks = (props) => renderCheckout(CART, props).querySelectorAll('.urd-checkout-field').some((f) => f.textContent === sites.nb['shop.comment']);
+  const payments = { vipps: true };
+  assert.deepEqual([{ recipient: 'post@example.org' }, { payments, recipient: 'post@example.org' }, { payments, endpoint: 'https://example.org/o' }, { payments }, { payments: { card: 'stripe' } }, { payments: { paypal: true } }].map(asks), [true, false, false, false, false, false]);
+});

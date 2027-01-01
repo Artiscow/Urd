@@ -39,8 +39,8 @@ export const SHARE_TOKEN = /^[A-Za-z0-9]{8,64}$/;
 /** A public hostname: dotted, never an address literal. */
 export const PUBLIC_HOST = /^(?!\d+(?:\.\d+)*$)[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+$/;
 
-/** A file name inside a public share: one segment, never a dot segment. */
-export const SHARE_FILE = /^(?!\.{1,2}$)[^/\\?#]{1,200}$/;
+/** A file name inside a public share: one segment, never a dot segment; the routes encode it, so a «#» or a «?» is part of the name. */
+export const SHARE_FILE = /^(?!\.{1,2}$)[^/\\]{1,255}$/;
 
 /**
  * The picture types the byte route passes on: raster only.

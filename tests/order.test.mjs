@@ -95,9 +95,19 @@ test('orderLineItems and orderDescription: the lines with title, variant and min
   const rich = [{ kind: 'products', entries: [{ id: 'te', title: '<b>Ny</b> kaffe &amp; te', price: 90 }, { id: 'tom', title: '<b></b>', price: 10 }] }];
   assert.deepEqual(orderLineItems([{ id: 'te', qty: 1 }, { id: 'tom', qty: 1 }], rich).map((line) => line.name), ['Ny kaffe & te', 'tom'], 'the buyer reads the title\'s words, never its markup');
   const text = orderDescription([{ id: 'kake', qty: 2, variant: 'Stor' }], { name: 'Kari', email: 'kari@forening.no', phone: '' });
-  assert.equal(text, '2 x kake (Stor) - Kari / kari@forening.no');
-  const long = orderDescription(Array.from({ length: 12 }, (_, i) => ({ id: `produkt-${i}`, qty: 1 })), {}, 100);
-  assert.equal(long.length, 100);
+  assert.equal(text, 'Kari / kari@forening.no - 2 x kake (Stor)');
+  const order = Array.from({ length: 12 }, (_, i) => ({ id: `produkt-${i}`, qty: 1 }));
+  assert.equal(orderDescription(order, {}, 100).length, 100);
+  const contact = { name: 'Kari Nordmann', email: 'kari.nordmann@example.org', phone: '+47 999 99 999' };
+  const cut = orderDescription(order, contact, 100);
+  assert.equal(cut.length, 100);
+  assert.ok(cut.startsWith('Kari Nordmann / kari.nordmann@example.org / +47 999 99 999 - 1 x produkt-0'), 'the lines are cut, never the buyer');
+  assert.ok(cut.endsWith('…'), 'a cut order says that there is more');
+  const here = orderDescription(order, contact, 100, true);
+  assert.ok(here.startsWith('Kari Nordmann / +47 999 99 999 - 1 x produkt-0, 1 x produkt-1, 1 x produkt-2'), 'where the lines stand nowhere else, one way to reach the buyer is enough');
+  assert.equal(orderDescription([{ id: 'kake', qty: 1 }], contact, 100, true), 'Kari Nordmann / kari.nordmann@example.org / +47 999 99 999 - 1 x kake', 'what fits is whole');
+  const long = { name: 'Kari Nordmann-Andersen Solbakken-Lillevik', email: 'kari.nordmann@example.org' };
+  assert.ok(orderDescription(order, long, 100, true).startsWith('kari.nordmann@example.org - 1 x produkt-0, 1 x produkt-1'), 'a long name gives its room to the lines');
 });
 
 test('makeReference and isReference: the shape every provider takes, nothing else', () => {

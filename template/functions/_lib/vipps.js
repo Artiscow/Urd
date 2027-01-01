@@ -65,7 +65,7 @@ export function buildPayment({ amountMinor, currency = 'NOK', reference, order, 
     // The reference travels with the return, so the page can ask the session endpoint whether this payment went through.
     returnUrl: returnUrl(origin, returnPath, reference, 'vipps', draft),
     // The description holds at most 100 characters; an order line alone is past its minimum of 3.
-    paymentDescription: orderDescription(order, contact, 100),
+    paymentDescription: orderDescription(order, contact, 100, true),
   };
   if (method !== 'card') body.profile = { scope: PROFILE_SCOPE };
   if (receipt?.length) body.receipt = { orderLines: receipt, bottomLine: { currency } };

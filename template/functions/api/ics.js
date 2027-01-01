@@ -48,15 +48,19 @@ export async function onRequestGet({ request, env }) {
   const decoder = new TextDecoder('utf-8');
   let text = '';
   let bytes = 0;
-  while (reader) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    bytes += value.byteLength;
-    if (bytes > MAX_BYTES) {
-      await reader.cancel();
-      return tooLarge();
+  try {
+    while (reader) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      bytes += value.byteLength;
+      if (bytes > MAX_BYTES) {
+        await reader.cancel();
+        return tooLarge();
+      }
+      text += decoder.decode(value, { stream: true });
     }
-    text += decoder.decode(value, { stream: true });
+  } catch {
+    return json({ error: 'Could not reach the calendar source', code: 'calendarUnreachable' }, 502);
   }
   // With no body, text stays empty and the iCal check below answers calendarNotIcs.
   text += decoder.decode();

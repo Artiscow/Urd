@@ -5,7 +5,7 @@ The full text of the longer comments in the engine's `blocks/checkout.js`, in th
 ## The module
 
 Core block: checkout (the shop).
-The order summary is read from the basket (shop.js), the contact fields (name, email, phone, comment) are validated, and the order is sent as an email draft (mailto, zero setup), as JSON to an optional endpoint, or to the optional payment layer (ADR-0020, ADR-0028: Vipps, a card at Vipps or Stripe, PayPal).
+The order summary is read from the basket (shop.js), the contact fields (name, email, phone, and a comment where no payment provider is on) are validated, and the order is sent as an email draft (mailto, zero setup), as JSON to an optional endpoint, or to the optional payment layer (ADR-0020, ADR-0028: Vipps, a card at Vipps or Stripe, PayPal).
 The order lines and the total are repeated right above the order buttons, and the buttons' texts say that ordering is a purchase or a payment: angrerettloven § 16 asks for both, and without the wording the buyer is not bound.
 The buttons are described by the summary, so a screen reader that tabs to them hears the order and the total.
 Under the buttons the seller is named from the Legal panel's contact details (angrerettloven § 8 d), unless the block leaves it out (`seller: false`).
@@ -28,6 +28,10 @@ shows this section alone (base.css).
 1 -> 2: the Vipps button flag and the Vipps number became the payments
 settings (ADR-0028): the flag is the Vipps provider, the number the
 first payment instruction.
+
+## `checkoutBlock › render › const commentInput`
+
+A payment at a provider has no place for the buyer's words, so the comment is asked for only where no provider is on: a field that can be filled always goes with the order, whichever button the buyer presses.
 
 ## `checkoutBlock › render › const methods`
 

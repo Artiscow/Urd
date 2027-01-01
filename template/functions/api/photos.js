@@ -4,10 +4,11 @@
  */
 import {
   json, photoLimit, photoSort, byName, hostAllowed, safeTarget, readCapped, fetchWithTimeout, refuseCrossSite, edgeCached, RedirectRefused,
-  MAX_LIST_BYTES, GOOGLE_ID, SHORT_CODE, SHARE_TOKEN, PUBLIC_HOST,
+  MAX_LIST_BYTES, GOOGLE_ID, SHORT_CODE, SHARE_TOKEN, SHARE_FILE, PUBLIC_HOST,
 } from '../_lib/photos.js';
 
-const IMAGE_NAME = /\.(?:jpe?g|png|webp|gif|avif|heic)$/i;
+/** The pictures the byte route passes on (RASTER_TYPE), known by their file names. */
+const IMAGE_NAME = /\.(?:jpe?g|png|webp|gif|avif)$/i;
 
 /** The picture routes on this site, built here so the client never guesses one. */
 const drivePhoto = (id) => `/api/photo?p=drive&id=${encodeURIComponent(id)}`;
@@ -137,7 +138,7 @@ async function fromNextcloud(host, token, limit, sort, env) {
     } catch {
       continue;
     }
-    if (!IMAGE_NAME.test(name)) continue;
+    if (!IMAGE_NAME.test(name) || !SHARE_FILE.test(name)) continue;
     const modified = /<(?:[a-z0-9]+:)?getlastmodified>([^<]+)</i.exec(block);
     const time = modified ? Date.parse(modified[1]) : NaN;
     found.push({ src: sharePhoto(host, token, name), name, time: Number.isFinite(time) ? time : 0 });
@@ -188,7 +189,9 @@ export async function onRequestGet(context) {
   const { request, env } = context;
   const refused = refuseCrossSite(request);
   if (refused) return refused;
-  return edgeCached(context, () => listing(new URL(request.url).searchParams, env));
+  // A listing that breaks off on its way is a folder that could not be reached.
+  return edgeCached(context, () => listing(new URL(request.url).searchParams, env)
+    .catch(() => json({ error: 'Could not reach the shared folder', code: 'photoFolderUnreachable' }, 502)));
 }
 
 /** The folder's pictures as paths on this site, or the reason they could not be listed. */

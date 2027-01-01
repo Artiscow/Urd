@@ -119,3 +119,13 @@ test('every company the privacy page names says where its own terms tell how lon
     assert.ok(strings['privacy.keep.company'].includes('{date}') && strings['privacy.keep.company'].includes('{company}'), `${lang} privacy.keep.company names the company and the day`);
   }
 });
+
+test('a checkout with a payment provider, which asks for no comment, has words that name none', () => {
+  const comment = { nb: /kommentar/i, 'en-GB': /comment/i, tr: /yorum/i };
+  for (const [lang, strings] of Object.entries(DICTS)) {
+    for (const key of ['privacy.shop.sends', 'privacy.ledger.order', 'privacy.keep.orders.bookkeeping']) {
+      assert.match(strings[key], comment[lang], `${lang} ${key}`);
+      assert.ok(strings[`${key}Paid`] && !comment[lang].test(strings[`${key}Paid`]), `${lang} ${key}Paid`);
+    }
+  }
+});

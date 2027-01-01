@@ -154,6 +154,12 @@ test('the calendar route checks every redirect before it follows it: a hop to a 
   assert.deepEqual(calls, ['https://feeds.example.no/z.ics', 'https://calendar.google.com/y.ics', 'https://evil.example/x.ics']);
 });
 
+test('a calendar that breaks off on its way is answered as one that could not be reached', async () => {
+  globalThis.fetch = async () => new Response(new ReadableStream({ pull(c) { c.error(new Error('cut')); } }));
+  const res = await ics({ request: new Request(`${ORIGIN}/api/ics?url=${encodeURIComponent('https://calendar.google.com/x.ics')}`, { headers: { 'sec-fetch-site': 'same-origin' } }), env: {} });
+  assert.deepEqual([res.status, (await res.json()).code], [502, 'calendarUnreachable']);
+});
+
 /** A stand-in GitHub for the undo: the publish `abc1234` on `base`, HEAD at `head`, the trees by sha, and the publish's changed files in pages of a hundred. */
 function revertRepo({ trees, files, truncated = false }) {
   const seen = { calls: [], tree: null, commit: null };

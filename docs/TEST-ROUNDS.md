@@ -2,6 +2,28 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.126): the calendar, the basket, the checkout and shared photos
+
+On a published site with a calendar block fed by a real calendar:
+
+- [ ] Give an event in the calendar a reminder by email: the page shows the event's own title, text and times
+- [ ] Move one date of a weekly event to another week: it stands on the new day alone. Delete one date: it is gone. Take the place away from one date: that date has none, and the others keep theirs
+- [ ] Give a weekly event an end date: its last day is shown
+
+On a published site with a shop:
+
+- [ ] Put a product in the basket, change its price in the admin and publish, and put the same product in again: the whole line has the new price
+- [ ] Open the basket and use the keyboard alone: plus, minus and remove each leave the focus on the line, or on the close button when the last line is gone
+- [ ] Open a product's quick view and reach the small pictures with Tab: Enter shows the picked one
+- [ ] With a payment provider on, the checkout has no comment field. With none, it has one, and the comment stands in the order that is sent
+- [ ] With a test payment, press a pay button and then «Back» in the browser: the button can be pressed again
+- [ ] Place a test order with four or more products: the payment's text in the provider's portal begins with the name and a way to reach the buyer, at Vipps the phone number alone where the order is long, and ends in «…» where the products did not all fit
+- [ ] With a payment provider on, the privacy page names no comment among what an order sends. With none, it does
+
+On a published site with a shared photo folder:
+
+- [ ] Put a picture with «#» in its name in a Nextcloud folder: it is shown
+
 ### Test batch (0.7.0.125): two tabs, and cards on a light colour
 
 On a published site, where someone else can publish too, or you from another browser:

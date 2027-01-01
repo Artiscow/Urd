@@ -138,7 +138,7 @@ function periodText(r, key) {
 const KEEP_LINE = {
   forms: { period: 'privacy.keep.forms.period', closed: 'privacy.keep.forms.closed', ask: 'privacy.keep.forms.ask', askUs: 'privacy.keep.forms.askUs' },
   newsletter: { period: 'privacy.keep.newsletter.period', unsubscribe: 'privacy.keep.newsletter', ask: 'privacy.keep.newsletter.ask', askUs: 'privacy.keep.newsletter.askUs' },
-  orders: { period: 'privacy.keep.orders.period', bookkeeping: 'privacy.keep.orders.bookkeeping', nif: 'privacy.keep.orders.nif', ask: 'privacy.keep.orders.ask', askUs: 'privacy.keep.orders.askUs' },
+  orders: { period: 'privacy.keep.orders.period', bookkeepingPaid: 'privacy.keep.orders.bookkeepingPaid', bookkeeping: 'privacy.keep.orders.bookkeeping', nif: 'privacy.keep.orders.nif', ask: 'privacy.keep.orders.ask', askUs: 'privacy.keep.orders.askUs' },
 };
 const KEEP_CELL = {
   forms: { period: 'privacy.ledger.keep.formPeriod', closed: 'privacy.ledger.keep.form' },
@@ -161,9 +161,13 @@ function lawLink([name, url]) {
   return a;
 }
 
+/** Whether the checkout asks for a comment: only where no payment provider is on (blocks/checkout.js). */
+const takesComment = (checkout) => !checkout?.providers.some((id) => id !== 'manual');
+
 /** How long a kind is kept, as a sentence: the period or criterion the owner chose, or, not decided, where to ask (the site's email where it has one). */
 function keepLine(model, kind) {
   const r = model.retention?.[kind];
+  if (r && kind === 'orders' && r.until === 'bookkeeping' && !takesComment(model.checkout)) return t(KEEP_LINE.orders.bookkeepingPaid);
   if (r) return t(KEEP_LINE[kind][r.until], r.until === 'period' ? { period: periodText(r, KEEP_LINE[kind][r.until]) } : undefined);
   const email = model.controller.email;
   return email ? t(KEEP_LINE[kind].ask, { email }) : t(KEEP_LINE[kind].askUs);
@@ -203,7 +207,7 @@ function collectedNodes(model) {
   if (model.checkout) {
     const s = model.checkout;
     nodes.push(el2('h3', null, t('privacy.shop.heading')));
-    nodes.push(el2('p', null, t('privacy.shop.sends', { page: s.page, to: sentTo(s) })));
+    nodes.push(el2('p', null, t(takesComment(s) ? 'privacy.shop.sends' : 'privacy.shop.sendsPaid', { page: s.page, to: sentTo(s) })));
     nodes.push(...paymentNodes(s), el2('p', null, t('privacy.shop.basis')), keepNode(model, 'orders'));
   }
   if (model.analytics) {
@@ -266,7 +270,7 @@ function ledgerNodes(model, design) {
   }
   if (model.checkout) {
     const pay = model.checkout.providers.filter((id) => id !== 'manual');
-    add(t('privacy.ledger.order'), t('privacy.ledger.why.order'), [who(model.checkout), ...pay.map((id) => OTHER_PARTIES[id]?.[0] ?? id)], keepCell(model, 'orders'));
+    add(t(takesComment(model.checkout) ? 'privacy.ledger.order' : 'privacy.ledger.orderPaid'), t('privacy.ledger.why.order'), [who(model.checkout), ...pay.map((id) => OTHER_PARTIES[id]?.[0] ?? id)], keepCell(model, 'orders'));
     for (const id of pay) add(t('privacy.ledger.paymentDetails'), t('privacy.ledger.why.payment'), [[id, OTHER_PARTIES[id]?.[0] ?? id]], null);
   }
   if (model.analytics) add(t('privacy.ledger.visits'), t('privacy.ledger.why.analytics'), [['cloudflare', 'Cloudflare']], null);

@@ -6,6 +6,37 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.126 - Bug Fixes: the calendar, the basket, the checkout and shared photo folders, and the plan for where orders go - 2 January 2027
+
+- A calendar feed was shown wrongly in several ways (`ics.js`):
+  - A reminder inside an event wrote its own title, text and length over the event's. It is passed over.
+  - A date of a series moved into the days shown from a date outside them was missing. It is shown where it stands. So is a single date of a series the feed does not hold, as in the calendar of someone invited to that date alone.
+  - A date of a series changed to have no place or text kept the series' own. It has what it says itself.
+  - A series' last day was left out where its end was written as a date, or as a time without a zone. It is in.
+  - A rule for every day kept to certain days of the month was shown every day. It keeps to them.
+  - A backslash before an n in a text became a line break. It stays a backslash and an n.
+- A product put in the basket again after its price was changed kept the old price on the line. The line takes the price, the title, the picture and the limits of now (`cartAdd` in `shop.js`).
+- A total could be shown with a stray decimal left by the sum. It is rounded (`cartTotal`, `formatPrice`).
+- With the browser's storage full or blocked, nothing could be put in the basket. It holds its goods for as long as the page is open (`writeCart`).
+- A press on a line in the basket's drawer lost the keyboard's focus. It stays on the control pressed, or on one that is still there (`redraw` in `cart.js`).
+- The small pictures in a product's quick view could not be reached with the keyboard. They can, and each has a name (`product.js`).
+- A buyer who went back from the payment's page found the pay buttons grey. They can be pressed again (`checkout.js`).
+- The checkout asked for a comment beside a pay button, and it never reached the seller. It is asked for only where no payment provider is on, so a shop with a provider has no comment on its orders without a payment either, until SHOP-7. The privacy page, SCHEMA and ARCHITECTURE follow it.
+- A long order cut the buyer's email address or phone number off the payment's text at Vipps and PayPal. The contact details stand first, and a cut order ends in «…». At Vipps, where the lines stand nowhere else, a long order has the name and one way to reach the buyer, and the rest of the room is the lines' (`orderDescription` in `order.js`).
+- In a shared photo folder, a picture with «#» or «?» in its name was listed and could not be shown, and so was a HEIC picture, which few browsers can show. The first is shown, and the second is left out (`photos.js`).
+- A calendar or a photo folder whose answer broke off on its way gave an error without a reason. It is answered as one that could not be reached (`api/ics.js`, `api/photos.js`).
+- The shop's plan in v1.1 (SHOP-7) holds how a paid order reaches the owner with the buyer's address and comment: carried by its payment, and then by email, to any address the owner sets, or as a row in the owner's table at SeaTable. BACKLOG has two new bugs: a form or an order sent straight to a Google script may never arrive, and a basket in a browser that keeps nothing is empty at the checkout.
+- The engine notes follow it.
+- The independent review before the commit found these:
+  - A feed made to be slow could hang a visitor's page for half a minute: one UID on thousands of events, or daily rules for a day that never comes. Each replaced date is drawn once, and such a rule gives up (`datesAmong` and `ruleStarts` in `ics.js`).
+  - A replaced date the series does not have, as one left from before its time was changed, would have stood beside the series. It is left out, and one that names a day without a time replaces that day's.
+  - A moved date without an end of its own did not say that it has one. It does.
+  - An event with a line of text that begins with «Begin:» disappeared. It is shown.
+  - A time zone with a name such as «constructor» took down the whole calendar, before this round too. The event is shown.
+  - With the contact details first, a long order at Vipps would have lost what was ordered. They share the room.
+  - The privacy page, SCHEMA, the engine notes and two steps in the shop's plan still told of a comment beside a payment. They follow the checkout.
+  - The plan's step for SeaTable did not name the change in ADR-0027 it needs. It does.
+
 ### 0.7.0.125 - Bug Fixes: two tabs of the admin, and cards that could not be read on a light colour - 2 January 2027
 
 - With the admin open in two tabs, a publish could go over another person's without a question: the tab opened last wrote over what the first remembered of the commits its drafts were begun from. The commit is kept with each draft as it is stored, and a tab that publishes a page the other wrote goes by that one (`publish-base.js`, `onDraftStored` in `updater.svelte.js`).

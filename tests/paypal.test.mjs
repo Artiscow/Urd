@@ -55,7 +55,7 @@ test('buildOrder: a captured order with the lines as items in the site currency,
   assert.equal(unit.invoice_id, REF);
   assert.deepEqual(unit.amount, { currency_code: 'NOK', value: '749.50', breakdown: { item_total: { currency_code: 'NOK', value: '749.50' } } });
   assert.deepEqual(unit.items[0], { name: 'Sjokoladekake (Stor)', sku: 'kake', quantity: '2', unit_amount: { currency_code: 'NOK', value: '350.00' } });
-  assert.ok(unit.description.startsWith('2 x kake (Stor), 1 x boller'));
+  assert.ok(unit.description.endsWith('kari@forening.no - 2 x kake (Stor), 1 x boller'));
   const page = body.payment_source.paypal.experience_context;
   assert.equal(page.return_url, `https://forening.pages.dev/kasse?ordered=${REF}&via=paypal`);
   assert.equal(page.cancel_url, 'https://forening.pages.dev/kasse');

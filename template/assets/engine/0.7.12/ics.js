@@ -40,9 +40,7 @@ function parseLine(line) {
 
 /** Text values: \n, \, \; and \\ are escaped in iCal. */
 function unescapeText(value) {
-  return String(value)
-    .replace(/\\n/gi, '\n')
-    .replace(/\\([,;\\])/g, '$1');
+  return String(value).replace(/\\([nN,;\\])/g, (_all, ch) => (ch === 'n' || ch === 'N' ? '\n' : ch));
 }
 
 /* ---------- Date and time zone ---------- */
@@ -273,15 +271,18 @@ export function parseIcs(text) {
   let calendarZone = null;
   let current = null;
   // The feed's own zones (VTIMEZONE): per TZID, its standard and daylight components with the offset each one sets and when it begins.
-  const timezones = {};
+  const timezones = Object.create(null);
   let timezone = null;
   let component = null;
+  // How deep a line stands in the parts of an event.
+  let inside = 0;
 
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line) continue;
     if (line === 'BEGIN:VEVENT') {
       current = { exdates: [], rdates: [] };
+      inside = 0;
       continue;
     }
     if (line === 'END:VEVENT') {
@@ -289,6 +290,12 @@ export function parseIcs(text) {
       current = null;
       continue;
     }
+    // A part of an event, such as a reminder (VALARM), has a title, a text and a length of its own, which are not the event's.
+    if (current && /^(?:BEGIN|END):[A-Z0-9-]+$/.test(line)) {
+      inside = Math.max(0, inside + (line.startsWith('B') ? 1 : -1));
+      continue;
+    }
+    if (current && inside) continue;
     if (line === 'BEGIN:VTIMEZONE') {
       timezone = { id: null, components: [] };
       continue;
@@ -386,6 +393,7 @@ export function parseIcs(text) {
     for (const key of ['start', 'end', 'recurrenceId']) if (event[key]) event[key] = resolveZone(event[key], timezones);
     event.exdates = event.exdates.map((parts) => resolveZone(parts, timezones));
     event.rdates = event.rdates.map((parts) => resolveZone(parts, timezones));
+    if (event.rrule?.untilParts) event.rrule.until = untilOf(event.rrule.untilParts, event.start);
   }
   return { name: calendarName, timezone: calendarZone, events };
 }
@@ -400,6 +408,13 @@ function intList(value, ok) {
 function wholeNumber(value, max) {
   const n = Number(value);
   return Number.isInteger(n) && n >= 1 ? Math.min(n, max) : null;
+}
+
+/** When a rule ends, as the event reads it: a date alone holds its whole day, and a time without a zone stands in the event's own. */
+function untilOf(until, start) {
+  if (until.allDay && !start.allDay) return partsToMs({ ...start, y: until.y, mo: until.mo, d: until.d, h: 23, mi: 59, s: 59 });
+  if (!until.allDay && !until.tzid) return partsToMs({ ...until, tzid: start.tzid, zone: start.zone });
+  return partsToMs(until);
 }
 
 function parseRrule(value) {
@@ -417,11 +432,13 @@ function parseRrule(value) {
       return m && m[2] in BYDAY_CODES ? { ord: m[1] ? Number(m[1]) : 0, day: BYDAY_CODES[m[2]] } : null;
     }).filter(Boolean)
     : null;
+  const untilParts = rule.UNTIL ? parseDateParts(rule.UNTIL) : null;
   return {
     freq,
     interval: wholeNumber(rule.INTERVAL, 1000) ?? 1,
     count: rule.COUNT ? wholeNumber(rule.COUNT, 100000) ?? 1 : null,
-    until: rule.UNTIL ? partsToMs(parseDateParts(rule.UNTIL)) : null,
+    until: rule.UNTIL ? partsToMs(untilParts) : null,
+    untilParts,
     byday,
     // A negative day counts from the month's end (-1 is the last day).
     bymonthday: intList(rule.BYMONTHDAY, (n) => n !== 0 && Math.abs(n) <= 31),
@@ -445,9 +462,9 @@ function periodsBefore(count, interval) {
 
 /**
  * Generates a rule's wall-time starts from DTSTART on, sorted.
- * `skipTo` lets a rule without COUNT begin at the period before that time, within the guard.
+ * Without COUNT they begin at the period before `skipTo`; a daily rule stops past `stopAt`.
  */
-function* ruleStarts(startParts, rule, skipTo = null) {
+function* ruleStarts(startParts, rule, skipTo = null, stopAt = Infinity) {
   const guard = 3000;
   let produced = 0;
   const startMs = partsToMs(startParts);
@@ -455,12 +472,18 @@ function* ruleStarts(startParts, rule, skipTo = null) {
   const aheadParts = ahead != null ? (() => { const d = new Date(ahead); return { y: d.getFullYear(), mo: d.getMonth() + 1 }; })() : null;
   // BYMONTH keeps the rule to the named months, and BYDAY a daily rule to the named weekdays.
   const inMonths = (parts) => !rule.bymonth || rule.bymonth.includes(parts.mo);
+  // BYMONTHDAY keeps a daily rule to the named days, a negative one counted from the month's end.
+  const onMonthDays = (parts) => !rule.bymonthday || rule.bymonthday.includes(parts.d) || rule.bymonthday.includes(parts.d - daysInMonth(parts.y, parts.mo) - 1);
   if (rule.freq === 'DAILY') {
+    // A day none of the rule's months has, as 30 February, never comes.
+    if (rule.bymonth && rule.bymonthday && !rule.bymonth.some((mo) => rule.bymonthday.some((d) => Math.abs(d) <= daysInMonth(2024, mo)))) return;
     const days = rule.byday?.length ? rule.byday.map((b) => b.day) : null;
     const first = ahead != null ? periodsBefore(Math.floor((ahead - startMs) / DAY_MS) - 1, rule.interval) : 0;
-    for (let i = first, turns = 0; produced < guard && turns < guard * 12; i += rule.interval, turns++) {
+    // The days to the moment to give up at, with two to spare for the zones, and no more turns than that.
+    const last = Math.ceil((stopAt - startMs) / DAY_MS) + 2;
+    for (let i = first, turns = 0; i <= last && produced < guard && turns < guard * 12; i += rule.interval, turns++) {
       const candidate = addDays(startParts, i);
-      if (!inMonths(candidate) || (days && !days.includes(weekday(candidate)))) continue;
+      if (!inMonths(candidate) || !onMonthDays(candidate) || (days && !days.includes(weekday(candidate)))) continue;
       yield candidate;
       produced++;
     }
@@ -600,6 +623,34 @@ function endAfter(startMs, length) {
   return new Date(d.getFullYear(), d.getMonth(), d.getDate() + length.days).getTime();
 }
 
+/** Which of the moments asked for are dates the event has: its start, its extra dates, or one its rule gives. */
+function datesAmong(event, wanted) {
+  const own = new Set([event.start, ...(event.rdates ?? [])].map(partsToMs));
+  const found = new Set(wanted.filter((ms) => own.has(ms)));
+  const { rrule } = event;
+  const open = rrule ? wanted.filter((ms) => Number.isFinite(ms) && !found.has(ms) && (rrule.until == null || ms <= rrule.until)) : [];
+  if (!open.length) return found;
+  if (rrule.count != null) {
+    const last = Math.max(...open);
+    const asked = new Set(open);
+    let n = 0;
+    for (const parts of ruleStarts(event.start, rrule, null, last)) {
+      const ms = partsToMs(parts);
+      if (++n > rrule.count || ms > last) break;
+      if (asked.has(ms)) found.add(ms);
+    }
+    return found;
+  }
+  for (const wantedMs of open) {
+    for (const parts of ruleStarts(event.start, rrule, wantedMs, wantedMs)) {
+      const ms = partsToMs(parts);
+      if (ms === wantedMs) found.add(ms);
+      if (ms >= wantedMs) break;
+    }
+  }
+  return found;
+}
+
 /**
  * Expands raw events into occurrences inside a window, sorted by start.
  * RECURRENCE-ID overrides one, EXDATE removes one, and STATUS:CANCELLED marks one cancelled.
@@ -613,11 +664,18 @@ export function expandEvents(events, { from = Date.now(), to, max = 300, near = 
   // Over the cap, the occurrences from `near` on come first, and the ones before it fill what is left, latest first.
   const nearMs = near != null ? Number(near) : fromMs;
 
-  // Overrides: uid + the base occurrence's start → the replacement event.
+  // Overrides: per uid, the base occurrence's start → the replacement event.
   const overrides = new Map();
+  // The series by its uid; of several with the same one, the first.
+  const series = new Map();
+  for (const event of events) if (event.uid && !event.recurrenceId && !series.has(event.uid)) series.set(event.uid, event);
   for (const event of events) {
     if (event.uid && event.recurrenceId) {
-      overrides.set(`${event.uid}@${partsToMs(event.recurrenceId)}`, event);
+      if (!overrides.has(event.uid)) overrides.set(event.uid, new Map());
+      const was = event.recurrenceId;
+      const first = series.get(event.uid)?.start;
+      // A day alone names that day's occurrence of a series with a time.
+      overrides.get(event.uid).set(partsToMs(was.allDay && first && !first.allDay ? { ...first, y: was.y, mo: was.mo, d: was.d } : was), event);
     }
   }
 
@@ -641,28 +699,39 @@ export function expandEvents(events, { from = Date.now(), to, max = 300, near = 
       allDay: !!event.start.allDay,
       recurring,
       cancelled: event.status === 'CANCELLED',
-      hasEnd: Boolean(event.end || event.duration),
+      hasEnd: Boolean(event.end || event.duration || event.endKnown),
       // The rule as the feed wrote it, and the series it belongs to, so a file made from an occurrence can carry the whole series.
       rrule: event.rruleText ?? null,
       series: event.rruleText && !event.override ? { start: event.start, end: event.end ?? null, length: lengthOf(event), rrule: event.rruleText, exdates: event.exdates ?? [] } : null,
     });
   };
 
+  /** One instance drawn from the event that replaces it, which carries no rule of its own; one without a title lacks fields, and takes them from the series. */
+  const drawn = new Set();
+  const pushOverride = (override, event, length, recurring) => {
+    const startMs = partsToMs(override.start);
+    if (!Number.isFinite(startMs) || drawn.has(override)) return;
+    drawn.add(override);
+    const endMs = endAfter(startMs, override.end || override.duration || !length ? lengthOf(override) : length);
+    const endKnown = Boolean(event?.end || event?.duration);
+    if (endMs >= fromMs && startMs <= toMs) push({ ...(override.summary == null ? event : null), ...override, rruleText: null, override: true, endKnown }, startMs, endMs, recurring);
+  };
+
   for (const event of events) {
-    if (event.recurrenceId) continue;
+    if (event.recurrenceId) {
+      // An instance whose series the feed leaves out, as an invitation to one date of it, is an event by itself.
+      if (event.uid && !series.has(event.uid)) pushOverride(event, null, null, false);
+      continue;
+    }
     const startMs = partsToMs(event.start);
     if (!Number.isFinite(startMs)) continue;
     const length = lengthOf(event);
 
-    /** One occurrence at a time: replaced by its override when the feed has one, and kept when it touches the window. */
+    const replaced = event.uid ? overrides.get(event.uid) : null;
+    /** One occurrence at a time: one the feed replaces is left to its override, and the others are kept when they touch the window. */
     const pushAt = (ms, recurring) => {
-      const override = event.uid ? overrides.get(`${event.uid}@${ms}`) : null;
-      if (override) {
-        const oStart = partsToMs(override.start);
-        if (!Number.isFinite(oStart)) return;
-        const oEnd = endAfter(oStart, override.end || override.duration ? lengthOf(override) : length);
-        // An override is one instance: it carries no rule of its own.
-        if (oEnd >= fromMs && oStart <= toMs) push({ ...event, ...override, rruleText: null, override: true }, oStart, oEnd, recurring);
+      if (replaced?.has(ms)) {
+        pushOverride(replaced.get(ms), event, length, recurring);
         return;
       }
       const end = endAfter(ms, length);
@@ -670,6 +739,12 @@ export function expandEvents(events, { from = Date.now(), to, max = 300, near = 
     };
 
     const exdateMs = new Set(event.exdates.map(partsToMs));
+    // The replaced dates of the series by themselves, since one may be moved into the window from a date outside it.
+    if (replaced && series.get(event.uid) === event) {
+      for (const was of datesAmong(event, [...replaced.keys()])) {
+        if (!exdateMs.has(was)) pushOverride(replaced.get(was), event, length, Boolean(event.rrule || event.rdates?.length));
+      }
+    }
     // RDATE: dates of their own, beside the start and the rule's dates.
     const extra = [...new Set((event.rdates ?? []).map(partsToMs))].filter((ms) => Number.isFinite(ms) && ms !== startMs && !exdateMs.has(ms));
     const seen = new Set();
@@ -688,7 +763,7 @@ export function expandEvents(events, { from = Date.now(), to, max = 300, near = 
     let coming = 0;
     // A rule without COUNT may begin just before the window; the longest event a rule repeats is allowed for.
     const longest = length.days != null ? (length.days + 2) * DAY_MS : length.ms + DAY_MS;
-    for (const parts of ruleStarts(event.start, event.rrule, fromMs - longest)) {
+    for (const parts of ruleStarts(event.start, event.rrule, fromMs - longest, toMs)) {
       const occurrenceMs = partsToMs(parts);
       if (event.rrule.until != null && occurrenceMs > event.rrule.until) break;
       produced++;

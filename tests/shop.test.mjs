@@ -1,14 +1,13 @@
 /**
  * Contract tests for the shop's pure cart logic (engine/shop.js): lines merge per key, quantity is clamped, total and count are computed correctly, and the price display is deterministic.
- * DOM/localStorage (readCart/writeCart) is tested manually (the test rounds).
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
-import { stubDocument, holdGlobals } from './_dom.mjs';
+import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
 
 const {
-  cartAdd, cartSetQty, cartRemove, cartCount, cartTotal, itemKey, variantLabel, formatPrice,
+  cartAdd, readCart, writeCart, cartSetQty, cartRemove, cartCount, cartTotal, itemKey, variantLabel, formatPrice,
   quantityLimits, lineLimits, limitNote, cartRelimit, cartReprice, cartDrop,
   isEmail, orderLines, orderSummary, buildOrderBody, buildOrderMailto, buildOrderPayload,
   methodText, shownMethods, paymentsOf, orderRecord, saveOrder, readOrder, ORDER_KEY,
@@ -354,6 +353,85 @@ test('a search for the checkout page the network cut short is made again the nex
     drawer.open();
     await new Promise((done) => { setTimeout(done, 20); });
     assert.deepEqual(links(), ['/kasse']);
+  } finally {
+    release();
+  }
+});
+
+test('a product put in the basket again brings its price, title and picture of now to the whole line', () => {
+  const old = cartAdd([], { ...CAKE, price: 100, image: '/media/old.webp' });
+  const [line] = cartAdd(old, { ...CAKE, title: 'Ny kake', price: 150, image: undefined });
+  assert.deepEqual([line.qty, line.price, line.title, line.image], [2, 150, 'Ny kake', undefined]);
+});
+
+test('a total holds no leftovers of the sum, and a whole price shows no decimals', () => {
+  assert.equal(29.9 * 3 === 89.7, false);
+  assert.equal(cartTotal([{ price: 29.9, qty: 3 }]), 89.7);
+  assert.equal(formatPrice(0.07 * 100), '7 kr');
+});
+
+test('where the browser\'s storage is full or blocked, the basket holds what is put in it for as long as the page is open', () => {
+  let blocked = true;
+  const store = new Map();
+  const fail = () => { if (blocked) throw new Error('blocked'); };
+  const release = holdGlobals({
+    document: { dispatchEvent() {} },
+    localStorage: { getItem: (k) => { fail(); return store.get(k) ?? null; }, setItem: (k, v) => { fail(); store.set(k, v); } },
+  });
+  try {
+    writeCart(cartAdd(readCart(), CAKE));
+    writeCart(cartAdd(readCart(), CAKE));
+    assert.equal(cartCount(readCart()), 2);
+    blocked = false;
+    writeCart(readCart());
+    store.clear();
+    assert.equal(cartCount(readCart()), 0, 'the storage is read again once it takes the basket');
+  } finally {
+    release();
+  }
+});
+
+test('a press in the basket\'s drawer leaves the focus on the control pressed, or on one that is still there', async () => {
+  const { createCartDrawer } = await engineImport('blocks/cart.js');
+  const doc = stubDocument();
+  /** The stub with a focus, and the selectors the drawer asks with: a class, a tag, and a control that is not disabled. */
+  class Live extends StubElement {
+    focus() { doc.activeElement = this; }
+
+    contains(node) { for (let at = node; at; at = at.parent) if (at === this) return true; return false; }
+
+    fits(selector) {
+      const [name, rest] = selector.split(':not(');
+      return (name.startsWith('.') ? this.classList.contains(name.slice(1)) : this.tagName === name.toUpperCase()) && !(rest && this.disabled);
+    }
+
+    closest(selector) { for (let at = this; at; at = at.parent) if (at.fits(selector)) return at; return null; }
+
+    querySelectorAll(selector) {
+      return this.children.filter((c) => c instanceof Live).flatMap((c) => [...(c.fits(selector) ? [c] : []), ...c.querySelectorAll(selector)]);
+    }
+  }
+  doc.createElement = (tag) => new Live(tag);
+  doc.dispatchEvent = () => {};
+  const store = new Map([['urd-cart', JSON.stringify([{ ...CAKE, qty: 1, max: 2 }, { key: 'b', id: 'b', title: 'Boller', price: 20, qty: 1 }])]]);
+  const release = holdGlobals({ document: doc, window: { addEventListener() {} }, localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } });
+  try {
+    const drawer = createCartDrawer({ href: '/kasse' });
+    drawer.dialog.showModal = () => { drawer.dialog.open = true; };
+    drawer.open();
+    const press = (line, n) => {
+      const button = drawer.dialog.querySelectorAll('.urd-cart-line')[line].querySelectorAll('button')[n];
+      button.focus();
+      button.listeners.click();
+      drawer.refresh();
+      const on = doc.activeElement;
+      return [drawer.dialog.contains(on), on.closest('.urd-cart-line')?.dataset.key ?? null, on.className];
+    };
+    assert.deepEqual(press(1, 1), [true, 'b', 'urd-cart-step'], 'plus keeps it');
+    assert.equal(doc.activeElement, drawer.dialog.querySelectorAll('.urd-cart-line')[1].querySelectorAll('button')[1]);
+    press(0, 1);
+    assert.equal(doc.activeElement, drawer.dialog.querySelectorAll('.urd-cart-line')[0].querySelectorAll('button')[0], 'the minus has it where the plus is at its most');
+    assert.deepEqual(press(0, 2), [true, null, 'urd-cart-close'], 'a line taken out gives it to the close button');
   } finally {
     release();
   }

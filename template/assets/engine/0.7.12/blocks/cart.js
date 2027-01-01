@@ -27,6 +27,7 @@ function renderDrawer(body, props, currency) {
   const list = el2('div', 'urd-cart-lines');
   for (const item of items) {
     const row = el2('div', 'urd-cart-line');
+    row.dataset.key = item.key;
     if (item.image) {
       const img = document.createElement('img');
       img.src = item.image;
@@ -82,6 +83,26 @@ function renderDrawer(body, props, currency) {
     checkout.href = props.href.trim();
     body.appendChild(checkout);
   }
+}
+
+/**
+ * Draws the drawer's content again with the focus kept on the control that had it, or given to the drawer's close button where that one is gone.
+ * @param {HTMLElement} body
+ * @param {() => void} draw
+ */
+function redraw(body, draw) {
+  const active = document.activeElement;
+  const inside = Boolean(active) && active !== body && body.contains(active);
+  const line = inside ? active.closest('.urd-cart-line') : null;
+  const place = line ? [...line.querySelectorAll('button')].indexOf(active) : -1;
+  const look = inside ? active.classList[0] : '';
+  draw();
+  if (!inside) return;
+  const row = line && [...body.querySelectorAll('.urd-cart-line')].find((r) => r.dataset.key === line.dataset.key);
+  const same = line ? row?.querySelectorAll('button')[place] : look && body.querySelector(`.${look}`);
+  // A step at its end takes no focus: the other step of the line has it.
+  const next = same?.disabled ? row?.querySelector('.urd-cart-step:not(:disabled)') : same;
+  (next ?? body.closest('dialog')?.querySelector('.urd-cart-close'))?.focus();
 }
 
 /**
@@ -174,7 +195,7 @@ export function createCartDrawer({ href = '', currency = 'kr', site = null } = {
   });
   let sought = Boolean(href);
   const refresh = () => {
-    if (dialog.open) renderDrawer(body, { href }, currency);
+    if (dialog.open) redraw(body, () => renderDrawer(body, { href }, currency));
   };
   return {
     dialog,

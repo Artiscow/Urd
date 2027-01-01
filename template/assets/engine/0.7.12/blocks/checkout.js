@@ -261,7 +261,8 @@ export const checkoutBlock = {
     const nameInput = field('shop.name', 'input', 'text');
     const emailInput = field('shop.email', 'input', 'email');
     const phoneInput = field('shop.phone', 'input', 'tel');
-    const commentInput = field('shop.comment', 'textarea');
+    // A payment carries no comment, so it is asked for only where no payment provider is on.
+    const commentInput = !anyProvider(pays) ? field('shop.comment', 'textarea') : null;
 
     // Honeypot: a hidden field bots fill in; humans never see or hit it.
     const hpWrap = el2('label', 'urd-checkout-hp');
@@ -279,7 +280,7 @@ export const checkoutBlock = {
     // The payment instructions above the order summary: one stands as a line; two or more are a radio group the buyer chooses in before ordering.
     const methods = takesOrders ? shownMethods(pays) : [];
     const methodRadios = [];
-    const controls = { name: nameInput, email: emailInput, phone: phoneInput, comment: commentInput };
+    const controls = { name: nameInput, email: emailInput, phone: phoneInput, ...(commentInput ? { comment: commentInput } : {}) };
     if (methods.length === 1) {
       form.appendChild(el2('p', 'urd-checkout-vipps', methodText(methods[0])));
     } else if (methods.length > 1) {
@@ -380,7 +381,6 @@ export const checkoutBlock = {
                 name: nameInput.value.trim(),
                 email: emailInput.value.trim(),
                 phone: phoneInput.value.trim(),
-                comment: commentInput.value.trim(),
               },
               returnPath: location.pathname,
               // The draft view's order returns to the draft view (drafts.js), where the return is read with the settings it started from.
@@ -392,6 +392,8 @@ export const checkoutBlock = {
           if (res.ok && data?.url) {
             // The provider, the reference, the provider's id and the buyer key are kept in this tab for the return, so a shared link confirms nothing.
             try { sessionStorage.setItem('urd-pay-reference', [provider, String(data.reference ?? ''), String(data.pid ?? ''), /^[0-9a-f]{32}$/.test(data.key ?? '') ? data.key : ''].join(':')); } catch { /* no storage: the basket then stays after the payment */ }
+            // «Back» from the provider may bring the page as it was left, the button with it.
+            window.addEventListener('pageshow', () => { pay.disabled = false; }, { once: true });
             location.href = data.url;
             return;
           }
@@ -528,7 +530,7 @@ export const checkoutBlock = {
       }
       // The status after sending repeats how to pay, so the instruction stands where the buyer looks next.
       const withPayment = (text) => (method ? `${text} ${t('shop.payBy', { method: methodText(method) })}` : text);
-      const contact = { name, email, phone: phoneInput.value.trim(), comment: commentInput.value.trim() };
+      const contact = { name, email, phone: phoneInput.value.trim(), comment: commentInput?.value.trim() ?? '' };
       if (props.endpoint) {
         tell({ busy: true });
         try {
