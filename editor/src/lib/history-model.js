@@ -146,10 +146,10 @@ export const stepTold = (step) => ({ pages: step.pages, key: step.key, at: step.
 /**
  * A jump in the list of steps as a walk over a stack (goSteps): the other stack's entries, and the state and view to put back with each page a passed step wrote.
  * @param {Array<{snap: string, view: object, pages?: string[], key: string, at: number, typed?: boolean, pageId?: string, name?: object|null}>} steps The steps in the order the walk passes them, the nearest first
- * @param {{state: string, view: object}} start The state and the view the walk starts from
+ * @param {{state: string, view: object, from?: object}} start The state and the view the walk starts from, and the commits its drafts were begun from
  * @param {(id: string) => any} readDraft A page's draft as stored now
  * @param {(value: any) => string} [stringify] How a state is written as text: the history's, which keeps its pictures as tokens (lib/history-media.js)
- * @returns {{passed: Array<object>, state: string, view: object}} passed: the entries for the other stack, in the order they go onto it
+ * @returns {{passed: Array<object>, state: string, view: object, from?: object}} passed: the entries for the other stack, in the order they go onto it
  */
 export function walkSteps(steps, start, readDraft, stringify = JSON.stringify) {
   const drafts = {};
@@ -161,12 +161,12 @@ export function walkSteps(steps, start, readDraft, stringify = JSON.stringify) {
     if (pages?.length) state.others = Object.fromEntries(pages.map((id) => [id, draftOf(id)]));
     return stringify(state);
   };
-  let { state, view } = start;
+  let { state, view, from } = start;
   let open = JSON.parse(state);
   const passed = [];
   for (const step of steps) {
     const pages = heldPages(step, open.pageId);
-    passed.push({ snap: withPages(state, pages), view, ...stepTold(step), pages });
+    passed.push({ snap: withPages(state, pages), view, from, ...stepTold(step), pages });
     const next = JSON.parse(step.snap);
     // A page the walk put back and now leaves keeps what it was put back to.
     if (state !== start.state && open.pageId && open.pageId !== next.pageId) drafts[open.pageId] = open.page;
@@ -174,8 +174,9 @@ export function walkSteps(steps, start, readDraft, stringify = JSON.stringify) {
     state = step.snap;
     open = next;
     view = step.view;
+    from = step.from;
   }
-  return { passed, state: withPages(state, Object.keys(drafts).filter((id) => id !== open.pageId)), view };
+  return { passed, state: withPages(state, Object.keys(drafts).filter((id) => id !== open.pageId)), view, from };
 }
 
 /**

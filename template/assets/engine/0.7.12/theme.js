@@ -337,13 +337,20 @@ export function sectionThemeVars(role) {
  * Applies a section's role set on an element, removing every role key the role does not set, so a switch of role never leaves the last one's overrides.
  * @param {HTMLElement} host
  * @param {string|undefined} role
+ * @param {string} [ground] The colour the owner has laid over the role's ground
  */
-export function applySectionTheme(host, role) {
+export function applySectionTheme(host, role, ground) {
   const vars = sectionThemeVars(role);
   for (const key of SECTION_THEME_KEYS) {
     if (key in vars) host.style.setProperty(key, vars[key]);
     else host.style.removeProperty(key);
   }
+  // The words are written in the role's own text colour; what is inherited from the body is the page's.
+  const words = vars['--urd-color-text'];
+  // Words turned to suit the role's ground turn again on the owner's.
+  const ink = words?.includes('base-text') ? null : inkOn(ground);
+  if (words) host.style.setProperty('color', ink ?? 'var(--urd-color-text)');
+  else host.style.removeProperty('color');
 }
 
 /**

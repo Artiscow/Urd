@@ -130,9 +130,8 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   hexInput.spellcheck = false;
   const rgbInputs = ['R', 'G', 'B'].map((label) => {
     const input = document.createElement('input');
-    input.type = 'number';
-    input.min = '0';
-    input.max = '255';
+    input.className = 'urd-cp-number';
+    input.inputMode = 'numeric';
     input.dataset.tip = label;
     input.setAttribute('aria-label', input.dataset.tip);
     return input;
@@ -187,9 +186,11 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
     const up = () => {
       area.removeEventListener('pointermove', move);
       area.removeEventListener('pointerup', up);
+      area.removeEventListener('pointercancel', up);
     };
     area.addEventListener('pointermove', move);
     area.addEventListener('pointerup', up);
+    area.addEventListener('pointercancel', up);
   });
   hue.addEventListener('input', () => { h = Number(hue.value); commit(); });
   alpha.addEventListener('input', () => { a = Number(alpha.value) / 100; commit(); });
@@ -199,6 +200,14 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
       const [r, g, b] = rgbInputs.map((x) => Math.min(255, Math.max(0, Number(x.value) || 0)));
       [h, s, v] = rgbToHsv(r, g, b);
       commit();
+    });
+    // The arrow keys step the number, ten at a time with Shift.
+    input.addEventListener('keydown', (event) => {
+      const way = { ArrowUp: 1, ArrowDown: -1 }[event.key];
+      if (!way) return;
+      event.preventDefault();
+      input.value = String((Number(input.value) || 0) + way * (event.shiftKey ? 10 : 1));
+      input.dispatchEvent(new Event('change'));
     });
   }
 

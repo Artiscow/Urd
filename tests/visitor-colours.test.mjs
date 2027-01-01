@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { engineImport, ENGINE_DIR } from './_engine.mjs';
 
-const { contrastRatio, SECTION_THEMES } = await engineImport('theme.js');
+const { applySectionTheme, contrastRatio, SECTION_THEMES } = await engineImport('theme.js');
 const read = (path) => readFileSync(new URL(path, ENGINE_DIR), 'utf8');
 const BASE = readFileSync(new URL('../template/assets/styles/base.css', import.meta.url), 'utf8');
 const CHECKOUT = read('blocks/checkout.css');
@@ -61,6 +61,29 @@ test('an error can be read on every section theme: at 4.5:1, or as well as the s
         assert.ok(ratio >= enough, `${name}, ${role} on ${under}: ${words} is ${ratio.toFixed(2)}:1`);
       }
     }
+  }
+});
+
+test('the words on every section theme can be read on its ground, and a form\'s words and a question are written in them', () => {
+  for (const [name, own] of Object.entries(LOOKS)) {
+    const look = { accent: '#7c5cff', 'accent-text': '#ffffff', ...own };
+    const pair = contrastRatio(look['accent-text'], look.accent);
+    for (const [role, vars] of Object.entries(SECTION_THEMES)) {
+      const host = { style: { setProperty(key, value) { this[key] = value; }, removeProperty(key) { delete this[key]; } } };
+      applySectionTheme(host, role);
+      // With no colour on the section itself, its words are the page's.
+      const own = host.style.color === 'var(--urd-color-text)' ? vars['--urd-color-text'] : undefined;
+      const [ground, words] = [vars['--urd-color-bg'] ?? look.bg, own ?? look.text].map((colour) => colourOf(colour, look));
+      const ratio = contrastRatio(words, ground);
+      assert.ok(ratio >= Math.min(4.5, role === 'accent' ? pair : 4.5), `${name}, ${role}: ${words} on ${ground} is ${ratio.toFixed(2)}:1`);
+    }
+  }
+  // A colour written for them alone would go past the section's own: inherited, or the same token.
+  for (const [file, selector] of [['blocks/form.css', '.urd-form-label'], ['blocks/form.css', '.urd-form-input'], ['blocks/faq.css', '.urd-faq-q']]) {
+    const css = read(file);
+    assert.ok(css.includes(`${selector} {`), `${file} has ${selector}`);
+    const colour = /(?:^|[^-])color: ([^;]+);/.exec(css.slice(css.indexOf(`${selector} {`)).split('}')[0])?.[1] ?? 'inherit';
+    assert.ok(['inherit', 'var(--urd-color-text)'].includes(colour), `${file} ${selector}: ${colour}`);
   }
 });
 

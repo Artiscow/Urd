@@ -11,6 +11,7 @@
   import { slideshowLayer } from '$engine/backgrounds/slideshow.js';
   import { gradientLayer, gradientRender, gradientSpeed, GRAD_SPEED_RANGE } from '$engine/backgrounds/gradient.js';
   import { lift } from '$engine/migrate.js';
+  import { followPointer } from '../lib/follow-pointer.js';
   import { sortStops, stopsInOrder, pointerAt, widestGapAt, addStopAt } from '../lib/gradient-stops.js';
   import { GALLERY_STYLES, GALLERY_SHAPES, GALLERY_LOOKS, GALLERY_TONES, styleMotion, motionsFor, frameSize, roundable, colouredLook, frameColor } from '$engine/gallery-layout.js';
   import { loadFolderPhotos, parsePhotoSource } from '$engine/photo-source.js';
@@ -211,9 +212,9 @@
     });
   }
 
-  /** The rows in position order once a move has ended (lib/gradient-stops.js). */
-  function sortGradStops(bg, i) {
-    mutateGradient(bg, i, `edit:${bg.keyPrefix}-${bg.keyId}-${i}-stops-sort`, (p) => {
+  /** The rows in position order once a move has ended (lib/gradient-stops.js), in the move's own undo step where `moved` names its stop. */
+  function sortGradStops(bg, i, moved = null) {
+    mutateGradient(bg, i, `edit:${bg.keyPrefix}-${bg.keyId}-${i}-${moved === null ? 'stops-sort' : `stop${moved}-at`}`, (p) => {
       p.stops = sortStops(p.stops);
     });
   }
@@ -284,15 +285,14 @@
     event.stopPropagation();
     const bar = event.currentTarget.closest('.grad-preview');
     handleDrag = { layer: layerI, index: si };
-    const move = (ev) => setGradAt(bg, layerI, si, pointerAt(ev.clientX, bar.getBoundingClientRect()));
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
+    let moved = false;
+    followPointer(event, (ev) => {
+      moved = true;
+      setGradAt(bg, layerI, si, pointerAt(ev.clientX, bar.getBoundingClientRect()));
+    }, () => {
       handleDrag = null;
-      sortGradStops(bg, layerI);
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+      if (moved) sortGradStops(bg, layerI, si);
+    });
   }
 
   /** The arrow keys move a focused handle one step, ten with Shift; the stops sort when it loses focus, so the handle stays under the keys. */

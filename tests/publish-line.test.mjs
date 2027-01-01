@@ -243,6 +243,19 @@ test('the line stands right where the newest change turns out to have changed no
   assert.deepEqual([historyState.steps.redo.length, lineOver()], [2, 3], 'the change set aside comes back with the line over it');
 });
 
+test('a press in the list over a change that changed nothing brings back what it set aside, and the line over it', async () => {
+  for (const back of [1, 2]) {
+    listing();
+    for (const title of ['One', 'Two', 'Three']) retitle(title);
+    await publishDuring(() => {});
+    historyState.undo();
+    empty();
+    assert.deepEqual([historyState.steps.redo.length, lineOver()], [0, 2]);
+    historyState.goSteps('back', back);
+    assert.deepEqual([historyState.steps.undo.length, historyState.steps.redo.length, lineOver()], [3 - back, back, 3]);
+  }
+});
+
 test('a change that changes nothing in a full list leaves the line over the change it stood over', async () => {
   listing();
   for (let i = 0; i < HISTORY_LIMIT; i += 1) retitle(`Title ${i}`);

@@ -78,13 +78,13 @@ Så lenge ingen kalender som svarer er koblet til, viser blokken eksempelarrange
 
 **Velge design:** «Velg design …» i Design-fanen på en kalender (og i Kalender-gruppen i Blokker-panelet, der valget legger til en ny kalender) åpner designvelgeren over editoren: alle designene med bilde, gruppert etter familie, med søk på navn og filter på visning. Det merkede designet tegnes levende med eksempelarrangementer i ditt eget tema og språk før du bruker det.
 
-Kalenderen har 34 design, gruppert etter hva de viser. Et design velges når blokken legges til, og byttes senere under **Design** i blokkens meny. Arrangementene er de samme i alle design.
+Kalenderen har 41 design, gruppert etter hva de viser. Et design velges når blokken legges til, og byttes senere under **Design** i blokkens meny. Arrangementene er de samme i alle design.
 
 | Viser | Design |
 |---|---|
-| En liste over det som kommer | Enkel, Tidslinje, Tabell, Programhefte, Nummerert program, Liste på marine, Glass, Fast arrangement |
-| Kort | Plakatvegg, Billetter, Dagkarusell, Bildekort, Rutenett på krem, Bento |
-| Det neste arrangementet, med de som følger | Reklametavle, Stablede kort, Oppslagstavle, Delt kort, Bånd, Én linje, Nedtellingsring, Mørkt glass, Bento for akkurat nå, Akkurat nå på krem, Akkurat nå på marine |
+| En liste over det som kommer | Enkel, Tidslinje, Tabell, Programhefte, Nummerert program, Liste på marine, Glass, Fast arrangement, Avgangstavle, Kvittering, Syttitallsplakat, Art deco |
+| Kort | Plakatvegg, Billetter, Dagkarusell, Bildekort, Rutenett på krem, Bento, Kartotekkort |
+| Det neste arrangementet, med de som følger | Reklametavle, Stablede kort, Oppslagstavle, Delt kort, Bånd, Én linje, Nedtellingsring, Mørkt glass, Bento for akkurat nå, Akkurat nå på krem, Akkurat nå på marine, Avrivningsblokk, Kinomarkise |
 | En agenda dag for dag | Agenda, mørk |
 | En uke | Ukestripe, Ukeplan, Kalenderlag |
 | En måned | den enkle måneden, Måned med sidepanel, Oversikt på krem |

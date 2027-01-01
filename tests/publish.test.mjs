@@ -8,7 +8,7 @@ import { readFileSync } from 'node:fs';
 import './_svelte-loader.mjs';
 
 const memory = new Map();
-globalThis.localStorage = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, String(v)), removeItem: (k) => memory.delete(k) };
+globalThis.localStorage = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, String(v)), removeItem: (k) => memory.delete(k), key: (i) => [...memory.keys()][i] ?? null, get length() { return memory.size; } };
 globalThis.window = globalThis;
 globalThis.innerWidth = 1600;
 globalThis.innerHeight = 900;
@@ -27,6 +27,7 @@ const { redirectsState } = await import('../editor/src/state/redirects.svelte.js
 const { collectionsState } = await import('../editor/src/state/collections.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
 const { createDraftStore, flushDrafts } = await import('../editor/src/lib/draftStore.js');
+const { draftKeyOf } = await import('../editor/src/lib/publish-base.js');
 const { parseHostFile } = await import('../editor/src/lib/redirects-model.js');
 const { liftSiteFile, liftPageFile } = await import('$engine/migrate.js');
 const { ta, taApiError } = await import('$engine/i18n.js');
@@ -367,6 +368,236 @@ test('the conflict check asks the owner where it has no baseline or a cut-off li
   await publishState.publish();
   assert.equal(seen.body, null, 'nothing is committed without the answer');
   assert.ok(asked[0]?.sections.some((s) => s.heading === ta('confirm.conflictUnknown.title')), 'the question names it');
+});
+
+const ABOUT = 'content/pages/om-oss.json';
+/** Two people publish: the commits in order, each with the files it changed, and what a check from any of them answers. */
+function shared(...commits) {
+  const seen = { checked: [] };
+  const rest = layer();
+  globalThis.fetch = ((inner) => async (url, init) => {
+    const path = String(url);
+    if (path.startsWith('/api/github/latest')) {
+      const base = new URL(path, 'http://localhost').searchParams.get('base');
+      seen.checked.push(base);
+      const since = base ? commits.slice(commits.findIndex(([sha]) => sha === base) + 1) : [];
+      return Response.json({ head: commits.at(-1)[0], changedFiles: [...new Set(since.flatMap(([, files]) => files))] });
+    }
+    if (path === '/api/github/commit') {
+      const body = JSON.parse(init.body);
+      assert.equal(body.expect, commits.at(-1)[0], 'the commit is held to HEAD');
+      const sha = `o${commits.length}`;
+      commits.push([sha, body.files.map((f) => f.path)]);
+      return Response.json({ sha });
+    }
+    if (path === `/${ABOUT}`) return Response.json(content('pages/om-oss.json'));
+    return inner(url, init);
+  })(globalThis.fetch);
+  return Object.assign(seen, { layer: rest, publish: (sha, ...files) => commits.push([sha, files]) });
+}
+/** A page's file with its name changed, as a draft of it is stored. */
+const edited = (id, words) => ({ ...liftPageFile(content(`pages/${id}.json`), SITE), title: words });
+/** Publishes the parts named and gives the files the question before it named, or null where nothing was asked. */
+async function asks(...parts) {
+  let named = null;
+  shellState.askConfirm = async ({ sections }) => {
+    named = sections.filter((s) => s.heading === ta('confirm.conflict.title')).flatMap((s) => s.lines.filter((line) => line.startsWith('• ')));
+    return true;
+  };
+  await publishState.publish(parts.length ? { parts: new Set(parts) } : undefined);
+  return named;
+}
+
+test('a draft older than another\'s publish is asked about, though one\'s own publish came between, and once it has gone out no more', async () => {
+  const site = shared(['h1', []]);
+  editing({ pages: { hjem: edited('hjem', 'Front'), 'om-oss': edited('om-oss', 'Mine') } });
+  site.publish('k1', ABOUT);
+  assert.equal(await asks('page-hjem'), null, 'the two are not the same page');
+  assert.deepEqual(await asks('page-om-oss'), [`• ${ABOUT}`]);
+  memory.set('urd-draft-om-oss', JSON.stringify(edited('om-oss', 'Mine again')));
+  assert.equal(await asks('page-om-oss'), null, 'one\'s own publish of it is no other\'s');
+});
+
+test('a draft kept over a reload is as old as it was, and one begun after another\'s publish asks nothing', async () => {
+  const site = shared(['h1', []]);
+  editing({ pages: { 'om-oss': edited('om-oss', 'Mine') } });
+  await updaterState.refreshBaseSha();
+  site.publish('k1', ABOUT);
+  updaterState.meetDrafts();
+  await updaterState.refreshBaseSha();
+  assert.equal(updaterState.baseSha, 'k1', 'the baseline is the newest commit');
+  assert.deepEqual(await asks('page-om-oss'), [`• ${ABOUT}`]);
+
+  // A draft begun from what Kari published.
+  const other = shared(['h1', []]);
+  editing({ pages: { hjem: edited('hjem', 'Front') } });
+  await updaterState.refreshBaseSha();
+  other.publish('k1', ABOUT);
+  updaterState.meetDrafts();
+  await updaterState.refreshBaseSha();
+  memory.set('urd-draft-om-oss', JSON.stringify(edited('om-oss', 'Mine')));
+  assert.equal(await asks(), null);
+});
+
+test('the page that is open is as old as its reading, also before it has a draft, and a page read anew is not', async () => {
+  for (const anew of [false, true]) {
+    const site = shared(['h1', []]);
+    editing({ pages: { hjem: edited('hjem', 'Front') } });
+    updaterState.meetDrafts();
+    await pageState.selectPage('om-oss');
+    assert.equal(pageState.store.hasDraft(), false);
+    site.publish('k1', ABOUT);
+    assert.equal(await asks('page-hjem'), null);
+    if (anew) await pageState.selectPage('om-oss');
+    pageState.store.data.title = `Mine, ${anew}`;
+    pageState.store.saveNow();
+    assert.deepEqual(await asks('page-om-oss'), anew ? null : [`• ${ABOUT}`]);
+  }
+});
+
+test('an older draft whose changes since cannot be read is asked about, and the commit is held to the baseline', async () => {
+  const site = shared(['h1', []]);
+  editing({ pages: { hjem: edited('hjem', 'Front'), 'om-oss': edited('om-oss', 'Mine') } });
+  assert.equal(await asks('page-hjem'), null);
+  const inner = globalThis.fetch;
+  globalThis.fetch = async (url, init) => (String(url).endsWith('base=h1') ? new Response('', { status: 502 }) : inner(url, init));
+  assert.deepEqual(await asks('page-om-oss'), [`• ${ta('confirm.conflict.truncated')}`]);
+  assert.ok(site.checked.includes('o1'), 'and the baseline is checked as before');
+});
+
+/** The front page and «Om oss» as they are edited in the editor, each change a step that can be undone. */
+function retitle(words) {
+  historyState.pushHistory(`t:${words}`);
+  pageState.store.data.title = words;
+  pageState.store.saveNow();
+}
+/** The editor loaded anew on HEAD, with the drafts that are stored. */
+async function loaded(pages = {}) {
+  editing({ pages });
+  historyState.startAnew();
+  updaterState.meetDrafts();
+  await updaterState.refreshBaseSha();
+}
+
+test('an undo or a redo that brings an older draft back brings its commit back, and one\'s own publish of it is the newer', async () => {
+  // The change is undone, one's own publish comes in between, and the page is read anew before the redo.
+  let site = shared(['h1', []]);
+  await loaded({ hjem: edited('hjem', 'Front') });
+  await pageState.selectPage('om-oss');
+  retitle('Begun first');
+  site.publish('k1', ABOUT);
+  assert.equal(await asks('page-hjem'), null);
+  historyState.undo();
+  flushDrafts();
+  await pageState.selectPage('hjem');
+  await pageState.selectPage('om-oss');
+  await historyState.redo();
+  flushDrafts();
+  assert.equal(pageState.store.data.title, 'Begun first');
+  assert.deepEqual(await asks('page-om-oss'), [`• ${ABOUT}`]);
+
+  // An undo after one's own publish of the page is no older than that publish.
+  await historyState.undo();
+  flushDrafts();
+  assert.equal(await asks('page-om-oss'), null);
+  site.publish('k2', ABOUT);
+  await historyState.redo();
+  flushDrafts();
+  assert.deepEqual(await asks('page-om-oss'), [`• ${ABOUT}`], 'another\'s publish after it is asked about');
+});
+
+test('a kept draft thrown away leaves what was read as the editor loaded, so a new change asks nothing', async () => {
+  const site = shared(['h1', []]);
+  await loaded({ 'om-oss': edited('om-oss', 'Begun on h1') });
+  site.publish('k1', ABOUT, 'content/site.json');
+  const kept = clone(SITE);
+  kept.site.title = 'Begun on h1';
+  memory.set('urd-draft-site', JSON.stringify(kept));
+  updaterState.meetDrafts();
+  await updaterState.refreshBaseSha();
+  await pageState.selectPage('om-oss');
+  siteState.siteStore.reset();
+  siteState.linkSiteDraft();
+  pageState.store.reset();
+  siteState.siteDraft.site.title = 'Begun anew';
+  siteState.siteStore.saveNow();
+  pageState.store.data.title = 'Begun anew';
+  pageState.store.saveNow();
+  assert.equal(await asks(), null);
+});
+
+test('a page deleted after one\'s own publish of it asks nothing, and one another has published since does', async () => {
+  const site = shared(['h1', []]);
+  const gone = [{ path: ABOUT, delete: true }, { path: 'content/samlinger/news.json', delete: true }];
+  const left = SITE.pages.filter((page) => page.id !== 'om-oss');
+  await loaded();
+  site.publish('o1', ABOUT, 'content/samlinger/news.json');
+  updaterState.publishedAs('o1', ['urd-draft-site', 'urd-draft-collections:index'], ['urd-draft-om-oss', 'urd-draft-collection-news']);
+  assert.equal((await updaterState.checkConflict(gone, left, SITE.pages)).warning, null);
+  site.publish('k1', ABOUT);
+  const { warning } = await updaterState.checkConflict(gone, left, SITE.pages);
+  assert.deepEqual(warning.lines.filter((line) => line.startsWith('• ')), [`• ${ABOUT}`]);
+});
+
+test('an older draft of a page that is not open, discarded, leaves a new change of it as new', async () => {
+  const site = shared(['h1', []]);
+  await loaded({ 'om-oss': edited('om-oss', 'Older') });
+  site.publish('k1', ABOUT);
+  updaterState.meetDrafts();
+  await updaterState.refreshBaseSha();
+  await pageState.selectPage('hjem');
+  shellState.askConfirm = async () => true;
+  await publishState.discardDrafts();
+  for (const line of [...shellState.statusLines]) shellState.endLine(line.id);
+  assert.equal(memory.has('urd-draft-om-oss'), false, 'the draft is gone');
+  memory.set('urd-draft-om-oss', JSON.stringify(edited('om-oss', 'Newer')));
+  assert.equal(await asks('page-om-oss'), null);
+});
+
+test('a page opened as one\'s own publish left it, before the site serves it, is as old as that publish', async () => {
+  const site = shared(['h1', []]);
+  await loaded({ hjem: edited('hjem', 'The front'), 'om-oss': edited('om-oss', 'Held once') });
+  assert.equal(await asks('page-om-oss'), null);
+  site.publish('k1', ABOUT);
+  assert.equal(await asks('page-hjem'), null);
+  await pageState.selectPage('hjem');
+  await pageState.selectPage('om-oss');
+  assert.equal(pageState.store.data.title, 'Held once');
+  pageState.store.data.title = 'Held twice';
+  pageState.store.saveNow();
+  assert.deepEqual(await asks('page-om-oss'), [`• ${ABOUT}`]);
+});
+
+test('a saved draft whose commit was never known is asked about, and answers that name two HEADs are read again', async () => {
+  const site = shared(['h1', []]);
+  await loaded({ 'om-oss': edited('om-oss', 'Begun on h1') });
+  updaterState.begunAs('urd-draft-om-oss', undefined);
+  assert.equal((await updaterState.checkConflict([{ path: ABOUT }], SITE.pages)).warning?.heading, ta('confirm.conflictUnknown.title'));
+
+  // Another publishes between the two answers.
+  updaterState.begunAs('urd-draft-om-oss', 'h1');
+  site.publish('k1', 'content/site.json');
+  await updaterState.refreshBaseSha();
+  const inner = globalThis.fetch;
+  let landed = 0;
+  globalThis.fetch = async (url, init) => {
+    if (landed === 1) site.publish('k2', ABOUT);
+    if (String(url).includes('base=')) landed += 1;
+    return inner(url, init);
+  };
+  const { head, warning } = await updaterState.checkConflict([{ path: ABOUT }], SITE.pages);
+  assert.deepEqual([head, warning?.lines.includes(`• ${ABOUT}`)], ['k2', true]);
+});
+
+test('each file of a publish is known by the draft it is written from', () => {
+  const pages = [{ id: 'om-oss', file: ABOUT }];
+  for (const [file, key] of [
+    [{ path: ABOUT }, 'urd-draft-om-oss'], [{ path: 'content/pages/gone.json', delete: true }, 'urd-draft-site'], [{ path: 'content/theme.css' }, 'urd-draft-site'],
+    [{ path: 'content/samlinger/news.json' }, 'urd-draft-collection-news'], [{ path: 'content/samlinger/news.xml', delete: true }, 'urd-draft-collection-news'],
+    [{ path: 'content/samlinger/news.json', delete: true }, 'urd-draft-collections:index'], [{ path: 'content/samlinger.json' }, 'urd-draft-collections:index'],
+    [{ path: 'content/maler/card.json' }, 'urd-draft-template-card'], [{ path: 'content/maler.json' }, 'urd-draft-templates'],
+    [{ path: '_redirects' }, 'urd-draft-redirects'], [{ path: 'plugins/thing', delete: true }, 'urd-draft-plugins'], [{ path: 'sitemap.xml' }, null],
+  ]) assert.equal(draftKeyOf(file, pages), key, file.path);
 });
 
 test('where the conflict check gets no answer, the publish is held to the baseline, so it never goes over another\'s', async () => {

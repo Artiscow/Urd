@@ -3,7 +3,7 @@
  * Without its fields a box keeps the plain look.
  * Notes: docs/engine-notes/box-style.md (Urd repository).
  */
-import { resolveColor } from './theme.js';
+import { inkOn, resolveColor, sectionThemeVars } from './theme.js';
 
 // The shadow geometry (offset/blur) per strength; the color is optional (shadowColor), otherwise black at a typical transparency.
 const SHADOW_GEOM = {
@@ -17,10 +17,11 @@ const SHADOW_DEFAULT_COLOR = {
 
 /**
  * @param {{shadow?: string, shadowColor?: string, border?: 'none'|{color?: string, width?: number}, bg?: string, glass?: boolean}|undefined} style
+ * @param {string} [role] The section's theme: where it has words of its own, the box's suit the colour it stands in
  * @returns {Record<string, string>} Style properties (camelCase) to lay on top of the base style.
  *   An empty object is the plain base style, and border undefined the theme's thin border.
  */
-export function boxStyleCss(style) {
+export function boxStyleCss(style, role) {
   const s = style ?? {};
   const css = {};
   if (SHADOW_GEOM[s.shadow]) {
@@ -34,6 +35,8 @@ export function boxStyleCss(style) {
   }
   // Custom background color (block color).
   if (s.bg) css.background = resolveColor(s.bg);
+  const ink = '--urd-color-text' in sectionThemeVars(role) ? inkOn(s.bg ?? 'surface') : null;
+  if (ink) css.color = ink;
   if (s.glass) {
     // Frosted glass: a translucent surface, tinted by the block colour where set, over a blurred backdrop; without backdrop-filter the surface remains.
     const base = s.bg ? resolveColor(s.bg) : 'var(--urd-color-surface)';

@@ -182,7 +182,7 @@
     ed.openPanel('history');
   }
 
-  /** Unpinned, a press outside the window or its questions closes it, as Escape does; Escape first closes an open «⋯» menu. */
+  /** Escape closes the window, an open «⋯» menu first; unpinned, a press outside it or its questions does too. */
   $effect(() => {
     if (!ed.draftsOpen) return;
     const onDown = (e) => {
@@ -193,10 +193,11 @@
       ed.closeDrafts();
     };
     const onKey = (e) => {
-      if (e.key !== 'Escape' || e.defaultPrevented || ed.confirmBox || ed.looking || (e.target instanceof Element && e.target.closest('dialog'))) return;
+      if (e.key !== 'Escape' || e.defaultPrevented || ed.confirmBox || ed.looking || document.querySelector('dialog:modal') || (e.target instanceof Element && e.target.closest('dialog'))) return;
       const inside = e.target instanceof Element && e.target.closest('.drafts-window');
-      if (!inside && (ed.toolMenu || ed.blockMenu)) return;
-      if (!moreOpen && ed.draftsPinned) return;
+      // A pinned window leaves the key to what is worked on over the page.
+      if (!inside && ed.draftsPinned && e.target instanceof Element && e.target.closest('.stage-area')) return;
+      if (!inside && (ed.toolMenu || ed.blockMenu || (e.target instanceof Element && e.target.closest('.panel, .settings-place')))) return;
       e.preventDefault();
       if (moreOpen) closeMore();
       else ed.closeDrafts();

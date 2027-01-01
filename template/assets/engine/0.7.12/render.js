@@ -983,7 +983,8 @@ export function renderSection(section, site, host, opts = {}) {
   const spots = anchorTargets(section, viewport);
   // Ready-made section theme (role set, additive field): overrides the section's color tokens on host, the blocks inherit them.
   // Resets on Standard/absence.
-  applySectionTheme(host, section.theme);
+  const top = section.background?.layers?.at(-1);
+  applySectionTheme(host, section.theme, top?.type === 'color' && (top.props?.opacity ?? 1) === 1 ? top.props?.value : undefined);
   host.replaceChildren();
 
   // The pictures of a section below the first wait until it comes near; a later drawing draws them at once.

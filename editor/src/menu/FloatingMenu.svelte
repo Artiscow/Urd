@@ -47,11 +47,6 @@
   let rootEl;
   /* The card opens ready to type in, with the focus in its search, where 1, 2 and 3 still choose the areas, unless the focus is `held` for a field. */
   onMount(() => { if (!pos.held) rootEl?.querySelector('.menu-search input')?.focus({ preventScroll: true }); });
-  /** Closes it, the focus back on the page. */
-  function close() {
-    ed.blockMenu = null;
-    ed.iframeEl?.focus({ preventScroll: true });
-  }
   /* A small panel is placed by its own size, measured as it opens (`opened`) and as it grows or shrinks (fitSmallMenu in state/page.svelte.js). */
   const opened = $derived(pos?.opened);
   $effect(() => {
@@ -116,7 +111,7 @@
   {:else}
     <!-- svelte-ignore a11y_no_static_element_interactions -->
     <div class="card-handle" data-tip={ta('tip.menu.dragHead')} data-tip-whole onpointerdown={dragHead}>
-      <PanelHead {...settingsHead(ed)} {tools} onclose={close} inWords />
+      <PanelHead {...settingsHead(ed)} {tools} onclose={ed.closeBlockMenu} inWords />
     </div>
     <PropertiesPanel />
   {/if}

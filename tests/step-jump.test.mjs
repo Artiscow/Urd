@@ -99,6 +99,23 @@ test('a press that comes before the page has opened is taken once it has, and en
   assert.deepEqual(drafts(), { hjem: 'hjem v2', kaker: 'kaker v2', butikk: null });
 });
 
+test('a press on an earlier row gives back the undone changes a step that changed nothing set aside, and they can all be redone', async () => {
+  for (const [back, left, kept] of [[1, 2, 2], [2, 1, 3], [3, 0, 4]]) {
+    await start();
+    // Kaker's two stay done; Hjem's two are undone.
+    await historyState.goSteps('back', 2);
+    await settle();
+    historyState.pushHistory('t:nothing');
+    assert.deepEqual([historyState.history.length, historyState.redoStack.length], [3, 0], 'the two are set aside');
+    await historyState.goSteps('back', back);
+    await settle();
+    assert.deepEqual([historyState.history.length, historyState.redoStack.length], [left, kept], `${back} rows back`);
+    await historyState.goSteps('forward', kept);
+    await settle();
+    assert.deepEqual(drafts(), { hjem: 'hjem v2', kaker: 'kaker v2', butikk: null }, 'everything redone');
+  }
+});
+
 test('undo and redo pressed quickly over a page switch keep each page\'s own content', async () => {
   await start();
   for (let i = 0; i < 4; i += 1) historyState.undo();

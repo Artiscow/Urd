@@ -1,84 +1,138 @@
 <p align="center">
-  <img src="docs/brand/urd-logo-turkis.svg" alt="Urd" width="200">
+  <img src="docs/brand/urd-logo-turkis.svg" alt="Urd" width="220">
+</p>
+
+<h3 align="center">A free, open source website builder. Edit your site right on the page.</h3>
+
+<p align="center">
+  No subscription. The whole site, editor included, is kept as files in your own GitHub account.
 </p>
 
 <p align="center">
-  <a href="docs/languages/README/README-se.md">Sámegiella</a> ·
-  <strong>🇬🇧 English</strong> ·
-  <a href="docs/languages/README/README-nb.md">🇳🇴 Bokmål</a> ·
-  <a href="docs/languages/README/README-nn.md">🇳🇴 Nynorsk</a> ·
-  <a href="docs/languages/README/README-tr.md">🇹🇷 Türkçe</a>
-</p>
-
-<p align="center">
-  <a href="https://github.com/Artiscow/Urd/actions/workflows/tests.yml"><img src="https://github.com/Artiscow/Urd/actions/workflows/tests.yml/badge.svg" alt="Tests"></a>
-  <a href="https://github.com/Artiscow/Urd/releases"><img src="https://img.shields.io/github/v/release/Artiscow/Urd?label=release&color=15b39a" alt="Release"></a>
+  <a href="https://github.com/Artiscow/Urd/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Artiscow/Urd/tests.yml?branch=main&style=flat-square&label=tests" alt="Tests"></a>
+  <a href="https://github.com/Artiscow/Urd/releases"><img src="https://img.shields.io/github/v/release/Artiscow/Urd?include_prereleases&style=flat-square&label=release&color=15b39a" alt="Latest release"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Artiscow/Urd?style=flat-square&label=licence&color=15b39a" alt="MIT licence"></a>
 </p>
 
 <p align="center">
   <a href="docs/languages/setup-publication/SETUP-en-GB.md"><strong>Get started</strong></a> ·
   <a href="docs/languages/user-guide/GUIDE-en-GB.md"><strong>User guide</strong></a> ·
+  <a href="https://urd-web.pages.dev/"><strong>Example site</strong></a> ·
   <a href="docs/ROADMAP.md"><strong>Roadmap</strong></a>
 </p>
 
-> Urd is said to be the eldest of the three norns in Norse mythology who sit at the foot of Yggdrasil and decide the fates of the gods. Together the norns sit and spin threads of fate, or carve fate into pieces of wood.
-> Urd is the tool for spinning and carving your own website out from the root of the tree.
+<p align="center">
+  <a href="docs/languages/README/README-se.md">Sámegiella</a> ·
+  <strong>English</strong> ·
+  <a href="docs/languages/README/README-nb.md">Bokmål</a> ·
+  <a href="docs/languages/README/README-nn.md">Nynorsk</a> ·
+  <a href="docs/languages/README/README-tr.md">Türkçe</a>
+</p>
 
-**Pronunciation:** *Urd* [ʉːɖ], roughly **oord**.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/editor-dark.webp">
+    <img src="docs/pictures/editor-light.webp" alt="The Urd editor with a rowing club's front page open, in the desktop and the phone view side by side">
+  </picture>
+</p>
 
-**Status: under development - not ready for use yet.** See [the roadmap](docs/ROADMAP.md) for how far we have come, https://urdweb.pages.dev/ for a site on the latest pre-release and https://urd-web.pages.dev/ for one on the latest release. The editor of a published site opens only to those who can publish it; to try it, run `python3 dev-server.py` in your copy of this repo and open `/admin/` at the address it prints.
+> [!IMPORTANT]
+> **Urd is under development and is not recommended for proper use yet.** The [roadmap](docs/ROADMAP.md) shows how far it has come. You can look at an [example site](https://urd-web.pages.dev/), see [what is coming in the next release](https://urdweb.pages.dev/), or [try the editor on your own computer](#try-it-on-your-own-computer).
+
 
 ## What is Urd?
 
-Urd is an open source website builder where **the repo you clone IS your website** - and the website is its own builder. A free, static, git-owned alternative to Squarespace, Wix and Publii.
+With Urd you edit your website on the website itself. Add `/admin` to its address, log in, and you see the page as your visitors do, just with an admin panel around it, similar to other website builders. Click any text to change it, drag blocks into place, and publish when you are ready.
 
-No server. No database. No subscription. No build process. Just a git repo with readable files that you own yourself. Today the site runs on Cloudflare Pages: it serves the pages, and its Functions handle the sign-in and the publishing from `/admin`. Serving from any static host (GitHub Pages, Netlify, your own server) is planned for v0.9.
+You set the site up once, following a guide. After that, you work in the editor.
+
+## What you can build
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/pictures/blocks-dark.webp">
+  <img src="docs/pictures/blocks-light.webp" alt="The rowing club's page about its boats, with a gallery, a table and a quote, between the Add panel and the gallery's settings">
+</picture>
+
+- **Pages made of blocks.** Text, pictures, galleries, video, tables, timelines, FAQs, forms, maps and more. Drag them where you want them, and they snap to a grid.
+- **A phone version of every page.** Urd arranges it for you, and you can adjust it by hand with both versions in view.
+- **News and other collections.** Write a news item once and show it on as many pages as you like.
+- **Your own look.** Choose colours, fonts and backgrounds, and design the menu and the footer. A site can have both a light and a dark look.
+- **Plugins.** A plugin can add blocks, section templates or a language. You can [build your own](template/plugins/README.md). The Swedish language pack that comes with Urd is a test and an example of a plugin. 
+
+### A calendar with around 40 designs
+
+Keep your events in Google Calendar, or any other calendar with a public iCal address. Urd shows them as a month, a week, a list, posters, tickets or a departure board. The [calendar guide](docs/languages/calendar-guide/CALENDAR-en-GB.md) lists the services that work.
+
+<img src="docs/pictures/calendar-designs.webp" alt="Six of the calendar's designs: a year wheel, an art deco programme, a month, a grid of cards, a departure board and tickets">
 
 ## How it works
 
-1. **Create your repo** from the [urd-template](https://github.com/Artiscow/urd-template) («Use this template» on GitHub) and connect it to Cloudflare Pages: the [publishing setup guide](docs/languages/setup-publication/SETUP-en-GB.md) walks through every step.
-2. **Set up** your site through the setup wizard - name, colours, logo.
-3. **Edit** by going to `yoursite.org/admin` and logging in with GitHub. The whole builder is there: click and type directly on the page, drag blocks freely on a grid, add sections, edit backgrounds, colours and navigation.
-4. **Publish** - one click makes one git commit with your changes, and the host serves the new page in under a minute.
-5. **Update** - the Updates panel in admin fetches new Urd versions from the template repo as one commit, and warns about files you have hand-edited.
+You need a GitHub account and a Cloudflare account, and the free plans are enough. Anyone else who will edit the site needs a GitHub account too.
 
-After the first setup, the admin page is the control centre for your website. Everything you see on the page can be edited from there.
+1. **Create your site.** Open [urd-template](https://github.com/Artiscow/urd-template) on GitHub and choose **Use this template**.
+2. **Put it online** with the [setup guide](docs/languages/setup-publication/SETUP-en-GB.md). You only do this once.
+3. **Edit it.** Go to `/admin` on your site and log in with GitHub. The first time, Urd asks for the site's name and two colours.
+4. **Publish.** Your changes are on the site about a minute later. Every time you publish, the change is saved in your repository as a git commit.
+5. **Update.** When there is a new version of Urd, you install it from the editor. You see what will change first, and files you have edited by hand are marked.
 
-Calendar (an iCal feed in five views and 34 designs, with an event card, search and filters), contact form (mailto or your own endpoint) and map (privacy-friendly OpenStreetMap) are core blocks in the Blocks panel. Urd can also be extended with **plugins** that live in your repo and are switched on in admin. One ships with Urd: the Swedish language pack, which is also the example for plugin authors. See [template/plugins/README.md](template/plugins/README.md) to build your own.
+Urd sites run on Cloudflare Pages for now. Support for other hosts, such as GitHub Pages, Netlify or your own server, is planned for v0.9.
 
-## The four promises
+## Try it on your own computer
 
-1. **You own everything.** Your site is a git repo with readable files. No lock-in.
-2. **An update never breaks a built site.** All content has `version` + migrations that carry old data safely forward.
-3. **The website needs no build process.** What is in the repo is exactly what the browser loads.
-4. **WYSIWYG without compromise.** Admin shows the real page - same engine, same files.
+You need Python 3, but no account.
+
+```bash
+git clone https://github.com/Artiscow/Urd.git
+cd Urd
+python3 dev-server.py
+```
+
+If you do not use git, choose **Code** and then **Download ZIP** at the top of this page, unpack the file, and run `python3 dev-server.py` in the unpacked folder.
+
+Then open `http://localhost:8000/admin/` and press **Skip** in the welcome window. The example site is mostly in Norwegian. Your changes are saved as drafts in your browser. Publishing only works on a site that is online, and calendars show sample events.
+
+## What Urd promises
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><h3>You own your site</h3>Pages, settings and pictures are files in your own repository. You can read them, copy them and take them with you.</td>
+    <td width="50%" valign="top"><h3>Updates do not break your site</h3>When a block changes in a new version of Urd, the content you already have is converted to match. This is guaranteed from v1.0.</td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>Nothing to build</h3>The files in your repository are the files the browser loads.</td>
+    <td valign="top"><h3>The editor shows the real page</h3>It runs the same code as the site your visitors see, so the page looks the same once it is published.</td>
+  </tr>
+</table>
 
 ## Languages
 
-The editor and the engine texts your visitors see are available in Northern Sámi, British English, Norwegian (bokmål and nynorsk) and Turkish. The admin language follows your device by default and is remembered per browser; the site language is chosen in the Site panel. Adding or improving a translation is a plain file change with no build step - see [CONTRIBUTING.md](CONTRIBUTING.md). A language Urd does not ship with can be added as a language pack: a plugin that is only translation files, switched on in the Plugins panel.
+The editor is fully translated into British English, Norwegian bokmål and Turkish. Norwegian nynorsk and Northern Sámi are about a quarter done, and the rest shows in bokmål. The Northern Sámi texts are machine translated and have not been checked by a native speaker yet. Swedish is planned as a fully supported language in v1.0.
+
+The translations are plain text files, so you can [improve one or add a language](CONTRIBUTING.md#contributing-languages) without building anything.
 
 ## Documentation
 
-English is the project's canonical language. Documents not yet translated are marked, and in the change log, the backlog and the test checklist the older entries are in Norwegian and the newer ones in English.
+| For site owners | For developers | The project |
+|---|---|---|
+| [Set up your site](docs/languages/setup-publication/SETUP-en-GB.md) | [Development](docs/DEVELOPMENT.md) | [Vision](docs/VISION.md) |
+| [User guide](docs/languages/user-guide/GUIDE-en-GB.md) | [Architecture](docs/ARCHITECTURE.md) | [Roadmap](docs/ROADMAP.md) |
+| [The calendar](docs/languages/calendar-guide/CALENDAR-en-GB.md) | [The data model](docs/SCHEMA.md) | [Backlog](docs/BACKLOG.md) |
+| [Pictures from a shared folder](docs/languages/setup-photos/PHOTOS-en-GB.md) | [Architecture decisions](docs/adr/) | [Changelog](docs/CHANGELOG.md) |
+| [Guides in other languages](docs/languages/) | [Plugins](template/plugins/README.md) | [Manual test checklist](docs/TEST-ROUNDS.md) |
+| | | [Comparison with other builders](docs/comparison/README.md) |
 
-| Document | Contents |
-|---|---|
-| [Vision](docs/VISION.md) | What Urd is, who it is for, and the promises that govern every decision |
-| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | System overview: the engine, the editor, the publishing flow |
-| [docs/SCHEMA.md](docs/SCHEMA.md) | The data model - the contract everything builds on |
-| [Roadmap](docs/ROADMAP.md) | Phases from skeleton to v1.0 |
-| [User guide](docs/languages/user-guide/GUIDE-en-GB.md) | For site owners: how the editor is used, without code |
-| [Development](docs/DEVELOPMENT.md) | For those of us developing Urd: setup, rules, common tasks |
-| [Publishing setup](docs/languages/setup-publication/SETUP-en-GB.md) | One-time publishing setup: a GitHub App + Cloudflare |
-| [Pictures from a shared folder](docs/languages/setup-photos/PHOTOS-en-GB.md) | Background pictures from a Google Drive folder, a Google Photos album or a Nextcloud share, and the Cloudflare variables they need |
-| [The calendar](docs/languages/calendar-guide/CALENDAR-en-GB.md) | For site owners: calendar services, meeting links, sign-up, maps and what the Calendar block reads from an event |
-| [docs/BACKLOG.md](docs/BACKLOG.md) | Running task list: to-dos, bugs and suggestions (older entries in Norwegian) |
-| [docs/TEST-ROUNDS.md](docs/TEST-ROUNDS.md) | Checklist for manual testing: delivered work waiting to be tested |
-| [docs/languages/](docs/languages/) | The translations: the user guide and the setup guide in five languages, and the calendar and photo guides in English and Norwegian |
-| [docs/comparison/](docs/comparison/README.md) | Urd against other website builders: features, elements, design and code, with the dated surveys behind the decisions |
-| [docs/CHANGELOG.md](docs/CHANGELOG.md) | Change log per commit and push (older entries in Norwegian) |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | How to contribute: fork, branch, tests, pull request |
-| [docs/adr/](docs/adr/) | Architecture decisions with reasoning |
+Older entries in the backlog, the changelog and the test checklist are in Norwegian.
+
+## Contributing
+
+Bug reports, translations and code are welcome. [CONTRIBUTING.md](CONTRIBUTING.md) explains how.
+
+## The name
+
+> In Norse mythology Urd is said to be the eldest of the three norns who sit at the foot of Yggdrasil and decide the fates of the gods. Together the norns sit and spin threads of fate, or carve fate into pieces of wood.
+> Urd is the tool for spinning and carving your own website out from the root of the tree.
+
+**Pronunciation:** *Urd* [ʉːɖ], roughly **oord**.
 
 ## Licence
 

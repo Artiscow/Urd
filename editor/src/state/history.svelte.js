@@ -15,6 +15,7 @@ import { unpublishedParts } from '../lib/unpublished.js';
 import { outSite } from '../lib/publish-pick.js';
 import { readNotLive, stillNotLive } from '../lib/not-live.js';
 import { partName } from '../lib/saved-model.js';
+import { keysIn } from '../lib/publish-base.js';
 import { sameJSON } from '../lib/json-copy.js';
 import { ta } from '$engine/i18n.js';
 import { contentHash } from '$engine/imageTools.js';
@@ -27,6 +28,7 @@ import { siteState } from './site.svelte.js';
 import { stepShownState } from './step-shown.svelte.js';
 import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
+import { updaterState } from './updater.svelte.js';
 
 let dirty = $state(false);
 // The marks of what waits to be published follow the drafts as they are written (lib/draftStore.js).
@@ -500,7 +502,7 @@ function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
   const view = currentView(caret);
   linesAside = lines;
   lines = linesAfter(history.length, redoStack.length);
-  history.push(withId({ snap, view, pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId, name: null, setting: pressedSetting(), about }));
+  history.push(withId({ snap, view, from: updaterState.began(), pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId, name: null, setting: pressedSetting(), about }));
   if (history.length > HISTORY_LIMIT) {
     history.shift();
     lines = linesDropped(lines);
@@ -523,7 +525,7 @@ function restore(snap, endOn = null) {
   // Pages beside the open one the step wrote: their drafts as they were, written back without leaving the page.
   for (const [id, doc] of Object.entries(others ?? {})) {
     if (doc) shellState.writeDraftKey(`urd-draft-${id}`, JSON.stringify(doc));
-    else localStorage.removeItem(`urd-draft-${id}`);
+    else dropDraft(`urd-draft-${id}`);
   }
   // The canvas is sent what the step changed: the site, the page, or both in one message, so the page is drawn once.
   const siteChanged = !sameJSON(siteSnap, $state.snapshot(siteState.siteDraft));
@@ -576,9 +578,12 @@ function restore(snap, endOn = null) {
 }
 
 /** Puts a state back and ends on the page the step was made on; the other pages' drafts it wrote go where they are the pages as the site has them. */
-function restoreAt(state, step) {
+function restoreAt(state, step, from) {
   restore(state, stepPlace(step)?.pageId ?? stepHome(step));
-  const { pageId, others } = JSON.parse(state);
+  const held = JSON.parse(state);
+  const { pageId, others } = held;
+  // What is put back was begun where it was then, so a publish of it is asked about as it would have been.
+  updaterState.begunAgain(from, keysIn(held));
   for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.pageId) pageState.settleDraft(id);
 }
 
@@ -694,8 +699,8 @@ function undo(only) {
   nameTop();
   const step = history.pop();
   const pages = heldPages(step, pageState.pageId);
-  redoStack.push(withId({ snap: nowFor(pages), view: currentView(), ...stepTold(step), pages }));
-  restoreAt(step.snap, step);
+  redoStack.push(withId({ snap: nowFor(pages), view: currentView(), from: updaterState.began(), ...stepTold(step), pages }));
+  restoreAt(step.snap, step, step.from);
   restoreView(step.view);
   lastHistoryKey = null;
   stepsChanged(() => tellSteps('back', [step]));
@@ -709,8 +714,8 @@ function redo() {
   pageState.dropFits();
   const step = redoStack.pop();
   const pages = heldPages(step, pageState.pageId);
-  history.push(withId({ snap: snapshot(pages), view: currentView(), ...stepTold(step), pages }));
-  restoreAt(step.snap, step);
+  history.push(withId({ snap: snapshot(pages), view: currentView(), from: updaterState.began(), ...stepTold(step), pages }));
+  restoreAt(step.snap, step, step.from);
   restoreView(step.view);
   lastHistoryKey = null;
   stepsChanged(() => tellSteps('forward', [step]));
@@ -769,17 +774,32 @@ function goSteps(way, count, { fromList = true } = {}) {
   flushDrafts();
   const from = way === 'back' ? history : redoStack;
   const to = way === 'back' ? redoStack : history;
-  const n = Math.min(Math.max(0, count), from.length);
+  let n = Math.min(Math.max(0, count), from.length);
   if (!n) return;
+  const top = history.at(-1);
+  if (way === 'back' && redoAside?.length && top.snap === snapshot(top.pages)) {
+    // The newest step changed nothing: it is the first one passed, and the redo it set aside comes back.
+    history.pop();
+    redoStack.splice(0, redoStack.length, ...redoAside);
+    lines = linesAside;
+    redoAside = null;
+    n -= 1;
+    if (!n) {
+      lastHistoryKey = null;
+      stepsChanged();
+      if (fromList) stepShownState.showStep(history.at(-1));
+      return;
+    }
+  }
   pageState.dropFits();
   nameTop();
   redoAside = null;
   const steps = [];
   for (let i = 0; i < n; i += 1) steps.push(from.pop());
-  const walk = walkSteps(steps, { state: snapshot(), view: currentView() }, readDraft, media.stringify);
+  const walk = walkSteps(steps, { state: snapshot(), view: currentView(), from: updaterState.began() }, readDraft, media.stringify);
   to.push(...walk.passed.map(withId));
   const shown = fromList ? history.at(-1) : steps.at(-1);
-  restoreAt(walk.state, shown);
+  restoreAt(walk.state, shown, walk.from);
   if (!fromList) restoreView(walk.view);
   lastHistoryKey = null;
   stepsChanged(() => tellSteps(way, steps));

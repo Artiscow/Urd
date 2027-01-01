@@ -18,7 +18,7 @@ import { closeColorPicker } from './color-picker.js';
 import { closeDropdowns } from './dropdown.js';
 import { watchBlends } from './preview-blend.js';
 import { clampSize, stepSize, LINE_HEIGHTS, stepIndent, matchFontStack } from './text-typo.js';
-import { TEXT_BLOCKS, stripDescendantProp, applyWholeStyle } from './text-whole.js';
+import { TEXT_BLOCKS, stripDescendantProp, liftStyle, applyWholeStyle } from './text-whole.js';
 import { frameAtPoint, toolbarAnchor, menuFit, shiftInto } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
 import { snapTolerance, edgeSnap, gapSnap, lockAxis, gridLookOf, gridLine, SNAP_SHARES, guideShares, strongShare, dragMarks, measureAt } from './snap-model.js';
@@ -2590,6 +2590,14 @@ function initTextToolbar() {
   // --- Sentinel normalization: execCommand('fontName') marks the selection, and the markers become clean spans of size, font or letter spacing. ---
   const SENTINEL = 'urd-marker';
 
+  // The markers are no text to keep: nobody hears of them, and the finished change is told once.
+  const markSelection = () => {
+    const hold = (event) => event.stopImmediatePropagation();
+    window.addEventListener('input', hold, true);
+    exec('fontName', SENTINEL);
+    window.removeEventListener('input', hold, true);
+  };
+
   // The markers: font[face] by default, or a span with the sentinel as its font-family in some browsers.
   const collectMarkers = () => {
     const out = [...activeText.querySelectorAll(`font[face="${SENTINEL}"]`)];
@@ -2631,13 +2639,14 @@ function initTextToolbar() {
   const applyInlineStyle = (prop, value) => {
     if (!activeText) return;
     expandToWord();
-    exec('fontName', SENTINEL);
+    markSelection();
     const markers = collectMarkers();
     if (!markers.length) return;
     const made = [];
     for (const marker of markers) {
       const span = document.createElement('span');
       if (value != null && value !== '') span.style[prop] = value;
+      else liftStyle(marker, prop, activeText);
       while (marker.firstChild) span.appendChild(marker.firstChild);
       stripDescendantProp(span, prop);
       if (span.getAttribute('style')) {
@@ -5145,18 +5154,31 @@ function enhanceBlock(el, block, section, grid, host) {
       const orig = block.frames.desktop.rot ?? 0;
       let rot = orig;
 
-      const onMove = (ev) => {
-        rot = orig + (angleAt(ev) - startAngle);
-        rot = ev.shiftKey ? Math.round(rot) : Math.round(rot / 15) * 15;
-        if (rot > 180) rot -= 360;
-        if (rot < -180) rot += 360;
+      const turn = (to) => {
+        rot = to;
         el.style.transform = rot ? `rotate(${rot}deg)` : '';
         el.style.setProperty('--urd-block-rot', `${rot}deg`);
         placeToolbar();
       };
-      const onUp = () => {
+      const onMove = (ev) => {
+        let to = orig + (angleAt(ev) - startAngle);
+        to = ev.shiftKey ? Math.round(to) : Math.round(to / 15) * 15;
+        if (to > 180) to -= 360;
+        if (to < -180) to += 360;
+        turn(to);
+      };
+      const letGo = () => {
         rotHandle.removeEventListener('pointermove', onMove);
         rotHandle.removeEventListener('pointerup', onUp);
+        rotHandle.removeEventListener('pointercancel', onCancel);
+      };
+      // A drag the browser breaks off turns the block back and posts nothing.
+      const onCancel = () => {
+        letGo();
+        turn(orig);
+      };
+      const onUp = () => {
+        letGo();
         if (rot === orig) return;
         const frame = { ...block.frames.desktop, rot };
         block.frames.desktop = frame;
@@ -5164,6 +5186,7 @@ function enhanceBlock(el, block, section, grid, host) {
       };
       rotHandle.addEventListener('pointermove', onMove);
       rotHandle.addEventListener('pointerup', onUp);
+      rotHandle.addEventListener('pointercancel', onCancel);
     });
   }
 

@@ -242,6 +242,73 @@ test('Escape and the device\'s back leave a page that stands in the list\'s plac
   }
 });
 
+test('on a computer Escape closes a panel beside the page, pinned or not, and Urd settings; what is open over it goes first, and a search is emptied first', () => {
+  const { addEventListener, removeEventListener } = document;
+  const keys = new Set();
+  Object.assign(document, { addEventListener: (type, run) => type === 'keydown' && keys.add(run), removeEventListener: (type, run) => keys.delete(run) });
+  /** An element the focus stands on, inside what answers to `within`. */
+  const inside = (within, more = {}) => Object.assign(new HTMLElement(), { closest: (selector) => (selector.split(', ').includes(within) ? { querySelector: () => null } : null), matches: () => false, ...more });
+  const escape = (target = null, more = {}) => {
+    const event = { key: 'Escape', defaultPrevented: false, target, preventDefault() { event.defaultPrevented = true; }, ...more };
+    [...keys].forEach((run) => run(event));
+    flushSync();
+    return event.defaultPrevented;
+  };
+  shellState.panelEl = { contains: (at) => Boolean(at?.closest('.panel')), querySelector: () => null, querySelectorAll: () => [], addEventListener() {}, removeEventListener() {} };
+  const open = (pin = true) => { clear(1300, 800); shellState.openDestination('site', { pin }); flushSync(); };
+  const stands = () => shellState.activePanel !== null;
+  try {
+    clear(700, 900);
+    clear(1300, 800);
+    for (const pin of [true, false]) {
+      open(pin);
+      escape();
+      assert.equal(stands(), false, pin ? 'pinned' : 'over the page');
+    }
+    shellState.showSettings(true);
+    flushSync();
+    assert.equal(shellState.activePanel, 'settings');
+    escape();
+    assert.equal(stands(), false, 'Urd settings');
+
+    // What answers first.
+    open();
+    assert.equal(escape(inside('.stage-area')), false, 'on the page the key is the page\'s');
+    assert.equal(escape(inside('dialog')), false);
+    const { querySelector } = document;
+    document.querySelector = (selector) => (selector === 'dialog:modal' ? {} : null);
+    assert.equal(escape(), false, 'a dialog has the key also where the focus stands on nothing');
+    document.querySelector = querySelector;
+    escape(null, { defaultPrevented: true });
+    escape(null, { isComposing: true });
+    shellState.toolMenu = 'help';
+    flushSync();
+    escape();
+    assert.deepEqual([stands(), shellState.toolMenu], [true, null], 'a menu of the top bar goes alone');
+    const told = [];
+    const search = inside('.panel', { matches: (selector) => selector === 'input[type="search"]', value: 'font', dispatchEvent: (event) => told.push(event.type) });
+    escape(search);
+    assert.deepEqual([stands(), search.value, told], [true, '', ['input']], 'the words in a search go first');
+    escape(search);
+    assert.equal(stands(), false);
+
+    // The settings of what is selected, at the window's right.
+    clear(1600, 800);
+    selectionSettings.unfold();
+    open();
+    resize(1600, 800);
+    assert.equal(selectionSettings.settingsPlace, 'column');
+    escape(inside('.settings-place'));
+    assert.deepEqual([selectionSettings.settingsFolded, stands()], [true, true], 'they fold alone, where the focus stands in them');
+  } finally {
+    selectionSettings.unfold();
+    shellState.panelEl = null;
+    Object.assign(document, { addEventListener, removeEventListener });
+    clear(700, 900);
+    clear(1300, 800);
+  }
+});
+
 test('what is to be seen on the page takes Urd settings away on a tablet, and Preview until it ends', () => {
   canvas();
   const over = (act) => {

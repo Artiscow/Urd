@@ -11,6 +11,9 @@ const QUIET_MS = 250;
 const LONGEST_MS = 2000;
 /** Told once waiting writes have gone out, so the marks of what waits to be published follow what was written. */
 const writtenListeners = new Set();
+/** Told the key of a draft that is gone: discarded, deleted, or back at the published state. */
+const goneListeners = new Set();
+const tellGone = (key) => { for (const listener of goneListeners) listener(key); };
 
 function schedule() {
   const now = Date.now();
@@ -32,6 +35,7 @@ export function flushDrafts() {
 export function dropDraft(key) {
   for (const store of [...waiting]) if (store.key === key) store.cancel();
   localStorage.removeItem(key);
+  tellGone(key);
 }
 
 /** Lets go of every waiting write: the drafts are being discarded as a whole (a revert of the site). */
@@ -45,6 +49,11 @@ export function cancelWaitingDrafts() {
 export function onDraftsWritten(fn) {
   writtenListeners.add(fn);
   return () => writtenListeners.delete(fn);
+}
+
+/** Calls `fn` with the key of each draft that is gone. */
+export function onDraftGone(fn) {
+  goneListeners.add(fn);
 }
 
 /**
@@ -110,6 +119,7 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
       if (now === baseline) {
         localStorage.removeItem(key);
         held = false;
+        tellGone(key);
         return true;
       }
       try {
@@ -128,6 +138,7 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
       waiting.delete(store);
       localStorage.removeItem(key);
       held = false;
+      tellGone(key);
       data = JSON.parse(baseline);
       return data;
     },

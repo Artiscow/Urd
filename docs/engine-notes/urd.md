@@ -122,8 +122,11 @@ load could undo it.
 
 Preserves the scroll position across a full rerender: the document
  collapses transiently while the data blocks measure asynchronously, and
- the browser otherwise clamps scrollY. Restored after two rAF (after the
- regrow layout).
+ the browser otherwise clamps scrollY. The root holds its height as a
+ min-height meanwhile, so no frame shows the page anywhere else, and lets
+ go after two rAF (after the regrow layout), once no redraw holds it any
+ longer, or at once where the redraw failed; the position is then set again, for what shifted above
+ it.
 
 Nothing is restored while `show` scrolls to what the editor asked to have
 in sight (`urd-show`, a picked `urd-select`), since the old position would

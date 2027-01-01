@@ -38,6 +38,7 @@ import { pictureEditorState } from './picture-editor.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { siteState } from './site.svelte.js';
+import { updaterState } from './updater.svelte.js';
 import { copyJSON } from '../lib/json-copy.js';
 
 let pageId = $state(null);
@@ -407,6 +408,12 @@ function onBlockMenu(msg) {
   if (only && groupsInSettings()) openSettingsAt(only);
   else if (only) blockMenu = { ...menuPlaceFor(msg.rect, true), only, title: toolTitle(msg), icon: toolIcon(msg), opened: ++menuOpens };
   else openFull(msg.rect, msg.blockId);
+}
+
+/** Closes the card with the settings, or the small window, the focus back on the page. */
+function closeBlockMenu() {
+  blockMenu = null;
+  previewState.iframeEl?.focus({ preventScroll: true });
 }
 
 /** A small panel's title: the tool's name as the bar sends it, or the motion's and the placement's own. */
@@ -1633,7 +1640,8 @@ async function selectPage(id, { keepHistory = false } = {}) {
   pageLoading = (async () => {
     const entry = pageEntry();
     // A page not yet on the server answers 404 or with HTML, so a blank page is the baseline, and a stored draft wins.
-    let published = held.get(entry.file);
+    const committed = held.get(entry.file);
+    let published = committed;
     if (!published) {
       try {
         const res = await fetch(`/${entry.file}`);
@@ -1659,6 +1667,7 @@ async function selectPage(id, { keepHistory = false } = {}) {
     store.replace(liftPageFile(store.data, siteState.siteStore.data));
     // Written at once, so the stored draft says whether the page as lifted differs from the published one.
     store.saveNow();
+    updaterState.readNow(store.key, store.hasDraft(), Boolean(committed));
     // The phone check's baseline, where this browser has none for the page or holds no change of it: the page as published (lib/phone-check.js).
     if (!phoneBases()[id] || !store.hasDraft()) phoneChecked(id, published.sections);
     storePage = id;
@@ -1917,6 +1926,7 @@ export const pageState = {
   resetPhoneWords,
   get blockMenu() { return blockMenu; },
   set blockMenu(v) { blockMenu = v; },
+  closeBlockMenu,
   moveBlockMenu,
   menuBackToBlock,
   fitSmallMenu,

@@ -66,3 +66,11 @@ test('shadow color: omitted = black, otherwise hex/token', () => {
   // shadowColor without shadow gives no shadow.
   assert.equal(boxStyleCss({ shadowColor: '#123456' }).boxShadow, undefined);
 });
+
+test('a box with a colour of its own has words that read on it where the section theme has its own, and keeps the inherited elsewhere', () => {
+  assert.equal(boxStyleCss({ bg: '#ffffff' }, 'inverse').color, '#14161c');
+  assert.equal(boxStyleCss({ bg: '#101010', glass: true }, 'deep').color, '#ffffff');
+  assert.equal(boxStyleCss({ bg: 'text' }, 'inverse').color, 'var(--urd-color-bg)');
+  assert.equal(boxStyleCss(undefined, 'inverse').color, 'var(--urd-color-text)', 'one with none stands in the surface');
+  for (const [style, role] of [[{ bg: '#ffffff' }], [{ bg: '#ffffff' }, 'standard']]) assert.equal('color' in boxStyleCss(style, role), false);
+});

@@ -10,7 +10,7 @@ import { readFileSync } from 'node:fs';
 import { engineImport, ENGINE_DIR } from './_engine.mjs';
 const {
   resolveThemeMode, activeTokens,
-  sectionThemeVars, SECTION_THEMES, relativeLuminance, contrastRatio, inkOn,
+  applySectionTheme, sectionThemeVars, SECTION_THEMES, relativeLuminance, contrastRatio, inkOn,
   buildThemeCss, safeCssValue,
   wordsVars,
 } = await engineImport('theme.js');
@@ -66,6 +66,23 @@ test('activeTokens: without an alt theme the main tokens are returned regardless
   const theme = { tokens: { color: { bg: '#123456' } } };
   assert.deepEqual(activeTokens(theme, 'dark'), theme.tokens);
   assert.deepEqual(activeTokens(theme, 'light'), theme.tokens);
+});
+
+test('applySectionTheme: a role with a text colour of its own writes the section\'s words in it, and any other leaves them to the page', () => {
+  const style = { setProperty(name, value) { this[name] = value; }, removeProperty(name) { delete this[name]; } };
+  for (const [role, vars] of Object.entries(SECTION_THEMES)) {
+    applySectionTheme({ style }, role);
+    assert.equal(style.color, '--urd-color-text' in vars ? 'var(--urd-color-text)' : undefined, role);
+  }
+  // A colour laid over the role's ground has the words that read on it.
+  for (const [ground, ink] of [['#ffffff', '#14161c'], ['#101010', '#ffffff'], ['text', 'var(--urd-color-bg)'], ['bg', 'var(--urd-color-text)']]) {
+    applySectionTheme({ style }, 'inverse', ground);
+    assert.equal(style.color, ink, ground);
+  }
+  applySectionTheme({ style }, 'muted', '#1b2a49');
+  assert.equal(style.color, 'var(--urd-color-text)', 'words that are the page\'s own stay, as its cards are made for them');
+  applySectionTheme({ style }, undefined, '#ffffff');
+  assert.deepEqual(Object.keys(style), ['setProperty', 'removeProperty'], 'with no role nothing is left');
 });
 
 test('sectionThemeVars: known roles give overrides, default/unknown gives {}', () => {

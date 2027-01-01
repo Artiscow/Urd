@@ -22,7 +22,7 @@ For deg som eig eller redigerer ei side bygd med Urd. Ingen kode, ingen git-kunn
 Skjermen har tre delar:
 
 - **Topplinja**: vel side, byt mellom desktop- og mobilvising (PC- og telefonikona), og publiser.
-- **Panelveljaren til venstre**, gruppert etter arbeidsflyt: Sider, Blokker, Eigenskapar og Grid (byggje sida), Tema, Nav og Footer (nettstaden), og Historikk. Klikk for å opne eit panel; klikk igjen for å lukke.
+- **Panelveljaren til venstre**, gruppert etter arbeidsflyt: Sider, Blokker, Eigenskapar og Grid (byggje sida), Tema, Nav og Footer (nettstaden), og Historikk. Klikk for å opne eit panel; klikk igjen, eller trykk Escape, for å lukke.
 - **Admin-tema**: nedtrekket ved sida av Urd-logoen byter editoren sitt eige fargetema (sju variantar). Det påverkar aldri nettsida di.
 - **Førehandsvisinga**: den ekte sida di. Det du ser er det besøkjande får.
 
@@ -153,7 +153,7 @@ Besøkjande på mobil får automatisk innhaldet i éin kolonne, i naturleg lesar
 
 Publisering krev at GitHub-brukaren din har fått tilgang av sideeigaren (sjå [oppsettsrettleiinga](../setup-publication/SETUP-nn.md)).
 
-Er de fleire som redigerer, seier editoren ifrå dersom nokon andre har publisert endringar i dei same delane sidan du lasta sida, og lèt deg velje om du vil publisere likevel eller sjå på endringane først.
+Er de fleire som redigerer, seier editoren ifrå dersom nokon andre har publisert endringar i dei same delane sidan du byrja å endre dei, og lèt deg velje om du vil publisere likevel eller sjå på endringane først.
 
 ## Historikk og angring av publisering
 

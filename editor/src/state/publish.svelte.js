@@ -18,6 +18,7 @@ import { savedState } from './saved.svelte.js';
 import { partName } from '../lib/saved-model.js';
 import { pickParts, outSite, keptNotLive } from '../lib/publish-pick.js';
 import { picturesAhead } from '../lib/publish-ahead.js';
+import { storedDrafts } from '../lib/publish-base.js';
 import { readNotLive, stillNotLive, writeNotLive } from '../lib/not-live.js';
 import { draftsState } from './drafts.svelte.js';
 import { pageState } from './page.svelte.js';
@@ -229,7 +230,7 @@ function discard() {
   for (const id of others) {
     const sent = pending(id) ? pageState.pendingSentText(id) : null;
     if (sent) shellState.writeDraftKey(`urd-draft-${id}`, sent);
-    else localStorage.removeItem(`urd-draft-${id}`);
+    else dropDraft(`urd-draft-${id}`);
   }
   const sentHere = pending(pageState.pageId) ? pageState.pendingSentText(pageState.pageId) : null;
   let freshPage;
@@ -336,6 +337,12 @@ async function publish(opts) {
     historyState.publishEnds();
   }
 }
+
+/** Every store whose file is read and held here, with a draft or without. */
+const heldStores = () => [
+  pageState.store, siteState.siteStore, collectionsState.collectionsIndexStore, ...Object.values(collectionsState.collectionStores),
+  templatesState.templatesIndexStore, ...Object.values(templatesState.templateStores), pluginsState.pluginsStore, redirectsState.redirectsStore,
+].filter(Boolean);
 
 async function publishOnce({ parts = null } = {}) {
   // The status says the publish has begun while the saved drafts' index is awaited, for the saved copies this publish makes stale.
@@ -654,7 +661,7 @@ async function publishOnce({ parts = null } = {}) {
       },
     });
   }
-  const conflict = await updaterState.checkConflict(files);
+  const conflict = await updaterState.checkConflict(files, siteGoing.pages, siteState.site.pages);
   if (conflict.warning) warnings.push(conflict.warning);
   if (warnings.length) {
     const ok = await shellState.askConfirm({ title: ta('confirm.beforePublish'), sections: warnings, okLabel: ta('confirm.publishAnyway') });
@@ -703,14 +710,10 @@ async function publishOnce({ parts = null } = {}) {
   if (res?.ok) {
     // A change made while the commit was on its way is written before the drafts that went are let go, so no store left waiting writes over them later.
     flushDrafts();
-    // New HEAD = our commit: the conflict baseline moves forward.
+    // New HEAD = our commit: the conflict baseline moves forward, for what went; what stays here is as old as it was.
     const { sha } = await res.json().catch(() => ({}));
-    if (sha) updaterState.baseSha = sha;
-    else {
-      // The baseline is older than this publish: unknown until HEAD is read.
-      updaterState.baseSha = null;
-      updaterState.refreshBaseSha();
-    }
+    const went = new Set([...draftKeys, ...[...sentPages].map((id) => `urd-draft-${id}`)]);
+    updaterState.publishedAs(sha, [...new Set([...storedDrafts(), ...heldStores().map((store) => store.key)])].filter((key) => !went.has(key)), [...went]);
     setMoves([]);
     // The materialised paths written into memory for the parts that went.
     if (sentPages.has(pageState.pageId)) materializeImages(pageState.store.data);

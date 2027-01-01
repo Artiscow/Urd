@@ -257,7 +257,10 @@ function onPointerdownWindow(e) {
 function onKeydown(e) {
   if (signInStand !== 'open') return;
   if (e.key === 'Escape' && pageState.blockMenu && !(e.target instanceof Element && e.target.closest('dialog'))) {
-    pageState.blockMenu = null;
+    // A field elsewhere in the admin keeps the focus it has.
+    const elsewhere = e.target instanceof Element && e.target !== document.body && !e.target.closest('.block-menu');
+    if (elsewhere) pageState.blockMenu = null;
+    else pageState.closeBlockMenu();
     return;
   }
   // Escape ends a look at a saved draft, and while one stands the keys that would change the draft rest (state/preview.svelte.js).
@@ -347,6 +350,7 @@ async function init() {
   const siteFile = fetch('/content/site.json').then((res) => res.json());
   const published = liftSiteFile(await siteFile);
   await meeting;
+  updaterState.meetDrafts();
   siteState.site = published;
   siteState.siteStore = createDraftStore('urd-draft-site', () => siteState.site, draftSaveError);
   // A site draft with a higher schemaVersion than the engine's is discarded, as a page draft is.
@@ -579,11 +583,55 @@ function holdPanel(event) {
   panelPinned = true;
 }
 
-/** Closes the open panel, pinned or not. */
+/** The open panel's element. */
+let panelEl = $state(null);
+
+/** What had the focus as Urd settings opened. */
+let settingsFrom = null;
+
+/** Where the focus goes as Urd settings close: what they were opened from, while it can take it, else the button that opens them. */
+function settingsHome() {
+  const from = settingsFrom;
+  const stands = from && from !== document.body && from.isConnected && from.getClientRects().length && !from.closest('[inert], :disabled');
+  return stands ? from : document.querySelector('[data-opens-sheet="settings"]');
+}
+
+/** Closes the open panel, pinned or not; the focus, where it stood in it, goes back to what opens it. */
 function closePanel() {
   clearTimeout(restTimer);
+  const panel = activePanel;
+  const left = panelEl?.contains(document.activeElement) ? panelEl : null;
   activePanel = null;
   panelPinned = false;
+  if (!left) return;
+  // The panel stands drawn while it slides away, the focus in it until then.
+  tick().then(() => {
+    const now = document.activeElement;
+    if (now && now !== document.body && !left.contains(now)) return;
+    const home = panel === 'settings' ? settingsHome() : document.querySelector(`[data-opens-sheet="${destinationOf(panel) ?? 'settings'}"]`);
+    home?.focus({ preventScroll: true });
+  });
+}
+
+/** Escape: the settings of what is selected, where the focus stands in them, else the open panel; what is open over them, or in them, goes first. */
+function escapeCloses(e) {
+  if (e.key !== 'Escape' || e.defaultPrevented || e.isComposing) return;
+  if (confirmBox || toolMenu || pageState.blockMenu || previewState.looking || !previewState.chromeVisible) return;
+  const at = e.target instanceof Element ? e.target : null;
+  const settings = at?.closest('.settings-place');
+  const inPanel = Boolean(panelEl?.contains(at));
+  // A dialog has the key wherever the focus stands, also where the control it stood on is gone.
+  if (document.querySelector('dialog:modal') || at?.closest('dialog, .drafts-window') || (draftsState.draftsOpen && !settings && !inPanel)) return;
+  // On the page, and in a table over it, the key is theirs while the panel is pinned.
+  if (!settings && (!activePanel || (panelPinned && at?.closest('.stage-area')))) return;
+  if ((settings ?? panelEl)?.querySelector(':popover-open')) return;
+  e.preventDefault();
+  // A search that holds words is emptied first.
+  if (at?.matches('input[type="search"]') && at.value) {
+    at.value = '';
+    at.dispatchEvent(new Event('input', { bubbles: true }));
+  } else if (settings) selectionSettings.foldAway();
+  else closePanel();
 }
 
 /** The panels the column can hold: the destinations' tabs, then the loose panels. */
@@ -949,6 +997,7 @@ try {
 
 /** Opens or closes the Urd settings: a panel beside the rail, a window in the phone layout, and in the tablet layout over the page in an open panel's place. */
 function showSettings(on) {
+  if (on && !settingsOpen && activePanel !== 'settings') settingsFrom = document.activeElement;
   if (layoutState.touchLayout) {
     if (on && layoutState.tabletLayout) {
       closePanel();
@@ -1182,9 +1231,6 @@ const SNAP_COLOUR_OPTIONS = $derived(SNAP_COLOURS.map((id) => (id === 'auto'
   ? [id, ta('opt.snapColour.auto'), ta('tip.snapColour.auto', { name: lineColourWord(snapState.auto) })]
   : [id, lineColourWord(id), snapState.near.has(id) ? nearTip(snapState.near.get(id)) : undefined])));
 
-// The panel's fold-all buttons act on its drawn details elements, shown only for a panel with group folds.
-let panelEl = $state(null);
-
 /** A fold asked for by a link, unfolded alone and lit once its panel stands, its one button pressed (`press`) or a card in it opened (`part`). */
 let foldFocus = $state(null);
 
@@ -1219,6 +1265,7 @@ function openSettingsAt(row) {
   setTimeout(() => find(12), 60);
 }
 
+/** Whether the panel has group folds, which its head's fold-all button acts on as they stand drawn. */
 let panelHasGroups = $state(false);
 
 let panelAllOpen = $state(false);
@@ -1430,17 +1477,19 @@ export function effects() {
     stoodOpen = open;
   });
 
-  /* A panel over the page closes on Escape and on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. The tablet layout answers Escape itself. */
+  /* A panel over the page closes on a press outside it and the rail (WCAG 1.4.13); a pinned one stays. */
   $effect(() => {
     if (!activePanel || panelPinned || layoutState.phoneLayout) return;
     const onDown = (e) => { if (!e.target?.closest?.('.panel, .sheet, .rail, .confirm-dialog')) closePanel(); };
-    const onKey = (e) => { if (e.key === 'Escape' && !confirmBox && !e.defaultPrevented && !layoutState.touchLayout) closePanel(); };
     document.addEventListener('pointerdown', onDown, true);
-    document.addEventListener('keydown', onKey);
-    return () => {
-      document.removeEventListener('pointerdown', onDown, true);
-      document.removeEventListener('keydown', onKey);
-    };
+    return () => document.removeEventListener('pointerdown', onDown, true);
+  });
+
+  /* Escape closes what stands beside the page or over it, pinned or not. The phone and the tablet layout answer it themselves (touch.svelte.js). */
+  $effect(() => {
+    if (layoutState.touchLayout) return;
+    document.addEventListener('keydown', escapeCloses);
+    return () => document.removeEventListener('keydown', escapeCloses);
   });
 
   /* One open tool menu at a time; a press in a question asked from the menu, or Escape answering it, leaves the menu open. */
@@ -1657,6 +1706,7 @@ export const shellState = {
   get phoneDockOpen() { return phoneDockFits ? phoneDockOpen : phoneDockHere; },
   setPhoneDockOpen,
   showSettings,
+  settingsHome,
   get settingsShown() { return settingsShown; },
   get settingsGroup() { return settingsGroup; },
   get settingsPage() { return settingsPage; },

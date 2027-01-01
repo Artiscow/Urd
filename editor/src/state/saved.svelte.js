@@ -282,10 +282,11 @@ async function save({ names = null, note = '', device = '', quiet = false, auto 
       const now = standing({ parts: historyState.unpublished, localHash: (name) => hashOf(name, byPart), saved: index.parts, seen });
       const asked = now.filter((r) => r.band === 'browser' && (!names || names.includes(r.part)));
       const words = { ...(note ? { note: note.slice(0, NOTE_MAX) } : {}), ...(device ? { device: device.slice(0, DEVICE_MAX) } : {}) };
-      let writes = asked.map((r) => ({
-        name: r.part, keys: textsOf(r.part, byPart), hash: hashOf(r.part, byPart), title: titleOf(r), ...words,
-        ...(updaterState.baseSha ? { base: updaterState.baseSha } : {}),
-      })).filter((w) => Object.keys(w.keys).length && w.hash);
+      let writes = asked.map((r) => {
+        const keys = textsOf(r.part, byPart);
+        const base = updaterState.begunAt(Object.keys(keys));
+        return { name: r.part, keys, hash: hashOf(r.part, byPart), title: titleOf(r), ...words, ...(base ? { base } : {}) };
+      }).filter((w) => Object.keys(w.keys).length && w.hash);
       const left = asked.length - writes.length;
       const tellLeft = () => {
         if (auto && toldNotStored) return;
@@ -428,6 +429,8 @@ async function openSaved(name) {
   const state = JSON.parse(historyState.snapshot(others));
   for (const n of names) applyKeys(state, n, read.keys[n]);
   historyState.restore(JSON.stringify(state));
+  // A draft begun on another device is as old as it was there.
+  for (const n of names) for (const key of Object.keys(read.keys[n])) updaterState.begunAs(key, index.parts[n]?.base);
   const nextSeen = { ...seen };
   const nextNoticed = { ...noticed };
   for (const n of names) {

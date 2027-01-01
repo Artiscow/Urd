@@ -111,6 +111,11 @@ Display-name KEYS for the section-theme picker (Standard is "no role"):
 Applies (or resets) a section's role set on an element. Removes every
 possible role key the role does not set and sets the ones it does, so switching role (or back to Standard) on an
 incremental rerender never leaves the previous role's overrides behind.
+A role with a text colour of its own also gets it as the element's `color`: the page's is written once, on the body, and a
+section inherits the colour the body ended on, not the variable. Where the section's topmost background layer is a whole
+colour of the owner's, the words take the ink that reads on that colour instead (`inkOn`), in the roles whose words are
+turned from the page's (`inverse`, `deep`, `accent`). A role that keeps the page's text colour in its own (`muted`) keeps it
+there too, since its cards stand in a surface made for those words.
 
 ## `inkOn`
 

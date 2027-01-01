@@ -24,6 +24,36 @@ export function stripDescendantProp(root, prop) {
 }
 
 /**
+ * Takes a style property off the elements around `node`, up to its paragraph or `root`; the words beside it keep the value, each on an element of its own.
+ */
+export function liftStyle(node, prop, root) {
+  let around = node.parentElement;
+  while (around && around !== root && !around.matches(TEXT_BLOCKS)) {
+    const el = around;
+    around = el.parentElement;
+    const value = el.style[prop];
+    if (!value) continue;
+    // Down the line to the node, each element gives the value to its other children and lets go of its own.
+    for (let at = el; at !== node; at = [...at.children].find((child) => child.contains(node))) {
+      for (const child of [...at.childNodes]) {
+        if (child.contains(node) || !child.textContent) continue;
+        if (child.nodeType === 1) {
+          child.style[prop] ||= value;
+          continue;
+        }
+        const span = el.ownerDocument.createElement('span');
+        span.style[prop] = value;
+        child.replaceWith(span);
+        span.append(child);
+      }
+    }
+    el.style[prop] = '';
+    if (el.getAttribute('style') === '') el.removeAttribute('style');
+    if (el.tagName === 'SPAN' && !el.attributes.length) unwrap(el);
+  }
+}
+
+/**
  * Writes `style` ({ fontFamily?, fontSize? }) on the leaf paragraphs and list items, wrapping loose top-level words first; a non-string value clears it.
  */
 export function applyWholeStyle(field, style) {

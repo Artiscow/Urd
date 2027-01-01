@@ -452,6 +452,23 @@ test('the conflict check reads truncated from the whole diff before the site\'s 
   assert.deepEqual(data.changedFiles, ['content/site.json']);
 });
 
+test('the conflict check holds the two commits\' files against each other where GitHub cuts the list of changes', async () => {
+  const blob = (path, sha) => ({ path, sha, type: 'blob' });
+  const ask = async (truncated) => {
+    globalThis.fetch = async (url) => {
+      const { pathname, searchParams } = new URL(String(url));
+      if (pathname === '/repos/site/repo/git/ref/heads/main') return reply({ object: { sha: 'h1' } });
+      if (pathname === '/repos/site/repo/compare/abc1234...h1') return reply({ files: Array.from({ length: 300 }, (_, i) => ({ filename: `assets/n${i}.js` })) });
+      assert.equal(searchParams.get('recursive'), '1');
+      const tree = { '/repos/site/repo/git/trees/abc1234': [blob('content/site.json', 'a'), blob('content/gone.json', 'b'), blob('content/same.json', 'c'), { path: 'content', sha: 'x', type: 'tree' }], '/repos/site/repo/git/trees/h1': [blob('content/site.json', 'd'), blob('content/same.json', 'c'), blob('new.js', 'e'), { path: 'content', sha: 'y', type: 'tree' }] }[pathname];
+      return reply({ tree, truncated });
+    };
+    return (await latest({ request: new Request(`${ORIGIN}/api/github/latest?base=abc1234`, { headers: { cookie: 'urd_gh=tok' } }), env: ENV })).json();
+  };
+  assert.deepEqual(await ask(false), { head: 'h1', changedFiles: ['content/site.json', 'content/gone.json', 'new.js'], truncated: false });
+  assert.equal((await ask(true)).truncated, true, 'a list of files cut off too says nothing');
+});
+
 test('the conflict check tells a moved HEAD as may overlap where GitHub cannot compare it with the baseline', async (t) => {
   t.mock.method(console, 'error', () => {});
   globalThis.fetch = async (url) => (new URL(String(url)).pathname.endsWith('/git/ref/heads/main') ? reply({ object: { sha: 'h1' } }) : reply({ message: 'Not Found' }, 404));

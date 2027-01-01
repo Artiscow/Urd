@@ -76,7 +76,7 @@ export const faqBlock = {
       // A card wears the shared box style; a row in the list is bare, with a rule under it (base.css).
       item.className = variant === 'list' ? 'urd-faq-item' : 'urd-faq-item urd-text-box';
       if (name) item.name = name;
-      if (variant !== 'list') Object.assign(item.style, boxStyleCss(props.boxStyle));
+      if (variant !== 'list') Object.assign(item.style, boxStyleCss(props.boxStyle, ctx.section?.theme));
 
       const head = document.createElement('summary');
       head.className = 'urd-faq-head';

@@ -7,6 +7,14 @@ import { readCookie } from '../../_lib/cookies.js';
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
 
+/** The paths whose file differs between two commits, a file gone among them; null where GitHub cuts a list of files too. */
+async function changedBetween(token, repo, base, head) {
+  const trees = await Promise.all([base, head].map((sha) => gh(token, `/repos/${repo}/git/trees/${sha}?recursive=1`)));
+  if (trees.some((tree) => tree.truncated || !Array.isArray(tree.tree))) return null;
+  const [before, after] = trees.map((tree) => new Map(tree.tree.filter((entry) => entry.type !== 'tree').map((entry) => [entry.path, entry.sha])));
+  return [...new Set([...before.keys(), ...after.keys()])].filter((path) => before.get(path) !== after.get(path));
+}
+
 export async function onRequestGet({ request, env }) {
   let config;
   try {
@@ -35,15 +43,15 @@ export async function onRequestGet({ request, env }) {
       console.error('Urd latest:', err.message);
       return json({ head, changedFiles: [], truncated: true });
     }
+    // GitHub cuts the file list at 300: the two commits' files are then held against each other.
+    const cut = (diff.files ?? []).length >= 300;
+    const whole = cut ? await changedBetween(token, config.repo, base, head).catch(() => null) : null;
     // Report paths relative to the site (the same space the editor uses).
     const prefix = config.rootDir ? `${config.rootDir}/` : '';
-    const allFiles = diff.files ?? [];
-    const changedFiles = allFiles
-      .map((f) => f.filename)
+    const changedFiles = (whole ?? (diff.files ?? []).map((f) => f.filename))
       .filter((name) => name.startsWith(prefix))
       .map((name) => name.slice(prefix.length));
-    // GitHub cuts the file list at 300, so truncated is read from the whole diff's length, before the filter.
-    return json({ head, changedFiles, truncated: allFiles.length >= 300 });
+    return json({ head, changedFiles, truncated: cut && !whole });
   } catch (err) {
     console.error('Urd latest:', err.message);
     return json({ error: 'Could not read repository status from GitHub', code: 'statusFailed' }, 502);

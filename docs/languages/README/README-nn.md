@@ -1,77 +1,137 @@
 <p align="center">
-  <img src="../../brand/urd-logo-turkis.svg" alt="Urd" width="200">
+  <img src="../../brand/urd-logo-turkis.svg" alt="Urd" width="220">
 </p>
 
-[Sámegiella](README-se.md) · [🇬🇧 English](../../../README.md) · [🇳🇴 Bokmål](README-nb.md) · **🇳🇴 Nynorsk** · [🇹🇷 Türkçe](README-tr.md)
-
-Omsetjing av README. Hovudutgåva i repo-rota er på engelsk.
+<h3 align="center">Ein gratis nettsidebyggjar med open kjeldekode. Rediger nettstaden din rett på sida.</h3>
 
 <p align="center">
-  <a href="https://github.com/Artiscow/Urd/actions/workflows/tests.yml"><img src="https://github.com/Artiscow/Urd/actions/workflows/tests.yml/badge.svg" alt="Tester"></a>
-  <a href="https://github.com/Artiscow/Urd/releases"><img src="https://img.shields.io/github/v/release/Artiscow/Urd?label=release&color=15b39a" alt="Release"></a>
+  Ikkje noko abonnement. Heile nettstaden, med editoren, ligg som filer i din eigen GitHub-konto.
+</p>
+
+<p align="center">
+  <a href="https://github.com/Artiscow/Urd/actions/workflows/tests.yml"><img src="https://img.shields.io/github/actions/workflow/status/Artiscow/Urd/tests.yml?branch=main&style=flat-square&label=testar" alt="Testar"></a>
+  <a href="https://github.com/Artiscow/Urd/releases"><img src="https://img.shields.io/github/v/release/Artiscow/Urd?include_prereleases&style=flat-square&label=versjon&color=15b39a" alt="Siste versjon"></a>
+  <a href="../../../LICENSE"><img src="https://img.shields.io/github/license/Artiscow/Urd?style=flat-square&label=lisens&color=15b39a" alt="MIT-lisens"></a>
 </p>
 
 <p align="center">
   <a href="../setup-publication/SETUP-nn.md"><strong>Kom i gang</strong></a> ·
   <a href="../user-guide/GUIDE-nn.md"><strong>Brukarrettleiing</strong></a> ·
+  <a href="https://urd-web.pages.dev/"><strong>Dømenettstad</strong></a> ·
   <a href="../../ROADMAP.md"><strong>Vegkart</strong></a>
 </p>
 
-> Urd er truleg den eldste av dei tre nornene i norrøn mytologi som sit ved foten av Yggdrasil og avgjer skjebnen til æsene. Saman sit nornene og spinn skjebnetrådar eller ristar skjebnen inn i trestykke.
-> Urd er verktøyet for å spinne og riste inn di eiga nettside ut frå rota til treet.
+<p align="center">
+  <a href="README-se.md">Sámegiella</a> ·
+  <a href="../../../README.md">English</a> ·
+  <a href="README-nb.md">Bokmål</a> ·
+  <strong>Nynorsk</strong> ·
+  <a href="README-tr.md">Türkçe</a>
+</p>
 
-**Status: under utvikling - ikkje klar til bruk enno.** Sjå [veikartet](../../ROADMAP.md) (på engelsk) for kor langt vi har kome.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="../../pictures/editor-dark.webp">
+    <img src="../../pictures/editor-light.webp" alt="Editoren i Urd med framsida til ein roklubb open, i datamaskin- og mobilvising side om side">
+  </picture>
+</p>
+
+Omsetjing av README. Hovudutgåva er på [engelsk](../../../README.md), og bileta viser editoren på engelsk.
+
+> [!IMPORTANT]
+> **Urd er under utvikling og er ikkje tilrådd til ordentleg bruk enno.** [Vegkartet](../../ROADMAP.md) (på engelsk) viser kor langt det er kome. Du kan sjå på ein [dømenettstad](https://urd-web.pages.dev/), sjå [kva som kjem i neste versjon](https://urdweb.pages.dev/), eller [prøve editoren på di eiga maskin](#prøv-det-på-di-eiga-maskin).
 
 ## Kva er Urd?
 
-Urd er ein open source nettsidebyggjar der **repoet du klonar ER nettsida di** - og nettsida er sin eigen byggjar. Eit gratis, statisk, git-eigd alternativ til Squarespace, Wix og Publii.
+Med Urd redigerer du nettstaden på sjølve nettstaden. Legg til `/admin` i adressa og logg inn, så ser du sida slik dei besøkjande gjer, berre med eit adminpanel rundt, omtrent som i andre nettsidebyggjarar. Klikk på ein tekst for å endre han, dra blokker på plass, og publiser når du er klar.
 
-Ingen server. Ingen database. Ingen abonnement. Ingen byggjeprosess. Berre eit git-repo med lesbare filer som du eig sjølv. I dag køyrer sida på Cloudflare Pages: der blir sidene serverte, og Functions tek seg av innlogginga og publiseringa frå `/admin`. Å kunne serverast frå kva som helst statisk host (GitHub Pages, Netlify, eigen server) er planlagt i v0.9.
+Du set opp nettstaden éin gong, med ei rettleiing. Etter det arbeider du i editoren.
+
+## Kva du kan lage
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../../pictures/blocks-dark.webp">
+  <img src="../../pictures/blocks-light.webp" alt="Sida til roklubben om båtane, med galleri, tabell og sitat, mellom panelet der du legg til blokker og innstillingane for galleriet">
+</picture>
+
+- **Sider bygde av blokker.** Tekst, bilete, galleri, video, tabellar, tidslinjer, vanlege spørsmål, skjema, kart og meir. Dra dei dit du vil ha dei, så festar dei seg til eit rutenett.
+- **Ein mobilversjon av kvar side.** Urd ordnar han for deg, og du kan justere han for hand med begge versjonane framme.
+- **Nyhende og andre samlingar.** Skriv ei nyhende éin gong, og vis ho på så mange sider du vil.
+- **Din eigen utsjånad.** Vel fargar, skrifter og bakgrunnar, og utform menyen og botnteksten. Ein nettstad kan ha både ein lys og ein mørk utsjånad.
+- **Plugins.** Ein plugin kan leggje til blokker, seksjonsmalar eller eit språk. Du kan [lage din eigen](../../../template/plugins/README.md) (på engelsk). Den svenske språkpakken som følgjer med Urd, er ein test og eit døme på ein plugin.
+
+### Ein kalender med rundt 40 design
+
+Ha arrangementa dine i Google Kalender, eller i ein annan kalender med ei offentleg iCal-adresse. Urd viser dei som ein månad, ei veke, ei liste, plakatar, billettar eller ei avgangstavle. [Kalenderrettleiinga](../calendar-guide/CALENDAR-nb.md) (på bokmål) viser kva tenester som verkar.
+
+<img src="../../pictures/calendar-designs.webp" alt="Seks av designa til kalenderen: eit årshjul, eit program i art deco, ein månad, eit rutenett av kort, ei avgangstavle og billettar">
 
 ## Slik fungerer det
 
-1. **Lag repoet ditt** frå [urd-template](https://github.com/Artiscow/urd-template) («Use this template» på GitHub) og kople det til Cloudflare Pages: [oppsettsguiden](../setup-publication/SETUP-nn.md) tek deg gjennom kvart steg.
-2. **Set opp** sida di gjennom oppsettsvegvisaren - namn, fargar, logo.
-3. **Rediger** ved å gå til `disida.no/admin` og logge inn med GitHub. Der er heile byggjaren: klikk og skriv rett på sida, dra blokker fritt på eit grid, legg til seksjonar, rediger bakgrunnar, fargar og navigasjon.
-4. **Publiser** - eitt klikk lagar éin git-commit med endringane dine, og hosten serverer den nye sida på under eit minutt.
-5. **Oppdater** - Oppdatering-panelet i admin hentar nye Urd-versjonar frå malrepoet som éin commit, og varslar om filer du har handredigert.
+Du treng ein GitHub-konto og ein Cloudflare-konto, og gratisplanane held. Andre som skal redigere nettstaden, treng òg ein GitHub-konto.
 
-Etter første oppsett er admin-sida kontrollsenteret for nettsida di. Alt du ser på sida kan redigerast derfrå.
+1. **Lag nettstaden.** Opne [urd-template](https://github.com/Artiscow/urd-template) på GitHub og vel **Use this template**.
+2. **Legg han ut på nett** med [oppsettsguiden](../setup-publication/SETUP-nn.md). Det gjer du berre éin gong.
+3. **Rediger.** Gå til `/admin` på nettstaden din og logg inn med GitHub. Den første gongen spør Urd om namnet på nettstaden og to fargar.
+4. **Publiser.** Endringane er ute på nettstaden etter omtrent eitt minutt. Kvar gong du publiserer, blir endringa lagra i repoet ditt som ein git-commit.
+5. **Oppdater.** Når det kjem ein ny versjon av Urd, installerer du han frå editoren. Du ser først kva som blir endra, og filer du har redigert for hand, er merkte.
 
-Kalender (ein iCal-feed i fem visingar og 34 design, med arrangementskort, søk og filter), kontaktskjema (mailto eller eige endepunkt) og kart (personvennleg OpenStreetMap) er kjerneblokker i Blokker-panelet. Urd kan i tillegg utvidast med **plugins** som bur i repoet ditt og blir skrudde på i admin. Éin følgjer med: den svenske språkpakken, som òg er dømet for den som vil lage eigne. Sjå [template/plugins/README.md](../../../template/plugins/README.md) for å lage eigne.
+Førebels køyrer Urd-nettstader på Cloudflare Pages. Støtte for andre stader, som GitHub Pages, Netlify eller din eigen server, er planlagd i v0.9.
 
-## Dei fire lovnadene
+## Prøv det på di eiga maskin
 
-1. **Du eig alt.** Sida di er eit git-repo med lesbare filer. Inga innlåsing.
-2. **Ei oppdatering knuser aldri ei bygd side.** Alt innhald har `version` + migreringar som løftar gamle data trygt framover.
-3. **Nettsida treng ingen byggjeprosess.** Det som ligg i repoet er nøyaktig det nettlesaren lastar.
-4. **WYSIWYG utan kompromiss.** Admin viser den ekte sida - same motor, same filer.
+Du treng Python 3, men ingen konto.
+
+```bash
+git clone https://github.com/Artiscow/Urd.git
+cd Urd
+python3 dev-server.py
+```
+
+Bruker du ikkje git, vel du **Code** og så **Download ZIP** øvst på [framsida til repoet](https://github.com/Artiscow/Urd), pakkar ut fila og køyrer `python3 dev-server.py` i den utpakka mappa.
+
+Opne deretter `http://localhost:8000/admin/` og trykk **Hopp over** i velkomstvindauget. Dømenettstaden er for det meste på bokmål. Endringane dine blir lagra som utkast i nettlesaren. Publisering verkar berre på ein nettstad som ligg på nett, og kalendrar viser dømearrangement.
+
+## Kva Urd lovar
+
+<table>
+  <tr>
+    <td width="50%" valign="top"><h3>Du eig nettstaden din</h3>Sider, innstillingar og bilete er filer i ditt eige repo. Du kan lese dei, kopiere dei og ta dei med deg.</td>
+    <td width="50%" valign="top"><h3>Oppdateringar øydelegg ikkje nettstaden</h3>Når ei blokk blir endra i ein ny versjon av Urd, blir innhaldet du alt har, gjort om så det passar. Dette er garantert frå v1.0.</td>
+  </tr>
+  <tr>
+    <td valign="top"><h3>Ingenting å byggje</h3>Filene i repoet er dei filene nettlesaren lastar.</td>
+    <td valign="top"><h3>Editoren viser den ekte sida</h3>Han køyrer den same koden som nettstaden dei besøkjande ser, så sida ser lik ut når ho er publisert.</td>
+  </tr>
+</table>
 
 ## Språk
 
-Editoren og motoren sine tekstar for besøkjande finst på nordsamisk, britisk engelsk, norsk (bokmål og nynorsk) og tyrkisk. Admin-språket følgjer eininga di som standard og blir hugsa per nettlesar; språket for besøkjande blir valt i Nettstad-panelet. Å leggje til eller forbetre ei omsetjing er ei rein filendring utan byggjesteg, sjå [CONTRIBUTING.md](../../../CONTRIBUTING.md) (på engelsk). Eit språk Urd ikkje har innebygd kan leggjast til som ein språkpakke: ein plugin som berre er omsetjingsfiler, slått på i Plugins-panelet.
+Editoren er heilt omsett til britisk engelsk, bokmål og tyrkisk. Nynorsk og nordsamisk er omtrent ein fjerdedel ferdige, og resten blir vist på bokmål. Dei nordsamiske tekstane er maskinomsette og er ikkje kontrollerte av nokon med nordsamisk som morsmål enno. Svensk er planlagt som eit fullt støtta språk i v1.0.
+
+Omsetjingane er vanlege tekstfiler, så du kan [forbetre ei av dei eller leggje til eit språk](../../../CONTRIBUTING.md#contributing-languages) (på engelsk) utan å byggje noko.
 
 ## Dokumentasjon
 
-Engelsk er hovudspråket i prosjektet. Dokument som berre finst på bokmål er merkte, og i endringsloggen, backloggen og testlista er eldre innslag på bokmål og nyare på engelsk.
+| For nettstadeigarar | For utviklarar | Prosjektet |
+|---|---|---|
+| [Set opp nettstaden](../setup-publication/SETUP-nn.md) | [Utvikling](../../DEVELOPMENT.md) | [Visjon](../../VISION.md) |
+| [Brukarrettleiing](../user-guide/GUIDE-nn.md) | [Arkitektur](../../ARCHITECTURE.md) | [Vegkart](../../ROADMAP.md) |
+| [Kalenderen (på bokmål)](../calendar-guide/CALENDAR-nb.md) | [Datamodellen](../../SCHEMA.md) | [Backlog](../../BACKLOG.md) |
+| [Bilete frå ei delt mappe (på bokmål)](../setup-photos/PHOTOS-nb.md) | [Arkitekturavgjerder](../../adr/) | [Endringslogg](../../CHANGELOG.md) |
+| [Rettleiingar på andre språk](../) | [Plugins](../../../template/plugins/README.md) | [Sjekkliste for manuell testing](../../TEST-ROUNDS.md) |
+| | | [Samanlikning med andre byggjarar](../../comparison/README.md) |
 
-| Dokument | Innhald |
-|---|---|
-| [Visjon](../../VISION.md) | Kva Urd er, kven det er for, og lovnadene som styrer alle val (på engelsk) |
-| [docs/ARCHITECTURE.md](../../ARCHITECTURE.md) | Systemoversikt: motoren, editoren, publiseringsflyten (på engelsk) |
-| [docs/SCHEMA.md](../../SCHEMA.md) | Datamodellen - kontrakten alt byggjer på (på engelsk) |
-| [Vegkart](../../ROADMAP.md) | Fasar frå skjelett til v1.0 (på engelsk) |
-| [Brukarrettleiing](../user-guide/GUIDE-nn.md) | For sideeigarar: korleis editoren blir brukt, utan kode |
-| [Utvikling](../../DEVELOPMENT.md) | For oss som utviklar Urd: oppsett, reglar, vanlege oppgåver (på engelsk) |
-| [Oppsett av publisering](../setup-publication/SETUP-nn.md) | Eingongsoppsett av publisering: ein GitHub-app + Cloudflare |
-| [Bilete frå ei delt mappe](../setup-photos/PHOTOS-nb.md) | Bakgrunnsbilete frå ei Google Drive-mappe, eit Google Foto-album eller ei Nextcloud-deling, og Cloudflare-variablane dei treng (på bokmål) |
-| [Kalenderen](../calendar-guide/CALENDAR-nb.md) | For nettstadeigarar: kalendertenester, møtelenkjer, påmelding, kart og kva kalenderblokka les frå eit arrangement (på bokmål) |
-| [docs/BACKLOG.md](../../BACKLOG.md) | Løpande oppgåveliste: gjeremål, buggar og forslag (eldre innslag på bokmål) |
-| [docs/TEST-ROUNDS.md](../../TEST-ROUNDS.md) | Sjekklista for manuell testing: levert arbeid som ventar på testing (på engelsk) |
-| [docs/comparison/](../../comparison/README.md) | Urd mot andre nettsidebyggjarar: funksjonar, element, design og kode, med undersøkingane bak avgjerdene (på engelsk) |
-| [docs/CHANGELOG.md](../../CHANGELOG.md) | Endringslogg per commit og push (eldre innslag på bokmål) |
-| [CONTRIBUTING.md](../../../CONTRIBUTING.md) | Slik bidreg du: fork, grein, testar, pull request (på engelsk) |
-| [docs/adr/](../../adr/) | Arkitekturavgjerder med grunngjeving (på engelsk) |
+Dokumenta for utviklarar og om prosjektet er på engelsk. Eldre innslag i backloggen, endringsloggen og testlista er på bokmål.
+
+## Bidra
+
+Feilmeldingar, omsetjingar og kode er velkomne. [CONTRIBUTING.md](../../../CONTRIBUTING.md) forklarer korleis (på engelsk).
+
+## Namnet
+
+> Urd er truleg den eldste av dei tre nornene i norrøn mytologi, som sit ved foten av Yggdrasil og avgjer skjebnen til æsene. Saman sit nornene og spinn skjebnetrådar eller ristar skjebnen inn i trestykke.
+> Urd er verktøyet for å spinne og riste inn di eiga nettside ut frå rota til treet.
 
 ## Lisens
 

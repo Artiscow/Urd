@@ -902,13 +902,23 @@ export function renderNav(site, host, pageId) {
         width = clampSideWidth(startW + delta);
         document.body.style.setProperty('--urd-nav-side-width', `${width}px`);
       };
-      const onUp = () => {
+      const letGo = () => {
         grip.removeEventListener('pointermove', onMove);
         grip.removeEventListener('pointerup', onUp);
+        grip.removeEventListener('pointercancel', onCancel);
+      };
+      const onUp = () => {
+        letGo();
         if (width !== startW) window.parent?.postMessage({ type: 'urd-nav-width', width }, location.origin);
+      };
+      // A drag the browser breaks off puts the width back and posts nothing.
+      const onCancel = () => {
+        letGo();
+        document.body.style.setProperty('--urd-nav-side-width', `${startW}px`);
       };
       grip.addEventListener('pointermove', onMove, { signal });
       grip.addEventListener('pointerup', onUp, { signal });
+      grip.addEventListener('pointercancel', onCancel, { signal });
     }, { signal });
     host.appendChild(grip);
   }

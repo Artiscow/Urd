@@ -77,7 +77,7 @@ export const textBlock = {
     content.dataset.urdText = '';
     content.style.cssText = 'width:100%;min-height:100%;';
     // Optional card style (additive; empty = the base style in .urd-text-box).
-    if (props.box) Object.assign(content.style, boxStyleCss(props.boxStyle));
+    if (props.box) Object.assign(content.style, boxStyleCss(props.boxStyle, ctx.section?.theme));
     content.style.textAlign = props.align;
     // Its own long words, else the theme's (ADR-0034, base.css .urd-text): hyphenated, or kept whole.
     if (props.words === 'whole' || props.words === 'hyphenate') {

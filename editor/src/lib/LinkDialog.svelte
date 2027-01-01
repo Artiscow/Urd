@@ -301,6 +301,7 @@
     color: var(--urd-color-text);
     background: transparent;
     border: 0;
+    container: ld-window / inline-size;
   }
 
   .ld-overlay[open] {
@@ -488,15 +489,16 @@
     padding-left: 1.4rem;
   }
 
-  .ld-text {
+  /* A name and an address wrap, so both are read whole */
+  .ld-text,
+  .ld-aside {
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .ld-aside {
-    flex: none;
+    max-width: 50%;
+    text-align: right;
     font-size: 0.78rem;
     color: var(--urd-color-quiet);
   }
@@ -527,6 +529,31 @@
 
   .ld-gap {
     flex: 1;
+  }
+
+  /* In a phone's width the kinds stand in lines over the fields, and a page's spots under the pages */
+  @container ld-window (max-width: 34rem) {
+    .ld-railed,
+    .ld-cols {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .ld-railed {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    .ld-rail {
+      flex-flow: row wrap;
+    }
+
+    .ld-rail-head {
+      box-sizing: border-box;
+      flex: 1 0 100%;
+    }
+
+    .ld-tall {
+      max-height: 11rem;
+    }
   }
 
   /* A web or email address stands in the fixed-width font */

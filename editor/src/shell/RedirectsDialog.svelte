@@ -110,6 +110,8 @@
   function removeRule(i) {
     typed = {};
     ed.mutateRedirects((list) => list.filter((_, j) => j !== i));
+    // The bin of the rule that took its place, else the field for a new one.
+    tick().then(() => (dialogEl?.querySelectorAll('.rd-row .btn-icon.danger')[i] ?? newFromEl)?.focus());
   }
 
   /** The row at the foot: written once both addresses are sound, then emptied for the next. */

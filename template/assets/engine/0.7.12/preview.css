@@ -60,7 +60,7 @@
 .urd-cp {
   position: fixed;
   z-index: 100003;
-  width: 236px;
+  width: 272px;
   /* Chrome, kept at the admin's size at any preview zoom.
      Zoom scales the box itself, so the anchoring and the flip measure the size it is drawn at. */
   zoom: var(--urd-chrome-scale, 1);
@@ -229,13 +229,14 @@
   word-spacing: 0.117em;
 }
 
+/* The colour's code with its transparency is nine characters and each number three: both are read whole */
 .urd-cp-hex {
-  flex: 1.6;
+  flex: 1 0 calc(9ch + 9 * 0.033em + 12px);
 }
 
-.urd-cp-fields input[type='number'] {
-  flex: 1;
-  appearance: textfield;
+.urd-cp-fields .urd-cp-number {
+  flex: 0 0 calc(3ch + 3 * 0.033em + 14px);
+  box-sizing: border-box;
 }
 
 .urd-cp-eye {
@@ -494,6 +495,7 @@ html.urd-drag-up * {
   right: -3px;
   width: 8px;
   cursor: ew-resize;
+  touch-action: none;
   z-index: 2;
 }
 
@@ -2089,6 +2091,7 @@ body.urd-preview :is([contenteditable="true"], [contenteditable="plaintext-only"
   border-radius: 50%;
   background: var(--urd-admin-accent, #5f6a75);
   cursor: grab;
+  touch-action: none;
   user-select: none;
   z-index: 1000;
 }
@@ -2570,8 +2573,11 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   background: linear-gradient(135deg, var(--urd-category-1), var(--urd-category-3));
 }
 
+/* As wide as its longest name, which wraps past two fifths of the menu */
 .urd-preview .urd-preset-rail {
-  flex: 0 0 122px;
+  flex: none;
+  box-sizing: border-box;
+  max-width: 40%;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -2605,8 +2611,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   padding: 5px 7px;
   text-align: left;
   cursor: pointer;
-  white-space: nowrap;
-  overflow: hidden;
+  white-space: normal;
   letter-spacing: 0.033em;
   word-spacing: 0.117em;
 }
@@ -2910,9 +2915,9 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 .urd-preview .urd-template-name {
   font-size: 12px;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
   letter-spacing: 0.033em;
   word-spacing: 0.117em;
 }
@@ -2984,6 +2989,8 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 
 .urd-preview .urd-preset-menu .urd-preset-card {
   display: grid;
+  align-content: start;
+  height: auto;
   gap: 4px;
   min-width: 0;
   transform: none;
@@ -3021,9 +3028,9 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
 .urd-preview .urd-preset-label {
   font-size: 12px;
   font-weight: 600;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  white-space: normal;
+  overflow-wrap: anywhere;
   letter-spacing: 0.033em;
   word-spacing: 0.117em;
 }

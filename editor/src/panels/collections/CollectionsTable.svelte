@@ -82,9 +82,10 @@
       return;
     }
     if (e.key !== 'Escape' || e.defaultPrevented) return;
-    if (ticks.length) { setTicks([]); return; }
-    if (inField) return;
-    close();
+    if (inField && !ticks.length) return;
+    e.preventDefault();
+    if (ticks.length) setTicks([]);
+    else close();
   }
 
   /** The drag, in one undo step: the entry leaves its place and lands before or after the row it was dropped by. */

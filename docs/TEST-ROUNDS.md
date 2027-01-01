@@ -2,6 +2,42 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.123): nine bug fixes
+
+On a computer:
+
+- [ ] Scroll far down a long page, change something and press Ctrl+Z and Ctrl+Shift+Z: the page does not flicker to its top
+- [ ] Undo three changes, and press an earlier row in «Latest changes»: the undone ones still stand in the list, and «Redo everything» brings them back
+- [ ] Open a block's settings in the card beside it, press in the search and press Escape: the card closes, and an arrow key moves the block
+- [ ] Open a setting from the top bar's search and press Escape: Urd settings closes, and the focus line stands on «Settings» in the rail
+- [ ] Open each panel in the rail, pinned and not, and press Escape with the focus in it: it closes, and the focus is on the rail
+- [ ] Type in a panel's search and press Escape twice: the words go first, then the panel
+- [ ] Open a list or a colour picker in a panel and press Escape: only the list closes
+- [ ] Press in the selection's settings at the window's right and press Escape: they fold
+- [ ] Pin the Drafts window and press Escape: it closes
+- [ ] Press Escape with the focus on the page while a panel is pinned: the block is let go and the panel stands
+- [ ] Give a section the theme «Inverse», then «Deep» and «Accent», with a heading, a text, a form and a FAQ in it: all can be read on the light and the dark look, in the editor and on the published page
+- [ ] In such a section, give a text box a white colour of its own, and then a black one: its words can be read on both
+- [ ] Remove a rule in «Redirects» opened from a pinned panel, and press Escape: the dialog closes and the panel stands
+- [ ] Hold Ctrl+Z down over many changes: no empty stretch stands under the page afterwards
+- [ ] Mark a text with a size of its own, empty the size in the text toolbar and press Enter: it takes the paragraph's size, and one undo brings its own back. The same with a font and a letter spacing
+- [ ] Open «+ New section» and the canvas's colour picker in English and Norwegian: every name, code and number is read whole
+- [ ] Drag a colour along a gradient's bar: one undo takes the whole drag back
+
+With two people, or two browsers:
+
+- [ ] Both open the admin. The first publishes «Om oss»; the second, who has changed «Om oss», publishes the front page alone and then «Om oss»: «Before you publish» says that someone else has published changes to it
+- [ ] The same with the second's admin reloaded in between
+- [ ] The second has not changed «Om oss» before the first publishes it: nothing is asked when the front page is published
+- [ ] One person alone: publish «Om oss», then delete it and publish: nothing is asked about others
+- [ ] The second discards the older draft of «Om oss», changes the page again and publishes: nothing is asked
+- [ ] The second undoes «Discard drafts» after the first has published «Om oss», and publishes: the question comes
+
+On a phone and a tablet:
+
+- [ ] The link editor on a phone: «Open link in new tab» stands on one line with its switch, and the addresses do not cover the pages' names
+- [ ] Drag a block's rotation, the crop in the image editor and a colour on a tablet, and let a call or a system gesture break it off: the drag ends
+
 ### Test batch (0.7.43.1.25): The last publish stands as a line in the list, and a clearer template README
 
 On the published site, on a computer:

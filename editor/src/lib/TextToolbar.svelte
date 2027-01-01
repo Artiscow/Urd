@@ -193,6 +193,12 @@
   /** The focus back to the text, for the owner to go on typing. */
   const toText = () => bar.run('focus', null, true);
 
+  /** The size typed; an emptied one is a step of its own, so that one undo brings the size back. */
+  function setSize(n) {
+    if (n === null) ed.ownStepNext(`edit:${ed.viewMode === 'mobile' ? 'phone-words-' : ''}${bar.blockId}`);
+    bar.run('size', n ?? '');
+  }
+
   function glyph(value) {
     bar.run('glyph', value, true);
     saveRecentGlyph(value);
@@ -213,7 +219,7 @@
       </span>
       <span class="tb-group">
         <NumberField min={SIZE_MIN} max={SIZE_MAX} empty="" value={sel.size} label={ta('tt.sizeTitle')}
-          onchange={(n) => bar.run('size', n ?? '')} onstep={(n) => bar.run('sizeStep', n, !inBar())} onenter={toText} />
+          onchange={setSize} onstep={(n) => bar.run('sizeStep', n, !inBar())} onenter={toText} />
       </span>
     </div>
     <div class="tb-row">

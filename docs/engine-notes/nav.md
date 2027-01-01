@@ -346,6 +346,7 @@ scroll shrink; it always delivers a first measurement on observe.
 The side column's width is adjusted by dragging its inner edge (preview
 only, like section heights). Live update via the CSS var; on release
 the width is reported to the editor, which owns the draft (urd-nav-width).
+A drag the browser breaks off puts the width back and reports nothing.
 
 ## `renderNav › const tuck`
 

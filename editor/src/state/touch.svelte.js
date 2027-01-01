@@ -125,11 +125,11 @@ function closeSheet({ keepPopUp = false } = {}) {
 const settingsOver = $derived(layoutState.tabletLayout && shellState.settingsOpen && previewState.chromeVisible);
 const settingsAlone = $derived(settingsOver && !layoutState.settingsBeside);
 
-/** Closes Urd settings; the focus, where it stood in them, goes back to the button that opens them. */
+/** Closes Urd settings; the focus, where it stood in them, goes back to what they were opened from, or to the button that opens them. */
 function closeSettings() {
   const inside = settingsOver && shellState.panelEl?.contains(document.activeElement);
   shellState.settingsOpen = false;
-  if (inside) tick().then(() => document.querySelector('[data-opens-sheet="settings"]')?.focus({ preventScroll: true }));
+  if (inside) tick().then(() => shellState.settingsHome()?.focus({ preventScroll: true }));
 }
 
 /** The sheet back at the height it opens at, so the page is seen over it. */

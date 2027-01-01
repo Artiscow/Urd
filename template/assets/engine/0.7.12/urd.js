@@ -352,10 +352,23 @@ function enablePreview(state, opts, queue) {
    */
   const keepScroll = (fn) => {
     const y = window.scrollY;
-    fn();
+    // The page holds its height while it is emptied and drawn, so the window keeps its place from the first frame.
+    root.style.minHeight = `${root.offsetHeight}px`;
+    holding += 1;
+    const letGo = () => {
+      holding -= 1;
+      if (!holding) root.style.minHeight = '';
+    };
+    try {
+      fn();
+    } catch (err) {
+      letGo();
+      throw err;
+    }
     restoring += 1;
     // A jump being followed, or a change being shown, owns the scroll position, and the restore is never animated.
     requestAnimationFrame(() => requestAnimationFrame(() => {
+      letGo();
       if (!scrolling && (!jumpControl || jumpControl.signal.aborted)) window.scrollTo({ top: y, behavior: 'instant' });
       // A scroll begun in the frame of a restore can be lost with the one the restore ended.
       requestAnimationFrame(() => {
@@ -364,6 +377,8 @@ function enablePreview(state, opts, queue) {
       });
     }));
   };
+  /** The redraws that hold the page's height. */
+  let holding = 0;
   /** The scroll positions waiting to be restored after a redraw. */
   let restoring = 0;
   /** Scrolls what the editor shows into sight, again after a redraw, until a press, a wheel or a key of the owner's takes the page over. */

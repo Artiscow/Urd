@@ -8,6 +8,7 @@
   import SliderRow from './kit/SliderRow.svelte';
   import TextRow from './kit/TextRow.svelte';
   import { fadingDialog, dialogOut } from './motion.svelte.js';
+  import { followPointer } from './follow-pointer.js';
   import { pictureFilter, pictureStyle, PICTURE_LOOKS, PICTURE_BOUNDS, LOOK_FILTERS, straightenScale, parseColor, duotoneFilterUrl } from '$engine/picture.js';
   import { cropWindow, pointOnPicture, croppedWindow, steppedCorner, stepOnPicture, styleForWindow, frameForCrop, windowAsShown, turned, sectionChanged, KIND_TOOLS, ratioValue, movedFrame, sharpness, dataUrlBytes, isDrawing, isBaked, pickedColour } from './picture-edit.js';
   import { ICONS } from './icons.js';
@@ -119,18 +120,11 @@
     const from = pointAt(event);
     const startWin = win;
     const startPoint = { x: style.x, y: style.y };
-    const move = (e) => {
-      if (!boxEl || !style) return up();
+    followPointer(event, (e) => {
+      if (!boxEl || !style) return;
       const p = pointAt(e);
       ed.changePicture({ style: movedFrame(startWin, p.x - from.x, p.y - from.y, startPoint) }, { gesture: true, live: false });
-    };
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
-      ed.endPictureGesture();
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    }, () => ed.endPictureGesture());
   }
 
   /** The crop window's eight handles: its corners and the middles of its edges, each with the edges it moves (-1 the left or top, 1 the right or bottom). */
@@ -177,21 +171,16 @@
     event.preventDefault();
     event.stopPropagation();
     const crop = beginCrop();
-    const move = (e) => {
-      if (!boxEl || !style) return up();
+    followPointer(event, (e) => {
+      if (!boxEl || !style) return;
       const keep = !crop.free || (e.shiftKey && handle.x && handle.y) ? crop.shape : null;
       const to = croppedWindow({ win: crop.from, edge: handle, point: pointAt(e), keep, grow: crop.grow });
       cropping = to;
       ed.changePicture(crop.patch(to), { gesture: true, live: false });
-    };
-    const up = () => {
-      window.removeEventListener('pointermove', move);
-      window.removeEventListener('pointerup', up);
+    }, () => {
       cropping = null;
       ed.endPictureGesture();
-    };
-    window.addEventListener('pointermove', move);
-    window.addEventListener('pointerup', up);
+    });
   }
 
   let settleTimer = 0;
