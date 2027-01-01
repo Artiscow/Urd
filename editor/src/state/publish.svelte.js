@@ -333,6 +333,7 @@ async function publish(opts) {
     return await publishOnce(opts);
   } finally {
     publishing = false;
+    historyState.publishEnds();
   }
 }
 
@@ -356,6 +357,7 @@ async function publishOnce({ parts = null } = {}) {
   }
   // What goes: a part named, or every part; the pages and collections not live yet that stay behind, and the parts that wait still.
   const want = (name) => !parts || parts.has(name);
+  if (!parts) historyState.publishReads();
   const left = parts ? keptNotLive(parts, notLiveNow()) : { pages: [], collections: [] };
   const notLiveIds = stillNotLive(readNotLive(), siteState.site.pages);
   const keptParts = parts ? historyState.unpublished.map(partName).filter((name) => !parts.has(name)) : [];
@@ -420,6 +422,9 @@ async function publishOnce({ parts = null } = {}) {
       committed.push([entry.file, out]);
     }
   }
+
+  // Pages that wait and do not go though every part was to: their stored draft cannot be read.
+  const pagesWait = historyState.unpublished.some((part) => part.kind === 'page' && !sentPages.has(part.id));
 
   // The site settings as they go out, each page not live yet that stays behind marked hidden; they go with a page whose entry went out hidden.
   const siteGoes = want('site') || [...sentPages].some((id) => notLiveIds.has(id));
@@ -799,7 +804,7 @@ async function publishOnce({ parts = null } = {}) {
     const notLive = new Set([...notLiveIds].filter((id) => !sentPages.has(id) && siteState.siteDraft.pages.some((p) => p.id === id)));
     if (siteOut) for (const id of left.pages) notLive.add(id);
     writeNotLive(notLive);
-    historyState.markPublished(parts ? [...parts, ...(siteOut ? ['site'] : [])] : null);
+    historyState.markPublished(parts ? [...parts, ...(siteOut ? ['site'] : [])] : null, !parts && !pagesWait && !redirectsWait);
     historyState.updateDirty();
     void (async () => {
       await savedState.afterPublish(staleSaves);

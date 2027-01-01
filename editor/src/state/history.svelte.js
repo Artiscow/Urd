@@ -4,7 +4,7 @@
  */
 import { untrack } from 'svelte';
 import { createDraftStore, dropDraft, flushDrafts, onDraftsWritten } from '../lib/draftStore.js';
-import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepHome, stepTold, heldPages, keptHolds, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
+import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepHome, stepTold, heldPages, keptHolds, lineAfter, lineAfterDrop, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
 import { stepName, draftsFor, namedByPage, stepPlace } from '../lib/step-name.js';
 import { passedWords } from '../lib/step-words.js';
 import { pressedSetting, watchPresses } from '../lib/pressed-setting.js';
@@ -49,9 +49,40 @@ function readPublishedParts() {
 /** Counts the changes saved this session, so a view that reads the page's own data (which is not reactive) follows every change. */
 let edits = $state(0);
 
-/** A publish went out: of everything, or of the parts named, so a part kept back still lists the steps made on it before. */
-function markPublished(parts = null) {
+/** A publish of everything reads the drafts: its line stands over the changes made by now, and a change after this is a step of its own. */
+function publishReads() {
+  lines = { ...lines, going: { over: history.length } };
+  // The lines set aside come back where the newest step changed nothing, and it is then gone.
+  linesAside = { ...linesAside, going: { over: history.length - 1 } };
+}
+
+/** A publish has ended, gone through or not: none is on its way. */
+function publishEnds() {
+  lines = { ...lines, going: null };
+  linesAside = { ...linesAside, going: null };
+}
+
+/** Takes the last publish's line away, since a revert made the site another than the one it stands for. */
+function dropPublishedLine() {
+  lines = linesAside = NO_LINES;
+  stepsTick += 1;
+  scheduleKeep();
+}
+
+/**
+ * A publish went out: of everything, or of the parts named, so a part kept back still lists the steps made on it before.
+ * @param {string[]|null} [parts]
+ * @param {boolean} [whole] Whether nothing that waited stayed behind: the publish then has the line in the list of changes
+ */
+function markPublished(parts = null, whole = !parts) {
   const now = Date.now();
+  if (whole) {
+    const landed = ({ going }) => ({ published: going && { at: now, over: going.over }, going: null });
+    lines = landed(lines);
+    linesAside = landed(linesAside);
+    stepsTick += 1;
+    scheduleKeep();
+  }
   if (!parts) {
     publishedAt = now;
     publishedParts = {};
@@ -175,6 +206,19 @@ let lastHistoryAt = 0;
 /** The redo steps a new step set aside: given back if that step turns out to have changed nothing. */
 let redoAside = null;
 
+const NO_LINES = { published: null, going: null };
+/** The lines in the list of changes (lib/history-model.js lineAfter): the last publish of everything, and the one on its way, which has read the drafts. */
+let lines = NO_LINES;
+/** The lines as they stood when the redo steps were set aside, given back with them. */
+let linesAside = NO_LINES;
+/** Whether the newest step went out in a publish of everything, or is on its way in one, so no later change joins it. */
+const topPublished = () => [lines.published, lines.going].some((line) => line?.over === history.length);
+
+/** The lines after steps were taken out of the history or the redo steps. */
+const linesAfter = (from, gone) => ({ published: lineAfter(lines.published, from, gone), going: lineAfter(lines.going, from, gone) });
+/** Lines after the oldest step dropped off. */
+const linesDropped = (held) => ({ published: lineAfterDrop(held.published), going: lineAfterDrop(held.going) });
+
 /** Counts the undos and redos, so a view that caches page data reads it again after one. */
 let restores = $state(0);
 
@@ -296,7 +340,7 @@ function writeMark(exact = false) {
   const pageHash = contentHash(media.stringify(page));
   const mark = {
     steps: history.length, top: history.at(-1)?.made ?? 0, redo: redoStack.length, redoTop: redoStack.at(-1)?.made ?? 0,
-    pageId, page: pageHash, rest: contentHash(media.stringify(rest)),
+    pageId, page: pageHash, rest: contentHash(media.stringify(rest)), published: lines.published,
     draft: exact ? storedDraftHash(pageId) : pageState.store?.hasDraft() ? pageHash : contentHash(''),
   };
   try {
@@ -328,6 +372,7 @@ async function loadKept() {
     if (!keptHolds(mark, kept, now)) return;
     history.splice(0, history.length, ...kept.history.slice(-HISTORY_LIMIT).map(withId));
     redoStack.splice(0, redoStack.length, ...kept.redoStack.map(withId));
+    lines = { published: mark.published ?? null, going: null };
     stepsTick += 1;
   } finally {
     keptTaken = true;
@@ -409,6 +454,7 @@ function startAnew() {
   history.length = 0;
   redoStack.length = 0;
   redoAside = null;
+  lines = linesAside = NO_LINES;
   lastHistoryKey = null;
   stepsChanged();
 }
@@ -422,7 +468,7 @@ function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
   if (ownStepDepth > 0) key = ownStepNow ??= ownStepKey(key, ownSteps);
   else if (ownNext.delete(key)) key = ownStepKey(key, (ownSteps += 1));
   const now = Date.now();
-  if (joinsLast(lastHistoryKey === null ? null : { key: lastHistoryKey, at: lastHistoryAt }, key, now)) {
+  if (joinsLast(lastHistoryKey === null ? null : { key: lastHistoryKey, at: lastHistoryAt, closed: topPublished() }, key, now)) {
     lastHistoryAt = now;
     // The step's time follows the change it gathers, so the list of steps says when it last grew.
     const top = history.at(-1);
@@ -449,10 +495,17 @@ function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
     // The step before changed nothing: it goes, and the redo it set aside comes back for this step to set aside again.
     history.pop();
     redoStack.splice(0, redoStack.length, ...redoAside);
+    lines = linesAside;
   }
   const view = currentView(caret);
+  linesAside = lines;
+  lines = linesAfter(history.length, redoStack.length);
   history.push(withId({ snap, view, pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId, name: null, setting: pressedSetting(), about }));
-  if (history.length > HISTORY_LIMIT) history.shift();
+  if (history.length > HISTORY_LIMIT) {
+    history.shift();
+    lines = linesDropped(lines);
+    linesAside = linesDropped(linesAside);
+  }
   redoAside = redoStack.splice(0);
   lastHistoryKey = key;
   lastHistoryAt = now;
@@ -624,10 +677,14 @@ function undo(only) {
   let plain = null;
   const nowFor = (pages) => (pages?.length ? snapshot(pages) : (plain ??= snapshot()));
   const top = history.at(-1);
-  if (top && redoAside && top.snap === nowFor(top.pages)) redoStack.splice(0, redoStack.length, ...redoAside);
+  const givenBack = top && redoAside && top.snap === nowFor(top.pages);
+  if (givenBack) redoStack.splice(0, redoStack.length, ...redoAside);
   redoAside = null;
   const passed = emptyTail(history.map((step) => ({ snap: step.snap === nowFor(step.pages) ? '' : step.snap })), '');
   history.splice(history.length - passed, passed);
+  // The lines set aside were taken before the newest step was, so it is not counted out of them.
+  if (givenBack) lines = linesAside;
+  lines = linesAfter(history.length, passed - (givenBack ? 1 : 0));
   if (!history.length) {
     // Only steps that changed nothing were left: they are gone, and the buttons and the list follow.
     stepsChanged();
@@ -741,6 +798,9 @@ export const historyState = {
   goToUnpublished,
   get publishedAt() { return publishedAt; },
   publishedAtOf,
+  publishReads,
+  publishEnds,
+  dropPublishedLine,
   markPublished,
   get edits() { return edits; },
   atNextStep,
@@ -753,7 +813,7 @@ export const historyState = {
   /** The steps as the buttons and the list show them: the history newest first, the redo steps nearest first. */
   get steps() {
     void stepsTick;
-    return { undo: history.map(describe).reverse(), redo: redoStack.map(describe).reverse() };
+    return { undo: history.map(describe).reverse(), redo: redoStack.map(describe).reverse(), published: lines.published };
   },
   goSteps: askSteps,
   loadKept,

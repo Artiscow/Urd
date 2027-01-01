@@ -62,6 +62,7 @@
         if (sha) ed.baseSha = sha;
         else refreshBaseSha();
         ed.revertedSinceLoad = true;
+        ed.dropPublishedLine();
         sayRevert(ta('status.revertDone'), 'busy');
         awaitRevertDeploy();
       } else if (res.status === 409) {

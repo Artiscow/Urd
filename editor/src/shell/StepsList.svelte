@@ -1,5 +1,5 @@
 <script>
-  /* The latest changes, newest first, each row a jump to it, down to the site before the first of them; «Redo everything» and «Discard drafts» at the foot. */
+  /* The latest changes, newest first, each row a jump to it, the last publish of everything a line among them; «Redo everything» and «Discard drafts» at the foot. */
   import { getContext, onDestroy, tick } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
@@ -61,6 +61,7 @@
   <div class="steps-rows"><ScrollArea bind:el={list}><div class="steps-list">
     {#each rows as row (row.id)}
       {@const said = row.step && stepWords(row.step, ed.siteDraft?.pages)}
+      {#if row.published}<MenuDivider>{ta('save.publishedAt', { time: whenDone(row.published, adminLang()) })}</MenuDivider>{/if}
       <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
         data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => press(row)}
         onpointerenter={(e) => light(e, row.step)} onpointerleave={(e) => light(e, null)}>
@@ -95,9 +96,10 @@
     gap: 2px;
   }
 
-  /* A row brought into sight stops clear of the fade at the foot */
+  /* A row brought into sight stops clear of the fade at the foot, and with the line of the last publish in sight over it */
   .steps-list > :global(*) {
     scroll-margin-block-end: 48px;
+    scroll-margin-block-start: 40px;
   }
 
   /* In the phone layout's sheet and the tablet layout's pop-up they have the room there is */

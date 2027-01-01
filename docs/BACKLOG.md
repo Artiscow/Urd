@@ -109,10 +109,7 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
       - [x] The list and its button in the agreed look. DELIVERED 0.7.43.1.22
       - [x] Hovering a change outlines its block or section on the page. DELIVERED 0.7.43.1.23
       - [x] Undo and redo say what they did. DELIVERED 0.7.43.1.24
-      - [ ] The last publish stands as a line in the list, «Published 12:40», between the changes that are live and those that are only drafts. Only a publish of everything gives the line; one with some changes left unticked gives none.
-        Needs: «The list and its button in the agreed look».
-        Drawing: page «The shell», UH1.
-        Done when: the owner publishes everything and then makes two changes, and the list shows the two changes above a «Published» line with its time. At the next publish of everything the line moves, and after a reload it is still there. A publish of some of the changes moves no line. What is built is shown beside UH1 in one picture, and approved.
+      - [x] The last publish stands as a line in the list. DELIVERED 0.7.43.1.25
       - [ ] A saved point: «Keep in browser cache» under the list keeps the drafts as they stand, under a name the owner gives («Before the new theme»). The point is a row in the list to go back to. Going back is a change of its own, «Went back to Before the new theme», so nothing made in between is lost. At most ten points are kept, and they stay when the changes around them are gone.
         Needs: «The list and its button in the agreed look».
         Drawing: page «The shell», UH2 and UH4.
@@ -1485,6 +1482,10 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
 - [ ] **Folding phones**: a folding phone half open with the fold across takes the admin's phone layout, read from the viewport's segments. Needs: the gate of the Viewport Segments API on the watch list. [Full text](backlog/after-v1.0.md#folding-phones)
 
 ## Bugs, (bad) functions and stuff that needs fixing
+- [ ] **An edit made while a publish is on its way is counted as published** (found 1 January 2027, while the step «The last publish stands as a line in the list» was built): the owner presses «Publish now» and changes a word on the open page before the publish has gone through. The change is not in what was sent, but the admin counts the page as published with it: «Publish» shows nothing waiting, and visitors never see the change until the page is edited again. Where another page is opened before the publish has gone through, the change is lost altogether.
+  Exists today: the publish, which reads the page's draft before it sends (`publishOnce` in `editor/src/state/publish.svelte.js`), and takes the page as it stands after the answer as what is live, and deletes the stored draft of each page it sent, also one changed since.
+  Needs: nothing first.
+  Done when: with a slow answer, a word changed on the open page after «Publish now» is pressed still waits in the Publish menu when the publish has gone through, also with another page opened in between, and goes out with the next one; and a test holds it.
 - [ ] **The page jumps to the top for a moment when a change is undone** (found 1 January 2027, while the step «Undo and redo say what they did» was tried in a browser): the owner stands far down a page and presses Ctrl+Z. The page stands at its top for about a twentieth of a second and then goes back to where it was, which can be seen as a flicker.
   Exists today: the whole page drawn again at an undo (`renderPage` in `render.js`), which empties it first, so that the window has nothing to scroll in; and the scroll position put back two frames later (`keepScroll` in `urd.js`).
   Needs: nothing first.

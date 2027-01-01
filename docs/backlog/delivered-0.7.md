@@ -227,6 +227,10 @@ Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list si
   Drawing: page «The shell», UH3 and UH4.
   Done when: the owner moves a block, scrolls away and presses Ctrl+Z, and the page scrolls back to the block, outlined, while the line says «Undone: Moved Hero»; «Redo» on the line moves it again. Going back four changes in the list says «Undone: 4 changes», and «Redo» brings back all four. Undoing a change of the theme outlines nothing. With less motion chosen the page goes to the block at once. What is built is shown beside UH3 in one picture, and approved.
 
+- [x] The last publish stands as a line in the list (the undo history said and shown). DELIVERED 0.7.43.1.25 (1 January 2027): «Published 12:40», between the changes that are live and those that are only drafts. Only a publish of everything gives the line; one with some changes left unticked gives none.
+  Drawing: page «The shell», UH1.
+  Done when: the owner publishes everything and then makes two changes, and the list shows the two changes above a «Published» line with its time. At the next publish of everything the line moves, and after a reload it is still there. A publish of some of the changes moves no line. What is built is shown beside UH1 in one picture, and approved.
+
 - [x] A complete «Strip under the top bar» preset WEIGHED 3 December 2026 and not taken (0.7.43.6.2): the admin designs are retired, one admin standing in their place (ADR-0030). The original: «A complete "Strip under the top bar" preset».
 
 - [x] Publishing many files at once may fail on Cloudflare's free plan DELIVERED 0.7.43.1.4 (5 December 2026) (found 28 November 2026 in the map round, read in the code, not yet seen live): `commitFiles` in `template/functions/_lib/github.js` sends one request to GitHub per changed file, the commit function takes up to 200 files, and a Pages Function on the free plan may make at most 50 subrequests, so a publish of more than about 42 changed files would stop with «Too many subrequests», as the updater did before its batching.

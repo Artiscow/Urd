@@ -6,6 +6,22 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.25 - The last publish stands as a line in the list, and a clearer template README - 1 January 2027
+
+- The list «Latest changes» did not show which changes were live. «Published 12:40» stands as a line between those that are live and those that are only drafts, and it is still there after a reload (`publishReads` and `markPublished` in `history.svelte.js`, `stepRows` in `history-model.js`).
+- Only a publish of everything moves the line. One with changes left unticked does not, nor one where the redirects or a page that waited had to stay behind (`pagesWait` in `publish.svelte.js`).
+- Typing on in the same text after a publish of everything joined the change that had gone out. It is a change of its own, over the line (`joinsLast`).
+- The UI kit's divider in a menu can have words in the middle of it (`MenuDivider.svelte`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+- The template's README did not say that Urd is not ready for everyday use, and was written for readers who know how a site is built. In English, bokmål and Turkish it says so at the top, and tells in plain words how a site is started, tried on one's own computer and updated, and which files are the owner's (`template/README.md`, `template/readme/`).
+- BACKLOG has a new bug: an edit made while a publish is on its way is counted as published.
+- The independent review before the commit found these:
+  - The line was missing, or stood over the wrong change, where the newest change had changed nothing and another was made or undone while the publish was on its way. It counts without the change that changed nothing (`publishReads`).
+  - After a publish that failed or was cancelled, typing on in the same text was a change of its own. It joins the same change (`topPublished`, `publishEnds`).
+  - A page once published hidden, its draft then discarded, kept every later publish from giving a line. Only a page that waits does, and one whose draft cannot be read is among them.
+  - In a long list the line could be just out of sight over the change brought into view. It is in sight too (`StepsList.svelte`).
+  - After «Undo last publish» the line still stood, over changes that were no longer live. It goes (`dropPublishedLine`).
+
 ### 0.7.43.1.24 - Undo and redo say what they did, and show it - 1 January 2027
 
 - After an undo or a redo the line at the foot of the page said «Undone» or «Redone» alone. It names the change, as «Undone: Moved Hero», and has a button that takes it back: «Redo», or «Undo» after a redo. Several changes gone back at once in the list are counted, as «Undone: 4 changes», and the button takes them all (`passedWords` in `step-words.js`, `tellSteps` in `history.svelte.js`).

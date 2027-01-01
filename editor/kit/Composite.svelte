@@ -148,6 +148,7 @@
 
 <Piece name="Divider in a menu" from="lib/kit/MenuDivider.svelte">
   <State name="Between two groups of rows"><MenuRow icon={ICONS.copy}>Duplicate</MenuRow><MenuDivider /><MenuRow icon={ICONS.gear}>Settings</MenuRow></State>
+  <State name="With words in it"><MenuRow icon={ICONS.fit} end="12:09">Moved Hero</MenuRow><MenuDivider>Published 12:02</MenuDivider><MenuRow icon={ICONS.plus} end="11:58">Added Kontakt</MenuRow></State>
 </Piece>
 
 <Piece name="Removal in a menu" from="lib/kit/RemoveRow.svelte">

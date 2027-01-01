@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './_svelte-loader.mjs';
 
-const { joinsLast, emptyTail, stepKind, stepRows, walkSteps, heldPages, stepTyped, stepPage, keptHolds, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
+const { joinsLast, emptyTail, stepKind, stepRows, walkSteps, heldPages, stepTyped, stepPage, keptHolds, lineAfterDrop, lineAfter, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
 import { engineImport } from './_engine.mjs';
 const dict = (await engineImport('locales/admin/en-GB.js')).default.strings;
 const { ICONS } = await import('../editor/src/lib/icons.js');
@@ -29,6 +29,34 @@ test('joinsLast: an action is one step each however fast they come', () => {
   for (const key of ['delete-block', 'add-block', 'add-section', 'delete-section', 'move-block', 'pages', 'collections', 'templates', 'faq-item', 'gallery-add', 'discard']) {
     assert.equal(joinsLast({ key, at: 1000 }, key, 1001), false, key);
   }
+});
+
+test('joinsLast: a change after a publish of everything is a step of its own, and a change\'s own following part still joins it', () => {
+  assert.equal(joinsLast({ key: 'edit:blk-1', at: 0, closed: true }, 'edit:blk-1', 1), false, 'typing on after the publish');
+  assert.equal(joinsLast({ key: 'nav', at: 1000, closed: true }, 'nav', 1001), false);
+  assert.equal(joinsLast({ key: 'phone-layout', at: 1000, closed: true }, 'phone-layout:then', 1001), true);
+});
+
+test('stepRows: the line of the last publish stands right over the change the site stood on, undone changes over it', () => {
+  const steps = { undo: [{ key: 'b' }, { key: 'a' }], redo: [{ key: 'c' }] };
+  const lined = (published) => stepRows({ ...steps, published }).map((row) => [row.step?.key ?? 'start', row.published]);
+  assert.deepEqual(lined({ at: 7, over: 2 }), [['c', 0], ['b', 7], ['a', 0], ['start', 0]]);
+  assert.deepEqual(lined({ at: 7, over: 3 }), [['c', 7], ['b', 0], ['a', 0], ['start', 0]], 'the change it stands over is undone');
+  assert.deepEqual(lined({ at: 7, over: 0 }), [['c', 0], ['b', 0], ['a', 0], ['start', 7]], 'nothing in the list went out');
+  assert.ok(lined(null).every(([, at]) => at === 0));
+  assert.deepEqual(stepRows({ undo: [], redo: [], published: { at: 7, over: 0 } }), [], 'an empty list has no line');
+});
+
+test('lineAfter and lineAfterDrop: a line stands over the nearest step left, and goes once the list begins after it', () => {
+  const line = { at: 7, over: 3 };
+  assert.deepEqual(lineAfter(line, 3, 2), line, 'steps over it');
+  assert.deepEqual(lineAfter(line, 2, 1), { at: 7, over: 2 }, 'the step it stood over');
+  assert.deepEqual(lineAfter(line, 1, 5), { at: 7, over: 1 }, 'that step and more on both sides');
+  assert.deepEqual(lineAfter(line, 0, 1), { at: 7, over: 2 }, 'a step far under it');
+  assert.equal(lineAfter(null, 0, 1), null);
+  assert.deepEqual(lineAfterDrop({ at: 7, over: 1 }), { at: 7, over: 0 }, 'the list begins at the publish');
+  assert.equal(lineAfterDrop({ at: 7, over: 0 }), null);
+  assert.equal(lineAfterDrop(null), null);
 });
 
 test('emptyTail: the steps at the end that hold the state now, and none when the last step changed something', () => {

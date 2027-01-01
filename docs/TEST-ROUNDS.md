@@ -2,6 +2,31 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.25): The last publish stands as a line in the list, and a clearer template README
+
+On the published site, on a computer:
+
+- [ ] Change two blocks, publish everything and open «Latest changes»: «Published» with the time stands as a line over the two changes
+- [ ] Change two more blocks: they stand over the line, and the two that are live under it
+- [ ] Reload the admin: the line is where it was
+- [ ] Publish everything again: the line has moved to the top, with the new time, and there is only one
+- [ ] Change two pages, untick one of them and publish: the line does not move
+- [ ] Write in a text, publish, and write on in the same text: the new words are a change of their own over the line
+- [ ] Undo back past the line and redo again: the line stands between the same changes all the time
+- [ ] Undo everything, publish, and open the list: the line stands right over «Before these changes»
+- [ ] Move a block into another order on the computer without looking at it in the phone view, so that «Before you publish» comes up. Then write in a text, press «Publish now» and «Cancel», and write on in the text: it is still one change, and there is no new line
+- [ ] Undo the last publish in History: when the admin has reloaded, no «Published» line stands in the list
+- [ ] Publish with more than eleven changes in the list: the line scrolls with the rows and can be read in a light and a dark colour theme
+
+On a phone and a tablet:
+
+- [ ] «More», «Latest changes» after a publish: the line stands between the rows, with its time
+
+The template's README, in `urd-template` on GitHub after the next release:
+
+- [ ] Read it in English, bokmål and Turkish: the notice that Urd is under development stands at the top, the links between the languages work, and each link leads to a page in the same language, or says that it is in English
+- [ ] Follow «Try it on your own computer»: the site and the editor open at the two addresses
+
 ### Test batch (0.7.43.1.24): Undo and redo say what they did, and show it
 
 On a computer:

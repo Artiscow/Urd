@@ -17,14 +17,14 @@ const TIME_JOINED_PREFIX = ['section-divider-', 'sticky-group:', 'sticky-dock:',
 
 /**
  * Whether a change joins the step before it: the same `edit:`, `grid:` or own-step key at any pause, the same panel setting's key within MERGE_MS.
- * @param {{key: string, at: number}|null} last The step the history ended on, and when it last grew
+ * @param {{key: string, at: number, closed?: boolean}|null} last The step the history ended on, when it last grew, and whether it went out in a publish, which only its own part joins
  * @param {string} key The change's key
  * @param {number} now The time of the change, in ms
  */
 export function joinsLast(last, key, now) {
   // A change that follows another as part of it (`<key>:then`: a preset's heights, measured once it stands drawn) joins it shortly after.
   if (last && key === `${last.key}:then`) return now - last.at < FOLLOW_MS;
-  if (!last || last.key !== key) return false;
+  if (!last || last.closed || last.key !== key) return false;
   if (key.startsWith('edit:') || key.startsWith('grid:') || OWN_STEP.test(key)) return true;
   if (!TIME_JOINED.has(key) && !TIME_JOINED_PREFIX.some((prefix) => key.startsWith(prefix))) return false;
   return now - last.at < MERGE_MS;
@@ -91,16 +91,30 @@ export function emptyTail(steps, now) {
 }
 
 /**
- * The rows of the list of changes, the newest first and the site before the first of them last; none where nothing was changed.
- * @param {{undo: Array<object>, redo: Array<object>}} steps The steps done, the newest first, and those undone, the nearest first
- * @returns {Array<{id: number, step: object|null, undone: boolean, now: boolean, way: 'back'|'forward', count: number}>} `id` counts from the oldest, so a row is the same as it is undone and redone; `now` is the one the site stands on, and `way` and `count` lead to any other
+ * A line in the list of changes after steps were taken out from under it or over it; it stands over the nearest step left.
+ * @param {{over: number}|null} line `over`: how many steps, done and undone, lie under the line
+ * @param {number} from How many steps lie under the first one taken out
+ * @param {number} gone How many were taken out
  */
-export function stepRows({ undo, redo }) {
+export function lineAfter(line, from, gone) {
+  if (!line || line.over <= from) return line;
+  return { ...line, over: Math.max(from, line.over - gone) };
+}
+
+/** A line after the oldest step dropped off: gone once the list begins after it, since the changes before the list are then not all published. */
+export const lineAfterDrop = (line) => (line?.over ? { ...line, over: line.over - 1 } : null);
+
+/**
+ * The rows of the list of changes, the newest first and the site before the first of them last; none where nothing was changed.
+ * @param {{undo: Array<object>, redo: Array<object>, published?: {at: number, over: number}|null}} steps The steps done, the newest first, those undone, the nearest first, and the line of the last publish
+ * @returns {Array<{id: number, step: object|null, undone: boolean, now: boolean, way: 'back'|'forward', count: number, published: number}>} `id` counts from the oldest, so a row is the same as it is undone and redone; `published`: when the publish whose line stands over the row was made, or 0
+ */
+export function stepRows({ undo, redo, published = null }) {
   const done = undo.length;
   if (!done && !redo.length) return [];
   const ahead = redo.map((step, i) => ({ id: done + i + 1, step, undone: true, now: false, way: 'forward', count: i + 1 }));
   const behind = [...undo, null].map((step, i) => ({ id: done - i, step, undone: false, now: i === 0, way: 'back', count: i }));
-  return [...ahead.reverse(), ...behind];
+  return [...ahead.reverse(), ...behind].map((row) => ({ ...row, published: published?.over === row.id ? published.at : 0 }));
 }
 
 /** Whether a step was typing: its own mark, or for a step kept by an older session, its view's caret. */
