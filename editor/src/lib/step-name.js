@@ -20,7 +20,7 @@ const SITE_PARTS = new Set(['nav', 'footer', 'theme', 'site', 'legal']);
 /** The drafts each kind of step is found in; a kind left out is named without them. */
 const DRAFTS = { collections: ['collectionsIndex', 'collections'], templates: ['templatesIndex', 'templates'], plugins: ['plugins'], redirects: ['redirects'], pages: ['site'], pageSettings: ['site'] };
 const PAGE_DRAFTS = ['page', 'site'];
-const NO_DRAFTS = new Set([...SITE_PARTS, 'discard', 'useSaved', 'otherTab']);
+const NO_DRAFTS = new Set([...SITE_PARTS, 'discard', 'useSaved', 'otherTab', 'point']);
 
 const kindOf = (step) => stepKind(step.key, { typed: step.typed }).labelKey.slice('history.step.'.length);
 
@@ -225,13 +225,14 @@ function listStep(of, was, is, nameIn) {
 
 /**
  * What a step changed, as parts; null where that is not found, and the step is told by its kind (stepKind).
- * @param {{ key: string, typed?: boolean, view?: object, pageId?: string|null, setting?: string|null, about?: string[] }} step `setting` is the name of the setting pressed, `about` the ids the change was made to
+ * @param {{ key: string, typed?: boolean, view?: object, pageId?: string|null, setting?: string|null, about?: string[], name?: StepName|null }} step `setting` is the name of the setting pressed, `about` the ids the change was made to, `name` the one it has
  * @param {object} before The drafts before the step, those draftsFor names
  * @param {object} after The same drafts after it
  * @returns {StepName|null}
  */
 export function stepName(step, before, after) {
   const kind = kindOf(step);
+  if (kind === 'point') return step.name ?? null;
   if (['discard', 'useSaved', 'otherTab'].includes(kind)) return null;
   if (SITE_PARTS.has(kind)) return step.setting ? { act: 'part', part: kind, setting: step.setting } : null;
   if (draftsFor(step).some((draft) => !before?.[draft] || !after?.[draft])) return null;

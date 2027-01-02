@@ -2,6 +2,28 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.26): Saved points in the list of changes
+
+In the admin, on a computer:
+
+- [ ] Change something, open «Latest changes» and press «Keep in browser cache»: a field holds the day and the time, marked, with «Kept in this browser's cache» under it. Type «Before the new theme» and press Enter: the point stands in the list, over the changes you had made
+- [ ] Change the theme and delete a block, and press the point: the site is as it was, and «Went back to Before the new theme» stands at the top of the list. Press «Undo» on the line at the foot of the page: the new theme is back, and the block is gone again
+- [ ] Press the point twice: the second time a line says that nothing has changed since
+- [ ] Press «Keep in browser cache», type a name and press somewhere else on the page: the point is kept. Do it again and press Escape, and then the cross: no point is kept
+- [ ] Type a name and press another row in the list: the point is kept, and the site goes to the row you pressed
+- [ ] Type a name another point has: «You have a point with this name» stands under the field, and Enter does nothing
+- [ ] The three dots on a point, «Rename»: a press elsewhere keeps the new name. Escape leaves the old one, and the list stays open
+- [ ] The three dots, «Delete»: it turns to «Delete point», and the second press deletes the point. The changes stay as they were
+- [ ] Keep a point while one page is open, open another page, change it and press the point: both pages are as they were
+- [ ] Reload the admin, and open it in another tab: the points are in both
+- [ ] Keep ten points: the button waits, and the line under it says to delete one
+- [ ] On the published site: keep a point, change a page and publish it, and press the point: the page comes back as a draft, as it was before, and visitors see no change until you publish
+
+On a phone and a tablet, under «More» and «Latest changes»:
+
+- [ ] Keep a point by typing a name and tapping elsewhere in the list. Rename it and delete it
+- [ ] Press a point: the site is as it was, and the line at the foot of the page has «Undo»
+
 ### Test batch (0.7.43.2.5): A part of a block takes the column
 
 In the admin, on a page with a ribbon and a calendar:

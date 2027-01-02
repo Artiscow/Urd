@@ -71,6 +71,11 @@ export function whenDone(at, lang, now = Date.now()) {
   return dated ?? (days === 0 ? clock : `${day} ${clock}`);
 }
 
+/** A moment as a name: its day with the month in words, and the clock, as «1 January 12:47». */
+export function dayAndClock(at, lang) {
+  return [{ day: 'numeric', month: 'long' }, { hour: '2-digit', minute: '2-digit' }].map((opts) => make(Intl.DateTimeFormat, lang, opts).format(at)).join(' ');
+}
+
 /** How many days ago a day is still told in days. */
 const DAYS_TOLD = 7;
 

@@ -34,6 +34,7 @@ import { refusedPageFieldLine } from '../lib/page-settings.js';
 import { toHostFile, readableFrom, redirectIssues } from '../lib/redirects-model.js';
 import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
+import { savedPointsState } from './saved-points.svelte.js';
 import { updaterState } from './updater.svelte.js';
 import { pageFills } from '../lib/fill-in.js';
 import { hasSellerDetails } from '../lib/site-seed.js';
@@ -830,6 +831,8 @@ async function publishOnce({ parts = null } = {}) {
 
   // A file named by its content (a PDF a page and the footer both link to) may be gathered from several drafts: it is sent once, the last copy as git would keep it.
   let sent = [...new Map(files.map((file) => [file.path, file])).values()];
+  // A saved point holds the pages this publish changes as they are before it.
+  const pagesBefore = await savedPointsState.pagesBefore([...[...sentPages.values()].map(({ entry }) => entry), ...removed]);
   let res = null;
   try {
     // More pictures than the commit's call takes go ahead in batches, each coming back as its blob with the receipt the commit takes it by.
@@ -876,6 +879,7 @@ async function publishOnce({ parts = null } = {}) {
       ...[...sentCollections].map(([id, out]) => [`urd-draft-collection-${id}`, out]),
       ...[...sentTemplates].map(([id, out]) => [`urd-draft-template-${id}`, out]),
     ].filter(([, out]) => out).map(([key, out]) => [key, JSON.stringify(out)]));
+    savedPointsState.pointsPublished({ sha, pages: pagesBefore, paths, moves: pendingMoves }).catch((err) => console.error('Urd: the saved points did not follow the publish', err));
     updaterState.publishedAs(sha, [...new Set([...storedDrafts(), ...heldStores().map((store) => store.key)])].filter((key) => !went.has(key)), [...went], new Map([...texts].map(([key, text]) => [key, contentHash(text)])));
     setMoves([]);
     for (const key of draftKeys) sendOff(key, texts.get(key));
@@ -998,6 +1002,7 @@ const goingWords = $derived.by(() => {
 /** What the other parts read and write through. */
 export const publishState = {
   get lastPublishAt() { return lastPublishAt; },
+  get pendingMoves() { return pendingMoves; },
   materializeField,
   materializeEntryImages,
   materializeBackground,

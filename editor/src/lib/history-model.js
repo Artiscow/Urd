@@ -55,6 +55,7 @@ export function stepKind(key, { typed = false } = {}) {
   if (k === 'discard') return kind('discard', 'restore', false);
   if (k.startsWith(OTHER_TAB)) return kind('otherTab', 'stack', false);
   if (k === 'use-saved') return kind('useSaved', 'save', false);
+  if (k.startsWith('point:')) return kind('point', 'bookmark', false);
   if (k.startsWith('page-meta:') || k === 'edit:page-noindex') return kind('pageSettings', 'gear', true);
   if (k === 'pages') return kind('pages', 'panel_pages', false);
   if (k === 'nav' || k.startsWith('nav-') || k.startsWith('edit:nav-')) return kind('nav', 'panel_nav', false);

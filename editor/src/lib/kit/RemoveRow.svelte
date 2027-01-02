@@ -1,5 +1,5 @@
 <script>
-  /* The removal last in a menu, on its red. With a `warning` the first press opens it over the row, which turns bright and names what goes (`sure`). */
+  /* The removal last in a menu, on its red. Where `sure` names what goes, the first press turns it bright with those words, a `warning` over it. */
   import { getContext } from 'svelte';
   import { ICONS } from '../icons.js';
   import MenuRow from './MenuRow.svelte';
@@ -8,7 +8,7 @@
   let armed = $state(false);
 
   function press() {
-    if (warning && !armed) {
+    if ((warning || sure !== label) && !armed) {
       armed = true;
       return;
     }
@@ -17,7 +17,7 @@
   }
 </script>
 
-{#if armed}<p class="kit remove-warning" role="alert">{@html ICONS.warn}<span>{#if typeof warning === 'function'}{@render warning()}{:else}{warning}{/if}</span></p>{/if}
+{#if armed && warning}<p class="kit remove-warning" role="alert">{@html ICONS.warn}<span>{#if typeof warning === 'function'}{@render warning()}{:else}{warning}{/if}</span></p>{/if}
 <MenuRow danger stays {armed} {keys} icon={ICONS.bin} onclick={press}>{armed ? sure : label}</MenuRow>
 
 <style>

@@ -50,6 +50,12 @@ function rewritten(doc, byPath) {
   return changed ? out : null;
 }
 
+/** The moves by the root path each file had, in lower case. */
+const pathsOf = (moves) => new Map(moves.map((m) => [`/${m.from}`.toLowerCase(), `/${m.to}`]));
+
+/** A document with its references to the files moved led to where they lie now. */
+export const withMoves = (doc, moves) => (moves.length ? rewritten(doc, pathsOf(moves)) : null) ?? doc;
+
 /** The root files a document refers to, by their lower-cased paths. */
 function referenced(doc) {
   const found = new Set();
@@ -73,7 +79,7 @@ function referenced(doc) {
 export function tidyMedia(docs, files, { room = TIDY_ROOM } = {}) {
   const all = rootMediaFiles(files);
   const moves = all.slice(0, Math.max(0, room));
-  const byPath = new Map(moves.map((m) => [`/${m.from}`.toLowerCase(), `/${m.to}`]));
+  const byPath = pathsOf(moves);
   const list = (entries) => (entries ?? []).map(([id, doc]) => [id, rewritten(doc, byPath)]).filter(([, doc]) => doc);
   return {
     moves,

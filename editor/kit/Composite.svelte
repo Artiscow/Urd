@@ -83,6 +83,15 @@
       </Menu>
     </Row>
   </State>
+  <State name="A removal that asks for a second press, and has nothing to warn of">
+    <Row label="Before the new theme" onpress={nothing}>
+      <Menu label="Before the new theme" end>
+        {#snippet trigger(press)}{@render kebab(press, 'More for Before the new theme')}{/snippet}
+        <MenuRow icon={ICONS.pencil}>Rename</MenuRow>
+        <RemoveRow label="Delete" sure="Delete point" onremove={nothing} />
+      </Menu>
+    </Row>
+  </State>
   <State name="Over the page, from a right-click">
     <Menu label="Button" width={230} overPage>
       {#snippet trigger(press)}<Button {...press}>Button</Button>{/snippet}

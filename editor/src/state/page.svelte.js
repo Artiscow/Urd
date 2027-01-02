@@ -2229,6 +2229,7 @@ export const pageState = {
   readPageDraft,
   readPageToUse,
   readPageFile,
+  sayUnreadable,
   readPagePublished,
   checkoutPage,
   openPageWith,

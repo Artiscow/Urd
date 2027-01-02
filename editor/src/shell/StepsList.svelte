@@ -1,5 +1,5 @@
 <script>
-  /* The latest changes, newest first, each row a jump to it, the last publish of everything a line among them; «Redo everything» and «Discard drafts» at the foot. */
+  /* The latest changes, newest first, each row a jump to it, the last publish a line and the saved points rows among them, and the buttons at the foot. */
   import { getContext, onDestroy, tick } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
@@ -7,14 +7,20 @@
   import { whenDone } from '../lib/time-ago.js';
   import { stepWords } from '../lib/step-words.js';
   import { stepRows } from '../lib/history-model.js';
+  import { rowsWithPoints, POINT_LIMIT } from '../lib/saved-points.js';
   import Button from '../lib/kit/Button.svelte';
   import MenuDivider from '../lib/kit/MenuDivider.svelte';
   import MenuRow from '../lib/kit/MenuRow.svelte';
   import ScrollArea from '../lib/kit/ScrollArea.svelte';
+  import PointName from './PointName.svelte';
+  import PointRow from './PointRow.svelte';
 
   const ed = getContext('urd-editor');
   const steps = $derived(ed.steps);
-  const rows = $derived(stepRows(steps));
+  const changes = $derived(stepRows(steps));
+  const rows = $derived(rowsWithPoints(changes, ed.savedPoints, [...[...steps.undo].reverse(), ...steps.redo].map((step) => step.made)));
+  // Another tab may have kept or deleted some.
+  void ed.loadPoints();
   const TIPS = { back: 'tip.stepBack', forward: 'tip.stepForward' };
 
   /** When a change was made: «just now» under a minute, then its clock, and its day before today. */
@@ -55,27 +61,62 @@
     await Promise.allSettled(list?.closest('.sheet')?.getAnimations().map((motion) => motion.finished) ?? []);
     keepInSight();
   }
+
+  /** The name a new point is offered, while its field stands in the place of its button. */
+  let naming = $state(null);
+  let foot = $state(null);
+  const keepButton = () => foot?.querySelector('[data-keep]:enabled');
+  /** `away` leaves the focus where a press elsewhere put it. */
+  async function keepPoint(name, away = false) {
+    const id = await ed.keepPoint(name);
+    // The name was given in another tab meanwhile: the field stands and says so.
+    if (!id && !ed.pointsFull && !away) return;
+    naming = null;
+    if (away) return;
+    await tick();
+    (id ? list?.querySelector(`[data-point="${id}"] button`) : keepButton())?.focus();
+  }
+  async function leaveName(away = false) {
+    naming = null;
+    if (away) return;
+    await tick();
+    keepButton()?.focus();
+  }
+  async function deletePoint({ id }) {
+    await ed.deletePoint(id);
+    await tick();
+    (nowRow() ?? keepButton())?.focus();
+  }
 </script>
 
+{#if !changes.length}<p class="steps-none">{ta(ed.dirty ? 'history.noneKept' : 'history.none')}</p>{/if}
 {#if rows.length}
   <div class="steps-rows"><ScrollArea bind:el={list}><div class="steps-list">
     {#each rows as row (row.id)}
       {@const said = row.step && stepWords(row.step, ed.siteDraft?.pages)}
       {#if row.published}<MenuDivider>{ta('save.publishedAt', { time: whenDone(row.published, adminLang()) })}</MenuDivider>{/if}
-      <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
-        data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => press(row)}
-        onpointerenter={(e) => light(e, row.step)} onpointerleave={(e) => light(e, null)}>
-        <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
-      </MenuRow>
+      {#if row.point}
+        <div data-point={row.id}><PointRow point={row.point} end={when(row.point.at)} ondelete={deletePoint} /></div>
+      {:else}
+        <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
+          data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => press(row)}
+          onpointerenter={(e) => light(e, row.step)} onpointerleave={(e) => light(e, null)}>
+          <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
+        </MenuRow>
+      {/if}
     {/each}
   </div></ScrollArea></div>
-{:else}
-  <p class="steps-none">{ta(ed.dirty ? 'history.noneKept' : 'history.none')}</p>
 {/if}
 <MenuDivider />
-<div class="steps-foot">
+<div class="steps-foot" bind:this={foot}>
   {#if redoCount || discardOnTop}
     <Button icon={ICONS.redo} data-tip={ta('tip.redoAll')} onclick={redoAll}>{ta('ui.redoAll')}</Button>
+  {/if}
+  {#if naming !== null}
+    <PointName value={naming} where={ta('points.where')} onkeep={keepPoint} onclose={leaveName} />
+  {:else}
+    <Button data-keep icon={ICONS.bookmark} disabled={ed.pointsFull} aria-describedby={ed.pointsFull ? 'points-full' : undefined} onclick={() => (naming = ed.pointName())}>{ta('points.keep')}</Button>
+    {#if ed.pointsFull}<p class="steps-none" id="points-full">{ta('points.full', { n: String(POINT_LIMIT) })}</p>{/if}
   {/if}
   <Button kind="danger" icon={ICONS.restore} disabled={!ed.dirty} onclick={() => ed.askDiscard()}>{ta('ui.discard')}</Button>
 </div>
@@ -121,6 +162,7 @@
   .steps-none {
     margin: 0;
     padding: 4px 8px;
+    white-space: normal;
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
@@ -130,6 +172,7 @@
   .steps-foot {
     display: grid;
     flex: none;
+    grid-template-columns: minmax(0, 1fr);
     gap: 6px;
   }
 </style>

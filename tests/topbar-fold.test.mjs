@@ -70,7 +70,7 @@ test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the dr
 test('in the latest changes only the rows scroll, a long name wraps, and the one the site stands on is clear of the fade', () => {
   const src = (name) => readFileSync(new URL(`../editor/src/${name}.svelte`, import.meta.url), 'utf-8');
   const list = src('shell/StepsList');
-  assert.match(list, /<div class="steps-rows"><ScrollArea bind:el=\{list\}>[\s\S]*<\/ScrollArea><\/div>[\s\S]*<MenuDivider \/>\s*<div class="steps-foot">/, 'the buttons stand outside what scrolls');
+  assert.match(list, /<div class="steps-rows"><ScrollArea bind:el=\{list\}>[\s\S]*<\/ScrollArea><\/div>[\s\S]*<MenuDivider \/>\s*<div class="steps-foot"[^>]*>/, 'the buttons stand outside what scrolls');
   assert.match(list, /\.steps-rows \{[^}]*flex: 0 1 auto;[^}]*min-height: 4rem;[^}]*max-height: min\(24rem, /);
   assert.match(list, /\.step-words \{[^}]*white-space: normal;/, 'the top bar holds its own words on one line');
   const fade = src('lib/kit/ScrollArea').match(/--urd-fade: (\d+px)/)[1];

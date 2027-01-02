@@ -52,6 +52,7 @@
     try {
       // A sign-in falling due is renewed first, so its planned renewal does not end it in the middle of the revert's calls.
       await ed.renewIfDue();
+      const pointsReverted = await ed.beforeRevert(last.sha);
       const res = await fetch('/api/github/revert', {
         method: 'POST',
         headers: { 'content-type': 'application/json' },
@@ -63,6 +64,7 @@
         else refreshBaseSha();
         ed.revertedSinceLoad = true;
         ed.dropPublishedLine();
+        pointsReverted().catch((err) => console.error('Urd: the saved points did not follow the undo', err));
         sayRevert(ta('status.revertDone'), 'busy');
         awaitRevertDeploy();
       } else if (res.status === 409) {

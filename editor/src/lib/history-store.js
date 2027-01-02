@@ -3,7 +3,7 @@
  */
 
 const DB_NAME = 'urd-editor';
-const STORE = 'history';
+export const STORE = 'history';
 const INDEX = 'index';
 /** The one record the history was kept in before it was kept by step. */
 const LEGACY = 'session';
@@ -16,10 +16,10 @@ let written = null;
 /** The keeps, one after another. */
 let keeping = Promise.resolve();
 
-/** The database, opened once; null where IndexedDB is not to be had. */
+/** The database, opened once; null where IndexedDB is not to be had, and tried again the next time. */
 let opening = null;
 
-function open() {
+export function openKept() {
   if (opening) return opening;
   opening = new Promise((resolve) => {
     try {
@@ -32,6 +32,7 @@ function open() {
       resolve(null);
     }
   });
+  void opening.then((db) => { if (!db) opening = null; });
   return opening;
 }
 
@@ -48,7 +49,7 @@ async function heldIn(store) {
 }
 
 /** A request's result, or null when it fails. */
-const result = (request) => new Promise((resolve) => {
+export const result = (request) => new Promise((resolve) => {
   request.onsuccess = () => resolve(request.result ?? null);
   request.onerror = () => resolve(null);
 });
@@ -59,7 +60,7 @@ const result = (request) => new Promise((resolve) => {
  * @returns {Promise<{history: object[], redoStack: object[]}|null>}
  */
 export async function readKept(media) {
-  const db = await open();
+  const db = await openKept();
   if (!db) return null;
   try {
     const store = db.transaction(STORE, 'readonly').objectStore(STORE);
@@ -96,7 +97,7 @@ export function writeKept(kept, media) {
 }
 
 async function write({ history, redoStack, rewritten = new Set() }, media) {
-  const db = await open();
+  const db = await openKept();
   if (!db) return;
   try {
     written ??= await heldIn(db.transaction(STORE, 'readonly').objectStore(STORE));

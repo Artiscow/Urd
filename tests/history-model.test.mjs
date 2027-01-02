@@ -241,7 +241,7 @@ test('an undo puts back the collections, the templates, the plugins and the redi
 
 test('a step holds the collections and the templates only once all their stores are filled, and an undo leaves them alone where it holds none', () => {
   const history = editorFile('state/history.svelte.js');
-  const state = history.split('function stateObject() {')[1].split('\n}\n')[0];
+  const state = history.split('function stateWith(page) {')[1].split('\n}\n')[0];
   assert.match(state, /collectionsIndex: collectionsState\.collectionsReady \? collectionsState\.collectionsIndexStore\.data : null,/);
   assert.match(state, /collections: collectionsState\.collectionsReady\s*\?[^:]*\s*: \{\},/);
   assert.match(state, /templatesIndex: templatesState\.templatesReady \? templatesState\.templatesIndexStore\.data : null,/);

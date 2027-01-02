@@ -30,6 +30,7 @@ import { siteState } from './site.svelte.js';
 import { stepShownState } from './step-shown.svelte.js';
 import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
+import { savedPointsState } from './saved-points.svelte.js';
 import { updaterState } from './updater.svelte.js';
 
 let dirty = $state(false);
@@ -292,7 +293,7 @@ function nameTop() {
     const now = stateObject();
     after = JSON.parse(media.stringify(Object.fromEntries(wanted.map((draft) => [draft, now[draft]]))));
   }
-  const name = stepName({ key: top.key, view: top.view, setting: top.setting, about: top.about, typed: stepTyped(top), pageId: page }, topBefore.state, after);
+  const name = stepName({ key: top.key, view: top.view, setting: top.setting, about: top.about, typed: stepTyped(top), pageId: page, name: top.name }, topBefore.state, after);
   if (name?.of === 'plugin') name.name = pluginsState.pluginInfo[name.name]?.name ?? name.name;
   // A plugin's block without words goes by the plugin's name for it.
   const label = name?.type && pluginsState.pluginBlocks.find((block) => block.type === name.type)?.label;
@@ -343,8 +344,8 @@ function keep() {
   keepTimer = 0;
   writeKept({ history, redoStack, rewritten }, media);
   rewritten = new Set();
-  // The pictures no step holds any longer are let go; the redo steps a step set aside hold theirs, since they come back when that step changed nothing.
-  media.keepOnly(new Set([...history, ...redoStack, ...(redoAside ?? [])].flatMap((step) => media.tokensIn(step.snap))));
+  // The pictures no step or saved point holds are let go; the redo steps set aside hold theirs, since they come back when that step changed nothing.
+  media.keepOnly(new Set([...[...history, ...redoStack, ...(redoAside ?? [])].flatMap((step) => media.tokensIn(step.snap)), ...savedPointsState.pointPictures()]));
   writeMark();
 }
 
@@ -385,6 +386,7 @@ function keepOnLeave(event) {
  * Takes up the steps kept from the last session, once the drafts are loaded, where the drafts are still the ones they were kept with.
  */
 async function loadKept() {
+  void savedPointsState.loadPoints();
   try {
     const kept = await readKept(media);
     if (!kept || !Array.isArray(kept.history) || !Array.isArray(kept.redoStack)) return;
@@ -449,10 +451,15 @@ function snapshot(pageIds = [], drafts = {}) {
 
 /** Every draft's state as one object, the open page first: what a snapshot holds, and what the kept history's mark hashes. */
 function stateObject() {
+  return stateWith(pageState.store.data);
+}
+
+/** The same state with the page given as the open one, null where none is open. */
+function stateWith(page) {
   // The page's id goes with it; the collections and templates are null until all their stores are filled, and a restore skips them.
   return {
     pageId: storePageId(),
-    page: pageState.store.data,
+    page,
     site: siteState.siteStore.data,
     collectionsIndex: collectionsState.collectionsReady ? collectionsState.collectionsIndexStore.data : null,
     collections: collectionsState.collectionsReady
@@ -465,6 +472,21 @@ function stateObject() {
     plugins: pluginsState.pluginsStore?.data ?? null,
     redirects: redirectsState.redirectsStore?.data ?? null,
   };
+}
+
+/** Every draft as it stands, the pages that have one under `others`, the open one too; no page need be open. */
+function everyDraft() {
+  flushDrafts();
+  const { pageId, page, ...rest } = stateWith(pageState.store?.data ?? null);
+  const drafts = siteState.siteDraft.pages.map(({ id }) => [id, id === pageId && page ? (pageState.store.hasDraft() ? page : null) : readDraft(id)]);
+  return { ...rest, others: Object.fromEntries(drafts.filter(([, draft]) => draft)) };
+}
+
+/** Every draft for a saved point, as text; the next change is a step of its own. */
+function allDrafts() {
+  const snap = media.stringify(everyDraft());
+  lastHistoryKey = null;
+  return { snap, openId: storePageId(), after: history.at(-1)?.made ?? 0, from: updaterState.began() };
 }
 
 /** A page's draft as stored, parsed; null for a page without one. */
@@ -491,9 +513,9 @@ function startAnew() {
 /**
  * Records the state before a change as a step; a change that joins the step before records nothing, and a step that changed nothing gives way.
  * @param {string} key The kind of change, which decides what joins
- * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], drafts?: Record<string, object|null>, about?: string[]}} [options] `pages`: beside the open one, whose drafts the step holds; `drafts`: theirs before, where written already; `about`: what it moves
+ * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], drafts?: Record<string, object|null>, about?: string[], name?: object|null}} [options] `pages`: beside the open one, whose drafts the step holds; `drafts`: theirs before, where written already; `about`: what it moves; `name`: what it is called
  */
-function pushHistory(key, { caret = null, pages = [], drafts = {}, about = [] } = {}) {
+function pushHistory(key, { caret = null, pages = [], drafts = {}, about = [], name = null } = {}) {
   if (ownStepDepth > 0) key = ownStepNow ??= ownStepKey(key, ownSteps);
   else if (ownNext.delete(key)) key = ownStepKey(key, (ownSteps += 1));
   const now = Date.now();
@@ -529,7 +551,7 @@ function pushHistory(key, { caret = null, pages = [], drafts = {}, about = [] } 
   const view = currentView(caret);
   linesAside = lines;
   lines = linesAfter(history.length, redoStack.length);
-  history.push(withId({ snap, view, from: updaterState.began(), pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId, name: null, setting: pressedSetting(), about }));
+  history.push(withId({ snap, view, from: updaterState.began(), pages, key, at: now, made: now, typed: !!view.caret, pageId: view.pageId, name, setting: pressedSetting(), about }));
   if (history.length > HISTORY_LIMIT) {
     history.shift();
     lines = linesDropped(lines);
@@ -643,12 +665,14 @@ function takeIn(withIt, drafts, paths) {
 }
 
 /** Puts a state back and ends on the page the step was made on; the other pages' drafts it wrote go where they are the pages as the site has them. */
-function restoreAt(state, step, from) {
-  restore(state, stepPlace(step)?.pageId ?? stepHome(step));
-  const held = JSON.parse(state);
-  const { pageId, others } = held;
+const restoreAt = (state, step, from) => restoreOn(state, stepPlace(step)?.pageId ?? stepHome(step), from);
+
+/** Puts a state back and ends on the page named; `keys` are the drafts of it that were begun as `from` tells, every one where none are given. */
+function restoreOn(state, endOn, from, keys = keysIn(JSON.parse(state))) {
+  restore(state, endOn);
+  const { pageId, others } = JSON.parse(state);
   // What is put back was begun where it was then, so a publish of it is asked about as it would have been.
-  updaterState.begunAgain(from, keysIn(held));
+  updaterState.begunAgain(from, keys);
   for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.goingTo) pageState.settleDraft(id);
 }
 
@@ -873,7 +897,7 @@ function goSteps(way, count, { fromList = true } = {}) {
 }
 
 /** A step as the buttons, the list and the line after an undo tell it. */
-const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step), name: step.name ?? null });
+const describe = (step) => ({ key: step.key ?? '', at: step.at ?? 0, made: step.made ?? 0, pageId: stepPage(step), pages: step.pages ?? [], typed: stepTyped(step), name: step.name ?? null });
 
 /** What the other parts read and write through, and the effects the shell runs once. */
 export const historyState = {
@@ -903,13 +927,20 @@ export const historyState = {
   },
   goSteps: askSteps,
   loadKept,
+  media,
   snapshot,
+  stateObject,
+  allDrafts,
+  everyDraft,
+  readDraft,
+  inTurn,
   pushHistory,
   nameTop,
   startAnew,
   asOwnStep,
   ownStepNext,
   restore,
+  restoreOn,
   takeIn,
   restoreCollections,
   restoreTemplates,
