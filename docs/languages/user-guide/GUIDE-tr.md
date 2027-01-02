@@ -175,7 +175,7 @@ Mobildeki ziyaretçiler içeriği otomatik olarak tek sütunda, doğal okuma sı
 
   Harita bloğu (ve «Bizi bul» şablonu) Bloklar panelindedir: bloğu seç ve Seçim ayarları panelindeki «Konum» alanına bir adres (örn. «Örnek Cad. 1, İstanbul»), koordinat (örneğin «59.913, 10.739») yaz ya da bir OpenStreetMap bağlantısı yapıştır; «Yakınlaştırma» ve «Yükseklik» alanlarını ayarla. «Ara» düğmesine tıkladığında adres araması yeri OpenStreetMap üzerinden bulur. Harita, OpenStreetMap'in izleme içermeyen kendi gömmesidir ve Urd'un standart _headers dosyası buna izin verir, yani kutudan çıktığı gibi çalışır. (Başka bir sunucuda «frame-src https://www.openstreetmap.org» _headers içinde olmalıdır; harita engellenirse blok haber verir.)
 - **Alt bilgi** paneli: tüm sayfaların altında gösterilen alt metin. Aç, satırları yaz (her satıra bir tane) ve hizalamayı seç - tek bir yerden düzenlenir ve tüm site için geçerlidir.
-- **Tema** paneli: tüm sitenin üzerine kurulduğu renkler ve yazı tipleri. Vurgu rengini değiştirirsen düğmeler, bağlantılar ve vurgular her yerde onu izler.
+- **Tema** paneli: tüm sitenin üzerine kurulduğu renkler ve yazı tipleri. Sitenin şu anki görünümünü gösteren bir kartla açılır: iki yazı tipi, açık ve koyu renkler, iki düğme ve bir kart. Ayarına gitmek için bir parçasına bas. Vurgu rengini değiştirirsen düğmeler, bağlantılar ve vurgular her yerde onu izler.
 
 ## Taslaklar ve yayımlama
 

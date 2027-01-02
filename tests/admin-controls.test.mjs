@@ -24,6 +24,7 @@ const ruleOf = (name, sel) => rulesOf(name).filter(([s]) => s.split(',').some((o
 /** The rules outside the kit that draw the raised or the sunk look, each with what it draws: no button and no field. */
 const OUTSIDE = [
   ['panels/AccessPanel.svelte', '.who', 'a login that can publish, or the repository\'s owner, on a card that is read'],
+  ['panels/ThemeSummary.svelte', '.site-look', 'the site\'s look on a card in the site\'s own colours, whose parts are pressed'],
   ['panels/collections/EntryList.svelte', '.cl-row', 'an entry in its list, a row with a grip, a tick box and a picture'],
   ['panels/collections/EntryList.svelte', '.cl-row:hover', 'the same row under the pointer'],
   ['lib/LinkDialog.svelte', ":global(:root[data-admin-small-tabs='accent']) .ld-kind.on", 'the open small tab, on the accent when «Small tabs» says so'],

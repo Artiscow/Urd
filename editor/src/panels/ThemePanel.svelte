@@ -1,5 +1,5 @@
 <script>
-  /* The Theme panel: the ready-made themes, the colour tokens in light and dark, the fonts and the corner radius, each a fold saying its value. */
+  /* The Theme panel: a summary of the site's look, then the ready-made themes, the colours, the fonts and the corners, each a fold saying its value. */
   import { getContext } from 'svelte';
   import { FOLD_VALUES } from '../lib/fold-values.js';
   import ColorPicker from '../lib/kit/ColorPicker.svelte';
@@ -10,6 +10,7 @@
   import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import Setting from '../lib/kit/Setting.svelte';
+  import ThemeSummary from './ThemeSummary.svelte';
   import { ta } from '$engine/i18n.js';
   import { FONT_STACKS, fontChoices } from '$engine/fonts.js';
   const ed = getContext('urd-editor');
@@ -134,6 +135,8 @@
       </div>
     </div>
   {/snippet}
+
+  <ThemeSummary />
 
   <!-- The ready-made themes: a press sets the colours in light and dark, and which of the two a visitor sees first -->
   <Fold id="presets" surface={T} title={ta('lbl.themePresets')} value={FOLD_VALUES.theme.presets(ed)}>

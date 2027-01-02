@@ -20,6 +20,7 @@ globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, remove
 
 const { render } = await import('svelte/server');
 const { liftSiteFile } = await import('$engine/migrate.js');
+const { contrastRatio } = await import('$engine/theme.js');
 const NAMES = ['Pages', 'Nav', 'Site', 'Theme', 'Footer', 'Blocks', 'Properties', 'Collections', 'Plugins', 'Access', 'History', 'Update'];
 const panels = Object.fromEntries(await Promise.all(NAMES.map(async (name) => [name, (await import(`../editor/src/panels/${name}Panel.svelte`)).default])));
 const { default: BackgroundEditor } = await import('../editor/src/section/BackgroundEditor.svelte');
@@ -134,7 +135,7 @@ function handleFor(panel, siteDraft, extra = {}) {
     // Functions
     themeSwatches: () => Object.entries(siteDraft.theme?.tokens?.color ?? {}),
     themeHex: (v, pal) => (v && pal && pal[v] ? pal[v] : v),
-    readableOn: () => '#ffffff',
+    readableOn: (bg) => ((contrastRatio(bg, '#ffffff') ?? 22) >= (contrastRatio(bg, '#000000') ?? 0) ? '#ffffff' : '#000000'),
     suggestAltColors: () => ({}),
     siteCalendars: () => calendars,
     siteLinks: () => site.site.links ?? [],
@@ -282,6 +283,44 @@ test('the Footer panel renders a footer with columns, social links and a call to
     social: [{ icon: 'facebook', url: 'https://f' }], cta: { title: 'Join', page: draft.pages[0]?.id }, linkRow: [{ label: 'R', href: '/r' }], baseline: [{ label: 'B', href: '/b' }], background: { version: 1, layers: [] },
   };
   assert.match(draw(panels.Footer, 'footer', draft), /panel-body/);
+});
+
+test('the Theme panel opens on a summary of the site\'s look: the fonts in themselves, the palette in light and in dark, and the corners', () => {
+  const draft = structuredClone(site);
+  draft.theme.tokens.color = { bg: '#101010', surface: '#202020', text: '#eeeeee', accent: '#33bbaa' };
+  draft.theme.alt = { tokens: { color: { bg: '#fafafa', surface: '#ffffff', text: '#111111' } } };
+  draft.theme.scheme = 'dark';
+  /** The summary as drawn, and each strip's colours from left to right. */
+  const summaryOf = (d, extra) => {
+    const html = draw(panels.Theme, 'theme', d, extra);
+    const card = html.slice(html.indexOf('<div class="site-look'), html.indexOf('<details'));
+    return { card, strips: card.split(/class="strip/).slice(1).map((strip) => [...strip.split('</span>')[0].matchAll(/background:\s*([^;"]+)/g)].map((m) => m[1])) };
+  };
+  const { card, strips } = summaryOf(draft);
+  // A site that is dark first keeps its dark colours as the main ones, and the light strip still stands first.
+  assert.deepEqual(strips, [['#fafafa', '#ffffff', '#111111', '#33bbaa', '#000000'], ['#101010', '#202020', '#eeeeee', '#33bbaa', '#000000']]);
+  for (const [name, value] of [['heading', draft.theme.tokens.font.heading], ['body', draft.theme.tokens.font.body], ['sm', draft.theme.tokens.radius.sm], ['md', draft.theme.tokens.radius.md]]) {
+    assert.ok(card.includes(`--look-${name}:${value}`), `${name}: ${value}`);
+  }
+  delete draft.theme.alt;
+  delete draft.theme.scheme;
+  assert.equal(summaryOf(draft).strips.length, 1, 'no dark theme: one strip');
+  // The card stands in the colours the page shows, and its own words are readable on them, whatever way the background is written.
+  for (const [bg, ground, ink] of [['#101010', '#101010', '#ffffff'], ['#fafafa', '#fafafa', '#000000'], ['#fafafae6', '#fafafa', '#000000'], ['#fffe', '#fff', '#000000'], ['rgb(250, 250, 250)', 'rgb(250, 250, 250)', '#123456']]) {
+    const { card: shown } = summaryOf(draft, { previewPalette: { bg, surface: '#ffffff', text: '#123456', accent: '#33bbaa' } });
+    assert.ok(shown.includes(`--look-bg:${ground};`) && shown.includes(`--look-ink:${ink};`), `${bg}: words in ${ink}`);
+  }
+});
+
+test('each part of the summary leads to a fold of the Theme panel that holds the row it names', () => {
+  const read = (name) => readFileSync(new URL(`../editor/src/panels/${name}.svelte`, import.meta.url), 'utf8');
+  const folds = Object.fromEntries([...read('ThemePanel').matchAll(/<Fold id="([\w-]+)"[\s\S]*?<\/Fold>/g)].map((m) => [m[1], m[0]]));
+  const parts = [...read('ThemeSummary').matchAll(/ed\.showHere\('([\w-]+)'(?:, ta\('([\w.]+)'\))?\)/g)];
+  assert.equal(parts.length, 5);
+  for (const [, fold, row] of parts) {
+    assert.ok(folds[fold], `the fold ${fold}`);
+    if (row) assert.ok(folds[fold].includes(`label={ta('${row}')}`), `${row} in ${fold}`);
+  }
 });
 
 test('the Theme panel renders a site with and without a dark theme', () => {

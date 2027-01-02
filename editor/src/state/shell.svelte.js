@@ -23,7 +23,7 @@ import { runsLocally } from '../lib/test-update.js';
 import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
-import { focusSetting, settingNamed, lightRow, lightFold } from '../lib/setting-row.js';
+import { controlOf, focusSetting, settingNamed, lightRow, lightFold } from '../lib/setting-row.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -1297,6 +1297,11 @@ function showFold(panel, fold, { press = false, part = null, row = null } = {}) 
   if (dest) destTabs[dest] = panel;
 }
 
+/** Goes to a fold of the panel that stands, or to a row of it by its name, which takes the focus and opens its list where it has one. */
+function showHere(fold, row = null) {
+  foldFocus = { panel: activePanel, fold, row, here: true };
+}
+
 /** Opens Urd settings at one of its rows, whatever stood in its search, its group unfolded, scrolled to it, lit and given the focus. */
 function openSettingsAt(row) {
   toolMenu = null;
@@ -1445,9 +1450,21 @@ export function effects() {
       const row = want.row ? settingNamed(fold, want.row) : null;
       const target = part ?? row ?? fold;
       const bring = () => target.scrollIntoView({ block: row ? 'center' : 'start', behavior: reducedMotion ? 'auto' : 'smooth' });
-      if (reducedMotion) bring();
-      else setTimeout(bring, 260);
-      (part?.querySelector(':scope > .top > [aria-expanded]') ?? fold.querySelector(':scope > summary'))?.focus({ preventScroll: true });
+      const head = fold.querySelector(':scope > summary');
+      // A closed fold's rows take no focus, so a part of the summary gives it, and opens a font's list, once the fold stands open.
+      const from = document.activeElement;
+      const arrive = () => {
+        // The owner has gone on to something else meanwhile.
+        if (want.here && ![from, document.body].includes(document.activeElement)) return;
+        bring();
+        if (!want.here || !fold.open) return;
+        focusSetting(target, { touch: layoutState.touchLayout, head, first: row ? null : head });
+        const list = row && controlOf(row);
+        if (list?.matches('[aria-expanded="false"]')) list.click();
+      };
+      if (reducedMotion) arrive();
+      else setTimeout(arrive, 260);
+      if (!want.here) (part?.querySelector(':scope > .top > [aria-expanded]') ?? head)?.focus({ preventScroll: true });
       lightFold(fold);
       if (row) lightRow(row);
     });
@@ -1810,6 +1827,7 @@ export const shellState = {
   syncPanelFolds,
   togglePanelGroups,
   showFold,
+  showHere,
   openSettingsAt,
   decorateSubFolds,
   effects,

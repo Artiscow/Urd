@@ -11,7 +11,7 @@ import { navFolds } from '../panels/nav/nav-actions.js';
 import { groupChip } from './legal-model.js';
 
 /** A font stack by its name in the font list, or «Custom font». */
-const fontName = (stack) => fontChoices(ta, []).find(([v]) => v === stack)?.[1] ?? ta('opt.customFont');
+export const fontName = (stack) => fontChoices(ta, []).find(([v]) => v === stack)?.[1] ?? ta('opt.customFont');
 
 /** A count, or «None». */
 const countOr = (n) => (n ? `${n}` : ta('common.none'));

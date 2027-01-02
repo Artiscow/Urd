@@ -2,6 +2,17 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.4.2): The Theme panel opens on the site's look
+
+- [ ] Open «Design»: first in «Theme» stands a card with the site's two fonts written in themselves, its colours in light and in dark, a filled and an outline button and a card with lines of text in it
+- [ ] Press «Headings» on the card: «Fonts» opens with the list of fonts open. Choose another: the card and the page change at once. Do the same with «Body text»
+- [ ] Press the colours: «All colours» opens. Change the accent: the card follows
+- [ ] Press the two buttons on the card: «Small corners» is marked. Press the card in its lower right corner: «Large corners» is marked. Drag each slider: the corners on the card follow
+- [ ] Switch the page between light and dark with the button in its menu: the card follows the page
+- [ ] Turn off «Light and dark mode» under «All colours»: one row of colours stands on the card, without «Light» and «Dark»
+- [ ] Walk over the card with Tab: the line round each part is easy to see, on a light site and on a dark one
+- [ ] The same on a phone and on a tablet, where every part is easy to hit
+
 ### Test batch (0.7.43.2.8): An entry in a list takes the column
 
 In the admin, on a page with a timeline, a form, a gallery, a block of links and a calendar:

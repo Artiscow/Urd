@@ -323,6 +323,11 @@ Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list si
 - [x] Drawn. DELIVERED 0.7.43.4.1 (2 December 2026)
   Done when: the theme's first view, and its way down to a single font and a single colour, are chosen on the canvas at desktop and phone width.
 
+- [x] The summary at the head of the Theme panel. DELIVERED 0.7.43.4.2 (2 January 2027): the panel opens on one card that shows the site's look as it stands, and a press on a part of the card opens that part's setting. A font's list opens in the panel, until the font picker of 0.7.43.3 opens beside it.
+  Needs: the UI kit.
+  Drawing: page «Design», P1.3 (the whole panel), P2.3 (on a phone), L1a and L1.
+  Done when: opening the Theme panel, the owner sees a summary of the site's fonts and colours as they stand: the heading font and the body font, each name written in that font, the palette in light and dark, a filled and an outline button, and a card. A press on a part of the summary opens its setting beside the panel.
+
 ### 0.7.43.5 The visual language
 
 - [x] 0.7.43.5 DELIVERED 0.7.43.5.1 to 0.7.43.5.23 (3 to 31 December 2026) **The visual language** ([comparison/ELEMENTS.md](../comparison/ELEMENTS.md#open) E56, E57, E59; [comparison/CODE.md](../comparison/CODE.md#open) T117; [ADR-0030](../adr/0030-admin-designs.md) decision 5, [ADR-0038](../adr/0038-the-admins-visual-language.md), [ADR-0039](../adr/0039-the-ui-kit.md)): the admin's look and the pieces it is built from. The type sizes, the density (the height of the rows, Comfortable or Compact), the colour themes in dark and light, the words beside icons, the tooltip the admin draws itself in place of the browser's, motion and the icons all stand on shared tokens: named values for the colours, sizes, corners, shadows and motion that every part of the admin reads. The UI kit is the library every later stage takes its pieces from. The bar that E59's keyboard focus and target sizes must meet to conform to the accessibility standards is the milestone 0.7.49.

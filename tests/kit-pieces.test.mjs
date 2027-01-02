@@ -42,6 +42,7 @@ const TAKE = {
 const ONE_PLACE = {
   'panels/AccessPanel.svelte': ['who'],
   'shell/Rail.svelte': ['rail-dest'],
+  'panels/ThemeSummary.svelte': ['look-part', 'site-look'],
   'section/BackgroundEditor.svelte': ['grad-handle'],
   'shell/PreviewStage.svelte': ['stage-handle'],
   'shell/SignInWindow.svelte': ['sign-in-window'],
