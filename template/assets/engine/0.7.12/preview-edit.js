@@ -42,7 +42,7 @@ import { isMobile, phoneBars, toolOf, touchLayout } from './canvas-bar.js';
 import { showContextMenu, phoneMenuOpen } from './canvas-menu.js';
 import { drawBlockBar } from './block-bar.js';
 import { bringClear, keepClear, onTap, setAdminLayout } from './phone-layout.js';
-import { partAt } from './block-parts.js';
+import { partAt, ENTRY } from './block-parts.js';
 import { drawSectionBar, drawHandoffBar } from './section-bar.js';
 import { drawSetBar, drawPhoneSetBar } from './set-bar.js';
 import { drawSizeHandles, drawTurnHandle, pullOf, sizeReadout } from './block-handles.js';
@@ -4315,24 +4315,81 @@ function markActive(host) {
 /** What the editor draws over the page itself, where a tap is never one on the page. */
 const OWN_CHROME = '.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-block, .urd-add-section, .urd-phone-seam, .urd-hidden-list, .urd-handoff-bar, .urd-layout-strip, .urd-preset-menu, .urd-edit-resize, .urd-hint-chip, .urd-hint-card, .urd-cp, .urd-dd-menu, .urd-cal-dialog';
 
-/** The block whose Design stands open in the editor, and the part of it that has the settings there (urd-design-open). */
-let designOpen = { blockId: null, part: null };
+/** The block whose Design or Content stands open in the editor, the area, and the part or entry of it that has the settings there (urd-parts-open). */
+let partsOpen = { blockId: null, area: null, part: null };
+/** The entry a press on the page asked for last, which stands in sight where it was pressed. */
+let entryPressed = null;
+/** Watches the block the open entry stands in, so a redraw marks it again. */
+let entryWatch = null;
 
-/** Keeps what the editor says stands open. */
-export function setDesignOpen({ blockId = null, part = null }) {
-  designOpen = { blockId, part };
+/** Keeps what the editor says stands open, and marks the open entry on the page, scrolled clear where the editor opened it. */
+export function setPartsOpen({ blockId = null, area = null, part = null }) {
+  const again = partsOpen.blockId === blockId && partsOpen.part === part;
+  partsOpen = { blockId, area, part };
+  const pressed = part !== null && part === entryPressed;
+  const node = markEntry(undefined, pressed);
+  if (node && !again && !pressed) bringClear([node]);
+  entryPressed = null;
 }
 
-/** The part this press asks the editor for, in a selected block whose Design is open; the part already open is pressed as the page's own. */
+/** An entry of a block's list as it stands drawn, each copy of it, by the id the editor knows it by. */
+const entryNodes = (el, part) => (typeof part === 'string' && part.startsWith(ENTRY) ? [...(el?.querySelectorAll(`[data-entry="${CSS.escape(part.slice(ENTRY.length))}"]`) ?? [])] : []);
+
+/** Marks the open entry in its block, and asks a view that shows a part of its entries to show it; `still` leaves the view as it is, for an entry pressed there. */
+function markEntry(el = partsOpen.blockId && document.querySelector(`.urd-block[data-block-id="${CSS.escape(partsOpen.blockId)}"]`), still = false) {
+  entryWatch?.disconnect();
+  entryWatch = null;
+  const mark = (_, watching) => {
+    const open = entryNodes(el, partsOpen.part);
+    for (const node of document.querySelectorAll('.urd-entry-open')) {
+      if (open.includes(node)) continue;
+      node.classList.remove('urd-entry-open');
+      const track = node.closest('.urd-ribbon-track');
+      if (!open.some((one) => track?.contains(one))) track?.style.removeProperty('--urd-entry-shift');
+    }
+    const [first] = open;
+    const isNew = first && !first.classList.contains('urd-entry-open');
+    for (const node of open) node.classList.add('urd-entry-open');
+    if (isNew && (watching || !still)) first.dispatchEvent(new CustomEvent('urd-entry-show', { bubbles: true }));
+    return first ?? null;
+  };
+  const open = mark();
+  if (el && partsOpen.part?.startsWith(ENTRY)) {
+    entryWatch = new MutationObserver(mark);
+    entryWatch.observe(el, { childList: true, subtree: true });
+  }
+  return open;
+}
+
+/** Puts the caret at the end of an entry's text, the last of its words on the page. */
+export function writeIn(blockId, part) {
+  const [node] = entryNodes(document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"]`), part);
+  const field = [...(node?.querySelectorAll(EDITABLE_TEXT) ?? [])].at(-1);
+  if (!field) return;
+  window.focus();
+  field.focus({ preventScroll: true });
+  const selection = document.getSelection();
+  selection?.selectAllChildren(field);
+  selection?.collapseToEnd();
+  bringClear([node]);
+}
+
+/** The part or entry this press asks the editor for, in a selected block whose settings are open; the one already open is pressed as the page's own. */
 let partAsked = null;
 /** Whether the press that asks is kept from the page; one in the words of a block being written in moves the caret as well. */
 let partHeld = false;
+/** Whether the press only selects: on a picture of a gallery not yet selected, whose image editor the next ones reach. */
+let onlySelects = false;
 
 /** A press that became a drag, a scroll or a menu asks for no part. */
 function dropPart() {
   partAsked = null;
   partHeld = false;
+  onlySelects = false;
 }
+
+/** The fields of a form on the page, which a press kept from the page gives no focus. */
+const PAGE_FIELDS = 'input, select, textarea';
 
 /** Whether the press lands in words of a block that is being written in. */
 function writingOn(target) {
@@ -4343,22 +4400,24 @@ function writingOn(target) {
 function partUnder(event, target) {
   if (event.button !== 0 || event.shiftKey || multiIds.size > 1 || target?.closest(OWN_CHROME)) return null;
   const el = target?.closest('.urd-block');
-  if (!el || el.dataset.blockId !== selectedBlockId || designOpen.blockId !== selectedBlockId) return null;
-  const part = partAt(el._urdCtx?.block?.type, target);
-  return part === designOpen.part ? null : part;
+  if (!el || el.dataset.blockId !== selectedBlockId || partsOpen.blockId !== selectedBlockId) return null;
+  const part = partAt(el._urdCtx?.block?.type, target, partsOpen.area);
+  return part === partsOpen.part ? null : part;
 }
 
 /** Asks for the part under a press that ends where it began. */
 function askPart() {
-  if (partAsked) post({ type: 'urd-open-part', blockId: selectedBlockId, part: partAsked });
+  if (!partAsked) return;
+  entryPressed = partAsked;
+  post({ type: 'urd-open-part', blockId: selectedBlockId, part: partAsked });
 }
 
 // A press kept from the page puts no caret in the words, and opens nothing of the block's own.
 document.addEventListener('mousedown', (event) => {
-  if (partHeld && eventTarget(event)?.closest(EDITABLE_TEXT)) event.preventDefault();
+  if (partHeld && eventTarget(event)?.closest(`${EDITABLE_TEXT}, ${PAGE_FIELDS}`)) event.preventDefault();
 }, true);
 document.addEventListener('click', (event) => {
-  const held = partHeld;
+  const held = partHeld || onlySelects;
   dropPart();
   if (!held) return;
   event.preventDefault();
@@ -4372,7 +4431,10 @@ document.addEventListener('pointerdown', (event) => {
   if (document.body.classList.contains('urd-chrome-off')) return;
   const target = eventTarget(event);
   partAsked = partUnder(event, target);
-  partHeld = Boolean(partAsked) && !writingOn(target);
+  onlySelects = Boolean(target?.closest('.urd-gallery-edit')) && target.closest('.urd-block')?.dataset.blockId !== selectedBlockId;
+  // On a computer the words of an entry are written in by the press that opens it, as the other words of a page are.
+  const writes = writingOn(target) || (!touchLayout() && partAsked?.startsWith(ENTRY) && Boolean(target?.closest(EDITABLE_TEXT)));
+  partHeld = Boolean(partAsked) && !writes;
   if (!touchLayout()) {
     pressAt(event, target);
     if (partAsked) onTap(event, askPart);
@@ -5282,6 +5344,7 @@ function enhanceBlock(el, block, section, grid, host) {
   el.classList.add('urd-editable');
   if (block.id === selectedBlockId) el.classList.add('urd-selected');
   if (litIds.has(block.id)) el.classList.add('urd-lit');
+  if (block.id === partsOpen.blockId) markEntry(el);
   if (block.decor) el.classList.add('urd-decor');
   // The keyboard handler (arrow keys/Delete) needs the block's context.
   el._urdCtx = { block, section, grid, host };

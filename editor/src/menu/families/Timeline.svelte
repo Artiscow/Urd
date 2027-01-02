@@ -1,21 +1,24 @@
 <script>
-  /* The timeline block in the element menu: its Content and Design areas, drawn where the menu asks for one. */
+  /* The timeline block in the element menu: its Content and Design areas and one of its events, drawn where the menu asks for one. */
   import { getContext } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
-  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Row from '../../lib/kit/Row.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
-  import TextField from '../../lib/kit/TextField.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import Entries from '../Entries.svelte';
+  import Entry from '../Entry.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const { mutateBlock, setBlockProp, setBlockProps, themeSwatches } = ed;
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
-  let { area } = $props();
+  /** `entry` is the place of the event drawn alone, with the area `entry`. */
+  let { area, entry = null } = $props();
 
-  /* The timeline block: the event list is edited here; the texts also directly in the preview. */
+  /* The timeline block: the events are added, moved and named here; their texts are written on the page. */
 
   function setTlItem(i, patch) {
     mutateBlock(`edit:${selectedBlock.blockId}:tl${i}`, (b) => {
@@ -33,7 +36,7 @@
     mutateBlock('tl-item', (b) => { b.props.items.splice(i, 1); });
   }
 
-  /** Moves an event from one place to another, as the list editor's drag and keys do. */
+  /** Moves an event from one place to another, as the list's drag and keys do. */
   function moveTlItem(from, to) {
     mutateBlock('tl-item', (b) => { b.props.items.splice(to, 0, ...b.props.items.splice(from, 1)); });
   }
@@ -41,18 +44,7 @@
 
 {#if area === 'content'}
   {#snippet tlEvents()}
-  <!-- Each event as its year, its title and its text, each on a line of its own, so the title keeps its width in a narrow menu -->
-  <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.timelineItems')} key={(item, i) => i}
-    onmove={moveTlItem} onremove={removeTlItem} onadd={addTlItem} addLabel={ta('ui.addTlItem')}>
-    {#snippet row(item, i)}
-      <TextField value={item.year} placeholder={ta('ph.tlYear')} data-tip={ta('tip.timeline.year')} aria-label={ta('tip.timeline.year')}
-        onchange={(e) => setTlItem(i, { year: e.target.value })} />
-      <TextField value={item.title} data-tip={ta('tip.timeline.title')} aria-label={ta('tip.timeline.title')}
-        onchange={(e) => setTlItem(i, { title: e.target.value })} />
-      <TextField value={item.text} placeholder={ta('ph.tlText')} data-tip={ta('tip.timeline.text')} aria-label={ta('tip.timeline.text')}
-        onchange={(e) => setTlItem(i, { text: e.target.value })} />
-    {/snippet}
-  </ListEditor>
+  <Entries label={ta('lbl.timelineItems')} onmove={moveTlItem} onadd={addTlItem} addLabel={ta('ui.addTlItem')} />
   {/snippet}
   <Fold id="tl-events" defaultOpen title={ta('lbl.timelineItems')} value={String(selectedBlock.props.items?.length ?? 0)}>{@render tlEvents()}</Fold>
 {:else if area === 'style'}
@@ -68,4 +60,16 @@
     </Setting>
   {/snippet}
   <Fold id="tl-look" defaultOpen title={ta('group.appearance')} value={(selectedBlock.props.marker ?? 'filled') === 'ring' ? ta('opt.timeline.ring') : ta('opt.timeline.filled')} group={groupOf('tl-look', { marker: 'filled', accent: null })}>{@render tlLook()}</Fold>
+{:else if area === 'entry'}
+  {@const item = selectedBlock.props.items[entry]}
+  <Entry onremove={removeTlItem}>
+    <TextRow label={ta('ph.tlYear')} title={ta('tip.timeline.year')} value={item.year ?? ''} onchange={(e) => setTlItem(entry, { year: e.target.value })} />
+    <TextRow label={ta('lbl.title')} value={item.title ?? ''} onchange={(e) => setTlItem(entry, { title: e.target.value })} />
+    <!-- The page takes no words in the Phone view, so the text is written here there -->
+    {#if ed.viewMode === 'mobile'}
+      <TextRow label={ta('entry.text')} lines={3} value={item.text ?? ''} onchange={(e) => setTlItem(entry, { text: e.target.value })} />
+    {:else}
+      <Row arrow label={ta('entry.text')} value={ta('entry.onPage')} onpress={() => ed.writeEntry(`entry:${entry}`)} />
+    {/if}
+  </Entry>
 {/if}

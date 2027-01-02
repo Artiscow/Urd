@@ -1,15 +1,16 @@
 <script>
-  /* The form block's Content and Design areas in the element menu. */
+  /* The form block's Content area and one of its fields in the element menu. */
   import { getContext } from 'svelte';
-  import Dropdown from '../../lib/kit/Dropdown.svelte';
+  import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
-  import ListEditor from '../../lib/kit/ListEditor.svelte';
-  import TextField from '../../lib/kit/TextField.svelte';
+  import Entries from '../Entries.svelte';
+  import Entry from '../Entry.svelte';
+  import { FIELD_KINDS, fieldKind } from '../entries.js';
   import { makeGroupHelpers } from '../groups.js';
   import { OPTION_TYPES, changedField, optionsFrom, optionsText } from '../form-fields.js';
   import { pinnedNow } from '../pinned.js';
@@ -19,12 +20,12 @@
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
   /** A fold counts the settings it holds now: one of a single setting is that setting alone. */
   const pinned = pinnedNow();
-  let { area } = $props();
+  /** `entry` is the place of the field drawn alone, with the area `entry`. */
+  let { area, entry = null } = $props();
   const mode = $derived((selectedBlock.props.mode ?? 'mailto') === 'endpoint' ? 'endpoint' : 'mailto');
   const modeOptions = () => [['mailto', ta('form.modeMailto')], ['endpoint', ta('form.modeEndpoint')]];
 
   /* The form's Content: send mode, recipient or endpoint, the fields with short random ids, and the texts; options only for the types that use them. */
-  const FORM_FIELD_TYPES = ['text', 'email', 'tel', 'textarea', 'select', 'checkbox', 'radio', 'date'];
   const formFieldId = () => {
     const bytes = crypto.getRandomValues(new Uint8Array(3));
     return 'f' + [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -42,7 +43,7 @@
   function removeFormField(i) {
     mutateBlock('form-field', (b) => { b.props.fields.splice(i, 1); });
   }
-  /** Moves a field from one place to another, as the list editor's drag and keys do. */
+  /** Moves a field from one place to another, as the list's drag and keys do. */
   function moveFormField(from, to) {
     mutateBlock('form-field', (b) => { b.props.fields.splice(to, 0, ...b.props.fields.splice(from, 1)); });
   }
@@ -65,25 +66,7 @@
     {/if}
   {/snippet}
   {#snippet formFields()}
-    <!-- Each field as its name and its kind, whether it must be filled in, and the choices of a list -->
-    <ListEditor items={selectedBlock.props.fields ?? []} label={ta('form.fields')} key={(field, i) => field.id ?? i}
-      card={(field) => ({ name: field.label ?? '', detail: ta(`form.type${(field.type ?? 'text')[0].toUpperCase()}${(field.type ?? 'text').slice(1)}`) })}
-      onmove={moveFormField} onremove={removeFormField} onadd={addFormField} addLabel={ta('form.addField')}>
-      {#snippet row(field, i)}
-        <span class="named">
-          <TextField value={field.label} placeholder={ta('form.fieldNamePh')} aria-label={ta('form.fieldNamePh')}
-            onchange={(e) => setFormField(i, { label: e.target.value.trim() || ta('form.fieldFallback') })} />
-          <Dropdown value={field.type ?? 'text'}
-            options={FORM_FIELD_TYPES.map((t) => [t, ta(`form.type${t[0].toUpperCase()}${t.slice(1)}`)])}
-            onchange={(v) => setFormField(i, { type: v })} />
-        </span>
-        <SwitchRow label={ta('form.required')} title={ta('tip.form.required')} checked={field.required === true} onchange={(on) => setFormField(i, { required: on })} />
-        {#if OPTION_TYPES.has(field.type)}
-          <TextField lines={Math.max(2, (field.options ?? []).length)} value={optionsText(field.options)} placeholder={ta('form.optionsPh')} aria-label={ta('form.optionsPh')}
-            onchange={(e) => setFormField(i, { options: optionsFrom(e.target.value) })} />
-        {/if}
-      {/snippet}
-    </ListEditor>
+    <Entries label={ta('form.fields')} onmove={moveFormField} onadd={addFormField} addLabel={ta('form.addField')} />
   {/snippet}
   {#snippet formReceipt()}
     <TextRow label={ta('lbl.buttonText')} title={ta('tip.form.buttonText')} value={selectedBlock.props.submitLabel ?? ''} placeholder={ta('form.sendDefault')}
@@ -98,13 +81,16 @@
   <Fold id="form-fields" title={ta('form.fields')} value={String(selectedBlock.props.fields?.length ?? 0)}>{@render formFields()}</Fold>
   <!-- The receipt only after a send to an address of the site's own; with an email the button's words stand alone -->
   <Fold id="form-receipt" title={ta('group.buttonReceipt')} value={selectedBlock.props.submitLabel || ta('form.sendDefault')} rows={mode === 'endpoint' ? 2 : 1}>{@render formReceipt()}</Fold>
+{:else if area === 'entry'}
+  {@const field = selectedBlock.props.fields[entry]}
+  <Entry onremove={removeFormField}>
+    <TextRow label={ta('lbl.linkLabel')} value={field.label ?? ''} placeholder={ta('form.fieldFallback')}
+      onchange={(e) => setFormField(entry, { label: e.target.value.trim() || ta('form.fieldFallback') })} />
+    <DropdownRow label={ta('form.kind')} value={FIELD_KINDS.includes(field.type) ? field.type : 'text'} options={FIELD_KINDS.map((kind) => [kind, fieldKind(kind)])} onchange={(v) => setFormField(entry, { type: v })} />
+    {#if OPTION_TYPES.has(field.type)}
+      <TextRow label={ta('form.optionsPh')} lines={Math.max(2, (field.options ?? []).length)} value={optionsText(field.options)}
+        onchange={(e) => setFormField(entry, { options: optionsFrom(e.target.value) })} />
+    {/if}
+    <SwitchRow label={ta('form.required')} title={ta('tip.form.required')} checked={field.required === true} onchange={(on) => setFormField(entry, { required: on })} />
+  </Entry>
 {/if}
-
-<style>
-  /* A field's name with its kind beside it */
-  .named {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 7.5rem);
-    gap: 6px;
-  }
-</style>

@@ -10,8 +10,8 @@
     label, title = undefined, labelId = undefined, as = 'div', over = false, bare = false, off = false, raised = false,
     /* `bold` its name, `snug` a row over its control in a fold, almost in line with the fold's head, and `under` one that belongs to the row over it. */
     bold = false, snug = false, under = false,
-    /* Quiet words after the name, saying where the setting acts. */
-    where = '',
+    /* Quiet words before the name, and after it, saying where the setting acts. With `faint` the name itself is quiet. */
+    before = '', where = '', faint = false,
     /* What stands before the name, quietly under it, and after the value. */
     lead = undefined, hint = '', end = undefined,
     /* A value is quiet while it follows another place's, and in the text's colour where it is the setting's own: with a way back, or with `strong`. */
@@ -21,6 +21,8 @@
     /* What the row still needs, or what is wrong: in the value's place, or on a line under a control under its name. `polite` lets it wait its turn to be read. */
     missing = '', error = '', noteId = undefined, polite = false,
     onpress = undefined, press = undefined, href = undefined, expanded = undefined, arrow = false,
+    /* The press is drawn so that a drag can start from it in every browser, for a row a list moves. */
+    grab = false,
     /* The row holds the way back of the setting it stands in (Setting.svelte), and outside a setting its own. */
     back = undefined, backLabel = undefined, wayBack = true,
     class: own = '', children = undefined, ...rest
@@ -33,11 +35,17 @@
   $effect(() => () => setting?.leave());
   const goBack = $derived(!wayBack ? null : setting?.first() ? (setting.own() ? setting.back : null) : back);
   let rowEl = $state(null);
+  /** Enter and Space press a row whose press is no button. */
+  function pressKeys(e) {
+    if (e.defaultPrevented || e.altKey || (e.key !== 'Enter' && e.key !== ' ')) return;
+    e.preventDefault();
+    onpress();
+  }
   /** The way back goes with its press, and the focus lands on the row's control, or on the row where it only says a value. */
   const takeBack = () => pressThenHome(goBack, () => rowEl?.querySelector(FOCUSABLE) ?? rowEl);
 </script>
 
-{#snippet named()}{label}{#if where}<span class="where">{` · ${where}`}</span>{/if}{/snippet}
+{#snippet named()}{#if before}<span class="before">{before}</span>{' '}{/if}{label}{#if where}<span class="where">{` · ${where}`}</span>{/if}{/snippet}
 {#snippet beside()}{#if aside}<span class="aside">{@render aside()}</span>{/if}{/snippet}
 {#snippet way()}{#if goBack}<IconButton quiet class="row-back" icon={ICONS.undo} label={backLabel ?? setting?.tip() ?? ta('menu.resetSetting')} onclick={takeBack} />{/if}{/snippet}
 {#snippet words()}{#if value}<span class="value" class:strong={strong || goBack} id="{id}-value" aria-hidden={pressed || undefined}>{#if typeof value === 'function'}{@render value()}{:else}{value}{/if}</span>{/if}{/snippet}
@@ -46,6 +54,7 @@
 <!-- A row over its control is no `.kit` part itself, so a control the kit has not taken over yet keeps its look in it -->
 <svelte:element this={as} bind:this={rowEl} class="{over ? '' : 'kit '}row {own}" class:over class:snug class:under class:bold class:raised class:pressed class:off data-tip={title} {...rest}>
   {#if href}<a class="press" {href} target="_blank" rel="noopener" aria-labelledby={nameId} onclick={onpress} {...press}></a>
+  {:else if grab}<div class="press" role="button" tabindex="0" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" onclick={onpress} onkeydown={pressKeys} {...press}></div>
   {:else if pressed}<button type="button" class="press" aria-labelledby="{nameId}{value ? ` ${id}-value` : ''}" aria-expanded={expanded} onclick={onpress} {...press}></button>{/if}
   {#if lead}<span class="lead" aria-hidden="true">{@render lead()}</span>{/if}
   {#if over}
@@ -53,7 +62,7 @@
     {@render children?.()}
     {#if missing || error}{@render note()}{/if}
   {:else}
-    <span class="names" class:waits={missing}><span class="name-line"><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{@render named()}</span>{#if hint}{@render beside()}{/if}</span>{#if hint}<span class="hint">{#if typeof hint === 'function'}{@render hint()}{:else}{hint}{/if}</span>{/if}</span>{#if !hint}{@render beside()}{/if}
+    <span class="names" class:waits={missing || faint}><span class="name-line"><span class="row-label" id={nameId} aria-hidden={pressed || undefined}>{@render named()}</span>{#if hint}{@render beside()}{/if}</span>{#if hint}<span class="hint">{#if typeof hint === 'function'}{@render hint()}{:else}{hint}{/if}</span>{/if}</span>{#if !hint}{@render beside()}{/if}
     <span class="at-end">
       {#if children || pressed}{@render way()}{/if}
       {#if missing}{@render note()}{:else}{@render words()}{/if}
@@ -116,8 +125,17 @@
     margin-inline-end: auto;
   }
 
-  /* The name is quiet while the row waits for what it lacks */
+  /* The name is quiet while the row waits for what it lacks, or has no name of its own to say */
   .waits {
+    color: var(--urd-color-quiet);
+  }
+
+  .before {
+    margin-inline-end: 10px;
+    font-size: var(--urd-text-small);
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    font-variant-numeric: tabular-nums;
     color: var(--urd-color-quiet);
   }
 

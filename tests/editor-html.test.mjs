@@ -37,6 +37,7 @@ const DRAWN = [
   ['lib/kit/PersonMark.svelte', 'icon', 'a drawing handed in where there is no name'],
   ['lib/kit/NumberField.svelte', 'icon', 'the ICONS drawing of an arrow up or down'],
   ['lib/kit/ListCard.svelte', 'card.icon', 'a drawing handed in by the list\'s caller'],
+  ['lib/kit/OpenList.svelte', 'row.icon', 'a drawing handed in by the list\'s caller'],
   ['menu/FloatingMenu.svelte', 'onlyIcon', 'the drawing of the group the menu shows alone, from the engine\'s bar tools (BAR_ICONS in bar-tools.js)'],
   ['menu/families/Share.svelte', "iconSvg(link.icon) || ''", 'an icon of the engine\'s set by the id the link keeps'],
   ['panels/SectionsPanel.svelte', 'preset.picture', 'a section template\'s schematic picture, drawn from Urd\'s own templates (presetThumb in preset-thumb.js)'],

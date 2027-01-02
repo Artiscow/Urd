@@ -1,5 +1,5 @@
 <script>
-  /* The gallery block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
+  /* The gallery block in the element menu: its Content and Design areas and one of its pictures, and the settings it writes through the editor handle. */
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
@@ -8,11 +8,12 @@
   import SliderRow from '../../lib/kit/SliderRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
-  import IconButton from '../../lib/kit/IconButton.svelte';
-  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Entries from '../Entries.svelte';
+  import Entry from '../Entry.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import { GRID_VIEWS, MOSAIC_ROW, POLAROID_TILT, galleryView as blockGalleryView } from '$engine/gallery-model.js';
+  import { slugify } from '$engine/imageTools.js';
   import { ta } from '$engine/i18n.js';
   import { ribbonReaches, ribbonReach } from '../options.js';
   import { ICONS } from '../../lib/icons.js';
@@ -30,28 +31,35 @@
     ed.openPicture({ kind: 'gallery', sectionId: selectedBlock.sectionId, blockId: selectedBlock.blockId, index: i, frameRatio: h ? w / h : 0, frameWidth: w, frameHeight: h });
   }
   const selectedBlock = $derived(ed.selectedBlock);
-  const { setBlockProp, setBlockProps, setBlockFrame, addGalleryImages, moveGalleryImage, removeGalleryImage, setGalleryImageField, setGalleryImageLink, themeSwatches, newSeed } = ed;
+  const { mutateBlock, compressOrTrim, imageErrorText, setStatus, setBlockProp, setBlockProps, setBlockFrame, addGalleryImages, moveGalleryImage, removeGalleryImage, setGalleryImageField, setGalleryImageLink, themeSwatches, newSeed } = ed;
   const { groupChanged, groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
-  let { area } = $props();
+  /** `entry` is the place of the picture drawn alone, with the area `entry`. */
+  let { area, entry = null } = $props();
+
+  /** Another picture in this one's place: it keeps its description and its link, and the framing made for the old one goes. */
+  async function replacePicture(event) {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    const { blockId } = selectedBlock;
+    const at = entry;
+    const old = selectedBlock.props.images[at]?.src;
+    try {
+      const img = await compressOrTrim(file, 'gallery');
+      // The picture is set only where it was asked for, however long the file took.
+      if (selectedBlock?.blockId !== blockId || selectedBlock.props.images[at]?.src !== old) return;
+      mutateBlock(`edit:${blockId}:img${at}-src`, (b) => {
+        b.props.images[at] = { ...b.props.images[at], src: img.dataUrl, alt: b.props.images[at].alt || slugify(file.name).replaceAll('-', ' '), style: {} };
+      });
+    } catch (err) {
+      setStatus(imageErrorText(err), 'error');
+    }
+  }
 </script>
 
 {#if area === 'content'}
   {#snippet galleryImages()}
-    <!-- The pictures in their order, each with its editor, its description and its link -->
-    <ListEditor items={selectedBlock.props.images ?? []} label={ta('group.images')} key={(img, i) => i} card={(img) => ({ name: img.alt ?? '', src: img.src })} onmove={moveGalleryImage} onremove={removeGalleryImage}>
-      {#snippet row(img, i)}
-        <div class="gallery-row" data-tip={ta('hint.gallery')}>
-          <span class="toolbar-row">
-            <img class="site-icon-preview" src={img.src} alt="" />
-            <IconButton icon={ICONS.pencil} label={ta('tip.gallery.editPicture')} onclick={() => editGalleryPicture(i)} />
-          </span>
-          <TextRow label={ta('lbl.altText')} title={ta('tip.gallery.alt')} value={img.alt ?? ''} placeholder={ta('ph.altShort')}
-            onchange={(e) => setGalleryImageField(i, 'alt', e.target.value)} />
-          <LinkRow label={ta('lbl.link')} value={linkOf(img)} placeholder={ta('ph.galleryHref')} onchange={(link) => setGalleryImageLink(i, link)} />
-        </div>
-      {/snippet}
-    </ListEditor>
-    <Button icon={ICONS.plus} files={{ accept: 'image/*', multiple: true, onchange: addGalleryImages }} data-tip={ta('tip.gallery.addImages')}>{ta('ui.addImages')}</Button>
+    <Entries label={ta('group.images')} onmove={moveGalleryImage} files={{ accept: 'image/*', multiple: true, onchange: addGalleryImages }} addLabel={ta('ui.addImages')} addTip={ta('tip.gallery.addImages')} />
     <!-- What a press on a picture does: the lightbox, as on the image block -->
     <Setting key="lightbox">
       <SwitchRow label={ta('lbl.lightbox')} title={ta('tip.lightbox')} checked={selectedBlock.props.lightbox !== false} onchange={(on) => setBlockProp('lightbox', on)} />
@@ -151,12 +159,34 @@
   <!-- The carousel has only the corners; a grid with its columns pinned keeps the gap and the corners -->
   <Fold id="gallery-look" title={ta('group.appearance')} value={lookN ? ta('menu.changed', { n: lookN }) : ta('menu.standard')}
     rows={gview === 'carousel' ? 1 : undefined} group={groupOf('gallery-look', lookDefaults)}>{@render galleryLook()}</Fold>
+{:else if area === 'entry'}
+  {@const img = selectedBlock.props.images[entry]}
+  <Entry onremove={removeGalleryImage}>
+    <img class="picture" src={img.src} alt="" />
+    <TextRow label={ta('lbl.altText')} title={ta('tip.gallery.alt')} value={img.alt ?? ''} placeholder={ta('ph.altShows')} missing={img.alt ? '' : ta('menu.noAlt')}
+      onchange={(e) => setGalleryImageField(entry, 'alt', e.target.value)} />
+    <LinkRow label={ta('lbl.link')} value={linkOf(img)} placeholder={ta('link.type')} onchange={(link) => setGalleryImageLink(entry, link)} />
+    <div class="acts">
+      <Button icon={ICONS.pencil} data-tip={ta('tip.image.openEditor')} onclick={() => editGalleryPicture(entry)}>{ta('canvas.bar.editImage')}</Button>
+      <Button files={{ accept: 'image/*', onchange: replacePicture }}>{ta('ui.replaceImage')}</Button>
+    </div>
+  </Entry>
 {/if}
 
 <style>
-  .gallery-row {
-    display: grid;
-    gap: 4px;
-    min-width: 0;
+  .picture {
+    display: block;
+    width: calc(100% - 16px);
+    max-height: 200px;
+    margin: 0 8px;
+    object-fit: cover;
+    border-radius: min(var(--urd-radius-control), 8px);
+  }
+
+  .acts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 2px 8px;
   }
 </style>

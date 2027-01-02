@@ -67,6 +67,7 @@ function makeTile(props, index, ctx, blockEl) {
     // Chrome on: the image editor. Clean view: the lightbox, as for visitors.
     // The decision is made on click, so the Clean view switch needs no re-render.
     tile.classList.add('urd-gallery-edit');
+    tile.dataset.entry = String(index);
     tile.dataset.tip = ta('canvas.editImage');
     tile.addEventListener('click', (event) => {
       event.preventDefault();
@@ -134,6 +135,8 @@ function renderCarousel(host, props, ctx, blockEl) {
   const track = el2('div', 'urd-gallery-track');
   props.images.forEach((_, i) => track.appendChild(makeTile(props, i, ctx, blockEl)));
   host.appendChild(track);
+  // The picture open in the editor's settings is brought into the track.
+  if (ctx.preview) track.addEventListener('urd-entry-show', ({ target }) => { track.scrollLeft = target.offsetLeft - (track.clientWidth - target.offsetWidth) / 2; });
   if (props.images.length > 1) {
     const behavior = reducedMotion() ? 'auto' : 'smooth';
     host.appendChild(navButton('prev', t('gallery.prevImages'), () => track.scrollBy({ left: -track.clientWidth * 0.8, behavior })));
@@ -240,6 +243,8 @@ function renderSlides(host, props, ctx, blockEl) {
     host.appendChild(dotRow);
   }
   show(0);
+  // The slide whose picture is open in the editor's settings is the one shown.
+  if (ctx.preview) host.addEventListener('urd-entry-show', ({ target }) => show(slides.findIndex((slide) => slide.contains(target))));
   startTimer();
 }
 

@@ -25,6 +25,7 @@
   import { blockDesigns, pictureList, calendarDesignSource } from '../lib/design-sources.js';
   import { ta } from '$engine/i18n.js';
   import { FIT_BY_WIDTH, SIZE, SIZE_BY_FRAME, DRAWS_NOTHING, blockSize, sizeRange } from '$engine/push-model.js';
+  import { isEntry } from './entries.js';
   import { ribbonMotions } from './options.js';
   import { menu, phoneOpen, partOpen, showTabs, quickChoice, setQuickChoice, chooseArea, MENU_AREAS } from './state.svelte.js';
   import { quickIds, choiceChanged, NO_CHOICE } from '../lib/quick-row.js';
@@ -198,7 +199,7 @@
 
   /** Whether the phone's settings stand in the tabs' place: for this block, and never in a small window of one group. */
   const phone = $derived(!only && phoneOpen(selectedBlock));
-  /** The part of the block whose settings stand in the tabs' place, or null. */
+  /** The part of the block, or the entry of its list, whose settings stand in the tabs' place, or null. */
   const part = $derived(only ? null : partOpen(selectedBlock));
   const searching = $derived(Boolean(query.trim()));
   let rootEl;
@@ -343,9 +344,11 @@
       </div>
     {/key}
   {:else if part}
-    <!-- One part of the block, drawn by its family -->
+    <!-- One part of the block, or one entry of its list, drawn by its family -->
     {#key part.id}
-      <div class="emenu-cols emenu-stack emenu-tabbed" data-tab="style"><section class="emenu-col emenu-area" data-area="style"><Family area={part.id} /></section></div>
+      {#if isEntry(part.id)}
+        <div class="emenu-cols emenu-stack emenu-tabbed" data-tab="content"><section class="emenu-col emenu-area" data-area="content"><Family area="entry" entry={part.index} /></section></div>
+      {:else}<div class="emenu-cols emenu-stack emenu-tabbed" data-tab="style"><section class="emenu-col emenu-area" data-area="style"><Family area={part.id} /></section></div>{/if}
     {/key}
   {:else}
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="content" title={ta('props.tabContent')} adds>{@render menuContent()}</MenuArea></PinScope>

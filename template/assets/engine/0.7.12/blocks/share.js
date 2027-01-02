@@ -47,9 +47,11 @@ export const shareBlock = {
     const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 
     const links = blockLinks(props, ctx.site);
+    const own = new Set(ctx.preview ? (props.links ?? []).map((link) => link.id) : []);
     for (const link of links) {
       const a = document.createElement('a');
       a.className = 'urd-share-button';
+      if (own.has(link.id)) a.dataset.entry = link.id;
       a.href = link.url;
       a.rel = 'noopener noreferrer';
       if (leavesSite(link.url)) a.target = '_blank';

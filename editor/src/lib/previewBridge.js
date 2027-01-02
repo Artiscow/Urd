@@ -127,9 +127,9 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendAdminLayout({ touch, phone, covered = 0, settings = false }) {
       post({ type: 'urd-admin-layout', touch, phone, covered, settings });
     },
-    /** The block whose Design stands open, and the part of it open there, so a press on a part of it opens that part; null for none. */
-    sendDesignOpen({ blockId, part }) {
-      post({ type: 'urd-design-open', blockId, part });
+    /** The block whose Design or Content stands open, the area, and the part or the entry open there, so a press on another opens that; null for none. */
+    sendPartsOpen({ blockId, area, part }) {
+      post({ type: 'urd-parts-open', blockId, area, part });
     },
     /** The Announcement panel: forget the dismissal, so the strip is shown again. */
     sendAnnounceReset() {
@@ -171,6 +171,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     /** The caret put back in a block's text after an undo of typing, that many characters in. */
     sendCaret(blockId, offset) {
       draftPost({ type: 'urd-caret', blockId, offset });
+    },
+    /** The caret put in the text of an entry of a block's list. */
+    sendWriteIn(blockId, part) {
+      draftPost({ type: 'urd-write-in', blockId, part });
     },
     /** A section the editor selected itself (new, duplicated or pasted), so the page marks the same one. */
     sendActiveSection(sectionId) {

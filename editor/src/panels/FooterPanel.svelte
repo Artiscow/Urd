@@ -278,7 +278,7 @@
       card={(col) => ({ name: col.title || ta('seed.column'), detail: `${(col.links ?? []).length}` })}
       isOpen={(ci) => columnAt(ci) !== undefined && openColumn === columnAt(ci)} ontoggle={(ci) => (openColumn = openColumn === columnAt(ci) ? null : columnAt(ci))}
       onmove={moveFooterColumn} onremove={removeFooterColumn} removeLabel={ta('tip.footer.removeColumn')}
-      onadd={() => { addFooterColumn(); openColumn = siteDraft.footer?.columns?.at(-1) ?? null; }} addLabel={ta('ui.addColumn')}>
+      onadd={() => { addFooterColumn(); openColumn = siteDraft.footer?.columns?.at(-1) ?? null; }} addLabel={ta('ui.addFooterColumn')}>
       {#snippet body(col, ci)}
         <TextRow label={ta('lbl.heading')} title={ta('tip.footer.columnTitle')} value={col.title}
           oninput={(e) => setFooterColumnTitle(ci, e.target.value)} />

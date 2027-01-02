@@ -4,8 +4,9 @@
 import { tick, untrack } from 'svelte';
 import { capability } from '../menu/capabilities.js';
 import { keepCapability } from '../menu/capabilities.svelte.js';
-import { measureMenuRoom as measureRoom, menu, MENU_CARD_W, MENU_SMALL_W, chooseArea, MENU_AREAS, openPart, partOpen, phoneOpen, showTabs } from '../menu/state.svelte.js';
+import { measureMenuRoom as measureRoom, menu, MENU_CARD_W, MENU_SMALL_W, chooseArea, MENU_AREAS, openEntry, followEntry, openPart, partOpen, phoneOpen, showTabs } from '../menu/state.svelte.js';
 import { partsOf } from '../menu/parts.js';
+import { entriesOf, isEntry } from '../menu/entries.js';
 import { folds } from '../lib/folds.svelte.js';
 import { onlyOf } from '../lib/only-group.js';
 import { BAR_ICONS } from '$engine/bar-tools.js';
@@ -40,6 +41,7 @@ import { pictureEditorState } from './picture-editor.svelte.js';
 import { previewState } from './preview.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { siteState } from './site.svelte.js';
+import { touchState } from './touch.svelte.js';
 import { updaterState } from './updater.svelte.js';
 import { copyJSON } from '../lib/json-copy.js';
 
@@ -400,22 +402,39 @@ async function revealInMenu(only, { focus = false } = {}) {
   else lightRow(target);
 }
 
-/** The block whose Design stands drawn, where a press on a part of it opens that part, and the part open there; the page is told of it (urd-design-open). */
-const designOpen = $derived.by(() => {
+/** The block whose Design or Content stands drawn with parts or a list in it, the area, and what of them is open: a press on the page opens another. */
+const partsShown = $derived.by(() => {
   const drawn = selectionSettings.settingsStanding || (blockMenu && !blockMenu.only && !blockMenu.section);
-  if (!drawn || !partsOf(selectedBlock).length || menu.tab !== 'style' || phoneOpen(selectedBlock) || menu.query.trim()) return '';
-  return `${selectedBlock.blockId} ${partOpen(selectedBlock)?.id ?? ''}`;
+  if (!drawn || phoneOpen(selectedBlock) || menu.query.trim()) return '[]';
+  const has = menu.tab === 'style' ? partsOf(selectedBlock).length : menu.tab === 'content' && entriesOf(selectedBlock).length;
+  return has ? JSON.stringify([selectedBlock.blockId, menu.tab, partOpen(selectedBlock)?.id ?? null]) : '[]';
 });
 
-/** Tells the page which block's Design stands open, and the part open in it. */
-function sendDesignOpen() {
-  const [blockId, part] = designOpen.split(' ');
-  previewState.bridge?.sendDesignOpen({ blockId: blockId || null, part: part || null });
+/** Tells the page whose parts a press on it opens, and the one open, whose entry it marks (urd-parts-open). */
+function sendPartsOpen() {
+  const [blockId = null, area = null, part = null] = JSON.parse(partsShown);
+  previewState.bridge?.sendPartsOpen({ blockId, area, part });
 }
 
-/** A part pressed on the page: its settings take Design's place, and the focus stays on the page. */
+/** A part or an entry pressed on the page: its settings take the area's place, and the focus stays on the page. */
 function onOpenPart({ blockId, part }) {
-  if (selectedBlock?.blockId === blockId && partsOf(selectedBlock).some((one) => one.id === part)) openPart(blockId, part);
+  if (selectedBlock?.blockId !== blockId) return;
+  if (isEntry(part)) {
+    if (entriesOf(selectedBlock).some((one) => one.id === part)) openEntry(selectedBlock, part);
+  } else if (partsOf(selectedBlock).some((one) => one.id === part)) openPart(blockId, part);
+}
+
+/** An entry of the selected block's list opened from a bar tool's small window, in the full settings where they stand. */
+const openEntrySettings = (id, { fresh = false } = {}) => askFor({ entry: id, fresh });
+
+/** The caret put in an entry's text on the page, a sheet over the page closed for it. */
+async function writeEntry(id) {
+  const { blockId } = selectedBlock;
+  if (layoutState.touchLayout) {
+    touchState.closeSheet();
+    await tick();
+  }
+  previewState.bridge?.sendWriteIn(blockId, id);
 }
 
 function onBlockMenu(msg) {
@@ -529,7 +548,8 @@ async function followPage() {
 /** What was asked for in the settings that now stand open; with nothing named, their search takes the focus, or the open part, and on a touch screen nothing. */
 function showWanted(want) {
   if (want?.held) return;
-  if (want?.words) showSetting(want);
+  if (want?.entry) openEntry(selectedBlock, want.entry, { focus: true, fresh: want.fresh });
+  else if (want?.words) showSetting(want);
   else if (want?.area) {
     menu.query = '';
     chooseArea(want.area, fullMenu());
@@ -2019,9 +2039,11 @@ export function effects() {
     menu.query = '';
   });
 
+  $effect(() => followEntry(selectedBlock));
+
   $effect(() => {
-    void designOpen;
-    untrack(sendDesignOpen);
+    void partsShown;
+    untrack(sendPartsOpen);
   });
 
   // A card closed empties the search.
@@ -2087,11 +2109,13 @@ export const pageState = {
   fitSmallMenu,
   openFullMenu,
   openSetting,
+  openEntrySettings,
+  writeEntry,
   openSelection,
   openDesignPicker,
   onMenuArea,
   onOpenPart,
-  sendDesignOpen,
+  sendPartsOpen,
   measureMenuRoom,
   get designPicker() { return designPicker; },
   set designPicker(v) { designPicker = v; },

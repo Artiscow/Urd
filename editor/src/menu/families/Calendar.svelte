@@ -1,5 +1,5 @@
 <script>
-  /* The calendar block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
+  /* The calendar block in the element menu: its Content and Design areas and one of its own calendars, and the settings it writes through the editor handle. */
   import Setting from '../../lib/kit/Setting.svelte';
   import DropdownRow from '../../lib/kit/DropdownRow.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
@@ -8,14 +8,15 @@
   import SliderRow from '../../lib/kit/SliderRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
-  import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Entries from '../Entries.svelte';
+  import Entry from '../Entry.svelte';
   import PictureRow from '../../lib/kit/PictureRow.svelte';
   import LookChoice from '../../lib/kit/LookChoice.svelte';
   import Row from '../../lib/kit/Row.svelte';
   import SubHeading from '../../lib/kit/SubHeading.svelte';
   import CalShowMore from './CalShowMore.svelte';
   import { pictureList, calendarDesignSource } from '../../lib/design-sources.js';
-  import { getContext } from 'svelte';
+  import { getContext, tick } from 'svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
   import MarkPicker from '../../lib/kit/MarkPicker.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
@@ -31,16 +32,18 @@
   import { ta, adminLang as currentAdminLang } from '$engine/i18n.js';
   import { swatchCss } from '../../lib/swatch.js';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
-  import TextField from '../../lib/kit/TextField.svelte';
+  import { FOCUSABLE, pressThenHome } from '../../lib/focus-home.js';
+  import { ICONS } from '../../lib/icons.js';
+  import { calSource } from '../entries.js';
   import Part from '../Part.svelte';
   import { calTexts, calTextPart, calTextValue } from '../parts.js';
   import { linkOf, setLinkOn } from '../../lib/link-edit.js';
-  import { menu } from '../state.svelte.js';
+  import { menu, showTabs } from '../state.svelte.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const { mutateBlock, setBlockProp, setBlockProps, siteCalendars, siteCalendarById, addSiteCalendar, themeSwatches } = ed;
-  /** The area drawn, or the part of the block that stands open alone. */
-  let { area } = $props();
+  /** The area drawn, or the part of the block that stands open alone; `entry` is the place of the calendar drawn alone, with the area `entry`. */
+  let { area, entry = null } = $props();
 
   /** The heading over each group of designs in the picker: the view the group stands on. */
   const CAL_VIEW_KEYS = { list: 'calendar.viewList', cards: 'calendar.viewCards', month: 'calendar.viewMonth', agenda: 'calendar.viewAgenda', next: 'calendar.viewNext', week: 'calendar.viewWeek', day: 'calendar.viewDay', year: 'calendar.viewYear' };
@@ -117,13 +120,7 @@
     setBlockProps(`${calTextPart(field)}:${Object.keys(patch).join()}`, { fieldStyle: Object.keys(all).length ? all : undefined });
   }
 
-  /* The calendar block (Content): one source per line. */
-  /** A calendar source as the panel edits it: a site calendar's reference, read-only here, a bare address string, or an address with a name or colour. */
-  const calSource = (src) => {
-    if (src && typeof src === 'object' && 'calendar' in src) return { ref: String(src.calendar ?? ''), url: '', name: '', color: '' };
-    if (src && typeof src === 'object') return { ref: '', url: src.url ?? '', name: src.name ?? '', color: src.color ?? '' };
-    return { ref: '', url: typeof src === 'string' ? src : '', name: '', color: '' };
-  };
+  /* The calendar block (Content): the site's calendars it shows, and its own, each a source. */
   const packCalSource = ({ ref, url, name, color }) => (ref ? { calendar: ref } : name || color ? { url, ...(name ? { name } : {}), ...(color ? { color } : {}) } : url);
   /** The ids of the site's calendars this block shows. */
   const calRefs = () => new Set((selectedBlock.props.sources ?? []).map((src) => calSource(src).ref).filter(Boolean));
@@ -132,12 +129,15 @@
     const rest = $state.snapshot(selectedBlock.props.sources ?? []).filter((src) => calSource(src).ref !== id);
     setBlockProp('sources', on ? [...rest, { calendar: id }] : rest);
   }
-  /** An own address moved into the site's calendars: the registry gets the row's address, name and colour, and the row becomes a reference. */
-  function saveCalendarToSite(i) {
+  /** An own address moved into the site's calendars, one of the switches from then on, which takes the focus. */
+  async function saveCalendarToSite(i) {
     const list = $state.snapshot(selectedBlock.props.sources ?? []);
     const { url, name, color } = calSource(list[i]);
     const id = addSiteCalendar({ url: url.trim(), ...(name ? { name } : {}), ...(color ? { color } : {}) });
+    showTabs();
     setBlockProp('sources', list.map((src, j) => (j === i ? { calendar: id } : src)));
+    await tick();
+    document.querySelector(`.emenu-root.whole [data-field="cal-${CSS.escape(id)}"]`)?.focus();
   }
   function setCalendarSource(i, patch) {
     mutateBlock(`edit:${selectedBlock.blockId}:source${i}`, (b) => {
@@ -152,12 +152,20 @@
   function removeCalendarSource(i) {
     setBlockProp('sources', $state.snapshot(selectedBlock.props.sources ?? []).filter((_, j) => j !== i));
   }
-  /** Moves a calendar from one place to another, as the list editor's drag and keys do. */
+  /** Moves one of the block's own calendars among them; the site's keep their places between. */
   function moveCalendarSource(from, to) {
     const list = $state.snapshot(selectedBlock.props.sources ?? []);
-    list.splice(to, 0, ...list.splice(from, 1));
+    const places = list.flatMap((src, i) => (calSource(src).ref ? [] : [i]));
+    const own = places.map((i) => list[i]);
+    own.splice(to, 0, ...own.splice(from, 1));
+    places.forEach((i, k) => { list[i] = own[k]; });
     setBlockProp('sources', list);
   }
+
+  /** The references to calendars the site does not have. */
+  const lostRefs = $derived([...calRefs()].filter((id) => !siteCalendarById(id)));
+  /** A lost one taken out of the block, the focus going to what stands first among the site's. */
+  const dropRef = (id) => pressThenHome(() => toggleCalendarRef(id, false), () => document.querySelector('.emenu-root [data-fold="cal-sources"] .fold-rows')?.querySelector(FOCUSABLE));
 
   /** The calendar's groups in the element menu: what each shows while closed, and its reset when it differs from the defaults (null when it does not). */
   function calMenu() {
@@ -219,39 +227,25 @@
   <!-- The calendar's content as groups, each showing its value while closed and a reset when it differs from the defaults -->
   {@const cm = calMenu()}
   {#snippet calSources()}
-  <!-- One row per calendar: a site calendar, edited in the Site panel, or an own address with a name and a colour.
-       A named calendar is a category in the filter. -->
-  <ListEditor items={selectedBlock.props.sources ?? []} label={ta('calendar.sources')} key={(src, i) => i}
-    onmove={moveCalendarSource} onremove={removeCalendarSource} onadd={addCalendarRow} addLabel={ta('ui.addCalendar')}>
-    {#snippet row(src, i)}
-      {@const cal = calSource(src)}
-      {#if cal.ref}
-        {@const reg = siteCalendarById(cal.ref)}
-        <span class="toolbar-row cal-ref">
-          <span class="cal-ref-swatch" style:background={swatchCss(reg?.color)} aria-hidden="true"></span>
-          <span class="tb-grow cal-ref-name" class:muted={!reg}>{reg ? (reg.name || reg.url) : ta('calendar.refMissing')}</span>
-        </span>
-      {:else}
-        <TextField value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false"
-          data-tip={ta('calendar.sourceUrl')} aria-label={ta('calendar.sourceUrl')} onchange={(e) => setCalendarSource(i, { url: e.target.value.trim() })} />
-        <TextField value={cal.name} placeholder={ta('calendar.sourceName')} data-tip={ta('tip.calendar.sourceName')} aria-label={ta('tip.calendar.sourceName')}
-          onchange={(e) => setCalendarSource(i, { name: e.target.value.trim() })} />
-        <Setting own={Boolean(cal.color)} reset={() => setCalendarSource(i, { color: '' })}>
-          <ColourRow label={ta('lbl.color')} title={ta('tip.calendar.sourceColor')} value={cal.color || 'accent'} tokens={themeSwatches()} onchange={(hex) => setCalendarSource(i, { color: hex ?? '' })} />
-        </Setting>
-        <Button data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()} onclick={() => saveCalendarToSite(i)}>{ta('calendar.saveToSite')}</Button>
-      {/if}
-    {/snippet}
-  </ListEditor>
-  <!-- The site's calendars: the ticked ones are shown by this block -->
+  <!-- The site's calendars, a switch each, and one that is gone from the site; then the block's own, each opened in the whole column -->
   <SubHeading text={ta('calendar.siteSources')} title={ta('tip.calendar.siteSources')} />
   {#each siteCalendars() as reg (reg.id)}
-    <SwitchRow label={reg.name || reg.url} title={`${ta('tip.calendar.useSource')}${reg.url ? `\n${reg.url}` : ''}`} checked={calRefs().has(reg.id)} onchange={(on) => toggleCalendarRef(reg.id, on)} />
+    <SwitchRow label={reg.name || reg.url} title={`${ta('tip.calendar.useSource')}${reg.url ? `\n${reg.url}` : ''}`} field="cal-{reg.id}" checked={calRefs().has(reg.id)} onchange={(on) => toggleCalendarRef(reg.id, on)}>
+      {#snippet lead()}<span class="swatch" style:background={swatchCss(reg.color)}></span>{/snippet}
+    </SwitchRow>
   {/each}
-  {#if !siteCalendars().length}
+  {#each lostRefs as id (id)}
+    <Row faint label={ta('calendar.refMissing')}>
+      {#snippet lead()}<span class="swatch lost"></span>{/snippet}
+      <IconButton icon={ICONS.bin} danger label={`${ta('ui.remove')}: ${ta('calendar.refMissing')}`} onclick={() => dropRef(id)} />
+    </Row>
+  {/each}
+  {#if !siteCalendars().length && !lostRefs.length}
     <span class="field-note">{ta('calendar.siteSourcesNone')}</span>
   {/if}
   <PanelLinkRow label={ta('group.siteCalendars')} to={placeWords('site', ta)} onclick={() => ed.openPanel('site', { calendars: true })} />
+  <SubHeading text={ta('entry.own')} />
+  <Entries label={ta('entry.own')} onmove={moveCalendarSource} onadd={addCalendarRow} addLabel={ta('ui.addCalendar')} />
   {/snippet}
   {#snippet calViewGroup()}
   <!-- A design with a view of its own fixes the view -->
@@ -494,4 +488,35 @@
   </Fold>
 {:else if CAL_FIELDS.some((field) => calTextPart(field) === area)}
   {@render calText(CAL_FIELDS.find((field) => calTextPart(field) === area))}
+{:else if area === 'entry'}
+  {@const cal = calSource(selectedBlock.props.sources[entry])}
+  <Entry onremove={removeCalendarSource}>
+    <TextRow label={ta('calendar.sourceUrl')} value={cal.url} placeholder={ta('calendar.sourcesPh')} spellcheck="false" missing={cal.url.trim() ? '' : ta('entry.noAddress')}
+      onchange={(e) => setCalendarSource(entry, { url: e.target.value.trim() })} />
+    <TextRow label={ta('calendar.sourceName')} title={ta('tip.calendar.sourceName')} value={cal.name} onchange={(e) => setCalendarSource(entry, { name: e.target.value.trim() })} />
+    <Setting own={Boolean(cal.color)} reset={() => setCalendarSource(entry, { color: '' })}>
+      <ColourRow label={ta('lbl.color')} title={ta('tip.calendar.sourceColor')} value={cal.color || 'accent'} tokens={themeSwatches()} onchange={(hex) => setCalendarSource(entry, { color: hex ?? '' })} />
+    </Setting>
+    <div class="acts"><Button data-tip={ta('tip.calendar.saveToSite')} disabled={!cal.url.trim()} onclick={() => saveCalendarToSite(entry)}>{ta('calendar.saveToSite')}</Button></div>
+  </Entry>
 {/if}
+
+<style>
+  .swatch {
+    width: 18px;
+    height: 18px;
+    box-sizing: border-box;
+    border: 1px solid var(--urd-color-edge);
+    border-radius: min(var(--urd-radius-control), 5px);
+  }
+
+  .swatch.lost {
+    border-style: dashed;
+  }
+
+  .acts {
+    display: grid;
+    justify-items: start;
+    padding: 2px 8px;
+  }
+</style>

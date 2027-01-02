@@ -2,6 +2,8 @@
  * The element menu's own state, shared by every copy of the menu: its room, its search, its tab and Pinned.
  */
 import { partsOf } from './parts.js';
+import { entriesOf, isEntry, placeNow, seenIn } from './entries.js';
+import { ENTRY } from '$engine/block-parts.js';
 import { readChoices, writeChoices, togglePin, NO_CHOICE } from '../lib/quick-row.js';
 
 /** The card's width with the settings of what is selected (.block-menu), and a small window's with one group from a bar tool (.block-menu.small). */
@@ -25,7 +27,7 @@ export const menu = $state({
   tab: 'content',
   /** The block whose phone settings stand open in place of its tabs, by its id, or null. */
   phoneFor: null,
-  /** The part of a block whose settings stand in place of its tabs, as { blockId, id, focus }, or null. */
+  /** The part of a block, or the entry of its list, whose settings stand in place of its tabs, as { blockId, id, focus, fresh?, seen? }, or null. */
   partFor: null,
   /** The left edge the admin's own panels leave free for the floating menu. */
   min: 8,
@@ -40,10 +42,13 @@ export function phoneOpen(block) {
   return menu.phoneFor !== null && menu.phoneFor === block?.blockId;
 }
 
-/** The part of this block whose settings stand open (menu/parts.js), or null. */
+/** The part of this block (menu/parts.js), or the entry of its list (menu/entries.js), whose settings stand open, or null. */
 export function partOpen(block) {
   const at = menu.partFor;
-  return at && at.blockId === block?.blockId ? partsOf(block).find((part) => part.id === at.id) ?? null : null;
+  if (!at || at.blockId !== block?.blockId) return null;
+  if (!isEntry(at.id)) return partsOf(block).find((part) => part.id === at.id) ?? null;
+  const id = at.seen ? `${ENTRY}${placeNow(at.seen, seenIn(block) ?? [], Number(at.id.slice(ENTRY.length)))}` : at.id;
+  return entriesOf(block).find((entry) => entry.id === id) ?? null;
 }
 
 /** Opens a part of a block in place of its tabs, Design the tab under it; `focus` gives its first setting the focus. */
@@ -52,6 +57,24 @@ export function openPart(blockId, id, { focus = false } = {}) {
   menu.query = '';
   menu.tab = 'style';
   menu.partFor = { blockId, id, focus };
+}
+
+/** Opens an entry of a block's list in place of its tabs, Content the tab under it; `focus` gives its first field the focus, and `fresh` marks a new one's words. */
+export function openEntry(block, id, { focus = false, fresh = false } = {}) {
+  menu.phoneFor = null;
+  menu.query = '';
+  menu.tab = 'content';
+  menu.partFor = { blockId: block.blockId, id, focus, fresh, seen: seenIn(block) };
+}
+
+/** Keeps the open entry's place as its list changes, and lets go of it once it is gone. */
+export function followEntry(block) {
+  const at = menu.partFor;
+  if (!isEntry(at?.id) || at.blockId !== block?.blockId) return;
+  const entry = partOpen(block);
+  const seen = seenIn(block);
+  if (!entry) menu.partFor = null;
+  else if (entry.id !== at.id || JSON.stringify(seen) !== JSON.stringify(at.seen)) menu.partFor = { ...at, id: entry.id, focus: false, fresh: false, seen };
 }
 
 /** Back to the tabs, from the phone's settings or from a part. */

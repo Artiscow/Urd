@@ -6,6 +6,35 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.8 - An entry in a list takes the column: one line for each event, field, image, link and calendar - 2 January 2027
+
+- Every entry of a block's list stood open under the next, in one long list. A timeline's events, a form's fields, a gallery's images, a block's own links and a calendar's own calendars stand as one line each, with a picture or a mark and the first words, and a press gives the entry the whole settings column, «Remove» last (`OpenList.svelte`, `entries.js`, `Entries.svelte`, `Entry.svelte`).
+- A line has neither a grip nor a bin. It is moved by pressing and holding it, or with Alt and an arrow key.
+- With Content open, a press on an entry on the page opens it, and the open one is marked there. A carousel, a slideshow and a ribbon gallery bring its image into view (`markEntry` in `preview-edit.js`, `urd-entry-show`).
+- «The text» in an event's settings puts the caret in the words on the page. In the Phone view and on a phone it is a field (`writeIn`).
+- A new entry opens at once, with its first field ready to be written in.
+- The first press on a picture in a gallery opened the image editor. It selects the gallery, and the next press opens the picture (`onlySelects`).
+- On a phone an entry's head says «Shared with the desktop».
+- A calendar block shows the site's calendars as switches first, and a calendar the site has lost as a line that can be removed.
+- «Replace» on a gallery's image puts in a new one and keeps the alt text and the link.
+- The button under a list says «Add» and what it adds, in the blocks' settings, the footer, the menu, the legal panel and the quick links.
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- An open event, image or calendar was known by its place alone: an undo could put another one in its settings, and images that came in closed them while an alt text was being typed. It is followed as its list changes, and let go once it is gone (`placeNow` in `entries.js`).
+- An entry added, undone and brought back with redo opened by itself and took the focus from another tab. It does not.
+- A press on a picture in a carousel or a ribbon gallery moved it away from the pointer, so the next press landed on another. The view stands still for a press on the page (`markEntry`).
+- A ribbon gallery stayed moved after its image was closed. It goes back.
+- «Remove» lost the focus where the list's group was folded. It lands on the group's heading.
+- The settings' search did not find what an entry's settings are called, such as «Required». It shows the list they belong to (`data-words`).
+- A screen reader read a year and its title as one word. There is a space between them.
+- Undo named a moved link or calendar as if it were a setting. It says what was changed (`settingOf`).
+- Adding an entry and naming it were undone together. Adding is a step of its own.
+- A form's field without an id could not be used or opened on the page while Content was open. It opens.
+- A picture with square corners was drawn with round ones while it was open. It keeps its corners.
+- The site's calendars in the Site panel had «New calendar». The button says «Add calendar».
+
 ### 0.7.43.2.9 - The text strip as the canvas narrows, with «⋯» for the tools used least - 2 January 2027
 
 - Where the strip had little room it stood in two rows. The level's and the font's names are cut with an ellipsis once the worded tools are marks, and after that the tools used least go into «⋯», clear formatting and the quote first and then one at a time (`wordsAt` and `inMore` in `text-strip.js`).

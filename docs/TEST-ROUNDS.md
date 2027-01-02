@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.8): An entry in a list takes the column
+
+In the admin, on a page with a timeline, a form, a gallery, a block of links and a calendar:
+
+- [ ] Select the timeline with Content open: one line for each event, with its year and its title. Press one: the column holds its year and title, «The text» and «Remove», and the event is marked on the page
+- [ ] Press another event on the page: that one opens. Press «Timeline» at the top: the list is back, with the focus on the line you came from
+- [ ] Press and hold an event's line and drag it up: it moves up on the page. Alt and an arrow key move it too, and undo puts it back
+- [ ] Press «The text»: the caret stands in the event's text on the page. Empty the text: «The text» stands faintly in its place while the event is open
+- [ ] Press «Add event»: the new one opens. Press «Remove»: it is gone, the list is back, and one undo brings it back
+- [ ] The form: change a field's kind to a dropdown, and write its options. Turn «Required» on, and the star stands on the page
+- [ ] The gallery: a first press on a picture selects the gallery, the next opens that picture in the settings, and the next the image editor. An image without an alt text says so on its line
+- [ ] «Replace» on a gallery's image: the new one has the same alt text and link
+- [ ] The gallery as a carousel, as slides and as a ribbon: open an image far down the list, and it comes into view on the page
+- [ ] The links: give a link an icon, a name and an address. One without an address says «No address» on its line
+- [ ] The calendar: the site's calendars stand as switches, and the block's own under them. «Save in the site's calendars» moves one up among the switches
+- [ ] Fold the settings and open «Events» from the block's bar: a press on a line brings the settings back with that event open
+- [ ] The Footer tab, the menu, the FAQ and the quick links: the button under each list says «Add» and what it adds
+
+In the Phone view and on a phone:
+
+- [ ] Open an event: «Shared with the desktop» stands under its scope line, and the text is a field
+- [ ] On a phone, tap another event on the page: it opens in the sheet, and no keyboard comes up
+
 ### Test batch (0.7.43.2.9): The text strip as the canvas narrows
 
 Where the batch of 0.7.43.2.7 says that the strip stands in two rows, look for «⋯» near the strip's end.

@@ -20,6 +20,8 @@ function nameIn(el) {
  * @returns {string|null}
  */
 export function settingOf(el) {
+  // A line of a list is an entry, no setting.
+  if (el?.closest?.('.open-list')) return null;
   const pop = el?.closest?.('[popover]');
   const opener = pop?.id ? pop.ownerDocument.querySelector(`[popovertarget="${CSS.escape(pop.id)}"]`) : null;
   return (opener && settingOf(opener)) ?? nameIn(el?.closest?.('.row')) ?? nameIn(el?.closest?.('.setting'));

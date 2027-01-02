@@ -17,6 +17,7 @@
   import ListEditor from '../src/lib/kit/ListEditor.svelte';
   import LookChoice from '../src/lib/kit/LookChoice.svelte';
   import NumberRow from '../src/lib/kit/NumberRow.svelte';
+  import OpenList from '../src/lib/kit/OpenList.svelte';
   import OpenRow from '../src/lib/kit/OpenRow.svelte';
   import PanelLinkRow from '../src/lib/kit/PanelLinkRow.svelte';
   import PictureRow from '../src/lib/kit/PictureRow.svelte';
@@ -273,6 +274,26 @@
     {/snippet}
   </State>
 </Piece>
+
+<Piece name="List that opens" from="lib/kit/OpenList.svelte">
+  <State name="With words before the names, one without a name" value={[{ id: 'a', name: 'Finale i kretscupen', before: '1999' }, { id: 'b', name: 'Event', faint: true, before: '2005' }]}>
+    {#snippet children(list, set)}{@render opens(list, set, 'Add event')}{/snippet}
+  </State>
+  <State name="With icons, and what one of them lacks" value={[{ id: 'a', name: 'Kakeklubben', icon: ICONS.stack }, { id: 'b', name: 'Website', icon: ICONS.stack, needs: 'No address' }]}>
+    {#snippet children(list, set)}{@render opens(list, set, 'Add link')}{/snippet}
+  </State>
+  <State name="With pictures" value={[{ id: 'a', name: 'Kaker på bordet', src: DESIGN }, { id: 'b', name: 'loddsalg-2026.webp', src: DESIGN, lacks: 'No alt text' }]}>
+    {#snippet children(list, set)}{@render opens(list, set, 'Add images')}{/snippet}
+  </State>
+  <State name="With colours, and a value at the right" value={[{ id: 'a', name: 'Nabolaget', swatch: '#7b5aa6', detail: 'Purple' }]}>
+    {#snippet children(list, set)}{@render opens(list, set, 'Add calendar')}{/snippet}
+  </State>
+  <State name="Empty" value={[]}>{#snippet children(list, set)}{@render opens(list, set, 'Add event')}{/snippet}</State>
+</Piece>
+
+{#snippet opens(rows, set, addLabel)}
+  <OpenList {rows} label={addLabel} onopen={() => {}} onmove={(from, to) => set(moved(rows, from, to))} onadd={() => set(added(rows))} {addLabel} />
+{/snippet}
 
 <Piece name="Card of a list" from="lib/kit/ListCard.svelte">
   <State name="With a switch and a tag" value={{ on: true, open: false }}>{#snippet children(v, set)}{@render plugin(v, set, '')}{/snippet}</State>

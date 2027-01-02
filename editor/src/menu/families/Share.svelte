@@ -1,19 +1,25 @@
 <script>
-  /* The links block's (type id share) Content and Design areas in the element menu. */
+  /* The links block's (type id share) Content and Design areas and one of its own links in the element menu. */
   import { getContext } from 'svelte';
   import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import NumberRow from '../../lib/kit/NumberRow.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
   import SubHeading from '../../lib/kit/SubHeading.svelte';
-  import LinkList from '../../lib/LinkList.svelte';
+  import Row from '../../lib/kit/Row.svelte';
+  import TextRow from '../../lib/kit/TextRow.svelte';
+  import LinkRow from '../../lib/kit/LinkRow.svelte';
+  import GlyphPicker from '../../lib/kit/GlyphPicker.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
+  import Entries from '../Entries.svelte';
+  import Entry from '../Entry.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
   import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { placeWords } from '../../lib/destinations.js';
   import { makeId } from '$engine/sections/presets.js';
   import { iconSvg } from '$engine/icons.js';
-  import { iconName } from '../../lib/icons.js';
+  import { ICONS, iconName } from '../../lib/icons.js';
   import { makeGroupHelpers } from '../groups.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
@@ -30,7 +36,7 @@
     });
   }
 
-  /** The block's own links, edited as rows; the list is written whole. */
+  /** The block's own links; the list is written whole. */
   function ownLinks(fn) {
     mutateBlock(`edit:${selectedBlock.blockId}:links`, (b) => {
       b.props.links ??= [];
@@ -38,8 +44,9 @@
     });
   }
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
-  let { area } = $props();
-
+  /** `entry` is the place of the link drawn alone, with the area `entry`. */
+  let { area, entry = null } = $props();
+  const setLink = (patch) => ownLinks((list) => { list[entry] = { ...list[entry], ...patch }; });
 </script>
 
 {#if area === 'content'}
@@ -60,11 +67,8 @@
     {#if useSite}
       <PanelLinkRow label={ta('lbl.useSiteLinks')} to={placeWords('site', ta)} onclick={() => { ed.siteLinksOpen = true; ed.openPanel('site'); }} />
     {/if}
-    <SubHeading text={ta('lbl.ownLinks')} />
-    <LinkList label={ta('lbl.ownLinks')} links={selectedBlock.props.links ?? []}
-      onchange={(i, patch) => ownLinks((list) => { list[i] = { ...list[i], ...patch }; })}
-      onadd={() => ownLinks((list) => list.push({ id: makeId('link'), icon: 'globe', label: '', url: '' }))}
-      onremove={(i) => ownLinks((list) => list.splice(i, 1))}
+    <SubHeading text={ta('entry.own')} />
+    <Entries label={ta('entry.own')} addLabel={ta('ui.addSiteLink')} onadd={() => ownLinks((list) => list.push({ id: makeId('link'), icon: 'globe', label: '', url: '' }))}
       onmove={(from, to) => ownLinks((list) => list.splice(to, 0, ...list.splice(from, 1)))} />
   {/snippet}
   <Fold id="share-services" defaultOpen title={ta('group.siteLinks')}
@@ -81,4 +85,16 @@
     </Setting>
   {/snippet}
   <Fold id="share-look" defaultOpen title={ta('group.appearance')} value={`${selectedBlock.props.size ?? 38} px`} group={groupOf('share-look', { size: 38, color: '' })}>{@render shareLook()}</Fold>
+{:else if area === 'entry'}
+  {@const link = selectedBlock.props.links[entry]}
+  <Entry onremove={(i) => ownLinks((list) => list.splice(i, 1))}>
+    <Row label={ta('blocks.icon')}>
+      <GlyphPicker iconsOnly value="" icon={link.image ? null : (link.icon || null)} image={link.image || null} label={ta('blocks.icon')}
+        onicon={(id) => setLink({ icon: id, image: '' })} onimage={(dataUrl) => setLink({ image: dataUrl, icon: '' })} />
+      {#if link.image}<IconButton icon={ICONS.bin} danger label={ta('ui.ownIconRemove')} onclick={() => setLink({ image: '', icon: 'globe' })} />{/if}
+    </Row>
+    <TextRow label={ta('lbl.name')} title={ta('tip.link.label')} value={link.label ?? ''} placeholder={iconName(link.icon)} onchange={(e) => setLink({ label: e.target.value.trim() })} />
+    <LinkRow shape="address" label={ta('lbl.link')} title={ta('tip.link.url')} value={link.url ?? ''} placeholder={ta('link.type')} lack={link.url ? '' : ta('entry.notShown')}
+      onchange={(url) => setLink({ url: url ?? '' })} />
+  </Entry>
 {/if}

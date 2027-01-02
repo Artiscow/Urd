@@ -1777,26 +1777,6 @@
     margin-inline: 8px;
   }
 
-  /* A row that points at one of the site's calendars: its colour and name, read-only, on one line with the list's grip and cross */
-  .cal-ref {
-    min-height: var(--urd-control);
-  }
-
-  .cal-ref-swatch {
-    flex: none;
-    width: 0.9rem;
-    height: 0.9rem;
-    border: 1px solid var(--urd-color-edge);
-    border-radius: 999px;
-  }
-  .cal-ref-name {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .cal-ref-name.muted {
-    color: var(--urd-color-quiet);
-  }
   .lbtn-name {
     font-size: 0.82rem;
   }

@@ -221,7 +221,7 @@
           {#key ed.tabletLayout && comesFrom}
           <Sheet hidden={!ed.chromeVisible} from={comesFrom} over={ed.tabletLayout} tip={ta('sheet.tip')} tall={ed.sheetTall} height={ed.sheetBox.height} down={ed.sheetBox.down} held={ed.sheetHeld}
             onpull={ed.pullSheet} onend={ed.endPull} bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={headTitle} {...rests}>
-            <PanelHead name={headTitle} detail={settings?.detail} help={headHelp} back={settings?.back ?? (ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined)} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
+            <PanelHead name={headTitle} detail={settings?.detail} note={settings?.note} help={headHelp} back={settings?.back ?? (ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined)} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
             {#if ed.activePanel}<DestTabs />{/if}
             {#if settings}<PropertiesPanel />
             {:else}<ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>

@@ -192,6 +192,9 @@ test('the setting a control belongs to: its row, its setting, or in a pop-up the
   assert.equal(settingOf(control({ row: 'Hue', pop: 'pop-1', opener: control({ row: 'Background' }) })), 'Background');
   assert.equal(settingOf(control({ row: 'Hue', pop: 'pop-1' })), 'Hue');
   assert.equal(settingOf(control()), null);
+  const line = control({ row: 'Shop' });
+  const inList = { closest: (selector) => (selector === '.open-list' ? {} : line.closest(selector)) };
+  assert.equal(settingOf(inList), null, 'a line of a list is an entry, no setting');
   assert.equal(settingOf(null), null);
 });
 

@@ -57,6 +57,14 @@ export function renderRibbon(host, props, ctx, blockEl, makeTile) {
       track.style.setProperty('--urd-ribbon-ms', `${ribbonDuration(width * periods, props.speed) * 1000}ms`);
     };
     measure();
+    // The picture open in the editor's settings is brought into the band while it is held (preview.css).
+    let showOpen = null;
+    if (ctx.preview) {
+      track.addEventListener('urd-entry-show', ({ target }) => {
+        showOpen = () => track.style.setProperty('--urd-entry-shift', target.classList.contains('urd-entry-open') ? `${Math.min(0, (band.clientWidth - target.offsetWidth) / 2 - target.offsetLeft)}px` : '0px');
+        showOpen();
+      });
+    }
     if (typeof ResizeObserver === 'function') {
       const ro = new ResizeObserver(() => {
         if (!run.isConnected) {
@@ -64,6 +72,7 @@ export function renderRibbon(host, props, ctx, blockEl, makeTile) {
           return;
         }
         measure();
+        showOpen?.();
       });
       ro.observe(run);
       ro.observe(band);

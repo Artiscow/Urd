@@ -13,7 +13,8 @@ with a lean).
 The images live in props.images with the same non-destructive style vocabulary
 as the image block (style: fit/x/y/zoom/filters); the tiles render with the
 shared applyImageStyle. For visitors a click opens the lightbox (props.lightbox);
-in preview a click opens the image editor, and in Clean view the lightbox, so
+in preview a click on a picture of the selected gallery opens the image editor
+(with Content open in the settings, the picture's own settings first), and in Clean view the lightbox, so
 the owner gets to try it before publishing. A link (href) always wins over the
 lightbox.
 

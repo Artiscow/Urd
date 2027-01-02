@@ -65,6 +65,8 @@ export function partText(el) {
   const tipOf = (node) => node.getAttribute('data-tip');
   const own = tipOf(el);
   if (own) words.push(own);
+  // A list whose entries open elsewhere is found by the names of their settings too (lib/kit/OpenList.svelte).
+  if (el.dataset.words) words.push(el.dataset.words);
   for (const tip of el.querySelectorAll('[data-tip]')) {
     if (!tip.matches(TOOL_TITLE)) words.push(tipOf(tip));
   }

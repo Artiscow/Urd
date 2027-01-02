@@ -1,5 +1,5 @@
 <script>
-  /* The head of a column at the window's edge: its name, a quiet line, its `help` and `tools`, and «Fold», or «Keep open» (`onkeep`) while it lies over the page. */
+  /* The head of a column at the window's edge: its name, a quiet line and a `note` under it, its `help` and `tools`, and «Fold», or «Keep open» (`onkeep`). */
   // `back` is the way back over the name, as { name, go, tip? }, and `picker` a choice in the name's place, the name kept for a screen reader.
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
@@ -8,7 +8,7 @@
   import HelpMark from './HelpMark.svelte';
   import IconButton from './IconButton.svelte';
   import Link from './Link.svelte';
-  let { name, detail = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined,
+  let { name, detail = '', note = '', side = 'left', help = undefined, back = undefined, picker = undefined, tools = undefined, onkeep = undefined, onfold = undefined,
     /* Closes it: a cross on what stands beside the page in the phone layout, or the word on what lies over it in the tablet's (`inWords`). */
     onclose = undefined, inWords = false,
     /* As high as the top bar beside it, with a line under it. */
@@ -25,6 +25,7 @@
       <h2 class:unseen={picker || unseen}>{name}{#if help}<HelpMark {...help} />{/if}</h2>
       {@render picker?.()}
       {#if detail}<p>{detail}</p>{/if}
+      {#if note}<p>{note}</p>{/if}
     </div>
     {@render tools?.()}
     {#if onkeep}<Button kind="outlined" class="column-fold" onclick={onkeep}>{ta('shell.keepOpen')}</Button>{/if}

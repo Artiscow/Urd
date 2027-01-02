@@ -355,7 +355,7 @@
 
   <!-- The site's links (site.links): the owner's addresses with an icon, drawn by the footer, the menu's tools and the share block -->
   <Fold id="links" surface={S} title={ta('group.siteLinks')} tip={ta('tip.site.links')} value={FOLD_VALUES.site.links(ed)}>
-    <LinkList scope="site" links={siteLinks()}
+    <LinkList links={siteLinks()}
       onchange={(i, patch) => setSiteLink(i, patch)} onadd={() => addSiteLink()}
       onremove={(i) => removeSiteLink(i)} onmove={(from, to) => moveSiteLink(from, to)} />
   </Fold>

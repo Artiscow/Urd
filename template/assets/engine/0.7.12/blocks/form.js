@@ -94,11 +94,12 @@ function renderForm(host, props, ctx, key) {
   form.noValidate = true;
 
   const controls = {};
-  for (const field of fields) {
+  for (const [index, field] of fields.entries()) {
     const row = fieldRow(field, controls);
     const error = el2('span', 'urd-form-error');
     error.dataset.for = field.id;
     row.appendChild(error);
+    if (ctx.preview) row.dataset.entry = field.id ?? String(index);
     form.appendChild(row);
   }
 

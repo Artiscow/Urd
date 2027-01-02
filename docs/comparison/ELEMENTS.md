@@ -124,11 +124,12 @@ Saved block groups and templates appear in the same menus under «My templates»
 - a setting with no effect for the chosen variant, style or switch is hidden, as the field's conditional settings are; a plugin's fields cannot declare a condition yet (v0.8 PG-4: conditions in the plugin field contract);
 - what a block can carry but does not use (its motion, pinning, name for links, hiding on phones and showing on phones only, and each block's own, such as a text's box) takes no room until added, and an added one stands as a card with its settings, its help and a bin ([ADR-0031](../adr/0031-capabilities-in-the-element-menu.md), 0.7.33.12, E44); they are added from a quiet column of names at each area's foot, a card added standing in its name's place and the cards folding;
 - a part of a block with several settings of its own, as the ribbon's words and stripes and each text a calendar draws, is a row in Design that says what it is set to and takes the settings column at a press, as does a press on the part on the page (0.7.43.2.5);
+- an entry in a list, a timeline's event, a form's field, a gallery's image, a block's own link or a calendar's own address, is one line in Content with its picture or mark and its first words, moved by pressing and holding it, and takes the settings column at a press, as does a press on the entry on the page (0.7.43.2.8);
 - a section's settings open in the same places, from a gear on its bar or «Settings» in its right-click menu, with Design and Placement;
 - a block's duplicate, alignment in its section, layer order, help and delete stand in its right-click menu (0.7.43.2.6), and a section's duplicate, move and delete at the foot of its Placement;
 - Placement holds the same settings for every block in the same order, and there is no «Advanced» drawer.
 
-Decided 23 and 24 December 2026 and built with 0.7.43.2 Editing an element ([ADR-0016](../adr/0016-panel-language.md) decision 3): an entry in a list takes the settings column at a press, as a part of a block does; one line of words stands in the settings and on the page, longer texts on the page alone; and a plugin's setting names its tab and its group.
+Decided 23 and 24 December 2026 and built with 0.7.43.2 Editing an element ([ADR-0016](../adr/0016-panel-language.md) decision 3): one line of words stands in the settings and on the page, longer texts on the page alone; and a plugin's setting names its tab and its group.
 
 Every block has its groups (0.7.20.5), settings have pins (0.7.20.3), the card stands beside the block and is dragged by its head (0.7.20.6), a setting holding its own value has a reset (0.7.20.7), blocks and sections have right-click menus and a style clipboard (0.7.20.8), and 1, 2 and 3 reach the menu's areas (0.7.20.9).
 
