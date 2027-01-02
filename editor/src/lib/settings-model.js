@@ -81,8 +81,10 @@ export const SETTINGS_GROUPS = [
     labelKey: 'settings.group.editing',
     values: ['dragMark', 'spellcheck'],
     settings: [
-      { id: 'textTools', labelKey: 'settings.textTools', whereKey: 'settings.where.computerOrKeys', coming: SOON },
-      { id: 'textEditor', labelKey: 'settings.textEditor', coming: SOON },
+      { id: 'textTools', labelKey: 'settings.textTools', whereKey: 'settings.where.tabletOrComputer', kind: 'seg', standard: 'strip',
+        options: (c) => c.ed.TEXT_TOOLS_OPTIONS, get: (c) => c.ed.textTools, set: (c, v) => c.ed.setTextTools(v) },
+      { id: 'textEditor', parent: 'textTools', labelKey: 'settings.textEditor', kind: 'seg', standard: 'solid', when: (c) => c.ed.textTools === 'strip',
+        options: (c) => c.ed.TEXT_EDITOR_OPTIONS, get: (c) => c.ed.textEditor, set: (c, v) => c.ed.setTextEditor(v) },
       { id: 'numbers', labelKey: 'settings.numbers', coming: SOON },
       { id: 'dragMark', labelKey: 'settings.dragMark', tipKey: 'tip.settings.dragMark', kind: 'look', look: 'dragMark', standard: 'slot',
         options: (c) => c.ed.DRAG_MARK_OPTIONS, get: (c) => c.ed.dragMark, set: (c, v) => c.ed.setDragMark(v) },

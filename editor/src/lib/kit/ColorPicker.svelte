@@ -24,7 +24,9 @@
 
   /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
   // `trigger` draws what opens the picker in the swatch's place, from the press, and the colour with its name.
-  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, newSets = true, opaque = false, trigger: drawn = undefined } = $props();
+
+  // `none`, as { label, pick }, is a button at the card's top that takes the colour away.
+  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, newSets = true, opaque = false, trigger: drawn = undefined, none = undefined } = $props();
   const ed = getContext('urd-editor');
 
   /** The site's sets, the live set gathered at each opening, the set open under the grid (LIVE, a key no set's id can be), and whether it is being changed. */
@@ -137,6 +139,7 @@
   let lastPickedHex = '';
 
   let rootEl = $state(null);
+  let pop = $state(null);
   let saveEl = $state(null);
   /** Whether this picker stands inside another picker's card (the set maker's), which its own then stands beside. */
   const inCard = $derived(Boolean(rootEl?.parentElement?.closest('.pop')));
@@ -429,7 +432,7 @@
 </script>
 
 <span class="kit cp" class:in-row={drawn} bind:this={rootEl}>
-  <PopUp width={288} end grows beside={inCard} onopen={prepare} onclose={remember}>
+  <PopUp width={288} end grows beside={inCard} onopen={prepare} onclose={remember} bind:this={pop}>
     {#snippet trigger(press)}
       {#if drawn}
         {@render drawn({ press, name: linkedToken() ? tokenName(linkedToken()) : ta('cp.tab.custom'), colour: value ? displayHex() : '' })}
@@ -439,6 +442,7 @@
       {/if}
     {/snippet}
     <div class="cp-card">
+      {#if none}<Button start icon={ICONS.cross} onclick={() => { none.pick(); pop?.close(); }}>{none.label}</Button>{/if}
       <Tabs small {label} tabs={tabs.map((id) => [id, ta(`cp.tab.${id}`)])} value={tab} onpick={setTab} idOf={(id) => `${uid}-tab-${id}`} controls="{uid}-pane" />
       <div class="cp-pane" id="{uid}-pane" role="tabpanel" aria-labelledby="{uid}-tab-{tab}">
         {#if tab === 'theme'}

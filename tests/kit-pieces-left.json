@@ -34,7 +34,7 @@
   "lib/SavedRows.svelte": { "button": 2 },
   "lib/ShapeWindow.svelte": { "button": 3, "opens": ["sw-overlay dx dx-large"], "look": [".sw-row :global(.choice-seg button)"] },
   "lib/ShortcutSheet.svelte": { "opens": ["sk-overlay dx dx-large"] },
-  "lib/TextToolbar.svelte": { "button": 2, "opens": ["text-bar"] },
+  "lib/TextToolbar.svelte": { "opens": ["text-bar"] },
   "lib/UnpublishedRows.svelte": { "button": 2 },
   "menu/CapabilityAdd.svelte": { "button": 1, "opens": ["cap-pop"] },
   "menu/FloatingMenu.svelte": { "opens": ["block-menu"] },

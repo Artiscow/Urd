@@ -5,6 +5,7 @@
   import LookBanner from './LookBanner.svelte';
   import CanvasCover from '../lib/CanvasCover.svelte';
   import Handle from '../lib/kit/Handle.svelte';
+  import { textBarState } from '../state/text-bar.svelte.js';
   const ed = getContext('urd-editor');
   const src = $derived(`/?page=${ed.pageId}&preview=1`);
   // The frame opens at the page chosen first, and another page takes its place in the browser's history, so Back never brings an older page into the frame.
@@ -78,7 +79,7 @@
   <!-- A saved draft looked at: its banner over the canvas, the canvas framed in amber -->
   <LookBanner />
   <!-- .stage has the scaled size, so the frame scrolls and centres a real box. -->
-  <div class="stage" class:dragging style="width:{ed.stageW}px; height:{ed.stageH}px; --stage-scale:{ed.scale}; --phone-status:{ed.statusH}px" bind:this={stageEl}>
+  <div class="stage" class:dragging style="width:{ed.stageW}px; height:{ed.stageH}px; --stage-scale:{ed.scale}; --phone-status:{ed.statusH}px{textBarState.slide ? `; translate: 0 ${textBarState.slide}px` : ''}" bind:this={stageEl}>
     {#if ed.statusH}
       <!-- The phone's status bar, island and home bar, drawn round the page in «Outline with island» -->
       <div class="phone-status" aria-hidden="true">

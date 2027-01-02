@@ -28,6 +28,7 @@
   import Sheet from './lib/kit/Sheet.svelte';
   import FloatingMenu from './menu/FloatingMenu.svelte';
   import SettingsColumn from './menu/SettingsColumn.svelte';
+  import TextStrip from './lib/TextStrip.svelte';
   import TextToolbar from './lib/TextToolbar.svelte';
   import CanvasBar from './lib/CanvasBar.svelte';
   import AttentionCards from './lib/AttentionCards.svelte';
@@ -267,7 +268,7 @@
         <!-- The page's own room, with the status line at its foot, in the middle whatever stands beside it, and the layout button at its lower left -->
         <div class="page-column">
           <PhoneScopeLine />
-          <div class="page-room"><PreviewStage /><LayoutButton /><StatusLines /></div>
+          <div class="page-room"><PreviewStage /><TextStrip /><LayoutButton /><StatusLines /></div>
         </div>
         <!-- The live phone beside the desktop canvas, in the desktop view only; not in Clean view, while a saved draft is looked at, or under a stage table -->
         {#if ed.livePhoneBeside && ed.viewMode === 'desktop' && ed.chromeVisible && !ed.looking && !stageTable}
@@ -374,7 +375,7 @@
 {/if}
 <!-- What floats over the canvas goes out of sight with it, under the tablet layout's Urd settings -->
 <div class="over-canvas" class:covered={ed.settingsOver} inert={ed.settingsOver || ed.signInStand === 'asked'}>
-  <!-- The text bar: the tools of a text written on the canvas, over the stage -->
+  <!-- The text tools in a box over the text, where the strip over the canvas is not chosen or has no room -->
   <TextToolbar />
   {#if !ed.phoneLayout}
     <CanvasBar />

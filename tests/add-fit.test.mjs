@@ -54,6 +54,8 @@ test('the fitted frame keeps its centre and stays inside the canvas', () => {
   assert.deepEqual(fittedFrame({ x: 30, y: 40, w: 40, h: 200, z: 2 }, 20, 57.4), { x: 40, y: 40, w: 20, h: 57, z: 2 });
   assert.deepEqual(fittedFrame({ x: 0, y: 0, w: 10, h: 50 }, 30, 20), { x: 0, y: 0, w: 30, h: 20 });
   assert.equal(fittedFrame({ x: 90, y: 0, w: 10, h: 50 }, 20, 20).x, 80);
+  // Put in under a text, it keeps the text's left edge.
+  assert.deepEqual(fittedFrame({ x: 20, y: 0, w: 40, h: 50 }, 30, 20, true), { x: 20, y: 0, w: 30, h: 20 });
 });
 
 test('the kinds that draw their content later are fitted ones, which say when they have drawn', () => {
@@ -64,6 +66,6 @@ test('the kinds that draw their content later are fitted ones, which say when th
 test('a new block\'s fit is written only into the step that added it, never into a later block\'s add', async () => {
   const { readFileSync } = await import('node:fs');
   const blocks = readFileSync(new URL('../editor/src/state/blocks.svelte.js', import.meta.url), 'utf8');
-  assert.match(blocks, /pendingFits\.set\(block\.id, \{ w: block\.frames\.desktop\.w, h: block\.frames\.desktop\.h, step: historyState\.history\.at\(-1\) \}\);/);
+  assert.match(blocks, /pendingFits\.set\(block\.id, \{ w: block\.frames\.desktop\.w, h: block\.frames\.desktop\.h, step: historyState\.history\.at\(-1\), below \}\);/);
   assert.match(blocks, /historyState\.history\.at\(-1\) === pending\.step/);
 });

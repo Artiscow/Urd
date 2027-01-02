@@ -67,14 +67,15 @@ export function narrowestWidth(lo, hi, changes) {
 }
 
 /**
- * A frame fitted to a new width and height, its horizontal centre kept where the block was put, its top where it stood, and kept inside the canvas.
+ * A frame fitted to a new width and height, its horizontal centre or its left `edge` kept where the block was put, its top where it stood, inside the canvas.
  * @param {{x: number, w: number, h: number}} frame The desktop frame, x and w in percent of the canvas
  * @param {number} w The fitted width, in percent
  * @param {number} h The fitted height, in px
+ * @param {boolean} [edge]
  * @returns {{x: number, w: number, h: number}}
  */
-export function fittedFrame(frame, w, h) {
+export function fittedFrame(frame, w, h, edge = false) {
   const width = Math.round(Math.min(w, 100) * 100) / 100;
-  const x = Math.round(Math.max(0, Math.min(100 - width, frame.x + (frame.w - width) / 2)) * 100) / 100;
+  const x = Math.round(Math.max(0, Math.min(100 - width, frame.x + (edge ? 0 : (frame.w - width) / 2))) * 100) / 100;
   return { ...frame, x, w: width, h: Math.max(1, Math.round(h)) };
 }

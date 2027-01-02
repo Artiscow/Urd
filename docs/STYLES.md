@@ -1840,7 +1840,7 @@ The edge stripe on the design's boxes: the owner's colour, else the event's cale
 
 ### `.urd-cal .urd-cal-tx`
 
-A design's words (a label, a button's words, the words of a time or a countdown) are edited in place in the preview, where the text toolbar attaches to them.
+A design's words (a label, a button's words, the words of a time or a countdown) are edited in place in the preview, where the text tools attach to them.
 
 ### `.urd-cal-place-link`
 

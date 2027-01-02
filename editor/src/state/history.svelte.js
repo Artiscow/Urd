@@ -202,8 +202,8 @@ let ownSteps = 0;
 /** The key of the step of its own running now: its first change's, which every later change in the step takes. */
 let ownStepNow = null;
 
-/** Keys whose next change is a step of its own, for a change the preview makes and hands back after the call that asked for it has returned (ownStepNext). */
-const ownNext = new Set();
+/** Keys whose next change is a step of its own, for a change the preview hands back later (ownStepNext), each with the step's key once the room it takes has come. */
+const ownNext = new Map();
 
 /** Runs `fn` as an undo step of its own, which joins neither the change before it nor the next. */
 function asOwnStep(fn) {
@@ -221,7 +221,7 @@ function asOwnStep(fn) {
 
 /** Makes the next change under `key` a step of its own, for a change the preview hands back later. */
 function ownStepNext(key) {
-  ownNext.add(key);
+  ownNext.set(key, null);
 }
 
 /** When the step the history ends on last grew, for the window a slider's ticks join in. */
@@ -513,11 +513,16 @@ function startAnew() {
 /**
  * Records the state before a change as a step; a change that joins the step before records nothing, and a step that changed nothing gives way.
  * @param {string} key The kind of change, which decides what joins
- * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], drafts?: Record<string, object|null>, about?: string[], name?: object|null}} [options] `pages`: beside the open one, whose drafts the step holds; `drafts`: theirs before, where written already; `about`: what it moves; `name`: what it is called
+ * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], drafts?: Record<string, object|null>, about?: string[], name?: object|null, ahead?: boolean}} [options] `pages`: others the step holds; `drafts`: theirs before; `about`: what it moves; `name`: what it is called; `ahead`: the room words take
  */
-function pushHistory(key, { caret = null, pages = [], drafts = {}, about = [], name = null } = {}) {
+function pushHistory(key, { caret = null, pages = [], drafts = {}, about = [], name = null, ahead = false } = {}) {
   if (ownStepDepth > 0) key = ownStepNow ??= ownStepKey(key, ownSteps);
-  else if (ownNext.delete(key)) key = ownStepKey(key, (ownSteps += 1));
+  else if (ownNext.has(key)) {
+    const own = ownNext.get(key) ?? ownStepKey(key, (ownSteps += 1));
+    if (ahead) ownNext.set(key, own);
+    else ownNext.delete(key);
+    key = own;
+  }
   const now = Date.now();
   if (joinsLast(lastHistoryKey === null ? null : { key: lastHistoryKey, at: lastHistoryAt, closed: topPublished() }, key, now)) {
     lastHistoryAt = now;

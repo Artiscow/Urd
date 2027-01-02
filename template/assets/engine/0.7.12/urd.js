@@ -483,7 +483,7 @@ function enablePreview(state, opts, queue) {
       fitTimers.set(msg.blockId, [500, 1800, 5000].map((wait) => setTimeout(measure, wait)));
     } else if (msg?.type === 'urd-fit-new' && msg.blockId && Number.isFinite(msg.w)) {
       // A block just added from «+ New block», the Blocks panel or the palette: its box is fitted to what it draws (add-fit.js).
-      window.UrdPreviewEdit?.fitNewBlock?.(msg.sectionId, msg.blockId, msg.w);
+      window.UrdPreviewEdit?.fitNewBlock?.(msg.sectionId, msg.blockId, msg.w, msg.edge === true);
     } else if (msg?.type === 'urd-frames' && msg.sectionId && msg.frames) {
       // Frames the editor fitted to their content are put in place without drawing the section again, so a caret in the block stays where it is.
       const host = root.querySelector(`[data-section-id="${CSS.escape(msg.sectionId)}"]`);

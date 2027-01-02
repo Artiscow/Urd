@@ -2,6 +2,34 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.7): The text strip
+
+Where an older item here asks for the text bar or the text toolbar over a text, look for the strip over the page. To see the box, choose «Over the text» under «Text tools» in Urd settings.
+
+In the admin, in the Desktop view:
+
+- [ ] Click in a text: the strip stands over the page under the top bar. Click outside the text: it goes
+- [ ] Mark a few words and try the level, the font, the size, bold, the colour, the highlight, a link, the alignment, a list and «Clear formatting»: each works, and the words stay marked
+- [ ] Open the level menu with the mouse: one row is marked, the level in use, with its tick at the left. Open it with the keys: the focus line shows
+- [ ] Give a word a colour and then another letter spacing: the colour stays
+- [ ] Scroll to the top of a page that starts with a text and click in its first line: the page slides down until the line stands clear of the strip, and back when you click outside
+- [ ] Stand in the middle of a long text and press «Insert», then «Image»: the image lands after the line, and the rest of the text stands under it. Undo once: the text is whole again. Try «Table» and «A block…» the same way
+- [ ] «Line» under «Insert» puts a line in the text, and Ctrl+Z takes it away, as «Undo» does. Ctrl+Y puts it back. In a button's words and in an entry's title it is greyed
+- [ ] Save two blocks as a template, stand in the middle of a text, and choose it under «My templates» from «Insert» and «A block…»: both land in the text, and nothing lies over anything
+- [ ] «Special characters» puts a character where the caret stands
+- [ ] «Footnote» and «Writing mode» stand as outlines, and a press on them does nothing
+- [ ] Press the arrow at the strip's end: it folds to a small tab under the top bar. Press the tab: the strip is back. Reload while it is folded: it is still folded
+- [ ] Make the window narrower: «Line», «Spacing», «Insert» and «Writing mode» turn to marks one at a time, and then the strip stands in two rows, with nothing cut
+- [ ] In Urd settings, choose «See-through» under «The text editor»: the page shows through the strip. Choose «Over the text» under «Text tools»: the tools stand in a box of two rows over the text, and «The text editor» is gone
+- [ ] Change «Size for the whole text» and undo: the text and the blocks under it stand as before
+
+In the Phone view, and on a phone and a tablet:
+
+- [ ] Click in a text in the Phone view on a computer: the strip stands over the phone. With «Over the text» chosen, the box stands beside the phone where there is room, and else over the text
+- [ ] Put an image in the first of three cards on the desktop, and look in the Phone view: it stands in the first card's text, not after the third card
+- [ ] On a phone, press in a text: the tools stand in a box by the text, inside the screen
+- [ ] On a tablet held sideways, the strip stands in one or two rows with nothing cut, and every menu in it opens inside the screen
+
 ### Test batch (0.7.43.2.6): The right-click menu in its chosen rows
 
 Where an older item here asks for the «?» on a block's or a section's bar, or for «To the front» and «To the back», look for «Help» in the menu, and for «Bring to front» and «Send to back» under «Order».

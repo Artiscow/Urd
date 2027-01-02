@@ -303,3 +303,23 @@ test('the search\'s tabs are walked by Tab and by the left and right arrows, and
   for (const held of ['shiftKey', 'ctrlKey', 'altKey', 'metaKey']) assert.deepEqual([press('ArrowLeft', { [held]: true }), press('ArrowRight', { [held]: true })], [0, 0], held);
   assert.deepEqual([press('ArrowDown'), press('a')], [0, 0]);
 });
+
+test('a menu opens on the row in use, else the first, and shows the focus line only where a key opened it', async () => {
+  const was = globalThis.addEventListener;
+  const heard = {};
+  globalThis.addEventListener = (name, fn) => { heard[name] = fn; };
+  const { enterMenu } = await import('../editor/src/lib/menu-walk.js?heard').finally(() => { globalThis.addEventListener = was; });
+  const list = {};
+  const row = (inUse) => ({ closest: () => list, hasAttribute: () => inUse, focus(how) { this.how = how; } });
+  const opened = (...rows) => {
+    list.querySelectorAll = () => rows;
+    enterMenu(list);
+    return rows.map((r) => r.how);
+  };
+  const [line, quiet] = [{ preventScroll: true }, { preventScroll: true, focusVisible: false }];
+  heard.keydown();
+  assert.deepEqual(opened(row(false), row(true), row(false)), [undefined, line, undefined]);
+  heard.pointerdown();
+  assert.deepEqual(opened(row(false), row(true)), [undefined, quiet]);
+  assert.deepEqual(opened(row(false), row(false)), [quiet, undefined]);
+});

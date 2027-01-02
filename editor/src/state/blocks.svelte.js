@@ -8,6 +8,8 @@ import { termsSeed } from '../lib/site-seed.js';
 import { calDesign } from '$engine/calendar-designs.js';
 import { frameAtPoint } from '$engine/place.js';
 import { fitsWhenAdded, fittedFrame } from '$engine/add-fit.js';
+import { fitMovesAll } from '$engine/push-model.js';
+import { stackOrder, phoneSetupOf } from '$engine/phone-order.js';
 import { phoneAdded } from '$engine/phone-moves.js';
 import { claimAnchors } from '$engine/anchor-model.js';
 import { historyState } from './history.svelte.js';
@@ -231,19 +233,21 @@ function addOnPhone(section, blocks, phone) {
   }
 }
 
-/** The new blocks waiting for their box fitted to what they draw (add-fit.js), by id: the frame they were added at, and the undo step that added them. */
+/** The new blocks waiting for their box fitted to what they draw (add-fit.js), by id: their frame, their undo step, and what stands below (landUnder). */
 const pendingFits = new Map();
 
 /**
  * A block put in a section as one step: a new block (`fit`) gets its box fitted to what it draws (handleNewFitted); one added in the phone view stands there only.
  * @param {string} sectionId
  * @param {object} block
- * @param {{fit?: boolean, phone?: {drop: object|null}|null}} [options]
+ * @param {{fit?: boolean, phone?: {drop: object|null}|null, after?: object|null}} [options] `after`: the text it lands under (afterOf)
  */
-function insertBlock(sectionId, block, { fit = false, phone = null } = {}) {
+function insertBlock(sectionId, block, { fit = false, phone = null, after = null } = {}) {
   const section = pageState.store.data.sections.find((s) => s.id === sectionId) ?? pageState.store.data.sections[0];
   if (!section) return;
   historyState.pushHistory('add-block');
+  const landed = after && !phone ? landUnder(section, [block], after, true) : null;
+  const below = landed?.below ?? null;
   // New and duplicated blocks go to the top of the stacking order.
   const topZ = Math.max(0, ...section.blocks.map((b) => b.frames?.desktop?.z ?? 1)) + 1;
   if (block.frames?.desktop) block.frames.desktop = { ...block.frames.desktop, z: topZ };
@@ -254,18 +258,118 @@ function insertBlock(sectionId, block, { fit = false, phone = null } = {}) {
     addOnPhone(section, [block], phone);
     block = section.blocks.find((b) => b.id === id) ?? block;
   } else section.blocks.push(block);
+  if (landed) followOnPhone(section, landed.parts);
   pageState.markPinnedBehind(section);
   pageState.store.save();
   historyState.updateDirty();
   // A new block's fit is asked for before its section is sent, so the preview draws it hidden and shows it fitted.
   const fits = fit && !phone && fitsWhenAdded(block) && previewState.viewMode === 'desktop' && Boolean(block.frames?.desktop);
   if (fits) {
-    pendingFits.set(block.id, { w: block.frames.desktop.w, h: block.frames.desktop.h, step: historyState.history.at(-1) });
-    previewState.bridge?.sendFitNew(section.id, block.id, block.frames.desktop.w);
+    pendingFits.set(block.id, { w: block.frames.desktop.w, h: block.frames.desktop.h, step: historyState.history.at(-1), below });
+    previewState.bridge?.sendFitNew(section.id, block.id, block.frames.desktop.w, Boolean(below));
   }
   previewState.bridge?.sendSection(pageState.pageId, section);
   // A block that follows its content (ADR-0025) gets its frame fitted to what it shows; one fitted as it is added gets it in handleNewFitted.
   if (!fits) pageState.fitBlockSoon(section.id, block);
+}
+
+/** The place in a text that a message carries for a new block (`after`, text-place.js), with the words the text holds now: a text changed since is not cut. */
+function afterOf(msg) {
+  const { after, sectionId } = msg ?? {};
+  const text = typeof after?.blockId === 'string' ? pageState.readBlock(sectionId, after.blockId).block : null;
+  if (!text?.frames?.desktop || !Number.isFinite(after.h)) return null;
+  const cut = typeof after.keep === 'string' && typeof after.rest === 'string' && Number.isFinite(after.keepH) && Number.isFinite(after.restH);
+  return { blockId: text.id, h: after.h, was: text.props.html, cut: cut ? { keep: after.keep, rest: after.rest, keepH: after.keepH, restH: after.restH } : null };
+}
+
+/** The space between a text and what lands under it, in px. */
+const UNDER = 16;
+
+/**
+ * Lands new blocks under a text, in two around them where it is cut (`after.cut`), and moves what stands below down.
+ * @param {object} section
+ * @param {object[]} blocks Their frames are set here; several keep their places among themselves
+ * @param {{blockId: string, h: number, was: string, cut: object|null}} after From afterOf
+ * @param {boolean} [narrow] Whether the blocks are made no wider than the text
+ * @returns {{below: Map<string, number>, parts: string[]}|null} `below`: each block moved with the highest it may stand; `parts`: what reads in turn, by id
+ */
+function landUnder(section, blocks, after, narrow = false) {
+  const text = section.blocks.find((b) => b.id === after.blockId);
+  const frame = text?.frames?.desktop;
+  if (!frame) return null;
+  const below = new Map();
+  const cut = after.cut && text.props.html === after.was ? after.cut : null;
+  const top = cut ? Math.min(cut.keepH, after.h) : Math.max(frame.h, after.h);
+  const frames = blocks.map((b) => b.frames.desktop);
+  if (narrow) {
+    frames.forEach((own, i) => {
+      const w = Math.min(own.w, frame.w);
+      // A picture keeps its shape as it is made narrower.
+      if (blocks[i].type === 'image') own.h = Math.max(40, Math.round(own.h * (w / own.w)));
+      own.w = w;
+    });
+  }
+  const left = Math.min(...frames.map((f) => f.x));
+  const high = Math.min(...frames.map((f) => f.y));
+  const wide = Math.max(...frames.map((f) => f.x + f.w)) - left;
+  const h = Math.max(...frames.map((f) => f.y + f.h)) - high;
+  const x = narrow ? frame.x : Math.max(0, Math.min(frame.x, 100 - wide));
+  const all = top + UNDER + h + (cut ? UNDER + cut.restH : 0);
+  for (const [id, y] of fitMovesAll(section.blocks, new Map([[text.id, all]]), new Map([[text.id, Math.max(frame.w, x + wide - frame.x)]]))) {
+    const other = section.blocks.find((b) => b.id === id);
+    if (!other?.frames?.desktop) continue;
+    below.set(id, other.frames.desktop.y);
+    other.frames.desktop = { ...other.frames.desktop, y };
+  }
+  for (const own of frames) {
+    own.x = Math.round((own.x - left + x) * 100) / 100;
+    own.y = own.y - high + frame.y + top + UNDER;
+  }
+  const inTurn = blocks.slice().sort((a, b) => a.frames.desktop.y - b.frames.desktop.y || a.frames.desktop.x - b.frames.desktop.x);
+  const parts = [text.id, ...inTurn.map((b) => b.id)];
+  if (!cut) return { below, parts };
+  const rest = $state.snapshot(text);
+  rest.id = makeId('blk');
+  delete rest.anchor;
+  rest.props.html = cut.rest;
+  rest.frames = { ...rest.frames, desktop: { ...rest.frames.desktop, y: frame.y + top + UNDER + h + UNDER, h: cut.restH }, mobile: null };
+  if (typeof rest.phoneProps?.html === 'string') {
+    delete rest.phoneProps;
+    rest.hideMobile = true;
+  }
+  text.props = { ...text.props, html: cut.keep };
+  text.frames.desktop = { ...text.frames.desktop, h: top };
+  section.blocks.splice(section.blocks.indexOf(text) + 1, 0, rest);
+  below.set(rest.id, 0);
+  return { below, parts: [...parts, rest.id] };
+}
+
+/** What landed in a text reads right after it on the phone too, in the text's stack where it stands in one; a place of its own only where the order needs it. */
+function followOnPhone(section, parts) {
+  const [first, ...rest] = parts;
+  const stacks = section.phoneStacks;
+  if (Array.isArray(stacks)) section.phoneStacks = stacks.map((ids) => (ids.includes(first) ? ids.flatMap((id) => (id === first ? parts : [id])) : ids));
+  let before = first;
+  for (const id of rest) {
+    const order = stackOrder(section.blocks, phoneSetupOf(section)).map((b) => b.id);
+    if (!order.includes(before)) return;
+    if (!order.includes(id)) continue;
+    if (order[order.indexOf(before) + 1] !== id) section.blocks.find((b) => b.id === id).phonePlace = { after: before };
+    before = id;
+  }
+}
+
+/** What stands below a block put in a text, once its box is fitted: as close as its height lets it. Gives back the frames set, by id. */
+function fitUnder(section, block, was, below) {
+  const less = was.h - block.frames.desktop.h;
+  const frames = {};
+  for (const [id, highest] of below) {
+    const frame = section.blocks.find((b) => b.id === id)?.frames?.desktop;
+    if (!frame) continue;
+    frame.y = Math.max(highest, frame.y - less);
+    frames[id] = frame;
+  }
+  return $state.snapshot(frames);
 }
 
 /**
@@ -280,11 +384,13 @@ function handleNewFitted(msg) {
   if (!block || !frame) return;
   const sized = Number.isFinite(msg.w) && Number.isFinite(msg.h);
   if (sized && pending && historyState.lastHistoryKey === 'add-block' && historyState.history.at(-1) === pending.step && frame.w === pending.w && frame.h === pending.h) {
-    block.frames.desktop = fittedFrame(frame, msg.w, msg.h);
+    block.frames.desktop = fittedFrame(frame, msg.w, msg.h, Boolean(pending.below));
+    const moved = pending.below ? fitUnder(section, block, frame, pending.below) : null;
     pageState.store.save();
     historyState.updateDirty();
     if (pageState.selectedBlock?.blockId === block.id) pageState.syncSelectedBlock();
-    // Nothing is drawn again: the preview already shows the block at this frame.
+    // The preview already shows the block at this frame; under a text, what is below it has moved.
+    if (moved) previewState.bridge?.sendFrames(section.id, moved);
   } else if (sized) {
     // A fit the draft does not take: the section is drawn again from the draft.
     previewState.bridge?.sendSection(pageState.pageId, section);
@@ -294,7 +400,7 @@ function handleNewFitted(msg) {
 }
 
 /** A preset item's blocks added to a section in one undo step, `moves` shifting blocks already there, and a min height in px grown to `minBottom`. */
-function insertBlocks(sectionId, blocks, minBottom, moves, phone = null) {
+function insertBlocks(sectionId, blocks, minBottom, moves, phone = null, after = null) {
   const section = pageState.store.data.sections.find((s) => s.id === sectionId);
   if (!section || !blocks?.length) return;
   historyState.pushHistory('add-blocks');
@@ -313,9 +419,12 @@ function insertBlocks(sectionId, blocks, minBottom, moves, phone = null) {
       block.frames.desktop = { ...block.frames.desktop, y: block.frames.desktop.y + move.dy };
     }
   }
+  const landed = after ? landUnder(section, blocks, after) : null;
+  if (landed) minBottom = Math.max(...[...section.blocks, ...blocks].map((b) => (b.frames?.desktop && !b.hideDesktop ? b.frames.desktop.y + b.frames.desktop.h : 0)));
   // Names the page already uses arrive as name-2 (a block group template).
   claimAnchors(blocks, pageState.store.data);
   section.blocks.push(...blocks);
+  if (landed) followOnPhone(section, landed.parts);
   const current = String(section.size?.minHeight ?? '');
   if (minBottom && current.endsWith('px') && Number.parseFloat(current) < minBottom) {
     section.size = { ...section.size, minHeight: `${minBottom}px` };
@@ -341,15 +450,15 @@ function addCalendarDesign(id, place = null) {
     ...(design.view === 'next' ? { nextCount: 3, laterCount: 3 } : {}),
     ...(design.limit ? { limit: design.limit } : {}),
   };
-  if (place?.sectionId) placeInSection(block, place.sectionId, place.at, place.phone ?? null);
+  if (place?.sectionId) placeInSection(block, place.sectionId, place.at, place.phone ?? null, place.after ?? null);
   else requestPlacement(block);
 }
 
 /**
  * A block put in a section and selected: centred on a click point (`at`, frameAtPoint) or centred across; added in the phone view, it stands on the phone only.
  */
-function placeInSection(block, sectionId, at, phone = null) {
-  if (!phone && at && typeof at.x === 'number' && typeof at.y === 'number') {
+function placeInSection(block, sectionId, at, phone = null, after = null) {
+  if (!phone && !after && at && typeof at.x === 'number' && typeof at.y === 'number') {
     const section = pageState.store.data.sections.find((s) => s.id === sectionId);
     const grid = section?.grid ?? siteState.siteDraft.grid;
     const pos = frameAtPoint({ x: at.x, y: at.y, w: block.frames.desktop.w, h: block.frames.desktop.h, grid });
@@ -359,7 +468,7 @@ function placeInSection(block, sectionId, at, phone = null) {
     block.frames.desktop.x = Math.round(((100 - block.frames.desktop.w) / 2) * 100) / 100;
     block.frames.desktop.y = 40;
   }
-  insertBlock(sectionId, block, { fit: true, phone });
+  insertBlock(sectionId, block, { fit: true, phone, after });
   previewState.bridge?.sendSelect(block.id);
 }
 
@@ -371,6 +480,7 @@ async function handleRequestBlock(msg) {
   if (!block) return;
   const files = Array.isArray(msg.files) ? msg.files.filter((f) => f instanceof Blob) : [];
   const stillThere = () => pageState.store.data.sections.some((s) => s.id === msg.sectionId);
+  const after = afterOf(msg);
   let report = null;
   if (files.length && msg.kind === 'image') {
     const img = await mediaState.imageForBlock(files[0]);
@@ -393,7 +503,7 @@ async function handleRequestBlock(msg) {
     shellState.setStatus(ta('status.blockNotPlaced'), 'error');
     return;
   }
-  placeInSection(block, msg.sectionId, msg.at, phoneOf(msg));
+  placeInSection(block, msg.sectionId, msg.at, phoneOf(msg), after);
   report?.();
   if (!files.length && msg.kind === 'image') shellState.setStatus(ta('status.imageBlockAdded'), 'ok');
   if (!files.length && msg.kind === 'gallery') shellState.setStatus(ta('status.galleryBlockAdded'), 'ok');
@@ -413,6 +523,7 @@ export const blocksState = {
   CAL_KIND_BY_VIEW,
   addCalendarDesign,
   phoneOf,
+  afterOf,
   handleRequestBlock,
   handleNewFitted,
 };

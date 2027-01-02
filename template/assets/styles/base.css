@@ -352,6 +352,14 @@ html {
   color: var(--urd-color-accent);
 }
 
+/* A line across the text */
+.urd-text hr {
+  height: 0;
+  margin: 1em 0;
+  border: 0;
+  border-top: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+}
+
 /* Headings four to six, never smaller than the text */
 .urd-text h4 {
   font-size: 1.1em;

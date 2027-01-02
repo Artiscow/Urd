@@ -34,7 +34,7 @@ function ctx(over = {}) {
     SMALL_TABS_OPTIONS: pairs('grey', 'accent'), smallTabs: 'grey',
     PANEL_HOVER_OPTIONS: pairs('rest', 'off'), panelHover: 'rest',
     SELECTION_PLACE_OPTIONS: pairs('card', 'docked'), selectionPlace: 'card',
-    SEARCH_PLACE_OPTIONS: pairs('middle', 'left'), searchPlace: 'middle',
+    SEARCH_PLACE_OPTIONS: pairs('middle', 'left'), searchPlace: 'middle', TEXT_TOOLS_OPTIONS: pairs('strip', 'over'), textTools: 'strip', TEXT_EDITOR_OPTIONS: pairs('solid', 'see'), textEditor: 'solid',
     PANELS_PREF_OPTIONS: pairs('remember', 'reset', 'fixed'), panelsPref: 'remember',
     PANELS_START_OPTIONS: pairs('pages', 'site'), panelsStart: 'pages',
     LAYOUT_OPTIONS: pairs('window', 'phone', 'tablet', 'computer'), layoutChoice: 'window',
@@ -86,7 +86,7 @@ test('a row that acts in one layout or with one device only says where, and no o
   const said = Object.fromEntries(ROWS.filter((s) => s.whereKey).map((s) => [s.id, DICTS['en-GB'][s.whereKey]]));
   assert.deepEqual(said, {
     phoneView: 'on a tablet or a computer', panelHover: 'with a mouse', selectionPlace: 'on a computer', searchPlace: 'on a computer',
-    textTools: 'on a computer, or a tablet with a keyboard',
+    textTools: 'on a tablet or a computer',
   });
 });
 

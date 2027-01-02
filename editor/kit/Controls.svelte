@@ -7,6 +7,7 @@
   import Card from '../src/lib/kit/Card.svelte';
   import Dropdown from '../src/lib/kit/Dropdown.svelte';
   import FoldRow from '../src/lib/kit/FoldRow.svelte';
+  import BarTool from '../src/lib/kit/BarTool.svelte';
   import IconButton from '../src/lib/kit/IconButton.svelte';
   import Link from '../src/lib/kit/Link.svelte';
   import MenuRow from '../src/lib/kit/MenuRow.svelte';
@@ -77,6 +78,16 @@
   <State name="A 16 px icon beside a 20 px one"><span class="sizes">{@html adminIcon('pages')}<span class="large">{@html adminIcon('pages', 20)}</span>{@html adminIcon('search')}<span class="large">{@html adminIcon('search', 20)}</span></span></State>
 </Piece>
 
+<Piece name="Tool in a bar" from="lib/kit/BarTool.svelte">
+  <State name="Its mark alone"><BarTool icon={adminIcon('bold')} label="Bold (Ctrl+B)" /></State>
+  <State name="On" value={true}>{#snippet children(on, set)}<BarTool icon={adminIcon('bold')} label="Bold (Ctrl+B)" pressed={on} onclick={() => set(!on)} />{/snippet}</State>
+  <State name="A mark that opens a menu" value={false}>{#snippet children(open, set)}<BarTool arrow icon={adminIcon('textLeft')} label="Alignment" expanded={open} onclick={() => set(!open)} />{/snippet}</State>
+  <State name="In words"><BarTool arrow label="Text level" words="Heading 1" /></State>
+  <State name="What it sets before its value"><BarTool arrow label="Line height" name="Line" words="1.6" /></State>
+  <State name="A mark with its word"><BarTool arrow light icon={adminIcon('insert')} label="Insert" words="Insert" /></State>
+  <State name="Disabled"><BarTool icon={adminIcon('link')} label="Link (Ctrl+K)" disabled /></State>
+</Piece>
+
 <Piece name="Text field" from="lib/kit/TextField.svelte">
   <State name="Empty"><TextField placeholder="Title" aria-label="Title" /></State>
   <State name="With a value"><TextField value="Winter market" aria-label="Title" /></State>
@@ -112,6 +123,7 @@
   <State name="With decimals" value={1.45}>{#snippet children(n, set)}<NumberField value={n} min={1} max={2} step={0.05} decimals={2} label="Line height" onchange={set} />{/snippet}</State>
   <State name="Two side by side, a letter before each" value={{ w: 320, h: 180 }}>{#snippet children(box, set)}<div class="side"><NumberField wide letter="W" value={box.w} min={1} max={1180} unit="px" label="Width" onchange={(w) => set({ ...box, w })} /><NumberField wide letter="H" value={box.h} min={1} max={2000} unit="px" label="Height" onchange={(h) => set({ ...box, h })} /></div>{/snippet}</State>
   <State name="A mark before it" value={12}>{#snippet children(n, set)}<NumberField icon={ICONS.rotateRight} value={n} min={-180} max={180} unit="°" label="Rotation" onchange={set} />{/snippet}</State>
+  <State name="Flat, in a bar of tools" value={34}>{#snippet children(n, set)}<NumberField flat value={n} min={8} max={120} unit="px" label="Size" onchange={set} />{/snippet}</State>
   <State name="Left out, with the word for it" value={null}>{#snippet children(n, set)}<NumberField value={n} min={1} max={100} empty="All" label="Highest number" onchange={set} />{/snippet}</State>
   <State name="Disabled"><NumberField value={24} min={0} max={200} unit="px" label="Space" disabled /></State>
 </Piece>

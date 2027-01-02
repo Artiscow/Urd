@@ -2,11 +2,12 @@
   /* The stage with a page on its canvas, for the pieces the editor lays over it. */
   import { setContext } from 'svelte';
   import CanvasBar from '../src/lib/CanvasBar.svelte';
+  import TextStrip from '../src/lib/TextStrip.svelte';
   import TextToolbar from '../src/lib/TextToolbar.svelte';
   import { SWATCHES, standIn } from './stand-in.svelte.js';
 
-  /** @type {{phone?: boolean, room?: number}} `room` is the free page over the words, in px, for what stands above them */
-  let { phone = false, room = 20 } = $props();
+  /** @type {{phone?: boolean, room?: number, over?: boolean, see?: boolean}} `room` is the free page over the words, in px, and `over` and `see` are the text tools' choices */
+  let { phone = false, room = 20, over = false, see = false } = $props();
   let stage = $state(null);
   let canvas = $state(null);
 
@@ -23,6 +24,9 @@
     scale: 1,
     chromeVisible: true,
     looking: false,
+    get textStrip() { return !over; },
+    get textEditor() { return see ? 'see' : 'solid'; },
+    ownStepNext() {},
     edits: 0,
     restores: 0,
     sections: [{ id: 'section', blocks: [{ id: 'words', type: 'text', props: { html: '<h1>Come and join us</h1>' } }, { id: 'button', type: 'button', props: { text: 'Join us' } }] }],
@@ -40,6 +44,7 @@
     </section>
   </div>
 </div>
+<TextStrip />
 <TextToolbar />
 <CanvasBar />
 

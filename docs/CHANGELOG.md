@@ -6,6 +6,33 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.7 - The text strip: the tools of a text in one row over the canvas, with «Insert» - 2 January 2027
+
+- The tools of a text stood in a box over it. They stand in one strip over the canvas while a text is written, and its arrow folds it to a tab under the top bar (`TextStrip.svelte`, `TextTools.svelte`).
+- «Text tools» in Urd settings sets the box of two rows over the text in its place, and «The text editor» makes the strip see-through. On a phone the tools stand in the box.
+- «Insert» is new: an image, a table, a line, special characters, or any block with «A block…». An image, a table or a block lands after the line the caret stands on, a text with more words below is divided there, and one undo brings it together again (`landing` in `preview-edit.js`, `landUnder` in `blocks.svelte.js`).
+- «Footnote» and «Writing mode» stand as outlines until they are built.
+- A line that stands under the strip is brought clear of it: the page scrolls, and at its top slides down (`standClear` in `text-strip.js`).
+- Where the strip has little room, «Line», «Spacing», «Insert» and «Writing mode» turn to marks one at a time, and after that it stands in two rows (`wordsAt`).
+- The level menu shows each level as the site draws it, and the line height, the letter spacing, the size and the font in use are shown.
+- A word's own colour was lost when its letter spacing was changed. It stays (`applyInlineStyle`).
+- Undo of «Size for the whole text» left the text as tall as the new size had made it. It brings the height back too (`ahead` in `history.svelte.js`).
+- A menu opened with the mouse marked two rows, the one in use and the first. It marks the one in use, and the focus line stands only where a key opened the menu (`enterMenu` in `menu-walk.js`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- Ctrl+Z right after «Line» did not take the line away, and an undo asked for from inside a text was written over by the words the text held. The line goes, and a text takes what the undo gives back (`undoAsked` in `preview-edit.js`).
+- On the phone, what was put in a card's text landed after all the cards. It reads right after the text (`followOnPhone`).
+- A saved group of blocks chosen under «A block…» landed on top of what stood below. It lands in the text as a block does.
+- A press on the page while it stood slid down could move it under the pointer. It stands still until the pointer is let go (`holdPointer`).
+- Bars and review cards beside the phone did not follow it as it slid down. They do (`CanvasBar.svelte`, `AttentionCards.svelte`).
+- A colour of the owner's own on a word, as opposed to one of the theme's, was still lost under a new size, font or letter spacing. It stays.
+- «Line» could be put in a title, in a button's words and in a calendar's words. It is greyed there.
+- A text stored with line breaks between its paragraphs was given wrong heights when it was divided (`cutAfter` in `text-place.js`).
+- In the phone's box a divider could open a row of tools. It stands between tools only.
+- A browser that keeps nothing stopped the two new settings with an error. The choice holds until the admin is loaded again (`keepChoice`).
+
 ### 0.7.43.2.6 - The right-click menu in its chosen rows, one block aligned to its section, and one layer forward and back - 2 January 2027
 
 - The menu of a right-click and of a bar's ⋮ had every row on one level. «Style», «Align», «Order» and «On phones» each open their rows in a menu beside them, by a press, the right arrow or a rest of the mouse, and «Paste» and «Only on phones» are new (`canvas-menu.js`, `openContextMenu` in `preview-edit.js`).

@@ -7,6 +7,7 @@
   import { toTopDesignSource } from '../src/lib/design-sources.js';
   import Button from '../src/lib/kit/Button.svelte';
   import ChosenTick from '../src/lib/kit/ChosenTick.svelte';
+  import BarTool from '../src/lib/kit/BarTool.svelte';
   import ColorPicker from '../src/lib/kit/ColorPicker.svelte';
   import ColourSetMaker from '../src/lib/kit/ColourSetMaker.svelte';
   import Coming from '../src/lib/kit/Coming.svelte';
@@ -137,6 +138,16 @@
       </Menu>
     </Row>
   </State>
+  <State name="What is in use ticked at the left, in a bar of tools" value="justifyLeft">
+    {#snippet children(at, set)}
+      <Menu label="Alignment" width={0} ticks>
+        {#snippet trigger(press)}<BarTool arrow icon={adminIcon('textLeft')} label="Alignment" {...press} />{/snippet}
+        {#each [['justifyLeft', 'Align left', 'textLeft'], ['justifyCenter', 'Centre', 'textCentre'], ['justifyRight', 'Align right', 'textRight']] as [id, name, icon] (id)}
+          <MenuRow icon={adminIcon(icon)} chosen={at === id} onclick={() => set(id)}>{name}</MenuRow>
+        {/each}
+      </Menu>
+    {/snippet}
+  </State>
 </Piece>
 
 <Piece name="Row that opens a menu beside it" from="lib/kit/SubMenu.svelte">
@@ -174,6 +185,8 @@
   <State name="In its place, with its version"><Coming name="People, events and documents" version="v0.8" /></State>
   <State name="On a card"><Coming small name="Two-step sign-in" version="v0.7.43" /></State>
   <State name="As a destination in the tablet layout's rail"><div class="rail-width"><Coming icon={adminIcon('destShop', 20)} name="Store" version="v1.1" /></div></State>
+  <State name="Its icon before its name, as a menu's row"><Coming beside icon={adminIcon('footnote')} name="Footnote" version="v0.8" /></State>
+  <State name="Its mark alone, in a bar of tools"><Coming alone icon={adminIcon('writing')} name="Writing mode" version="v0.7.43" /></State>
 </Piece>
 
 <Piece name="Head of a panel" from="lib/kit/PanelHead.svelte">
@@ -199,6 +212,7 @@
 
 <Piece name="Tab of a folded column" from="lib/kit/FoldTab.svelte">
   <State name="At the window's right edge, the whole strip pressed"><div style="display: flex; justify-content: end; height: 160px"><FoldTab label="Show settings" onclick={nothing} /></div></State>
+  <State name="Low under the top bar, for a strip"><div style="height: 32px"><FoldTab low label="Show text tools" onclick={nothing} /></div></State>
 </Piece>
 
 <Piece name="Tip of a sheet" from="lib/kit/SheetTip.svelte">
@@ -387,6 +401,7 @@
 <Piece name="Colour picker" from="lib/kit/ColorPicker.svelte">
   <State name="With a colour from the theme" value="accent">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
   <State name="With a colour of its own" value="#c81d25">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
+  <State name="With a way to take the colour away" value="#ffe066">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Highlight" none={{ label: 'Remove highlighting', pick: () => set('') }} onchange={set} /></span>{/snippet}</State>
 </Piece>
 
 <Piece name="Maker of colour sets" from="lib/kit/ColourSetMaker.svelte">

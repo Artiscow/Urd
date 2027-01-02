@@ -29,14 +29,15 @@ The source marks, the ID scheme and the status words are explained in [README.md
 - **AI writing** (write, shorten, change tone) is in nearly every hosted editor; see [16. AI and agents](#16-ai-and-agents).
 
 **Urd today.**
-- **Click and write on the canvas.** A floating toolbar sits on the selection (code: `editor/src/lib/TextToolbar.svelte`, `preview-edit.js`). It offers:
+- **Click and write on the canvas.** The text tools stand in one strip over the canvas while a text is written, or in a box of two rows over the text, as chosen in Urd settings (0.7.43.2.7; code: `editor/src/lib/TextTools.svelte`, `TextStrip.svelte`, `preview-edit.js`). They offer:
   - paragraph and headings H1 to H6
   - bold, italic, underline, strikethrough, subscript and superscript
   - theme colours and a custom colour with a pipette, plus highlight
   - links through the one link editor (a page or a spot on it, a web address, email, phone or a file), with Ctrl+K
   - alignment (left, centre, right, justify), bulleted and numbered lists, indent and outdent, quote
-  - clear formatting, and special characters
-  - a typography row: font (seven system stacks, code: `fonts.js`), size per selection from 8 to 120 px on a Word-style ladder, line height and letter spacing (code: `text-typo.js`)
+  - clear formatting
+  - «Insert»: an image, a table, a line, special characters, or any block with «A block…», each after the line the caret stands on; a footnote comes in v0.8
+  - font (seven system stacks, code: `fonts.js`), size per selection from 8 to 120 px on a Word-style ladder, line height and letter spacing (code: `text-typo.js`)
 - **Per field:** font and base size in Properties (S, M, L, XL or free px).
 - **Safe output.** Rich text is rebuilt at render from one allowlist of elements, attributes and style properties, parsed in an inert document (code: `sanitize.js`, `RICH_TEXT` and `setRichHtml`), and a paste or a drop into a text goes through the same list (`cleanRichHtml`), with Ctrl+Shift+V pasting the words alone (0.7.37.2.1). The list keeps pictures, figures with captions, tables, code and a line from a paste, though nothing in the editor makes them, and the site's `img-src 'self' data: blob:` hides a picture pasted from another host on the published page (read 1 December 2026). The link field refuses `javascript:`, `data:` and `vbscript:`. HTML from a calendar feed goes through a narrower allowlist of its own, with links limited to `http:`, `https:` and `mailto:` (`safeHtmlFragment`).
 - **Content that grows.** A block whose text grows pushes the blocks below it ([ADR-0024](../adr/0024-content-push-on-the-desktop-canvas.md)). Below the design width a block wraps, shrinks in proportion, or shrinks and wraps, and «Size» scales a whole block with bounds on its text ([ADR-0025](../adr/0025-the-sizing-model.md)).
@@ -2298,9 +2299,9 @@ Note: the enumeration's last AI row («AI image tasks in the editor») points ba
 
 | Function | Builders | How it works | Urd | Where |
 |---|---|---|---|---|
-| Inline on-canvas text editing | EL, SH, WP, DV | Click to type; contextual toolbar | Has: click-and-write with a floating text toolbar, the caret where the first click lands on a block not yet selected (Delivered 0.7.0.90) | - |
+| Inline on-canvas text editing | EL, SH, WP, DV | Click to type; contextual toolbar | Has: click-and-write with the text tools in a strip over the canvas or in a box over the text (0.7.43.2.7), the caret where the first click lands on a block not yet selected (Delivered 0.7.0.90) | - |
 | Bold, italic, underline | WS, WE, WH, SQ, WP | ⌘B / I / U | Has | - |
-| Heading or paragraph shortcuts | SQ, WP | ⌘⌥0-6; Shift+Alt+1-6 | Missing: the six levels are in the text toolbar (0.7.9.5), without shortcuts | v0.8 WR-1 (Paste and text input) |
+| Heading or paragraph shortcuts | SQ, WP | ⌘⌥0-6; Shift+Alt+1-6 | Missing: the six levels are in the text tools (0.7.9.5), without shortcuts | v0.8 WR-1 (Paste and text input) |
 | Text alignment shortcuts | SQ | ⇧⌘L / E / R | Missing | v0.8 WR-1 (Paste and text input) |
 | Lists and indent | SQ | Tab / ⌘] | Partial: bulleted and numbered lists with indent and outdent buttons; no Tab or Ctrl+] to indent | v0.8 WR-1 (Paste and text input) |
 | Paste as plain text | SQ | ⌘⇧V | Has: Ctrl+Shift+V pastes the words alone (0.7.37.2.1); not yet in the shortcut sheet | 0.7.43.7 The keyboard shortcuts sheet (the key listed, decided 21 December 2026); v0.8 WR-1 Paste and text input (Ctrl+Shift+V among the writing keys in the shortcut sheet's «Writing» group, drawn in 0.7.43.2 Editing an element, chosen 30 November 2026) |
@@ -2315,7 +2316,7 @@ Note: the enumeration's last AI row («AI image tasks in the editor») points ba
 | Text balance or truncation | FR | Line-break balancing; ellipsis | Partial: balanced headings and body text without a lone last word, site-wide, and an ellipsis on the collection and product cards' titles and texts (0.7.9.5); no clamp on any other text | v0.8 DS-2: a line clamp on any text |
 | Drop cap, columns, stroke | DV | Body-text styling | Partial: two to four columns with a gap on a plain text (0.7.9.5); no drop cap or stroke | v0.8 DS-2: drop cap behind a gate (`initial-letter` is not Baseline); v0.8 BE-6: stroke |
 | Letter case or text transform | WP, SQ | Case controls | Missing | v0.8 DS-2 |
-| Special characters | SQ | Character insertion | Has: GlyphPicker | - |
+| Special characters | SQ | Character insertion | Has: «Insert» › «Special characters» in the text strip | - |
 | Markdown formatting | CA | Markdown syntax | Missing | v0.8 WR-1 (Paste and text input): pasted and typed Markdown |
 | AI write, rewrite, tone | WS, WH, SQ, FS, DU, HO, TI, WN, DV, WP, SH | Generate, simplify, shorten, change tone | Missing | Not taken: MCP |
 | Find and replace in code | BR, SH | Search and replace in the code control | Missing | Watch: find and replace across the site |

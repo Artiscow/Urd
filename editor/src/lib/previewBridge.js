@@ -263,8 +263,8 @@ export function createPreviewBridge(iframe, handlers = {}) {
       draftPost({ type: 'urd-fit-block', sectionId, blockId, seq });
     },
     /** Asks for a new block's box fitted to what it draws at the width it was added at (`w`, percent), before its section is sent; answered with urd-new-fitted. */
-    sendFitNew(sectionId, blockId, w) {
-      draftPost({ type: 'urd-fit-new', sectionId, blockId, w });
+    sendFitNew(sectionId, blockId, w, edge = false) {
+      draftPost({ type: 'urd-fit-new', sectionId, blockId, w, ...(edge ? { edge } : {}) });
     },
     /** Frames fitted to their content (block id to desktop frame) and the section's new height, put in place without drawing the section again. */
     sendFrames(sectionId, frames) {

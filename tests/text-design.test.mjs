@@ -1,5 +1,5 @@
 /**
- * The text's design: the six heading levels in the text bar (TextToolbar.svelte, preview-edit.js) with their sizes and wrapping in base.css,
+ * The text's design: the six heading levels in the text bar (TextTools.svelte, preview-edit.js) with their sizes and wrapping in base.css,
  * a plain text in columns (blocks/text.js textColumns), and a card's title and text kept to their lines (blocks/collection.js clampLines, blocks/product.js).
  */
 import { test } from 'node:test';
@@ -11,7 +11,7 @@ const noComments = (css) => css.replace(/\/\*[\s\S]*?\*\//g, '');
 const BASE = noComments(readFileSync(new URL('../template/assets/styles/base.css', import.meta.url), 'utf8'));
 const PREVIEW = noComments(readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8'));
 const engineSource = (path) => stripComments(readFileSync(new URL(path, ENGINE_DIR), 'utf8'));
-const TOOLBAR = readFileSync(new URL('../editor/src/lib/TextToolbar.svelte', import.meta.url), 'utf8');
+const TOOLBAR = readFileSync(new URL('../editor/src/lib/TextTools.svelte', import.meta.url), 'utf8');
 const { RICH_TEXT } = await engineImport('sanitize.js');
 const { textColumns } = await engineImport('blocks/text.js');
 const { clampLines } = await engineImport('blocks/collection.js');

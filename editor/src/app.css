@@ -23,6 +23,7 @@
 
   /* The edge of what floats: faint where it opens from the admin's panels and bars, clear where it stands on the page, whose colours the admin does not set */
   :root { --urd-float-edge: var(--urd-wash-3); }
+  .text-strip,
   .block-menu,
   .text-bar { --urd-float-edge: var(--urd-color-edge); }
 
@@ -47,7 +48,7 @@
 
   /* «Text size» scales the chrome here and the page by its own scale; a help card on the body by the chrome scale (hint.js), a chip inside the chrome by its zoom */
   @supports (zoom: 1) {
-    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .layout-at, .phone-scope, .drafts-pill, .look-banner, .block-menu, .text-bar, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
+    .topbar, .rail, .phone-bar, .tab-bar, .tablet-bar, .panel, .sheet, .chrome-restore, .status-lines, .layout-at, .phone-scope, .drafts-pill, .look-banner, .block-menu, .text-bar, .text-strip, .canvas-bar, .canvas-menu, .review-card, .setup-overlay,
     .stage-area :is(section.ct, .it, .pt, .phone-dock),
     :is(dialog.dx, .float-window):not(:is(.topbar, .rail, .panel, .sheet) *) {
       zoom: var(--urd-text-size, 1);
@@ -3161,9 +3162,15 @@
   }
 
   /* The stage box has the scaled size; the iframe inside stands at the full target viewport, scaled by transform, so it renders as the published page. */
+  /* It slides down from under the text strip where the line being written stands there (lib/TextStrip.svelte) */
   .stage {
     flex: 0 0 auto;
     position: relative;
+    transition: translate var(--urd-motion-open) ease;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .stage { transition: none; }
   }
   /* The width handle: a bar beside the canvas's right edge, or inside it where the stage lacks room; its readout and the phone breakpoint's mark show in a drag. */
   .stage-handle:not(:where(.dd *, .cp *, .gp *, .mp *, .step-field *, .kit, .kit *)) {

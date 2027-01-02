@@ -122,7 +122,7 @@ function handleMove(msg) {
   // `settled` marks a block under the gesture whose frame only follows its box.
   const about = msg.settled ? [] : [msg.blockId];
   // coalesce: growth while typing joins the typing's undo step; groupKey (the z reordering) gathers the moves of several blocks into one step.
-  historyState.pushHistory(msg.coalesce ? `edit:${msg.groupKey ?? msg.blockId}` : msg.sized ? 'resize-block' : 'move-block', { about });
+  historyState.pushHistory(msg.coalesce ? `edit:${msg.groupKey ?? msg.blockId}` : msg.sized ? 'resize-block' : 'move-block', { about, ahead: Boolean(msg.coalesce) });
   const key = msg.frameKey === 'mobile' ? 'mobile' : 'desktop';
   const width = block.frames.desktop?.w;
   const phoneWidth = block.frames.mobile?.w;

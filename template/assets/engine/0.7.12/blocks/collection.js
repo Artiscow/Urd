@@ -25,6 +25,7 @@ function editable(node, entryId, field, html = false) {
   node.contentEditable = 'true';
   node.classList.add('urd-collection-editable');
   const collection = editCtx.collection;
+  node.dataset.urdStep = `collection:${collection}:${entryId}:${field}`;
   node.addEventListener('input', () => {
     post({ type: 'urd-collection-edit', collection, entryId, field, value: html ? node.innerHTML : node.textContent });
   });

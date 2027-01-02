@@ -1,11 +1,12 @@
 <script>
   /* The phone review's cards (ADR-0019): per section to review, what fell behind and when, with «Reviewed», beside the phone level with its section. */
-  import { getContext } from 'svelte';
+  import { getContext, untrack } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { blockWords, sectionWords } from '$engine/anchor-model.js';
   import { placeClearOf } from './menu-place.js';
   import { canvasBarState } from '../state/canvas-bar.svelte.js';
   import { ICONS } from './icons.js';
+  import { textBarState } from '../state/text-bar.svelte.js';
   import { menuMotion } from './motion.svelte.js';
   import { chromeZoomState } from './zoom-state.svelte.js';
   import Button from './kit/Button.svelte';
@@ -101,16 +102,25 @@
     return out;
   });
 
+  // And at once where nothing moves by itself (reduced motion).
+  $effect(() => {
+    void textBarState.slide;
+    untrack(() => { moved += 1; });
+  });
+
   $effect(() => {
     const wrap = ed.frameWrapEl;
     const onMove = () => { moved += 1; };
     window.addEventListener('resize', onMove);
     wrap?.addEventListener('scroll', onMove, { passive: true });
+    // Slid clear of the text strip, the canvas stands at its place once the slide ends (shell/PreviewStage.svelte).
+    wrap?.addEventListener('transitionend', onMove);
     const ro = wrap ? new ResizeObserver(onMove) : null;
     ro?.observe(wrap);
     return () => {
       window.removeEventListener('resize', onMove);
       wrap?.removeEventListener('scroll', onMove);
+      wrap?.removeEventListener('transitionend', onMove);
       ro?.disconnect();
     };
   });

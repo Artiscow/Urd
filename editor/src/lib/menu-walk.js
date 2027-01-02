@@ -18,6 +18,17 @@ export function menuStep(key, at, count) {
   return null;
 }
 
+/** Whether the last input was a key, and no press. */
+let byKey = false;
+globalThis.addEventListener?.('keydown', () => { byKey = true; }, true);
+globalThis.addEventListener?.('pointerdown', () => { byKey = false; }, true);
+
+/** The focus into a menu just opened: on the row in use, else the first, its line drawn only where a key opened the menu. */
+export function enterMenu(list) {
+  const rows = rowsOf(list);
+  (rows.find((row) => row.hasAttribute('aria-current')) ?? rows[0])?.focus({ preventScroll: true, ...(byKey ? {} : { focusVisible: false }) });
+}
+
 /** Moves the focus among the rows of the menu the key was pressed in. */
 export function walkMenu(event) {
   const list = event.currentTarget;

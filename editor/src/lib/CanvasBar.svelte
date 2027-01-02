@@ -1,6 +1,6 @@
 <script>
   /* The phone view's bars and menus: beside the phone, level with the section, block or site menu they act on, using the page's own tools. */
-  import { getContext, tick } from 'svelte';
+  import { getContext, tick, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { sectionWords, blockWords } from '$engine/anchor-model.js';
   import { placeTextBar, placeClearOf, clampPlace } from './menu-place.js';
@@ -8,6 +8,7 @@
   import { navActions } from '../panels/nav/nav-actions.js';
   import { canvasBarState as cb } from '../state/canvas-bar.svelte.js';
   import { historyState } from '../state/history.svelte.js';
+  import { textBarState } from '../state/text-bar.svelte.js';
   import { menuMotion } from './motion.svelte.js';
   import { chromeZoomState } from './zoom-state.svelte.js';
   import { ICONS } from './icons.js';
@@ -175,16 +176,25 @@
     return at ? clampPlace({ left: at.left, top: at.top }, size, view) : null;
   });
 
+  // And at once where nothing moves by itself (reduced motion).
+  $effect(() => {
+    void textBarState.slide;
+    untrack(() => { resized += 1; });
+  });
+
   $effect(() => {
     const wrap = ed.frameWrapEl;
     const onMove = () => { resized += 1; };
     window.addEventListener('resize', onMove);
     wrap?.addEventListener('scroll', onMove, { passive: true });
+    // Slid clear of the text strip, the canvas stands at its place once the slide ends (shell/PreviewStage.svelte).
+    wrap?.addEventListener('transitionend', onMove);
     const ro = wrap ? new ResizeObserver(onMove) : null;
     ro?.observe(wrap);
     return () => {
       window.removeEventListener('resize', onMove);
       wrap?.removeEventListener('scroll', onMove);
+      wrap?.removeEventListener('transitionend', onMove);
       ro?.disconnect();
     };
   });

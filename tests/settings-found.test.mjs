@@ -39,7 +39,7 @@ test('a search lists what it finds with its place and no control, the same on a 
 });
 
 test('a setting that comes later stands last among those found, in its outline, and is not counted', () => {
-  const html = drawn(ta('settings.textTools'), true);
+  const html = drawn(ta('settings.numbers'), true);
   assert.match(html, /class="st-later[^>]*><div class="kit coming/);
   assert.match(html, /<p class="st-count[^>]*><\/p>/);
 });

@@ -46,11 +46,17 @@
   {@render scene('A section\'s', 490, 'section-bar', { open: '1' })}
 </Piece>
 
-<Piece name="Text toolbar" from="lib/TextToolbar.svelte">
+<Piece name="Text strip" from="lib/TextStrip.svelte">
   {@render scene('A heading', 260, 'text', {}, 'stage')}
-  {@render scene('Its colours open', 300, 'text', { open: 'colour' }, 'stage')}
-  {@render scene('Its spacing open', 300, 'text', { open: 'spacing' }, 'stage')}
-  {@render scene('Its symbols open', 540, 'text', { open: 'glyph' }, 'stage')}
+  {@render scene('See-through', 260, 'text', { see: '1' }, 'stage')}
+  {@render scene('Its levels open', 480, 'text', { open: 'level' }, 'stage')}
+  {@render scene('Its fonts open', 400, 'text', { open: 'font' }, 'stage')}
+  {@render scene('«Insert» open', 340, 'text', { open: 'insert' }, 'stage')}
+  {@render scene('Folded', 200, 'text', { open: 'fold' }, 'stage')}
+</Piece>
+
+<Piece name="Text tools over the text" from="lib/TextToolbar.svelte">
+  {@render scene('In two rows', 260, 'text', { over: '1' }, 'stage')}
 </Piece>
 
 <Piece name="Bars beside the phone" from="lib/CanvasBar.svelte">

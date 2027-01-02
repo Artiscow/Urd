@@ -38,6 +38,7 @@ function richNode(tag, className, entry, field, collection, editable) {
   }
   if (editable) {
     node.contentEditable = 'true';
+    node.dataset.urdStep = `collection:${collection}:${entry.id}:${field}`;
     node.classList.add('urd-collection-editable');
     node.addEventListener('input', () => {
       post({ type: 'urd-collection-edit', collection, entryId: entry.id, field, value: node.innerHTML });

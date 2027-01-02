@@ -19,6 +19,7 @@ import { closeDropdowns } from './dropdown.js';
 import { watchBlends } from './preview-blend.js';
 import { clampSize, stepSize, LINE_HEIGHTS, stepIndent, matchFontStack } from './text-typo.js';
 import { TEXT_BLOCKS, stripDescendantProp, liftStyle, applyWholeStyle } from './text-whole.js';
+import { lineOf, cutAfter, putRule, levelLooks } from './text-place.js';
 import { frameAtPoint, toolbarAnchor, menuFit, shiftInto } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
 import { snapTolerance, edgeSnap, gapSnap, lockAxis, gridLookOf, gridLine, SNAP_SHARES, guideShares, strongShare, dragMarks, measureAt } from './snap-model.js';
@@ -1096,7 +1097,7 @@ export function applyTextLink(link, pages) {
 }
 
 /**
- * Draws again while the owner types in a block's field: the field drawn anew gets its text and caret back, and its input listener runs.
+ * Draws again while the owner types in a block's field: the field drawn anew gets its caret back, and its text unless an undo was asked for from it.
  * @param {() => void} paint
  */
 export function keepTyping(paint) {
@@ -1111,7 +1112,7 @@ export function keepTyping(paint) {
     return;
   }
   const blockId = block.dataset.blockId;
-  const html = field.innerHTML;
+  const html = undoAsked.has(field) ? null : field.innerHTML;
   const selection = window.getSelection();
   const range = selection?.rangeCount ? selection.getRangeAt(0) : null;
   const caret = range && field.contains(range.startContainer) && field.contains(range.endContainer)
@@ -1137,7 +1138,7 @@ export function keepTyping(paint) {
     }
     window.removeEventListener('pointerdown', press, { capture: true });
     if (!next || next === field) return;
-    if (next.innerHTML !== html) next.innerHTML = html;
+    if (html !== null && next.innerHTML !== html) next.innerHTML = html;
     next.focus({ preventScroll: true });
     const at = document.createRange();
     const start = caret && nodeAt(next, caret.start);
@@ -1152,7 +1153,7 @@ export function keepTyping(paint) {
     }
     selection.removeAllRanges();
     selection.addRange(at);
-    next.dispatchEvent(new Event('input', { bubbles: true }));
+    if (html !== null) next.dispatchEvent(new Event('input', { bubbles: true }));
   };
   restore();
 }
@@ -1543,6 +1544,7 @@ function resetBlockAdder(wrap) {
     menu.style.right = '';
     menu.style.maxHeight = '';
     menu.style.translate = '';
+    menu._urdAfter = null;
   }
 }
 
@@ -1592,6 +1594,7 @@ function addBlockAdder(host, section, grid) {
   menu.className = 'urd-add-block-menu';
   // The point a double click opened the menu at (x in %, y in px), where the block lands; null from the toolbar's «New block».
   menu._urdAt = null;
+  menu._urdAfter = null;
   menu._urdPhone = {};
 
   // The block search: each entry of the menu is registered with its label and a run that clicks its real button.
@@ -1789,6 +1792,7 @@ function addBlockAdder(host, section, grid) {
     if (def.tipKey) b.dataset.tip = ta(def.tipKey);
     b.addEventListener('click', () => {
       const at = menu._urdAt ?? undefined;
+      const after = menu._urdAfter;
       // A kind from pictures counts as added once pictures are chosen, and an entry that opens a picker never does.
       if (!def.files && !def.action) noteKind(kind);
       if (def.files) {
@@ -1796,17 +1800,19 @@ function addBlockAdder(host, section, grid) {
         input.type = 'file';
         input.accept = 'image/*';
         input.multiple = def.files === 'many';
+        // The landing place is read at the press, before the menu closes.
+        const phone = menu._urdPhone;
         input.addEventListener('change', () => {
           const files = [...(input.files ?? [])];
           if (!files.length) return;
           noteKind(kind);
-          post({ type: 'urd-request-block', sectionId: section.id, kind: def.block ?? kind, at, files, ...menu._urdPhone });
+          post({ type: 'urd-request-block', sectionId: section.id, kind: def.block ?? kind, at, after, files, ...phone });
         }, { once: true });
         input.click();
       } else if (def.action === 'designs') {
-        post({ type: 'urd-calendar-designs', sectionId: section.id, at, ...menu._urdPhone });
+        post({ type: 'urd-calendar-designs', sectionId: section.id, at, after, ...menu._urdPhone });
       } else {
-        post({ type: 'urd-request-block', sectionId: section.id, kind, at, ...menu._urdPhone });
+        post({ type: 'urd-request-block', sectionId: section.id, kind, at, after, ...menu._urdPhone });
       }
       resetBlockAdder(wrap);
     });
@@ -1862,6 +1868,7 @@ function addBlockAdder(host, section, grid) {
         type: 'urd-add-block',
         sectionId: section.id,
         fit: true,
+        after: menu._urdAfter,
         ...menu._urdPhone,
         block: {
           id: makeId('blk'),
@@ -1919,7 +1926,7 @@ function addBlockAdder(host, section, grid) {
       b.dataset.tip = ta('canvas.insertGroup');
       b.addEventListener('click', () => {
         // From a double click the group's top-left corner lands at the click point; otherwise its stored places are kept.
-        insertBlocksTemplate(tpl, section.id, menu._urdAt, menu._urdPhone);
+        insertBlocksTemplate(tpl, section.id, menu._urdAt, menu._urdPhone, menu._urdAfter);
         resetBlockAdder(wrap);
       });
       templateItems.appendChild(b);
@@ -2721,8 +2728,12 @@ function initTextToolbar() {
     const made = [];
     for (const marker of markers) {
       const span = document.createElement('span');
-      if (value != null && value !== '') span.style[prop] = value;
-      else liftStyle(marker, prop, activeText);
+      // A marker put on coloured words holds their colour too, as a style or as the attribute.
+      span.style.cssText = marker.style.cssText;
+      if (span.style.fontFamily.replace(/["']/g, '') === SENTINEL) span.style.fontFamily = '';
+      if (!span.style.color) span.style.color = marker.getAttribute('color') ?? '';
+      span.style[prop] = value ?? '';
+      if (!span.style[prop]) liftStyle(marker, prop, activeText);
       while (marker.firstChild) span.appendChild(marker.firstChild);
       stripDescendantProp(span, prop);
       if (span.getAttribute('style')) {
@@ -3001,6 +3012,63 @@ function initTextToolbar() {
     themeify(value, styleProp);
   };
 
+  /** The line of the text the selection ends on (lineOf), its bare words made a paragraph first. */
+  const caretLine = () => {
+    blocksInRange();
+    const sel = document.getSelection();
+    return lineOf(activeText, sel?.rangeCount ? sel.getRangeAt(0).endContainer : null) ?? activeText.lastChild;
+  };
+  /** A line across the text after the caret's, the caret set on the line under it. */
+  const insertRule = () => {
+    const line = caretLine();
+    if (!line) return;
+    const range = document.createRange();
+    range.setStart(putRule(activeText, line), 0);
+    range.collapse(true);
+    const sel = document.getSelection();
+    sel.removeAllRanges();
+    sel.addRange(range);
+    activeText.dispatchEvent(new Event('input', { bubbles: true }));
+    // The browser's own undo does not hold the line: Ctrl+Z goes to the editor until more is typed.
+    typedIn.delete(activeText);
+  };
+  /** Where a block put in from the text lands: under it, or after the caret's line where the text can be cut there; in the phone view after it on the phone. */
+  const landing = () => {
+    const el = activeText.closest('.urd-block');
+    const ctx = el?._urdCtx;
+    if (!ctx) return null;
+    const { block, section } = ctx;
+    if (isMobile()) return { section, after: undefined, phone: phoneAdd(phoneDropAfter(section, block.id)) };
+    const plain = block.type === 'text' && textDesign(block.props?.design) === 'plain' && !(block.props?.columns > 1) && !block.sticky && !block.frames.desktop.rot;
+    const line = plain ? caretLine() : null;
+    return { section, after: { blockId: block.id, h: Math.max(block.frames.desktop.h, el.offsetHeight), ...(line ? cutAfter(activeText, line) : null) }, phone: {} };
+  };
+  /** A block of a kind put in after the caret's line, with the picture chosen for it. */
+  const insertBlock = (value) => {
+    const to = PALETTE_KINDS[value?.kind] ? landing() : null;
+    if (!to) return;
+    endWriting();
+    noteKind(value.kind);
+    post({ type: 'urd-request-block', sectionId: to.section.id, kind: value.kind, after: to.after, ...(value.files?.length ? { files: value.files } : {}), ...to.phone });
+  };
+  /** The «+ New block» menu under the caret's line, what is chosen in it landing there. */
+  const insertFromMenu = () => {
+    const to = landing();
+    const host = activeText.closest('.urd-section');
+    const menu = host?.querySelector('.urd-add-block .urd-add-block-menu');
+    if (!to || !menu) return;
+    const caret = caretBox();
+    const box = activeText.getBoundingClientRect();
+    endWriting();
+    closeMenus();
+    openBlockMenuAt(host, box.left, caret.bottom + 8);
+    menu._urdAfter = to.after ?? null;
+    if (to.after) {
+      const { x, y } = to.section.blocks.find((b) => b.id === to.after.blockId).frames.desktop;
+      menu._urdAt = { x, y: y + to.after.h + 16 };
+    } else menu._urdPhone = to.phone;
+  };
+
   /** The editor's bar's commands, by name: each on the selection kept here. */
   const COMMANDS = {
     level: (value) => { if (LEVELS.includes(value)) exec('formatBlock', value); },
@@ -3022,6 +3090,9 @@ function initTextToolbar() {
     link: () => editLink(),
     unlink: () => { exec('unlink'); activeText.dispatchEvent(new Event('input', { bubbles: true })); },
     clear: () => clearFormatting(),
+    rule: () => insertRule(),
+    block: (value) => insertBlock(value),
+    blockMenu: () => insertFromMenu(),
     // The focus alone, back to the text.
     focus: () => {},
   };
@@ -3153,8 +3224,43 @@ function initTextToolbar() {
     const highlight = highlightSet ? highlightSet.token ?? hexOfComputed(getComputedStyle(highlightSet.el).backgroundColor) : null;
     return { colour, highlight };
   };
-  /** The state the bar shows: the level and quote at the caret, the marks pressed, the selection's size, font and colours, and whether the words can take a link. */
+  /** The line the caret or the selection's end stands on, in the canvas's px: an empty line's own box where the caret has none. */
+  const caretBox = () => {
+    const sel = document.getSelection();
+    const range = sel?.rangeCount && activeText.contains(sel.focusNode) ? sel.getRangeAt(0).cloneRange() : null;
+    if (!range) return activeText.getBoundingClientRect();
+    range.setStart(sel.focusNode, sel.focusOffset);
+    range.collapse(true);
+    const box = range.getClientRects()[0];
+    if (box?.height) return box;
+    return (styledAncestor(sel.focusNode) === activeText ? activeText.childNodes[sel.focusOffset] : styledAncestor(sel.focusNode))?.getBoundingClientRect?.() ?? activeText.getBoundingClientRect();
+  };
+  /** The line height and the letter spacing where the selection starts, as drawn, and its own where it was given one: '' and null for none. */
+  const selectionSpacing = () => {
+    const el = styledAncestor(document.getSelection()?.anchorNode) ?? activeText;
+    const style = getComputedStyle(el);
+    const size = Number.parseFloat(style.fontSize) || 16;
+    const line = el.closest(TEXT_BLOCKS);
+    let tracking = null;
+    for (let x = el; x && x !== activeText && tracking === null; x = x.parentElement) if (x.style?.letterSpacing) tracking = Number.parseFloat(x.style.letterSpacing);
+    return {
+      line: Math.round((Number.parseFloat(style.lineHeight) || size * 1.2) / size * 100) / 100,
+      ownLine: line && activeText.contains(line) && line !== activeText ? line.style.lineHeight : '',
+      tracking: Math.round((Number.parseFloat(style.letterSpacing) || 0) * 10) / 10,
+      ownTracking: tracking,
+    };
+  };
+  /** How the site draws each level in this text, read once for each text written, and the text it was read for. */
+  let looks = null;
+  let looksOf = null;
+  /** Whether a text holds lines of its own, so a line can stand across it: not a title, a button's words or a calendar's. */
+  const takesRule = (el) => el.matches('div') && !el.closest('a, button, summary') && el.closest('.urd-block')?._urdCtx?.block.type !== 'calendar';
+  /** The state the bar shows: the level and quote at the caret, the marks pressed, the selection's size, font and colours, and what the words can take. */
   const textState = () => {
+    if (looksOf !== activeText) {
+      looksOf = activeText;
+      looks = levelLooks(activeText, LEVELS);
+    }
     let level = 'p';
     let quote = false;
     try {
@@ -3166,12 +3272,24 @@ function initTextToolbar() {
     for (const cmd of TEXT_MARKS) {
       try { marks[cmd] = document.queryCommandState(cmd); } catch { marks[cmd] = false; }
     }
-    return { level, quote, marks, size: selectionSize(), font: matchFontStack(selectionFamily()) || '', ...selectionColours(), linkable: !activeText.closest('a, button') };
+    return { level, quote, marks, size: selectionSize(), font: matchFontStack(selectionFamily()) || '', ...selectionColours(), spacing: selectionSpacing(), looks, linkable: !activeText.closest('a, button'), ruled: takesRule(activeText), step: activeText.dataset.urdStep ?? '' };
   };
 
   /** Whether the editor's bar stands for a text now, so its end is told once. */
   let reported = false;
   let reportFrame = 0;
+  /** Whether a pointer is held down on the page, told with the text's place: the page stands still under it. */
+  let pointerHeld = false;
+  /** Whether the writing ended under a held pointer, whose release is told too. */
+  let heldAtEnd = false;
+  const holdPointer = (held) => (event) => {
+    // Each element's blur passes here too; only the window's own lets go of the pointer.
+    if (held === pointerHeld || (event.type === 'blur' && event.target !== window)) return;
+    pointerHeld = held;
+    if (activeText || heldAtEnd) report();
+  };
+  window.addEventListener('pointerdown', holdPointer(true), true);
+  for (const end of ['pointerup', 'pointercancel', 'blur']) window.addEventListener(end, holdPointer(false), true);
   /**
    * Tells the editor once a frame where the text being written stands, above its block's own bar, and what its selection holds (urd-text-state).
    */
@@ -3191,18 +3309,23 @@ function initTextToolbar() {
       const block = activeText?.isConnected ? activeText.closest('.urd-block') ?? activeText : null;
       const box = block?.getBoundingClientRect();
       if (!block || !box || (!box.width && !box.height) || document.body.classList.contains('urd-chrome-off')) {
-        if (reported) post({ type: 'urd-text-state', blockId: null });
+        if (reported || heldAtEnd) post({ type: 'urd-text-state', blockId: null, pressed: pointerHeld });
         reported = false;
+        heldAtEnd = pointerHeld;
         return;
       }
       // The block's own bar where it stands over the block; in the phone view the editor draws it, and the page's stands unseen.
       const chrome = block.querySelector(':scope > .urd-edit-toolbar');
       const chromeTop = chrome?.getClientRects().length && !chrome.classList.contains('urd-toolbar-under') ? chrome.getBoundingClientRect().top : box.top;
       reported = true;
+      const caret = caretBox();
       post({
         type: 'urd-text-state',
         blockId: activeBlockId,
         rect: { left: box.left, top: Math.min(box.top, chromeTop), right: box.right, bottom: box.bottom },
+        caret: { top: caret.top, bottom: caret.bottom },
+        scrolled: window.scrollY,
+        pressed: pointerHeld,
         state: textState(),
       });
     });
@@ -3546,10 +3669,14 @@ function escapeEnds(el, cancel) {
 
 // The editable texts typed in since they took the focus: their own undo is the browser's, which holds that typing.
 const typedIn = new WeakSet();
+// The texts an undo was asked for from, until more is written in them: what is drawn next is what they hold (keepTyping).
+const undoAsked = new WeakSet();
 const editableRoot = (node) => (node instanceof HTMLElement ? node.closest('[contenteditable]:not([contenteditable="false"])') : null);
 document.addEventListener('input', (event) => {
   const root = editableRoot(event.target);
-  if (root) typedIn.add(root);
+  if (!root) return;
+  typedIn.add(root);
+  undoAsked.delete(root);
 }, true);
 document.addEventListener('focusin', (event) => {
   const root = editableRoot(event.target);
@@ -3599,6 +3726,8 @@ window.addEventListener('keydown', (event) => {
   const target = event.target;
   if (target instanceof HTMLElement && target.isContentEditable && typedIn.has(editableRoot(target))) return;
   event.preventDefault();
+  const field = editableRoot(target);
+  if (field) undoAsked.add(field);
   post({ type: 'urd-undo', redo: key === 'y' || event.shiftKey });
 });
 
@@ -4697,12 +4826,12 @@ function pasteClipboard(source = clipboard, point = null) {
 }
 
 /**
- * Inserts a block-group template into a section as one undo step, its blocks selected.
- * `anchor` is {x in %, y in px} or null; `phone` its phone place (phoneAdd).
+ * Inserts a block-group template as one undo step, its blocks selected.
+ * `anchor` is {x in %, y in px} or null, `phone` from phoneAdd, `after` from landing.
  */
-function insertBlocksTemplate(tpl, sectionId, anchor, phone = {}) {
+function insertBlocksTemplate(tpl, sectionId, anchor, phone = {}, after = null) {
   const { blocks, minBottom } = cloneBlocksForInsert(tpl.blocks, makeId, { anchor });
-  post({ type: 'urd-add-blocks', sectionId, blocks, minBottom, moves: [], ...phone });
+  post({ type: 'urd-add-blocks', sectionId, blocks, minBottom, moves: [], ...(after ? { after } : {}), ...phone });
   document.querySelectorAll('.urd-block.urd-selected, .urd-block.urd-multi-selected')
     .forEach((b) => b.classList.remove('urd-selected', 'urd-multi-selected'));
   multiSectionId = sectionId;
@@ -4806,9 +4935,10 @@ function fittedSize(el, startPx, floor) {
  * @param {string} sectionId
  * @param {string} blockId
  * @param {number} startW The width it was added at, in percent of the canvas
+ * @param {boolean} [edge] Whether its left edge is kept, not its centre
  */
-export function fitNewBlock(sectionId, blockId, startW) {
-  pendingNewFits.set(blockId, { sectionId, startW });
+export function fitNewBlock(sectionId, blockId, startW, edge = false) {
+  pendingNewFits.set(blockId, { sectionId, startW, edge });
   const el = document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"]`);
   if (el?._urdCtx && !isMobile()) beginNewFit(el, el._urdCtx.block);
 }
@@ -4838,7 +4968,7 @@ function beginNewFit(el, block) {
   const measureAt = (px, width) => fittedSize(el, px, addedFloor(block, (pending.startW / 100) * width));
   /** The fitted frame on the block and in the page's copy, its width rounded up so the words never wrap one line more. */
   const put = (fit, width) => {
-    const frame = fittedFrame(block.frames.desktop, Math.ceil((fit.w / width) * 10000) / 100, fit.h);
+    const frame = fittedFrame(block.frames.desktop, Math.ceil((fit.w / width) * 10000) / 100, fit.h, pending.edge);
     block.frames.desktop = frame;
     drawFrame(el, frame);
     if (host()) syncSectionHeight(host());

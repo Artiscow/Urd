@@ -33,12 +33,16 @@ const told = (rows) => rows.filter((row) => !row?.[2]?.help).map((row) => {
   return coming ? { text: ta(words), coming } : { text: ta(words), key, run: 0, disabled, danger, arm: '' };
 });
 
+/** How the scene's site draws each level, as the canvas tells it. */
+const LOOKS = Object.fromEntries([['p', 16, 400], ['h1', 34, 700], ['h2', 26, 700], ['h3', 21, 700], ['h4', 17.6, 700], ['h5', 16, 700], ['h6', 16, 700]]
+  .map(([level, size, weight]) => [level, { font: 'system-ui, sans-serif', size, weight, style: 'normal', caps: level === 'h6' ? 'small-caps' : 'normal', transform: 'none' }]));
+
 const SCENES = {
   text: async ({ words }) => {
-    textBarState.onTextState({ blockId: 'heading', rect: words, state: { level: 'h1', quote: false, marks: { bold: true, justifyLeft: true }, size: 34, font: '', colour: '', highlight: '', linkable: true } });
+    textBarState.onTextState({ blockId: 'heading', rect: words, state: { level: 'h1', quote: false, marks: { bold: true, justifyLeft: true }, size: 34, font: '', colour: '', highlight: '', spacing: { line: 1.12, ownLine: '', tracking: 0, ownTracking: null }, looks: LOOKS, linkable: true }, caret: words });
     await tick();
-    const open = { colour: 'tt.colors', spacing: 'tt.spacing', glyph: 'tt.glyphs' }[asked.get('open')];
-    if (open) document.querySelector(`.text-bar button[aria-label="${ta(open)}"]`).click();
+    const open = { level: 'tt.level', font: 'tt.font', spacing: 'tt.letterSpacing', insert: 'tt.insert', fold: 'tt.fold' }[asked.get('open')];
+    if (open) document.querySelector(`.text-strip button[aria-label^="${ta(open)}"]`).click();
   },
   bars: async ({ section, button }) => {
     canvasBarState.onSectionBar({ sectionId: 'section', rect: section, tools: sectionTools() });
@@ -55,7 +59,7 @@ const SCENES = {
 drawLook(document.documentElement, tokens, { density: look.density, smallTabs: look.tabs, touch: matchMedia('(pointer: coarse)').matches });
 initAdminLocale('en-GB').then(async () => {
   installTips(document);
-  mount(Stage, { target: document.getElementById('urd-scene'), props: { phone, room: phone ? 20 : asked.get('open') === 'glyph' ? 310 : 110 } });
+  mount(Stage, { target: document.getElementById('urd-scene'), props: { phone, room: phone ? 20 : 110, over: asked.has('over'), see: asked.has('see') } });
   flushSync();
   /** The marked parts of the canvas, each by its box in the canvas's own px. */
   const canvas = document.querySelector('[data-canvas]').getBoundingClientRect();

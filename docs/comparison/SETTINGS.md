@@ -117,7 +117,7 @@ Urd: the heading levels of the text block (ELEMENTS.md #22).
 
 | Setting | Offered by | Urd | Where |
 |---|---|---|---|
-| Heading level or tag, H1 to H6 | WP, EL, WS, PK, KB, SP, ST, GB, SQ, SH | Has: a paragraph and H1 to H6 in the text toolbar (0.7.9.5) | - |
+| Heading level or tag, H1 to H6 | WP, EL, WS, PK, KB, SP, ST, GB, SQ, SH | Has: a paragraph and H1 to H6 in the text tools (0.7.9.5) | - |
 | Alignment | WP, EL, PK, KB, SP, ST, GB | Has | - |
 | Size presets | WP, EL, PK, SH | Partial: «Size» on the block, with a size of the phone's own (0.7.36.2), «Size for the whole text» and a px size per selection; no named steps | v0.8 DS-2 (text styles, a size from the type scale) |
 | Link colour, and its colour on hover | WP, EL, KB, SP, GB | Missing | v0.8 DS-2 (link styles in text, hover) |
@@ -129,7 +129,7 @@ Urd: the heading levels of the text block (ELEMENTS.md #22).
 | A line above or below | SP, ST | Partial: a line block placed above or below | Not taken: as a setting of the heading; a line block does it |
 | A named style apart from the level (Display, Subtitle, Annotation) | WP | Missing | v0.8 DS-2 (text styles picked as a look apart from the heading level; the looks Title, Subtitle, Intro, Caption and Small print drawn in the text tools' level menu in 0.7.43.2 Editing an element) |
 | A text stroke (outline) | EL, SQ | Missing | v0.8 BE-6 (a text stroke on the text block) |
-| Text colour for the whole heading | WP, EL, GJ, KB, SP, ST, GB | Partial: a colour on selected words through the text toolbar; none beside «Font for the whole text» and «Size for the whole text» | 0.7.43.2 Editing an element (the level, the colour, the line height and the letter spacing for the whole text, beside its font and size, each saying «Mixed» where the lines differ; decided 23 December 2026) |
+| Text colour for the whole heading | WP, EL, GJ, KB, SP, ST, GB | Partial: a colour on selected words through the text tools; none beside «Font for the whole text» and «Size for the whole text» | 0.7.43.2 Editing an element (the level, the colour, the line height and the letter spacing for the whole text, beside its font and size, each saying «Mixed» where the lines differ; decided 23 December 2026) |
 | Vertical text, a writing mode | WP, KB (per device) | Missing | Not taken: not wanted on a site for ordinary people; the text box's rotation turns a label sideways |
 | A second line under the heading, with a look of its own | SP | Missing | Not taken: DS-2's looks Subtitle and Intro do it, on a line of their own |
 
@@ -147,7 +147,7 @@ Urd: the text block (ELEMENTS.md #23 and #24).
 | Text and link colour | WP, EL, PK, SQ, SH | Partial: a text colour and a highlight per selection; no colour for the whole text and no link colour | 0.7.43.2 Editing an element (the level, the colour, the line height and the letter spacing for the whole text, beside its font and size, each saying «Mixed» where the lines differ; decided 23 December 2026); v0.8 DS-2 (link styles) |
 | Drop cap | WP, EL | Missing | v0.8 DS-2 (a drop cap behind a gate) |
 | Columns with a gap | EL, ST | Has: two to four columns with a gap on a plain text, fewer where the box is narrow (0.7.9.5) | - |
-| Bulleted and numbered lists | WP, WS, SQ, SH | Has: both in the text toolbar, with indent | - |
+| Bulleted and numbered lists | WP, WS, SQ, SH | Has: both in the text tools, with indent | - |
 | Size presets | WP, PK, SQ | Partial: «Size» on the block, «Size for the whole text» and a px size per selection; no named steps | v0.8 DS-2 (text styles, a size from the type scale) |
 | Text direction, left to right or right to left | WP, WS | Missing | After v1.0: multilingual content (right-to-left, `dir` per block) |
 | A picture, a table or a line put into the text | PK (a horizontal rule), SH (pictures and tables in its rich text editor) | Missing: a paste keeps pictures, figures, tables and a line (`RICH_TEXT`, 0.7.37.2.1), but nothing in the editor puts one in | v0.8 WR-2 (Pictures and files inside a text: «Insert» or «/», chosen 30 November and 1 December 2026) |
@@ -909,7 +909,7 @@ Urd: the text block's lists, with plain bullets or numbers and links inside item
 | Columns with a gap | KB, ST | Partial: a list in a text set in columns flows over them (0.7.9.5) | v0.8 ER-D (columns for icon lists) |
 | Dividers between items | EL, ST | Missing | v0.8 ER-D (dividers) |
 | A link per item | EL, KB, SP | Has: links inside items, through the link editor (0.7.27) | - |
-| Numbered items and nesting | KB, ST | Has: numbered lists and indent in the text toolbar | - |
+| Numbered items and nesting | KB, ST | Has: numbered lists and indent in the text tools | - |
 | Alignment | EL, KB, SP, ST | Has: the text's alignment | - |
 | A colour for linked items on hover | EL, KB, SP | Missing | v0.8 DS-2 (link styles in text, hover) |
 | The space between items | EL, KB, SP, ST | Missing: the text's line height only | v0.8 ER-K (Small settings: the gap between an icon list's items) |

@@ -25,6 +25,7 @@ const DRAWN = [
   ['lib/kit/MarkPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
   ['lib/SavedRows.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[row.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked (preset-thumb.js safeColor), or a kind\'s ICONS drawing'],
   ['lib/kit/Coming.svelte', 'icon', 'a drawing handed in by the caller, a destination\'s of the set'],
+  ['lib/kit/BarTool.svelte', 'icon', 'a drawing handed in by the tool\'s caller'],
   ['lib/kit/Button.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/Button.svelte', 'iconAfter', 'a drawing handed in by the button\'s caller'],
   ['lib/kit/IconButton.svelte', 'icon', 'a drawing handed in by the button\'s caller'],
@@ -54,7 +55,7 @@ const DRAWN = [
 
 /** The upper-case names {@html} draws, each a constant of the editor's drawings or icon tables; a name added here is a drawing checked to hold no value. */
 const CONSTANTS = new Set([
-  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GRIP', 'GRIP_ICON', 'HL_A', 'ICONS', 'KEY_ICONS',
+  'BACK', 'CAP_ICONS', 'CHECK', 'DESC_ICON', 'GRIP', 'GRIP_ICON', 'ICONS', 'KEY_ICONS',
   'KINDS', 'LAUNCHER_DOTS', 'NEXT', 'NEXT_ICON', 'PART_KINDS', 'PILL_ICON', 'PLUS', 'SUB_ICON', 'WAY_ICONS',
 ]);
 

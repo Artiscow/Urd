@@ -222,6 +222,7 @@ test('the parts that show icons at 20 px: the rail\'s icons and the phone layout
     'app.css .rail',
     'app.css .tab-bar',
     'engine/preview.css .urd-preview .urd-edit-toolbar:is(.urd-bar-large, .urd-bar-large-capsule)',
+    'lib/kit/BarTool.svelte :global([data-admin-touch=\'on\']) .bar-tool',
     'lib/kit/IconButton.svelte .btn-icon.floats',
     'lib/kit/IconButton.svelte :global([data-admin-touch=\'on\']) .btn-icon',
     'lib/kit/StatusLine.svelte :global([data-admin-touch=\'on\']) .status-line',

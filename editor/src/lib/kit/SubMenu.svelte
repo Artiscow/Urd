@@ -2,7 +2,7 @@
   /* A row of a menu that opens another menu beside it: on a press, on the mouse's rest, or on the arrow to the right, and the arrow to the left goes back. */
   import { tick } from 'svelte';
   import { ICONS } from '../icons.js';
-  import { rowsOf, walkMenu } from '../menu-walk.js';
+  import { enterMenu, walkMenu } from '../menu-walk.js';
   import { goesIn } from '../pop-rules.js';
   import MenuRow from './MenuRow.svelte';
   import PopUp from './PopUp.svelte';
@@ -21,7 +21,7 @@
     byMouse = false;
     pop?.show();
     await tick();
-    rowsOf(list)[0]?.focus({ preventScroll: true });
+    enterMenu(list);
   }
 
   /** The row names its menu to the browser, so a press on it is no press outside that menu, and opens and closes it itself. */

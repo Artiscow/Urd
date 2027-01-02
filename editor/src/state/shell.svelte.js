@@ -69,8 +69,12 @@ function storedChoice(key, ids, fallback) {
 
 /** Stores a choice only where it differs from its default (ADR-0030 decision 2). */
 function keepChoice(key, value, fallback) {
-  if (value === fallback) localStorage.removeItem(key);
-  else localStorage.setItem(key, value);
+  try {
+    if (value === fallback) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch (error) {
+    console.warn(`Urd: ${key} is kept until the admin is loaded again`, error);
+  }
 }
 
 /** Custom's five colours kept in this browser, or null before it is first chosen. */
@@ -1089,6 +1093,31 @@ function setDragMark(v) {
 
 const DRAG_MARK_OPTIONS = $derived(DRAG_MARKS.map((id) => [id, ta(`opt.dragMark.${id}`)]));
 
+/** «Text tools»: a strip over the canvas by default, or a box over the text being written; kept per browser. */
+const TEXT_TOOLS_KEY = 'urd-text-tools';
+let textTools = $state(localStorage.getItem(TEXT_TOOLS_KEY) === 'over' ? 'over' : 'strip');
+
+function setTextTools(v) {
+  textTools = v === 'over' ? 'over' : 'strip';
+  keepChoice(TEXT_TOOLS_KEY, textTools, 'strip');
+}
+
+const TEXT_TOOLS_OPTIONS = $derived([['strip', ta('opt.textTools.strip')], ['over', ta('opt.textTools.over')]]);
+
+/** «The text editor»: the strip solid by default, or see-through with the page blurred under it; kept per browser. */
+const TEXT_EDITOR_KEY = 'urd-text-editor';
+let textEditor = $state(localStorage.getItem(TEXT_EDITOR_KEY) === 'see' ? 'see' : 'solid');
+
+function setTextEditor(v) {
+  textEditor = v === 'see' ? 'see' : 'solid';
+  keepChoice(TEXT_EDITOR_KEY, textEditor, 'solid');
+}
+
+const TEXT_EDITOR_OPTIONS = $derived([['solid', ta('opt.textEditor.solid')], ['see', ta('opt.textEditor.see')]]);
+
+/** Whether the text tools stand as the strip over the canvas; in the phone layout they stand in a box over the text. */
+const textStrip = $derived(textTools === 'strip' && !layoutState.phoneLayout);
+
 /** The form a page's settings are shown in: a dialog, and in the phone and the tablet layout a step of the Pages panel. */
 const pageSettingsForm = $derived(layoutState.touchLayout ? 'step' : 'dialog');
 
@@ -1719,6 +1748,13 @@ export const shellState = {
   get dragMark() { return dragMark; },
   setDragMark,
   get DRAG_MARK_OPTIONS() { return DRAG_MARK_OPTIONS; },
+  get textTools() { return textTools; },
+  setTextTools,
+  get TEXT_TOOLS_OPTIONS() { return TEXT_TOOLS_OPTIONS; },
+  get textEditor() { return textEditor; },
+  setTextEditor,
+  get TEXT_EDITOR_OPTIONS() { return TEXT_EDITOR_OPTIONS; },
+  get textStrip() { return textStrip; },
   get phoneDockOpen() { return phoneDockFits ? phoneDockOpen : phoneDockHere; },
   setPhoneDockOpen,
   showSettings,

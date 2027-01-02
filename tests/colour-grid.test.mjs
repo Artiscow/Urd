@@ -115,9 +115,9 @@ test('the picker stays open while a file dialog has the window, and closes when 
 });
 
 test('the text bar\'s pickers open on the colour and the highlight the selected words have, as the preview tells them', () => {
-  const bar = readFileSync(new URL('../editor/src/lib/TextToolbar.svelte', import.meta.url), 'utf8');
-  assert.match(bar, /<ColorPicker value=\{sel\.colour \|\| ownColour\}/);
-  assert.match(bar, /<ColorPicker value=\{sel\.highlight \|\| ownHighlight\}/);
+  const bar = readFileSync(new URL('../editor/src/lib/TextTools.svelte', import.meta.url), 'utf8');
+  assert.match(bar, /<ColorPicker value=\{sel\.colour \?\? 'text'\}/);
+  assert.match(bar, /<ColorPicker value=\{sel\.highlight \?\? ownHighlight\}/);
   const edit = readFileSync(new URL('preview-edit.js', ENGINE_DIR), 'utf8');
   assert.match(edit, /font: matchFontStack\(selectionFamily\(\)\) \|\| '', \.\.\.selectionColours\(\),/, 'the text state carries the colours');
   assert.match(edit, /const token = \/\^var\\\(--urd-color-\(\[a-z\]\[a-z0-9-\]\*\)\\\)\$\/i\.exec\(set\);/, 'a theme colour is told by its name');

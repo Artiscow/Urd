@@ -19,7 +19,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: a section set as an aside is an `<aside>` on the published page.
     - [ ] A «decorative» image and a passage in another language: a switch on an image marks it as decoration, and the image is then published with an empty alt by choice, so a screen reader passes over it. In the admin the switch is «Only decoration», under a picture's «Alt text» in the media library, and until it exists an empty alt text counts as missing (decided 12 December 2026). In a text, the owner can mark a passage as written in another language; the passage's words then carry a `lang` attribute naming that language, so a screen reader reads them in it (WCAG 3.1.2).
-      Exists today: the image's alt from its «Description» field, filled from the file's name on upload (`menu/families/Image.svelte`, `blocks/image.js`); the rich text allowlist keeps a checked `lang` on any element (`sanitize.js`), and nothing in the text tools sets one (`lib/TextToolbar.svelte`).
+      Exists today: the image's alt from its «Description» field, filled from the file's name on upload (`menu/families/Image.svelte`, `blocks/image.js`); the rich text allowlist keeps a checked `lang` on any element (`sanitize.js`), and nothing in the text tools sets one (`lib/TextTools.svelte`).
       Needs: nothing first.
       Drawing: «Urd admin, the agreed design», page «Content and Site», MD1c.5 («Only decoration» under «Alt text», dashed until this step).
       Done when: a passage marked as English in a Norwegian text carries `lang="en"` on the published page. An image has a switch that marks it as decoration, and such an image is published with an empty description, so a screen reader passes over it.
