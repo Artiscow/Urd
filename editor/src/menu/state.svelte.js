@@ -1,6 +1,7 @@
 /**
  * The element menu's own state, shared by every copy of the menu: its room, its search, its tab and Pinned.
  */
+import { partsOf } from './parts.js';
 import { readChoices, writeChoices, togglePin, NO_CHOICE } from '../lib/quick-row.js';
 
 /** The card's width with the settings of what is selected (.block-menu), and a small window's with one group from a bar tool (.block-menu.small). */
@@ -24,6 +25,8 @@ export const menu = $state({
   tab: 'content',
   /** The block whose phone settings stand open in place of its tabs, by its id, or null. */
   phoneFor: null,
+  /** The part of a block whose settings stand in place of its tabs, as { blockId, id, focus }, or null. */
+  partFor: null,
   /** The left edge the admin's own panels leave free for the floating menu. */
   min: 8,
   /** What stands in the settings' search. */
@@ -35,6 +38,26 @@ export const menu = $state({
 /** Whether a block's phone settings stand open. */
 export function phoneOpen(block) {
   return menu.phoneFor !== null && menu.phoneFor === block?.blockId;
+}
+
+/** The part of this block whose settings stand open (menu/parts.js), or null. */
+export function partOpen(block) {
+  const at = menu.partFor;
+  return at && at.blockId === block?.blockId ? partsOf(block).find((part) => part.id === at.id) ?? null : null;
+}
+
+/** Opens a part of a block in place of its tabs, Design the tab under it; `focus` gives its first setting the focus. */
+export function openPart(blockId, id, { focus = false } = {}) {
+  menu.phoneFor = null;
+  menu.query = '';
+  menu.tab = 'style';
+  menu.partFor = { blockId, id, focus };
+}
+
+/** Back to the tabs, from the phone's settings or from a part. */
+export function showTabs() {
+  menu.phoneFor = null;
+  menu.partFor = null;
 }
 
 /** The room the menu has from the preview frame's left edge, so it never lies over the panels. */
@@ -50,7 +73,7 @@ export const MENU_AREAS = ['content', 'style', 'placement'];
  */
 export function chooseArea(area, root = null) {
   if (!MENU_AREAS.includes(area)) return;
-  menu.phoneFor = null;
+  showTabs();
   menu.tab = area;
   // The area is drawn once its tab is chosen, so it is found on the next frame.
   requestAnimationFrame(() => {

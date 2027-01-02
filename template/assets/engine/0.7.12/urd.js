@@ -512,6 +512,9 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-admin-layout') {
       // The admin's layout: the phone's has bars of its own on the canvas, and an open sheet leaves the page room to scroll above it.
       if (window.UrdPreviewEdit?.adminLayout(msg)) take(queue.REDRAW);
+    } else if (msg?.type === 'urd-design-open') {
+      // The block whose Design is open in the editor, where a press on a part of it asks for that part's settings.
+      window.UrdPreviewEdit?.setDesignOpen?.(msg);
     } else if (msg?.type === 'urd-show-guides') {
       // The guide button in the editor: center and width guides on/off.
       window.UrdPreviewEdit?.toggleGuideOverlays(msg.visible);

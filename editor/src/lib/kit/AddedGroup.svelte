@@ -9,7 +9,7 @@
   import GroupHead from './GroupHead.svelte';
   import SwitchRow from './SwitchRow.svelte';
   import { capability, carries } from '../../menu/capabilities.js';
-  import { isAdded, keepCapability, dropCapability, isFresh, capabilities, addedAt } from '../../menu/capabilities.svelte.js';
+  import { isAdded, keepCapability, dropCapability, isFresh, capabilities, addedAt, addedFrom } from '../../menu/capabilities.svelte.js';
   import { menu } from '../../menu/state.svelte.js';
   import { folds } from '../folds.svelte.js';
   import { followOpen } from '../follow-open.js';
@@ -86,16 +86,12 @@
   async function takeAway() {
     if (!removable) return;
     const taken = block;
-    // Where it is added from in this copy of the menu: its own chip, else its area's add button, else the head's «+».
     const home = groupEl?.closest('.block-menu, .panel, .sheet') ?? document;
     const area = groupEl?.closest('.emenu-area')?.dataset.area;
     historyState.asOwnStep(() => cap.clear(ed, taken));
     dropCapability(taken.blockId, id);
     await tick();
-    const back = home.querySelector(`[data-cap-add="${id}"]`)
-      ?? (area ? home.querySelector(`.emenu-area[data-area="${area}"] .cap-add-line > .btn`) : null)
-      ?? home.querySelector('.cap-add-head');
-    back?.focus();
+    addedFrom(home, id, area)?.focus();
   }
 </script>
 

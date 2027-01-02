@@ -41,6 +41,7 @@ import { isMobile, phoneBars, toolOf, touchLayout } from './canvas-bar.js';
 import { showContextMenu, phoneMenuOpen } from './canvas-menu.js';
 import { drawBlockBar } from './block-bar.js';
 import { bringClear, keepClear, onTap, setAdminLayout } from './phone-layout.js';
+import { partAt } from './block-parts.js';
 import { drawSectionBar, drawHandoffBar } from './section-bar.js';
 import { drawSetBar, drawPhoneSetBar } from './set-bar.js';
 import { drawSizeHandles, drawTurnHandle, pullOf, sizeReadout } from './block-handles.js';
@@ -4105,12 +4106,67 @@ function markActive(host) {
 /** What the editor draws over the page itself, where a tap is never one on the page. */
 const OWN_CHROME = '.urd-edit-toolbar, .urd-section-toolbar, .urd-multi-toolbar, .urd-ctx, .urd-add-block, .urd-add-section, .urd-phone-seam, .urd-hidden-list, .urd-handoff-bar, .urd-layout-strip, .urd-preset-menu, .urd-edit-resize, .urd-hint-chip, .urd-hint-card, .urd-cp, .urd-dd-menu, .urd-cal-dialog';
 
+/** The block whose Design stands open in the editor, and the part of it that has the settings there (urd-design-open). */
+let designOpen = { blockId: null, part: null };
+
+/** Keeps what the editor says stands open. */
+export function setDesignOpen({ blockId = null, part = null }) {
+  designOpen = { blockId, part };
+}
+
+/** The part this press asks the editor for, in a selected block whose Design is open; the part already open is pressed as the page's own. */
+let partAsked = null;
+/** Whether the press that asks is kept from the page; one in the words of a block being written in moves the caret as well. */
+let partHeld = false;
+
+/** A press that became a drag, a scroll or a menu asks for no part. */
+function dropPart() {
+  partAsked = null;
+  partHeld = false;
+}
+
+/** Whether the press lands in words of a block that is being written in. */
+function writingOn(target) {
+  const at = document.activeElement;
+  return Boolean(document.hasFocus() && target?.closest(EDITABLE_TEXT) && at?.closest(EDITABLE_TEXT) && target.closest('.urd-block')?.contains(at));
+}
+
+function partUnder(event, target) {
+  if (event.button !== 0 || event.shiftKey || multiIds.size > 1 || target?.closest(OWN_CHROME)) return null;
+  const el = target?.closest('.urd-block');
+  if (!el || el.dataset.blockId !== selectedBlockId || designOpen.blockId !== selectedBlockId) return null;
+  const part = partAt(el._urdCtx?.block?.type, target);
+  return part === designOpen.part ? null : part;
+}
+
+/** Asks for the part under a press that ends where it began. */
+function askPart() {
+  if (partAsked) post({ type: 'urd-open-part', blockId: selectedBlockId, part: partAsked });
+}
+
+// A press kept from the page puts no caret in the words, and opens nothing of the block's own.
+document.addEventListener('mousedown', (event) => {
+  if (partHeld && eventTarget(event)?.closest(EDITABLE_TEXT)) event.preventDefault();
+}, true);
+document.addEventListener('click', (event) => {
+  const held = partHeld;
+  dropPart();
+  if (!held) return;
+  event.preventDefault();
+  event.stopPropagation();
+}, true);
+for (const type of ['pointercancel', 'contextmenu']) document.addEventListener(type, dropPart, true);
+
 document.addEventListener('pointerdown', (event) => {
+  dropPart();
   // The Clean view has no editing: a click there is a visitor's and selects nothing.
   if (document.body.classList.contains('urd-chrome-off')) return;
   const target = eventTarget(event);
+  partAsked = partUnder(event, target);
+  partHeld = Boolean(partAsked) && !writingOn(target);
   if (!touchLayout()) {
     pressAt(event, target);
+    if (partAsked) onTap(event, askPart);
     return;
   }
   // In a touch layout a finger selects as it lifts where it went down, so a scroll selects nothing, and the editor is told of the tap (urd-page-tap).
@@ -4121,6 +4177,10 @@ document.addEventListener('pointerdown', (event) => {
   onTap(event, () => {
     if (!mouse) pressAt(event, target);
     if (target?.closest(OWN_CHROME)) return;
+    if (partHeld) {
+      askPart();
+      return;
+    }
     const again = before !== null && before === selectedBlockId;
     post({ type: 'urd-page-tap', blockId: selectedBlockId, again, writing: again && Boolean(target?.closest(EDITABLE_TEXT)) });
   });
@@ -5666,6 +5726,7 @@ function enhanceBlock(el, block, section, grid, host) {
     let band = null;
     const begin = () => {
       started = true;
+      dropPart();
       const lifted = liftOnPhone(flowEl, handle, event);
       at = lifted.at;
       hold = lifted.hold;
@@ -6278,6 +6339,7 @@ function enhanceBlock(el, block, section, grid, host) {
 
     const begin = () => {
       started = true;
+      dropPart();
       // The section keeps its height while the block is out of the grid, the grid's tracks at their own heights from its top.
       flowHeld = { minHeight: flowEl.style.minHeight, alignContent: flowEl.style.alignContent };
       Object.assign(flowEl.style, { minHeight: `${flowBefore}px`, alignContent: 'start' });
@@ -6525,6 +6587,7 @@ function enhanceBlock(el, block, section, grid, host) {
           if (!started) {
             if (Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) < threshold) return;
             started = true;
+            dropPart();
             hold();
           }
           el.style.left = `${orig.left + (ev.clientX - start.x)}px`;
@@ -6750,6 +6813,7 @@ function enhanceBlock(el, block, section, grid, host) {
         if (!started) {
           if (Math.abs(ev.clientX - start.x) + Math.abs(ev.clientY - start.y) < threshold) return;
           started = true;
+          dropPart();
           holdSticky();
         }
         if (!settled) settleOnce();

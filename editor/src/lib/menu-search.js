@@ -81,8 +81,8 @@ export function readParts(container, skip = '') {
   const parts = [];
   for (const el of container.children) {
     if (skip && el.matches(skip)) continue;
-    // An added group at its area's foot stands in a wrapper of its own, which is no part.
-    if (el.matches('.cap-placed')) {
+    // An added group at its area's foot and the rows a group folds away stand in a wrapper of their own, which is no part.
+    if (el.matches('.cap-placed, .extra-rows')) {
       parts.push(...readParts(el));
       continue;
     }

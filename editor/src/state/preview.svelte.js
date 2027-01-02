@@ -306,6 +306,7 @@ function onIframeLoad() {
     onSectionMenu: pageState.onSectionMenu,
     onBlockDesign: pageState.onBlockDesign,
     onMenuArea: pageState.onMenuArea,
+    onOpenPart: pageState.onOpenPart,
     onReady,
     onShown,
     onNavigate,
@@ -461,6 +462,7 @@ async function answerReady(round) {
   // The zoom is sent on every ready handshake, so the handles are counter-scaled to admin size from the first render.
   bridge?.sendZoom(zoom);
   bridge?.sendAdminLayout(touchState.canvasLayout);
+  pageState.sendDesignOpen();
   collectionsState.pushCollectionsToPreview();
   templatesState.pushTemplatesToPreview();
   // A copy made on another page pastes on this one.

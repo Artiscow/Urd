@@ -118,7 +118,7 @@ test('the four windows keep their place by what they show', () => {
   assert.equal((app.match(/<LazyPart name="DesignPicker" /g) ?? []).length, (app.match(/\n\s+place=/g) ?? []).length, 'every design picker names its kind');
   // The settings keep one place per block and section in every form, as a string, so an edit of the block or a move of the card is no other place.
   assert.match(src('state/selection-settings.svelte.js'), /get settingsOf\(\) \{ return pageState\.selectedBlock \? `menu:\$\{pageState\.selectedBlock\.blockId\}` : pageState\.activeSectionId \? `menu:section:\$\{pageState\.activeSectionId\}` : null; \}/);
-  assert.match(src('menu/AreaTabs.svelte'), /<ScrollArea class="settings-scroll" \{@attach searching \? fromTop : keepScroll\(ed\.settingsOf \? `\$\{ed\.settingsOf\}:\$\{whole \|\| open\}` : null\)\}/, 'each tab, and the phone\'s settings; a search from its top');
+  assert.match(src('menu/AreaTabs.svelte'), /<ScrollArea class="settings-scroll" \{@attach searching \|\| bare \? fromTop : keepScroll\(ed\.settingsOf \? `\$\{ed\.settingsOf\}:\$\{whole \|\| open\}` : null\)\}/, 'each tab, and the phone\'s settings; a search and a part from their top');
   const picker = src('lib/kit/DesignPicker.svelte');
   assert.match(picker, /const listPlace = \$derived\(place \? `picker:\$\{place\}` : null\);/);
   assert.match(picker, /class="dp-list"[^\n]*\{@attach keepScroll\(listPlace\)\}/);

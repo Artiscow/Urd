@@ -1,9 +1,9 @@
 /**
- * The head of a selection's settings: its name, the line that says what a change reaches, and the way back while its phone settings stand open.
+ * The head of a selection's settings: its name, the line that says what a change reaches, and the way back while its phone settings or a part stand open.
  */
 import { tick } from 'svelte';
 import { ta } from '$engine/i18n.js';
-import { menu, phoneOpen } from './state.svelte.js';
+import { menu, phoneOpen, partOpen, showTabs } from './state.svelte.js';
 
 /** The kinds of shape that have a name of their own. */
 const SHAPES = ['line', 'arrow', 'circle', 'rect', 'triangle'];
@@ -29,14 +29,25 @@ async function leavePhone() {
   globalThis.document?.querySelector('.emenu-root.whole .phone-row button')?.focus({ preventScroll: true });
 }
 
+/** The way back from a part, which ends on its row in Design, or on the heading of the group its row is folded away in. */
+async function leavePart() {
+  const { id } = menu.partFor;
+  showTabs();
+  await tick();
+  const row = globalThis.document?.querySelector(`.emenu-root.whole [data-part="${id}"] button`);
+  (row?.closest('details:not([open])')?.querySelector('summary') ?? row)?.focus({ preventScroll: true });
+}
+
 /**
- * The head of the settings that stand open: a block's, its phone settings', the section's, or the settings' own name with nothing selected.
+ * The head of the settings that stand open: a block's, its phone settings', a part's, the section's, or the settings' own name with nothing selected.
  * @returns {{ name: string, detail: string, back?: { name: string, go: () => void } }}
  */
 export function settingsHead(ed) {
   const block = ed.selectedBlock;
   if (!block) return ed.activeSectionId ? { name: ta('lbl.section'), detail: ta('scope.line', { what: ta('scope.of.section') }) } : { name: ta('panel.properties'), detail: '' };
   const name = settingsName(block, ed);
+  const part = partOpen(block);
+  if (part) return { name: ta(part.name), detail: ta('scope.line', { what: ta(part.scope) }), back: { name, go: leavePart } };
   const what = ta(`scope.of.${scopeKind(block, ed)}`);
   if (!phoneOpen(block)) return { name, detail: ta('scope.line', { what }) };
   return {

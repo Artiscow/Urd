@@ -1,8 +1,3 @@
-<script module>
-  /* The event field picked for styling, kept across blocks and copies of the menu. */
-  let calField = $state('title');
-</script>
-
 <script>
   /* The calendar block in the element menu: its Content and Design areas, and the settings it writes through the editor handle. */
   import Setting from '../../lib/kit/Setting.svelte';
@@ -26,6 +21,8 @@
   import Fold from '../../lib/kit/Fold.svelte';
   import AddedGroup from '../../lib/kit/AddedGroup.svelte';
   import Button from '../../lib/kit/Button.svelte';
+  import IconButton from '../../lib/kit/IconButton.svelte';
+  import { adminIcon } from '$engine/admin-icons.js';
   import PanelLinkRow from '../../lib/kit/PanelLinkRow.svelte';
   import { placeWords } from '../../lib/destinations.js';
   import { CAL_GRID_VIEWS, calShowsWeek } from '../capabilities.js';
@@ -35,11 +32,14 @@
   import { swatchCss } from '../../lib/swatch.js';
   import LinkRow from '../../lib/kit/LinkRow.svelte';
   import TextField from '../../lib/kit/TextField.svelte';
+  import Part from '../Part.svelte';
+  import { calTexts, calTextPart, calTextValue } from '../parts.js';
   import { linkOf, setLinkOn } from '../../lib/link-edit.js';
   import { menu } from '../state.svelte.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const { mutateBlock, setBlockProp, setBlockProps, siteCalendars, siteCalendarById, addSiteCalendar, themeSwatches } = ed;
+  /** The area drawn, or the part of the block that stands open alone. */
   let { area } = $props();
 
   /** The heading over each group of designs in the picker: the view the group stands on. */
@@ -68,9 +68,6 @@
       else groups.push({ section: slot.section, slots: [slot] });
     }
     return groups;
-  }
-  function calFieldStyleOf() {
-    return selectedBlock?.props.fieldStyle?.[calField] ?? {};
   }
   /** The announcement's own words as plain text, for the fields in its group; the preview stores them as HTML. */
   function calNoticeWords(key) {
@@ -109,13 +106,15 @@
     for (const key of Object.keys(stripe)) if (stripe[key] === undefined) delete stripe[key];
     setBlockProp('stripe', Object.keys(stripe).length ? stripe : undefined);
   }
-  function setCalField(patch) {
+  /** One text's own style, across every event; what is set back to the design's own is stored as nothing. */
+  function setCalText(field, patch) {
     const all = { ...(selectedBlock.props.fieldStyle ?? {}) };
-    const one = { ...(all[calField] ?? {}), ...patch };
+    const one = { ...(all[field] ?? {}), ...patch };
     for (const key of Object.keys(one)) if (one[key] === undefined) delete one[key];
-    if (Object.keys(one).length) all[calField] = one;
-    else delete all[calField];
-    setBlockProp('fieldStyle', Object.keys(all).length ? all : undefined);
+    if (Object.keys(one).length) all[field] = one;
+    else delete all[field];
+    // Each setting of each text is a step of its own in the history.
+    setBlockProps(`${calTextPart(field)}:${Object.keys(patch).join()}`, { fieldStyle: Object.keys(all).length ? all : undefined });
   }
 
   /* The calendar block (Content): one source per line. */
@@ -172,6 +171,7 @@
     const viewChanged = p.toolsSize != null || p.description != null || p.showMore === false || (p.limit ?? 6) !== limit0 || p.nextCount !== count0 || p.laterCount !== count0 || p.showCancelled === false || p.structuredData === false;
     const emptyChanged = Boolean(p.emptyText) || (p.emptyIcon != null && p.emptyIcon !== 'calendar');
     const optCount = calOptionDefs(p.design).filter((d) => p.options?.[d.key] != null).length;
+    const textCount = Object.keys(p.fieldStyle ?? {}).length;
     return {
       sources: String((p.sources ?? []).filter((src) => { const c = calSource(src); return c.ref ? Boolean(siteCalendarById(c.ref)) : c.url.trim(); }).length),
       view: ta(CAL_VIEW_KEYS[calView(p)]),
@@ -180,9 +180,40 @@
       emptyReset: emptyChanged ? reset('cal-empty', { emptyText: undefined, emptyIcon: undefined }) : null,
       opts: optCount ? ta('menu.changed', { n: optCount }) : ta('menu.standard'),
       optsReset: optCount ? reset('cal-opts', { options: undefined }) : null,
+      texts: textCount ? ta('menu.changed', { n: textCount }) : ta('part.sameAsDesign'),
+      textsReset: textCount ? reset('cal-fields', { fieldStyle: undefined }) : null,
     };
   }
 </script>
+
+{#snippet calText(field)}
+  {@const style = selectedBlock.props.fieldStyle?.[field] ?? {}}
+  <Part id={calTextPart(field)} value={calTextValue(style)} group={{ reset: Object.keys(style).length ? () => setCalText(field, Object.fromEntries(Object.keys(style).map((key) => [key, undefined]))) : null }}>
+    <Setting own={style.font != null} reset={() => setCalText(field, { font: undefined })}>
+      <DropdownRow label={ta('calendar.fieldFont')} title={ta('tip.calendar.fieldFont')} value={style.font ?? ''}
+        options={fontChoices(ta, [['', ta('part.sameAsDesign')]])}
+        onchange={(v) => setCalText(field, { font: v || undefined })} />
+    </Setting>
+    <Setting own={style.size != null} reset={() => setCalText(field, { size: undefined })}>
+      <NumberRow label={ta('lbl.size')} title={ta('tip.calendar.fieldSize')} min={CAL_SIZE.min} max={CAL_SIZE.max} unit="px" value={style.size} empty={ta('part.theDesigns')}
+        onchange={(v) => setCalText(field, { size: v ?? undefined })} />
+    </Setting>
+    <Setting own={style.bold != null} reset={() => setCalText(field, { bold: undefined })}>
+      <ChoiceRow label={ta('calendar.fieldWeight')} value={style.bold === true ? 'bold' : style.bold === false ? 'normal' : ''}
+        options={[['', ta('part.theDesigns')], ['bold', ta('format.bold')], ['normal', ta('calendar.fieldNormal')]]}
+        onchange={(v) => setCalText(field, { bold: v === 'bold' ? true : v === 'normal' ? false : undefined })} />
+    </Setting>
+    <Setting own={style.italic === true || style.underline === true} reset={() => setCalText(field, { italic: undefined, underline: undefined })}>
+      <Row label={ta('calendar.fieldStyles')}>
+        <IconButton quiet icon={adminIcon('italic')} label={ta('format.italic')} pressed={style.italic === true} onclick={() => setCalText(field, { italic: style.italic === true ? undefined : true })} />
+        <IconButton quiet icon={adminIcon('underline')} label={ta('calendar.fieldUnderline')} pressed={style.underline === true} onclick={() => setCalText(field, { underline: style.underline === true ? undefined : true })} />
+      </Row>
+    </Setting>
+    <Setting own={style.color != null} reset={() => setCalText(field, { color: undefined })}>
+      <ColourRow label={ta('calendar.fieldColor')} value={style.color ?? ''} tokens={themeSwatches()} allowClear none={ta('part.theDesigns')} onchange={(v) => setCalText(field, { color: v || undefined })} />
+    </Setting>
+  </Part>
+{/snippet}
 
 {#if area === 'content'}
   <!-- The calendar's content as groups, each showing its value while closed and a reset when it differs from the defaults -->
@@ -452,38 +483,15 @@
     {/if}
   </Setting>
   {/snippet}
-  {#snippet calFields()}
-  <!-- A style per event field: pick the field, then its font, size, weight, italic, underline and colour; the field picker is no setting of its own -->
-  <DropdownRow label={ta('calendar.whichField')} title={ta('tip.calendar.fieldStyle')} value={calField} options={CAL_FIELDS.map((f) => [f, ta(`calendar.field.${f}`)])} onchange={(v) => (calField = v)} />
-  <Setting own={calFieldStyleOf().font != null} reset={() => setCalField({ font: undefined })}>
-    <DropdownRow label={ta('calendar.fieldFont')} title={ta('tip.calendar.fieldFont')} value={calFieldStyleOf().font ?? ''}
-      options={fontChoices(ta, [['', ta('common.inherit')]])}
-      onchange={(v) => setCalField({ font: v || undefined })} />
-  </Setting>
-  <Setting own={calFieldStyleOf().size != null} reset={() => setCalField({ size: undefined })}>
-    <NumberRow label={ta('lbl.size')} title={ta('tip.calendar.fieldSize')} min={CAL_SIZE.min} max={CAL_SIZE.max} unit="px" value={calFieldStyleOf().size} empty={ta('common.inherit')}
-      onchange={(v) => setCalField({ size: v ?? undefined })} />
-  </Setting>
-  <Setting own={calFieldStyleOf().bold != null} reset={() => setCalField({ bold: undefined })}>
-    <ChoiceRow label={ta('calendar.fieldWeight')} value={calFieldStyleOf().bold === true ? 'bold' : calFieldStyleOf().bold === false ? 'normal' : ''}
-      options={[['', ta('common.inherit')], ['bold', ta('format.bold')], ['normal', ta('calendar.fieldNormal')]]}
-      onchange={(v) => setCalField({ bold: v === 'bold' ? true : v === 'normal' ? false : undefined })} />
-  </Setting>
-  <Setting own={calFieldStyleOf().italic === true} reset={() => setCalField({ italic: undefined })}>
-    <SwitchRow label={ta('format.italic')} checked={calFieldStyleOf().italic === true} onchange={(on) => setCalField({ italic: on || undefined })} />
-  </Setting>
-  <Setting own={calFieldStyleOf().underline === true} reset={() => setCalField({ underline: undefined })}>
-    <SwitchRow label={ta('calendar.fieldUnderline')} checked={calFieldStyleOf().underline === true} onchange={(on) => setCalField({ underline: on || undefined })} />
-  </Setting>
-  <Setting own={calFieldStyleOf().color != null} reset={() => setCalField({ color: undefined })}>
-    <ColourRow label={ta('calendar.fieldColor')} value={calFieldStyleOf().color ?? ''} tokens={themeSwatches()} allowClear none={ta('common.inherit')} onchange={(v) => setCalField({ color: v || undefined })} />
-  </Setting>
-  {/snippet}
   {#if calOptionDefs(selectedBlock.props.design).some((def) => calOptionShown(def, calOptions(selectedBlock.props)))}
     <Fold id="cal-opts" title={ta('calendar.section.options')} value={cm.opts} reset={cm.optsReset}>{@render calOpts()}</Fold>
   {/if}
   <!-- The design's colours and the edge stripe on its boxes, the calendar's colours as a capability (ADR-0031), which a tool of the bar opens -->
   <AddedGroup id="cal-colors">{@render calColours()}{@render calStripeGroup()}</AddedGroup>
-  <!-- A font, size and weight per text field, a capability (ADR-0031): drawn while a field has its own or it was added -->
-  <AddedGroup id="cal-fields">{@render calFields()}</AddedGroup>
+  <!-- The events' texts, each a part with its own font, size, weight and colour -->
+  <Fold id="cal-fields" defaultOpen title={ta('calendar.fieldStyle')} tip={ta('tip.calendar.fieldStyle')} value={cm.texts} reset={cm.textsReset}>
+    {#each calTexts(selectedBlock.props) as field (field)}{@render calText(field)}{/each}
+  </Fold>
+{:else if CAL_FIELDS.some((field) => calTextPart(field) === area)}
+  {@render calText(CAL_FIELDS.find((field) => calTextPart(field) === area))}
 {/if}

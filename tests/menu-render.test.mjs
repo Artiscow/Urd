@@ -639,7 +639,6 @@ const PLAIN_ROWS = {
   'shape lbl.length': 'a line\'s length is its frame\'s width',
   'shape lbl.size': 'a shape\'s size is its frame',
   'calendar lbl.view': 'the calendar\'s kind',
-  'calendar tip.calendar.fieldStyle': 'chooses the field the rows under it style',
   'calendar tip.calendar.useSource': 'the site\'s calendars this block shows, the content it shows',
   'calendar tip.calendar.slot': 'the colour slots, each swatch clearing back to the design\'s colour',
   'collection blocks.collection': 'the content the block shows',

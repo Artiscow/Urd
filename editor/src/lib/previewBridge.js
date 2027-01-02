@@ -48,6 +48,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-ctx-hold') handlers.onCtxHold?.(msg);
     if (msg?.type === 'urd-ctx-hover') handlers.onCtxHover?.(msg);
     if (msg?.type === 'urd-page-tap') handlers.onPageTap?.(msg);
+    if (msg?.type === 'urd-open-part') handlers.onOpenPart?.(msg);
     if (msg?.type === 'urd-menu-area') handlers.onMenuArea?.(msg);
     if (msg?.type === 'urd-block-menu') handlers.onBlockMenu?.(msg);
     if (msg?.type === 'urd-section-menu') handlers.onSectionMenu?.(msg);
@@ -125,6 +126,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     /** The admin's layout: the phone's or the tablet's (`touch`), the phone's alone, the page px a sheet covers, and whether it holds the selection's settings. */
     sendAdminLayout({ touch, phone, covered = 0, settings = false }) {
       post({ type: 'urd-admin-layout', touch, phone, covered, settings });
+    },
+    /** The block whose Design stands open, and the part of it open there, so a press on a part of it opens that part; null for none. */
+    sendDesignOpen({ blockId, part }) {
+      post({ type: 'urd-design-open', blockId, part });
     },
     /** The Announcement panel: forget the dismissal, so the strip is shown again. */
     sendAnnounceReset() {

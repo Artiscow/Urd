@@ -8,7 +8,7 @@
   import { ICONS } from './lib/icons.js';
   import { panelMotion } from './lib/motion.svelte.js';
   import CapabilityAdd from './menu/CapabilityAdd.svelte';
-  import { menu } from './menu/state.svelte.js';
+  import { menu, partOpen } from './menu/state.svelte.js';
   import PagesPanel from './panels/PagesPanel.svelte';
   import BlocksPanel from './panels/BlocksPanel.svelte';
   import PhonePanel from './panels/PhonePanel.svelte';
@@ -152,7 +152,7 @@
 {#snippet headTools()}
   <!-- In the sheet with a block's settings their way to add a capability (ADR-0031), as in their head on a computer -->
   <span class="head-tools">
-    {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.query.trim()}<CapabilityAdd />{/if}
+    {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
     {#if ed.panelHasGroups}
       <IconButton class={ed.panelAllOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')} onclick={ed.togglePanelGroups} />
     {/if}

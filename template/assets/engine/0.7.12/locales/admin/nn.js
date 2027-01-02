@@ -1499,8 +1499,8 @@ export default {
     'calendar.opt.pause.touch': 'Peikar og berøring',
     'calendar.resetTexts': 'Tilbakestill tekstane',
     'tip.calendar.resetTexts': 'Set orda i kalenderen tilbake til standardorda og hentar fram liner som er fjerna. Den eigne teksten i kunngjeringa blir halden på. Orda blir redigerte ved å klikke på dei i førehandsvisinga',
-    'calendar.fieldStyle': 'Tekstfelt',
-    'tip.calendar.fieldStyle': 'Skrift, storleik, tjukkleik, stil og farge per felt i arrangementa. Tomt følgjer designet',
+    'calendar.fieldStyle': 'Tekstar',
+    'tip.calendar.fieldStyle': 'Skrift, storleik, tjukkleik, stil og farge for kvar tekst i arrangementa',
     'calendar.field.title': 'Tittel',
     'calendar.field.date': 'Dato',
     'calendar.field.time': 'Klokkeslett',
@@ -1514,6 +1514,6 @@ export default {
     'calendar.fieldNormal': 'Normal',
     'calendar.fieldUnderline': 'Understrek',
     'calendar.fieldColor': 'Tekstfarge',
-    'hintCalendar.l8': 'Alle orda i blokka («Neste arrangement», «Seinare», knappane) blir redigerte ved å klikke på dei i førehandsvisinga, og talet i ein tekst står fast; ei eiga line som blir tømd, forsvinn for besøkjande. Design-fana styrer fargar, kantstripe og skrift per felt',
+    'hintCalendar.l8': 'Alle orda i blokka («Neste arrangement», «Seinare», knappane) blir redigerte ved å klikke på dei i førehandsvisinga, og talet i ein tekst står fast; ei eiga line som blir tømd, forsvinn for besøkjande. Design-fana styrer fargar, kantstripe og korleis kvar tekst ser ut',
   },
 };

@@ -14,7 +14,7 @@
   import { CAPABILITIES, carries } from './capabilities.js';
   import { isAdded, keepCapability } from './capabilities.svelte.js';
   import { folds } from '../lib/folds.svelte.js';
-  import { menu, quickChoice } from './state.svelte.js';
+  import { menu, quickChoice, openPart } from './state.svelte.js';
   import { zoomOf, boxIn } from '../lib/chrome-zoom.js';
   const ed = getContext('urd-editor');
   /** The form this copy draws, the area for the forms in an area, and `cards`, the cards added from the area's foot this session by capability id. */
@@ -53,6 +53,10 @@
     : []);
   /** A lit drawing's card, brought into view with the focus on its first setting (never its way back or bin), at once under reduced motion. */
   function toCard(cap, event) {
+    if (cap.part) {
+      openPart(block.blockId, cap.id, { focus: true });
+      return;
+    }
     const home = event.currentTarget.closest('.block-menu, .panel, .sheet') ?? document;
     const card = home.querySelector(`.emenu-area [data-cap="${cap.id}"]`);
     const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -152,6 +156,12 @@
     open = false;
     openedByHover = false;
     if (cap.add) historyState.asOwnStep(() => cap.add(ed, taken));
+    // A part added opens at once, its row in Design from then on.
+    if (cap.part) {
+      keepCapability(taken.blockId, cap.id);
+      openPart(taken.blockId, cap.id, { focus: true });
+      return;
+    }
     if (menu.tab !== cap.area) menu.tab = cap.area;
     // A card added stands open, also where the cards fold.
     folds.set('cap-folded', cap.id, false);

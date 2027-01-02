@@ -13,6 +13,7 @@ export const hoverOf = (block, ed) => (block.hover === false ? (block.blocksHove
 const starts = (ed, block, flag) => Boolean(ed.blockStarts(block.type, flag));
 
 /** The shared capabilities, then each type's own: `area` holds the card, `icon` draws it, `pins` are its Pinned rows, `types` its block types (all where absent). */
+/* One with `part` opens as a part of the block (Part.svelte). */
 export const CAPABILITIES = [
   {
     id: 'text-box', area: 'style', icon: 'box', pins: ['textBox'], types: ['text'],
@@ -143,17 +144,12 @@ CAPABILITIES.push(
     clear: (ed) => ed.setBlockProps('cal-colors', { colors: undefined, stripe: undefined }),
   },
   {
-    id: 'cal-fields', area: 'style', icon: 'type', pins: [], types: ['calendar'],
-    inUse: (block) => Object.keys(block.props?.fieldStyle ?? {}).length > 0,
-    clear: (ed) => ed.setBlockProps('cal-fields', { fieldStyle: undefined }),
-  },
-  {
     id: 'btn-colours', area: 'style', icon: 'palette', pins: [], types: ['button'],
     inUse: (block) => ['bg', 'color', 'borderColor', 'hoverBg'].some((key) => Boolean(block.props?.[key])),
     clear: (ed) => ed.setBlockProps('btn-colours', { bg: undefined, color: undefined, borderColor: undefined, hoverBg: undefined }),
   },
   {
-    id: 'ribbon-stripes', area: 'style', icon: 'stripes', pins: [], types: ['ribbon'],
+    id: 'ribbon-stripes', area: 'style', icon: 'stripes', pins: [], types: ['ribbon'], part: true,
     // A stripe above or below, or the band's middle drawn as a stripe.
     inUse: (block) => (block.props?.above ?? 'none') !== 'none' || (block.props?.below ?? 'none') !== 'none' || (block.props?.main ?? 'text') !== 'text',
     clear: (ed) => ed.setBlockProps('ribbon-stripes', { above: undefined, below: undefined, main: undefined, aboveColor: undefined, belowColor: undefined, stripePlace: undefined, thickness: undefined }),

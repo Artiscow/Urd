@@ -1283,7 +1283,7 @@ export default {
     'calendar.opt.pad': 'Logut 01, 02, 03',
     'calendar.opt.description': 'Čájet válddahusa',
     'calendar.resetTexts': 'Máhcat standárdateavsttaid',
-    'calendar.fieldStyle': 'Teakstagieddit',
+    'calendar.fieldStyle': 'Teavsttat',
     'calendar.field.title': 'Bajilčála',
     'calendar.field.date': 'Dáhton',
     'calendar.field.time': 'Áigi',

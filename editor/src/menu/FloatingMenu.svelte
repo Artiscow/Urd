@@ -7,7 +7,7 @@
   import { ICONS } from '../lib/icons.js';
   import { historyState } from '../state/history.svelte.js';
   import { settingsHead } from './settings-head.js';
-  import { menu } from './state.svelte.js';
+  import { menu, partOpen } from './state.svelte.js';
   import { chromeZoom } from '../lib/chrome-zoom.js';
   import ElementMenu from './ElementMenu.svelte';
   import CapabilityAdd from './CapabilityAdd.svelte';
@@ -90,7 +90,7 @@
 
 {#snippet tools()}
   <span class="head-tools">
-    {#if !pos.section && !menu.query.trim()}<CapabilityAdd />{/if}
+    {#if !pos.section && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
     {@render wayBack()}
   </span>
 {/snippet}

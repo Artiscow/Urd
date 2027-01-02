@@ -4,7 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { dockMotion } from '../lib/motion.svelte.js';
   import { settingsHead } from './settings-head.js';
-  import { menu } from './state.svelte.js';
+  import { menu, partOpen } from './state.svelte.js';
   import CapabilityAdd from './CapabilityAdd.svelte';
   import PropertiesPanel from '../panels/PropertiesPanel.svelte';
   import FoldTab from '../lib/kit/FoldTab.svelte';
@@ -15,7 +15,7 @@
 </script>
 
 {#snippet tools()}
-  {#if ed.selectedBlock && !menu.query.trim()}<CapabilityAdd />{/if}
+  {#if ed.selectedBlock && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
 {/snippet}
 
 {#snippet settings()}

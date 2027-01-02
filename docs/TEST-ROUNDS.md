@@ -2,6 +2,25 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.5): A part of a block takes the column
+
+In the admin, on a page with a ribbon and a calendar:
+
+- [ ] Select the ribbon and open Design: «The words' look» is a row that says what the words are set to. Press it: the column holds the words' settings alone, with «Ribbon» over them. Press «Ribbon»: Design stands as you left it, scrolled to the same place
+- [ ] Change the words' size: «Reset group» stands at the foot of the column. Press it: the size goes back, and the button is gone. Undo brings the size back
+- [ ] Press «Stripes» among the names at the foot of Design: the column opens with the stripes' settings. Press «Remove»: the stripes are gone from the page, and Design is back
+- [ ] With Design open, press a stripe on the page: «Stripes» opens. Press the words: «The words' look» opens. Press the words once more: the caret stands in them
+- [ ] With Content open, press the ribbon's words: no part opens
+- [ ] Select the calendar and open Design: «Texts» has one row for each text, each with what it is set to. Press the title of an event on the page: «Title» opens. Change its size, and the titles follow
+- [ ] Choose a calendar design without large numerals, such as a table: «Large numerals» is not among the texts
+- [ ] Search for «text size» in the ribbon's settings: the words' settings show without leaving the search. Empty the search, and Design stands as before
+- [ ] Press «The words' look» on the ribbon's bar: the same view opens, also when the settings are folded away
+
+On a phone:
+
+- [ ] Select the ribbon and open its settings: a part opens in the sheet, and the way back stands at the top of it
+- [ ] Press a calendar's text with Design open: that text's settings open in the sheet, and the page keeps its place
+
 ### Test batch (0.7.0.133): content that could not be read, redirects, CSV and the menu
 
 In the admin, with the browser's developer tools open on «Network»:

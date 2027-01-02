@@ -26,7 +26,7 @@
   import { ta } from '$engine/i18n.js';
   import { FIT_BY_WIDTH, SIZE, SIZE_BY_FRAME, DRAWS_NOTHING, blockSize, sizeRange } from '$engine/push-model.js';
   import { ribbonMotions } from './options.js';
-  import { menu, phoneOpen, quickChoice, setQuickChoice, chooseArea, MENU_AREAS } from './state.svelte.js';
+  import { menu, phoneOpen, partOpen, showTabs, quickChoice, setQuickChoice, chooseArea, MENU_AREAS } from './state.svelte.js';
   import { quickIds, choiceChanged, NO_CHOICE } from '../lib/quick-row.js';
   import { matchWords } from '$engine/palette-search.js';
   import { matchAny } from '$engine/search-langs.js';
@@ -198,10 +198,13 @@
 
   /** Whether the phone's settings stand in the tabs' place: for this block, and never in a small window of one group. */
   const phone = $derived(!only && phoneOpen(selectedBlock));
+  /** The part of the block whose settings stand in the tabs' place, or null. */
+  const part = $derived(only ? null : partOpen(selectedBlock));
   const searching = $derived(Boolean(query.trim()));
   let rootEl;
   /** The phone's settings opened from their row, read from the top, the focus on their first setting. */
   async function openPhone() {
+    menu.partFor = null;
     menu.phoneFor = selectedBlock.blockId;
     menu.query = '';
     await tick();
@@ -209,9 +212,9 @@
     if (scroller) scroller.scrollTop = 0;
     rootEl?.querySelector('.emenu-phone [role="switch"]')?.focus({ preventScroll: true });
   }
-  /** The phone's settings are left with the menu they stand in, unless it is drawn anew in another place. */
+  /** The phone's settings and a part are left with the menu they stand in, unless it is drawn anew in another place. */
   $effect(() => () => {
-    if (!untrack(() => only)) tick().then(() => { if (!document.querySelector('.emenu-root.whole')) menu.phoneFor = null; });
+    if (!untrack(() => only)) tick().then(() => { if (!document.querySelector('.emenu-root.whole')) showTabs(); });
   });
   /* With the focus in the menu and not in a field, 1, 2 and 3 choose Content, Design and Placement, and / goes to the menu's search field. */
   function menuKeys(event) {
@@ -219,7 +222,7 @@
     if (t instanceof HTMLElement && (t.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(t.tagName))) return;
     if (event.ctrlKey || event.metaKey || event.altKey) return;
     const root = event.currentTarget;
-    if (['1', '2', '3'].includes(event.key) && !phone) {
+    if (['1', '2', '3'].includes(event.key) && !phone && !part) {
       event.preventDefault();
       chooseArea(MENU_AREAS[Number(event.key) - 1], root.closest('.block-menu') ?? root.closest('.panel-body'));
       return;
@@ -331,7 +334,7 @@
   </div>
 {/snippet}
 <!-- Pinned stands outside the scope that takes its settings out of the areas; every area is drawn, so a tab whose area holds nothing for this block is left out. -->
-<AreaTabs tabs={AREA_TABS} of={selectedBlock.blockId} reread={[areaAway, menu.capAddPref]} {query} whole={phone ? 'phone' : ''} {found} above={pinnedPart}>
+<AreaTabs tabs={AREA_TABS} of={selectedBlock.blockId} reread={[areaAway, menu.capAddPref]} {query} whole={phone ? 'phone' : part ? `part:${part.id}` : ''} bare={Boolean(part)} {found} above={pinnedPart}>
   {#if phone}
     <!-- Everything the block has for the phone, narrowed to what is searched for -->
     {#key searching}
@@ -339,12 +342,17 @@
         <PinScope away={() => NONE_PINNED} pins={false}><CapScope forced={() => searching}>{@render foundPhone()}</CapScope></PinScope>
       </div>
     {/key}
+  {:else if part}
+    <!-- One part of the block, drawn by its family -->
+    {#key part.id}
+      <div class="emenu-cols emenu-stack emenu-tabbed" data-tab="style"><section class="emenu-col emenu-area" data-area="style"><Family area={part.id} /></section></div>
+    {/key}
   {:else}
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="content" title={ta('props.tabContent')} adds>{@render menuContent()}</MenuArea></PinScope>
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="style" title={ta('props.tabStyle')} adds>{@render menuStyle()}</MenuArea></PinScope>
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="placement" title={ta('props.tabPlacement')} adds>{@render menuPlacement()}</MenuArea></PinScope>
   {/if}
 </AreaTabs>
-{#if !phone && !searching}<PhoneRow onopen={openPhone} />{/if}
+{#if !phone && !part && !searching}<PhoneRow onopen={openPhone} />{/if}
 {/if}
 </div>

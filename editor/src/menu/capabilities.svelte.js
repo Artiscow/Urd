@@ -38,3 +38,8 @@ export const isFresh = (blockId, id) => capabilities.fresh === key(blockId, id);
 export function addedAt(blockId, id) {
   return placed.filter((k) => k.startsWith(`${blockId}:`)).indexOf(key(blockId, id));
 }
+
+/** Where a capability is added from in a copy of the menu: its own chip, else its area's add button, else the head's «+». */
+export const addedFrom = (home, id, area) => home.querySelector(`[data-cap-add="${id}"]`)
+  ?? (area ? home.querySelector(`.emenu-area[data-area="${area}"] .cap-add-line > .btn`) : null)
+  ?? home.querySelector('.cap-add-head');

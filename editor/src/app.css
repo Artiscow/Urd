@@ -1064,6 +1064,12 @@
     padding: 4px var(--settings-pad) 8px;
   }
 
+  .emenu-rule {
+    flex: none;
+    margin: 4px var(--settings-pad);
+    border-top: 1px solid var(--urd-wash-2);
+  }
+
   .emenu-top > .menu-search {
     max-width: none;
   }

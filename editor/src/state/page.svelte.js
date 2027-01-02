@@ -1,16 +1,17 @@
 /**
  * The page draft: the store, the selected block and its mutators, the fits, the section mirrors and their mutators, the animations, and the page switch.
  */
-import { tick } from 'svelte';
+import { tick, untrack } from 'svelte';
 import { capability } from '../menu/capabilities.js';
 import { keepCapability } from '../menu/capabilities.svelte.js';
-import { measureMenuRoom as measureRoom, menu, MENU_CARD_W, MENU_SMALL_W, chooseArea, MENU_AREAS } from '../menu/state.svelte.js';
+import { measureMenuRoom as measureRoom, menu, MENU_CARD_W, MENU_SMALL_W, chooseArea, MENU_AREAS, openPart, partOpen, phoneOpen, showTabs } from '../menu/state.svelte.js';
+import { partsOf } from '../menu/parts.js';
 import { folds } from '../lib/folds.svelte.js';
 import { onlyOf } from '../lib/only-group.js';
 import { BAR_ICONS } from '$engine/bar-tools.js';
 import { placeBesideBlock, placeByBar, clampPlace, coversBlock } from '../lib/menu-place.js';
 import { chromeZoom } from '../lib/chrome-zoom.js';
-import { settingIn, focusSetting, lightRow, lightFold } from '../lib/setting-row.js';
+import { settingIn, controlOf, focusSetting, lightRow, lightFold } from '../lib/setting-row.js';
 import { canvasBarState } from './canvas-bar.svelte.js';
 import { selectionSettings } from './selection-settings.svelte.js';
 import { ta } from '$engine/i18n.js';
@@ -359,11 +360,18 @@ function opensAgain(only, section, id) {
 const fullMenu = () => [...document.querySelectorAll('[data-selection-settings]')].find((el) => el.checkVisibility()) ?? null;
 
 /**
- * What a tool of the bar asks for inside the full menu open for its block: its group opened and in view, its capability's card kept, or its area chosen.
+ * What a bar tool asks for in the full menu: its group opened and in view, its card kept, its area chosen, or its part opened, given the focus by `focus`.
  */
-async function revealInMenu(only) {
-  menu.phoneFor = null;
+async function revealInMenu(only, { focus = false } = {}) {
   const [kind, id] = only.split(':');
+  // A part of the block opens in the tabs' place, its capability kept as a card's is.
+  if (kind === 'fold' && partsOf(selectedBlock).some((part) => part.id === id)) {
+    if (capability(id)) keepCapability(selectedBlock.blockId, id);
+    openPart(selectedBlock.blockId, id, { focus });
+    await tick();
+    return;
+  }
+  showTabs();
   const root = fullMenu();
   // What a search leaves out is drawn again before it is asked for.
   menu.query = '';
@@ -390,6 +398,24 @@ async function revealInMenu(only) {
   target.scrollIntoView({ block: 'nearest' });
   if (target.matches('.fold')) lightFold(target);
   else lightRow(target);
+}
+
+/** The block whose Design stands drawn, where a press on a part of it opens that part, and the part open there; the page is told of it (urd-design-open). */
+const designOpen = $derived.by(() => {
+  const drawn = selectionSettings.settingsStanding || (blockMenu && !blockMenu.only && !blockMenu.section);
+  if (!drawn || !partsOf(selectedBlock).length || menu.tab !== 'style' || phoneOpen(selectedBlock) || menu.query.trim()) return '';
+  return `${selectedBlock.blockId} ${partOpen(selectedBlock)?.id ?? ''}`;
+});
+
+/** Tells the page which block's Design stands open, and the part open in it. */
+function sendDesignOpen() {
+  const [blockId, part] = designOpen.split(' ');
+  previewState.bridge?.sendDesignOpen({ blockId: blockId || null, part: part || null });
+}
+
+/** A part pressed on the page: its settings take Design's place, and the focus stays on the page. */
+function onOpenPart({ blockId, part }) {
+  if (selectedBlock?.blockId === blockId && partsOf(selectedBlock).some((one) => one.id === part)) openPart(blockId, part);
 }
 
 function onBlockMenu(msg) {
@@ -445,7 +471,7 @@ async function openFullMenu() {
   standSettings(menuAnchor);
   await tick();
   showWanted(null);
-  revealInMenu(only);
+  revealInMenu(only, { focus: !layoutState.touchLayout });
 }
 
 /** The setting or the area asked for while its card is on its way from the canvas, with whose it is and until when it holds. */
@@ -500,7 +526,7 @@ async function followPage() {
   }
 }
 
-/** What was asked for in the settings that now stand open; with nothing named, the focus goes to their search, which brings no keys up on a touch screen. */
+/** What was asked for in the settings that now stand open; with nothing named, their search takes the focus, or the open part, and on a touch screen nothing. */
 function showWanted(want) {
   if (want?.held) return;
   if (want?.words) showSetting(want);
@@ -508,7 +534,11 @@ function showWanted(want) {
     menu.query = '';
     chooseArea(want.area, fullMenu());
   }
-  else if (!layoutState.touchLayout) fullMenu()?.querySelector('.menu-search input')?.focus({ preventScroll: true });
+  else if (!layoutState.touchLayout) {
+    const root = fullMenu();
+    const part = root?.querySelector('.part');
+    (root?.querySelector('.menu-search input') ?? (part && controlOf(part)))?.focus({ preventScroll: true });
+  }
 }
 
 /** What `find` gives once it has stood drawn through a frame, as a menu just opened lays itself out anew before it stands; the last found, where none has settled. */
@@ -526,7 +556,9 @@ async function settled(find) {
 /** Brings a setting of the open full menu into view: its group opened, its row shown, lit and given the focus. */
 async function showSetting({ words, fold = '' }) {
   menu.query = '';
-  menu.phoneFor = null;
+  showTabs();
+  // A setting a part folds away behind «+ N more» is drawn before it is looked for.
+  if (partsOf(selectedBlock).some((part) => part.id === fold)) folds.set('extra', fold, true);
   if (fold) await revealInMenu(`fold:${fold}`);
   let row = null;
   const target = await settled(() => {
@@ -1978,12 +2010,18 @@ export function effects() {
   });
 
   $effect(() => {
-    // A block's menu, or a section's when no block is selected: another one empties the search and leaves the phone's settings.
+    // A block's menu, or a section's when no block is selected: another one empties the search and leaves the phone's settings and an open part.
     const id = selectedBlock?.blockId ?? (activeSectionId ? `section:${activeSectionId}` : null);
     if (id === searchBlockId) return;
     searchBlockId = id;
     menu.phoneFor = null;
+    if (menu.partFor?.blockId !== selectedBlock?.blockId) menu.partFor = null;
     menu.query = '';
+  });
+
+  $effect(() => {
+    void designOpen;
+    untrack(sendDesignOpen);
   });
 
   // A card closed empties the search.
@@ -2052,6 +2090,8 @@ export const pageState = {
   openSelection,
   openDesignPicker,
   onMenuArea,
+  onOpenPart,
+  sendDesignOpen,
   measureMenuRoom,
   get designPicker() { return designPicker; },
   set designPicker(v) { designPicker = v; },

@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.5 - A part of a block takes the column - 2 January 2027
+
+- The ribbon's words and stripes stood as folds in one long list. Each is a row in Design that says what it is set to, and a press on it gives the part the whole column, with the block's name over it as the way back (`Part.svelte`, `parts.js`).
+- The text of a calendar to style was chosen from a dropdown, behind «Text fields» that had to be added first. Each text the design draws is a row under «Texts», as «Title · 24 px, bold», and «Large numerals» is left out where the design draws none.
+- With Design open, a press on a ribbon's words or stripes, or on a calendar's text, opens that part, and a second press puts the caret in the words (`partAt` in `block-parts.js`; the messages `urd-design-open` and `urd-open-part`).
+- «Reset group» stands at the foot of an opened part while it holds a value of its own, and «Remove» beside it on «Stripes». «Stripes» added from the names at the foot of Design opens at once.
+- Italic and underline for a calendar's text were two switches. They stand as I and U in one row, «Style».
+- The tools for words and stripes on the block's bar lead to the same view, and a search shows a part's settings in place.
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- Undo could not bring back what «Reset group» took from a calendar's text, as every change to every text was one step. Each setting of each text is a step of its own, and the reset one too.
+- A short drag that began on a stripe moved the block and opened «Stripes» as well. A press that becomes a drag, a scroll or a menu opens no part.
+- While the ribbon's words were written in, a press in them opened «The words' look» and left the caret where it was. The caret moves with the press.
+- A part opened from its row gave the focus to the arrow that sets its first setting back. The setting itself has it.
+- The focus was lost when the full settings were opened from a small window or from the gear with a part open, and on the way back to a text in a folded «Texts». It goes to the part's first setting, or to the group's heading.
+- Four of the words' settings were folded away in the small window of the bar's tool. They all stand there.
+- «Large numerals» stood for a phone design and for views behind the view switcher that draw none (`calTexts`).
+- The calendar's help card said that Design sets the font «per field». It says how each text looks.
+- In the sheet, and with the way to add a setting folded to one button, that button could stand over an open part, and «Remove» had nowhere to put the focus (`addedFrom`).
+
 ### 0.7.0.133 - Bug Fixes: content that could not be read is never published over, redirects, collections as CSV, and the menu when a page goes - 2 January 2027
 
 - A file that failed to load once was taken for one the site does not have. The next publish could then empty a collection, delete collections and templates, replace a page with a blank one or switch plugins off. The admin reads the file again twice, and where that fails too the content is left alone and a line says so (`site-file.js`).

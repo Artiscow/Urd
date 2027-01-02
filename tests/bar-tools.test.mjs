@@ -11,11 +11,14 @@ import { engineImport } from './_engine.mjs';
 const { BAR_GROUPS, SECTION_TOOLS, BAR, TOOL_FORMS, AREA_LOOKS, BAR_ICONS, barTools, isBarOnly } = await engineImport('bar-tools.js');
 const { onlyOf } = await import('../editor/src/lib/only-group.js');
 const { capability } = await import('../editor/src/menu/capabilities.js');
+const { partsOf } = await import('../editor/src/menu/parts.js');
 const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
 const family = (type) => read(`../editor/src/menu/families/${type === 'map' ? 'Fields' : type[0].toUpperCase() + type.slice(1)}.svelte`);
 /** The folds a source draws, by id, with their title keys. */
 const foldsIn = (source) => new Map([...source.matchAll(/<Fold id="([^"]+)"[^>]*?title=\{ta\('([^']+)'\)/gs)].map((m) => [m[1], m[2]]));
+/** The parts of a block its family draws (menu/Part.svelte), each a fold in a tool's small window, by id, with their names' keys. */
+const partsIn = (source, type) => new Map([...source.matchAll(/<Part id="([^"]+)"/g)].map((m) => [m[1], partsOf({ type }).find((part) => part.id === m[1])?.name]));
 
 /** What stands first in a source after a marker: the rest of the source from there, past white space, comments and `{@const}` tags, read with plain string steps. */
 function firstAfter(source, marker) {
@@ -53,7 +56,7 @@ function conditionalFolds(source) {
 test('every group on a block\'s bar is a fold its family draws, under the same title, or a capability\'s card it draws', () => {
   for (const [type, tools] of Object.entries(BAR_GROUPS)) {
     const source = family(type);
-    const folds = foldsIn(source);
+    const folds = new Map([...foldsIn(source), ...partsIn(source, type)]);
     // A capability's card carries its id as a fold does, and its title is the capability's own (menu/capabilities.js, ADR-0031).
     const cards = new Set([...source.matchAll(/<AddedGroup id="([^"]+)"/g)].map((m) => m[1]));
     for (const tool of tools.filter((t) => t.only.startsWith('fold:'))) {

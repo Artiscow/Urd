@@ -10,8 +10,9 @@
   /** `id` names the rows for the session, `count` is how many they are, and `own` shows them while one holds a value of its own. */
   let { id, count, own = false, children } = $props();
   const scope = getContext('menu-capabilities');
-  // A copy that draws every capability, as the search's, draws these rows too.
-  const shown = $derived(own || folds.isOpen('extra', id) || Boolean(scope?.forced('extra')));
+  const onlyPanel = getContext('menu-only');
+  // A copy that draws every capability, as the search's, and a bar tool's small window draw these rows too.
+  const shown = $derived(own || Boolean(onlyPanel?.only) || folds.isOpen('extra', id) || Boolean(scope?.forced('extra')));
   let rowsEl = $state(null);
   async function open() {
     folds.set('extra', id, true);
