@@ -153,7 +153,6 @@ The order of work in what remains of the phase, as the roadmap lists the milesto
   Exists today: the JSON sent as plain text to `script.google.com` alone (`endpoint.js`), tried in a browser against a stand-in that answers as Google's server does; the five user guides' line on the form (`docs/languages/user-guide/`).
   Needs: a Google Apps Script in a Google sheet to try it on.
   Done when: a form, an order and a newsletter sign-up sent from a published site each stand as a row in the sheet, the visitor is thanked, and the guide in all five languages has the script to paste and the steps to set it up.
-- [ ] ctrl+z will make "Publish 1" go to "Publish 2" before it goes back to either "Publish 1" or "Publish"
 
 ## Suggestions, Ideas and Wishes
 - [ ] Static image as background - while you scroll, the image stays still

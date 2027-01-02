@@ -19,3 +19,16 @@ export async function pressThenHome(act, home) {
   if (!el.matches(FOCUSABLE) && !el.hasAttribute('tabindex')) el.tabIndex = -1;
   el.focus();
 }
+
+/**
+ * An attachment for the bar undo and redo stand in, each marked `data-undo-part`: where the one in focus has nothing left to do, the other takes the focus.
+ * @param {HTMLElement} bar
+ */
+export function undoFocus(bar) {
+  const watch = new MutationObserver((changes) => {
+    if (!changes.some(({ target }) => target.disabled && target === document.activeElement && target.matches('[data-undo-part]'))) return;
+    bar.querySelector('[data-undo-part]:enabled')?.focus();
+  });
+  watch.observe(bar, { subtree: true, attributes: true, attributeFilter: ['disabled'] });
+  return () => watch.disconnect();
+}

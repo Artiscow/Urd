@@ -2,6 +2,26 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.28): The keyboard in the latest changes, and the number beside «Publish» at Ctrl+Z
+
+In the admin, on a computer:
+
+- [ ] Make four changes, one of them on another page. Press Tab until the arrow beside undo and redo is framed, and press Enter: «Latest changes» opens with the newest change framed
+- [ ] Press the down arrow twice: the frame moves two rows, and no tooltip lies over the rows. Press Enter: the two newest are undone, the page shows the change, and the list stays open
+- [ ] Press End, and then the down arrow: the frame goes to the last row and then to the first
+- [ ] Keep a point, and press the down arrow until it is framed. Press Tab: its three dots are framed, and the next Tabs go to the buttons under the list. Shift and Tab go back the same way, and up to «This page only»
+- [ ] Press Escape: the list closes, and the arrow beside undo and redo is framed
+- [ ] With the list open and a row framed, press Ctrl+Z: the change is undone, and the frame stays in the list
+- [ ] Close the list. With one change made and «Undo» framed, press Enter: the change is undone, and «Redo» is framed. Press Enter again: it is back, and «Undo» is framed
+- [ ] Rest the mouse on a row: its tooltip shows as before
+- [ ] Open the Publish menu, the zoom and «Help» with Enter, go into each with Tab and press Escape: the button that opened it is framed. Where a tooltip shows, the first Escape closes that
+- [ ] Move one block, and then another on the same page: the button says «Publish 1». Press Ctrl+Z twice and redo twice: it goes straight between «Publish 1» and «Publish», and never to 2
+
+With a keyboard on a tablet and on a phone:
+
+- [ ] Open «More» and «Latest changes»: the arrow keys, Enter and Tab work there too
+- [ ] Press Enter on «Undo» and «Redo» in the bar: the frame stays in the bar
+
 ### Test batch (0.7.43.4.3): Presets and simple choices in the Theme panel
 
 In older items, «Theme suggestions» is now «Presets», and «Light and dark mode» is now «Light and dark», a choice of its own under the presets. «Fonts», «Corners» and «Accent» stand open in the panel, and «All colours» opens beside it.

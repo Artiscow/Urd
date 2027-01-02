@@ -328,3 +328,41 @@ test('«Hide from search engines» is a step of the page it is set on, one for e
   assert.equal(historyState.steps.undo.length, made + 2);
   assert.deepEqual([first, second].map((step) => ['hjem', 'kaker', 'butikk'].filter((id) => madeOn(step, id))), [['kaker'], ['butikk']]);
 });
+
+test('an undo taken from the list of changes leaves the focus there as its block is selected again, and one from the page gives it to the block', async () => {
+  const { previewState } = await import('../editor/src/state/preview.svelte.js');
+  const said = [];
+  const was = previewState.bridge;
+  try {
+    for (const [at, told] of [[null, [['sendSelect', 'blk-hjem', false], ['sendCaret', 'blk-hjem', 3]]], ['.steps-pop *', [['sendSelect', 'blk-hjem', true]]], ['[data-undo-part]:focus-visible', [['sendSelect', 'blk-hjem', true]]]]) {
+      await start();
+      historyState.history.at(-1).view = { pageId: 'hjem', blockId: 'blk-hjem', caret: { blockId: 'blk-hjem', offset: 3 } };
+      document.activeElement = { matches: (what) => what.split(', ').includes(at) };
+      said.length = 0;
+      previewState.bridge = new Proxy({}, { get: (_, name) => (...args) => { said.push([name, ...args]); } });
+      historyState.undo();
+      previewState.bridge = was;
+      assert.deepEqual(said.filter(([name]) => name === 'sendSelect' || name === 'sendCaret'), told, String(at));
+      await settle();
+    }
+  } finally {
+    previewState.bridge = was;
+    document.activeElement = null;
+  }
+});
+
+test('an undo, a redo and a jump count what waits to be published right away: nothing they put back as it was is counted for a moment', async () => {
+  await start();
+  await settle();
+  const waits = () => historyState.unpublished.map(({ kind, id }) => id ?? kind).join();
+  assert.equal(waits(), 'hjem,kaker');
+  const seen = [];
+  for (const step of [() => historyState.undo(), () => historyState.redo(), () => historyState.goSteps('back', 1), () => historyState.goSteps('back', 1), () => historyState.goSteps('forward', 2)]) {
+    step();
+    const at = waits();
+    await settle(WAIT * 8);
+    seen.push(at);
+    assert.equal(at, waits(), 'the count stands as it was first told');
+  }
+  assert.deepEqual(seen, ['hjem,kaker', 'hjem,kaker', 'hjem,kaker', 'kaker', 'hjem,kaker']);
+});

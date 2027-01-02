@@ -4,6 +4,7 @@
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { pressThenHome } from '../lib/focus-home.js';
+  import { focusOpened, walkChanges } from '../lib/menu-walk.js';
   import { whenDone } from '../lib/time-ago.js';
   import { stepWords } from '../lib/step-words.js';
   import { rowsOnPage, stepRows } from '../lib/history-model.js';
@@ -63,6 +64,15 @@
   });
   const keepInSight = () => nowRow()?.scrollIntoView({ block: 'nearest' });
 
+  /** The one row Tab stops at: the one the focus was last on, else the one the site stands on, which it is again once the rows change. */
+  let last = $derived(rows.find((row) => row.now)?.id);
+  const stop = $derived((rows.find((row) => row.id === last) ?? rows.find((row) => row.now) ?? rows[0])?.id);
+  /** What a row needs to be walked to: its tooltip is the pointer's, and is read aloud where the keys come to it. */
+  const walked = (row, tip) => ({ 'data-step': '', tabindex: row.id === stop ? 0 : -1, onfocus: () => (last = row.id), 'data-tip': tip, 'data-tip-rest': '', 'aria-description': tip });
+
+  /** The focus into the list as a press opens it: on the change the site stands on, or on the first button under an empty list. */
+  export const enter = () => focusOpened(list?.querySelector('[data-step][tabindex="0"]') ?? foot?.querySelector('button:enabled'));
+
   /** What a change was made to stands lit on the page while the mouse is on its row. */
   const light = (event, step) => { if (event.pointerType === 'mouse') ed.lightStep(step); };
   onDestroy(() => ed.lightStep(null));
@@ -106,17 +116,18 @@
 {#if !changes.length}<p class="steps-none">{ta(ed.dirty ? 'history.noneKept' : 'history.none')}</p>{/if}
 {#if changes.length}<SwitchRow label={ta('history.thisPage')} checked={ed.pageChangesOnly} onchange={ed.setPageChangesOnly} />{/if}
 {#if rows.length}
-  <div class="steps-rows"><ScrollArea bind:el={list}><div class="steps-list">
+  <div class="steps-rows"><ScrollArea bind:el={list}><!-- svelte-ignore a11y_no_static_element_interactions -->
+    <div class="steps-list" onkeydown={walkChanges}>
     {#each rows as row (row.id)}
       {@const said = row.step && stepWords(row.step, ed.siteDraft?.pages)}
       {#if row.published}<MenuDivider>{ta('save.publishedAt', { time: whenDone(row.published, adminLang()) })}</MenuDivider>{/if}
       {#if row.point}
-        <div data-point={row.id}><PointRow point={row.point} end={when(row.point.at)} ondelete={deletePoint} /></div>
+        <div data-point={row.id}><PointRow point={row.point} end={when(row.point.at)} walked={walked(row, ta('tip.pointBack'))} ondelete={deletePoint} /></div>
       {:else if row.hidden}
-        <div class="steps-hidden" class:now={row.now} aria-current={row.now ? 'step' : undefined} tabindex="-1">{hiddenWords(row)}</div>
+        <div class="steps-hidden" class:now={row.now} aria-current={row.now ? 'step' : undefined} {...walked(row)}>{hiddenWords(row)}</div>
       {:else}
         <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
-          data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => press(row)}
+          {...walked(row, row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart'))} onclick={() => press(row)}
           onpointerenter={(e) => light(e, row.step)} onpointerleave={(e) => light(e, null)}>
           <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page && !ed.pageChangesOnly}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
         </MenuRow>

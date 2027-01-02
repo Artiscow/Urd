@@ -54,7 +54,7 @@ test('the tooltip shows after 500 ms of rest, after 100 ms from another and on k
   assert.match(TIP, /const FIRST_MS = 500;\s*const NEXT_MS = 100;/);
   assert.match(TIP, /if \(event\.pointerType !== 'mouse'\) return;/, 'a touch is no hover');
   assert.match(TIP, /if \(event\.buttons\) \{\s*if \(shown \|\| pending\) hide\(\);\s*return;\s*\}/, 'a drag shows no tooltip');
-  assert.match(TIP, /if \(!holder \|\| !byKeys \|\| !target\.matches\(':focus-visible'\)\) return;/, 'a keyboard focus shows it, a field focused by a click does not');
+  assert.match(TIP, /if \(!holder \|\| !byKeys \|\| holder\.hasAttribute\('data-tip-rest'\) \|\| !target\.matches\(':focus-visible'\)\) return;/, 'a keyboard focus shows it, a field focused by a click and a row walked through with the arrows do not');
   assert.match(TIP, /timer = win\.setTimeout\(\(\) => \{ if \(holder\.contains\(doc\.activeElement\)\) show\(holder\); \}\);/, 'at once, though never while a closing pop-up gives the focus back');
   assert.match(TIP, /byKeys = true;\s*hide\(\);\s*\}, true\);/, 'a key typed or moving on closes it');
   assert.match(TIP, /addEventListener\('pointerdown', \(event\) => \{\s*byKeys = false;/);

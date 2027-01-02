@@ -1,10 +1,11 @@
 <script>
   /* Undo, redo and the arrow that opens the latest changes (StepsList.svelte), three parts of one raised button; undo and redo name the change in their tooltips. */
   import { menuMotion } from '../lib/motion.svelte.js';
-  import { getContext } from 'svelte';
+  import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { undoWords, redoWords } from '../lib/step-words.js';
+  import { undoFocus } from '../lib/focus-home.js';
   import IconButton from '../lib/kit/IconButton.svelte';
   import StepsList from './StepsList.svelte';
 
@@ -30,15 +31,16 @@
       }
     }, on ? 180 : 280);
   }
-  /** A press on the arrow opens or closes the list, but leaves one a rest just opened standing, now as a list a press opened. */
-  function press() {
+  let list = $state(null);
+  /** A press on the arrow closes the list, or opens it and goes into it; one a rest just opened stands, now as a list a press opened. */
+  async function press() {
     clearTimeout(restTimer);
-    if (open && restOpened) {
-      restOpened = false;
-      return;
-    }
+    const shuts = open && !restOpened;
     restOpened = false;
-    ed.toolMenu = open ? null : 'steps';
+    ed.toolMenu = shuts ? null : 'steps';
+    if (shuts) return;
+    await tick();
+    list?.enter();
   }
 
   const undoTip = $derived(undoWords(steps));
@@ -46,16 +48,16 @@
 </script>
 
 <span class="toolmenu undo-group">
-  <span class="undo-parts" role="group" aria-label={ta('lbl.group.undo')}>
-    <IconButton quiet small icon={ICONS.undo} label={undoTip} disabled={!steps.undo.length || Boolean(ed.looking)} onclick={() => ed.undo()} />
-    <IconButton quiet small icon={ICONS.redo} label={redoTip} disabled={!steps.redo.length || Boolean(ed.looking)} onclick={() => ed.redo()} />
+  <span class="undo-parts" {@attach undoFocus} role="group" aria-label={ta('lbl.group.undo')}>
+    <IconButton data-undo-part quiet small icon={ICONS.undo} label={undoTip} disabled={!steps.undo.length || Boolean(ed.looking)} onclick={() => ed.undo()} />
+    <IconButton data-undo-part quiet small icon={ICONS.redo} label={redoTip} disabled={!steps.redo.length || Boolean(ed.looking)} onclick={() => ed.redo()} />
     <IconButton quiet small class="undo-caret" icon={ICONS.chevronDown} label={ta('tip.steps')} tip={false} expanded={open} disabled={Boolean(ed.looking)}
       onclick={press} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)} />
   </span>
   {#if open}
     <div class="tool-pop steps-pop" transition:menuMotion role="dialog" tabindex="-1" aria-label={ta('shell.steps')} onpointerenter={(e) => rest(true, e)} onpointerleave={(e) => rest(false, e)}>
       <b class="steps-head">{ta('shell.steps')}</b>
-      <StepsList />
+      <StepsList bind:this={list} />
     </div>
   {/if}
 </span>

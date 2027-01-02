@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.28 - The keyboard in the latest changes, and the number beside «Publish» at Ctrl+Z - 2 January 2027
+
+- The list of the latest changes opened without the focus, and Tab stopped at every row. It opens on the change the site stands on, the arrow keys, Home and End go from row to row, and Tab goes on to a point's three dots and the buttons under the list (`walkChanges` in `menu-walk.js`, `StepsList.svelte`).
+- Escape left the focus nowhere in the list and in the Publish, zoom and Help menus. It goes back to the button that opened the menu (`shell.svelte.js`).
+- Ctrl+Z from the list, and Undo and Redo pressed with the keyboard, moved the focus out on the page. It stays where it was (`restoreView` in `history.svelte.js`).
+- A tooltip lay over the next row as the keys went through the list, and took the first Escape. Such a row shows its tooltip to the mouse alone, and its words are read aloud (`data-tip-rest` in `tip.js`, ADR-0038 decision 6).
+- Ctrl+Z made «Publish 1» show «Publish 2» for a moment, since every part an undo put back counted as waiting until it was written. An undo, a redo, a jump in the list and a return to a saved point write their drafts at once (`restoreOn`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- Undo or Redo pressed with the keyboard lost the focus when it had nothing left to do. The other of the two takes it (`undoFocus` in `focus-home.js`).
+- Undo and Redo on a tablet and a phone, pressed with a keyboard, still moved the focus out on the page. It stays in the bar there too.
+- A saved point reached with the arrow keys stopped under the fade at the foot of the list. It comes clear of it, as the other rows do.
+
 ### 0.7.43.4.3 - Presets and simple choices under the look in the Theme panel - 2 January 2027
 
 - Under the summary, the Theme panel was a row of closed folds. «Presets», «Light and dark», «Accent», «Fonts», «Corners» and «All colours» stand open under each other, and «All colours» opens the five colours in light and dark (`panels/ThemePanel.svelte`, `panels/theme/`).

@@ -424,13 +424,17 @@ function currentView(caret = null) {
   };
 }
 
+/** Where the keyboard steps through the changes, in their list and on undo and redo: the focus stays there as a block is selected again. */
+const STEPPING = '.steps-pop *, .sheet-steps *, [data-undo-part]:focus-visible';
+
 /** The selection and the caret of a step put back on the page it was made on: the block selected again, the caret back in its text. */
 function restoreView(view) {
   if (!view || view.pageId !== pageState.pageId) return;
   const bridge = previewState.bridge;
   if (view.blockId) {
-    bridge?.sendSelect(view.blockId);
-    if (view.caret) bridge?.sendCaret(view.caret.blockId ?? view.blockId, view.caret.offset);
+    const stays = Boolean(document.activeElement?.matches(STEPPING));
+    bridge?.sendSelect(view.blockId, stays);
+    if (view.caret && !stays) bridge?.sendCaret(view.caret.blockId ?? view.blockId, view.caret.offset);
   } else if (view.sectionId) {
     pageState.onSelectSection({ sectionId: view.sectionId });
     bridge?.sendActiveSection(view.sectionId);
@@ -678,6 +682,8 @@ function restoreOn(state, endOn, from, keys = keysIn(JSON.parse(state))) {
   const { pageId, others } = JSON.parse(state);
   // What is put back was begun where it was then, so a publish of it is asked about as it would have been.
   updaterState.begunAgain(from, keys);
+  // Written at once, so a part put back as it is published is never counted as waiting.
+  flushDrafts();
   for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.goingTo) pageState.settleDraft(id);
 }
 

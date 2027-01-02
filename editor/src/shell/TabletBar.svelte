@@ -6,6 +6,7 @@
   import { adminIcon } from '$engine/admin-icons.js';
   import { BARS, searchAlone } from '../lib/layout.js';
   import { undoWords, redoWords } from '../lib/step-words.js';
+  import { undoFocus } from '../lib/focus-home.js';
   import Button from '../lib/kit/Button.svelte';
   import IconButton from '../lib/kit/IconButton.svelte';
   import PanelHead from '../lib/kit/PanelHead.svelte';
@@ -91,10 +92,10 @@
     <Button kind="outlined" class="phone-page" iconAfter={ICONS.chevronDown} expanded={ed.sheetOf === 'pages'} aria-label={ta('phone.pageButton', { page })}
       disabled={Boolean(ed.looking)} onclick={() => ed.pressDestination('pages')}>{page}</Button>
     <SearchBar trigger={searchButton} {max} />
-    <span class="tablet-rest" bind:offsetWidth={restW}>
+    <span class="tablet-rest" {@attach undoFocus} bind:offsetWidth={restW}>
       {@render pop('views', views === 'sizes' ? 330 : 200, viewsButton, viewRows, viewsHead, false)}
-      <IconButton quiet icon={ICONS.undo} label={undoWords(steps)} disabled={!steps.undo.length || Boolean(ed.looking)} onclick={() => ed.undo()} />
-      <IconButton quiet icon={ICONS.redo} label={redoWords(steps)} disabled={!steps.redo.length || Boolean(ed.looking)} onclick={() => ed.redo()} />
+      <IconButton data-undo-part quiet icon={ICONS.undo} label={undoWords(steps)} disabled={!steps.undo.length || Boolean(ed.looking)} onclick={() => ed.undo()} />
+      <IconButton data-undo-part quiet icon={ICONS.redo} label={redoWords(steps)} disabled={!steps.redo.length || Boolean(ed.looking)} onclick={() => ed.redo()} />
       {@render pop('more', 340, moreButton, moreRows, moreHead)}
       {@render pop('publish', 340, publishButton, publishRows)}
     </span>

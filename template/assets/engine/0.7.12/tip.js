@@ -214,7 +214,8 @@ export function installTips(doc = document, { shows = () => true } = {}) {
     const target = event.target instanceof win.Element ? event.target : null;
     const holder = target?.closest('[data-tip]');
     hide();
-    if (!holder || !byKeys || !target.matches(':focus-visible')) return;
+    // A row walked through with the arrows (`data-tip-rest`) shows its tooltip to the pointer alone.
+    if (!holder || !byKeys || holder.hasAttribute('data-tip-rest') || !target.matches(':focus-visible')) return;
     // In a task of its own: a pop-up that closes gives the focus back while no other may open.
     pending = holder;
     timer = win.setTimeout(() => { if (holder.contains(doc.activeElement)) show(holder); });

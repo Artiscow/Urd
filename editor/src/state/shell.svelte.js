@@ -1564,11 +1564,15 @@ export function effects() {
     return () => document.removeEventListener('keydown', escapeCloses);
   });
 
-  /* One open tool menu at a time; a press in a question asked from the menu, or Escape answering it, leaves the menu open. */
+  /* One open tool menu at a time; a press in a question asked from it, or Escape answering it, leaves it open. Escape gives the focus in it back to its button. */
   $effect(() => {
     if (!toolMenu) return;
     const onDown = (e) => { if (!toolMenuEl?.contains(e.target) && !e.target?.closest?.('.confirm-dialog, .rail-help')) toolMenu = null; };
-    const onKey = (e) => { if (e.key === 'Escape' && !confirmBox) toolMenu = null; };
+    const onKey = (e) => {
+      if (e.key !== 'Escape' || confirmBox) return;
+      document.activeElement?.closest('.tool-pop, .rail-menu')?.parentElement.querySelector('[aria-expanded="true"]')?.focus();
+      toolMenu = null;
+    };
     // Focus moving into the preview is no press outside: a press in the preview closes the menu from there (preview.svelte.js).
     const onBlur = () => { if (document.activeElement?.tagName !== 'IFRAME') toolMenu = null; };
     document.addEventListener('pointerdown', onDown, true);

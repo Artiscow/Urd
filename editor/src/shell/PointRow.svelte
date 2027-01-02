@@ -8,7 +8,8 @@
   import MenuRow from '../lib/kit/MenuRow.svelte';
   import RemoveRow from '../lib/kit/RemoveRow.svelte';
   import PointName from './PointName.svelte';
-  let { point, end, ondelete } = $props();
+  /** `walked` is what the list gives a row its arrow keys go to. */
+  let { point, end, walked = {}, ondelete } = $props();
   const ed = getContext('urd-editor');
   let naming = $state(false);
   let el = $state(null);
@@ -27,7 +28,7 @@
   <div class="point-naming">{@html ICONS.bookmark}<PointName value={point.name} own={point.id} onkeep={named} onclose={(away) => named('', away)} /></div>
 {:else}
   <div class="point-row">
-    <div class="point-press"><MenuRow bind:el icon={ICONS.bookmark} {end} data-tip={ta('tip.pointBack')} onclick={() => ed.goToPoint(point.id)}><span class="point-words">{point.name}</span></MenuRow></div>
+    <div class="point-press"><MenuRow bind:el icon={ICONS.bookmark} {end} {...walked} onclick={() => ed.goToPoint(point.id)}><span class="point-words">{point.name}</span></MenuRow></div>
     <Menu end width={200} label={ta('points.more', { name: point.name })}>
       {#snippet trigger(press)}<IconButton {...press} quiet small tip={false} icon={ICONS.kebab} label={ta('points.more', { name: point.name })} />{/snippet}
       <MenuRow icon={ICONS.pencil} onclick={() => (naming = true)}>{ta('ui.rename')}</MenuRow>

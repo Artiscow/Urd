@@ -26,10 +26,13 @@ let byKey = false;
 globalThis.addEventListener?.('keydown', () => { byKey = true; }, true);
 globalThis.addEventListener?.('pointerdown', () => { byKey = false; }, true);
 
-/** The focus into a menu just opened: on the row in use, else the first, else its field, its line drawn only where a key opened the menu. */
+/** The focus to what stands in something just opened, its line drawn only where a key opened it. */
+export const focusOpened = (el) => el?.focus({ preventScroll: true, ...(byKey ? {} : { focusVisible: false }) });
+
+/** The focus into a menu just opened: on the row in use, else the first, else its field. */
 export function enterMenu(list) {
   const rows = rowsOf(list);
-  (rows.find((row) => row.hasAttribute('aria-current')) ?? rows[0] ?? list?.querySelector('input'))?.focus({ preventScroll: true, ...(byKey ? {} : { focusVisible: false }) });
+  focusOpened(rows.find((row) => row.hasAttribute('aria-current')) ?? rows[0] ?? list?.querySelector('input'));
 }
 
 /** Moves the focus among the rows of the menu the key was pressed in. */
@@ -41,4 +44,18 @@ export function walkMenu(event) {
   if (to === null) return;
   event.preventDefault();
   rows[to].focus();
+}
+
+/** Moves the focus from row to row of the latest changes (shell/StepsList.svelte), from a saved point's three dots too; its menu and its field keep their keys. */
+export function walkChanges(event) {
+  const { currentTarget: list, target } = event;
+  if (list.contains(target.closest('[data-menu]')) || target.matches('input')) return;
+  const rows = [...list.querySelectorAll('[data-step]')];
+  const at = rows.indexOf(target.closest('[data-step]') ?? target.closest('[data-point]')?.querySelector('[data-step]'));
+  const to = at < 0 ? null : menuStep(event.key, at, rows.length);
+  if (to === null) return;
+  event.preventDefault();
+  rows[to].focus({ preventScroll: true });
+  // What stands in the list itself has the room round it that keeps it clear of the fade.
+  (rows[to].closest('[data-point]') ?? rows[to]).scrollIntoView({ block: 'nearest' });
 }

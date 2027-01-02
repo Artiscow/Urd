@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { placePop } from '../editor/src/lib/menu-place.js';
-import { menuStep, rowsOf, walkMenu } from '../editor/src/lib/menu-walk.js';
+import { menuStep, rowsOf, walkChanges, walkMenu } from '../editor/src/lib/menu-walk.js';
 import { followPointer } from '../editor/src/lib/follow-pointer.js';
 import { closesPop, goesIn, keptFromLabel, markAt, tabStep } from '../editor/src/lib/pop-rules.js';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
@@ -341,4 +341,72 @@ test('the keys of a menu leave a picker that opened from one of its rows alone',
   assert.deepEqual(focused, ['last'], 'past the picker');
   for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) assert.equal(press(key, cell), false, key);
   assert.deepEqual(focused, ['last']);
+});
+
+test('the arrows walk the latest changes round, from a saved point\'s three dots too, and leave its menu and its name\'s field their keys', () => {
+  const focused = [];
+  const list = { contains: (el) => Boolean(el) };
+  /** What stands in the list: a row, or something beside a point's row. */
+  const part = (name, { row = null, point = null, menu = null, input = false } = {}) => ({
+    matches: (what) => what === 'input' && input,
+    closest(what) { return what === '[data-step]' ? row ?? (name === 'point' || !(point || menu || input) ? this : null) : what === '[data-point]' ? point : menu; },
+    focus: (how) => focused.push([name, how.preventScroll]), scrollIntoView: ({ block }) => focused.at(-1).push(block),
+  });
+  /** A point's row stands in an element of its own, which has the room round it. */
+  const point = { querySelector: () => rows[1], scrollIntoView: ({ block }) => focused.at(-1).push(`${block} by its own element`) };
+  const rows = [part('newest'), part('point', { point }), part('oldest')];
+  list.querySelectorAll = (what) => (what === '[data-step]' ? rows : []);
+  const press = (key, target) => {
+    let taken = false;
+    walkChanges({ key, target, currentTarget: list, preventDefault: () => { taken = true; } });
+    return [taken, focused.splice(0).map(([name, still, block]) => [name, still, block].join(' ')).join()];
+  };
+  const to = (name) => [true, `${name} true nearest`];
+  assert.deepEqual(press('ArrowDown', rows[0]), [true, 'point true nearest by its own element'], 'a point comes into sight clear of the fade, as the other rows do');
+  assert.deepEqual(press('ArrowDown', rows[2]), to('newest'));
+  assert.deepEqual(press('ArrowUp', rows[0]), to('oldest'));
+  assert.deepEqual(press('End', rows[0]), to('oldest'));
+  assert.deepEqual(press('ArrowDown', part('dots', { point })), to('oldest'), 'on from the point whose dots they are');
+  assert.deepEqual(press('ArrowDown', part('rename', { point, menu: {} })), [false, '']);
+  assert.deepEqual(press('ArrowDown', part('name', { point, input: true })), [false, '']);
+  for (const key of ['Enter', ' ', 'Tab', 'Escape', 'ArrowLeft']) assert.deepEqual(press(key, rows[0]), [false, ''], key);
+});
+
+test('Escape in a menu of the top bar or the rail gives the focus back to the button that opened it, before the menu goes', () => {
+  const shell = readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf8');
+  assert.match(shell, /if \(e\.key !== 'Escape' \|\| confirmBox\) return;\s*document\.activeElement\?\.closest\('\.tool-pop, \.rail-menu'\)\?\.parentElement\.querySelector\('\[aria-expanded="true"\]'\)\?\.focus\(\);\s*toolMenu = null;/);
+  const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf8');
+  assert.match(undo, /if \(shuts\) return;\s*await tick\(\);\s*list\?\.enter\(\);/, 'and a press that opens the latest changes goes into them');
+});
+
+test('undo and redo pass the focus between them where the one it stands on has nothing left to do, in every layout\'s bar', async () => {
+  const { undoFocus } = await import('../editor/src/lib/focus-home.js');
+  const was = [globalThis.MutationObserver, globalThis.document];
+  let told;
+  let gone = false;
+  globalThis.MutationObserver = class { constructor(run) { told = run; } observe(el, what) { this.what = what; assert.deepEqual(what.attributeFilter, ['disabled']); } disconnect() { gone = true; } };
+  try {
+    let focused = 0;
+    const end = undoFocus({ querySelector: (what) => (what === '[data-undo-part]:enabled' ? { focus: () => { focused += 1; } } : null) });
+    const button = (disabled, part = true) => ({ disabled, matches: (what) => part && what === '[data-undo-part]' });
+    const press = (target, at = target) => {
+      focused = 0;
+      globalThis.document = { activeElement: at };
+      told([{ target }]);
+      return focused;
+    };
+    assert.equal(press(button(true)), 1);
+    assert.equal(press(button(false)), 0, 'one that can still be used keeps it');
+    assert.equal(press(button(true), button(false)), 0, 'focus that stands elsewhere stays there');
+    assert.equal(press(button(true, false)), 0, 'another button of the bar');
+    end();
+    assert.ok(gone);
+  } finally {
+    [globalThis.MutationObserver, globalThis.document] = was;
+  }
+  for (const bar of ['UndoButtons', 'TabletBar', 'PhoneBar']) {
+    const src = readFileSync(new URL(`../editor/src/shell/${bar}.svelte`, import.meta.url), 'utf8');
+    assert.equal((src.match(/\{@attach undoFocus\}/g) ?? []).length, 1, bar);
+    assert.equal((src.match(/<IconButton data-undo-part [^>]*icon=\{ICONS\.(?:undo|redo)\}/g) ?? []).length, 2, bar);
+  }
 });

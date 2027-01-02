@@ -241,6 +241,13 @@ Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list si
   Drawing: page «The shell», UH1.
   Done when: with changes made on the pages Kaker and Hjem and one in the theme, the owner turns the switch on while Hjem is open, and the list shows Hjem's changes and a quiet row that counts the rest. A press on one of Hjem's goes back to it, the hidden ones between undone too, and the line says how many were undone in all. After a reload the switch stands as it was left. What is built is shown beside UH1 in one picture, and approved.
 
+- [x] The keyboard (the undo history said and shown). DELIVERED 0.7.43.1.28 (2 January 2027): in the list the arrow keys move from row to row, Enter goes to the change, and Escape closes the list; it opens from the keyboard with the change the site stands on in focus. No tooltip shows as the arrow keys go through the rows (ADR-0038 decision 6).
+  Needs: «The list and its button in the agreed look».
+  Drawing: page «The shell», UH1.
+  Done when: the owner moves with Tab to the arrow beside undo and redo and presses Enter, and the list opens with the newest change focused. Arrow down twice and Enter go back two changes, with the list still open. Tab goes on to a point's three dots and the buttons under the list. Escape closes the list, and the focus returns to the arrow. What is built is shown beside UH1 in one picture, and approved.
+
+- [x] Ctrl+Z showed «Publish 2» for a moment where one change was left to publish. FIXED 0.7.43.1.28 (2 January 2027): the number beside «Publish» goes straight to what is left, at an undo, a redo, a jump in the list and a saved point.
+
 - [x] A complete «Strip under the top bar» preset WEIGHED 3 December 2026 and not taken (0.7.43.6.2): the admin designs are retired, one admin standing in their place (ADR-0030). The original: «A complete "Strip under the top bar" preset».
 
 - [x] Publishing many files at once may fail on Cloudflare's free plan DELIVERED 0.7.43.1.4 (5 December 2026) (found 28 November 2026 in the map round, read in the code, not yet seen live): `commitFiles` in `template/functions/_lib/github.js` sends one request to GitHub per changed file, the commit function takes up to 200 files, and a Pages Function on the free plan may make at most 50 subrequests, so a publish of more than about 42 changed files would stop with «Too many subrequests», as the updater did before its batching.

@@ -61,7 +61,7 @@ test('the bar is 48 px, its buttons 32 px tall, and the controls stand in the dr
   assert.match(topbar, /<Button data-opens-preview disabled=\{Boolean\(ed\.looking\)\} onclick=\{ed\.toggleChrome\}>\{ta\('ui\.preview'\)\}/, 'Preview, resting while a saved draft is looked at');
   assert.match(readFileSync(new URL('../editor/src/shell/PageSwitcher.svelte', import.meta.url), 'utf-8'), /<Button class="page-btn"/, 'the page\'s name');
   const undo = readFileSync(new URL('../editor/src/shell/UndoButtons.svelte', import.meta.url), 'utf-8');
-  assert.equal((undo.match(/<IconButton quiet small /g) ?? []).length, 3, 'undo, redo and their arrow, flat parts that light up by themselves');
+  assert.equal((undo.match(/<IconButton (?:data-undo-part )?quiet small /g) ?? []).length, 3, 'undo, redo and their arrow, flat parts that light up by themselves');
   const parts = undo.match(/\.undo-parts \{[^}]*\}/)[0];
   assert.match(parts, /--urd-part: calc\(var\(--urd-control\) - 4px\);/, 'each part inside the button, whatever the density');
   assert.match(parts, /height: var\(--urd-control\);[^}]*background: var\(--urd-color-raised\);/, 'in one raised button as high as «Preview»');
@@ -77,7 +77,7 @@ test('in the latest changes only the rows scroll, a long name wraps, and the one
   assert.match(list, new RegExp(`\\.steps-list > :global\\(\\*\\) \\{\\s*scroll-margin-block-end: ${fade};`), 'as far up as the fade is high');
   assert.match(list, /ta\(ed\.dirty \? 'history\.noneKept' : 'history\.none'\)/, 'drafts without a step kept are not «No changes yet»');
   assert.match(list, /\{#if changes\.length\}<SwitchRow label=\{ta\('history\.thisPage'\)\} [^\n]*\{\/if\}\s*\{#if rows\.length\}\s*<div class="steps-rows">/, '«This page only» stands still over the rows, and only where there are changes');
-  assert.match(list, /class="steps-hidden"[^>]* aria-current=\{row\.now \? 'step' : undefined\} tabindex="-1"/, 'the row of hidden changes the site stands on says so, and can take the focus a button leaves');
+  assert.match(list, /class="steps-hidden"[^>]* aria-current=\{row\.now \? 'step' : undefined\} \{\.\.\.walked\(row\)\}/, 'the row of hidden changes the site stands on says so, and takes the focus as the others do');
   assert.match(readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf-8'), /keepChoice\(PAGE_CHANGES_KEY, on \? 'on' : 'off', 'off'\);/, 'kept as it was left');
   assert.match(src('shell/MoreRows'), /:has\(> \.sheet-steps\)\) \{\s*display: flex;\s*flex-direction: column;/, 'in the sheet and the pop-up too');
   assert.match(src('lib/kit/MenuDivider'), /\.menu-divider \{\s*flex: none;/, 'the line keeps its height where the rows give way');
