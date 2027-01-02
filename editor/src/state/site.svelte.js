@@ -37,6 +37,7 @@ import { shellState } from './shell.svelte.js';
 import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
 import { pageMoved, withRule, withoutFrom } from '../lib/redirects-model.js';
+import { renameItems, unhideOn, withoutPage } from '../lib/nav-pages.js';
 import { readNotLive, stillNotLive } from '../lib/not-live.js';
 
 /** The background layer types in the order they are offered in the panel. */
@@ -166,7 +167,12 @@ function pageForColours(entry) {
     pagesRead.delete(entry.file);
     return pageState.readPageDraft(entry);
   }
-  if (!pagesRead.has(entry.file)) pagesRead.set(entry.file, pageState.readPageDraft(entry));
+  if (!pagesRead.has(entry.file)) {
+    const read = pageState.readPageDraft(entry);
+    pagesRead.set(entry.file, read);
+    // One that could not be read is read again the next time.
+    read.catch(() => { if (pagesRead.get(entry.file) === read) pagesRead.delete(entry.file); });
+  }
   return pagesRead.get(entry.file);
 }
 
@@ -174,7 +180,7 @@ function pageForColours(entry) {
 async function readSiteDocs() {
   if (!siteDraft) return [];
   const docs = await Promise.all((siteDraft.pages ?? []).map((entry) => {
-    if (entry.id !== pageState.pageId) return Promise.resolve(pageForColours(entry)).catch(() => null);
+    if (!pageState.inStore(entry.id)) return Promise.resolve(pageForColours(entry)).catch(() => null);
     // The open page is read from the store; its file, which may change by a publish from it, is read anew once it is left.
     pagesRead.delete(entry.file);
     return $state.snapshot(pageState.store?.data ?? null);
@@ -282,20 +288,27 @@ async function makePage() {
       siteDraft.site.commerce.termsPage = slug;
     }
   });
+  freeAddress(`/${slug}`);
   // The page's own draft, ready to publish.
   shellState.writeDraftKey(`urd-draft-${slug}`, JSON.stringify(fresh));
   historyState.updateDirty();
   newPageTitle = '';
   newPageTemplate = null;
-  pageState.selectPage(slug);
+  await pageState.selectPage(slug);
   return null;
+}
+
+/** The redirect from a new page's address goes in the page's own undo step, as it would hide the page. */
+function freeAddress(path) {
+  if (redirectsState.redirectRules.some((r) => r.from === path)) redirectsState.mutateRedirects((rules) => withoutFrom(rules, path), { push: false });
 }
 
 /** The page settings' «Save as template»: the page's current data into the template core. */
 async function savePageAsTemplate(entry) {
-  const data = entry.id === pageState.pageId
+  const data = pageState.inStore(entry.id)
     ? JSON.parse(JSON.stringify(pageState.store.data))
-    : await pageState.readPageDraft(entry);
+    : await pageState.readPageToUse(entry);
+  if (!data) return;
   await templatesState.saveTemplate('page', data);
 }
 
@@ -303,15 +316,17 @@ async function savePageAsTemplate(entry) {
  * A page copied as a new draft page under the next free slug, in one undo step with its draft, out of the menu; `source` and `title` give its data and name.
  */
 async function duplicatePage(entry, { source = null, title = null } = {}) {
-  const from = source ?? (entry.id === pageState.pageId
+  const from = source ?? (pageState.inStore(entry.id)
     ? JSON.parse(JSON.stringify(pageState.store.data))
-    : await pageState.readPageDraft(entry));
+    : await pageState.readPageToUse(entry));
+  if (!from) return;
   const slug = copySlug(entry.id, siteDraft.pages, (candidate) => RESERVED_SLUGS.includes(candidate) || pageIdTaken(candidate));
   const name = title ?? ta('page.copyTitle', { title: entry.title });
   const fresh = clonePageForInsert(from, makeId, { id: slug, title: name });
   siteMutate('pages', () => {
     siteDraft.pages.push({ id: slug, title: name, path: `/${slug}`, file: `content/pages/${slug}.json` });
   }, { pages: [slug] });
+  freeAddress(`/${slug}`);
   shellState.writeDraftKey(`urd-draft-${slug}`, JSON.stringify(fresh));
   historyState.updateDirty();
   await pageState.selectPage(slug);
@@ -324,20 +339,18 @@ function renamePage(entry, rawTitle) {
   if (!title) return ta('error.pageNeedsName');
   if (title === entry.title) return null;
   const old = entry.title;
-  const open = entry.id === pageState.pageId;
+  const open = pageState.inStore(entry.id);
   siteMutate('pages', () => {
     entry.title = title;
     // Menu items still carrying the old name follow along.
-    for (const item of siteDraft.nav.items) {
-      if (item.page === entry.id && item.label === old) item.label = title;
-    }
+    renameItems(siteDraft.nav.items, entry.id, old, title);
   }, open ? {} : { pages: [entry.id] });
   // The page file's meta.title is kept in step (it drives the tab title).
   if (open) {
     pageState.store.data.meta.title = title;
     pageState.store.save();
     historyState.updateDirty();
-    pushSiteToPreview({ soon: true, page: true });
+    if (entry.id === pageState.pageId) pushSiteToPreview({ soon: true, page: true });
   } else {
     pageState.patchPageDraft(entry, (p) => { p.meta.title = title; });
   }
@@ -592,15 +605,8 @@ async function deletePage(entry) {
     if (siteDraft.footer?.privacyPage === entry.id) delete siteDraft.footer.privacyPage;
     if (siteDraft.site.commerce?.termsPage === entry.id) delete siteDraft.site.commerce.termsPage;
     siteDraft.pages = siteDraft.pages.filter((p) => p.id !== entry.id);
-    // An item with a submenu outlives its page as an opener; submenu items to the page go, and an item left with no target or children goes.
-    siteDraft.nav.items = siteDraft.nav.items.filter((i) => i.page !== entry.id || i.children);
-    for (const item of siteDraft.nav.items) {
-      if (item.page === entry.id) delete item.page;
-      if (!item.children) continue;
-      item.children = item.children.filter((c) => c.page !== entry.id);
-      if (item.children.length === 0) delete item.children;
-    }
-    siteDraft.nav.items = siteDraft.nav.items.filter((i) => i.page || i.href || i.children);
+    siteDraft.nav.items = withoutPage(siteDraft.nav.items, entry.id);
+    for (const part of [siteDraft.nav, siteDraft.nav.announcement, siteDraft.footer]) unhideOn(part, entry.id);
   });
   redirectsState.mutateRedirects((rules) => {
     let next = withoutFrom(rules, path);
@@ -609,7 +615,7 @@ async function deletePage(entry) {
     return withRule(next, published, to, 301);
   }, { push: false });
   // The page's own draft is kept: Ctrl+Z restores everything.
-  if (entry.id === pageState.pageId) pageState.selectPage(siteDraft.pages[0].id);
+  if (entry.id === pageState.pageId && entry.id === pageState.goingTo) pageState.selectPage(siteDraft.pages[0].id);
   shellState.setStatus(ta('status.pageRemoved'), 'ok');
 }
 

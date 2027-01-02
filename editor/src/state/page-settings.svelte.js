@@ -27,7 +27,7 @@ const entryOf = (id) => siteState.siteDraft.pages.find((p) => p.id === id) ?? nu
 async function pageDocOf(id) {
   const entry = entryOf(id);
   if (!entry) return null;
-  return id === pageState.pageId ? pageState.store.data : pageState.readPageDraft(entry);
+  return pageState.inStore(id) ? pageState.store.data : pageState.readPageToUse(entry);
 }
 
 /** The meta fields of one page read into the settings. */
@@ -84,16 +84,16 @@ async function setPageMeta(id, field, rawValue) {
   const entry = entryOf(id);
   if (!entry) return;
   // One step per field and page, a burst of changes to it joining; a page that is not open is held in the step with its draft.
-  if (id === pageState.pageId) {
+  if (pageState.inStore(id)) {
     historyState.pushHistory(`page-meta:${id}:${field}`);
     withMeta(pageState.store.data, field, value);
     pageState.store.save();
     historyState.updateDirty();
     // The preview's tab title follows the search title.
-    previewState.bridge?.sendPage(pageState.pageId, pageState.store.data);
+    previewState.bridge?.sendPage(id, pageState.store.data);
   } else {
-    historyState.pushHistory(`page-meta:${id}:${field}`, { pages: [id] });
-    await pageState.patchPageDraft(entry, (p) => withMeta(p, field, value));
+    const step = () => historyState.pushHistory(`page-meta:${id}:${field}`, { pages: [id] });
+    if (!(await pageState.patchPageDraft(entry, (p) => withMeta(p, field, value), step))) return;
   }
   pageMetas[id] = { ...(pageMetas[id] ?? metaOf(null)), [field]: value };
 }
@@ -129,14 +129,14 @@ async function setPageShareImage(id, image, source) {
   const entry = entryOf(id);
   if (!entry) return;
   const apply = (p) => withShareSource(withMeta(p, 'ogImage', value), value ? source : null);
-  if (id === pageState.pageId) {
+  if (pageState.inStore(id)) {
     historyState.pushHistory(`page-meta:${id}:ogImage`);
     apply(pageState.store.data);
     pageState.store.save();
     historyState.updateDirty();
   } else {
-    historyState.pushHistory(`page-meta:${id}:ogImage`, { pages: [id] });
-    await pageState.patchPageDraft(entry, apply);
+    const step = () => historyState.pushHistory(`page-meta:${id}:ogImage`, { pages: [id] });
+    if (!(await pageState.patchPageDraft(entry, apply, step))) return;
   }
   pageMetas[id] = { ...(pageMetas[id] ?? metaOf(null)), ogImage: value, ogImageSource: value && source?.src ? source : null };
 }

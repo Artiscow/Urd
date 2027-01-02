@@ -588,7 +588,11 @@ function restore(snap, endOn = null) {
       if (siteChanged) siteState.pushSiteToPreview();
       // The page left is as the snapshot holds it in the store too, which a change made before the other page is in reads.
       const left = storePageId();
-      if (others && left in others) pageState.store.replace(others[left] ?? pageState.store.published());
+      if (others && left in others) {
+        pageState.store.replace(others[left] ?? pageState.store.published());
+        // The page left stands until the other is read, and stays where that fails, so the canvas follows it.
+        if (left === pageState.pageId) previewState.bridge?.sendPage(left, pageState.store.data);
+      }
       pageState.selectPage(goTo, { keepHistory: true });
       updateDirty();
       return;
@@ -645,7 +649,7 @@ function restoreAt(state, step, from) {
   const { pageId, others } = held;
   // What is put back was begun where it was then, so a publish of it is asked about as it would have been.
   updaterState.begunAgain(from, keysIn(held));
-  for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.pageId) pageState.settleDraft(id);
+  for (const id of new Set([pageId, ...Object.keys(others ?? {})])) if (id !== pageState.goingTo) pageState.settleDraft(id);
 }
 
 /** Restores the collection drafts from a snapshot, null skipped; a missing store is made again, and a store outside the snapshot removed. */

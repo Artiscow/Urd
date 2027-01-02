@@ -84,7 +84,7 @@
 
   function openPage(page) {
     ed.toolMenu = null;
-    if (page.id !== ed.pageId) ed.selectPage(page.id);
+    if (page.id !== ed.goingTo) ed.selectPage(page.id);
   }
 
   function settings(id) {

@@ -83,6 +83,8 @@ globalThis.fetch = async (url, init = {}) => {
 export const kari = (sha, ...files) => commits.push([sha, files]);
 
 let tabs = 0;
+/** The mark in the addresses of the modules of the tab opened last. */
+export const markNow = () => `?tab=${tabs}`;
 /** The admin opened in a tab, or reloaded: a page open, the drafts met, and HEAD read. */
 export async function opened(page = 'hjem') {
   const mark = `?tab=${tabs += 1}`;

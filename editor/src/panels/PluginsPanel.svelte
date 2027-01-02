@@ -86,7 +86,9 @@
 </script>
 
 <div class="panel-body">
-  {#if !knownPlugins().length}
+  {#if ed.pluginsUnavailable}
+    <ErrorLine text={ta('status.pluginsUnreadable')} />
+  {:else if !knownPlugins().length}
     <EmptyState text={ta('plugins.none')} title={ta('hint.plugins.empty')} />
   {/if}
   {#if knownPlugins().length}
@@ -117,7 +119,7 @@
     {#if !ed.pluginsFound.length}
       <EmptyState text={ta('plugins.noneFound')} title={ta('hint.plugins.autoDiscover')} />
     {/if}
-  {:else}
+  {:else if !ed.pluginsUnavailable}
     <!-- Fallback when repo discovery is unavailable (local server / not logged in) -->
     <TextRow label={ta('lbl.pluginFolder')} placeholder={ta('ph.plugins.folder')} value={newPluginId} oninput={(e) => (newPluginId = e.target.value)} error={pluginError}
       onkeydown={(e) => e.key === 'Enter' && addPlugin()} />

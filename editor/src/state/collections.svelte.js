@@ -4,6 +4,7 @@
  */
 import { createDraftStore, dropDraft } from '../lib/draftStore.js';
 import { INDEX_DRAFT_KEY, readIndexes, indexBaseline, earlierDrafts, openingIds } from '../lib/collection-index.js';
+import { readSiteFileSurely } from '../lib/site-file.js';
 import { slugify } from '$engine/imageTools.js';
 import { ta, adminLang } from '$engine/i18n.js';
 import { makeId } from '$engine/sections/presets.js';
@@ -33,7 +34,7 @@ let collectionsReady = false;
 
 let collectionIds = $state([]);
 
-/** True when the request for the collection index failed as the editor opened: the collections are then out of editing and publishing until a reload. */
+/** True when the collection index or a collection could not be read as the editor opened: they are out of editing and publishing until a reload. */
 let collectionsUnavailable = $state(false);
 
 let collectionsView = $state({});
@@ -76,30 +77,42 @@ let newCollectionName = $state('');
 
 let newCollectionKind = $state('news');
 
+/** The collections kept out of editing and publishing, with what the browser holds of them left as it is. */
+function collectionsOut() {
+  collectionsUnavailable = true;
+  collectionIds = [];
+  shellState.setStatus(ta('status.collectionsUnreadable'), 'error');
+}
+
 async function initCollections() {
   // No index is perfectly fine; an index that could not be read is not.
   const { index, legacy, unreadable } = await readIndexes();
   if (unreadable) {
-    collectionsUnavailable = true;
-    collectionIds = [];
-    shellState.setStatus(ta('status.collectionsUnreadable'), 'error');
+    collectionsOut();
     return;
   }
-  legacyIndexIds = legacy;
   const earlier = earlierDrafts(localStorage);
   const baseline = indexBaseline(index, legacy);
-  collectionsIndexStore = createDraftStore(INDEX_DRAFT_KEY, () => baseline, shellState.draftSaveError);
-  collectionsIndexStore.data.samlinger = openingIds({
+  const indexStore = createDraftStore(INDEX_DRAFT_KEY, () => baseline, shellState.draftSaveError);
+  indexStore.data.samlinger = openingIds({
     published: index.samlinger,
     legacy,
-    draft: collectionsIndexStore.hasDraft() ? collectionsIndexStore.data.samlinger : null,
+    draft: indexStore.hasDraft() ? indexStore.data.samlinger : null,
     earlier: earlier.ids,
   });
+  // The collections' files are read together; a new, unpublished collection has none, and one that could not be read keeps them all out.
+  const ids = [...indexStore.data.samlinger];
+  const files = await Promise.all(ids.map((id) => readSiteFileSurely(`/content/samlinger/${id}.json`)));
+  if (files.includes(undefined)) {
+    collectionsOut();
+    return;
+  }
+  // The index and the collections it lists come in together: a publish takes one it lists and the other lacks for a deleted one.
+  collectionsIndexStore = indexStore;
+  legacyIndexIds = legacy;
   // The earlier drafts are dropped only once the merge is persisted.
   if (collectionsIndexStore.saveNow()) for (const key of earlier.keys) localStorage.removeItem(key);
-  collectionIds = [...collectionsIndexStore.data.samlinger];
-  // The collections' files are read together; a new, unpublished collection has none.
-  const files = await Promise.all(collectionIds.map((id) => fetch(`/content/samlinger/${id}.json`).then((res) => res.json()).catch(() => null)));
+  collectionIds = ids;
   for (const [i, id] of collectionIds.entries()) {
     const published = files[i];
     // An unpublished collection's baseline is null, never a made-up published state.
@@ -307,7 +320,7 @@ function insertCollection(id, name, kind, open = true) {
 
 function addCollection() {
   const name = newCollectionName.trim();
-  if (!name) return;
+  if (!name || !collectionsReady) return;
   const id = slugify(name, '');
   if (!id || collectionIds.includes(id)) {
     shellState.setStatus(id ? ta('status.collectionExists') : ta('status.invalidName'), 'error');
@@ -320,7 +333,7 @@ function addCollection() {
 
 /** "+ Create product catalog" in the product block's Properties: collection + binding in ONE undo step. */
 function createCatalogForBlock() {
-  if (collectionsUnavailable) return;
+  if (!collectionsReady) return;
   const name = ta('seed.productCatalogName');
   const base = slugify(name, 'collection');
   let id = base;

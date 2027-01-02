@@ -20,6 +20,7 @@ import { partName } from '../lib/saved-model.js';
 import { pickParts, outSite, keptNotLive } from '../lib/publish-pick.js';
 import { picturesAhead } from '../lib/publish-ahead.js';
 import { storedDrafts } from '../lib/publish-base.js';
+import { READ_WAITS, readSiteFileSurely } from '../lib/site-file.js';
 import { keepRemovedPage } from '../lib/removed-pages.js';
 import { readNotLive, stillNotLive, writeNotLive } from '../lib/not-live.js';
 import { draftsState } from './drafts.svelte.js';
@@ -30,7 +31,7 @@ import { previewState } from './preview.svelte.js';
 import { shellState } from './shell.svelte.js';
 import { siteState } from './site.svelte.js';
 import { refusedPageFieldLine } from '../lib/page-settings.js';
-import { toHostFile, redirectIssues } from '../lib/redirects-model.js';
+import { toHostFile, readableFrom, redirectIssues } from '../lib/redirects-model.js';
 import { templatesState } from './templates.svelte.js';
 import { redirectsState } from './redirects.svelte.js';
 import { updaterState } from './updater.svelte.js';
@@ -100,6 +101,11 @@ async function tidyMedia({ withChanges = false } = {}) {
     shellState.setStatus(ta('media.tidyCollections'), 'error');
     return;
   }
+  // So are the templates'.
+  if (!templatesState.templatesReady) {
+    shellState.setStatus(ta('media.tidyTemplates'), 'error');
+    return;
+  }
   mediaBusy = true;
   try {
     if (pick.going.size) {
@@ -115,9 +121,12 @@ async function tidyMedia({ withChanges = false } = {}) {
     // The other pages are read first and the open page taken last, so an edit made while they are read is in it.
     const read = new Map();
     for (const entry of siteState.siteDraft.pages) {
-      if (entry.id !== pageState.pageId) read.set(entry.id, await pageState.readPageDraft(entry));
+      const page = await pageState.readPageToUse(entry);
+      if (!page) return;
+      read.set(entry.id, page);
     }
-    const pages = siteState.siteDraft.pages.map((entry) => [entry.id, entry.id === pageState.pageId ? $state.snapshot(pageState.store.data) : read.get(entry.id)]);
+    await pageStands();
+    const pages = siteState.siteDraft.pages.map((entry) => [entry.id, pageState.inStore(entry.id) ? $state.snapshot(pageState.store.data) : read.get(entry.id)]);
     const docs = {
       site: $state.snapshot(siteState.siteDraft),
       pages,
@@ -143,7 +152,7 @@ async function tidyMedia({ withChanges = false } = {}) {
       siteState.linkSiteDraft();
     }
     for (const [id, doc] of plan.pages) {
-      if (id === pageState.pageId) {
+      if (pageState.inStore(id)) {
         pageState.store.replace(doc);
         pageState.store.save();
       } else {
@@ -334,6 +343,8 @@ async function publish(opts) {
   if (publishing) return;
   publishing = true;
   try {
+    // While no page could be read, the line on it stands, and nothing goes.
+    if (pageState.pageId && !pageState.store) return;
     return await publishOnce(opts);
   } finally {
     publishing = false;
@@ -347,6 +358,15 @@ const copyJSON = (value) => JSON.parse(JSON.stringify(value));
 /** Whether a page is the one in the store: open, and not still on its way there. */
 const standsOpen = (id) => id === pageState.pageId && !pageState.pageOpening;
 
+/** Waits for the page being opened to stand, or for the page before it to stay open. */
+async function pageStands() {
+  while (pageState.pageOpening) {
+    const loading = pageState.pageLoading;
+    await Promise.resolve(loading).catch(() => {});
+    if (pageState.pageOpening && loading === pageState.pageLoading) break;
+  }
+}
+
 /**
  * Writes the drafts once the page being opened stands, so the publish can take its parts in one go.
  * @param {Map<string, {entry: object, raw: string|null}>} sentPages
@@ -356,12 +376,7 @@ const standsOpen = (id) => id === pageState.pageId && !pageState.pageOpening;
 async function readUndone(sentPages, removed) {
   const before = new Map();
   for (;;) {
-    while (pageState.pageOpening) {
-      const loading = pageState.pageLoading;
-      await Promise.resolve(loading).catch(() => {});
-      // An opening that failed leaves the page before it in the store.
-      if (pageState.pageOpening && loading === pageState.pageLoading) break;
-    }
+    await pageStands();
     flushDrafts();
     const takenBack = [...sentPages.values()].filter(({ entry, raw }) => raw !== null && siteState.siteDraft.pages.some((p) => p.id === entry.id)).map(({ entry }) => entry);
     const undone = [...takenBack, ...removed].filter(({ id }) => !before.has(id) && !standsOpen(id) && localStorage.getItem(`urd-draft-${id}`) === null);
@@ -456,6 +471,16 @@ const heldStores = () => [
   templatesState.templatesIndexStore, ...Object.values(templatesState.templateStores), pluginsState.pluginsStore, redirectsState.redirectsStore,
 ].filter(Boolean);
 
+/** The site's root index.html, read again after each wait while it cannot be had; rejects where it never could. */
+async function readRootIndex() {
+  for (const wait of [...READ_WAITS, null]) {
+    const res = await fetch('/index.html').catch(() => null);
+    if (res?.ok) return res.text();
+    if (wait !== null) await new Promise((done) => setTimeout(done, wait));
+  }
+  throw new Error('Urd: /index.html could not be read');
+}
+
 async function publishOnce({ parts = null } = {}) {
   // The status says the publish has begun while the saved drafts' index is awaited, for the saved copies this publish makes stale.
   const leavePublishing = sayPublish(ta('status.publishing'), 'busy');
@@ -466,6 +491,8 @@ async function publishOnce({ parts = null } = {}) {
   // What goes out is read from the stored drafts, those of another tab among them.
   flushDrafts();
   await otherTabsState.taken();
+  // The store is then the open page's.
+  await pageStands();
   if (updaterState.revertedSinceLoad) {
     sayPublish(ta('status.revertReloadBeforePublish'), 'error');
     return;
@@ -660,10 +687,7 @@ async function publishOnce({ parts = null } = {}) {
       files.push({ path: 'content/maler.json', content: JSON.stringify(templatesOut, null, 2) + '\n', encoding: 'utf-8' });
       draftKeys.push('urd-draft-templates', 'urd-draft-maler');
       // A template taken off the index is deleted, unless the same publish creates it.
-      let publishedIndex = { maler: [] };
-      try {
-        publishedIndex = await (await fetch('/content/maler.json')).json();
-      } catch { /* no published index yet */ }
+      const publishedIndex = await readSiteFileSurely('/content/maler.json') ?? templatesState.templatesIndexStore.published() ?? {};
       const created = new Set(files.map((f) => f.path));
       for (const id of publishedIndex.maler ?? []) {
         const path = `content/maler/${id}.json`;
@@ -703,14 +727,14 @@ async function publishOnce({ parts = null } = {}) {
 
   // Every page but the front page gets its own <path>/index.html, a copy of the root index.html, on every publish.
   try {
-    const html = await (await fetch('/index.html')).text();
+    const html = await readRootIndex();
     for (const p of siteGoing.pages) {
       // A hidden page has no address of its own on the published site (its redirect or «not found» answers there).
       if (p.path !== '/' && !p.hidden) {
         files.push({ path: `${p.path.slice(1)}/index.html`, content: html, encoding: 'utf-8' });
       }
     }
-  } catch { /* without the index copies the site still works on SPA hosts */ }
+  } catch { /* a page keeps the copy it has, and a new one gets its own at the next publish */ }
 
   // The sitemap and robots.txt, written on every publish from the admin's origin.
   files.push({ path: 'sitemap.xml', content: buildSitemapXml(siteGoing.pages, location.origin), encoding: 'utf-8' });
@@ -755,7 +779,7 @@ async function publishOnce({ parts = null } = {}) {
     warnings.push({
       heading: ta('confirm.redirects.title'),
       lines: [
-        ...badRules.map(({ rule, issue }) => ta('confirm.redirects.line', { from: rule.from, issue: ta(`redirect.issue.${issue.key}`, { page: issue.page ?? '' }) })),
+        ...badRules.map(({ rule, issue }) => ta('confirm.redirects.line', { from: readableFrom(rule.from), issue: ta(`redirect.issue.${issue.key}`, { page: issue.page ?? '' }) })),
         ...(unkept ? [ta('confirm.redirects.unkept', { count: unkept })] : []),
         ...(redirectsWait ? [ta('confirm.redirects.wait')] : []),
       ],

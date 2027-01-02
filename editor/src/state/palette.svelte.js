@@ -72,7 +72,7 @@ function buildCommands() {
 
   // The pages, the current one left out.
   for (const page of siteState.siteDraft?.pages ?? []) {
-    if (page.id !== pageState.pageId) add(`page:${page.id}`, 'pages', page.title, () => pageState.selectPage(page.id), page.path);
+    if (page.id !== pageState.goingTo) add(`page:${page.id}`, 'pages', page.title, () => pageState.selectPage(page.id), page.path);
   }
 
   // The sections of this page, by their place and link name, scrolled to in the preview.

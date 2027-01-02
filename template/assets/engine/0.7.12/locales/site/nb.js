@@ -192,6 +192,7 @@ export default {
     'gallery.imageN': 'Bilde {n}',
     'gallery.pause': 'Sett lysbildene på pause',
     'gallery.play': 'Spill av lysbildene',
+    'collection.date': '{d}. {m} {y}',
     'collection.noDate': 'Uten dato',
     'ribbon.pause': 'Sett båndet på pause',
     'ribbon.play': 'Spill av båndet',

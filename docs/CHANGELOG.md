@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.133 - Bug Fixes: content that could not be read is never published over, redirects, collections as CSV, and the menu when a page goes - 2 January 2027
+
+- A file that failed to load once was taken for one the site does not have. The next publish could then empty a collection, delete collections and templates, replace a page with a blank one or switch plugins off. The admin reads the file again twice, and where that fails too the content is left alone and a line says so (`site-file.js`).
+- A page that cannot be read opened blank. The page before it stays open, and the line that says so has «Try again» (`selectPage` in `page.svelte.js`).
+- Two changes made at once to the settings of a page that is not open kept only one of them. Both stand.
+- A collection exported as CSV could not be imported again where a picture had been turned, flipped, straightened, zoomed past three times, blurred or given a look or an overlay. Every setting of a picture goes out and in (`collections-csv.js`).
+- A redirect for a whole folder that hid the page at the folder's own address, or led in a circle, had no warning. It is marked as the other faults are.
+- An old address with letters such as å, ö and ş was refused in Redirects. It is taken, and shown as it is written.
+- Deleting a page took menu items without a link of their own, left dead links deeper in the submenus, and took a submenu's items with it. It takes its own items alone. A new name reaches the menu's items at every level.
+- A page deleted stayed on the lists of pages the menu, the announcement and the footer are hidden on, so a page made again at its address came without them.
+- A new page or a copy at an address a redirect leads from was hidden behind it. The redirect goes, and comes back with an undo.
+- A YouTube link to a live broadcast, and one with a slash at its end, gave no film, and a link that starts later in the film started at the beginning.
+- One character XML does not allow, in the text of a single story, made the whole RSS feed unreadable. It is left out of the feed.
+- The date on a collection's card was written as in Norwegian in every language. It follows the site's language, as the calendar's dates do: «19 Jul 2026» in English, and as before in Norwegian (`collection.date`).
+- The independent review before the commit found these:
+  - A publish while the collections were still being read deleted all of them, and a collection made then took the others' place. The list and the collections it names come in together (`initCollections`).
+  - While another page was being read, changes, a publish, «Open here» and «Discard drafts» could put one page's content into the other. The admin stays on the page that is open until the other is read, so a page and its content change together (`selectPage`). Where that takes long, the canvas is covered, and a page deleted meanwhile does not open.
+  - Where the site did not answer, the canvas went empty. It keeps the page that is open.
+  - As the admin opened, the line on a page that could not be read went at once, and with the front page unreadable too, no page opened and «Publishing…» stood. The line stays until its page opens, and the first page that can be read opens.
+  - A publish could copy an error page to every page's `index.html`. The file is read again twice, and no copy is sent where that fails too.
+  - After going back to an earlier version, an error page was taken for the finished deploy. The editor waits on.
+  - A template taken away kept its file where the list of templates could not be read. It goes.
+  - A redirect that led in a circle through an address with a slash at its end was not marked, and an address with a letter's code in small letters was marked as faulty. Both are right.
+
 ### 0.7.0.132 - Bug Fixes: Escape, the right button and the keys on the canvas, blocks with a phone design of their own, and a page that follows the device's theme - 2 January 2027
 
 - With a page open while the device went from light to dark, the button for light and dark still offered the theme the page had, so the first press did nothing. The button and the page follow the device until the visitor chooses (`followThemeMode` in `theme.js`).

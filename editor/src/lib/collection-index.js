@@ -2,6 +2,8 @@
  * The collection index (ADR-0007): `content/samlinger.json` lists the collection ids, and the ids of a legacy `content/collections.json` join it.
  */
 
+import { readSiteFileSurely } from './site-file.js';
+
 export const INDEX_PATH = 'content/samlinger.json';
 export const LEGACY_INDEX_PATH = 'content/collections.json';
 
@@ -22,22 +24,13 @@ export const EARLIER_INDEX_DRAFT_KEYS = ['urd-draft-collections', 'urd-draft-sam
  * Reads an index file.
  * @param {string} path INDEX_PATH or LEGACY_INDEX_PATH
  * @param {typeof fetch} [fetchFn]
- * @returns {Promise<{version: number, samlinger: string[]} | null | undefined>} the index; null when the site serves no index there; undefined when the request failed
+ * @param {number[]} [waits] The waits before a read that failed is tried again
+ * @returns {Promise<{version: number, samlinger: string[]} | null | undefined>} the index; null when the site has none there; undefined when it could not be read
  */
-export async function fetchIndex(path, fetchFn = fetch) {
-  let res;
-  try {
-    res = await fetchFn(`/${path}`);
-  } catch {
-    return undefined;
-  }
-  if (!res.ok) return null;
-  try {
-    const data = await res.json();
-    return Array.isArray(data?.samlinger) ? data : null;
-  } catch {
-    return null;
-  }
+export async function fetchIndex(path, fetchFn = fetch, waits = undefined) {
+  const data = await readSiteFileSurely(`/${path}`, { fetchFn, waits });
+  if (data === undefined) return undefined;
+  return Array.isArray(data?.samlinger) ? data : null;
 }
 
 /** The ids of the lists, each once: the first list's order is kept and the others' new ids are appended. Missing lists are skipped. */
@@ -55,14 +48,14 @@ export function mergeIds(...lists) {
  * Reads the index and the legacy index the editor opens with.
  * @param {typeof fetch} [fetchFn]
  * @param {Pick<Storage, 'getItem' | 'removeItem'>} [storage]
- * @returns {Promise<{index: {version: number, samlinger: string[]}, legacy: string[] | null, unreadable?: true}>} legacy: the ids only the legacy index lists, or null without one or once its deletion is published; unreadable: the index request failed
+ * @param {number[]} [waits] As fetchIndex takes them
+ * @returns {Promise<{index: {version: number, samlinger: string[]}, legacy: string[] | null, unreadable?: true}>} legacy: the ids only the legacy index lists, or null without one or once its deletion is published; unreadable: an index could not be read
  */
-export async function readIndexes(fetchFn = fetch, storage = localStorage) {
-  const read = await fetchIndex(INDEX_PATH, fetchFn);
-  // A request that failed (undefined) is not a missing index (null): the editor then keeps the collections out of editing and publishing.
-  if (read === undefined) return { index: { version: 1, samlinger: [] }, legacy: null, unreadable: true };
+export async function readIndexes(fetchFn = fetch, storage = localStorage, waits = undefined) {
+  const [read, legacyFile] = await Promise.all([fetchIndex(INDEX_PATH, fetchFn, waits), fetchIndex(LEGACY_INDEX_PATH, fetchFn, waits)]);
+  // An index that could not be read (undefined) is not a missing index (null): the editor then keeps the collections out of editing and publishing.
+  if (read === undefined || legacyFile === undefined) return { index: { version: 1, samlinger: [] }, legacy: null, unreadable: true };
   const index = read ?? { version: 1, samlinger: [] };
-  const legacyFile = await fetchIndex(LEGACY_INDEX_PATH, fetchFn);
   if (legacyFile === null) storage.removeItem(LEGACY_DELETED_KEY);
   if (!legacyFile || storage.getItem(LEGACY_DELETED_KEY) !== null) return { index, legacy: null };
   return { index, legacy: mergeIds(legacyFile.samlinger).filter((id) => !index.samlinger.includes(id)) };

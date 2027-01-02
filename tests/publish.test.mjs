@@ -25,6 +25,7 @@ const { updaterState } = await import('../editor/src/state/updater.svelte.js');
 const { pluginsState } = await import('../editor/src/state/plugins.svelte.js');
 const { redirectsState } = await import('../editor/src/state/redirects.svelte.js');
 const { collectionsState } = await import('../editor/src/state/collections.svelte.js');
+const { templatesState } = await import('../editor/src/state/templates.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
 const { createDraftStore, flushDrafts } = await import('../editor/src/lib/draftStore.js');
 const { draftKeyOf } = await import('../editor/src/lib/publish-base.js');
@@ -173,9 +174,9 @@ test('«Try again» also sends a tidy of the media folder that GitHub did not an
   pageState.pageId = 'om-oss';
   pageState.store = createDraftStore('urd-draft-om-oss', () => OM_OSS);
   historyState.updateDirty();
-  const ready = collectionsState.collectionsReady;
-  collectionsState.collectionsReady = true;
-  t.after(() => { collectionsState.collectionsReady = ready; });
+  const ready = [collectionsState.collectionsReady, templatesState.templatesReady];
+  collectionsState.collectionsReady = templatesState.templatesReady = true;
+  t.after(() => { [collectionsState.collectionsReady, templatesState.templatesReady] = ready; });
   /** The layer with the listing of media/ and the pages the tidy reads, on a file at the root that nothing uses. */
   const withMedia = (options) => {
     const seen = layer(options);
@@ -328,6 +329,7 @@ test('publishing waits while an update deploys, and after a revert until the adm
   assert.match(updater, /^let revertedSinceLoad = false;$/m);
   const panel = editorFile('panels/HistoryPanel.svelte');
   assert.match(panel, /if \(res\.ok\) \{[^\n]*\n(?:[^\n]*\n){0,4}?\s*ed\.revertedSinceLoad = true;/, 'set once the revert is in');
+  assert.match(panel, /out\[path\] = res\.ok \? await res\.text\(\) : null;/, 'a page of error is no sign that the revert is out');
   const { readdirSync } = await import('node:fs');
   const sources = readdirSync(new URL('../editor/src/', import.meta.url), { recursive: true }).filter((name) => /\.(js|svelte)$/.test(name));
   for (const name of sources) {

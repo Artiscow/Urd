@@ -191,6 +191,7 @@ export default {
     'gallery.imageN': 'Image {n}',
     'gallery.pause': 'Pause the slideshow',
     'gallery.play': 'Play the slideshow',
+    'collection.date': '{d} {m} {y}',
     'collection.noDate': 'No date',
     'ribbon.pause': 'Pause the band',
     'ribbon.play': 'Play the band',

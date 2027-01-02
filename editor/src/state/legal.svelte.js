@@ -40,7 +40,12 @@ function readOther(entry) {
     fetched.delete(entry.file);
     return pageState.readPageDraft(entry);
   }
-  if (!fetched.has(entry.file)) fetched.set(entry.file, pageState.readPageDraft(entry));
+  if (!fetched.has(entry.file)) {
+    const read = pageState.readPageDraft(entry);
+    fetched.set(entry.file, read);
+    // One that could not be read is read again the next time.
+    read.catch(() => { if (fetched.get(entry.file) === read) fetched.delete(entry.file); });
+  }
   return fetched.get(entry.file);
 }
 

@@ -22,10 +22,8 @@ const { createDraftStore } = await import('../editor/src/lib/draftStore.js');
 const ROOT = new URL('../', import.meta.url);
 const TEMPLATE = new URL('template/', ROOT);
 
-/** A fetch that serves the given paths as JSON text and answers 404 for the rest. */
-const serve = (files) => async (url) => (url in files
-  ? { ok: true, json: async () => JSON.parse(files[url]) }
-  : { ok: false, json: async () => { throw new Error('404 page'); } });
+/** A fetch that serves the given paths as text and answers 404 for the rest. */
+const serve = (files) => async (url) => (url in files ? new Response(files[url]) : new Response('404 page', { status: 404 }));
 
 /** A Map-backed storage with the Storage methods the module uses. */
 const storage = (entries = {}) => {
@@ -68,9 +66,12 @@ test('fetchIndex: the index, or null when missing, not JSON or not an index', as
   assert.deepEqual(await fetchIndex(INDEX_PATH, fetchFn), { version: 1, samlinger: ['nyheter'] });
   assert.equal(await fetchIndex(LEGACY_INDEX_PATH, fetchFn), null, 'no samlinger list');
   assert.equal(await fetchIndex(LEGACY_INDEX_PATH, serve({})), null, '404');
-  const html = async () => ({ ok: true, json: async () => { throw new SyntaxError('<!doctype html>'); } });
-  assert.equal(await fetchIndex(INDEX_PATH, html), null, 'a fallback page served with 200');
-  assert.equal(await fetchIndex(INDEX_PATH, async () => { throw new TypeError('offline'); }), undefined, 'a failed request is not a missing file');
+  assert.equal(await fetchIndex(INDEX_PATH, async () => new Response('<!doctype html>')), null, 'a fallback page served with 200');
+  for (const [what, answer] of [
+    ['a request that does not reach the site', async () => { throw new TypeError('offline'); }],
+    ['an error from the host', async () => new Response('<h1>Bad gateway</h1>', { status: 502 })],
+    ['a file cut short', async () => new Response('{"version":1,"samlinger":["nyh')],
+  ]) assert.equal(await fetchIndex(INDEX_PATH, answer, []), undefined, `${what} is not a missing file`);
 });
 
 test('mergeIds: first order kept, new ids appended once, gaps skipped', () => {
@@ -92,7 +93,7 @@ test('readIndexes: the ids only the legacy index lists, none without one, and no
   assert.equal((await readIndexes(deployed, marked)).legacy, null);
   assert.ok(!marked.map.has(LEGACY_DELETED_KEY), 'the marker goes once the file is gone');
   const offline = storage({ [LEGACY_DELETED_KEY]: '1' });
-  const failed = await readIndexes(async () => { throw new TypeError('offline'); }, offline);
+  const failed = await readIndexes(async () => { throw new TypeError('offline'); }, offline, []);
   assert.ok(offline.map.has(LEGACY_DELETED_KEY), 'a failed request keeps the marker');
   assert.deepEqual(failed, { index: { version: 1, samlinger: [] }, legacy: null, unreadable: true }, 'a failed request is told from a missing index');
   assert.equal((await readIndexes(serve({}), storage())).unreadable, undefined, 'a missing index is simply none');

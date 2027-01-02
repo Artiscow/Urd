@@ -155,7 +155,11 @@ function renderCards(host, entries) {
     const img = imageOrAdder(entry, 'urd-collection-image');
     if (img) card.appendChild(img);
     const badge = dateBadge(entry.date);
-    if (badge) card.appendChild(el2('span', 'urd-collection-date', `${badge.day}. ${badge.month} ${badge.year}`));
+    if (badge) {
+      const date = el2('time', 'urd-collection-date', t('collection.date', { d: badge.day, m: badge.month, y: badge.year }));
+      date.setAttribute('datetime', entry.date);
+      card.appendChild(date);
+    }
     card.appendChild(titleNode(entry));
     const text = textOrPlaceholder(entry);
     if (text) card.appendChild(text);

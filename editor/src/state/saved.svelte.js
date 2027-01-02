@@ -12,6 +12,7 @@ import { shellState } from './shell.svelte.js';
 import { pageState } from './page.svelte.js';
 import { updaterState } from './updater.svelte.js';
 import { templatesState } from './templates.svelte.js';
+import { pluginsState } from './plugins.svelte.js';
 import { collectionsState } from './collections.svelte.js';
 import { siteState } from './site.svelte.js';
 import { draftsState } from './drafts.svelte.js';
@@ -337,6 +338,14 @@ async function save({ names = null, note = '', device = '', quiet = false, auto 
   }
 }
 
+/** Whether the lists a part belongs to were read as the editor opened, so a saved draft can be put in place. */
+function partStands(name) {
+  const { kind } = partOfName(name);
+  if (kind === 'collections' || kind === 'collection') return Boolean(collectionsState.collectionsIndexStore);
+  if (kind === 'templates') return Boolean(templatesState.templatesIndexStore);
+  return kind !== 'plugins' || Boolean(pluginsState.pluginsStore);
+}
+
 /**
  * Writes a saved part into the history's state object: each store of the part takes the saved draft, or its published state where the part holds none.
  */
@@ -420,7 +429,7 @@ async function openSaved(name) {
     if (!ok) return;
   }
   const read = await readParts(names);
-  if (!read.ok || names.some((n) => !read.keys[n])) {
+  if (!read.ok || names.some((n) => !read.keys[n] || !partStands(n))) {
     shellState.setStatus(taApiError(read.body) ?? ta('saved.readFailed'), 'error');
     return;
   }
@@ -507,12 +516,12 @@ function savedFrom(name) {
   return { from: [entry.device, entry.saver].filter(Boolean).join(' · '), when: entry.savedAt ? whenOf(entry.savedAt) : '' };
 }
 
-/** This browser's version of a saved page, lifted as the saved one is; null for a page this browser does not have. */
+/** This browser's version of a saved page, lifted as the saved one is; null for a page this browser does not have, undefined for one that could not be read. */
 async function minePage(of) {
   const entry = siteState.siteDraft?.pages.find((p) => p.id === of.id);
   if (!entry) return null;
-  const doc = of.id === pageState.pageId ? $state.snapshot(pageState.store.data) : await pageState.readPageDraft(entry);
-  return liftPageFile(structuredClone(doc), siteState.siteStore.data);
+  const doc = of.id === pageState.pageId ? $state.snapshot(pageState.store.data) : await pageState.readPageDraft(entry).catch(() => undefined);
+  return doc && liftPageFile(structuredClone(doc), siteState.siteStore.data);
 }
 
 /** Counts the looks asked for, so only the last one asked starts. */
@@ -528,7 +537,7 @@ async function lookAt(name, { phone = false, both = false } = {}) {
   const turns = previewState.lookTurns;
   const of = partOfName(name);
   const saved = await savedPage(name);
-  const mine = both && of.kind === 'page' && of.id !== pageState.pageId ? await minePage(of) : null;
+  const mine = both && of.kind === 'page' && of.id !== pageState.pageId ? (await minePage(of)) ?? null : null;
   if (asked !== lookAsked || turns !== previewState.lookTurns) return;
   if (!saved) {
     shellState.setStatus(ta('saved.readFailed'), 'error');
@@ -548,6 +557,7 @@ async function changesOf(name) {
   const saved = await savedPage(name);
   if (!saved?.page) return null;
   const mine = await minePage(of);
+  if (mine === undefined) return null;
   if (!mine) return { fresh: true, lines: [] };
   return { fresh: false, lines: pageDiff(saved.page, mine) };
 }

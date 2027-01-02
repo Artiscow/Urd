@@ -2,6 +2,30 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.133): content that could not be read, redirects, CSV and the menu
+
+In the admin, with the browser's developer tools open on «Network»:
+
+- [ ] Open a page while the network is off: the page you were on stays in the canvas, and a line says that the other could not be read. Turn the network on and press «Try again»: it opens with its content
+- [ ] Block the file of one page in `/content/pages/` and load the admin with that page in the address: another page opens, and the line with «Try again» stands. Unblock the file and press it: the page opens
+- [ ] Slow the network down, load the admin, and press Publish before the collections are in: no collection is gone afterwards
+- [ ] With the network slow, open another page: the page you were on stands until it is covered, and the other one comes in its place. Change a block there, go back to the first page and undo: the changed page opens, with the block as it was
+- [ ] Block `/plugins/plugins.json` and load the admin again: «Plugins» says that the list could not be read, and nothing waits to be published
+- [ ] Block the file of one collection in `/content/samlinger/` and load the admin again: «Collections» says that they could not be read, and nothing waits to be published
+
+In the admin, with the network as usual:
+
+- [ ] Turn and flip a picture on a story and give it a look, export the collection as CSV and import the same file: nothing has changed
+- [ ] In Redirects, send `/old/bestå` to the front page: it is taken, and shown with its å. Publish, and the old address leads to the front page
+- [ ] Send a folder with a * to another address, where a page stands at the folder's own address: the redirect is marked, and says which page it hides
+- [ ] Put a page in a submenu of a submenu and delete the page: the item is gone, and the menu's other items stand as they were. Undo brings it back
+- [ ] Delete a published page and send its visitors to the front page, then make a page with the same name and publish: the new page opens at its address
+- [ ] Give a video block a YouTube link with `t=90`: the film starts a minute and a half in
+
+On the page itself:
+
+- [ ] A collection as cards on a site in English has its dates as «19 Jul 2026», and on a site in Norwegian as «19. jul 2026»
+
 ### Test batch (0.7.0.132): the canvas's drags and keys, a phone design of its own, and the device's theme
 
 In the admin, on a page with several blocks:

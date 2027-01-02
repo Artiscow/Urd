@@ -86,7 +86,8 @@
       const out = {};
       for (const path of paths) {
         try {
-          out[path] = await (await fetch(path, { cache: 'no-store' })).text();
+          const res = await fetch(path, { cache: 'no-store' });
+          out[path] = res.ok ? await res.text() : null;
         } catch {
           out[path] = null;
         }

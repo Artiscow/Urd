@@ -80,7 +80,7 @@ test('each document the canvas or the live phone is asked for is a round of cove
   assert.match(preview, /coverCanvas\(\);\s*iframeEl\.contentWindow\.location\.reload\(\);/, 'a canvas loaded again is covered again');
   const stage = editorFile('shell/PreviewStage.svelte');
   assert.match(stage, /\$effect\.pre\(\(\) => \{\s*void src;\s*untrack\(\(\) => ed\.coverCanvas\(\)\);\s*\}\);/, 'another page asked for is a new round, covered before the frame loads it');
-  assert.match(stage, /<CanvasCover covered=\{ed\.canvasCovered\} step=\{ed\.canvasStep\} look=\{ed\.canvasCover\} \/>/);
+  assert.match(stage, /<CanvasCover covered=\{ed\.canvasCovered \|\| ed\.pageAwaited\} step=\{ed\.pageAwaited \? 0 : ed\.canvasStep\} look=\{ed\.canvasCover\} \/>/);
   const phone = editorFile('shell/LivePhone.svelte');
   assert.match(phone, /if \(first\) post\(\{ type: 'urd-startup-done', round \}\);/);
   assert.match(phone, /msg\?\.type === 'urd-shown' && msg\.round === round\) \{\s*clearTimeout\(coverTimer\);\s*shown = true;/);

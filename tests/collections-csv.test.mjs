@@ -6,6 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { engineImport } from './_engine.mjs';
 
 const {
@@ -262,4 +263,28 @@ test('a row keeps the number the spreadsheet gives it past an empty line, and a 
   assert.equal(csvCell(gone[0], 'href', PAGES), 'page:borte#priser');
   const result = plan(gone, entriesToCsv(gone, PAGES, { kind: 'news' }), 'news', {}, PAGES);
   assert.equal(result.counts.same, 1);
+});
+
+test('every setting of a picture goes out and comes back, each held to the schema\'s own bounds', () => {
+  const { properties } = JSON.parse(readFileSync(new URL('../schema/collection.schema.json', import.meta.url), 'utf8')).properties.entries.items.properties.imageStyle;
+  /** The values a setting takes at its ends, and one it does not take. */
+  const ends = (rule) => {
+    if (rule.enum) return [rule.enum, 'none'];
+    if (rule.type === 'boolean') return [[true, false], 'yes'];
+    if (rule.type === 'number') return [[rule.minimum, rule.maximum], rule.maximum + 1];
+    if (rule.pattern) return [['accent', '#1a2b3c'], 'url(x)'];
+    const inner = Object.entries(rule.properties).map(([key, one]) => [key, ends(one)]);
+    return [[0, 1].map((i) => Object.fromEntries(inner.map(([key, [good]]) => [key, good[i]]))), Object.fromEntries(inner.map(([key, [, bad]]) => [key, bad]))];
+  };
+  const read = (imageStyle) => readCsv(entriesToCsv([{ id: 'kake', title: 'Kake', price: 1, imageStyle }], [], { kind: 'products' }), 'products').rows[0];
+  for (const [key, rule] of Object.entries(properties)) {
+    const [good, bad] = ends(rule);
+    for (const value of good) {
+      assert.equal(read({ [key]: value }).problem, null, `${key}: ${JSON.stringify(value)}`);
+      assert.deepEqual(read({ [key]: value }).set.imageStyle, { [key]: value });
+    }
+    assert.equal(read({ [key]: bad }).problem?.key, 'style', `${key}: ${JSON.stringify(bad)}`);
+  }
+  assert.equal(read({ overlay: { strength: 0.5 } }).problem?.key, 'style', 'an overlay without its colour');
+  assert.equal(read({ toString: 1 }).problem?.key, 'style');
 });

@@ -256,10 +256,10 @@ test('a plugin copy\'s own height goes into the open page\'s draft and its basel
 test('a page switch writes the page left before the next page is read', () => {
   const page = editorFile('state/page.svelte.js');
   assert.match(page, /import \{[^}]*\bflushDrafts\b[^}]*\} from '\.\.\/lib\/draftStore\.js';/);
-  const select = page.split('async function selectPage(id, { keepHistory = false } = {}) {')[1].split('\n}\n')[0];
+  const select = page.split('async function selectPage(id, { keepHistory = false, tried = [] } = {}) {')[1].split('\n}\n')[0];
   assert.match(select, /^\s*(?:\/\/[^\n]*\n\s*)*flushDrafts\(\);/, 'the first thing it does');
   const flushed = select.indexOf('flushDrafts();');
-  for (const step of ['pageId = id;', 'held.get(', 'fetch(', 'createDraftStore(']) {
+  for (const step of ['pageId = id;', 'readPageFile(', 'createDraftStore(']) {
     assert.ok(select.indexOf(step) > flushed, `before ${step}`);
   }
 });
@@ -282,10 +282,10 @@ test('a collection or template not yet published is held to the baseline null, n
     'state/templates.svelte.js urd-draft-template- null',
     'state/templates.svelte.js urd-draft-template- published',
   ]);
-  // As the editor opens: the published file, or null where none could be read.
+  // As the editor opens: the published file, or null where the site has none.
   for (const [file, kind] of [['state/collections.svelte.js', 'collection'], ['state/templates.svelte.js', 'template']]) {
     const source = editorFile(file);
-    assert.match(source, /const files = await Promise\.all\(\w+\.map\(\(id\) => fetch\([^)]*\)\.then\(\(res\) => res\.json\(\)\)\.catch\(\(\) => null\)\)\);\s*for \(const \[i, id\] of \w+\.entries\(\)\) \{\s*const published = files\[i\];/, `${kind}: read as published or null`);
+    assert.match(source, /const files = await Promise\.all\(\w+\.map\(\(id\) => readSiteFileSurely\([^)]*\)\)\);[\s\S]*?\n  for \(const \[i, id\] of \w+\.entries\(\)\) \{\s*const published = files\[i\];/, `${kind}: read as published or null`);
   }
   // An undone deletion: the published state, or null.
   assert.match(editorFile('state/history.svelte.js'), /const baseline = collectionsState\.publishedCollections\[id\] \?\? null;/);

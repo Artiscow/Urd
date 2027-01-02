@@ -5,6 +5,7 @@
 
 import { resolveLink } from './nav-model.js';
 import { svgProblem, svgDataText } from './imageTools.js';
+import { PICTURE_BOUNDS, PICTURE_LOOKS } from './picture.js';
 
 /** The columns of a products collection, in export order. */
 const PRODUCT_COLUMNS = ['id', 'title', 'text', 'image', 'imageAlt', 'imageStyle', 'price', 'memberPrice', 'badge', 'sizes', 'colors', 'colorImages',
@@ -29,18 +30,36 @@ const NO = new Set(['no', 'n', 'false', '0', 'nei', 'usant', 'hayır', 'hayir'])
 /** The rel words a link may carry (the schema's list). */
 const REL_WORDS = ['nofollow', 'sponsored'];
 
-/** The fields of an image style and the values each takes (the schema's imageStyle). */
+const oneOf = (...values) => (v) => values.includes(v);
+const between = (min, max) => (v) => typeof v === 'number' && v >= min && v <= max;
+const within = (name) => between(PICTURE_BOUNDS[name].min, PICTURE_BOUNDS[name].max);
+/** A colour of the site by its name, or a hex colour. */
+const isColour = (v) => typeof v === 'string' && /^(?:[a-z][a-z0-9-]*|#[0-9a-fA-F]{3}|#[0-9a-fA-F]{6})$/.test(v);
+/** An object whose fields are all known and read, those of `must` among them. */
+const shaped = (fields, must = []) => (v) => Boolean(v) && typeof v === 'object' && !Array.isArray(v)
+  && must.every((key) => key in v) && Object.entries(v).every(([key, one]) => Object.hasOwn(fields, key) && fields[key](one));
+
+/** The fields of an image style and what each takes (the schema's imageStyle). */
 const STYLE_FIELDS = {
-  fit: ['cover', 'contain'],
-  radius: ['sm', 'md'],
-  shape: ['wide', 'square', 'portrait', 'circle'],
-  zoom: [1, 3],
-  x: [0, 1],
-  y: [0, 1],
-  brightness: [0, 2],
-  contrast: [0, 2],
-  saturate: [0, 2],
+  fit: oneOf('cover', 'contain'),
+  radius: oneOf('sm', 'md'),
+  shape: oneOf('wide', 'square', 'portrait', 'circle'),
+  zoom: within('zoom'),
+  x: between(0, 1),
+  y: between(0, 1),
+  brightness: within('brightness'),
+  contrast: within('contrast'),
+  saturate: within('saturate'),
+  rotate: oneOf(0, 90, 180, 270),
+  flipX: oneOf(true, false),
+  flipY: oneOf(true, false),
+  straighten: within('straighten'),
+  look: oneOf(...PICTURE_LOOKS),
+  blur: within('blur'),
+  duotone: shaped({ dark: isColour, light: isColour }),
+  overlay: shaped({ color: isColour, strength: between(0, 1) }, ['color']),
 };
+const isStyle = shaped(STYLE_FIELDS);
 
 const ID_RE = /^[a-z0-9][a-z0-9-]*$/;
 
@@ -238,21 +257,12 @@ function pictureProblem(value) {
 
 /** An image style cell: compact JSON whose fields and values are the ones the image editor sets; null when it is not. */
 function readStyle(raw) {
-  let value;
-  try { value = JSON.parse(raw); } catch { return null; }
-  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
-  const style = {};
-  for (const [key, v] of Object.entries(value)) {
-    const rule = STYLE_FIELDS[key];
-    if (!rule) return null;
-    if (typeof rule[0] === 'string') {
-      if (!rule.includes(v)) return null;
-    } else if (typeof v !== 'number' || v < rule[0] || v > rule[1]) {
-      return null;
-    }
-    style[key] = v;
+  try {
+    const style = JSON.parse(raw);
+    return isStyle(style) ? style : null;
+  } catch {
+    return null;
   }
-  return style;
 }
 
 /**

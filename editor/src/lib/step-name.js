@@ -4,6 +4,7 @@
  */
 import { blockWords, sectionWords } from '$engine/anchor-model.js';
 import { stepKind, stepPage } from './history-model.js';
+import { readableFrom } from './redirects-model.js';
 
 /**
  * @typedef {{ act: string, of?: string, name?: string, cut?: boolean, type?: string, n?: number, to?: string, part?: string, setting?: string, settingKey?: string, at?: { blocks?: string[], section?: string } }} StepName
@@ -240,7 +241,7 @@ export function stepName(step, before, after) {
   if (kind === 'plugins') return pluginStep(before.plugins, after.plugins);
   if (kind === 'redirects') {
     const rules = (redirects) => new Map((redirects.rules ?? []).map((rule) => [rule.from, rule]));
-    return listStep('redirect', rules(before.redirects), rules(after.redirects), (rule) => rule.from);
+    return listStep('redirect', rules(before.redirects), rules(after.redirects), (rule) => readableFrom(rule.from));
   }
   if (kind.endsWith('Section')) return sectionStep(kind, step, before.page, after.page);
   return pageStep(kind, step, before.page, after.page, after.site.pages ?? []);

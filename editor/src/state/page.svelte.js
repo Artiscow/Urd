@@ -29,6 +29,7 @@ import { readCart, writeCart, cartAdd, itemKey, pageWithCheckout } from '$engine
 import { dropDraft, createDraftStore, flushDrafts } from '../lib/draftStore.js';
 import { layoutKey, layoutKeys, uncheckedSections, seeSections } from '../lib/phone-check.js';
 import { createHeld } from '../lib/held-publish.js';
+import { readSiteFileSurely } from '../lib/site-file.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -1607,6 +1608,15 @@ let pageLoading = null;
 /** Which opening of a page is the newest, and whether its content is still on its way to the store. */
 let openings = 0;
 let pageOpening = false;
+/** The page being opened, by id. */
+let goingTo = null;
+/** Whether a page asked for has been waited for so long that the canvas is covered meanwhile, and how long that is, in ms. */
+let pageAwaited = $state(false);
+let awaitedTimer = null;
+const AWAITED_AFTER = 250;
+
+/** The page the admin is on its way to, or stands on. */
+const goesTo = () => (pageOpening ? goingTo : pageId);
 
 /** Empty page for newly created pages (must validate against the page schema). */
 function blankPage(entry) {
@@ -1635,26 +1645,85 @@ function keepAddress() {
   } catch { /* an address that cannot be written leaves the reload on the page the address names */ }
 }
 
-async function selectPage(id, { keepHistory = false } = {}) {
-  // The page left is written before another is read, and the step last made on it named by it; an undo's steps have their names.
+/** The wait before the pages are tried anew, in milliseconds, where none of them could be read. */
+const OPEN_AGAIN = 5000;
+
+/** The page the line says could not be read, by id, and what takes the line away. */
+let unreadable = null;
+
+const isPage = (id) => siteState.siteDraft.pages.some((p) => p.id === id);
+
+/** Says that a page could not be read; `again`: the line has a button that opens it. */
+function sayUnreadable(entry, again = false) {
+  const action = again ? { label: ta('update.retry'), run: () => { if (isPage(entry.id)) selectPage(entry.id); } } : null;
+  unreadable = { id: entry.id, leave: shellState.setStatus(ta('status.pageUnreadable', { page: entry.title || entry.id }), 'error', action, { about: 'pageUnreadable', stays: again }) };
+}
+
+/** Whether the store holds this page. */
+const inStore = (id) => Boolean(store) && id === (storePage ?? pageId);
+
+/** The page that stays open where another cannot be read; false where there is none. */
+const staysOpen = () => Boolean(store) && isPage(storePage);
+
+/**
+ * Opens a page: the one before it stays open until the file is read, and where that fails. With none before it, the first page that can be read opens.
+ * @param {string} id
+ * @param {{keepHistory?: boolean, tried?: string[]}} [options] tried: the pages that could not be read on the way to this one
+ */
+async function selectPage(id, { keepHistory = false, tried = [] } = {}) {
+  // What is changed is written before another page is read, and again as the page is left.
   flushDrafts();
-  if (!keepHistory) historyState.nameTop();
-  pageId = id;
+  const leave = () => {
+    flushDrafts();
+    // The step last made on the page left is named by it; an undo's steps have their names.
+    if (!keepHistory) historyState.nameTop();
+    pageId = id;
+    keepAddress();
+  };
   const own = ++openings;
   pageOpening = true;
-  keepAddress();
+  goingTo = id;
+  /** The page asked for is not coming: the one before it stays. */
+  const stay = () => {
+    pageOpening = false;
+    pageAwaited = false;
+    historyState.updateDirty();
+  };
+  if (!staysOpen()) leave();
+  clearTimeout(awaitedTimer);
+  awaitedTimer = setTimeout(() => { if (own === openings && pageOpening) pageAwaited = true; }, AWAITED_AFTER);
   pageLoading = (async () => {
-    const entry = pageEntry();
+    const entry = siteState.siteDraft.pages.find((p) => p.id === id);
     // A page not yet on the server answers 404 or with HTML, so a blank page is the baseline, and a stored draft wins.
     const committed = held.has(entry.file);
-    let published = held.get(entry.file);
-    if (!committed) {
-      try {
-        const res = await fetch(`/${entry.file}`);
-        // An older page file is lifted to the current format before editing, and so is a stored draft below.
-        if (res.ok) published = liftPageFile(await res.json(), siteState.siteStore.data);
-      } catch { /* new, unpublished page */ }
+    const wanted = () => own === openings;
+    // A file is read again after a failure only where no page stays open meanwhile.
+    let published = await readPageFile(entry, { wanted, again: !staysOpen() && tried.length < 2 });
+    // A page was asked for meanwhile: the newest opening fills the store.
+    if (!wanted()) return;
+    // Deleted while it was read.
+    if (!isPage(id)) {
+      if (staysOpen()) stay();
+      else await selectPage(siteState.siteDraft.pages[0].id, { keepHistory });
+      return;
     }
+    if (published === undefined) {
+      // The line names the page that was asked for, whichever opens in its place.
+      if (!tried.length) sayUnreadable(entry, true);
+      if (staysOpen()) {
+        stay();
+        return;
+      }
+      const { pages } = siteState.siteDraft;
+      const failed = [...tried, id];
+      const next = [pages.find((p) => p.path === '/'), ...pages].find((p) => p && !failed.includes(p.id));
+      if (!next) await new Promise((done) => setTimeout(done, OPEN_AGAIN));
+      if (!wanted()) return;
+      if (next) await selectPage(next.id, { keepHistory, tried: failed });
+      else await selectPage(isPage(failed[0]) ? failed[0] : pages[0].id, { keepHistory });
+      return;
+    }
+    if (pageId !== id) leave();
     if (published) {
       // The page is out on the server, so its wait for the deploy is done.
       pendingPublished.delete(id);
@@ -1662,8 +1731,6 @@ async function selectPage(id, { keepHistory = false } = {}) {
     } else {
       published = blankPage(entry);
     }
-    // A page was asked for meanwhile: the newest opening fills the store.
-    if (own !== openings) return;
     store = createDraftStore(`urd-draft-${id}`, () => published, shellState.draftSaveError);
     updaterState.pageOpens();
     // A draft of a later schemaVersion than the engine's can neither be edited nor published safely, so it is discarded for the published page.
@@ -1679,6 +1746,11 @@ async function selectPage(id, { keepHistory = false } = {}) {
     if (!phoneBases()[id] || !store.hasDraft()) phoneChecked(id, published.sections);
     storePage = id;
     pageOpening = false;
+    pageAwaited = false;
+    if (unreadable?.id === id) {
+      unreadable.leave();
+      unreadable = null;
+    }
     // The undo history lasts across pages; without keepHistory only the coalesce key is cleared, so the next change gets a step of its own.
     if (!keepHistory) historyState.lastHistoryKey = null;
     activeSectionId = null;
@@ -1691,41 +1763,59 @@ async function selectPage(id, { keepHistory = false } = {}) {
   // The iframe follows pageId, and the draft goes to it as the engine reports ready (urd-ready), never on the iframe's load.
 }
 
-/** Another page's current data: draft, else published, else blank. */
-async function readPageDraft(entry) {
-  const raw = localStorage.getItem(`urd-draft-${entry.id}`);
-  if (raw) {
-    try { return JSON.parse(raw); } catch { /* corrupt: fetched again */ }
+/** A page's stored draft, or null without one that can be read. */
+function storedDraft(id) {
+  try {
+    return JSON.parse(localStorage.getItem(`urd-draft-${id}`));
+  } catch {
+    return null;
   }
-  return readPagePublished(entry);
+}
+
+/** Another page's current data: draft, else published, else blank; rejects where its file could not be read. */
+const readPageDraft = async (entry) => storedDraft(entry.id) ?? readPagePublished(entry);
+
+/** Another page's current data as readPageDraft gives it, for what changes or copies it: null where it could not be read, which the status line says. */
+async function readPageToUse(entry) {
+  try {
+    return await readPageDraft(entry);
+  } catch {
+    sayUnreadable(entry);
+    return null;
+  }
 }
 
 /** Takes away the stored draft of a page that is not open where it is the page as the site has it, so it does not wait to be published. */
 async function settleDraft(id) {
   const entry = siteState.siteDraft.pages.find((p) => p.id === id);
   if (!entry) return;
-  const read = await readPagePublished(entry);
+  const read = await readPagePublished(entry).catch(() => null);
   // A publish that landed meanwhile holds the file as it went.
   const published = held.has(entry.file) ? held.get(entry.file) : read;
   // A change that waits to be written is part of the draft.
   flushDrafts();
-  if (id === pageId || localStorage.getItem(`urd-draft-${id}`) !== JSON.stringify(published)) return;
+  if (id === goesTo() || localStorage.getItem(`urd-draft-${id}`) !== JSON.stringify(published)) return;
   dropDraft(`urd-draft-${id}`);
   historyState.updateDirty();
 }
 
-/** A page's file as the site has it: the one a publish holds, else the published one; null where there is none to read. */
-async function readPageFile(entry) {
+/** A page's file as the site has it, or as a publish holds it, in the current format: null where there is none, undefined where it could not be read. */
+async function readPageFile(entry, { wanted = undefined, again = true } = {}) {
   if (held.has(entry.file)) return held.get(entry.file);
+  const file = await readSiteFileSurely(`/${entry.file}`, { wanted, ...(again ? {} : { waits: [] }) });
   try {
-    const res = await fetch(`/${entry.file}`);
-    if (res.ok) return liftPageFile(await res.json(), siteState.siteStore.data);
-  } catch { /* unpublished page without a draft */ }
-  return null;
+    return file ? liftPageFile(file, siteState.siteStore.data) : file;
+  } catch {
+    return undefined;
+  }
 }
 
-/** Another page as the site has it, else blank. */
-const readPagePublished = async (entry) => (await readPageFile(entry)) ?? blankPage(entry);
+/** Another page as the site has it, else blank; rejects where its file could not be read. */
+async function readPagePublished(entry) {
+  const file = await readPageFile(entry);
+  if (file === undefined) throw new Error(`Urd: ${entry.file} could not be read`);
+  return file ?? blankPage(entry);
+}
 
 /**
  * «Test the payment»: the checkout page in a new tab as the draft view (`?draft=1`); an empty basket gets the first published product with a price.
@@ -1772,7 +1862,7 @@ async function pageWith(type) {
   const entries = siteState.siteDraft.pages ?? [];
   const here = entries.find((p) => p.id === pageId);
   for (const entry of [here, ...entries.filter((p) => p !== here)].filter(Boolean)) {
-    const page = entry.id === pageId ? store?.data : await readPageDraft(entry);
+    const page = entry.id === pageId ? store?.data : await readPageDraft(entry).catch(() => null);
     const section = (page?.sections ?? []).find((s) => (s.blocks ?? []).some((b) => b.type === type));
     if (section) return { entry, section };
   }
@@ -1805,12 +1895,27 @@ async function openPageWith(type) {
 /** The page a basket leads to where none is chosen: the first shown page with a checkout, or null. */
 const checkoutPage = () => pageWithCheckout(siteState.siteDraft.pages, (entry) => (entry.id === pageId ? store?.data : readPageDraft(entry)));
 
-/** Changes another page's draft (creates a draft from published as needed). */
-async function patchPageDraft(entry, fn) {
-  const page = await readPageDraft(entry);
+/**
+ * Changes another page's draft (creates a draft from published as needed), `first` run just before; false where the page could not be read.
+ */
+async function patchPageDraft(entry, fn, first = undefined) {
+  const read = await readPageToUse(entry);
+  if (!read) return false;
+  first?.();
+  // The page was opened while it was read: the store is the page.
+  if (inStore(entry.id)) {
+    fn(store.data);
+    store.save();
+    historyState.updateDirty();
+    if (entry.id === pageId) previewState.bridge?.sendPage(pageId, store.data);
+    return true;
+  }
+  // A draft written while the page was read is the page.
+  const page = storedDraft(entry.id) ?? read;
   fn(page);
   shellState.writeDraftKey(`urd-draft-${entry.id}`, JSON.stringify(page));
   historyState.updateDirty();
+  return true;
 }
 
 /** + Add images to a selected gallery block: the whole batch in ONE undo step. */
@@ -2073,12 +2178,16 @@ export const pageState = {
   get pageLoading() { return pageLoading; },
   /** Whether a page is being opened, whose content is not in the store yet. */
   get pageOpening() { return pageOpening; },
+  get goingTo() { return goesTo(); },
+  get pageAwaited() { return pageAwaited; },
   set pageLoading(v) { pageLoading = v; },
   blankPage,
   selectPage,
+  inStore,
   settleDraft,
   keepAddress,
   readPageDraft,
+  readPageToUse,
   readPageFile,
   readPagePublished,
   checkoutPage,

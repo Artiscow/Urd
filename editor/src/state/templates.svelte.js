@@ -3,6 +3,7 @@
  * The other parts reach it through the handle below.
  */
 import { createDraftStore, dropDraft } from '../lib/draftStore.js';
+import { readSiteFileSurely } from '../lib/site-file.js';
 import { TEMPLATE_SCHEMA_VERSION, TEMPLATE_KINDS, templateId } from '$engine/templates-model.js';
 import { ta } from '$engine/i18n.js';
 import { historyState } from './history.svelte.js';
@@ -18,20 +19,38 @@ let templateStores = {};
 /** Published baseline per template id (null = never published): used when undo recreates a deleted template's store. */
 let publishedTemplates = {};
 
+/** True when the template list or a template could not be read as the editor opened: none is saved, deleted or published until a reload. */
+let templatesUnavailable = false;
+
 /** True only once initTemplates has filled ALL stores; snapshot() includes templates only then. */
 let templatesReady = false;
 
 let templateIds = $state([]);
 
+/** The templates kept out of saving and publishing, with what the browser holds of them left as it is. */
+function templatesOut() {
+  templatesUnavailable = true;
+  shellState.setStatus(ta('status.templatesUnreadable'), 'error');
+}
+
 async function initTemplates() {
-  let index = { version: 1, maler: [] };
-  try {
-    index = await (await fetch('/content/maler.json')).json();
-  } catch { /* no index is perfectly fine */ }
-  templatesIndexStore = createDraftStore('urd-draft-templates', () => index, shellState.draftSaveError, 'urd-draft-maler');
-  templateIds = [...(templatesIndexStore.data.maler ?? [])];
+  // No index is perfectly fine; one that could not be read is not.
+  const read = await readSiteFileSurely('/content/maler.json');
+  if (read === undefined) {
+    templatesOut();
+    return;
+  }
+  const index = read ?? { version: 1, maler: [] };
+  const indexStore = createDraftStore('urd-draft-templates', () => index, shellState.draftSaveError, 'urd-draft-maler');
+  const ids = [...(indexStore.data.maler ?? [])];
   // The templates' files are read together; a new, unpublished template has none.
-  const files = await Promise.all(templateIds.map((id) => fetch(`/content/maler/${id}.json`).then((res) => res.json()).catch(() => null)));
+  const files = await Promise.all(ids.map((id) => readSiteFileSurely(`/content/maler/${id}.json`)));
+  if (files.includes(undefined)) {
+    templatesOut();
+    return;
+  }
+  templatesIndexStore = indexStore;
+  templateIds = ids;
   for (const [i, id] of templateIds.entries()) {
     const published = files[i];
     publishedTemplates[id] = published;
@@ -62,7 +81,12 @@ function handleSaveTemplate(msg) {
 
 /** Shared template saving: name it, slug to id, save as a draft. */
 async function saveTemplate(kind, payload) {
-  if (!payload || !templatesIndexStore) return;
+  if (!payload) return;
+  if (!templatesIndexStore) {
+    // Before the list is read there is nothing to say yet.
+    if (templatesUnavailable) shellState.setStatus(ta('status.templatesUnreadable'), 'error');
+    return;
+  }
   const name = (await shellState.askPrompt({
     title: ta('canvas.templateNamePrompt'),
     placeholder: ta('ph.templateName'),

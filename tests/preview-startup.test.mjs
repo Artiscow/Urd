@@ -46,7 +46,7 @@ test('the editor asks for the sign-in first, and reads the page, the plugins, th
   assert.match(init, /await Promise\.all\(\[\s*pageState\.selectPage\([^\n]*\),\s*pluginsState\.initPlugins\(\),\s*collectionsState\.initCollections\(\),\s*templatesState\.initTemplates\(\),\s*redirectsState\.initRedirects\(\),\s*\]\);\s*\/\/[^\n]*\n\s*await historyState\.loadKept\(\);\s*otherTabsState\.begin\(\);\s*await signedIn;/, 'the kept history is taken up once every store is built, and what another tab writes after it');
   assert.doesNotMatch(init, /await checkAuth\(\)/);
   for (const [file, folder] of [['state/collections.svelte.js', 'samlinger'], ['state/templates.svelte.js', 'maler']]) {
-    assert.match(editorFile(file), new RegExp(`const files = await Promise\\.all\\(\\w+\\.map\\(\\(id\\) => fetch\\(\`/content/${folder}/\\$\\{id\\}\\.json\`\\)`), `${file}: the files are read together`);
+    assert.match(editorFile(file), new RegExp(`const files = await Promise\\.all\\(\\w+\\.map\\(\\(id\\) => readSiteFileSurely\\(\`/content/${folder}/\\$\\{id\\}\\.json\`\\)`), `${file}: the files are read together`);
   }
 });
 

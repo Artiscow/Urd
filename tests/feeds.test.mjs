@@ -96,3 +96,8 @@ test('buildSitemapXml: a hidden page is left out, as one hidden from search engi
   assert.ok(!locs.some((loc) => new URL(loc).pathname.startsWith('/kaker')));
   assert.ok(locs.some((loc) => loc === 'https://urd.example/shop'));
 });
+
+test('escapeXml: a character XML does not allow is left out, and a whole emoji stays', () => {
+  assert.equal(escapeXml('a\u0008b\u000Bc\uFFFEd\uD800e'), 'abcde');
+  assert.equal(escapeXml('line\n\ttab \u{1F382}'), 'line\n\ttab \u{1F382}');
+});

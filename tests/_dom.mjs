@@ -63,6 +63,8 @@ export class StubElement {
     this.append(...children);
   }
 
+  removeAttribute(name) { delete this.attributes[name]; }
+
   setAttribute(name, value) { this.attributes[name] = String(value); }
 
   getAttribute(name) { return this.attributes[name] ?? null; }

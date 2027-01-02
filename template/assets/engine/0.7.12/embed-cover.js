@@ -191,6 +191,12 @@ export function coverFrame(host, { src, makeFrame, kind = 'video', image, imageS
   return cover;
 }
 
+/** Where in a film a YouTube link starts it, in seconds: «90», «90s» or «1h2m3s»; 0 for none. */
+function startSeconds(text) {
+  const [, hours, minutes, seconds] = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(text) ?? [];
+  return (Number(hours ?? 0) * 60 + Number(minutes ?? 0)) * 60 + Number(seconds ?? 0);
+}
+
 /** Returns the embed URL for a known video service, otherwise null; an address typed without its «https://» is read as one with it. */
 export function embedUrl(raw) {
   const text = String(raw ?? '').trim();
@@ -203,20 +209,18 @@ export function embedUrl(raw) {
   const host = url.hostname.replace(/^www\./, '');
 
   // YouTube ids are alphanumeric with hyphens/underscores; anything else (including extra path segments) is rejected.
-  const ytId = (id) => (/^[\w-]{5,}$/.test(id ?? '') ? id : null);
+  const youtube = (id) => {
+    if (!/^[\w-]{5,}$/.test(id ?? '')) return null;
+    const start = startSeconds(url.searchParams.get('start') ?? url.searchParams.get('t') ?? '');
+    return `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}${start ? `?start=${start}` : ''}`;
+  };
+  const path = url.pathname.replace(/\/$/, '');
 
   if (host === 'youtube.com' || host === 'm.youtube.com' || host === 'youtube-nocookie.com') {
-    const id = ytId(url.pathname.startsWith('/embed/')
-      ? url.pathname.slice('/embed/'.length)
-      : url.pathname.startsWith('/shorts/')
-        ? url.pathname.slice('/shorts/'.length)
-        : url.searchParams.get('v'));
-    return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : null;
+    const named = /^\/(?:embed|shorts|live)\/(.*)$/.exec(path);
+    return youtube(named ? named[1] : url.searchParams.get('v'));
   }
-  if (host === 'youtu.be') {
-    const id = ytId(url.pathname.slice(1));
-    return id ? `https://www.youtube-nocookie.com/embed/${encodeURIComponent(id)}` : null;
-  }
+  if (host === 'youtu.be') return youtube(path.slice(1));
   if (host === 'vimeo.com') {
     // Private links have the form vimeo.com/<id>/<hash>; the hash must be passed as ?h= for the player to accept the video.
     const [id, hash] = url.pathname.split('/').filter(Boolean);

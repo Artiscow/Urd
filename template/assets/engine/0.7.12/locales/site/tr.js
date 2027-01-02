@@ -191,6 +191,7 @@ export default {
     'gallery.imageN': 'Görsel {n}',
     'gallery.pause': 'Slayt gösterisini duraklat',
     'gallery.play': 'Slayt gösterisini oynat',
+    'collection.date': '{d} {m} {y}',
     'collection.noDate': 'Tarih yok',
     'ribbon.pause': 'Şeridi duraklat',
     'ribbon.play': 'Şeridi oynat',

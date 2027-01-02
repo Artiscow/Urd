@@ -75,3 +75,19 @@ test('videoPlayback: a film starts by itself only when it is muted, and never un
   assert.deepEqual(videoPlayback({ autoplay: 'yes', muted: 'yes', loop: 1 }), { loop: false, muted: false, autoplay: false });
   assert.deepEqual(videoPlayback(undefined), { loop: false, muted: false, autoplay: false });
 });
+
+test('a YouTube link to a broadcast, one with a slash at its end, and one that starts later in the film', () => {
+  const film = 'https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ';
+  for (const [raw, start] of [
+    ['https://www.youtube.com/live/dQw4w9WgXcQ?si=abc', 0],
+    ['https://youtu.be/dQw4w9WgXcQ/', 0],
+    ['https://www.youtube.com/shorts/dQw4w9WgXcQ/', 0],
+    ['https://youtu.be/dQw4w9WgXcQ?si=abc&t=90', 90],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=90s', 90],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1h2m3s', 3723],
+    ['https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=2m', 120],
+    ['https://www.youtube.com/embed/dQw4w9WgXcQ?start=15', 15],
+    ['https://youtu.be/dQw4w9WgXcQ?t=soon', 0],
+  ]) assert.equal(embedUrl(raw), start ? `${film}?start=${start}` : film, raw);
+  for (const raw of ['https://www.youtube.com/live/', 'https://www.youtube.com/live/id/ekstra']) assert.equal(embedUrl(raw), null, raw);
+});

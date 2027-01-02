@@ -21,6 +21,23 @@ const SEGMENT = "[A-Za-z0-9._~%!$&'()+,;=@-]+";
 const FROM_RE = new RegExp(`^/(?:${SEGMENT}/)*(?:${SEGMENT}|\\*)?$`);
 const TO_PATH_RE = /^\/\S*$/;
 
+/** An address with its letters outside A to Z (å, ş) written as the web sends them, %C3%A5, in one form whichever way they came. */
+const webForm = (path) => path
+  .replace(/%[89a-f][0-9a-f]/gi, (code) => code.toUpperCase())
+  .replace(/\p{Cs}/gu, '')
+  .replace(/[^\x00-\x7F]+/g, encodeURIComponent);
+
+/** An old address as it is read: the letters outside A to Z as letters, where they are written as the web sends them. */
+export function readableFrom(path) {
+  return String(path ?? '').replace(/(?:%[89A-F][0-9A-F])+/gi, (codes) => {
+    try {
+      return decodeURIComponent(codes);
+    } catch {
+      return codes;
+    }
+  });
+}
+
 /**
  * An old address as a rule holds it: a path from the site's root with no trailing slash, its last segment a * for a whole folder; a pasted address gives its path.
  * @param {unknown} raw
@@ -38,6 +55,7 @@ export function normalizeFrom(raw) {
   }
   if (!path.startsWith('/')) path = `/${path}`;
   if (path.length > 1) path = path.replace(/\/+$/, '') || '/';
+  path = webForm(path);
   return FROM_RE.test(path) ? path : null;
 }
 
@@ -77,19 +95,20 @@ export function kindOf(status) {
   return Number(status) === 302 ? 302 : 301;
 }
 
-/** The path a target leads to on the site, without its query, fragment or trailing slash; null for a web address. */
-function targetPath(to) {
-  if (!String(to).startsWith('/')) return null;
-  const path = String(to).split(/[?#]/)[0];
-  return path.length > 1 ? path.replace(/\/+$/, '') || '/' : path;
-}
+/** A path without the slash at its end. */
+const bare = (path) => (path.length > 1 ? path.replace(/\/+$/, '') || '/' : path);
 
-/** Whether a rule with a * takes this path. */
-function takes(from, path) {
-  if (!from.endsWith('*')) return from === path;
-  const prefix = from.slice(0, -1);
-  return path.startsWith(prefix);
-}
+/** The path a target leads to on the site, without its query or fragment, the slash at its end kept; null for a web address. */
+const targetPath = (to) => (String(to).startsWith('/') ? webForm(String(to).split(/[?#]/)[0]) : null);
+
+/** The longest address a way is followed to, in characters: one that grows at every step never ends. */
+const LONGEST = 2000;
+
+/** Whether a rule takes this path. */
+const takes = (from, path) => (from.endsWith('*') ? path.startsWith(from.slice(0, -1)) : from === path);
+
+/** Whether a rule hides a page: the host serves a page at its address with a slash after it, which the rule for the folder takes too. */
+const hides = (from, page) => takes(from, page) || (page !== '/' && from.endsWith('*') && takes(from, `${page}/`));
 
 /**
  * What is wrong with each rule: an error where it cannot do what it says, a warning where it may not, null where it is sound.
@@ -102,31 +121,43 @@ export function redirectIssues(rules, pages = []) {
   const pagePaths = new Set(shown.map((p) => p.path));
   const firstOf = new Map();
   rules.forEach((rule, i) => {
-    if (!firstOf.has(rule.from)) firstOf.set(rule.from, i);
+    const from = normalizeFrom(rule.from) ?? rule.from;
+    if (!firstOf.has(from)) firstOf.set(from, i);
   });
-  const staticTo = new Map(rules.filter((r) => !String(r.from).endsWith('*')).map((r) => [r.from, r.to]));
+  // The rules publishing writes are the ones that apply, the first for an address.
+  const applied = writable(rules);
+  const staticTo = new Map(applied.filter((r) => !String(r.from).endsWith('*')).map((r) => [r.from, r.to]));
+  const wilds = applied.filter((r) => r.from.endsWith('*'));
+  /** Where a path is sent on, with what a rule's * took in its target, or null where it stays. */
+  const sentTo = (path) => {
+    if (staticTo.has(bare(path))) return targetPath(staticTo.get(bare(path)));
+    const wild = wilds.find((r) => takes(r.from, path));
+    return wild ? targetPath(wild.to.replaceAll('*', path.slice(wild.from.length - 1))) : null;
+  };
+  // A way longer than the list passes a rule twice, so it never ends; a folder's own * stands for what it takes.
   const loops = (rule) => {
-    const seen = new Set([rule.from]);
     let path = targetPath(rule.to);
-    while (path !== null) {
-      if (seen.has(path)) return true;
-      if (!staticTo.has(path)) return false;
-      seen.add(path);
-      path = targetPath(staticTo.get(path));
+    for (let steps = 0; path !== null; steps += 1) {
+      if (bare(path) === rule.from || steps > rules.length || path.length > LONGEST) return true;
+      path = sentTo(path);
     }
     return false;
   };
-  return rules.map((rule, i) => {
-    if (!normalizeFrom(rule.from) || normalizeFrom(rule.from) !== rule.from) return { level: 'error', key: 'badFrom', field: 'from' };
+  return rules.map((held, i) => {
+    const from = normalizeFrom(held.from);
+    // A letter's code is the same address in capitals and in small letters.
+    if (!from || from !== webForm(held.from)) return { level: 'error', key: 'badFrom', field: 'from' };
+    const rule = { ...held, from };
     if (!normalizeTo(rule.to)) return { level: 'error', key: 'badTo', field: 'to' };
     if (isReservedSource(rule.from)) return { level: 'error', key: 'reserved', field: 'from' };
-    const hidden = shown.find((p) => takes(rule.from, p.path));
+    const hidden = shown.find((p) => hides(rule.from, p.path));
     if (hidden) return { level: 'error', key: 'hidesPage', field: 'from', page: hidden.title || hidden.id };
     const wild = rule.from.endsWith('*');
     if (!wild && rule.to.includes('*')) return { level: 'error', key: 'starWithoutStar', field: 'to' };
-    if (!wild && loops(rule)) return { level: 'error', key: 'loop', field: 'to' };
     if (firstOf.get(rule.from) !== i) return { level: 'warn', key: 'duplicate', field: 'from' };
-    const path = targetPath(rule.to);
+    if (loops(rule)) return { level: 'error', key: 'loop', field: 'to' };
+    const target = targetPath(rule.to);
+    const path = target === null ? null : bare(target);
     // A target with a dot in its last segment is taken for a file (a PDF in media/, say), which the list cannot see.
     const file = path !== null && /\.[A-Za-z0-9]+$/.test(path);
     if (path !== null && !wild && !file && !pagePaths.has(path) && !staticTo.has(path)) return { level: 'warn', key: 'notAPage', field: 'to' };

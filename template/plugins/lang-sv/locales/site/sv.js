@@ -31,6 +31,7 @@ export default {
     'gallery.imageN': 'Bild {n}',
     'gallery.pause': 'Pausa bildspelet',
     'gallery.play': 'Spela upp bildspelet',
+    'collection.date': '{d} {m} {y}',
     'collection.noDate': 'Utan datum',
     'ribbon.pause': 'Pausa bandet',
     'ribbon.play': 'Spela upp bandet',

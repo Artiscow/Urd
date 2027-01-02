@@ -26,7 +26,7 @@ const takes = {};
 globalThis.fetch = async (url) => {
   const id = String(url).match(/(\w+)\.json/)[1];
   await new Promise((done) => { setTimeout(done, takes[id] ?? WAIT); });
-  return { ok: true, json: async () => pageFile(id) };
+  return Response.json(pageFile(id));
 };
 
 await import('../editor/src/App.svelte');

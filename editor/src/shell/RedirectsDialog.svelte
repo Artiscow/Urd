@@ -4,7 +4,7 @@
   import { getContext, tick } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
-  import { HOST_LIMITS, REDIRECT_KINDS, normalizeFrom, normalizeTo, redirectIssues, hostLines, kindOf, parseList, rulesFromCsv, rulesToCsv, mergeRules } from '../lib/redirects-model.js';
+  import { HOST_LIMITS, REDIRECT_KINDS, normalizeFrom, normalizeTo, readableFrom, redirectIssues, hostLines, kindOf, parseList, rulesFromCsv, rulesToCsv, mergeRules } from '../lib/redirects-model.js';
   import { pageSpots } from '$engine/anchor-model.js';
   import PlaceField from './PlaceField.svelte';
   import Button from '../lib/kit/Button.svelte';
@@ -212,7 +212,7 @@
             {@const fromBad = typed[`${i}:from`] !== undefined || (issue && issue.field === 'from' && issue.level === 'error')}
             {@const toBad = typed[`${i}:to`] !== undefined || (issue && issue.field === 'to' && issue.level === 'error')}
             <div class="rd-row" role="row">
-              <PlaceField value={typed[`${i}:from`] ?? rule.from} places={fromPlaces} label={ta('redirects.col.from')}
+              <PlaceField value={typed[`${i}:from`] ?? readableFrom(rule.from)} places={fromPlaces} label={ta('redirects.col.from')}
                 invalid={fromBad} warn={issue?.level === 'warn' && issue.field === 'from'}
                 title={typed[`${i}:from`] !== undefined ? ta('redirect.issue.badFrom') : issue?.field === 'from' ? issueText(issue) : ta('tip.redirects.from')}
                 onchange={(text) => setField(i, 'from', text)} onpick={(path) => setField(i, 'from', path)} />

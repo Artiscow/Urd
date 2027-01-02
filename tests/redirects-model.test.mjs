@@ -3,10 +3,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { isAllowedRedirects } from '../template/functions/_lib/guard.js';
 import './_svelte-loader.mjs';
 
 const {
-  normalizeFrom, normalizeTo, isReservedSource, redirectIssues, hostLines, toHostFile, isUrdHostFile,
+  normalizeFrom, normalizeTo, readableFrom, isReservedSource, redirectIssues, hostLines, toHostFile, isUrdHostFile,
   parseHostFile, parseList, rulesToCsv, rulesFromCsv, mergeRules, withRule, withoutFrom, pageMoved, HOST_FILE_HEAD,
 } = await import('../editor/src/lib/redirects-model.js');
 
@@ -169,4 +171,49 @@ test('pageMoved: the rules to the old address follow the page, and a rule from i
   ], 'moved back to its old address: the rule from it goes');
   assert.deepEqual(pageMoved([{ from: '/a', to: '/kaker#priser', status: 301 }, { from: '/b', to: '/kakerboks', status: 301 }], '/kaker', '/bakst'),
     [{ from: '/a', to: '/bakst#priser', status: 301 }, { from: '/b', to: '/kakerboks', status: 301 }], 'a spot on the page follows it; another address that only starts the same does not');
+});
+
+test('an old address with letters outside A to Z is held as the web sends it, and read as it is written', () => {
+  const held = '/om-oss/best%C3%A5';
+  for (const raw of ['/om-oss/bestå', 'https://urd.example/om-oss/bestå/', held, held.toLowerCase()]) assert.equal(normalizeFrom(raw), held, raw);
+  assert.equal(readableFrom(held), '/om-oss/bestå');
+  assert.equal(readableFrom('/a%20b'), '/a%20b', 'a space stays as the address has it');
+  assert.equal(readableFrom('/%C3x'), '/%C3x', 'no letter at all');
+  assert.equal(normalizeFrom(readableFrom(held)), held);
+  const file = toHostFile([{ from: '/bestå', to: '/om-urd', status: 301 }, { from: '/şube/*', to: '/shop', status: 301 }]);
+  assert.match(file, /^\/best%C3%A5 \/om-urd 301$/m);
+  assert.ok(isAllowedRedirects(file), 'the publishing guard takes the file');
+  const from = new RegExp(JSON.parse(readFileSync(new URL('../schema/redirects.schema.json', import.meta.url), 'utf8')).properties.rules.items.properties.from.pattern);
+  assert.match(held, from);
+  assert.equal(parseList('/bestå /om-urd\n').skipped, 0);
+});
+
+test('redirectIssues: a rule for a folder takes the page that stands at the folder\'s own address too', () => {
+  const of = (rules) => redirectIssues(rules.map(([from, to]) => ({ from, to, status: 301 })), pages).map((i) => i?.key ?? 'ok');
+  assert.deepEqual(of([['/kaker/*', '/shop']]), ['hidesPage']);
+  assert.deepEqual(of([['/kaker/*', '/kaker']]), ['hidesPage']);
+  assert.deepEqual(of([['/kake/*', '/kaker']]), ['ok'], 'another folder with a like name');
+  assert.deepEqual(of([['/arkiv/*', '/shop']]), ['ok'], 'a hidden page is no page to hide');
+});
+
+test('redirectIssues: a way that never ends, through a folder\'s rule as through any other', () => {
+  const of = (rules) => redirectIssues(rules.map(([from, to]) => ({ from, to, status: 301 })), pages).map((i) => i?.key ?? 'ok');
+  assert.deepEqual(of([['/blogg/*', '/blogg/arkiv/*']]), ['loop'], 'the target lies in the folder itself');
+  assert.deepEqual(of([['/blogg/*', '/blogg/*/*']]), ['loop'], 'a way that grows');
+  assert.deepEqual(of([['/blogg/*', '/nytt/*'], ['/nytt/*', '/blogg/*']]), ['loop', 'loop']);
+  assert.deepEqual(of([['/a', '/blogg/x'], ['/blogg/*', '/a']]), ['loop', 'loop']);
+  assert.deepEqual(of([['/blogg/*', '/nytt/*'], ['/nytt/gammel', '/shop']]), ['ok', 'ok']);
+  assert.deepEqual(of([['/blogg/*', '/blogg/']]), ['loop'], 'the slash at the end is the folder too');
+  assert.deepEqual(of([['/blogg/*', '/nytt/'], ['/nytt/*', '/blogg/']]), ['loop', 'loop']);
+  assert.deepEqual(of([['/a', '/b/'], ['/b/*', '/a']]), ['loop', 'loop']);
+  assert.deepEqual(of([['/a', '/b/'], ['/b', '/shop/']]), ['ok', 'ok'], 'a fixed address with its slash');
+  assert.deepEqual(of([['/a', '/shop'], ['/b', '/a'], ['/a', '/b']]), ['ok', 'ok', 'duplicate'], 'the first rule for an address is the one that applies');
+});
+
+test('redirectIssues: an address with its codes in small letters is the address in capitals', () => {
+  const of = (rules) => redirectIssues(rules.map(([from, to]) => ({ from, to, status: 301 })), pages).map((i) => i?.key ?? 'ok');
+  assert.deepEqual(of([['/best%c3%a5', '/shop']]), ['ok']);
+  assert.deepEqual(of([['/best%C3%A5', '/shop'], ['/best%c3%a5', '/shop']]), ['ok', 'duplicate']);
+  assert.deepEqual(of([['/best%c3%a5', '/best%C3%A5']]), ['loop']);
+  assert.deepEqual(of([['/a/', '/shop']]), ['badFrom'], 'a slash at the end is none a rule holds');
 });

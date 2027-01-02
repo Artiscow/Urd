@@ -57,7 +57,7 @@ function showStep(step) {
   flashed = null;
   brought = place;
   touchState.restSheet();
-  if (place.pageId !== pageState.pageId) pageState.selectPage(place.pageId);
+  if (place.pageId !== pageState.goingTo) pageState.selectPage(place.pageId);
   previewState.onceReady(place.pageId, () => stand(place));
   return true;
 }

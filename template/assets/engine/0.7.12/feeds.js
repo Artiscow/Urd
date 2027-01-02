@@ -3,9 +3,10 @@
  * Pure string builders.
  */
 
-/** XML entities in text content and attributes. */
+/** XML entities in text content and attributes; a character XML does not allow, which makes the whole file unreadable, is left out. */
 export function escapeXml(text) {
   return String(text ?? '')
+    .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\p{Cs}\uFFFE\uFFFF]/gu, '')
     .replaceAll('&', '&amp;')
     .replaceAll('<', '&lt;')
     .replaceAll('>', '&gt;')

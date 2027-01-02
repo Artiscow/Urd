@@ -2,6 +2,7 @@
  * The plugins: the installed set, the manifests, the discovery of plugins in the repo, the live CSP, and the plugin blocks the preview reports.
  */
 import { createDraftStore } from '../lib/draftStore.js';
+import { readSiteFileSurely } from '../lib/site-file.js';
 import { validateManifest, satisfiesEngine } from '$engine/plugins.js';
 import { ta } from '$engine/i18n.js';
 import { historyState } from './history.svelte.js';
@@ -10,6 +11,9 @@ import { shellState } from './shell.svelte.js';
 
 // plugins.json is a draft until it is published; the preview loads the plugins from the server at boot.
 let pluginsStore = null;
+
+/** True when plugins.json could not be read as the editor opened: no plugin is switched, added or removed until a reload. */
+let pluginsUnavailable = $state(false);
 
 /** Resolves once the plugin list is read; the preview's ready waits on it. */
 let resolvePluginsReady;
@@ -61,10 +65,15 @@ async function loadLiveCsp() {
 
 async function initPlugins() {
   loadLiveCsp();
-  let published = { version: 1, enabled: [] };
-  try {
-    published = await (await fetch('/plugins/plugins.json')).json();
-  } catch { /* no plugin index is perfectly fine */ }
+  // No plugin index is perfectly fine; one that could not be read is not.
+  const read = await readSiteFileSurely('/plugins/plugins.json');
+  if (read === undefined) {
+    pluginsUnavailable = true;
+    shellState.setStatus(ta('status.pluginsUnreadable'), 'error');
+    resolvePluginsReady();
+    return;
+  }
+  const published = read ?? { version: 1, enabled: [] };
   publishedPluginIds = published.enabled ?? [];
   pluginsStore = createDraftStore('urd-draft-plugins', () => published, shellState.draftSaveError);
   syncPluginsView();
@@ -126,6 +135,7 @@ async function loadPluginInfo(id) {
 }
 
 function setPluginEnabled(id, on) {
+  if (!pluginsStore) return;
   historyState.pushHistory('plugins');
   const d = pluginsStore.data;
   d.enabled = (d.enabled ?? []).filter((x) => x !== id);
@@ -145,6 +155,7 @@ function setPluginEnabled(id, on) {
 
 /** Removes the plugin from both lists and marks its folder in plugins/ for the next publish to delete (`remove` in the draft, never written into plugins.json). */
 function removePlugin(id) {
+  if (!pluginsStore) return;
   historyState.pushHistory('plugins');
   const d = pluginsStore.data;
   d.enabled = (d.enabled ?? []).filter((x) => x !== id);
@@ -164,6 +175,7 @@ let pluginSections = $state.raw([]);
 
 /** What the other parts read and write through, and the effects the shell runs once. */
 export const pluginsState = {
+  get pluginsUnavailable() { return pluginsUnavailable; },
   get pluginsStore() { return pluginsStore; },
   set pluginsStore(v) { pluginsStore = v; },
   get resolvePluginsReady() { return resolvePluginsReady; },
