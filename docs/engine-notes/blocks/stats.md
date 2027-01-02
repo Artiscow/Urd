@@ -23,8 +23,7 @@ mark before three digits can be either ("4,800"), so the site's language decides
 it is the decimal mark where that language writes decimals with it. A number that
 starts with 0 has no thousands. Anything else gives null (no animation).
 
-## `statsBlock › render › const fields`
+## `statsBlock › render › ctx.write`
 
-Click-and-type on the value and the label; prefix and suffix live in the panel.
-In the phone view the label is written as the phone's own (PHONE\_WORDS, ADR-0033), and the number, the same fact on every screen, is written on the desktop.
-Each change hands back the fields as they stand on the page, so one typed earlier is never handed back as it was drawn.
+The number and the label are written on the page, and prefix and suffix live in the panel.
+In the phone view the label is written as the phone's own (PHONE\_WORDS, ADR-0033), and the number, the same fact on every screen, changes on the desktop too.

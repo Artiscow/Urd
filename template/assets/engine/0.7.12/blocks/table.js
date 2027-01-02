@@ -45,8 +45,6 @@ export const tableBlock = {
     const host = document.createElement('div');
     host.className = 'urd-table';
     el.appendChild(host);
-    const post = (msg) => window.parent?.postMessage(msg, location.origin);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 
     const rows = normalizeRows(props.rows);
     const table = document.createElement('table');
@@ -75,27 +73,9 @@ export const tableBlock = {
     if (body.rows.length) table.appendChild(body);
     host.appendChild(table);
 
-    if (editable) {
-      // Click and type per cell; the whole row set is read from the DOM on change, so props always mirror what the table actually holds.
-      const collect = () => [...table.rows].map((tr) => [...tr.cells].map((cell) => cell.textContent ?? ''));
-      for (const tr of table.rows) {
-        for (const cell of tr.cells) {
-          try {
-            cell.contentEditable = 'plaintext-only';
-          } catch {
-            cell.contentEditable = 'true';
-          }
-          cell.addEventListener('input', () => {
-            post({
-              type: 'urd-edit',
-              sectionId: ctx.section.id,
-              blockId: el.dataset.blockId,
-              props: { ...props, rows: collect() },
-            });
-          });
-        }
-      }
-    }
+    // Each cell is written on the page; the whole row set is read from the DOM on change, so props always mirror what the table holds.
+    const read = () => [...table.rows].map((tr) => [...tr.cells].map((cell) => cell.textContent ?? ''));
+    ctx.write?.(el, ctx, [...table.rows].flatMap((tr) => [...tr.cells]).map((node) => ({ node, key: 'rows', long: true, read })));
     if (ctx.preview) {
       // The block's help (ADR-0008): cells on the canvas plus rows/columns in the panel.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {

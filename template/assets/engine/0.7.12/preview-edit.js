@@ -55,9 +55,11 @@ import { textDesign } from './doc-designs.js';
 import { addedFloor, narrowestWidth, fittedFrame, pluginFits, DRAWS_LATE } from './add-fit.js';
 import { installTips } from './tip.js';
 import { helpOf, openHintCard } from './hint.js';
+import { typedIn, wordsNamed } from './block-words.js';
 
 // The rows of the menu beside the phone, as the editor's messages reach them (urd.js).
 export { runPhoneMenu, phoneMenuClosed } from './canvas-menu.js';
+export { writeWords } from './block-words.js';
 
 // The chrome's tools name themselves in the admin's drawn tooltip, never the browser's title text.
 installTips(document);
@@ -3677,8 +3679,6 @@ function escapeEnds(el, cancel) {
   return () => document.removeEventListener('keydown', onKey, true);
 }
 
-// The editable texts typed in since they took the focus: their own undo is the browser's, which holds that typing.
-const typedIn = new WeakSet();
 // The texts an undo was asked for from, until more is written in them: what is drawn next is what they hold (keepTyping).
 const undoAsked = new WeakSet();
 const editableRoot = (node) => (node instanceof HTMLElement ? node.closest('[contenteditable]:not([contenteditable="false"])') : null);
@@ -4371,17 +4371,23 @@ function markEntry(el = partsOpen.blockId && document.querySelector(`.urd-block[
   return open;
 }
 
-/** Puts the caret at the end of an entry's text, the last of its words on the page. */
+/** Puts the caret at the end of an entry's text, the last of its words on the page, or of the words a block's settings name (block-words.js). */
 export function writeIn(blockId, part) {
-  const [node] = entryNodes(document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"]`), part);
-  const field = [...(node?.querySelectorAll(EDITABLE_TEXT) ?? [])].at(-1);
+  const el = document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"]`);
+  const [entry] = entryNodes(el, part);
+  const field = entry ? [...entry.querySelectorAll(EDITABLE_TEXT)].at(-1) : wordsNamed(el, part);
   if (!field) return;
   window.focus();
-  field.focus({ preventScroll: true });
-  const selection = document.getSelection();
-  selection?.selectAllChildren(field);
-  selection?.collapseToEnd();
-  bringClear([node]);
+  const put = () => {
+    field.focus({ preventScroll: true });
+    const selection = document.getSelection();
+    selection?.selectAllChildren(field);
+    selection?.collapseToEnd();
+    bringClear([entry ?? field]);
+  };
+  put();
+  // A question just unfolded takes the caret once its answer is drawn.
+  if (document.activeElement !== field) requestAnimationFrame(() => requestAnimationFrame(put));
 }
 
 /** The part or entry this press asks the editor for, in a selected block whose settings are open; the one already open is pressed as the page's own. */
@@ -6858,8 +6864,8 @@ function enhanceBlock(el, block, section, grid, host) {
           if (!finger && mobile && !Number.isFinite(block.frames.mobile?.row) && event.button === 0) moveToDrag(event);
           return;
         }
-        // The cart and share buttons take two steps: a native click in the selected block, a drag and selection in an unselected one.
-        if (target?.closest('.urd-cart-button, .urd-share-button') && selectedBlockId === block.id && multiIds.size <= 1) return;
+        // The cart and share buttons and a form's button take two steps: a native click in the selected block, a drag and selection in an unselected one.
+        if (target?.closest('.urd-cart-button, .urd-share-button, .urd-form-submit') && selectedBlockId === block.id && multiIds.size <= 1) return;
         // A product card of the selected block follows the same two steps: its click opens the product's entry in the Collections panel (blocks/product.js).
         if (!mobile && target?.closest('.urd-product-card') && selectedBlockId === block.id && multiIds.size <= 1) return;
         // The selected calendar's events and Year wheel months keep their click; an unselected calendar drags from them.
@@ -6871,7 +6877,7 @@ function enhanceBlock(el, block, section, grid, host) {
         const foldPress = target?.closest('.urd-doc-part > summary, .urd-doc-fold > summary');
         if (foldPress && selectedBlockId === block.id && multiIds.size <= 1) return;
         // The plugin config panels are matched by class name, the reference plugins' old names included (the compatibility surface in SCHEMA.md).
-        if (target?.closest('.urd-edit-toolbar, .urd-edit-resize, .urd-edit-rotate, button:not(.urd-cart-button), input, select, textarea, dialog, .urd-collection-editable, .urd-collection-image-edit, .urd-faq-q, .urd-cal-config, .urd-form-config, .urd-kal-config, .urd-skjema-config, .urd-kart-config')) return;
+        if (target?.closest('.urd-edit-toolbar, .urd-edit-resize, .urd-edit-rotate, button:not(.urd-cart-button), input, select, textarea, dialog, .urd-collection-editable, .urd-collection-image-edit, .urd-cal-config, .urd-form-config, .urd-kal-config, .urd-skjema-config, .urd-kart-config')) return;
         pressedText = !mobile && !touchLayout() && event.button === 0 && !event.shiftKey && !(multiIds.size > 1 && multiIds.has(block.id)) ? target?.closest(EDITABLE_TEXT) ?? null : null;
         event.preventDefault();
         if (finger) return;

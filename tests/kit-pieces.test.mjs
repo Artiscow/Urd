@@ -45,6 +45,7 @@ const ONE_PLACE = {
   'panels/ThemeSummary.svelte': ['look-part', 'site-look'],
   'section/BackgroundEditor.svelte': ['grad-handle'],
   'shell/PreviewStage.svelte': ['stage-handle'],
+  'shell/SharedWordsLine.svelte': ['words-line'],
   'shell/SignInWindow.svelte': ['sign-in-window'],
   'shell/TabBar.svelte': ['tab-dest'],
   'shell/UndoButtons.svelte': ['undo-parts'],

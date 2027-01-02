@@ -45,8 +45,6 @@ export const quoteBlock = {
     const accent = accentCss(props.accent);
     if (accent) host.style.setProperty('--urd-quote-accent', accent);
     el.appendChild(host);
-    const post = (msg) => window.parent?.postMessage(msg, location.origin);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 
     // The portrait in its round frame, with the image editor's settings (imageStyle, additive) drawn by picture.js.
     if (kort && props.image) {
@@ -60,11 +58,11 @@ export const quoteBlock = {
       frame.appendChild(img);
       drawPicture(frame, img, props.imageStyle);
       host.appendChild(frame);
-      if (editable) {
+      if (ctx.preview && ctx.viewport !== 'mobile') {
         frame.dataset.tip = ta('canvas.editImage');
         frame.addEventListener('dblclick', (event) => {
           event.preventDefault();
-          post({ type: 'urd-picture-edit', kind: 'portrait', sectionId: ctx.section.id, blockId: el.dataset.blockId, frameRatio: 1, frameWidth: frame.offsetWidth, frameHeight: frame.offsetHeight });
+          window.parent?.postMessage({ type: 'urd-picture-edit', kind: 'portrait', sectionId: ctx.section.id, blockId: el.dataset.blockId, frameRatio: 1, frameWidth: frame.offsetWidth, frameHeight: frame.offsetHeight }, location.origin);
         });
       }
     }
@@ -86,25 +84,11 @@ export const quoteBlock = {
     body.append(quote, caption);
     host.appendChild(body);
 
-    if (ctx.preview) {
-      // Click and type: all three fields are plain text, the phone's own in the phone view (ADR-0033); each change hands back all three as they stand.
-      const fields = [[quote, 'text'], [name, 'attribution'], [role, 'role']];
-      for (const [node] of fields) {
-        try {
-          node.contentEditable = 'plaintext-only';
-        } catch {
-          node.contentEditable = 'true';
-        }
-        node.addEventListener('input', () => {
-          post({
-            type: 'urd-edit',
-            sectionId: ctx.section.id,
-            blockId: el.dataset.blockId,
-            props: { ...props, ...Object.fromEntries(fields.map(([field, key]) => [key, field.textContent ?? ''])) },
-            ...(ctx.viewport === 'mobile' ? { phone: true } : {}),
-          });
-        });
-      }
-    }
+    // Each of the three is written on the page, the phone's own in the phone view (ADR-0033).
+    ctx.write?.(el, ctx, [
+      { node: quote, key: 'text', hint: 'lbl.quoteText', long: true },
+      { node: name, key: 'attribution', hint: 'lbl.quoteName' },
+      { node: role, key: 'role', hint: 'lbl.quoteRole' },
+    ]);
   },
 };

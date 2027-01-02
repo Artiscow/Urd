@@ -22,7 +22,10 @@ export const buttonBlock = {
   render(el, props, ctx) {
     const a = document.createElement('a');
     a.className = `urd-button urd-button-${props.style}`;
-    a.textContent = props.label;
+    // In the editor the words stand in a box of their own, written on the page, and the room round them still moves the button.
+    const words = ctx.write ? document.createElement('span') : a;
+    words.textContent = props.label;
+    if (words !== a) a.appendChild(words);
     // The owner's colours over the design's: the fill, the words, the outline and the hover fill; one left empty follows the design and the theme.
     const own = { '--urd-btn-bg': props.bg, '--urd-btn-text': props.color, '--urd-btn-border': props.borderColor, '--urd-btn-hover': props.hoverBg };
     for (const [name, value] of Object.entries(own)) if (typeof value === 'string' && value) a.style.setProperty(name, resolveColor(value));
@@ -33,5 +36,6 @@ export const buttonBlock = {
     if (link.missing && (props.page || props.href)) console.warn(`Urd: the button's link goes nowhere ('${props.page || props.href}')`);
     Object.assign(a, linkAttrs(link));
     el.appendChild(a);
+    ctx.write?.(el, ctx, [{ node: words, key: 'label', hint: 'blocks.text' }]);
   },
 };

@@ -154,7 +154,7 @@ function applyPush(host) {
     const measure = () => (followsContent(block) ? hugHeight(el) : 0) || (block.type === 'image' ? frame.h : Math.max(frame.h, Math.round(contentHeight(el))));
     it.needed = measure();
     // The editor's own parts are drawn but never push, so the editor's section heights are the published page's.
-    it.seen = el.querySelector(EDITOR_ONLY) ? asVisitor(el, measure) : it.needed;
+    it.seen = hasEditorParts(el) ? asVisitor(el, measure) : it.needed;
     it.w = drawnWidth(el, canvas, frame, across);
   }
   const items = [];
@@ -533,7 +533,10 @@ function unfoldedHeight(el) {
 /**
  * The editor's own parts inside a block, which the push and the fit leave out; base.css hides the same list under `.urd-fit-measure`.
  */
-export const EDITOR_ONLY = '.urd-collection-image-adder, .urd-product-adder, .urd-collection-placeholder:empty, .urd-cal-gone';
+export const EDITOR_ONLY = '.urd-collection-image-adder, .urd-product-adder, .urd-collection-placeholder:empty, .urd-cal-gone, .urd-audio-title:empty';
+
+/** Whether a block holds something drawn for the editor alone: a part of its own, or the faint hint of emptied words (preview.css). */
+export const hasEditorParts = (el) => Boolean(el.querySelector(`${EDITOR_ONLY}, [data-hint]:empty`));
 
 /**
  * Runs a measure of a block as a visitor sees it: with the editor's own parts hidden for the length of the call, when the block holds any.
@@ -543,7 +546,7 @@ export const EDITOR_ONLY = '.urd-collection-image-adder, .urd-product-adder, .ur
  * @returns {T}
  */
 function asVisitor(el, measure) {
-  if (el.classList.contains('urd-fit-measure') || !el.querySelector(EDITOR_ONLY)) return measure();
+  if (el.classList.contains('urd-fit-measure') || !hasEditorParts(el)) return measure();
   el.classList.add('urd-fit-measure');
   try {
     return measure();
@@ -984,6 +987,8 @@ export function renderSection(section, site, host, opts = {}) {
   const viewport = handoff && window.matchMedia(`(max-width: ${handoff}px)`).matches ? 'mobile' : asked;
   // `handoff`: a section showing its phone layout on a desktop page keeps the desktop's measure on its texts.
   const ctx = { site, section, grid, viewport, handoff: viewport !== asked, preview: Boolean(opts.preview || opts.measure), measure: Boolean(opts.measure), first: Boolean(opts.first) };
+  // In the editor a block opens its words for writing on the page with `write` (block-words.js); a visitor's page has none.
+  if (ctx.preview && !ctx.measure) ctx.write = window.UrdPreviewEdit?.writeWords;
 
   host.className = 'urd-section';
   host.dataset.sectionId = section.id;
@@ -1241,10 +1246,8 @@ function renderBlock(Urd, el, block, ctx, measured = null) {
       const props = propsForViewport({ ...block, phoneProps }, lifted.props, ctx.viewport);
       const phone = hasPhoneDesign(block.type, props);
       const narrow = phone && (measured ?? isNarrowBlock(el, block, ctx));
-      // In the editor the block is told the words the phone holds of its own (`phoneWords`), so a field emptied there still stands to be written in (blocks/audio.js).
-      const blockCtx = ctx.preview && phoneProps ? { ...ctx, phoneWords: phoneProps } : ctx;
-      def.render(el, propsForWidth(block.type, props, narrow), blockCtx);
-      if (phone) watchPhoneDesign(el, { def, type: block.type, props, block, ctx: blockCtx, narrow });
+      def.render(el, propsForWidth(block.type, props, narrow), ctx);
+      if (phone) watchPhoneDesign(el, { def, type: block.type, props, block, ctx, narrow });
       // Entrance animation and pointer effect are independent; cardwise blocks spread them onto their cards themselves (renderCardAnimations).
       const anim = feature('animations');
       if (anim) {

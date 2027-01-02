@@ -72,7 +72,6 @@ export const countdownBlock = {
     const host = document.createElement('div');
     host.className = `urd-countdown${props.variant === 'plain' ? ' urd-countdown-plain' : ''}`;
     el.appendChild(host);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 
     const units = [
       ['days', t('countdown.days')],
@@ -118,23 +117,8 @@ export const countdownBlock = {
       }, 1000);
     }
 
-    // The done text is click-and-type while it is shown, in the phone view as the phone's own (PHONE_WORDS, ADR-0033); the target is set in the panel.
-    if (ctx.preview && countdownParts(target, Date.now()).done) {
-      try {
-        doneEl.contentEditable = 'plaintext-only';
-      } catch {
-        doneEl.contentEditable = 'true';
-      }
-      doneEl.addEventListener('input', () => {
-        window.parent?.postMessage({
-          type: 'urd-edit',
-          sectionId: ctx.section.id,
-          blockId: el.dataset.blockId,
-          props: { ...props, doneText: doneEl.textContent ?? '' },
-          ...(ctx.viewport === 'mobile' ? { phone: true } : {}),
-        }, location.origin);
-      });
-    }
+    // The text that stands once the target is reached is written on the page while it is shown.
+    if (countdownParts(target, Date.now()).done) ctx.write?.(el, ctx, [{ node: doneEl, key: 'doneText', hint: 'lbl.countdownDone' }]);
     if (ctx.preview) {
       // The block's help (ADR-0008): the target and the done state need explaining.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {

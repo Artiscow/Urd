@@ -58,23 +58,12 @@ export const timelineBlock = {
     box.className = 'urd-timeline-box';
     box.appendChild(host);
     el.appendChild(box);
-    const post = (msg) => window.parent?.postMessage(msg, location.origin);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
-
-    /** Reads the current texts out of the DOM and posts the whole items list. */
-    const postItems = () => {
-      const items = [...host.querySelectorAll('.urd-timeline-item')].map((item) => ({
-        year: item.querySelector('.urd-timeline-year')?.textContent ?? '',
-        title: item.querySelector('.urd-timeline-title')?.textContent ?? '',
-        text: item.querySelector('.urd-timeline-text')?.textContent ?? '',
-      }));
-      post({
-        type: 'urd-edit',
-        sectionId: ctx.section.id,
-        blockId: el.dataset.blockId,
-        props: { ...props, items },
-      });
-    };
+    /** The whole items list as its texts stand on the page. */
+    const read = () => [...host.querySelectorAll('.urd-timeline-item')].map((item) => ({
+      year: item.querySelector('.urd-timeline-year')?.textContent ?? '',
+      title: item.querySelector('.urd-timeline-title')?.textContent ?? '',
+      text: item.querySelector('.urd-timeline-text')?.textContent ?? '',
+    }));
 
     for (const [index, entry] of (props.items ?? []).entries()) {
       const item = document.createElement('li');
@@ -83,26 +72,13 @@ export const timelineBlock = {
       const fields = [
         ['urd-timeline-year', entry.year, 'ph.tlYear'],
         ['urd-timeline-title', entry.title, 'lbl.title'],
-        ['urd-timeline-text', entry.text, 'entry.text'],
+        ['urd-timeline-text', entry.text, 'entry.text', true],
       ];
-      for (const [cls, value, hint] of fields) {
+      for (const [cls, value, hint, long] of fields) {
         const node = document.createElement('div');
         node.className = cls;
         node.textContent = value ?? '';
-        if (editable) {
-          // Click and type: every field is plain text (like the FAQ question).
-          try {
-            node.contentEditable = 'plaintext-only';
-          } catch {
-            node.contentEditable = 'true';
-          }
-          // The open event says where its empty words go (preview.css).
-          node.dataset.hint = ta(hint);
-          node.addEventListener('input', () => {
-            if (!node.textContent.trim()) node.replaceChildren();
-            postItems();
-          });
-        }
+        ctx.write?.(el, ctx, [{ node, key: 'items', hint, long, read }]);
         item.appendChild(node);
       }
       host.appendChild(item);

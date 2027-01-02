@@ -18,6 +18,8 @@ const FOLDED_KEY = 'urd-text-strip-folded';
 let folded = $state(localStorage.getItem(FOLDED_KEY) === '1');
 /** How far the page stands slid down from under the strip, in px on screen (shell/PreviewStage.svelte). */
 let slide = $state(0);
+/** The strip's height in its own px, as it was last drawn. */
+let height = $state(0);
 
 /** The preview's word on the text being written: its place and its selection, or none (blockId null). */
 function onTextState(msg) {
@@ -73,6 +75,8 @@ export const textBarState = {
   setFolded,
   get slide() { return slide; },
   set slide(px) { slide = px; },
+  get height() { return height; },
+  set height(px) { height = px; },
   onTextState,
   run,
   end,

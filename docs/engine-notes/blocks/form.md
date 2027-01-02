@@ -8,7 +8,8 @@ Core block: form. A contact form following the ApeironLF model: by
 default it sends through the visitor's email client (mailto, zero setup),
 or to an optional endpoint (the owner's Apps Script or Pages Function)
 via fetch. A honeypot field guards against bots. The settings (send mode,
-recipient, fields, texts) are edited in the Properties panel; the help
+recipient, fields, texts) are edited in the Properties panel, and the
+fields' names and the button's words on the page too; the help
 chip (ADR-0008) explains the conventions.
 
 Visitor input is NEVER set as HTML (only .value/textContent). Endpoint mode
@@ -21,6 +22,10 @@ A visitor-facing dropdown is a NATIVE select, which takes the site's light
 or dark look from the page's root (ADR-0009 decision 5; its ban covers
 editing UI only); an empty placeholder option is what makes the required
 check possible.
+
+## `fieldName`
+
+The field's name stands in a box of its own beside the star of a required field, so the editor can open the name for writing without the star in it. A visitor's page has the same box, which carries no class and no look.
 
 ## `renderForm › const by`
 

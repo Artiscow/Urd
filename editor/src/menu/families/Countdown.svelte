@@ -14,7 +14,7 @@
   /** A fold counts the settings it holds now: one whose every setting stands in Pinned is left out, and one of a single setting is that setting alone. */
   const pinned = pinnedNow();
   const selectedBlock = $derived(ed.selectedBlock);
-  const { setBlockProp, setBlockProps } = ed;
+  const { setBlockProp, setBlockProps, setWords } = ed;
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
   /** What a row the phone cannot have of its own says there (MenuArea.svelte). */
   const menuArea = getContext('menu-area');
@@ -26,8 +26,8 @@
     <Row over label={ta('lbl.countdownTarget')} title={ta('tip.countdown.target')} value={menuArea?.shared}>
       <DatePicker value={selectedBlock.props.target ?? ''} time onchange={(v) => setBlockProp('target', v)} title={ta('tip.countdown.target')} />
     </Row>
-    <TextRow label={ta('lbl.countdownDone')} title={ta('tip.countdown.done')} value={selectedBlock.props.doneText ?? ''}
-      onchange={(e) => setBlockProp('doneText', e.target.value)} />
+    <TextRow label={ta('lbl.countdownDone')} title={ta('tip.countdown.done')} note={ed.wordsNote('doneText')} placeholder={ta('lbl.countdownDone')} value={ed.wordsIn('doneText')}
+      onchange={(e) => setWords('doneText', e.target.value)} />
   {/snippet}
   <Fold id="countdown-target" defaultOpen title={ta('group.target')} value={selectedBlock.props.target ? selectedBlock.props.target.replace('T', ' ') : ta('common.none')}>{@render countdownTarget()}</Fold>
 {:else if area === 'style'}

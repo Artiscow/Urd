@@ -10,3 +10,7 @@ One link (resolveLink in nav-model.js): a page in the page registry (page), a sp
 ## `buttonBlock › render › const own`
 
 The owner's colours over the design's, each a theme name or an own colour: the fill, the words, the outline and the fill under the pointer. One left empty follows the design and the theme.
+
+## `buttonBlock › render › const words`
+
+The words are written on the page in a box of their own in the editor, so a press on the room round them still moves the button. A visitor's button holds its words alone.

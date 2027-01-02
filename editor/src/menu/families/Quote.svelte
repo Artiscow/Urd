@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import Button from '../../lib/kit/Button.svelte';
   import ColourRow from '../../lib/kit/ColourRow.svelte';
+  import Row from '../../lib/kit/Row.svelte';
   import TextRow from '../../lib/kit/TextRow.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import Fold from '../../lib/kit/Fold.svelte';
@@ -12,15 +13,15 @@
   import { ICONS } from '../../lib/icons.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
-  const { mutateBlock, setBlockProp, setBlockProps, compressOrTrim, imageErrorText, openImageEditor, setStatus, themeSwatches } = ed;
+  const { mutateBlock, setBlockProp, setBlockProps, compressOrTrim, imageErrorText, openImageEditor, setStatus, themeSwatches, setWords } = ed;
   const { groupChanged, groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
   let { area } = $props();
 
   /** The closed Quote group reads the name, else the quote's first words. */
   const quoteValue = $derived.by(() => {
-    const name = (selectedBlock.props.attribution ?? '').trim();
+    const name = ed.wordsIn('attribution').trim();
     if (name) return name;
-    const text = (selectedBlock.props.text ?? '').trim();
+    const text = ed.wordsIn('text').trim();
     return text.length > 40 ? `${text.slice(0, 40)}…` : text;
   });
 
@@ -44,12 +45,11 @@
 
 {#if area === 'content'}
   {#snippet quoteWords()}
-    <TextRow label={ta('lbl.quoteText')} title={ta('tip.quote.text')} value={selectedBlock.props.text ?? ''}
-      onchange={(e) => setBlockProp('text', e.target.value)} />
-    <TextRow label={ta('lbl.quoteName')} title={ta('tip.quote.name')} value={selectedBlock.props.attribution ?? ''}
-      onchange={(e) => setBlockProp('attribution', e.target.value)} />
-    <TextRow label={ta('lbl.quoteRole')} title={ta('tip.quote.role')} value={selectedBlock.props.role ?? ''}
-      onchange={(e) => setBlockProp('role', e.target.value)} />
+    <Row arrow label={ta('lbl.quoteText')} value={ta('entry.onPage')} onpress={() => ed.writeOnPage('text')} />
+    <TextRow label={ta('lbl.quoteName')} title={ta('tip.quote.name')} note={ed.wordsNote('attribution')} placeholder={ta('lbl.quoteName')} value={ed.wordsIn('attribution')}
+      onchange={(e) => setWords('attribution', e.target.value)} />
+    <TextRow label={ta('lbl.quoteRole')} title={ta('tip.quote.role')} note={ed.wordsNote('role')} placeholder={ta('lbl.quoteRole')} value={ed.wordsIn('role')}
+      onchange={(e) => setWords('role', e.target.value)} />
     <!-- The short quote's portrait, framed in its circle in the image editor -->
     {#if selectedBlock.props.variant === 'short'}
       <Button files={{ accept: 'image/*', onchange: setQuotePortrait }} data-tip={ta('tip.quote.portrait')}>{ta('ui.quotePortrait')}</Button>

@@ -7,7 +7,7 @@ import { claimAnchors } from '$engine/anchor-model.js';
 import { duplicatedSection } from '../lib/duplicate.js';
 import { pasteIndex } from '$engine/clipboard-model.js';
 import { ta } from '$engine/i18n.js';
-import { fitMoves, shapeHeight, followsContent, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneWordsChange } from '$engine/push-model.js';
+import { fitMoves, shapeHeight, followsContent, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf } from '$engine/push-model.js';
 import { flowing, unpinned } from '$engine/phone-moves.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -67,27 +67,19 @@ function handleEdit(msg) {
   const caret = Number.isFinite(msg.caret) ? { blockId: msg.blockId, offset: msg.caret } : null;
   // Words written in the phone view go into phoneProps (ADR-0033), those equal to the desktop's left out; the desktop's props and frame stay.
   if (msg.phone) {
-    historyState.pushHistory(`edit:phone-words-${msg.blockId}`, { caret });
-    const words = phoneWordsChange(block.type, block.props, block.phoneProps, msg.props ?? {});
-    if (words) block.phoneProps = words;
-    else {
-      delete block.phoneProps;
-      pageState.clearReviewWithoutOverrides(section);
-    }
-    pageState.store.save();
-    historyState.updateDirty();
-    if (pageState.selectedBlock?.blockId === msg.blockId) pageState.syncSelectedBlock();
+    pageState.writePhoneWords(section, block, msg.words ?? msg.props ?? {}, { caret });
     // The page keeps the words in its own copy without drawing the block again, so the caret stays and a later drawing reads them.
     sendWords(section, block);
     return;
   }
   historyState.pushHistory(`edit:${msg.blockId}`, { caret });
+  // `words` holds only what was written, beside the block's other props; `props` is them all.
+  const props = msg.words ? { ...block.props, ...msg.words } : { ...msg.props };
   // The desktop's words changed under words of the phone's own: the section is flagged for the phone's review, naming the block.
-  if (Object.keys(phoneWordsOf(block.type, block.phoneProps)).length && (PHONE_WORDS[block.type] ?? []).some((key) => msg.props?.[key] !== block.props?.[key])) {
+  if (Object.keys(phoneWordsOf(block.type, block.phoneProps)).length && (PHONE_WORDS[block.type] ?? []).some((key) => props[key] !== block.props?.[key])) {
     pageState.markWordsBehind(section, block.id);
   }
   // An edit on the canvas keeps the block's stored design, though a block drawn in its phone design (PHONE_DESIGNS) sends that design back.
-  const props = { ...msg.props };
   const designProp = PHONE_DESIGNS[block.type];
   if (designProp) {
     if (block.props?.[designProp] === undefined) delete props[designProp];

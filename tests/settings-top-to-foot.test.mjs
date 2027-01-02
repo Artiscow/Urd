@@ -33,7 +33,7 @@ const block = (type = 'text', extra = {}) => ({
 const noop = () => {};
 const handle = (selectedBlock, extra = {}) => new Proxy({
   selectedBlock, activeSectionId: 's1', chromeVisible: true, viewMode: 'desktop', siteDraft: null, sections: [], pluginBlocks: [], collectionIds: [], collectionsView: {}, bridge: null,
-  blockLabel: (t) => `blocks.${t}`, blockEntranceOptions: () => [], blockHoverOptions: () => [], isEntrance: (a) => a?.type === 'fade-in',
+  wordsIn: (name) => selectedBlock.props[name] ?? '', blockLabel: (t) => `blocks.${t}`, blockEntranceOptions: () => [], blockHoverOptions: () => [], isEntrance: (a) => a?.type === 'fade-in',
   blockStarts: (type, flag) => type === 'shape' && ['decor', 'hideMobile'].includes(flag), themeSwatches: () => [], designWidth: () => 1440, canStretch: () => true, ...extra,
 }, { get: (o, k) => (k in o ? o[k] : noop) });
 const draw = (Part, selected, props = {}) => render(Part, { props, context: new Map([['urd-editor', handle(selected)]]) }).body;

@@ -52,22 +52,11 @@ export const faqBlock = {
     const variant = faqVariant(props.variant);
     host.className = `urd-faq urd-faq-${variant}`;
     el.appendChild(host);
-    const post = (msg) => window.parent?.postMessage(msg, location.origin);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
-
-    /** Reads the current texts out of the DOM and posts the whole items list. */
-    const postItems = () => {
-      const items = [...host.querySelectorAll('.urd-faq-item')].map((item) => ({
-        q: item.querySelector('.urd-faq-q')?.textContent ?? '',
-        a: item.querySelector('.urd-faq-a .urd-text')?.innerHTML ?? '',
-      }));
-      post({
-        type: 'urd-edit',
-        sectionId: ctx.section.id,
-        blockId: el.dataset.blockId,
-        props: { ...props, items },
-      });
-    };
+    /** The whole items list as its texts stand on the page. */
+    const read = () => [...host.querySelectorAll('.urd-faq-item')].map((item) => ({
+      q: item.querySelector('.urd-faq-q')?.textContent ?? '',
+      a: item.querySelector('.urd-faq-a .urd-text')?.innerHTML ?? '',
+    }));
 
     const name = groupName(el.dataset.blockId, Boolean(props.multi));
 
@@ -101,19 +90,15 @@ export const faqBlock = {
       item.append(head, region);
       host.appendChild(item);
 
-      if (editable) {
-        // Click-and-type like the text block: the question is plain text, the answer rich text (.urd-text[contenteditable] gives the formatting bar).
-        try {
-          q.contentEditable = 'plaintext-only';
-        } catch {
-          q.contentEditable = 'true';
-        }
-        answer.contentEditable = 'true';
-        q.addEventListener('input', postItems);
-        answer.addEventListener('input', postItems);
-        // A click on the question text places the caret rather than unfolding; only the arrow icon toggles (native toggle on summary via the chevron click).
+      if (ctx.write) {
+        // The question is plain text, the answer formatted text with the text block's tools (.urd-text[contenteditable]).
+        ctx.write(el, ctx, [
+          { node: q, key: 'items', name: 'question', hint: 'faq.question', read },
+          { node: answer, key: 'items', name: 'answer', hint: 'faq.answer', rich: true, read },
+        ]);
+        // While the question is written in only the arrow icon unfolds; in the Clean view the whole row does.
         head.addEventListener('click', (event) => {
-          if (!chevron.contains(event.target)) event.preventDefault();
+          if (q.isContentEditable && !chevron.contains(event.target)) event.preventDefault();
         });
         // Space and Enter while the question is edited are typed, not a toggle.
         q.addEventListener('keydown', (event) => {

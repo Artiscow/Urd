@@ -83,7 +83,7 @@ const EDITOR_ONLY = [
   'preview-edit.js', 'preset-thumb.js', 'imageTools.js',
   'color-picker.js', 'dropdown.js', 'glyphs.js', 'fonts.js', 'text-typo.js',
   'place.js', 'section-size.js', 'section-space.js', 'space-band.js', 'space-measure.js', 'selection.js', 'lightbox.js', 'hint.js',
-  'page-presets.js', 'anchored.js', 'text-whole.js', 'phone-moves.js', 'phone-layouts.js',
+  'page-presets.js', 'anchored.js', 'block-words.js', 'text-whole.js', 'phone-moves.js', 'phone-layouts.js',
   'sections/presets.js',
 ];
 

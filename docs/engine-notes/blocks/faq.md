@@ -13,8 +13,9 @@ browser supports it (faq.css, behind @supports); otherwise the answer unfolds
 instantly.
 
 For visitors a click anywhere on the summary row opens it. In the editor the
-texts are directly editable, so there a click on the question text places the
-caret; only the arrow icon unfolds.
+texts are written in place, in the desktop view and the phone view, so there a
+click on the question text places the caret; only the arrow icon unfolds. The
+Clean view has no editing, so there the whole row unfolds as for a visitor.
 
 Open and closed answers are view state, never content: the editor fits the
 block's frame to the collapsed height (the fit leaves open details out,

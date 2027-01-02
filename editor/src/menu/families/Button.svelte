@@ -29,7 +29,7 @@
 
 {#if area === 'content'}
   {#snippet btnLink()}
-    <TextRow label={ta('blocks.text')} title={ta('tip.button.text')} value={selectedBlock.props.label}
+    <TextRow label={ta('blocks.text')} title={ta('tip.button.text')} placeholder={ta('blocks.text')} value={selectedBlock.props.label}
       onchange={(e) => setBlockProp('label', e.target.value)} />
     <Setting pin="goesTo">
       <LinkRow label={ta('lbl.goesTo')} value={linkOf(selectedBlock.props)} onchange={setBlockLink} />

@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.12 - A block's words in the settings and on the page - 2 January 2027
+
+- A quote had its words in a field in Content, and a FAQ's answers had no way there from the settings. «The quote» and «The answers» are rows that put the caret in the words on the page, and an event's «The text» does it in the phone view too (`writeOnPage`).
+- A button's words and a form's labels and button could be written in the settings alone. They are written on the page too, as names, years and questions are (`ctx.write`, `block-words.js`).
+- In the phone view a FAQ, a timeline, a table, a statistic's number and a ribbon's words could not be written on the page. They can, and a line over the page says «Text changes: Everywhere» for six seconds (`SharedWordsLine.svelte`).
+- A name typed in a quote's settings in the phone view changed the desktop's. On a computer it is the phone's own, as on the page, and the field says «For phones only»; the same holds for a role, a statistic's label, an audio player's title and a countdown's end words (`lib/own-words.js`).
+- An emptied word left no sign of where it had stood, except in an open event. Its name stands faintly in its place while the block is selected, in the editor alone, and in its field in the settings.
+- A word written on the page sent the block's every prop. It sends the one that was written (`words` in `urd-edit`).
+- The help on a FAQ, a ribbon and a table said that they are written in the desktop view. It says so no longer, in the Swedish pack too.
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- A name and then a role typed in a quote's settings in the phone view were one undo step. Each field is one.
+- Ctrl+Z did nothing after words on two lines were pasted into a one-line field. It goes to the editor's undo there, and after a field is emptied (`typedIn` in `block-words.js`).
+- A second press in the same words did not bring the line «Text changes: Everywhere» back. Each press gives it its six seconds.
+- An emptied word in a ribbon lost its row in the settings once another word was written. It keeps its place in the list, and its name stands on the page until the band is drawn again.
+- The form's engine notes said that its words are edited in the panel alone, and lacked the new box round a field's name.
+
 ### 0.7.43.1.28 - The keyboard in the latest changes, and the number beside «Publish» at Ctrl+Z - 2 January 2027
 
 - The list of the latest changes opened without the focus, and Tab stopped at every row. It opens on the change the site stands on, the arrow keys, Home and End go from row to row, and Tab goes on to a point's three dots and the buttons under the list (`walkChanges` in `menu-walk.js`, `StepsList.svelte`).

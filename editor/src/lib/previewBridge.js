@@ -40,6 +40,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-select-set') handlers.onSelectSet?.(msg);
     if (msg?.type === 'urd-section-drawn') handlers.onSectionDrawn?.(msg);
     if (msg?.type === 'urd-hover-block') handlers.onHoverBlock?.(msg);
+    if (msg?.type === 'urd-words-pressed') handlers.onWordsPressed?.(msg);
     if (msg?.type === 'urd-text-state') handlers.onTextState?.(msg);
     if (msg?.type === 'urd-text-looks') handlers.onTextLooks?.(msg);
     if (msg?.type === 'urd-block-bar') handlers.onBlockBar?.(msg);
@@ -174,7 +175,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendCaret(blockId, offset) {
       draftPost({ type: 'urd-caret', blockId, offset });
     },
-    /** The caret put in the text of an entry of a block's list. */
+    /** The caret put in an entry's text or in a field of a block's words by its name. */
     sendWriteIn(blockId, part) {
       draftPost({ type: 'urd-write-in', blockId, part });
     },

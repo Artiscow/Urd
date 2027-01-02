@@ -3,6 +3,7 @@
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import LookBanner from './LookBanner.svelte';
+  import SharedWordsLine from './SharedWordsLine.svelte';
   import CanvasCover from '../lib/CanvasCover.svelte';
   import Handle from '../lib/kit/Handle.svelte';
   import { textBarState } from '../state/text-bar.svelte.js';
@@ -97,6 +98,7 @@
       style="width:{ed.targetW}px; height:{ed.iframeH}px; margin-top:{ed.statusH * ed.scale}px; transform:scale({ed.scale}); transform-origin:top left"
     ></iframe>
     <CanvasCover covered={ed.canvasCovered || ed.pageAwaited} step={ed.pageAwaited ? 0 : ed.canvasStep} look={ed.canvasCover} />
+    <SharedWordsLine />
     {#if ed.chromeVisible && !ed.looking && !ed.touchLayout}
       <button type="button" class="stage-handle" class:out={handleOut} data-tip={ta('tip.dragWidth')} aria-label={ta('tip.dragWidth')}
         onpointerdown={onDown} onpointermove={onMove} onpointerup={onUp} onpointercancel={onUp} onkeydown={onKey}><Handle kind="pill" held={dragging} /></button>

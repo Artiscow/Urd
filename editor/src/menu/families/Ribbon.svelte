@@ -144,7 +144,7 @@
     <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.ribbonItems')} key={(item, i) => i}
       onmove={moveRibbonItem} onremove={removeRibbonItem} onadd={addRibbonItem} addLabel={ta('ui.addRibbonItem')}>
       {#snippet row(item, i)}
-        <TextField value={item} data-tip={ta('tip.ribbon.item')} aria-label={ta('tip.ribbon.item')}
+        <TextField value={item} placeholder={ta('ribbon.word')} data-tip={ta('tip.ribbon.item')} aria-label={ta('tip.ribbon.item')}
           onchange={(e) => setRibbonItem(i, e.target.value)} />
       {/snippet}
     </ListEditor>

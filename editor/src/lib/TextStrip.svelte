@@ -84,6 +84,7 @@
     const timer = setTimeout(() => untrack(stand), SETTLE);
     return () => clearTimeout(timer);
   });
+  $effect(() => { bar.height = h; });
   $effect(() => () => { bar.slide = 0; });
 
   /** A press on the strip keeps the focus where it is, so the text keeps its caret; its fields take it. */

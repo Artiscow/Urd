@@ -73,7 +73,7 @@ const block = (type, extra = {}) => ({
 });
 const handle = (selectedBlock, extra = {}) => new Proxy({
   selectedBlock, phoneLayout: false, viewMode: 'desktop', siteDraft: null, sections: [{ id: 's1', blocks: [] }], pluginBlocks: [], collectionIds: [], collectionsView: {}, bridge: null,
-  blockLabel: (t) => t, blockEntranceOptions: () => [], blockHoverOptions: () => [], isEntrance: (a) => a?.type === 'fade-in', siteCalendars: () => [], siteLinks: () => [],
+  wordsIn: (name) => selectedBlock.props[name] ?? '', blockLabel: (t) => t, blockEntranceOptions: () => [], blockHoverOptions: () => [], isEntrance: (a) => a?.type === 'fade-in', siteCalendars: () => [], siteLinks: () => [],
   blockStarts: (type, flag) => type === 'shape' && ['decor', 'hideMobile'].includes(flag), themeSwatches: () => [], designWidth: () => 1440, canStretch: () => true,
   anchorsTaken: () => new Set(), pageEntry: () => ({ id: 'hjem', path: '/' }), ...extra,
 }, { get: (o, k) => (k in o ? o[k] : noop) });

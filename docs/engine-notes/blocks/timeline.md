@@ -10,6 +10,6 @@ variants: "left" (line on the left, content on the right) and "alternating"
 (line in the middle, cards on alternating sides; needs block width).
 Vertical and width invariant, so the v0.7 width work leaves it alone.
 
-In the editor the texts are directly editable (click and type, as in FAQ);
+In the editor the texts are written in place in both views, as in FAQ;
 order and count are controlled from the Properties panel. Auto-grow reports
 the display only; the push pass moves the blocks below (ADR-0024).

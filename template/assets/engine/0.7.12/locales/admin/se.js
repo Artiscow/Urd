@@ -759,7 +759,7 @@ export default {
     'glyphCat.smileys': 'Modjámuođut',
     'glyphCat.symbols': 'Symbolat',
     'hint.how': 'Ná doaibmá {title}',
-    'hintFaq.l1': 'Desktop-čájeheamis: coahkkal njuolga gažaldahkii dahje vástádussii čállit',
+    'hintFaq.l1': 'Coahkkal njuolga gažaldahkii dahje vástádussii čállit',
     'hintFaq.l2': 'Njuolla-ikona rahpá ja giddesta vástádusa; galledeaddjit sáhttet coahkkalit oppa ráiddu',
     'hintFaq.l3': 'Ođđa gažaldagat, ortnet, máŋga rabas oktanaga ja koartastiila Iešvuođain',
     'hintFaq.l4': 'Blohkka vurke giddejuvvon allodaga ja stuorru dušše visuálalaččat rahpama oktavuođas',

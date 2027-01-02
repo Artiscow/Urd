@@ -14,8 +14,3 @@ never as content.
 In the editor the quote, the name and the role are directly editable
 (click and type); the portrait is chosen in the properties panel.
 Auto-grow adjusts the display only; the push pass moves the blocks below (ADR-0024).
-
-## `quoteBlock › render › const fields`
-
-Click and type: all three fields are plain text; in the phone view what is written is the phone's own (PHONE\_WORDS, ADR-0033).
-Each change hands back the three fields as they stand on the page, so one typed earlier is never handed back as it was drawn.

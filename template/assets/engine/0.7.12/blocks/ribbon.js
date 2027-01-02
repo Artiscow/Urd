@@ -13,7 +13,6 @@ import { resolveColor } from '../theme.js';
 // ta/adminLocaleReady: only called in preview (after the admin dictionary is loaded), never at module level.
 import { t, ta, adminLocaleReady } from '../i18n.js';
 
-const post = (msg) => window.parent?.postMessage(msg, location.origin);
 const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /** How many marks a mark stripe carries before the track is copied. */
@@ -290,7 +289,6 @@ export const ribbonBlock = {
    */
   render(el, props, ctx) {
     const items = ribbonItems(props.items);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
     const motion = ribbonMotion(props.motion);
     const main = mainMode(props.main);
     const above = stripeMode(props.above);
@@ -343,7 +341,7 @@ export const ribbonBlock = {
     // On the edges the thin stripes lie on the band's own border instead of taking a share of its height.
     if (stripePlace(props.stripePlace) === 'edge' && (above !== 'none' || below !== 'none')) host.classList.add('urd-ribbon-edges');
     add(above, opposed, ['urd-ribbon-thin', 'urd-ribbon-above'], false, props.aboveColor);
-    add(main, props, ['urd-ribbon-main'], editable && main === 'text', null);
+    add(main, props, ['urd-ribbon-main'], Boolean(ctx.write) && main === 'text', null);
     add(below, opposed, ['urd-ribbon-thin', 'urd-ribbon-below'], false, props.belowColor);
     // The pause that stays, where something actually moves.
     if (host.querySelector('.urd-ribbon-stripe:not(.urd-ribbon-still) .urd-ribbon-track')) {
@@ -356,25 +354,15 @@ export const ribbonBlock = {
     if (wide) host.classList.add('urd-ribbon-wide');
     const fitWide = () => fitBandReach(host, el, props.width);
 
-    if (editable && main === 'text') {
-      // Click-and-type on each word in the main stripe; the list and its order live in the panel.
-      const mainRun = host.querySelector('.urd-ribbon-main .urd-ribbon-run');
-      for (const word of mainRun?.querySelectorAll('.urd-ribbon-item') ?? []) {
-        try {
-          word.contentEditable = 'plaintext-only';
-        } catch {
-          word.contentEditable = 'true';
-        }
-        word.addEventListener('input', () => {
-          const next = [...mainRun.querySelectorAll('.urd-ribbon-item')].map((node) => node.textContent ?? '');
-          post({
-            type: 'urd-edit',
-            sectionId: ctx.section.id,
-            blockId: el.dataset.blockId,
-            props: { ...props, items: next },
-          });
-        });
-      }
+    if (ctx.write && main === 'text') {
+      // Each word of the main stripe is written on the page; the list and its order live in the panel.
+      const words = [...host.querySelectorAll('.urd-ribbon-main .urd-ribbon-run .urd-ribbon-item')];
+      // An entry without words is not drawn and keeps its place in the list.
+      const read = () => {
+        const written = words.map((node) => node.textContent ?? '');
+        return props.items.map((item) => (ribbonItems([item]).length ? written.shift() : item));
+      };
+      ctx.write(el, ctx, words.map((node) => ({ node, key: 'items', hint: 'ribbon.word', read })));
     }
     if (ctx.preview) {
       // The block's help (ADR-0008): the band has special functions and explains itself.

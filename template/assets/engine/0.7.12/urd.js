@@ -580,7 +580,7 @@ function enablePreview(state, opts, queue) {
       // An undo of typing: the caret back where the typing began, in the text as it now stands.
       window.UrdPreviewEdit?.placeCaret?.(msg.blockId, Number(msg.offset));
     } else if (msg?.type === 'urd-write-in' && typeof msg.blockId === 'string') {
-      // The text of an entry of a block's list, asked for in the editor: the caret at its end.
+      // The words a block's settings lead to, an entry's text or a field by its name: the caret at their end.
       window.UrdPreviewEdit?.writeIn?.(msg.blockId, msg.part);
     } else if (msg?.type === 'urd-active-section') {
       // A section the editor selected itself (new, duplicated or pasted): the page marks it as the active one.

@@ -12,7 +12,7 @@
   import { ICONS } from '../../lib/icons.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
-  const { setBlockProp, setBlockProps, setStatus } = ed;
+  const { setBlockProp, setBlockProps, setStatus, setWords } = ed;
   const { groupOf } = makeGroupHelpers(() => selectedBlock.props, setBlockProps);
   let { area } = $props();
 
@@ -40,12 +40,12 @@
     {#if selectedBlock.props.src}
       <Button kind="danger" icon={ICONS.bin} onclick={() => setBlockProp('src', '')}>{ta('ui.removeAudio')}</Button>
     {/if}
-    <TextRow label={ta('lbl.audioTitle')} title={ta('tip.audio.title')} value={selectedBlock.props.title ?? ''}
-      onchange={(e) => setBlockProp('title', e.target.value)} />
+    <TextRow label={ta('lbl.audioTitle')} title={ta('tip.audio.title')} note={ed.wordsNote('title')} placeholder={ta('lbl.audioTitle')} value={ed.wordsIn('title')}
+      onchange={(e) => setWords('title', e.target.value)} />
     <Setting key="loop" pin="loop">
       <SwitchRow label={ta('lbl.audioLoop')} title={ta('tip.audio.loop')} checked={Boolean(selectedBlock.props.loop)} onchange={(on) => setBlockProp('loop', on)} />
     </Setting>
   {/snippet}
-  <Fold id="audio-file" title={ta('blocks.audio')} value={selectedBlock.props.title || (selectedBlock.props.src ? ta('blocks.audio') : ta('common.none'))}
+  <Fold id="audio-file" title={ta('blocks.audio')} value={ed.wordsIn('title') || (selectedBlock.props.src ? ta('blocks.audio') : ta('common.none'))}
     group={groupOf('audio-file', { loop: false })}>{@render audioFile()}</Fold>
 {/if}

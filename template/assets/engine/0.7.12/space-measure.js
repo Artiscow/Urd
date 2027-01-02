@@ -1,5 +1,5 @@
 /** The heights a section's blocks have for a visitor on the desktop, told to the editor as they change, for the space round them (section-space.js). */
-import { contentHeight, drawnWidth, drawsAtContent, visitorHeights, EDITOR_ONLY } from './render.js';
+import { contentHeight, drawnWidth, drawsAtContent, visitorHeights, hasEditorParts } from './render.js';
 import { drawnBlock, followsContent } from './push-model.js';
 
 /** How long the sizes stand still before they are told again, in ms, so a drag is measured once. */
@@ -9,7 +9,7 @@ const QUIET_MS = 60;
 function seenHeight(el, block, follows) {
   if (follows) return drawsAtContent(el) ? visitorHeights(el).resting : null;
   if (block.type === 'image') return null;
-  const h = el.querySelector(EDITOR_ONLY) ? visitorHeights(el).natural : Math.round(contentHeight(el));
+  const h = hasEditorParts(el) ? visitorHeights(el).natural : Math.round(contentHeight(el));
   return h > block.frames.desktop.h ? h : null;
 }
 

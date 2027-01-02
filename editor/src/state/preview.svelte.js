@@ -27,6 +27,7 @@ import { templatesState } from './templates.svelte.js';
 import { linkState } from './link.svelte.js';
 import { emailLike } from '../lib/link-edit.js';
 import { stoodOf, readStood, keepStood, canvasTop } from '../lib/reload-place.js';
+import { sharedWordsState } from './shared-words.svelte.js';
 import { textBarState } from './text-bar.svelte.js';
 import { textLooksState } from './text-looks.svelte.js';
 import { canvasBarState } from './canvas-bar.svelte.js';
@@ -295,6 +296,7 @@ function onIframeLoad() {
     onSelectSet: pageState.onSelectSet,
     onHoverBlock: pageState.onHoverBlock,
     onSectionDrawn: pageState.onSectionDrawn,
+    onWordsPressed: sharedWordsState.onWordsPressed,
     onTextState: textBarState.onTextState,
     onTextLooks: textLooksState.onTextLooks,
     onBlockBar: canvasBarState.onBlockBar,

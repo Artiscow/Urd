@@ -16,8 +16,9 @@ import { settingIn, controlOf, focusSetting, lightRow, lightFold } from '../lib/
 import { canvasBarState } from './canvas-bar.svelte.js';
 import { selectionSettings } from './selection-settings.svelte.js';
 import { ta } from '$engine/i18n.js';
-import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneSized, forcesReadable } from '$engine/push-model.js';
+import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneWordsChange, phoneSized, forcesReadable } from '$engine/push-model.js';
 import { wholeHtml } from '../lib/whole-text.js';
+import { typedForPhone, wordsShown } from '../lib/own-words.js';
 import { phoneOrderOf, phoneSetupOf, stackOrder } from '$engine/phone-order.js';
 import { flowing, phoneStackOf } from '$engine/phone-moves.js';
 import { createPhoneFit } from '../lib/phone-fit.js';
@@ -251,6 +252,8 @@ function syncSelectedBlock() {
     phoneWords: Object.keys(phoneWordsOf(block.type, block.phoneProps)).length > 0,
     // A text's own words on the phone, or null where it has the desktop's.
     phoneHtml: typeof block.phoneProps?.html === 'string' ? block.phoneProps.html : null,
+    // The words the phone has of its own, by their prop.
+    phoneProps: phoneWordsOf(block.type, block.phoneProps),
     entranceMobile: block.entranceMobile !== false,
     anchor: typeof block.anchor === 'string' ? block.anchor : '',
     fit: block.fit === 'shrink' || block.fit === 'both' ? block.fit : undefined,
@@ -311,6 +314,40 @@ function clearSelection() {
   previewState.bridge?.sendDeselect();
   if (kept) previewState.bridge?.sendActiveSection(kept);
 }
+
+/** The phone's own words written into a block (ADR-0033), one undo step a burst or a `field` of the settings; words like the desktop's are not its own. */
+function writePhoneWords(section, block, words, { caret = null, field = '' } = {}) {
+  historyState.pushHistory(`edit:phone-words-${block.id}${field && `:${field}`}`, { caret });
+  const own = phoneWordsChange(block.type, block.props, block.phoneProps, words);
+  if (own) block.phoneProps = own;
+  else {
+    delete block.phoneProps;
+    clearReviewWithoutOverrides(section);
+  }
+  store.save();
+  historyState.updateDirty();
+  if (selectedBlock?.blockId === block.id) syncSelectedBlock();
+}
+
+/** Whether words typed in the selected block's settings are the phone's own (lib/own-words.js). */
+const wordsOwn = (name) => typedForPhone(selectedBlock, name, { viewMode: previewState.viewMode, phoneLayout: layoutState.phoneLayout });
+
+/** A prop of the selected block that holds words, as the view shows it. */
+const wordsIn = (name) => wordsShown(selectedBlock, name, previewState.viewMode);
+
+/** Such a prop typed in the settings, written where the view has its words. */
+function setWords(name, value) {
+  if (!wordsOwn(name)) {
+    setBlockProp(name, value);
+    return;
+  }
+  const { section, block } = readBlock(selectedBlock.sectionId, selectedBlock.blockId);
+  writePhoneWords(section, block, { [name]: value }, { field: name });
+  previewState.bridge?.sendSection(pageId, section);
+}
+
+/** What stands by such a field's name where what is typed in it is for phones only. */
+const wordsNote = (name) => (wordsOwn(name) ? ta('phone.only') : '');
 
 /** A block back to the desktop's words on the phone (ADR-0033): its words of the phone's own taken away, one undo step. */
 function resetPhoneWords(sectionId, blockId) {
@@ -429,8 +466,8 @@ function onOpenPart({ blockId, part }) {
 /** An entry of the selected block's list opened from a bar tool's small window, in the full settings where they stand. */
 const openEntrySettings = (id, { fresh = false } = {}) => askFor({ entry: id, fresh });
 
-/** The caret put in an entry's text on the page, a sheet over the page closed for it. */
-async function writeEntry(id) {
+/** The caret put in an entry's text on the page, or in a field of the block's words by its name, a sheet over the page closed for it. */
+async function writeOnPage(id) {
   const { blockId } = selectedBlock;
   if (layoutState.touchLayout) {
     touchState.closeSheet();
@@ -2101,7 +2138,11 @@ export const pageState = {
   openFullMenu,
   openSetting,
   openEntrySettings,
-  writeEntry,
+  writeOnPage,
+  wordsIn,
+  setWords,
+  wordsNote,
+  writePhoneWords,
   openSelection,
   openDesignPicker,
   onMenuArea,

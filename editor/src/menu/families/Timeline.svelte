@@ -63,13 +63,8 @@
 {:else if area === 'entry'}
   {@const item = selectedBlock.props.items[entry]}
   <Entry onremove={removeTlItem}>
-    <TextRow label={ta('ph.tlYear')} title={ta('tip.timeline.year')} value={item.year ?? ''} onchange={(e) => setTlItem(entry, { year: e.target.value })} />
-    <TextRow label={ta('lbl.title')} value={item.title ?? ''} onchange={(e) => setTlItem(entry, { title: e.target.value })} />
-    <!-- The page takes no words in the Phone view, so the text is written here there -->
-    {#if ed.viewMode === 'mobile'}
-      <TextRow label={ta('entry.text')} lines={3} value={item.text ?? ''} onchange={(e) => setTlItem(entry, { text: e.target.value })} />
-    {:else}
-      <Row arrow label={ta('entry.text')} value={ta('entry.onPage')} onpress={() => ed.writeEntry(`entry:${entry}`)} />
-    {/if}
+    <TextRow label={ta('ph.tlYear')} title={ta('tip.timeline.year')} placeholder={ta('ph.tlYear')} value={item.year ?? ''} onchange={(e) => setTlItem(entry, { year: e.target.value })} />
+    <TextRow label={ta('lbl.title')} placeholder={ta('lbl.title')} value={item.title ?? ''} onchange={(e) => setTlItem(entry, { title: e.target.value })} />
+    <Row arrow label={ta('entry.text')} value={ta('entry.onPage')} onpress={() => ed.writeOnPage(`entry:${entry}`)} />
   </Entry>
 {/if}

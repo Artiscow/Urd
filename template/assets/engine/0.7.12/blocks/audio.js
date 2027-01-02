@@ -20,7 +20,6 @@ export const audioBlock = {
    * @param {object} ctx Render context
    */
   render(el, props, ctx) {
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
     // With no file: a quiet placeholder in the editor; visitors see nothing.
     if (!props.src) {
       if (ctx.preview) {
@@ -38,31 +37,13 @@ export const audioBlock = {
     host.className = 'urd-audio';
     el.appendChild(host);
 
-    // A title the phone emptied as its own stands in the editor's phone view as an empty line to write in again; visitors see no title.
-    const emptied = Boolean(ctx.preview) && ctx.phoneWords?.title === '';
-    if (props.title || emptied) {
+    // Without words the title stands in the editor alone, hidden there until its block is selected (preview.css).
+    if (props.title || ctx.write) {
       const title = document.createElement('div');
       title.className = 'urd-audio-title';
       title.textContent = props.title ?? '';
-      if (emptied) title.style.minHeight = '1lh';
       host.appendChild(title);
-      // The title is written on the page; in the phone view as the phone's own (PHONE_WORDS, ADR-0033).
-      if (ctx.preview) {
-        try {
-          title.contentEditable = 'plaintext-only';
-        } catch {
-          title.contentEditable = 'true';
-        }
-        title.addEventListener('input', () => {
-          window.parent?.postMessage({
-            type: 'urd-edit',
-            sectionId: ctx.section.id,
-            blockId: el.dataset.blockId,
-            props: { ...props, title: title.textContent ?? '' },
-            ...(ctx.viewport === 'mobile' ? { phone: true } : {}),
-          }, location.origin);
-        });
-      }
+      ctx.write?.(el, ctx, [{ node: title, key: 'title', hint: 'lbl.audioTitle' }]);
     }
 
     const audio = document.createElement('audio');

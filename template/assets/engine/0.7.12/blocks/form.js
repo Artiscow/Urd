@@ -51,14 +51,20 @@ function fieldControl(field) {
   return control;
 }
 
+/** A field's name with its star, the name in a box of its own, which the editor writes in. */
+function fieldName(tag, field) {
+  const node = el2(tag, 'urd-form-label');
+  node.append(el2('span', null, field.label), isRequired(field) ? ' *' : '');
+  return node;
+}
+
 /** One form row for the field: structure and control vary with the type. */
 function fieldRow(field, controls) {
-  const star = isRequired(field) ? ' *' : '';
   // Radio group: fieldset/legend instead of a wrapping label, one radio per option sharing a name.
   // Harvesting reads the group's :checked.
   if (field.type === 'radio') {
     const row = el2('fieldset', 'urd-form-row urd-form-fieldset');
-    row.appendChild(el2('legend', 'urd-form-label', field.label + star));
+    row.appendChild(fieldName('legend', field));
     for (const option of field.options ?? []) {
       const optLabel = el2('label', 'urd-form-check');
       const radio = el2('input');
@@ -77,14 +83,14 @@ function fieldRow(field, controls) {
     const inner = el2('span', 'urd-form-check');
     const control = fieldControl(field);
     controls[field.id] = control;
-    inner.append(control, el2('span', 'urd-form-label', field.label + star));
+    inner.append(control, fieldName('span', field));
     row.appendChild(inner);
     return row;
   }
   const row = el2('label', 'urd-form-row');
   const control = fieldControl(field);
   controls[field.id] = control;
-  row.append(el2('span', 'urd-form-label', field.label + star), control);
+  row.append(fieldName('span', field), control);
   return row;
 }
 
@@ -194,6 +200,13 @@ function renderForm(host, props, ctx, key) {
   });
 
   host.appendChild(form);
+  // The names and the button's words are written on the page, one left empty getting the words its settings give it.
+  const names = [...form.querySelectorAll('.urd-form-label > span')];
+  const read = () => fields.map((field, i) => ({ ...field, label: names[i].textContent ?? '' }));
+  ctx.write?.(host.parentElement, ctx, [
+    ...names.map((node) => ({ node, key: 'fields', empty: () => ta('form.fieldFallback'), read })),
+    { node: submit, key: 'submitLabel', empty: () => ta('form.sendDefault') },
+  ]);
 }
 
 /* ---------- The block ---------- */

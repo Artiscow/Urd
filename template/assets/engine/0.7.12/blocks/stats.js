@@ -85,8 +85,6 @@ export const statsBlock = {
     box.className = 'urd-stats-box';
     box.appendChild(host);
     el.appendChild(box);
-    const post = (msg) => window.parent?.postMessage(msg, location.origin);
-    const editable = Boolean(ctx.preview) && ctx.viewport !== 'mobile';
 
     const row = document.createElement('div');
     row.className = 'urd-stat-number';
@@ -103,26 +101,8 @@ export const statsBlock = {
     label.textContent = props.label ?? '';
     host.append(row, label);
 
-    if (ctx.preview) {
-      // Click-and-type on the value and the label, the phone view writing the label as the phone's own (ADR-0033); a change hands back the fields as they stand.
-      const fields = editable ? [[value, 'value'], [label, 'label']] : [[label, 'label']];
-      for (const [node] of fields) {
-        try {
-          node.contentEditable = 'plaintext-only';
-        } catch {
-          node.contentEditable = 'true';
-        }
-        node.addEventListener('input', () => {
-          post({
-            type: 'urd-edit',
-            sectionId: ctx.section.id,
-            blockId: el.dataset.blockId,
-            props: { ...props, ...Object.fromEntries(fields.map(([field, key]) => [key, field.textContent ?? ''])) },
-            ...(ctx.viewport === 'mobile' ? { phone: true } : {}),
-          });
-        });
-      }
-    }
+    // The number is shared by every screen; the label written in the phone view is the phone's own (ADR-0033).
+    ctx.write?.(el, ctx, [{ node: value, key: 'value', hint: 'lbl.statValue' }, { node: label, key: 'label', hint: 'lbl.statLabel' }]);
     if (ctx.preview) {
       // The block's help (ADR-0008): count-up is a special function.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
@@ -137,7 +117,7 @@ export const statsBlock = {
     // Count-up on first entrance: only for visitors, only when the value is a number, and never under reduced motion - otherwise the final state stands.
     const parsed = parseStatValue(props.value, decimalMark());
     const reduce = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches;
-    if (props.countUp !== false && parsed && parsed.num > 0 && !editable && !reduce
+    if (props.countUp !== false && parsed && parsed.num > 0 && !ctx.preview && !reduce
       && typeof IntersectionObserver === 'function') {
       const io = new IntersectionObserver((entries) => {
         if (!entries.some((e) => e.isIntersecting)) return;

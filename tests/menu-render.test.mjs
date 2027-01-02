@@ -90,6 +90,7 @@ function handleFor(selectedBlock, viewMode = 'desktop') {
   const calendars = [{ id: 'c1', name: 'C', url: 'https://c', color: '#f00' }];
   return {
     get selectedBlock() { return selectedBlock; },
+    wordsIn: (name) => selectedBlock.props[name] ?? '', wordsNote: () => '', setWords: noop, writeOnPage: noop,
     siteDraft: { pages: [{ id: 'hjem', title: 'Hjem', path: '/' }], site: { calendars }, theme: { tokens: { color: {} } } },
     viewMode,
     sections: [{ id: 's1', blocks: [] }, { id: 's2', blocks: [] }],

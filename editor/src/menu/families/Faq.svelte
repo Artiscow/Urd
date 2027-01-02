@@ -6,6 +6,7 @@
   import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import ListEditor from '../../lib/kit/ListEditor.svelte';
+  import Row from '../../lib/kit/Row.svelte';
   import SwitchRow from '../../lib/kit/SwitchRow.svelte';
   import TextField from '../../lib/kit/TextField.svelte';
   import { makeGroupHelpers } from '../groups.js';
@@ -40,14 +41,17 @@
 
 {#if area === 'content'}
   {#snippet faqQuestions()}
-    <!-- The questions, each typed here; the answers are written on the page -->
+    <!-- The questions, each typed here; the answers are written on the page, where the row opens the first -->
     <ListEditor items={selectedBlock.props.items ?? []} label={ta('lbl.questions')} key={(item, i) => i}
       onmove={moveFaqItem} onremove={removeFaqItem} onadd={addFaqItem} addLabel={ta('ui.addQuestion')}>
       {#snippet row(item, i)}
-        <TextField value={item.q} data-tip={ta('tip.faq.question')} aria-label={ta('tip.faq.question')}
+        <TextField value={item.q} placeholder={ta('faq.question')} data-tip={ta('tip.faq.question')} aria-label={ta('tip.faq.question')}
           onchange={(e) => setFaqItem(i, { q: e.target.value })} />
       {/snippet}
     </ListEditor>
+    {#if selectedBlock.props.items?.length}
+      <Row arrow label={ta('lbl.answers')} value={ta('entry.onPage')} onpress={() => ed.writeOnPage('answer')} />
+    {/if}
     <Setting key="multi">
       <SwitchRow label={ta('lbl.faqMulti')} title={ta('tip.faq.multi')} checked={Boolean(selectedBlock.props.multi)} onchange={(on) => setBlockProp('multi', on)} />
     </Setting>

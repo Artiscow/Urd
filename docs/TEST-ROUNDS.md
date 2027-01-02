@@ -2,6 +2,35 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.12): A block's words in the settings and on the page
+
+In older items, a word that is emptied shows its name while its block is selected, not only while its event is open, and an event's text is a row in the phone view too, not a field.
+
+In the admin, on a computer, in the Desktop view:
+
+- [ ] Select a quote and press «The quote» in Content: the caret stands at the end of the quote on the page
+- [ ] Select a FAQ with its questions folded and press «The answers»: the first question opens, and the caret stands in its answer
+- [ ] Empty a quote's «Role»: «Role» stands faintly in its place on the page and in its field. Select another block, and then press «Preview»: nothing stands there. Publish: the page has nothing there either
+- [ ] Click a button's words on the page and write: «Text» in its settings follows. Drag the button by the space around the words: it moves
+- [ ] Click the label of a form's field and write, and then the words on its button: both change. Empty a label and click elsewhere: a standard word is back
+- [ ] Write in a timeline's year, title and text, in a table's cell, in a statistic's number and label, in an audio player's title and in a word of a ribbon. Undo each: one burst of typing is one step
+- [ ] Paste words on two lines into a name: they land on one line. Press Ctrl+Z: they are gone again. Press Enter in it: nothing happens
+
+In the Phone view, on a computer:
+
+- [ ] Write in a FAQ's answer: «Text changes: Everywhere» stands over the page and leaves after six seconds, and the page stands still. The Desktop view has the same words. Try a table's cell, an event and a statistic's number too
+- [ ] Type another name in a quote's settings: the field says «For phones only», the phone shows it, and the Desktop view keeps the old one
+- [ ] With the line up, press a quote's words: the line goes
+
+On a phone:
+
+- [ ] Select a quote, open «Content» and press «The quote»: the sheet closes, and the caret stands in the quote
+- [ ] Write in a FAQ's answer: the line stands over the page and covers no button
+
+On the published page:
+
+- [ ] A page with a quote, a FAQ, a timeline, a table, a statistic, a button, a form, an audio player, a countdown and a ribbon looks and works as before, and the form is sent
+
 ### Test batch (0.7.43.1.28): The keyboard in the latest changes, and the number beside «Publish» at Ctrl+Z
 
 In the admin, on a computer:

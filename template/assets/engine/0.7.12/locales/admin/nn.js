@@ -850,7 +850,7 @@ export default {
     'glyphCat.smileys': 'Smilefjes',
     'glyphCat.symbols': 'Symbol',
     'hint.how': 'Slik verkar {title}',
-    'hintFaq.l1': 'I PC-visinga klikkar du rett i eit spørsmål eller svar for å skrive',
+    'hintFaq.l1': 'Klikk rett i eit spørsmål eller svar for å skrive',
     'hintFaq.l2': 'Pil-ikonet faldar svaret ut og inn; besøkjande kan klikke heile rada',
     'hintFaq.l3': 'Nye spørsmål, rekkjefølgje, fleire opne samtidig og kortstil i Eigenskapar',
     'hintFaq.l4': 'Blokka lagrar samanfalda høgd og veks berre visuelt ved opning',
