@@ -643,6 +643,12 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-light' && Array.isArray(msg.ids)) {
       // A row under the pointer in the editor's lists (the Phone panel's order, the undo list) lights its block, its blocks or its section.
       window.UrdPreviewEdit?.lightBlocks?.(msg.ids, msg.sectionId);
+    } else if (msg?.type === 'urd-measure') {
+      // The section whose settings stand open: its blocks' heights are told as they change.
+      window.UrdPreviewEdit?.measureSection?.(msg.sectionId);
+    } else if (msg?.type === 'urd-space') {
+      // The space of a section while the pointer or the focus is on its rows in the editor: drawn as bands on the page.
+      window.UrdPreviewEdit?.showSpace?.(msg.sectionId, msg.space);
     } else if (msg?.type === 'urd-show' && Array.isArray(msg.ids)) {
       // A change in the editor's undo list, or one undone or redone: what it was made to comes into sight.
       show(msg.ids, msg.sectionId, msg.foot);

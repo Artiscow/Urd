@@ -97,6 +97,7 @@ function sectionStep(kind, step, before, after) {
 
 const PHONE_ORDER = /^(edit:)?(phone-order|phone-step|mobile-order)/;
 const RESIZE = /^(resize-block|edit:size-)/;
+const SPACE = /^(edit:)?section-space/;
 /** Whether only a frame's size changed: a block that moves may take its box's height on the way. */
 const sized = (a, b) => a && b && (a.w !== b.w || a.h !== b.h) && a.x === b.x && a.y === b.y && a.row === b.row && a.col === b.col;
 const turned = (a, b) => (a.frames?.desktop?.rot ?? 0) !== (b.frames?.desktop?.rot ?? 0);
@@ -115,6 +116,12 @@ function pageStep(kind, step, before, after, pages) {
   if (kind === 'phone' && PHONE_ORDER.test(step.key)) {
     const title = pages.find((page) => page.id === step.pageId)?.title;
     return title ? { act: 'phoneOrder', of: 'page', name: title } : null;
+  }
+  // A section's space moves its blocks, its height, or both.
+  if (SPACE.test(step.key)) {
+    const was = byId(before.sections);
+    const spaced = (after.sections ?? []).find((section) => was.has(section.id) && differs(was.get(section.id), section));
+    return spaced ? { act: 'setting', of: 'section', ...sectionNamed(spaced), settingKey: 'group.space' } : null;
   }
   const selected = meant(other, step, step.view?.caret?.blockId ?? step.view?.blockId);
   // The arrow keys and the fields of the place move a block under the block's own key.

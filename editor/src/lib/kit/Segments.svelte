@@ -1,17 +1,21 @@
 <script>
   /* A choice between a few values in a sunk track, [value, words, tip?, name?] each, the chosen one raised on the accent; `mark` stands after a part's words. */
   // `fill` spans the row, `wrap` lets the parts wrap, four of them two and two, and `vertical` stands them under each other.
-  let { label, value, options, onchange, fill = false, wrap = false, vertical = false, disabled = false, mark = undefined } = $props();
+
+  // `onpoint` is told the value under the mouse or the keyboard's focus, and null as it leaves the track, with `mouse` or `keys` after it.
+  let { label, value, options, onchange, fill = false, wrap = false, vertical = false, disabled = false, mark = undefined, onpoint = undefined } = $props();
   const key = (v) => `${v ?? ''}`;
   const pairs = $derived(wrap && !vertical && options.length === 4 ? [options.slice(0, 2), options.slice(2)] : null);
 </script>
 
 {#snippet part([v, words, tip, name])}
   {@const on = key(v) === key(value)}
-  <button type="button" class:on aria-pressed={on} {disabled} data-tip={tip ?? ''} aria-label={name} onclick={() => { if (!on) onchange(v); }}>{words}{@render mark?.(v)}</button>
+  <button type="button" class:on aria-pressed={on} {disabled} data-tip={tip ?? ''} aria-label={name}
+    onpointerenter={(e) => { if (e.pointerType === 'mouse') onpoint?.(v, 'mouse'); }} onfocus={(e) => { if (e.currentTarget.matches(':focus-visible')) onpoint?.(v, 'keys'); }} onclick={() => { if (!on) onchange(v); }}>{words}{@render mark?.(v)}</button>
 {/snippet}
 
-<div class="kit choice-seg" class:fill class:wrap class:vertical class:off={disabled} role="group" aria-label={label}>
+<div class="kit choice-seg" class:fill class:wrap class:vertical class:off={disabled} role="group" aria-label={label}
+  onpointerleave={() => onpoint?.(null, 'mouse')} onfocusout={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) onpoint?.(null, 'keys'); }}>
   {#if pairs}
     {#each pairs as pair, i (i)}<div class="pair">{#each pair as option (key(option[0]))}{@render part(option)}{/each}</div>{/each}
   {:else}

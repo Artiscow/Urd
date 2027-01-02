@@ -121,7 +121,7 @@ function menuRows(from, names, ...args) {
 }
 
 test('what the scenes ask the engine for is there: each name they import is one its module gives out, and each text key they write is in the dictionary', async () => {
-  const { default: words } = await import(new URL('locales/admin/en-GB.js', ENGINE_DIR));
+  const { default: { strings: words } } = await import(new URL('locales/admin/en-GB.js', ENGINE_DIR));
   for (const file of ['editor/kit/canvas.js', 'editor/kit/stage.js', 'editor/kit/Canvas.svelte']) {
     const source = text(file);
     for (const [, names, module] of source.matchAll(/^\s*import \{([^}]+)\} from '\$engine\/([^']+)'/gm)) {

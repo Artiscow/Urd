@@ -47,6 +47,9 @@ import { drawSectionBar, drawHandoffBar } from './section-bar.js';
 import { drawSetBar, drawPhoneSetBar } from './set-bar.js';
 import { drawSizeHandles, drawTurnHandle, pullOf, sizeReadout } from './block-handles.js';
 import { drawSeamGrip } from './seam-grip.js';
+import { drawSpaceBands } from './space-band.js';
+import { spaceOf, spaceWords } from './section-space.js';
+import { drawnSection, spaceMeasure } from './space-measure.js';
 import { adminIcon } from './admin-icons.js';
 import { textDesign } from './doc-designs.js';
 import { addedFloor, narrowestWidth, fittedFrame, pluginFits, DRAWS_LATE } from './add-fit.js';
@@ -1194,6 +1197,7 @@ export function enhanceSection(host, section, grid) {
   // The section's data on its element, for the right-click menu on its surface.
   host._urdSection = section;
   if (litIds.has(section.id)) host.classList.add('urd-lit');
+  measured.drawn(host, section);
   // A section drawn in its phone layout on the desktop (render.js urd-handoff, ADR-0034) is not edited: its canvas is inert, and its bar opens the phone view.
   if (host.classList.contains('urd-handoff')) {
     host.querySelector(':scope > .urd-canvas')?.setAttribute('inert', '');
@@ -1240,6 +1244,8 @@ export function enhanceSection(host, section, grid) {
   addBlockAdder(host, section, grid);
   // A section or a selected block drawn anew in the phone view: the editor's bars are told their new tools.
   if (isMobile()) watchPhoneBar();
+  // The space shown while it is set stays through a redraw.
+  if (shownSpace?.sectionId === section.id && !isMobile()) drawSpaceBands(host, shownSpace.space);
   // The grid shown while the editor's grid menu is open stays through a redraw.
   if (gridOverlaysOn) showGridOverlay(host, grid, restingGridLook()).classList.add('urd-grid-persistent');
   // Likewise the guide lines (a re-render removes the overlay elements).
@@ -1987,6 +1993,8 @@ function seamSide(side) {
     host: side.host, section, grid,
     heightPx: side.host.getBoundingClientRect().height - sectionClearance(side.host),
     contentBottom, blocks, blockYs: placed.map((p) => p.y),
+    // Where the space at the foot begins, as the settings measure it.
+    spaceEnd: spaceOf(section, drawnSection(side.host, section))?.end ?? contentBottom,
     minHeight: side.host.style.minHeight, minHeightData: side.host.dataset.urdMinHeight,
   };
 }
@@ -2021,11 +2029,22 @@ function wireSeamDrag(btn, part, above, below, grip, index) {
     // The section below changed at its top: the page scrolls by as much, so its content stands still.
     window.scrollTo({ top: Math.max(0, scrollY + (r.side === 'below' ? r.dy : 0)), behavior: 'instant' });
   };
-  /** What the grip says: the height of the section above, or the space at the top of the section below (its height where it holds no block of its own). */
-  const words = (r, b) => {
-    if (r.side === 'above' || (r.side === 'below' && !b.blockYs.length)) return ta('canvas.seam.height', { n: String(Math.round(r.heightPx)) });
-    if (r.side === 'below') return ta('canvas.seam.space', { n: String(Math.round(Math.min(...b.blockYs) + r.dy)) });
-    return '';
+  /** The space beside the seam in the section a drag changes, or null where it holds no block, or its blocks reach past the seam. */
+  const spaceIn = (a, b, r) => {
+    const side = r.side === 'above' ? a : b;
+    const px = side?.blockYs.length ? Math.round(r.side === 'above' ? r.heightPx - a.spaceEnd : Math.min(...b.blockYs) + r.dy) : -1;
+    return px < 0 ? null : px;
+  };
+  /** What the grip says: the space beside the seam, or the section's height where there is none to tell. */
+  const words = (a, b, r) => {
+    if (!r.side) return '';
+    const space = spaceIn(a, b, r);
+    return space === null ? ta('canvas.seam.height', { n: String(Math.round(r.heightPx)) }) : spaceWords(space);
+  };
+  /** The bands over the space beside the seam, in the section the drag changes. */
+  const bands = (a, b, r) => {
+    if (a) drawSpaceBands(a.host, r.side === 'above' ? { bottom: spaceIn(a, b, r) ?? undefined } : {});
+    if (b) drawSpaceBands(b.host, r.side === 'below' ? { top: spaceIn(a, b, r) ?? undefined } : {});
   };
   /** Writes what the drag ended on: the section's height, and for the section below its blocks' new y in the same undo step. */
   const commit = (a, b, r) => {
@@ -2087,9 +2106,10 @@ function wireSeamDrag(btn, part, above, below, grip, index) {
       result = model(a, b, ev.clientY - startY, ev);
       apply(a, b, result, scrollY);
       floorAt(result);
+      bands(a, b, result);
       const shown = readout();
       shown.hidden = !result.side;
-      shown.textContent = [words(result, b), result.overlaps ? ta('canvas.seam.overlaps') : result.stopped ? ta('canvas.seam.stopped') : ''].filter(Boolean).join(' · ');
+      shown.textContent = [words(a, b, result), result.overlaps ? ta('canvas.seam.overlaps') : result.stopped ? ta('canvas.seam.stopped') : ''].filter(Boolean).join(' · ');
     };
     const done = () => {
       btn.removeEventListener('pointermove', onMove);
@@ -2099,6 +2119,7 @@ function wireSeamDrag(btn, part, above, below, grip, index) {
       window.removeEventListener('keydown', onKey, true);
       cursor.clear();
       floor?.remove();
+      bands(a, b, { side: null });
       readout().hidden = true;
       grip.classList.remove('urd-seam-active');
       btn.classList.remove('urd-seam-on');
@@ -5118,6 +5139,31 @@ export function lightBlocks(ids, sectionId) {
 function drawnOf(ids, sectionId) {
   const section = typeof sectionId === 'string' ? document.querySelector(`.urd-section[data-section-id="${CSS.escape(sectionId)}"]`) : null;
   return [section, ...ids.map((id) => (typeof id === 'string' ? document.querySelector(`.urd-block[data-block-id="${CSS.escape(id)}"]`) : null))].filter(Boolean);
+}
+
+/** The section whose space the editor shows as bands, with the sides in px, drawn again by a redraw; null for none. */
+let shownSpace = null;
+
+/**
+ * Shows a section's space as bands on the page while it is set (urd-space); without a section the bands go.
+ * @param {string} [sectionId]
+ * @param {{ top?: number, bottom?: number, under?: number }} [space] As drawSpaceBands takes it
+ */
+export function showSpace(sectionId, space) {
+  for (const band of document.querySelectorAll('.urd-space-band')) band.remove();
+  shownSpace = typeof sectionId === 'string' ? { sectionId, space } : null;
+  const [host] = shownSpace && !isMobile() ? drawnOf([], sectionId) : [];
+  if (host && !host.classList.contains('urd-handoff')) drawSpaceBands(host, space);
+}
+
+/** The heights of the section whose space the editor shows, told as they change (urd-section-drawn). */
+const measured = spaceMeasure((sectionId, drawn) => post({ type: 'urd-section-drawn', sectionId, drawn }));
+
+/** The section whose space the editor shows (urd-measure), or none. */
+export function measureSection(sectionId) {
+  measured.follow(sectionId);
+  const [host] = drawnOf([], sectionId);
+  if (host) measured.drawn(host, host._urdSection);
 }
 
 /** Brings the blocks, or the section, clear of the menu and what covers the foot (urd-show); returns whether the page scrolls, or null where none stands drawn. */

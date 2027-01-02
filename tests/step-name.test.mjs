@@ -64,6 +64,8 @@ test('the words of each kind of change, in English', async () => {
     ['Background of the section Kontakt', { key: 'bg-type', setting: 'Background', view: { blockId: 'blk-hero', sectionId: 'sec-1' } }, (s) => { s.page.sections[0].background = { type: 'solid' }; }],
     ['Section: Background', { key: 'bg-type', setting: 'Background', view: { sectionId: 'sec-2' } }, (s) => { s.page.sections[1].background = { type: 'solid' }; }],
     ['Height of the section Kontakt', { key: 'section-size' }, (s) => { s.page.sections[0].size = { minHeight: '300px' }; blocks(s)[0].frames.desktop.y = 9; }],
+    ['Space of the section Kontakt', { key: 'section-space', setting: 'Top' }, (s) => { for (const b of blocks(s)) b.frames.desktop.y += 32; }],
+    ['Space of the section Kontakt', { key: 'edit:section-space-bottom:sec-1', setting: 'Bottom' }, (s) => { s.page.sections[0].size = { minHeight: '300px' }; }],
     ['Deleted the section Kontakt', { key: 'delete-section' }, (s) => { s.page.sections.shift(); }],
     ['Moved the section Kontakt', { key: 'move-section', about: ['sec-1'] }, (s) => { s.page.sections.reverse(); }],
     ['Phone: order on Hjem', { key: 'phone-order' }, (s) => { blocks(s)[0].phonePlace = {}; }],

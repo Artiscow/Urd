@@ -119,6 +119,8 @@ Bir bölümün sağ üstündeki araç çubuğu (üzerine geldiğinde görünür)
 
 Yüksekliği serbestçe ayarlamak için bölümün alt kenarını da sürükleyebilir ya da iki bölümün sınırındaki **+ Yeni bölüm** düğmesini doğrudan sürükleyebilirsin (tıklama menüyü açmaya devam eder; sürükleme sınırı taşır). Bloklar bilinçli olarak bölüm kenarının dışına taşabilir; hiçbir şey kırpılmaz.
 
+Bir bölümün blokların üstündeki ve altındaki boşluğu, bölümün ayarlarında Tasarım altındaki **Boşluk** grubundadır. **Üst** ve **Alt** için Yok, K, O, B ya da ÇB seçilir; üç nokta kesin değer için bir alan açar. Seçmeden önce bir adımın üzerine gelirsen vereceği boşluk sayfada taralı olarak görünür. «Üst»ün yanındaki sözcüklere basarak ikisini birlikte ya da ayrı ayrı ayarlarsın. Boşluk en üstteki ve en alttaki bloğa kadar ölçülür, bu yüzden bir bloğu sürüklemek de onu değiştirir ve yalnızca masaüstü için geçerlidir: telefonda blokların üstünde ve altında ayrı bir boşluk vardır.
+
 ## Izgara (kılavuz çizgileri)
 
 **Izgara** paneli, blokları sürüklediğinde oturdukları ızgarayı denetler. Panel açık olduğu sürece ızgara önizlemede gösterilir.

@@ -65,7 +65,7 @@ export const SUGGESTED = {
 };
 
 /** A section's ways in. */
-export const SECTION_SUGGESTED = [row('lbl.background', 'sec-bg'), row('lbl.sectionTheme', 'sec-theme')];
+export const SECTION_SUGGESTED = [row('group.space', 'sec-space'), row('lbl.background', 'sec-bg'), row('lbl.sectionTheme', 'sec-theme')];
 
 /**
  * A selected block's ways in: its kind's first three, or a plugin block's own first three fields, named by the plugin, each name once.

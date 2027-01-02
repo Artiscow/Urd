@@ -13,8 +13,8 @@ export const ENGINE_VERSION = JSON.parse(
 
 export const ENGINE_DIR = new URL(`../template/assets/engine/${ENGINE_VERSION}/`, import.meta.url);
 
-/** The canvas's editing layer: the module that edits the page, then the modules that draw its bars, its menu, its handles and the grip between two sections. */
-export const CANVAS_MODULES = ['preview-edit.js', 'canvas-bar.js', 'canvas-menu.js', 'block-bar.js', 'section-bar.js', 'set-bar.js', 'block-handles.js', 'seam-grip.js', 'phone-layout.js'];
+/** The canvas's editing layer: the module that edits the page, then the modules that draw its bars, its menu, its handles, the grip between two sections and the bands over a section's space. */
+export const CANVAS_MODULES = ['preview-edit.js', 'canvas-bar.js', 'canvas-menu.js', 'block-bar.js', 'section-bar.js', 'set-bar.js', 'block-handles.js', 'seam-grip.js', 'space-band.js', 'phone-layout.js'];
 
 /** @param {string} relativePath Engine-relative path, e.g. 'backgrounds/gradient.js' */
 export function engineImport(relativePath) {

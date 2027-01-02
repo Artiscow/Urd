@@ -6,6 +6,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.10 - A section's space as named steps, hatched on the page while it is set - 2 January 2027
+
+- The space above and below a section's blocks could only be dragged on the seam. «Space» in the section's Design sets «Top» and «Bottom» as None, S, M, L or XL (0, 32, 64, 96 and 128 px), with the exact number behind the dots, both together or each by itself (`section-space.js`, `SpaceRows.svelte`).
+- The space is hatched on the page while it is set and while the seam is dragged (`space-band.js`, the message `urd-space`). A step under the pointer or the keyboard's focus shows the space it would make before it is chosen (`onpoint` on `Segments`).
+- The grip on the seam said a height, or «Space at top». It says the space beside the seam, by its step where it has one: «Space M · 64 px».
+- «Space» is the first of the search's suggestions for a selected section, and a tool on the section's bar.
+- An undo step is named «Space of» the section.
+- The check that a scene on the kit page uses real text keys read the dictionary one level too high, and had not met a key until now. It reads the words (`kit-page.test.mjs`).
+- The user guides, ARCHITECTURE and the comparison maps follow it, and the maps hold the steps other builders use.
+
+The independent review before the commit found these:
+
+- A question opened in the editor, and the editor's own «add» buttons, counted as part of a block's height, so the space under it was wrong. The page measures each block as a visitor sees it at rest and tells the editor (`space-measure.js`, the messages `urd-measure` and `urd-section-drawn`).
+- A block that had grown past its frame grew once more for each step pressed before the page was drawn again. Its height is written as it is, never added to.
+- A block shown on phones only stayed behind when the growth over it was written in. It moves along.
+- The hatching was drawn over a section that shows its phone layout on the desktop. It is left out there.
+- The measure stopped when the small settings window gave way to the full settings, and after that the numbers stood still. Only the settings that asked last can stop it.
+- A section opened in the phone view lost what the desktop view had told of it, so the space under a block that had grown was wrong. The editor keeps it for each section.
+- Beside a block drawn shorter than its frame, the published page got more space at the foot than was asked for. The growth is written into the frames wherever it would raise the page past the space.
+- The grip on the seam and the settings gave two numbers while a question stood open. Both use one measure.
+- The link between top and bottom did not say that a press takes it apart, the two number fields had the same name, and a press with the mouse left the hatching standing. All three are put right.
+- With the mouse resting on one side and the keyboard on a step of the other, the hatching stood on the wrong side. Each keeps its own step, and the one that moved last is shown. A touch on a step shows none.
+
 ### 0.7.43.4.2 - The Theme panel opens on the site's look - 2 January 2027
 
 - The Theme panel opened on closed folds, and the look they set was shown in none of them. It opens on a card with the site's look as it stands: the two fonts written in themselves, the colours in light and in dark, a filled and an outline button and a card, in the colours the page shows beside it (`panels/ThemeSummary.svelte`).

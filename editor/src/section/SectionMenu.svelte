@@ -1,5 +1,5 @@
 <script>
-  /* A section's settings in the same tabs as a block's: Design (its theme, background, edges and motion) and Placement (its size and grid, name and actions). */
+  /* A section's settings in the same tabs as a block's: Design (its space, theme, background, edges and motion) and Placement (its size and grid, name and actions). */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { DIVIDER_SHAPES, DIVIDER_HEIGHT } from '$engine/divider-model.js';
@@ -10,6 +10,9 @@
   import { mobileGapOf } from '$engine/migrate.js';
   import BackgroundEditor from './BackgroundEditor.svelte';
   import PhoneSectionRows from './PhoneSectionRows.svelte';
+  import SpaceRows from './SpaceRows.svelte';
+  import { sectionSpace } from './space.svelte.js';
+  import { spaceValue } from './space-words.js';
   import AnchorField from '../lib/AnchorField.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import Fold from '../lib/kit/Fold.svelte';
@@ -36,6 +39,7 @@
   // A typed query loads the other languages once; the search runs again when they are in.
   $effect(() => searchLangs.need(query));
 
+  const space = sectionSpace(ed);
   const activeSectionId = $derived(ed.activeSectionId);
   const sectionAnim = $derived(ed.sectionAnim);
   const sectionBg = $derived(ed.sectionBg);
@@ -189,6 +193,9 @@
 {/snippet}
 
 {#snippet sectionStyle()}
+  <Fold id="sec-space" title={ta('group.space')} value={spaceValue(space.now)}>
+    <SpaceRows {space} />
+  </Fold>
   <Fold id="sec-theme" title={ta('lbl.sectionTheme')} value={ta(SECTION_THEME_LABELS[sectionTheme] ?? 'common.standard')}>
     <div class="rs-grid">
       {#each [['', 'common.standard'], ...Object.entries(SECTION_THEME_LABELS)] as [id, key] (id)}

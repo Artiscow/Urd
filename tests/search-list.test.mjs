@@ -84,7 +84,7 @@ test('with nothing typed a selection has its three ways in, the same each time f
   Object.defineProperty(previewState, 'looking', looking);
   select(null);
   pageState.activeSectionId = 's1';
-  assert.deepEqual(list().read, ['search.suggest.for', `lbl.background | ${setting}`, `lbl.sectionTheme | ${setting}`]);
+  assert.deepEqual(list().read, ['search.suggest.for', `group.space | ${setting}`, `lbl.background | ${setting}`, `lbl.sectionTheme | ${setting}`]);
   pageState.activeSectionId = null;
   const none = ['search.suggest.forSite', 'theme.allColours | shell.design › panel.theme', 'theme.fonts | shell.design › panel.theme', 'search.suggest.forPage', `lbl.searchTitle | ${setting}`];
   assert.deepEqual(list().read, none.map((row) => row.replace(/shell\.design.*/, setting)), 'nothing selected: the site and the page, each under its heading');

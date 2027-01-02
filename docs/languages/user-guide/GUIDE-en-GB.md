@@ -145,7 +145,9 @@ The toolbar in the top right of a section (shown when you point at it):
 - × delete the section: the first press turns it red, the second deletes, as in the right-click menu
 - A named section shows its name (`#priser`) at the start of the toolbar
 
-On the line between two sections stands a grip, a small pill in its middle. Drag the pill down to make the section above taller, or up to give the section below more space at its top; the pill never makes a section smaller. With the pointer on the grip, a tab comes forward above it and below it: each makes the section it stands in smaller, and stops where that section's content ends. The height shows on the grip as you drag. Hold Alt to go past the content, so the blocks deliberately hang over the next section (nothing is clipped); Ctrl gives a free height off the grid, and Escape puts the line back while you drag.
+On the line between two sections stands a grip, a small pill in its middle. Drag the pill down to make the section above taller, or up to give the section below more space at its top; the pill never makes a section smaller. With the pointer on the grip, a tab comes forward above it and below it: each makes the section it stands in smaller, and stops where that section's content ends. The space beside the line shows on the grip as you drag, hatched on the page; for a section without blocks the grip shows its height. Hold Alt to go past the content, so the blocks deliberately hang over the next section (nothing is clipped); Ctrl gives a free height off the grid, and Escape puts the line back while you drag.
+
+The same space stands in the section's settings, under **Space** in Design. **Top** and **Bottom** are each None, S, M, L or XL, and the three dots open a field for the exact number. Point at a step to see its space hatched on the page before you choose it. Press the words beside «Top» to set both together or each by itself. The space is measured to the topmost and the lowest block, so dragging a block changes it too, and it is the desktop's: the phone has its own room above and below the blocks.
 
 ### Linking to a spot on a page
 

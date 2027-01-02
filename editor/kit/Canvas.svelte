@@ -84,6 +84,10 @@
   {@render scene('In the phone view', 210, 'seam', { ...PHONE, drag: '1' })}
 </Piece>
 
+<Piece name="Bands over a section's space" from="space-band.js, in the engine">
+  {@render scene('While it is set', 130, 'space')}
+</Piece>
+
 <Piece name="Handle" from="lib/kit/Handle.svelte">
   <State name="Corners and edges of an image">
     <div class="picture">

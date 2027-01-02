@@ -2573,6 +2573,27 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   border-top-color: #ff2d87;
 }
 
+/* The space above and below a section's blocks while it is set (space-band.js), hatched in the guides' magenta across the section */
+.urd-preview .urd-space-band {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 99997;
+  box-sizing: border-box;
+  pointer-events: none;
+  background: repeating-linear-gradient(135deg, color-mix(in srgb, #ff2d87 26%, transparent) 0 6px, color-mix(in srgb, #ff2d87 12%, transparent) 6px 12px);
+}
+
+.urd-preview .urd-space-top {
+  top: var(--urd-section-clear, 0px);
+  border-bottom: 1px solid #ff2d87;
+}
+
+.urd-preview .urd-space-bottom {
+  bottom: 0;
+  border-top: 1px solid #ff2d87;
+}
+
 /* The preset gallery (an open "+ New section"): a grouped panel with scrolling.
    Kept visible regardless of the hover rules above through the .open class. */
 .urd-preview .urd-add-section.open {
@@ -3259,6 +3280,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-section > .urd-section-toolbar 
 .urd-preview.urd-chrome-off .urd-mobile-pin,
 .urd-preview.urd-chrome-off .urd-phone-words,
 .urd-preview.urd-chrome-off .urd-seam-floor,
+.urd-preview.urd-chrome-off .urd-space-band,
 .urd-preview.urd-chrome-off .urd-smart-guide,
 .urd-preview.urd-chrome-off .urd-smart-notch,
 .urd-preview.urd-chrome-off .urd-smart-dot,

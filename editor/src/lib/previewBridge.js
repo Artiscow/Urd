@@ -38,6 +38,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-select-section') handlers.onSelectSection?.(msg);
     if (msg?.type === 'urd-select-block') handlers.onSelectBlock?.(msg);
     if (msg?.type === 'urd-select-set') handlers.onSelectSet?.(msg);
+    if (msg?.type === 'urd-section-drawn') handlers.onSectionDrawn?.(msg);
     if (msg?.type === 'urd-hover-block') handlers.onHoverBlock?.(msg);
     if (msg?.type === 'urd-text-state') handlers.onTextState?.(msg);
     if (msg?.type === 'urd-block-bar') handlers.onBlockBar?.(msg);
@@ -209,6 +210,14 @@ export function createPreviewBridge(iframe, handlers = {}) {
     /** Light blocks on the canvas for the row under the pointer in the editor's lists; [] takes the light away. */
     sendLight(ids, sectionId = undefined) {
       post({ type: 'urd-light', ids, ...(sectionId ? { sectionId } : {}) });
+    },
+    /** The section whose drawn heights the preview tells as they change (urd-section-drawn), or none. */
+    sendMeasure(sectionId = undefined) {
+      post({ type: 'urd-measure', ...(sectionId ? { sectionId } : {}) });
+    },
+    /** Shows a section's space as bands on the page, { top?, bottom?, under? } in px (space-band.js); without a section the bands go. */
+    sendSpace(sectionId = undefined, space = undefined) {
+      post({ type: 'urd-space', ...(sectionId ? { sectionId, space } : {}) });
     },
     /** Brings blocks, or a section, into sight where they do not stand clear of the menu, an open sheet and the `foot` px a line covers. */
     sendShow(ids, sectionId = undefined, foot = 0) {

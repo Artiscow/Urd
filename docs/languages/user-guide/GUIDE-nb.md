@@ -143,7 +143,9 @@ Verktøylinjen oppe til høyre i en seksjon (vises når du peker på den):
 - × slett seksjonen: første trykk gjør den rød, det andre sletter, som i høyreklikkmenyen
 - En seksjon med navn viser navnet (`#priser`) først i verktøylinjen
 
-På linjen mellom to seksjoner står et grep, en liten pille midt på. Dra pillen ned for å gjøre seksjonen over høyere, eller opp for å gi seksjonen under mer luft øverst; pillen gjør aldri en seksjon lavere. Med pekeren på grepet kommer det fram en flik over og under det: hver gjør seksjonen den står i lavere, og stopper der innholdet i seksjonen slutter. Høyden står på grepet mens du drar. Hold Alt for å gå forbi innholdet, så blokkene bevisst henger over neste seksjon (ingenting klippes); Ctrl gir fri høyde utenfor rutenettet, og Escape setter linjen tilbake mens du drar.
+På linjen mellom to seksjoner står et grep, en liten pille midt på. Dra pillen ned for å gjøre seksjonen over høyere, eller opp for å gi seksjonen under mer luft øverst; pillen gjør aldri en seksjon lavere. Med pekeren på grepet kommer det fram en flik over og under det: hver gjør seksjonen den står i lavere, og stopper der innholdet i seksjonen slutter. Luften ved linjen står på grepet mens du drar, og er skravert på siden; for en seksjon uten blokker viser grepet høyden. Hold Alt for å gå forbi innholdet, så blokkene bevisst henger over neste seksjon (ingenting klippes); Ctrl gir fri høyde utenfor rutenettet, og Escape setter linjen tilbake mens du drar.
+
+Den samme luften står i seksjonens innstillinger, under **Luft** i Design. **Øverst** og **Nederst** er hver Ingen, S, M, L eller XL, og de tre prikkene åpner et felt for det nøyaktige tallet. Pek på et trinn for å se luften det gir, skravert på siden, før du velger det. Trykk på ordene ved siden av «Øverst» for å sette begge sammen eller hver for seg. Luften måles til den øverste og den nederste blokken, så den endres også når du drar en blokk, og den gjelder skrivebordet: telefonen har sin egen luft over og under blokkene.
 
 ### Lenke til et sted på en side
 

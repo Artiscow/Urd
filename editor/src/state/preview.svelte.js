@@ -293,6 +293,7 @@ function onIframeLoad() {
     onSelectBlock: pageState.onSelectBlock,
     onSelectSet: pageState.onSelectSet,
     onHoverBlock: pageState.onHoverBlock,
+    onSectionDrawn: pageState.onSectionDrawn,
     onTextState: textBarState.onTextState,
     onBlockBar: canvasBarState.onBlockBar,
     onSectionBar: canvasBarState.onSectionBar,
@@ -474,6 +475,7 @@ async function answerReady(round) {
   if (pageState.store.hasDraft() || unpublished || pageState.held.has(pageState.pageEntry()?.file)) bridge?.sendPage(pageState.pageId, pageState.store.data, { startup: true });
   if (!chromeVisible) bridge?.sendChrome(false);
   if (shellState.gridOn) bridge?.sendShowGrid(true);
+  if (pageState.activeSectionId && !pageState.selectedBlock) bridge?.sendMeasure(pageState.activeSectionId);
   if (shellState.spellcheckPref === 'off') bridge?.sendSpellcheck(false);
   if (shellState.guidesOn) bridge?.sendShowGuides(true);
   shellState.sendAdminTheme();

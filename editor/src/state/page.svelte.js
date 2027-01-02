@@ -1229,6 +1229,13 @@ function onHoverBlock(msg) {
   hoveredBlockId = typeof msg.blockId === 'string' ? msg.blockId : null;
 }
 
+/** The sections' heights as the preview last drew them on the desktop, by section id (space-measure.js). */
+let sectionsDrawn = $state.raw({});
+
+function onSectionDrawn({ sectionId, drawn }) {
+  sectionsDrawn = { ...sectionsDrawn, [sectionId]: drawn };
+}
+
 /** Mirror of the active section's grid override (null = inherits) */
 let sectionGrid = $state(null);
 
@@ -2184,6 +2191,8 @@ export const pageState = {
   get sectionAnchor() { return sectionAnchor; },
   get activeSectionId() { return activeSectionId; },
   get hoveredBlockId() { return hoveredBlockId; },
+  get sectionsDrawn() { return sectionsDrawn; },
+  onSectionDrawn,
   onHoverBlock,
   set activeSectionId(v) { activeSectionId = v; },
   get sectionGrid() { return sectionGrid; },

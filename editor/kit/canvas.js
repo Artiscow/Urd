@@ -10,6 +10,8 @@ import { drawSetBar, drawPhoneSetBar } from '$engine/set-bar.js';
 import { showContextMenu } from '$engine/canvas-menu.js';
 import { drawSizeHandles, drawTurnHandle, sizeReadout } from '$engine/block-handles.js';
 import { drawSeamGrip } from '$engine/seam-grip.js';
+import { drawSpaceBands } from '$engine/space-band.js';
+import { spaceWords } from '$engine/section-space.js';
 import { createDropdown } from '$engine/dropdown.js';
 import { attachHint, helpOf, openHintCard } from '$engine/hint.js';
 import { openColorPicker } from '$engine/color-picker.js';
@@ -149,12 +151,15 @@ const SCENES = {
       grip.querySelector('.urd-seam-pill').classList.add('urd-seam-on');
       const readout = grip.querySelector('.urd-seam-readout');
       readout.hidden = false;
-      readout.textContent = ta(phone ? 'canvas.phoneSeam.room' : 'canvas.seam.height', { n: phone ? 48 : 420 });
+      readout.textContent = phone ? ta('canvas.phoneSeam.room', { n: 48 }) : spaceWords(64);
     }
-    if (sides.above) root.append(page('Upcoming events'));
+    const above = sides.above && page('Upcoming events');
+    if (above) root.append(above);
+    if (above && asked.has('drag') && !phone) drawSpaceBands(above, { bottom: 32 });
     root.append(bar);
     if (sides.below) root.append(page('News'));
   },
+  space: () => drawSpaceBands(root.appendChild(page('Upcoming events')), { top: 32, bottom: 32 }),
   dropdown: () => {
     const host = make('scene-block');
     const { el } = createDropdown({ value: 'week', options: [['week', 'Every week'], ['month', 'Every month'], ['year', 'Every year']], onchange() {} });

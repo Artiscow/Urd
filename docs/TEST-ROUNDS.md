@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.10): A section's space
+
+In the admin, in the Desktop view:
+
+- [ ] Press a section and open «Space» in Design: «Top» and «Bottom» each show a step, or the dots with a number where the space is between two steps
+- [ ] Press S, M, L, XL and None at «Top»: the section's blocks move together, the space at the bottom stays, and the line under the rows says the step's px. Do the same at «Bottom»: no block moves
+- [ ] While the pointer is on «Top» or «Bottom», that space is hatched on the page; away from them, the hatching goes
+- [ ] Point at None, S, M, L and XL in turn without pressing: the hatching takes each step's size, None as a line, and no block moves. At «Bottom» it starts under the lowest block and reaches over the next section where the step is larger
+- [ ] Leave the mouse on «Top» and press Tab on to the steps of «Bottom»: the hatching follows the keyboard. Move the mouse again: it follows the mouse
+- [ ] Press «Link top and bottom» and then a step: both sides take it. Press «Top and bottom linked»: each is set by itself again
+- [ ] Press the dots, type 72 and press Enter: the space is 72 px. Hold the field's arrow: it steps, and one undo takes the whole run back
+- [ ] Drag the section's topmost block: the setting follows
+- [ ] Undo and redo: each step is named «Space of» the section in the list of changes
+- [ ] Set «Minimum height» to 70vh under Placement and press a step at «Top»: the height is still 70vh. Press a step at «Bottom»: it becomes a px height
+- [ ] Drag the grip between two sections, by its pill and by each tab: it says «Space», with the step's name where there is one, and the space it changes is hatched
+- [ ] Select a section and open the search in the top bar with nothing typed: «Space» stands first
+- [ ] Press the «Space» tool on the section's bar: a small window with the same rows opens
+
+In the Phone view, and on a phone and a tablet:
+
+- [ ] «Space» stands in the settings there too, says «On the desktop», and changes nothing on the phone
+- [ ] On a phone the steps stand on one line, with nothing cut
+
 ### Test batch (0.7.43.4.2): The Theme panel opens on the site's look
 
 - [ ] Open «Design»: first in «Theme» stands a card with the site's two fonts written in themselves, its colours in light and in dark, a filled and an outline button and a card with lines of text in it
