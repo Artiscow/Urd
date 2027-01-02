@@ -13,6 +13,7 @@ const page = (blocks) => ({ meta: { title: 'Kontakt' }, sections: [{ blocks }] }
 
 test('endpointHost: the host of a web address, nothing for anything else', () => {
   assert.equal(endpointHost('https://hooks.example.org/forms/1?x=1'), 'hooks.example.org');
+  assert.equal(endpointHost('https://script.google.com/macros/s/abc/exec'), 'script.google.com, script.googleusercontent.com', 'a Google script answers from a second host');
   assert.equal(endpointHost('mailto:post@kake.no'), '');
   assert.equal(endpointHost('javascript:alert(1)'), '');
   assert.equal(endpointHost(''), '');

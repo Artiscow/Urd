@@ -94,3 +94,5 @@ The dated overviews of backlog items moved from one phase to another, old place 
 **Moved from v0.7 to after v1.0 on 19 December 2026** (decided 19 December 2026, in the news round): «Folding phones», a step of **0.7.43.1 The shell**, is the after-v1.0 item **Folding phones**.
 
 **Moved from v0.8 to v0.7 on 24 December 2026** (decided 24 December 2026, while the owed boards were redrawn): the line's own opacity, a setting of v0.8 ER-J, is the opacity every block gets in «Lock, hide and opacity», a step of **0.7.47 The layers panel**.
+
+**The open steps of v0.7 in a file for each stage, 2 January 2027:** no step changed its phase or its number. The open steps of 0.7.43, 0.7.47, 0.7.48 and 0.7.49 stand in `docs/backlog/v0.7/`, a file named by the number of each stage or milestone, and [BACKLOG.md](../BACKLOG.md) has one line for each.

@@ -130,7 +130,7 @@ function buildNewsletterForm(cta) {
     status.textContent = '';
     const tools = await checks.catch(() => null);
     if (!tools) { fail(t('footer.newsletter.sendFailed')); return; }
-    const { isEmail, isSpam, buildNewsletterPayload, buildNewsletterMailto } = tools;
+    const { isEmail, isSpam, buildNewsletterPayload, buildNewsletterMailto, endpointRequest } = tools;
     // Honeypot filled in: act as if it succeeded and send nothing (never tip off the bot).
     if (isSpam(honeypot.value)) { done(); return; }
     const value = email.value.trim();
@@ -141,11 +141,7 @@ function buildNewsletterForm(cta) {
     if (cta.endpoint) {
       submit.disabled = true;
       try {
-        const res = await fetch(cta.endpoint, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify(buildNewsletterPayload(value, { side: location.pathname })),
-        });
+        const res = await fetch(cta.endpoint, endpointRequest(cta.endpoint, buildNewsletterPayload(value, { side: location.pathname })));
         if (!res.ok) throw new Error(String(res.status));
         done();
       } catch {

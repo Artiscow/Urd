@@ -2,11 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { boardsOf, lookOf, named, namesIn, spread, stepsNamed } from '../scripts/boards.mjs';
+import { backlogFiles, boardsOf, lookOf, named, namesIn, spread, stepsNamed } from '../scripts/boards.mjs';
 
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const board = (title, page = 'a') => ({ title, page, w: 100, h: 100 });
@@ -96,12 +96,34 @@ test('what a line names on another canvas is kept apart, whether it stands befor
 
 test('an open step is found by the beginning of its name or by its line, with its own «Drawing:» line and never the next step\'s', () => {
   const backlog = ['- [x] The rows. DELIVERED', '  - [ ] **The rows**, the second level', '    Exists today: a kit.', '    Drawing: page «The look», S1.', '  - [ ] The test', '    Needs: none.', '  - [ ] The menus', '    Drawing: R3.', '  - [ ] The rows of a table: more', '  - [ ] The menus: again'].join('\n');
-  const found = (words) => stepsNamed(backlog, words).map(({ line, drawing }) => [line, drawing]);
+  const found = (words) => stepsNamed([{ file: 'BACKLOG.md', text: backlog }], words).map(({ line, drawing }) => [line, drawing]);
   assert.deepEqual(found('the rows'), [[2, 'Drawing: page «The look», S1.']], 'the whole name comes before a longer one');
   assert.deepEqual(found('The test'), [[5, '']]);
   assert.deepEqual(found('The menus'), [[7, 'Drawing: R3.'], [10, '']], 'a name two steps share gives both');
-  assert.deepEqual(found('10'), [[10, '']]);
+  assert.deepEqual(found('BACKLOG.md:10'), [[10, '']]);
+  assert.deepEqual(found('10'), [], 'a line number alone names no file');
   assert.deepEqual(found('The panels'), []);
+});
+
+test('a step is found in a stage\'s own file as in BACKLOG, and its file and line name it where two files share a name', () => {
+  const files = [{ file: 'BACKLOG.md', text: '- [ ] The test' }, { file: 'backlog/v0.7/0.7.43.2.md', text: '# Editing\n\n- [ ] The rows\n  Drawing: R3.' }, { file: 'backlog/v0.7/0.7.43.7.md', text: '- [ ] The rows again: more\n- [ ] The test' }];
+  const found = (words) => stepsNamed(files, words).map(({ file, line, drawing }) => [file, line, drawing]);
+  assert.deepEqual(found('The rows'), [['backlog/v0.7/0.7.43.2.md', 3, 'Drawing: R3.']], 'the whole name in one file comes before a longer one in another');
+  assert.deepEqual(found('The test').map(([file, line]) => `${file}:${line}`), ['BACKLOG.md:1', 'backlog/v0.7/0.7.43.7.md:2']);
+  assert.deepEqual(found('0.7.43.7.md:2'), [['backlog/v0.7/0.7.43.7.md', 2, '']]);
+});
+
+test('the steps are read from BACKLOG, every stage\'s file and the later phases\' files, and from no other', () => {
+  const root = mkdtempSync(join(tmpdir(), 'urd-boards-test-'));
+  try {
+    for (const phase of ['v0.7', 'v0.8']) mkdirSync(join(root, 'docs/backlog', phase), { recursive: true });
+    const files = ['BACKLOG.md', 'backlog/v0.7/0.7.43.md', 'backlog/v0.8/DS.md', 'backlog/after-v1.0.md', 'backlog/v0.9.md', 'backlog/v1.1-shop.md'];
+    for (const file of [...files, 'backlog/delivered-0.7.md', 'backlog/MOVES.md', 'backlog/0.7.43-admin-redesign.md', 'backlog/v0.8/notes.txt']) writeFileSync(join(root, 'docs', file), `- [ ] A step of ${file}`);
+    assert.deepEqual(backlogFiles(root), files.map((file) => ({ file, text: `- [ ] A step of ${file}` })));
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+  assert.ok(backlogFiles(ROOT).length > 1, 'the stages have files of their own');
 });
 
 test('the UI kit\'s page is drawn dark, unless the look asked for names a scheme', () => {

@@ -4,6 +4,7 @@
  * Notes: docs/engine-notes/blocks/form.md (Urd repository).
  */
 import { isSpam, validate, buildMailto, buildPayload, sendsBy, isRequired } from '../form-model.js';
+import { endpointRequest } from '../endpoint.js';
 import { valueOf, carryTyped, emptyTyped } from '../typed.js';
 // t() for visitor texts (the site language), ta() for the editor chrome and the seed defaults (the admin language); never called at module level.
 import { t, ta, adminLocaleReady } from '../i18n.js';
@@ -172,12 +173,9 @@ function renderForm(host, props, ctx, key) {
     if (by === 'endpoint') {
       tell({ busy: true });
       try {
-        const res = await fetch(props.endpoint, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          // The page's address under `page`, with `side` beside it for endpoints written against the earlier key (SCHEMA.md).
-          body: JSON.stringify(buildPayload(fields, values, { page: location.pathname, side: location.pathname })),
-        });
+        // The page's address under `page`, with `side` beside it for endpoints written against the earlier key (SCHEMA.md).
+        const payload = buildPayload(fields, values, { page: location.pathname, side: location.pathname });
+        const res = await fetch(props.endpoint, endpointRequest(props.endpoint, payload));
         if (!res.ok) throw new Error(String(res.status));
         done(props.successText || t('form.thanks'));
       } catch {

@@ -13,6 +13,7 @@ import { ta, adminLocaleReady, t, siteLang } from '../i18n.js';
 import { sellerParts, legalText } from '../contact-model.js';
 import { sitePageLink } from '../footer-model.js';
 import { carryTyped, emptyTyped } from '../typed.js';
+import { endpointRequest } from '../endpoint.js';
 
 /**
  * What a provider's function says of itself: `{configured, test}`, or null where the site has no functions (a local server, a host without them).
@@ -535,11 +536,7 @@ export const checkoutBlock = {
       if (props.endpoint) {
         tell({ busy: true });
         try {
-          const res = await fetch(props.endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(buildOrderPayload(items, contact, method)),
-          });
+          const res = await fetch(props.endpoint, endpointRequest(props.endpoint, buildOrderPayload(items, contact, method)));
           if (!res.ok) throw new Error(String(res.status));
           // The endpoint has confirmed: the basket is delivered, so it is emptied, and the confirmation drawn.
           writeCart([]);

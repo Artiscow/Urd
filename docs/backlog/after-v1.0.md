@@ -152,7 +152,7 @@ The items after v1.0, in the horizon, listed in [BACKLOG.md](../BACKLOG.md).
 
 - [ ] **Folding phones** ([ADR-0041](../adr/0041-the-admins-layout-follows-the-window.md) decision 10; [comparison/CODE.md](../comparison/CODE.md#open) T119): a folding phone half open with the fold across, as a small laptop, takes the admin's phone layout (decided 16 December 2026). The item is worded by what the browser reports, the viewport's segments (the Viewport Segments API), never by a browser's name, and where the browser reports no segments the window's rule alone holds ([ADR-0011](../adr/0011-native-css-first.md)).
   Exists today: nothing reads the fold.
-  Needs: «The layout by window» in 0.7.43.1 The shell ([BACKLOG.md](../BACKLOG.md)); its drawing; the gate of the Viewport Segments API passed ([watch-list.md](watch-list.md); [comparison/CODE.md](../comparison/CODE.md)).
+  Needs: «The layout by window» in [0.7.43.1 The shell](v0.7/0.7.43.1.md); its drawing; the gate of the Viewport Segments API passed ([watch-list.md](watch-list.md); [comparison/CODE.md](../comparison/CODE.md)).
   Drawing: to be drawn when the item comes, on «Urd admin, the agreed design», page «The shell», in the row of «The admin's layout by window: what goes in».
   Done when: on a folding phone half open with the fold across, or in a browser's device toolbar reporting two segments one above the other, the owner sees the phone layout, laid out as its drawing shows it; a browser that reports no segments shows the layout of the window's rule.
 

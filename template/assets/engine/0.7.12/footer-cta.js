@@ -4,6 +4,8 @@
  */
 import { t } from './i18n.js';
 
+export { endpointRequest } from './endpoint.js';
+
 // Simple email shape (not RFC complete, the same as the form block): something before @, something after, and a dot in the domain.
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

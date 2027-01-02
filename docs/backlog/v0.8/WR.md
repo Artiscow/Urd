@@ -50,7 +50,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Done when: a text that holds an image, a file, a table and footnotes keeps all of them after the sanitizer has cleaned it, and the sanitizer keeps nothing else new.
   - [ ] WR-3 Words and reading time (decided 19 December 2026, the news round): while the owner writes, the number of words and the reading time, the minutes a reader needs at an average speed, are counted. They stand in the writing mode's top bar for the text being written, on a computer and on a phone, where an outline marked «v0.8» holds their place until this stage, and in a text's settings; and the audit panel shows the page's word count and reading time beside its heading outline. The readers' reading time on an entry page and its cards, computed at publishing, is a step of «Entry pages» ([other.md](other.md#entry-pages)).
     Exists today: no count of words or reading time anywhere in the admin.
-    Needs: the writing mode and the writing mode on a phone (0.7.43.2) and the audit panel (0.7.48.1), in [BACKLOG.md](../../BACKLOG.md).
+    Needs: the writing mode and the writing mode on a phone ([0.7.43.2](../v0.7/0.7.43.2.md)) and the audit panel ([0.7.48.1](../v0.7/0.7.48.md)).
     Drawing: «Urd admin, the agreed design», page «Editing an element», W5.2 and WM1a.2, where the words and reading time stand as an outline, «v0.8».
     Done when: the owner writes in the writing mode and sees the text's number of words and its reading time in the top bar, the count following each word typed; on a phone they stay at the top while the top bar slides away. A text's settings show the same figures, and the audit panel shows the page's word count and reading time beside its heading outline.
 

@@ -2,6 +2,20 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.129): a Google script gets what a form sends
+
+On a published site, with a Google Apps Script in a Google sheet that adds a row for each message, and `script.google.com` and `script.googleusercontent.com` in connect-src in `_headers`:
+
+- [ ] Give a form the script's address as «Endpoint URL», publish, and send the form: the message stands as a row in the sheet, and the page thanks you
+- [ ] The same with the checkout: the order stands in the sheet, the basket is emptied, and the confirmation is shown
+- [ ] The same with the footer's newsletter: the email address stands in the sheet
+- [ ] A form sent to another service, such as Formspree, arrives as before
+- [ ] The privacy page names both of Google's hosts where it says what the form and the order send
+
+In the admin:
+
+- [ ] Choose «External endpoint» in a form's settings and hold the pointer over «Endpoint URL»: the tip names both of Google's hosts. So do the tips of the checkout's and the newsletter's address, and the help card on the form
+
 ### Test batch (0.7.0.128): two tabs, undo after a publish, the feed and the basket
 
 On a published site, in any window:

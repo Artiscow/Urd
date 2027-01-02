@@ -1,8 +1,8 @@
 /**
- * The boards of the design canvas as pictures: those a step's «Drawing:» line in BACKLOG names, and a board beside what is built from it.
+ * The boards of the design canvas as pictures: those a step's «Drawing:» line in the backlog names, and a board beside what is built from it.
  *
- *     node scripts/boards.mjs --step "The rows"            every board on that open step's «Drawing:» line; a line number in BACKLOG
- *                                                          names the step too, where several have the same name
+ *     node scripts/boards.mjs --step "The rows"            every board on that open step's «Drawing:» line; its file and line, as
+ *                                                          0.7.43.2.md:120, name the step too, where several have the same name
  *     node scripts/boards.mjs S1 "E1 to E4" 1way:2c        boards by code, by range, or a choice on the page «Urd admin, one way each»
  *     node scripts/boards.mjs --find "slider"              which boards have the words, in the title or in the drawing
  *     node scripts/boards.mjs --beside S1@30,480,300,220 E14 --built rows-slider-row shot.png
@@ -28,7 +28,7 @@
  * that this machine has no copy, and draws nothing.
  */
 import { spawn, spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { basename, extname, join, resolve } from 'node:path';
@@ -115,22 +115,40 @@ export function spread(words) {
 }
 
 /**
- * The open steps the words name, by the beginning of the name or by the line in BACKLOG, each with its «Drawing:» line, '' where it has none.
- * A step whose whole name is the words comes before those that only begin with them.
- * @param {string} backlog BACKLOG as text
- * @param {string} words
- * @returns {{line: number, name: string, drawing: string}[]}
+ * The files the open steps stand in, as paths from docs/: BACKLOG, every stage's file in the folders of the phases, and the file of each later phase.
+ * @param {string} root
+ * @returns {{file: string, text: string}[]}
  */
-export function stepsNamed(backlog, words) {
-  const lines = backlog.split('\n');
+export function backlogFiles(root) {
+  const docs = join(root, 'docs');
+  const entries = readdirSync(join(docs, 'backlog'), { withFileTypes: true });
+  const phases = entries.filter((entry) => entry.isDirectory()).map(({ name }) => name).sort();
+  const later = entries.filter((entry) => entry.isFile() && /^(after-)?v\d.*\.md$/.test(entry.name)).map(({ name }) => `backlog/${name}`).sort();
+  const stages = phases.flatMap((phase) => readdirSync(join(docs, 'backlog', phase)).filter((name) => name.endsWith('.md')).sort().map((name) => `backlog/${phase}/${name}`));
+  return ['BACKLOG.md', ...stages, ...later].map((file) => ({ file, text: readFileSync(join(docs, file), 'utf8') }));
+}
+
+/**
+ * The open steps the words name, by the beginning of the name or by the file and the line, each with its «Drawing:» line, '' where it has none.
+ * A step whose whole name is the words comes before those that only begin with them.
+ * @param {{file: string, text: string}[]} files
+ * @param {string} words
+ * @returns {{file: string, line: number, name: string, drawing: string}[]}
+ */
+export function stepsNamed(files, words) {
   const isStep = (line) => /^\s*- \[/.test(line);
-  const found = lines.flatMap((text, i) => {
-    if (!/^\s*- \[ \]/.test(text)) return [];
-    const title = text.replace(/^\s*- \[ \]\s*/, '').replaceAll('**', '');
-    if (/^\d+$/.test(words) ? i + 1 !== Number(words) : !title.toLowerCase().startsWith(words.toLowerCase())) return [];
-    const next = lines.findIndex((line, n) => n > i && isStep(line));
-    const drawing = lines.slice(i, next < 0 ? undefined : next).find((line) => /^\s*Drawing:/.test(line))?.trim() ?? '';
-    return [{ line: i + 1, name: title.split(/[:,.] | \(/)[0], drawing }];
+  const place = words.match(/^(\S+\.md):(\d+)$/);
+  const found = files.flatMap(({ file, text }) => {
+    if (place && file !== place[1] && !file.endsWith(`/${place[1]}`)) return [];
+    const lines = text.split('\n');
+    return lines.flatMap((row, i) => {
+      if (!/^\s*- \[ \]/.test(row)) return [];
+      const title = row.replace(/^\s*- \[ \]\s*/, '').replaceAll('**', '');
+      if (place ? i + 1 !== Number(place[2]) : !title.toLowerCase().startsWith(words.toLowerCase())) return [];
+      const next = lines.findIndex((line, n) => n > i && isStep(line));
+      const drawing = lines.slice(i, next < 0 ? undefined : next).find((line) => /^\s*Drawing:/.test(line))?.trim() ?? '';
+      return [{ file, line: i + 1, name: title.split(/[:,.] | \(/)[0], drawing }];
+    });
   });
   const whole = found.filter(({ name }) => name.toLowerCase() === words.toLowerCase());
   return whole.length ? whole : found;
@@ -436,13 +454,14 @@ async function main(args) {
   const wanted = [...asked.boards, ...asked.beside];
   if (asked.step.length) {
     const words = asked.step.join(' ');
-    const steps = stepsNamed(readFileSync(join(ROOT, 'docs/BACKLOG.md'), 'utf8'), words);
-    if (!steps.length) throw new Error(`No open step in BACKLOG begins with «${words}».`);
-    if (steps.length > 1) throw new Error(`Several open steps begin with «${words}». Name one by its line in BACKLOG, as --step ${steps[0].line}:\n${steps.map(({ line, name }) => `    ${line}  ${name}`).join('\n')}`);
-    const [{ line, name, drawing }] = steps;
-    if (!drawing) throw new Error(`«${name}» (BACKLOG, line ${line}) has no «Drawing:» line.`);
+    const steps = stepsNamed(backlogFiles(ROOT), words);
+    if (!steps.length) throw new Error(`No open step in the backlog begins with «${words}».`);
+    const at = ({ file, line }) => `${basename(file)}:${line}`;
+    if (steps.length > 1) throw new Error(`Several open steps begin with «${words}». Name one by its file and line, as --step ${at(steps[0])}:\n${steps.map((step) => `    ${at(step)}  ${step.name}`).join('\n')}`);
+    const [{ name, drawing }] = steps;
+    if (!drawing) throw new Error(`«${name}» (${at(steps[0])}) has no «Drawing:» line.`);
     const { names, elsewhere } = namesIn(drawing, boards);
-    console.log(`«${name}» (BACKLOG, line ${line})\n${drawing}\n`);
+    console.log(`«${name}» (${at(steps[0])})\n${drawing}\n`);
     if (elsewhere.length) console.log(`On another canvas, «Urd admin, choices from the check», and not drawn here: ${elsewhere.join(', ')}\n`);
     wanted.push(...names);
   }

@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.129 - Bug Fixes: a form or an order sent to a Google script arrives, and the plan for moving in and out of Urd - 2 January 2027
+
+- A form, an order or a newsletter sign-up sent to a Google Apps Script never left the browser, and the visitor was told that the sending failed. It goes to `script.google.com` as plain text, and to every other address as before (`endpoint.js`).
+- A Google Apps Script needs two hosts in `_headers`, and nothing said so: with `script.google.com` alone the order arrives while the buyer is told it failed. The settings' tips, the Form block's help card and the five user guides name both.
+- The files of fourteen shop platforms and eight news services are read ([comparison/FEATURES.md](comparison/FEATURES.md#6-commerce), «The platforms' files»). 0.7.43.9.25 says which go in, out or both, and how an entry brought in twice is known again, and has five new steps.
+- The way twelve editors lay out their text tools on a phone is read ([comparison/CODE.md](comparison/CODE.md#the-editor-on-a-phone)), and «The «Aa» room» in 0.7.43.2 follows it.
+- BACKLOG was 442 kB. The open steps of v0.7 stand in a file for each stage in `docs/backlog/v0.7/`, where `scripts/boards.mjs` finds them too.
+- SCHEMA and the engine notes tell how a form is sent. BACKLOG has a new item: the user guide tells how a Google script is made, once one has been tried.
+- The independent review before the commit found these:
+  - The privacy page named the script's host and not the one it answers from. It names both (`endpointHost` in `privacy-model.js`).
+  - The plan said that Magento's and Ghost's files name pictures by a web address. They hold none, so the owner gives the site's address, and the maps say so.
+  - The plan left out that Squarespace asks for a store page that is there already, and two of its steps were far more than a commit each. The export's window says it, and the two are five.
+  - `scripts/boards.mjs` did not look in the files of v0.9 and later. It does.
+  - The Northern Sami texts had «hosts» in the wrong case. They are corrected.
+
 ### 0.7.0.128 - Bug Fixes: two tabs of the admin share what is written, undo after a publish, theme names, more contrast on the page, the feed's links and the basket - 2 January 2027
 
 - With the same page open in two tabs of the admin, a publish from one sent its own old copy and took away what was written in the other. Each tab takes in what the other writes, as one undo step named «Changed in another tab», and a publish from either sends it. Where both changed the same part, the one written last stands (`other-tabs.svelte.js`).

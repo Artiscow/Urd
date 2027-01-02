@@ -20,7 +20,7 @@ const VISITOR_MODULES = [
   'blocks/quote.js', 'blocks/ribbon.js', 'blocks/shape.js', 'blocks/share.js', 'blocks/spacer.js', 'blocks/stats.js',
   'blocks/table.js', 'blocks/text.js', 'blocks/timeline.js', 'blocks/video.js', 'boot.js', 'box-style.js',
   'calendar-designs.js', 'calendar-format.js', 'collections.js', 'contact-checks.js', 'contact-model.js',
-  'contact-profiles.js', 'core-types.js', 'divider-model.js', 'doc-designs.js', 'doc-look.js', 'embed-cover.js', 'features.js', 'footer-cta.js',
+  'contact-profiles.js', 'core-types.js', 'divider-model.js', 'doc-designs.js', 'doc-look.js', 'embed-cover.js', 'endpoint.js', 'features.js', 'footer-cta.js',
   'footer-model.js', 'footer.js', 'form-model.js', 'gallery-layout.js', 'gallery-model.js', 'i18n.js', 'icons.js',
   'ics.js', 'keep-minutes.js', 'layout-die.js', 'lightbox.js', 'links-model.js', 'locales/site/nb.js', 'map-links.js', 'meeting-links.js',
   'migrate.js', 'nav-launcher.js', 'nav-model.js', 'nav.js', 'osm.js', 'phone-order.js', 'photo-source.js', 'picture.js', 'plugins.js',

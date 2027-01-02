@@ -16,7 +16,7 @@ Each rule has:
 
 ### 4. «See all», with no count
 
-- **Status**: waiting for «The admin rules of this stage» under 0.7.43.3 in [BACKLOG.md](BACKLOG.md).
+- **Status**: waiting for «The admin rules of this stage» under [0.7.43.3 The pickers](backlog/v0.7/0.7.43.3.md).
 - **Draft** (approved 3 December 2026 for the build step of 0.7.43.3, moved here from the record of 0.7.43 on 8 December 2026): A new rule in `editor/ADMIN-RULES.md`, after «Names are never cut»: **«See all», with no count**: every way in the admin to a whole list is worded «See all», never with the number of items, and the choice for everything is «All», followed in a field «Show» by what it shows («All sections», «All files»).
 - **Background**: decided 1 December 2026 for the ways to a whole list, and 4 December 2026 for the names of groups, after some drawings kept a count on their group chips. On 26 December 2026 a field «Show» took the chips' place over every library, gallery and list, its first choice «All sections» or «All files».
 - **To weigh**: the draft covers the ways to a list and the choice «All», not the names of groups. A wider draft: «… and no name of a group, a chip, a tab, a fold or a heading, carries a count.»

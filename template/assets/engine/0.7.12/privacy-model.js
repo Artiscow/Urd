@@ -94,14 +94,18 @@ export function paymentProviders(payments) {
   return PAYMENT_PROVIDERS.filter((id) => on[id]);
 }
 
+/** A Google Apps Script is sent to at the one host and answers from the other. */
+const GOOGLE_SCRIPT = ['script.google.com', 'script.googleusercontent.com'];
+
 /**
- * The host of an address a form or the checkout sends to, or '' for an address that is not one.
+ * The host of an address a form or the checkout sends to, with the host that answers where it is another, or '' for an address that is not one.
  * @param {string} url
  */
 export function endpointHost(url) {
   try {
     const u = new URL(String(url ?? ''));
-    return u.protocol === 'https:' || u.protocol === 'http:' ? u.hostname : '';
+    if (u.protocol !== 'https:' && u.protocol !== 'http:') return '';
+    return u.hostname === GOOGLE_SCRIPT[0] ? GOOGLE_SCRIPT.join(', ') : u.hostname;
   } catch {
     return '';
   }
