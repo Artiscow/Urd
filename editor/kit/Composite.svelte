@@ -9,6 +9,7 @@
   import ChosenTick from '../src/lib/kit/ChosenTick.svelte';
   import BarTool from '../src/lib/kit/BarTool.svelte';
   import ColorPicker from '../src/lib/kit/ColorPicker.svelte';
+  import Swatches from '../src/lib/kit/Swatches.svelte';
   import ColourSetMaker from '../src/lib/kit/ColourSetMaker.svelte';
   import Coming from '../src/lib/kit/Coming.svelte';
   import DatePicker from '../src/lib/kit/DatePicker.svelte';
@@ -65,6 +66,7 @@
   const KINDS = [['textBox', 'News', 'Stories with a date, the newest first'], ['notice', 'Notices', 'Short messages with a date, such as a change or a cancellation'], ['terms', 'Publications', 'Articles, reports and minutes with a date'], ['product', 'Products', 'Things to sell, each with a price'], ['bullets', 'Custom', 'A list of your own, such as a timeline or a list of links']];
   const FOUND = [{ id: 'found', rows: [{ id: 'contact', name: 'Kontakt', kind: 'Page', pinned: true }, { id: 'strength', name: 'Strength', kind: 'Menu › Design', note: 'Once «Glow» is on' }, { id: 'nav', name: 'Menu', via: 'header', kind: 'Design' }, { id: 'more:setting', name: 'See all', quiet: true }] }];
   const SHARED = [{ id: 'shortcuts', name: 'Shared shortcuts', rows: [{ id: 'kalender', name: 'Kalender', kind: 'Page', pinned: true }, { id: 'image', name: 'Image', kind: 'Add', pinned: true }] }, ...RECENT];
+  const ACCENTS = [['#15b39a', 'Well'], ['#1a6fa8', 'Ocean'], ['#7c3aed', 'Plum'], ['#b04a63', 'Rose']].map(([colour, name]) => ({ colour, name }));
 </script>
 
 {#snippet warning()}The news list on <b>Hjem</b> will be left empty. You can restore it from «Deleted» until you publish.{/snippet}
@@ -398,9 +400,16 @@
   <State name="With a date and a time" value="2026-12-05T18:00">{#snippet children(v, set)}<DatePicker time value={v} onchange={set} />{/snippet}</State>
 </Piece>
 
+<Piece name="Ready colours" from="lib/kit/Swatches.svelte">
+  <State name="One of them chosen" value="#15b39a">{#snippet children(v, set)}<Swatches label="Accent" value={v} swatches={ACCENTS} onchange={set} />{/snippet}</State>
+  <State name="A colour of the owner's own" value="#c81d25">{#snippet children(v, set)}<Swatches label="Accent" value={v} swatches={ACCENTS} onchange={set} />{/snippet}</State>
+  <State name="On a ground of its own, with a word" value="#b04a63">{#snippet children(v, set)}<Swatches label="Accent, dark" word="Dark" sunk value={v} swatches={ACCENTS} onchange={set} />{/snippet}</State>
+</Piece>
+
 <Piece name="Colour picker" from="lib/kit/ColorPicker.svelte">
   <State name="With a colour from the theme" value="accent">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
   <State name="With a colour of its own" value="#c81d25">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Background" onchange={set} /></span>{/snippet}</State>
+  <State name="As wide as the place it stands in" value="#1a6fa8">{#snippet children(v, set)}<ColorPicker wide value={v} label="Background" onchange={set} />{/snippet}</State>
   <State name="With a way to take the colour away" value="#ffe066">{#snippet children(v, set)}<span><ColorPicker value={v} tokens={SWATCHES} label="Highlight" none={{ label: 'Remove highlighting', pick: () => set('') }} onchange={set} /></span>{/snippet}</State>
 </Piece>
 

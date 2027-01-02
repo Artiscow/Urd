@@ -340,6 +340,11 @@ Delivered in 0.7.43.1.1, ahead of the window: only a login on the site's list si
   Drawing: page «Design», P1.3 (the whole panel), P2.3 (on a phone), L1a and L1.
   Done when: opening the Theme panel, the owner sees a summary of the site's fonts and colours as they stand: the heading font and the body font, each name written in that font, the palette in light and dark, a filled and an outline button, and a card. A press on a part of the summary opens its setting beside the panel.
 
+- [x] The presets and the simple choices. DELIVERED 0.7.43.4.3 (2 January 2027): under the summary stand the ready-made presets and a few simple choices for the whole site, among them the corners as «Small corners» and «Large corners», and «All colours» for the theme's five colours in light and dark. «Spacing» is a step of its own (decided 2 January 2027). What was decided while it was built stands under [Built](0.7.43-admin-redesign.md#the-presets-and-the-simple-choices).
+  Needs: the summary.
+  Drawing: page «Design», L2a, L3a and «L3a, Own».
+  Done when: under the summary the owner sees «Presets» (the current one, one more and «See all»), «Light and dark», «Accent», the two fonts, the corners as two sliders and «All colours». When the owner changes a font or a colour, the summary and the page show the change at once.
+
 ### 0.7.43.5 The visual language
 
 - [x] 0.7.43.5 DELIVERED 0.7.43.5.1 to 0.7.43.5.23 (3 to 31 December 2026) **The visual language** ([comparison/ELEMENTS.md](../comparison/ELEMENTS.md#open) E56, E57, E59; [comparison/CODE.md](../comparison/CODE.md#open) T117; [ADR-0030](../adr/0030-admin-designs.md) decision 5, [ADR-0038](../adr/0038-the-admins-visual-language.md), [ADR-0039](../adr/0039-the-ui-kit.md)): the admin's look and the pieces it is built from. The type sizes, the density (the height of the rows, Comfortable or Compact), the colour themes in dark and light, the words beside icons, the tooltip the admin draws itself in place of the browser's, motion and the icons all stand on shared tokens: named values for the colours, sizes, corners, shadows and motion that every part of the admin reads. The UI kit is the library every later stage takes its pieces from. The bar that E59's keyboard focus and target sizes must meet to conform to the accessibility standards is the milestone 0.7.49.

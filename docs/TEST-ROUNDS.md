@@ -2,6 +2,23 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.4.3): Presets and simple choices in the Theme panel
+
+In older items, «Theme suggestions» is now «Presets», and «Light and dark mode» is now «Light and dark», a choice of its own under the presets. «Fonts», «Corners» and «Accent» stand open in the panel, and «All colours» opens beside it.
+
+- [ ] Open «Design»: under the card stand «Presets», «Light and dark», «Accent», «Fonts», «Corners» and «All colours», all open but the last
+- [ ] Press the other preset: the page and the card above change at once, and it has the frame and the tick. Press «See all» and choose «Night»: the window closes, and «Night» stands among the two
+- [ ] Choose «Light»: the page is light, and the button for light and dark is gone from its menu. Choose «Both» again: the dark colours are back as they were. Do the same with «Dark»
+- [ ] With «Both», set «Shown first» to «Dark», publish, and open the site in a private window on a device set to light: the site is dark. Press the button in its menu and load the page again: it is light. Set it back to «Device»: a new private window follows the device
+- [ ] Set «Dark colours» to «Follow light» and change the accent: one row of accents stands there, and the dark accent follows. Set it to «Own»: there are two rows, and each sets its own mode
+- [ ] Choose each ready accent, and a light yellow with «Custom»: the text on the buttons is easy to read in light and in dark
+- [ ] Open «All colours»: five colours under «Light» and five under «Dark», each with its name and code. Change a few: the page and the card follow
+- [ ] Choose «Night» and open «All colours»: the light colours stand under «Light», and the dark under «Dark»
+- [ ] Undo each of these: one press takes back one choice, and a drag of a slider or in the colour picker is one step
+- [ ] Search for «Shown first», «Corners» and «Text on the accent»: each leads to its row, and the last opens «All colours»
+- [ ] Open a site built before this: it looks as it did, in light and in dark
+- [ ] The same on a phone and on a tablet, where every choice is easy to hit and nothing is cut
+
 ### Test batch (0.7.43.2.11): The whole text set at once
 
 In older items, «Font for the whole text» and «Size for the whole text» are now «Font» and «Level and size» under «The whole text».

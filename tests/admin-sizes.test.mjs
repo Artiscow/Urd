@@ -21,7 +21,7 @@ const PREVIEW = readFileSync(join(ENGINE, 'preview.css'), 'utf8');
 /** The files still setting text sizes of their own, each moved to the tokens in turn; the list only shrinks. */
 const LEFT = new Set(JSON.parse(readFileSync(new URL('./admin-sizes-left.json', import.meta.url), 'utf8')));
 /** The admin's rules that draw the site's look in small, whose type is the site's. */
-const SITE_DRAWING = /^\.(?:tpv-[\w-]+|hover-sample)\b|^\.form-prev\b/;
+const SITE_DRAWING = /^\.hover-sample\b/;
 
 /** A sheet's rules as [selector, body], comments taken out. */
 function rulesOf(name) {

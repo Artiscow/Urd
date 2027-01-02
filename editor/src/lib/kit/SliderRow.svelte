@@ -1,9 +1,9 @@
 <script>
   /* A number with a range: the name over the slider and its number, or on one line with them when `inline`; `compact` keeps the name for a screen reader. */
-  // On one line every name has the width `--row-name`, so the sliders of rows under each other start at one edge.
+  // On one line every name has the width `--row-name`, so the sliders of rows under each other start at one edge; `aside` stands after a name over its slider.
   import Row from './Row.svelte';
   import Slider from './Slider.svelte';
-  let { label, title = undefined, compact = false, inline = false, ...slider } = $props();
+  let { label, title = undefined, compact = false, inline = false, aside = undefined, ...slider } = $props();
 </script>
 
 {#snippet line()}<Slider {label} fromMiddle={inline && slider.min < 0} {...slider} />{/snippet}
@@ -11,7 +11,7 @@
 {#if inline || compact}
   <div class="kit row-slider" class:inline={inline && !compact} class:compact class:off={slider.disabled} data-tip={title}>{#if !compact}<span class="row-label">{label}</span>{/if}{@render line()}</div>
 {:else}
-  <Row over {label} {title} off={slider.disabled}>{@render line()}</Row>
+  <Row over {label} {title} {aside} off={slider.disabled}>{@render line()}</Row>
 {/if}
 
 <style>

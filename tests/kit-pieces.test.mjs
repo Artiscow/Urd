@@ -59,7 +59,7 @@ const APP_KEEPS = [
   // The kit's drag, which is plain JavaScript (row-drag.svelte.js) and has no style of its own.
   /\.row-drag-/,
   // The site's look in small, whose buttons are the site's.
-  /^\.(?:hover-sample|form-prev)\b/,
+  /^\.hover-sample\b/,
 ];
 /** Marks on the accent that are read and never pressed: a version, and a new line in a list. */
 const READ_ONLY = new Set(['badge', 'hw-add']);
@@ -338,7 +338,7 @@ test('every piece outside the kit stands on the list, and a file that has moved 
 });
 
 /** How many pieces the list holds of each kind, brought down with it. */
-const TOTALS = { button: 100, field: 2, tick: 2, opens: 40, look: 40 };
+const TOTALS = { button: 99, field: 2, tick: 2, opens: 40, look: 40 };
 
 test('the list only shrinks: its totals come down with it, and none goes up', () => {
   assert.deepEqual(totals(LEFT), TOTALS, 'fewer than TOTALS: bring them down; more: a piece was built by hand and written onto the list');

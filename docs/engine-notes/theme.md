@@ -10,7 +10,8 @@ tokens.color.bg → --urd-color-bg, tokens.font.heading → --urd-font-heading, 
 The light/dark toggle: if the theme has an `alt` field, the site exists
 in two modes. `theme.scheme` says what the MAIN theme is (light/dark,
 default light); alt tokens override the main tokens in the opposite mode.
-A first visit follows prefers-color-scheme; an active choice made with
+A first visit follows prefers-color-scheme, or the mode `theme.first`
+names for everyone; an active choice made with
 the toggle (in the nav) is remembered in localStorage and wins on the
 next visit.
 
@@ -53,7 +54,7 @@ single values (the main theme), and the color tokens that differ by mode as
 light-dark(light, dark) behind @supports, the single values standing as the fallback for older browsers. Materialized into content/theme.css
 at publish time and loaded render-blocking, so the first paint has the
 site's actual colors without FOUC. color-scheme follows the OS where a token
-differs by mode, else it is locked to the main scheme; a manual
+differs by mode, or is the mode `theme.first` names, else it is locked to the main scheme; a manual
 choice overrides via [data-urd-theme] (light-dark() picks its side from
 the computed color-scheme). Pure function, reuses activeTokens.
 

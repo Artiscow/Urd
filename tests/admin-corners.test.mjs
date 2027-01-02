@@ -11,9 +11,9 @@ import { markupOf, styleOf, withoutCssComments } from './_markup.mjs';
 const SRC = fileURLToPath(new URL('../editor/src/', import.meta.url));
 const walk = (dir) => readdirSync(dir).flatMap((name) => (statSync(dir + name).isDirectory() ? walk(`${dir}${name}/`) : [dir + name]));
 
-/** The rules whose corners are what they draw: the site's own preview of its look, and the phone's frame. */
+/** The rules whose corners are what they draw: the phone's frame. */
 const KEEP = {
-  'app.css': /^\.(?:tpv-demo|tpv-card)$|^\.frame-wrap\.mobile\b/,
+  'app.css': /^\.frame-wrap\.mobile\b/,
 };
 
 /** The files still holding a corner of their own, each moved to the tokens in turn; the list only shrinks. */
@@ -77,9 +77,9 @@ test('ownCorner finds a corner of its own, and passes a token, a cap on one, a c
   assert.equal(found('2px'), false);
 });
 
-test('KEEP holds the site\'s preview and the phone\'s frame only', () => {
-  assert.ok(KEEP['app.css'].test('.tpv-demo') && KEEP['app.css'].test('.frame-wrap.mobile .stage iframe'));
-  assert.ok(!KEEP['app.css'].test('.tpv-swatch') && !KEEP['app.css'].test('.frame-wrap'));
+test('KEEP holds the phone\'s frame only', () => {
+  assert.ok(KEEP['app.css'].test('.frame-wrap.mobile .stage iframe'));
+  assert.ok(!KEEP['app.css'].test('.frame-wrap'));
 });
 
 test('no admin file outside the list draws a corner of its own', () => {

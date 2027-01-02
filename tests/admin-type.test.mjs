@@ -18,8 +18,8 @@ const FILES = walk(SRC).filter((f) => /\.(css|svelte)$/.test(f)).map((f) => f.sl
 const APP = readFileSync(`${SRC}app.css`, 'utf8');
 const PREVIEW = readFileSync(join(ENGINE, 'preview.css'), 'utf8');
 
-/** The admin's rules that draw the site's look in small (the theme's preview, a hover sample, a form's preview), whose type is the site's. */
-const SITE_DRAWING = /^\.(?:tpv-[\w-]+|hover-sample)\b|^\.form-prev\b/;
+/** The admin's rules that draw the site's look in small (a hover sample), whose type is the site's. */
+const SITE_DRAWING = /^\.hover-sample\b/;
 /** The preview's placeholders inside a block, drawn in the site's type at the page's own scale. */
 const IN_PAGE = /urd-(?:gallery-empty|countdown-empty|audio-empty|product-adder|collection-image-adder|collection-empty)\b/;
 

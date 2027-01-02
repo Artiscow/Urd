@@ -117,7 +117,7 @@ function importsOf(src, path) {
 }
 
 /**
- * Every fold a panel draws, with a fixed id and a name from the dictionaries: its rows' names, its own and those of the parts it draws, each once.
+ * Every fold and every group that always stands a panel draws, with a fixed id and a name from the dictionaries: its rows' names, its own and those of the parts it draws, each once.
  * @param {string} panel
  * @param {string} path
  * @returns {Array<{ panel: string, fold: string, key: string, rows: string[] }>}
@@ -127,20 +127,20 @@ export function foldsOf(panel, path) {
   const markup = markupOf(src);
   const imports = importsOf(src, path);
   const folds = [];
-  for (const m of markup.matchAll(/<Fold\b/g)) {
+  for (const m of markup.matchAll(/<(Fold|Group)\b/g)) {
     const end = tagEnd(markup, m.index);
     const tag = markup.slice(m.index, end);
     const id = tag.match(/\bid="([\w-]+)"/)?.[1];
     const key = tag.match(/\btitle=\{ta\('([\w.-]+)'\)\}/)?.[1];
     if (!id || !key) continue;
-    // The fold's content runs to its own closing tag, folds inside it counted.
+    // The content runs to the tag that closes it, others of its kind inside it counted.
     let depth = 1;
     let at = end + 1;
-    const re = /<Fold\b|<\/Fold>/g;
+    const re = new RegExp(`<${m[1]}\\b|</${m[1]}>`, 'g');
     re.lastIndex = at;
     let close = markup.length;
     for (let n = re.exec(markup); n; n = re.exec(markup)) {
-      depth += n[0] === '</Fold>' ? -1 : 1;
+      depth += n[0] === `</${m[1]}>` ? -1 : 1;
       if (!depth) { close = n.index; break; }
     }
     const body = markup.slice(at, close);

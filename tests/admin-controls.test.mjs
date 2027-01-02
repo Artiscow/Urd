@@ -240,7 +240,6 @@ const TICKED = {
   'app.css .page-template-card.picked': 'panels/PagesPanel.svelte',
   'app.css .rs-card.on': 'section/SectionMenu.svelte',
   'app.css .po-card.on': 'section/PhoneSectionRows.svelte',
-  'app.css .theme-preset.sel': 'panels/ThemePanel.svelte',
   'lib/PictureEditor.svelte .pe-look.on': 'lib/PictureEditor.svelte',
   'lib/ShapeWindow.svelte .sw-tile.on': 'lib/ShapeWindow.svelte',
   'lib/kit/ColorPicker.svelte .cp-tile.active': 'lib/kit/ColorPicker.svelte',

@@ -6,7 +6,7 @@ import { ta } from '$engine/i18n.js';
 import { previewScale } from '../lib/preview-scale.js';
 import { PHONE_SIZES, phoneSetting, phoneViewport, snapWidth } from '../lib/preview-width.js';
 import { pageIsWide } from '../lib/layout.js';
-import { resolveThemeMode } from '$engine/theme.js';
+import { firstMode, resolveThemeMode } from '$engine/theme.js';
 import { createPreviewBridge } from '../lib/previewBridge.js';
 import { tick, untrack } from 'svelte';
 import { blocksState } from './blocks.svelte.js';
@@ -232,11 +232,11 @@ let canPan = $derived(stageW > frameW + 1 || stageH > frameH + 1);
 // Raw state, so a part that keeps the bridge in a $derived follows a reload of the preview; the bridge is a plain object, never proxied.
 let bridge = $state.raw(null);
 
-/** The preview's light or dark mode, resolved as the engine's applyTheme: a stored choice, else the OS; the iframe's toggle reaches here by the storage event. */
+/** The preview's light or dark mode, resolved as the engine does: a stored choice, the mode shown first, else the OS; the storage event brings the iframe's toggle. */
 const readPreviewMode = () => {
   let stored = null;
   try { stored = localStorage.getItem('urd-theme-mode'); } catch { /* private mode: follow the OS */ }
-  return resolveThemeMode(siteState.siteDraft?.theme?.scheme, stored,
+  return resolveThemeMode(firstMode(siteState.siteDraft?.theme), stored,
     window.matchMedia('(prefers-color-scheme: dark)').matches);
 };
 

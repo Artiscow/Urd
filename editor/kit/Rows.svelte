@@ -110,6 +110,7 @@
 
 <Piece name="Slider row" from="lib/kit/SliderRow.svelte">
   <State name="Its label over it" value={130}>{#snippet children(n, set)}<SliderRow label="Size" value={n} min={50} max={200} unit="%" oninput={set} />{/snippet}</State>
+  <State name="With a «?» after its label" value={8}>{#snippet children(n, set)}<SliderRow label="Small corners" value={n} min={0} max={24} unit="px" aside={help} oninput={set} />{/snippet}</State>
   <State name="On one line" value={12}>{#snippet children(n, set)}<SliderRow inline label="Corner size" value={n} min={0} max={100} oninput={set} />{/snippet}</State>
   <State name="On one line, from the middle" value={-15}>{#snippet children(n, set)}<SliderRow inline label="Warmth" value={n} min={-100} max={100} oninput={set} />{/snippet}</State>
 </Piece>
@@ -212,6 +213,7 @@
 <Piece name="Group that always stands" from="lib/kit/Group.svelte">
   <State name="At rest"><Group id="kit-group" title="The whole text">{@render textRows()}</Group></State>
   <State name="With something changed"><Group id="kit-group-changed" title="The whole text" reset={() => {}}>{@render textRows()}</Group></State>
+  <State name="Without its name, over rows that name themselves"><Group bare id="kit-group-bare" title="The whole text">{@render textRows()}</Group></State>
 </Piece>
 
 <Piece name="Group that was added" from="lib/kit/AddedGroup.svelte">

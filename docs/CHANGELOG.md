@@ -6,6 +6,30 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.4.3 - Presets and simple choices under the look in the Theme panel - 2 January 2027
+
+- Under the summary, the Theme panel was a row of closed folds. «Presets», «Light and dark», «Accent», «Fonts», «Corners» and «All colours» stand open under each other, and «All colours» opens the five colours in light and dark (`panels/ThemePanel.svelte`, `panels/theme/`).
+- «Presets» shows the one in use and one more, each in its own colours, with the rest behind «See all» (`lib/theme-presets.js`).
+- «Light and dark» is one choice: Light, Dark or Both. With both, «Dark colours» are the owner's own or follow the light ones, and a mode or dark colours taken away come back as they were while the panel is being used (`lib/theme-modes.js`).
+- «Shown first» only said which colours were the theme's main ones, and a visitor saw the mode their device asked for whatever it said. It decides what a new visitor sees: Device, the standard, Light or Dark (`theme.first`).
+- With «Night» chosen, the two rows of colours had each other's names. Each mode's colours are read by the mode they belong to.
+- Dark colours worked out from the light ones, and a new accent, could leave the text on the accent hard to read. It is black or white, whichever stands out most.
+- A theme colour could be set to a theme colour by name, itself included, and the page then lost it. The pickers in the Theme panel give colours by their code.
+- The search goes straight to a group of the Theme panel, and opens «All colours» for what stands in it.
+- The sample heading, text, button and card in the panel are gone, since the summary shows them.
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- A light colour changed while «Light» stood alone took the owner's own dark colours away at «Both». They come back, and dark colours that follow are worked out from the new light ones.
+- After «Night» with one colour changed, the next preset still showed new visitors the dark version. The mode a preset set goes with it, also where a colour or two was changed.
+- A drag in the accent's picker past a colour the owner's text could not be read on left it black or white. It comes back where it can be read.
+- On a theme with the dark colours as its main ones and a text on the accent in the light alone, changing a light colour gave the dark that text too. The dark keeps black or white.
+- Two ready accents pressed after each other were one undo step. Each press is one, and so is the switch for the text on the accent.
+- A search for «dark mode» led to the admin's own colours alone. «Light and dark» and «Accent» have search words.
+- The help under «Dark» could be read as choosing a light colour. It says a dark one.
+- The test of the mode shown first passed without it. It reads the page's own line.
+
 ### 0.7.43.2.11 - The whole text set at once: level, size, font, colour and line height for every line - 2 January 2027
 
 - A text's settings had the font and the size for the whole text, and showed the first line's alone. «The whole text» stands first in Design and sets the level, the size, the font, the colour, the line height and the letter spacing on every line, beside the alignment, the long words and the columns (`WholeText.svelte`, `whole-text.js`).

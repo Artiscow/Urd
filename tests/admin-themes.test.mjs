@@ -243,7 +243,7 @@ test('«Density» sets rows of 40 or 32 px, 48 or 44 on touch, and «Corners» t
   }
   const radii = [...css.matchAll(/border-radius: ([^;]+);/g)].map((m) => m[1]);
   const fixed = radii.filter((value) => value.split(/\s+(?![^(]*\))/).some((part) => /^(?:[4-9]|1[0-4])px$/.test(part)));
-  assert.deepEqual(fixed, ['9px', '7px', '8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the site\'s own preview and the plain phone\'s page');
+  assert.deepEqual(fixed, ['8px'], 'the shell\'s corners stand on the tokens, every value of a corner, apart from the plain phone\'s page');
   assert.match(css, /:root\[data-admin-touch="on"\] \{ --urd-control: 44px; --urd-part: 44px; --urd-row: 48px; --urd-row-pad: 8px; \}\s*:root\[data-admin-touch="on"\]\[data-admin-density="compact"\] \{ --urd-row: 44px; --urd-row-pad: 6px; \}/, 'touch controls of 44 px, and rows of 48 px, or 44 px when Compact, after the densities');
 });
 
@@ -288,7 +288,7 @@ test('words are made quiet by their colour, never by opacity: a rule that fades 
   /** What fades with no such name: icon buttons and icons, pictures, a line, a wash, a drag, what cannot be used, and the button left on the page while the tools are hidden. */
   const FADES = new Set(['.chrome-restore', '.page-row-sw > :global(.btn-icon:not(:hover))', '.pp-flag',
     '.ip-d-missing', '.ip-d-same', '.rs-line', '.pc-sec:has(> .pc-name:hover)::before', '.footer-soc-preview', '.po-row-shapes > button',
-    '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '.palcells.autopal .palcol > :not(.palcap, .palhex)', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
+    '.ct-thumb.empty', '.cl-thumb.empty', '.cl-next', '[data-row-dragging]', '.row-drag-slot > *', '.cap-opt-taken .cap-tile',
     '.step-field.off', '.search-field.off', '.row.off', '.row-slider.off', '.cm-off', '.later .dw-pic.drawn', '.panel-body.locked', 'from']);
   const wrong = [];
   for (const { file, selector, body } of adminRules()) {

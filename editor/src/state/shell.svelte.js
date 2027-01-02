@@ -2,7 +2,7 @@
  * The shell's state: the admin theme and language, the status, the sign-in, the confirmation, the setup wizard, the panels, the keyboard and the startup.
  */
 import { ta, taApiError } from '$engine/i18n.js';
-import { relativeLuminance, contrastRatio, activeTokens } from '$engine/theme.js';
+import { activeTokens } from '$engine/theme.js';
 import { FIVE, THEME_IDS, DEFAULT_THEME, CUSTOM_OFFERED, rgbOf, fiveFor, deriveTokens, canvasColours, drawLook } from '../lib/admin-themes.js';
 import { liftSiteFile, SITE_SCHEMA_VERSION } from '$engine/migrate.js';
 import { createDraftStore, writeDraft } from '../lib/draftStore.js';
@@ -24,6 +24,7 @@ import { PRESS_FEELS, pressFeelOf, feelPresses } from '../lib/press-feel.js';
 import { COVER_LOOKS, coverLookOf } from '../lib/canvas-cover.js';
 import { folds } from '../lib/folds.svelte.js';
 import { controlOf, focusSetting, settingNamed, lightRow, lightFold } from '../lib/setting-row.js';
+import { readableOn } from '../lib/theme-modes.js';
 import { collectionsState } from './collections.svelte.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -151,13 +152,6 @@ function adjustCustomColour(index, hex) {
   const before = (adminCustom ?? adminFive)[index];
   setCustomColour(index, hex);
   endAdjusted = setStatus(ta(`customAdjust.done.${FIVE[index]}`), 'ok', { label: ta('ui.undo'), run: () => setCustomColour(index, before) });
-}
-
-/** Black or white text - whichever has the best WCAG contrast against the background. */
-function readableOn(bg) {
-  const l = relativeLuminance(bg);
-  if (l == null) return '#ffffff';
-  return (contrastRatio(bg, '#ffffff') ?? 0) >= (contrastRatio(bg, '#000000') ?? 0) ? '#ffffff' : '#000000';
 }
 
 /** The lines at the foot of the page, the oldest first: those that stand and those that wait (lib/status-lines.js). */
@@ -1427,11 +1421,19 @@ export function effects() {
     if (!want || activePanel !== want.panel || !panelEl || !panelDrawn) return;
     // Access draws its fold when its answer has come.
     if (want.panel === 'access' && !accessState.accessRead) return;
-    tick().then(() => {
+    tick().then(async () => {
       if (foldFocus !== want) return;
       foldFocus = null;
-      const fold = panelEl?.querySelector(`details.fold[data-fold="${CSS.escape(want.fold)}"]`);
+      const fold = panelEl?.querySelector(`[data-fold="${CSS.escape(want.fold)}"]`);
       if (!fold) return;
+      // A group that always stands has no head to unfold, and its rows may stand in what one of them opens.
+      const flat = fold.localName !== 'details';
+      const opener = flat && want.row && !settingNamed(fold, want.row) ? fold.querySelector('[data-opens-rows]') : null;
+      if (opener) {
+        opener.click();
+        // What a press opens is drawn a moment after it.
+        for (let waits = 0; waits < 20 && !settingNamed(fold, want.row); waits++) await new Promise((drawn) => { setTimeout(drawn, 16); });
+      }
       if (want.press) {
         fold.querySelector(':scope > .fold-rows > button')?.click();
         return;
@@ -1443,7 +1445,7 @@ export function effects() {
       // A panel opened by the menu is drawn in this same frame; the fold's closed style and size are read first, so its opening grows from the fold as it stands closed.
       void getComputedStyle(fold, '::details-content').blockSize;
       void fold.offsetHeight;
-      fold.open = true;
+      if (!flat) fold.open = true;
       const part = want.part ? fold.querySelector(`[data-part="${CSS.escape(want.part)}"]`) : null;
       part?.querySelector(':scope > .top > [aria-expanded="false"]')?.click();
       // A row asked for by its name: the setting that holds the words, or the fold's own row around them, marked as the fold is.
@@ -1457,16 +1459,16 @@ export function effects() {
         // The owner has gone on to something else meanwhile.
         if (want.here && ![from, document.body].includes(document.activeElement)) return;
         bring();
-        if (!want.here || !fold.open) return;
+        if (!want.here || !(flat || fold.open)) return;
         focusSetting(target, { touch: layoutState.touchLayout, head, first: row ? null : head });
         const list = row && controlOf(row);
         if (list?.matches('[aria-expanded="false"]')) list.click();
       };
       if (reducedMotion) arrive();
       else setTimeout(arrive, 260);
-      if (!want.here) (part?.querySelector(':scope > .top > [aria-expanded]') ?? head)?.focus({ preventScroll: true });
-      lightFold(fold);
-      if (row) lightRow(row);
+      if (!want.here) (part?.querySelector(':scope > .top > [aria-expanded]') ?? (flat ? controlOf(target) : head))?.focus({ preventScroll: true });
+      if (!flat) lightFold(fold);
+      if (row ?? flat) lightRow(row ?? fold);
     });
   });
 

@@ -345,6 +345,11 @@
           "default": "light",
           "description": "The main theme's lightness (additive from v0.6): what the light/dark toggle and prefers-color-scheme treat the main tokens as."
         },
+        "first": {
+          "enum": ["device", "light", "dark"],
+          "default": "device",
+          "description": "The mode a new visitor sees first (additive from 0.7.43.4.3): what the device asks for, or the same mode for everyone. Read only where alt exists; a visitor's own choice with the toggle wins."
+        },
         "alt": {
           "type": "object",
           "description": "Alternate theme for the light/dark toggle (additive from v0.6): token groups that override the main tokens in the opposite mode of scheme. If the field exists, the nav shows the toggle.",

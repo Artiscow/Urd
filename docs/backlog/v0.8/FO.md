@@ -21,7 +21,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Drawing: page «The pickers», K6, and page «Design», L1 and W3.3: the outline «Own fonts» at the foot of the font list, under «Search fonts». What it opens is to be drawn.
       Done when: a woff2 file put in the font folder through git, or uploaded in admin, shows in the font list beside the others and is used on the published page.
   - [ ] FO-3 Curated font packs as one choice: a heading and a text font chosen together (E10, D10).
-    Exists today: the Theme panel sets «Headings» and «Body text» one at a time (`tokens.font.heading` and `tokens.font.body`, `panels/ThemePanel.svelte`), and its «Theme suggestions» set colours only.
+    Exists today: the Theme panel sets «Headings» and «Body text» one at a time (`tokens.font.heading` and `tokens.font.body`, `panels/ThemePanel.svelte`), and its «Presets» set colours only.
     Needs: nothing first.
     Drawing: page «Design», P1.3, for its place alone: last in «Fonts», in the outline «Text styles, type scale and font packs». The packs are to be drawn.
     Done when: a font pack chosen in the Theme panel sets both font roles, «Headings» and «Body text», in one undo step. The published page shows both fonts.

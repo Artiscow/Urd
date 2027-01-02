@@ -9,6 +9,7 @@ import { hasRichFooter } from '$engine/footer-model.js';
 import { siteContact, contactParts, legalParts } from '$engine/contact-model.js';
 import { navFolds } from '../panels/nav/nav-actions.js';
 import { groupChip } from './legal-model.js';
+import { modeOf } from './theme-modes.js';
 
 /** A font stack by its name in the font list, or «Custom font». */
 export const fontName = (stack) => fontChoices(ta, []).find(([v]) => v === stack)?.[1] ?? ta('opt.customFont');
@@ -35,10 +36,7 @@ const legalWords = (ed, group) => {
 /** Each panel's folds by id: what the fold shows while closed. */
 export const FOLD_VALUES = {
   theme: {
-    presets: (ed) => ed.THEME_PRESETS?.find((pr) => pr.id === ed.activeThemePreset)?.name ?? ta('opt.custom'),
-    colours: (ed) => (ed.siteDraft?.theme.alt ? `${ta('lbl.light')} · ${ta('lbl.dark')}` : ta('lbl.light')),
-    typography: (ed) => `${fontName(ed.siteDraft.theme.tokens.font.heading)} · ${fontName(ed.siteDraft.theme.tokens.font.body)}`,
-    shape: (ed) => `${ed.siteDraft.theme.tokens.radius.sm} · ${ed.siteDraft.theme.tokens.radius.md}`,
+    colours: (ed) => ta({ light: 'lbl.light', dark: 'lbl.dark', both: 'lbl.dualMode' }[modeOf(ed.siteDraft.theme)]),
   },
   nav: {
     items: (ed) => navFolds(ed).itemsValue(),

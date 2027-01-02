@@ -37,7 +37,7 @@
     <span class="words" aria-hidden="true">{ta('preview.words')}</span>
     <span class="says">{ta('lbl.bodyText')} · <span class="in-body">{plainName(theme.tokens.font.body)}</span></span>
   </button>
-  <button type="button" class="look-part colours" aria-label={ta('theme.changeColours')} data-tip={ta('theme.changeColours')} onclick={() => ed.showHere('colours')}>
+  <button type="button" class="look-part colours" aria-label={ta('theme.changeColours')} data-tip={ta('theme.changeColours')} onclick={() => ed.showHere('colours', ta('theme.allColours'))}>
     {#each strips as colours, i (i)}
       <span class="strip">{#each colours as colour, k (k)}<i style:background={colour}></i>{/each}</span>
     {/each}

@@ -23,10 +23,10 @@
   import { adminIcon } from '$engine/admin-icons.js';
 
   /** `newSets` false leaves «+ New set» out: a picker inside the set maker picks from the sets but makes none; `opaque` hides the opacity. */
-  // `trigger` draws what opens the picker in the swatch's place, from the press, and the colour with its name.
+  // `trigger` draws what opens the picker in the swatch's place, from the press, and the colour with its name; `wide` gives the swatch the width it stands in.
 
   // `none`, as { label, pick }, is a button at the card's top that takes the colour away.
-  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, newSets = true, opaque = false, trigger: drawn = undefined, none = undefined } = $props();
+  let { value = '#000000', tokens = [], label = ta('cp.pickColor'), onchange, newSets = true, opaque = false, wide = false, trigger: drawn = undefined, none = undefined } = $props();
   const ed = getContext('urd-editor');
 
   /** The site's sets, the live set gathered at each opening, the set open under the grid (LIVE, a key no set's id can be), and whether it is being changed. */
@@ -431,7 +431,7 @@
   }
 </script>
 
-<span class="kit cp" class:in-row={drawn} bind:this={rootEl}>
+<span class="kit cp" class:in-row={drawn || wide} class:wide bind:this={rootEl}>
   <PopUp width={288} end grows beside={inCard} onopen={prepare} onclose={remember} bind:this={pop}>
     {#snippet trigger(press)}
       {#if drawn}
@@ -620,6 +620,10 @@
     border: 1px solid var(--urd-color-edge);
     border-radius: var(--urd-radius-control);
     cursor: pointer;
+  }
+
+  .cp.wide > .cp-swatch {
+    width: 100%;
   }
 
   .cp-card {

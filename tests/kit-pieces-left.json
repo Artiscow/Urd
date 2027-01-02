@@ -41,7 +41,6 @@
   "panels/PagesPanel.svelte": { "button": 3, "look": [".page-row :global(.row-hidden)"] },
   "panels/PluginsPanel.svelte": { "look": [".found :global(.row-label)"] },
   "panels/SectionsPanel.svelte": { "button": 3 },
-  "panels/ThemePanel.svelte": { "button": 1 },
   "panels/collections/CollectionMenu.svelte": { "button": 12, "opens": ["cm-card", "cm-sub", "cm-sub"], "look": [".cm-card > .cm-danger"] },
   "panels/collections/CollectionsTable.svelte": { "button": 2 },
   "panels/collections/EntryFields.svelte": { "button": 1 },

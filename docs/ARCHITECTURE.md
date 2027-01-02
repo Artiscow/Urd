@@ -301,7 +301,7 @@ Recorded before the split, 14 October 2026: `editor/src/App.svelte` held the who
 - `shell`: the admin theme and language, the lines that say what happens (`setStatus`, drawn over the foot of the page by `shell/StatusLines.svelte`, two at a time by `lib/status-lines.js`), the sign-in (`auth`, `checkAuth`), the confirmation dialog, the setup wizard, `activePanel` and the panels preference, the guides and the grid buttons, the keyboard, and `init`.
 - `preview`: the iframe and the bridge to it (`onIframeLoad`, `onReady`), the device and the zoom, the Desktop's and the Phone's sizes, the chrome, and the light or dark preview mode.
 - `page`: the page draft (`store`), `pageId`, `selectPage`, `selectedBlock` and its mutators, the fits, the section mirrors and their mutators, the animations.
-- `site`: `siteDraft` and `siteStore`, `siteMutate` and the nav, footer and theme mutators, the grid, the pages list with their slugs and search text, the icon, the calendars, the theme suggestions, the background contexts.
+- `site`: `siteDraft` and `siteStore`, `siteMutate` and the nav, footer and theme mutators, the grid, the pages list with their slugs and search text, the icon, the calendars, the background contexts.
 - `history`: one undo stack over every draft (`snapshot`, `pushHistory`, `undo`, `redo`, the `restore*` functions) and the dirty flag.
 - `saved-points`: the points kept in the list of changes: kept, renamed, deleted and gone back to (`lib/point-store.js`).
 - `otherTabs`: what another tab of this browser writes, taken in as it arrives.
@@ -337,7 +337,7 @@ Recorded before the split, 14 October 2026: `editor/src/App.svelte` held the who
 editor/src/
   main.js  App.svelte  app.css
   shell/    TopBar with PersonMenu, UndoButtons and PageSwitcher, Rail and DestTabs, PreviewStage, PhoneScopeLine, StatusLines, LivePhone, DraftsWindow, ConfirmDialog, SetupWizard, SignInWindow
-  panels/   PagesPanel, SectionsPanel, NavPanel, SitePanel, LegalPanel, ThemePanel with its ThemeSummary, BlocksPanel, PhonePanel, PropertiesPanel, FooterPanel, CollectionsPanel, PluginsPanel, AccessPanel, HistoryPanel, UpdatePanel; nav/ the Nav panel's folds; phone/ the phone order and its column; site/ the Site panel's parts Design's Phone tab draws too
+  panels/   PagesPanel, SectionsPanel, NavPanel, SitePanel, LegalPanel, ThemePanel with its ThemeSummary and, in theme/, its presets, accent and colours, BlocksPanel, PhonePanel, PropertiesPanel, FooterPanel, CollectionsPanel, PluginsPanel, AccessPanel, HistoryPanel, UpdatePanel; nav/ the Nav panel's folds; phone/ the phone order and its column; site/ the Site panel's parts Design's Phone tab draws too
   section/  BackgroundEditor
   menu/     ElementMenu, AreaTabs, FloatingMenu, SettingsColumn, MenuSearch, Pin, PinScope, pinned.js, DesignRow, FitMin, WholeText, BoxStyle, Placement, PhoneRow, PhoneSettings, Part, PartRows, parts.js, Entries, Entry, entries.js, ComingRows, phone-own.js, phone-design.js, shared-rows.js, settings-head.js, DocLook, families/, state.svelte.js, options.js, groups.js
   state/    shell, preview, page, site, history, collections, templates, plugins, updater, publish, media, blocks, bridge, link, palette, text-bar, text-looks, saved-points, page-settings, redirects, picture-editor, legal, access, selection-settings (.svelte.js)

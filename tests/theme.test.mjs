@@ -9,25 +9,48 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { engineImport, ENGINE_DIR } from './_engine.mjs';
 const {
-  resolveThemeMode, activeTokens,
+  resolveThemeMode, firstMode, activeTokens,
   applySectionTheme, sectionThemeVars, sectionVarsOn, SECTION_THEMES, relativeLuminance, contrastRatio, inkOn, resolveColor,
   buildThemeCss, safeCssValue,
   wordsVars,
 } = await engineImport('theme.js');
 
-test('resolveThemeMode: stored choice wins over the OS preference', () => {
+test('resolveThemeMode: a stored choice wins over the mode shown first and the OS preference', () => {
   assert.equal(resolveThemeMode('light', 'dark', false), 'dark');
   assert.equal(resolveThemeMode('dark', 'light', true), 'light');
 });
 
-test('resolveThemeMode: without a stored choice the OS preference is followed', () => {
-  assert.equal(resolveThemeMode('light', null, true), 'dark');
-  assert.equal(resolveThemeMode('light', null, false), 'light');
-  assert.equal(resolveThemeMode(undefined, null, true), 'dark');
+test('resolveThemeMode: without a stored choice the mode shown first decides, and without one the OS preference', () => {
+  assert.equal(resolveThemeMode('light', null, true), 'light');
+  assert.equal(resolveThemeMode('dark', null, false), 'dark');
+  assert.equal(resolveThemeMode(null, null, true), 'dark');
+  assert.equal(resolveThemeMode(null, null, false), 'light');
 });
 
 test('resolveThemeMode: invalid stored value is ignored', () => {
-  assert.equal(resolveThemeMode('light', 'tull', false), 'light');
+  assert.equal(resolveThemeMode(null, 'tull', false), 'light');
+});
+
+test('firstMode: only a theme with both modes shows one first, and the scheme of its main tokens says nothing', () => {
+  const alt = { tokens: { color: { bg: '#000000' } } };
+  assert.equal(firstMode({ first: 'dark', alt }), 'dark');
+  assert.equal(firstMode({ first: 'light', scheme: 'dark', alt }), 'light');
+  assert.equal(firstMode({ first: 'device', alt }), null);
+  assert.equal(firstMode({ scheme: 'dark', alt }), null, 'a site built before follows the device');
+  assert.equal(firstMode({ first: 'dark' }), null);
+});
+
+test('buildThemeCss: the mode shown first sets the page\'s color-scheme, and the tokens that are no colours follow it instead of the device', () => {
+  const theme = { tokens: { color: { bg: '#ffffff' }, radius: { md: '4px' } }, alt: { tokens: { color: { bg: '#000000' }, radius: { md: '20px' } } } };
+  const device = buildThemeCss(theme);
+  assert.match(device, /^:root \{\n {2}color-scheme: light dark;/);
+  assert.match(device, /prefers-color-scheme/);
+  const dark = buildThemeCss({ ...theme, first: 'dark' });
+  assert.match(dark, /^:root \{\n {2}color-scheme: dark;/);
+  assert.doesNotMatch(dark, /prefers-color-scheme/);
+  const root = [...dark.matchAll(/:root \{([^}]*)\}/g)].map((m) => m[1]).join('');
+  assert.ok(root.lastIndexOf('20px') > root.lastIndexOf('4px;'), 'the dark corners stand last');
+  assert.match(buildThemeCss({ ...theme, first: 'light' }), /^:root \{\n {2}color-scheme: light;/);
 });
 
 const THEME = {

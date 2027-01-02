@@ -840,106 +840,8 @@ function moveNavChildTo(i, from, to) {
   siteMutate('nav', () => { const [it] = children.splice(from, 1); children.splice(to, 0, it); });
 }
 
-/** Inverts the lightness of a #rrggbb colour (HSL, L becomes 1 - L) for the alt theme's suggestion; anything else passes as it is. */
-function invertLightness(hex) {
-  const m = /^#([0-9a-f]{6})$/i.exec(hex ?? '');
-  if (!m) return hex;
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16) / 255);
-  const max = Math.max(r, g, b);
-  const min = Math.min(r, g, b);
-  let h = 0;
-  const l = (max + min) / 2;
-  const d = max - min;
-  const s = d === 0 ? 0 : d / (1 - Math.abs(2 * l - 1));
-  if (d !== 0) {
-    if (max === r) h = ((g - b) / d) % 6;
-    else if (max === g) h = (b - r) / d + 2;
-    else h = (r - g) / d + 4;
-    h = (h * 60 + 360) % 360;
-  }
-  const li = 1 - l;
-  const c = (1 - Math.abs(2 * li - 1)) * s;
-  const x = c * (1 - Math.abs(((h / 60) % 2) - 1));
-  const mm = li - c / 2;
-  const [rr, gg, bb] = h < 60 ? [c, x, 0] : h < 120 ? [x, c, 0] : h < 180 ? [0, c, x]
-    : h < 240 ? [0, x, c] : h < 300 ? [x, 0, c] : [c, 0, x];
-  const toHex = (v) => Math.round((v + mm) * 255).toString(16).padStart(2, '0');
-  return `#${toHex(rr)}${toHex(gg)}${toHex(bb)}`;
-}
-
-function suggestAltColors() {
-  return Object.fromEntries(
-    Object.entries(siteDraft.theme.tokens.color).map(([name, value]) => [name, invertLightness(value)]),
-  );
-}
-
-function createAltTheme() {
-  siteMutate('theme', () => {
-    siteDraft.theme.alt = { tokens: { color: suggestAltColors() } };
-  });
-}
-
-function reSuggestAltTheme() {
-  siteMutate('theme', () => {
-    siteDraft.theme.alt.tokens.color = suggestAltColors();
-  });
-}
-
-function removeAltTheme() {
-  siteMutate('theme', () => { delete siteDraft.theme.alt; });
-}
-
 /** Resolves a token value to hex for preview (token names are looked up in the palette). */
 const themeHex = (v, pal) => (v && pal && pal[v]) ? pal[v] : v;
-
-/* Ready-made theme suggestions: every colour token in light and dark at one click, fonts and radii untouched; Night is dark first, the rest light with a dark alt. */
-const THEME_PRESET_KEYS = ['bg', 'surface', 'text', 'accent', 'accent-text'];
-
-const THEME_PRESETS = $derived([
-  { id: 'well', name: ta('themePreset.well.name'), note: ta('themePreset.well.note'),
-    light: { bg: '#f6faf8', surface: '#ffffff', text: '#16211d', accent: '#15b39a', 'accent-text': '#04241d' },
-    dark: { bg: '#0e1512', surface: '#17211d', text: '#eaf1ed', accent: '#22c3a8', 'accent-text': '#04241d' } },
-  { id: 'stone', name: ta('themePreset.stone.name'), note: ta('themePreset.stone.note'),
-    light: { bg: '#f4f2ed', surface: '#ffffff', text: '#262019', accent: '#8a5a41', 'accent-text': '#ffffff' },
-    dark: { bg: '#17130e', surface: '#221c15', text: '#efe8dd', accent: '#c0906f', 'accent-text': '#1a1109' } },
-  { id: 'plum', name: ta('themePreset.plum.name'), note: ta('themePreset.plum.note'),
-    light: { bg: '#faf5ff', surface: '#ffffff', text: '#2a1546', accent: '#7c3aed', 'accent-text': '#ffffff' },
-    dark: { bg: '#140f20', surface: '#1f1733', text: '#ece5f8', accent: '#a97cf6', 'accent-text': '#170a2c' } },
-  { id: 'rose', name: ta('themePreset.rose.name'), note: ta('themePreset.rose.note'),
-    light: { bg: '#faf5f6', surface: '#ffffff', text: '#241a1d', accent: '#b04a63', 'accent-text': '#ffffff' },
-    dark: { bg: '#171015', surface: '#22181c', text: '#f1e6ea', accent: '#d98098', 'accent-text': '#2a0f18' } },
-  { id: 'ocean', name: ta('themePreset.ocean.name'), note: ta('themePreset.ocean.note'),
-    light: { bg: '#f1f6fb', surface: '#ffffff', text: '#13202b', accent: '#1a6fa8', 'accent-text': '#ffffff' },
-    dark: { bg: '#0a1420', surface: '#12202f', text: '#e2edf5', accent: '#47a6df', 'accent-text': '#06131f' } },
-  { id: 'night', name: ta('themePreset.night.name'), note: ta('themePreset.night.note'), scheme: 'dark',
-    light: { bg: '#f5f6fb', surface: '#ffffff', text: '#171a2b', accent: '#4f5ed6', 'accent-text': '#ffffff' },
-    dark: { bg: '#0d0f1a', surface: '#171b2e', text: '#e7e9f5', accent: '#8091ff', 'accent-text': '#0a0c18' } },
-]);
-
-/** Apply a theme suggestion: main mode + alt mode are filled from the palette. */
-function applyThemePreset(pr) {
-  siteMutate('theme', () => {
-    const dark = pr.scheme === 'dark';
-    const main = dark ? pr.dark : pr.light;
-    const other = dark ? pr.light : pr.dark;
-    for (const k of THEME_PRESET_KEYS) siteDraft.theme.tokens.color[k] = main[k];
-    if (dark) siteDraft.theme.scheme = 'dark'; else delete siteDraft.theme.scheme;
-    siteDraft.theme.alt = { tokens: { color: { ...other } } };
-  });
-}
-
-/** Which suggestion matches the current palette (for highlighting); null once the owner has fine-tuned. */
-const activeThemePreset = $derived.by(() => {
-  if (!siteDraft) return null;
-  const cur = siteDraft.theme.tokens.color;
-  const alt = siteDraft.theme.alt?.tokens?.color ?? {};
-  const dark = siteDraft.theme.scheme === 'dark';
-  return THEME_PRESETS.find((pr) => {
-    const main = dark ? pr.dark : pr.light;
-    const other = dark ? pr.light : pr.dark;
-    return THEME_PRESET_KEYS.every((k) => cur[k] === main[k] && alt[k] === other[k]);
-  })?.id ?? null;
-});
 
 /** The effects of this module, run once by the shell at its start. */
 export function effects() {
@@ -1094,15 +996,6 @@ export const siteState = {
   setToTopDesign,
   moveNavItemTo,
   moveNavChildTo,
-  invertLightness,
-  suggestAltColors,
-  createAltTheme,
-  reSuggestAltTheme,
-  removeAltTheme,
   themeHex,
-  THEME_PRESET_KEYS,
-  get THEME_PRESETS() { return THEME_PRESETS; },
-  applyThemePreset,
-  get activeThemePreset() { return activeThemePreset; },
   effects,
 };

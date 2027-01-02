@@ -70,9 +70,6 @@ function handleFor(panel, siteDraft, extra = {}) {
     bindsFrom: 1637,
     layoutWidth: siteDraft.layout?.contentWidth ?? 1440,
     layoutGutter: siteDraft.layout?.gutter ?? 6,
-    // Theme
-    activeThemePreset: null,
-    THEME_PRESETS: [{ id: 'well', name: 'Well', note: 'A note', light: { bg: '#f6faf8', surface: '#ffffff', text: '#16211d', accent: '#15b39a', 'accent-text': '#04241d' }, dark: { bg: '#0e1512', surface: '#17211d', text: '#eaf1ed', accent: '#22c3a8', 'accent-text': '#04241d' } }],
     previewPalette: siteDraft.theme?.tokens?.color ?? {},
     // The backgrounds
     navBgCtx: { mutate: noop, keyPrefix: 'navbg', keyId: 'nav' },
@@ -136,7 +133,6 @@ function handleFor(panel, siteDraft, extra = {}) {
     themeSwatches: () => Object.entries(siteDraft.theme?.tokens?.color ?? {}),
     themeHex: (v, pal) => (v && pal && pal[v] ? pal[v] : v),
     readableOn: (bg) => ((contrastRatio(bg, '#ffffff') ?? 22) >= (contrastRatio(bg, '#000000') ?? 0) ? '#ffffff' : '#000000'),
-    suggestAltColors: () => ({}),
     siteCalendars: () => calendars,
     siteLinks: () => site.site.links ?? [],
     addSiteLink: noop, removeSiteLink: noop, moveSiteLink: noop, setSiteLink: noop, focusSiteLink: null,
@@ -160,7 +156,7 @@ function handleFor(panel, siteDraft, extra = {}) {
     redirectRules: [], openRedirects: noop, mutateRedirects: noop, setPageHidden: noop, publishedPathOf: () => null,
     keepsOldAddress: () => false, setKeepOldAddress: noop, hiddenTargetOf: () => null, setHiddenTarget: noop,
     siteMutate: noop, footerMutate: noop, mutateSection: noop, addSiteCalendar: noop, setGrid: noop, setStatus: noop,
-    applyThemePreset: noop, compressOrTrim: noop, svgAutoTrim: noop, compressMany: noop, reportUpload: noop, readVideoFile: noop,
+    compressOrTrim: noop, svgAutoTrim: noop, compressMany: noop, reportUpload: noop, readVideoFile: noop,
     setSectionGrid: noop, setSectionHeight: noop, toggleSectionGrid: noop,
     buildBlock: () => ({}), requestPlacement: noop, addCalendarDesign: noop,
     blockStarts: (type, flag) => ['shape', 'icon'].includes(type) && ['decor', 'hideMobile'].includes(flag),
@@ -293,7 +289,7 @@ test('the Theme panel opens on a summary of the site\'s look: the fonts in thems
   /** The summary as drawn, and each strip's colours from left to right. */
   const summaryOf = (d, extra) => {
     const html = draw(panels.Theme, 'theme', d, extra);
-    const card = html.slice(html.indexOf('<div class="site-look'), html.indexOf('<details'));
+    const card = html.slice(html.indexOf('<div class="site-look'), html.indexOf('data-fold="presets"'));
     return { card, strips: card.split(/class="strip/).slice(1).map((strip) => [...strip.split('</span>')[0].matchAll(/background:\s*([^;"]+)/g)].map((m) => m[1])) };
   };
   const { card, strips } = summaryOf(draft);
@@ -312,23 +308,38 @@ test('the Theme panel opens on a summary of the site\'s look: the fonts in thems
   }
 });
 
-test('each part of the summary leads to a fold of the Theme panel that holds the row it names', () => {
+test('each part of the summary leads to a group of the Theme panel that holds the row it names', () => {
   const read = (name) => readFileSync(new URL(`../editor/src/panels/${name}.svelte`, import.meta.url), 'utf8');
-  const folds = Object.fromEntries([...read('ThemePanel').matchAll(/<Fold id="([\w-]+)"[\s\S]*?<\/Fold>/g)].map((m) => [m[1], m[0]]));
+  const folds = Object.fromEntries([...read('ThemePanel').matchAll(/<Group (?:bare )?id="([\w-]+)"[\s\S]*?<\/Group>/g)].map((m) => [m[1], m[0].replace('<ThemeColours />', read('theme/ThemeColours'))]));
   const parts = [...read('ThemeSummary').matchAll(/ed\.showHere\('([\w-]+)'(?:, ta\('([\w.]+)'\))?\)/g)];
   assert.equal(parts.length, 5);
   for (const [, fold, row] of parts) {
-    assert.ok(folds[fold], `the fold ${fold}`);
+    assert.ok(folds[fold], `the group ${fold}`);
     if (row) assert.ok(folds[fold].includes(`label={ta('${row}')}`), `${row} in ${fold}`);
   }
 });
 
-test('the Theme panel renders a site with and without a dark theme', () => {
-  for (const alt of [null, { auto: true, tokens: { color: { bg: '#000' } } }]) {
-    const draft = structuredClone(site);
-    if (alt) draft.theme.alt = alt; else delete draft.theme.alt;
-    assert.match(draw(panels.Theme, 'theme', draft), /panel-body/);
-  }
+test('the Theme panel draws the choices a site\'s modes ask for', () => {
+  const light = structuredClone(site);
+  delete light.theme.alt;
+  const both = (alt) => ({ ...structuredClone(light), theme: { ...structuredClone(light.theme), alt } });
+  const drawn = (draft) => {
+    const html = draw(panels.Theme, 'theme', draft);
+    return { rows: [...html.matchAll(/class="row-label[^"]*"[^>]*>(?:<!--[^>]*-->)*([^<]+)/g)].map((m) => m[1]), accents: html.split('class="kit swatches').length - 1, html };
+  };
+  const one = drawn(light);
+  assert.ok(!one.rows.includes('lbl.shownFirst') && !one.rows.includes('lbl.darkColors'), 'one mode: neither of the two');
+  assert.equal(one.accents, 1);
+  const following = drawn(both({ auto: true, tokens: { color: { bg: '#000000' } } }));
+  assert.ok(following.rows.includes('lbl.shownFirst') && following.rows.includes('lbl.darkColors'));
+  assert.equal(following.accents, 1, 'dark colours that follow: the light accent alone');
+  assert.match(following.html, /theme\.darkFollows/);
+  const own = drawn(both({ tokens: { color: { bg: '#000000' } } }));
+  assert.equal(own.accents, 2, 'dark colours of the owner\'s: an accent for each mode');
+  assert.doesNotMatch(own.html, /theme\.darkFollows/);
+});
+
+test('the Theme panel shows its fonts in themselves', () => {
   // The font fields show the chosen face's name drawn in that face.
   const html = draw(panels.Theme, 'theme', structuredClone(site));
   const heading = site.theme.tokens.font.heading;

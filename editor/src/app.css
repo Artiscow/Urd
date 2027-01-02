@@ -144,7 +144,7 @@
 
   /* A picture takes the line on its own edge, with a hairline of the panel's colour inside it, so it shows on a picture of any colour */
   .pic { position: relative; }
-  :is(.rs-sample, .tp-band, .sm-pic, .dp-pic, .mp-img, .pe-swatch) { --pic-edge: 1px; }
+  :is(.rs-sample, .sm-pic, .dp-pic, .mp-img, .pe-swatch) { --pic-edge: 1px; }
   .pic:focus-visible::before,
   :is(button, a):focus-visible .pic::before {
     content: '';
@@ -2552,7 +2552,7 @@
   }
 
   /* What stands among the rows without being one is as far in as the rows' names are */
-  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows, .entry-body, .emenu-col) > :is(.btn, .toolbar-row, .field-note, .logo-pick, .sample, .mini-label, .palcells, .theme-previews, .error-line, .kit.empty, .entry-image, .words-field, .entry-color) {
+  :is(.fold-rows, .setting > .body, .added > .rows, .card .rows, .entry-body, .emenu-col) > :is(.btn, .toolbar-row, .field-note, .logo-pick, .sample, .mini-label, .error-line, .kit.empty, .entry-image, .words-field, .entry-color) {
     margin-inline: 8px;
   }
 
@@ -2872,48 +2872,6 @@
   .cw-margin { text-align: right; font-size: var(--urd-text-small); color: var(--urd-color-quiet); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
   .cw-legend { display: flex; justify-content: space-between; padding-top: 2px; }
   .cw-binds { padding-top: 7px; color: var(--urd-color-quiet); }
-
-  /* Theme suggestions: a row of palette thumbnails (all on one row) */
-  .theme-presets { display: flex; gap: 10px; margin: 8px 8px 12px; }
-  .theme-preset {
-    flex: 1; min-width: 0; padding: 0; cursor: pointer; color: inherit; background: transparent;
-    display: flex; flex-direction: column; align-items: stretch;
-    border: 0; border-radius: var(--urd-radius-control);
-  }
-  .theme-preset .tp-band { display: flex; height: 26px; border: 1px solid var(--urd-color-edge); border-radius: var(--urd-radius-control); }
-  .theme-preset .tp-band i { flex: 1; }
-  .theme-preset .tp-band i:first-child { border-radius: var(--urd-radius-control) 0 0 var(--urd-radius-control); }
-  .theme-preset .tp-band i:last-of-type { border-radius: 0 var(--urd-radius-control) var(--urd-radius-control) 0; }
-  .theme-preset.sel small { font-weight: 600; color: var(--urd-color-text); }
-  .theme-preset small { display: block; text-align: center; font-size: var(--urd-text-small); padding: 5px 0 3px; color: var(--urd-color-quiet); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-
-  /* Colors: the palette rows (Light and Dark) */
-  .palcells { display: flex; gap: 6px; }
-  .palcells .palcol { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: stretch; gap: 4px; }
-  .palcells .cp:not(.pop *) { display: block; width: 100%; }
-  .palcells .cp-swatch:not(.pop *) { width: 100%; }
-  .palcells .palcap { text-align: center; font-size: var(--urd-text-small); color: var(--urd-color-quiet); letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); }
-  .palcells .palhex { text-align: center; font: 400 var(--urd-text-small) var(--urd-font-mono); color: var(--urd-color-quiet); overflow-wrap: anywhere; letter-spacing: var(--urd-small-track); word-spacing: var(--urd-small-word); font-variant-numeric: tabular-nums; }
-  .palcells.autopal .palcol > :not(.palcap, .palhex) { opacity: 0.7; }
-
-  /* Preview: how each color affects the page (light + dark with dual mode) */
-  .theme-previews { display: flex; gap: 10px; margin-top: 13px; }
-  .theme-pvw { flex: 1; min-width: 0; }
-  .tpv-cap { margin-bottom: 5px; }
-  .tpv-demo { border-radius: 9px; border: 1px solid color-mix(in srgb, currentColor 12%, transparent); background: var(--tv-bg); color: var(--tv-text); padding: 9px 10px 10px; }
-  .tpv-h { font-weight: 700; font-size: 12px; margin-bottom: 5px; }
-  .tpv-card { background: var(--tv-surface); border: 1px solid color-mix(in srgb, var(--tv-text) 12%, transparent); border-radius: 7px; padding: 6px 8px; font-size: 10px; color: color-mix(in srgb, var(--tv-text) 62%, transparent); margin-bottom: 8px; }
-  .tpv-row { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
-  .tpv-btn { background: var(--tv-accent); color: var(--tv-accent-ink); font: 600 10.5px system-ui, sans-serif; padding: 5px 11px; border-radius: 999px; }
-  .tpv-lnk { color: var(--tv-accent); font: 600 10.5px system-ui, sans-serif; border-bottom: 1.5px solid currentColor; }
-
-  /* Typography sample + shape corner sample (the surface comes from .sample) */
-  .typo-sample { margin-top: 10px; }
-  .typo-sample .ts-h { font-size: 18px; font-weight: 700; margin-bottom: 4px; }
-  .typo-sample .ts-b { font-size: 12.5px; color: var(--urd-color-quiet); line-height: 1.5; }
-  .form-prev { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; }
-  .form-prev .fp-btn { background: var(--urd-color-accent); color: var(--urd-color-accent-text); font: 600 12px system-ui, sans-serif; padding: 8px 15px; border-radius: var(--r-sm); }
-  .form-prev .fp-card { flex: 1; height: 42px; border: 1px solid color-mix(in srgb, currentColor 25%, transparent); border-radius: var(--r-md); display: grid; place-items: center; font-size: 11px; color: var(--urd-color-quiet); }
 
   .gridmenu-value {
     font-variant-numeric: tabular-nums;

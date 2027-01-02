@@ -1,225 +1,99 @@
 <script>
-  /* The Theme panel: a summary of the site's look, then the ready-made themes, the colours, the fonts and the corners, each a fold saying its value. */
+  /* The Theme panel: a summary of the site's look, then the presets and the few choices that hold for the whole site. */
   import { getContext } from 'svelte';
-  import { FOLD_VALUES } from '../lib/fold-values.js';
-  import ColorPicker from '../lib/kit/ColorPicker.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
-  import Fold from '../lib/kit/Fold.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
-  import SliderRow from '../lib/kit/SliderRow.svelte';
-  import ChosenTick from '../lib/kit/ChosenTick.svelte';
-  import SwitchRow from '../lib/kit/SwitchRow.svelte';
+  import Group from '../lib/kit/Group.svelte';
+  import HelpMark from '../lib/kit/HelpMark.svelte';
   import Setting from '../lib/kit/Setting.svelte';
+  import SliderRow from '../lib/kit/SliderRow.svelte';
+  import { followsLight, modeOf, setFirst, pairOf, setFollows, setMode } from '../lib/theme-modes.js';
+  import ThemeAccent from './theme/ThemeAccent.svelte';
+  import ThemeColours from './theme/ThemeColours.svelte';
+  import ThemePresets from './theme/ThemePresets.svelte';
   import ThemeSummary from './ThemeSummary.svelte';
   import { ta } from '$engine/i18n.js';
   import { FONT_STACKS, fontChoices } from '$engine/fonts.js';
   const ed = getContext('urd-editor');
-  const activeThemePreset = $derived(ed.activeThemePreset);
-  const siteDraft = $derived(ed.siteDraft);
-  const { THEME_PRESETS, applyThemePreset, readableOn, siteMutate, suggestAltColors, themeHex, themeSwatches } = ed;
-  /** A colour's code under its swatch, written without its hash so it fits the column at 12 px. */
-  const bare = (code) => String(code ?? '').replace(/^#/, '');
+  const theme = $derived(ed.siteDraft.theme);
+  const mode = $derived(modeOf(theme));
 
-  /** The Theme panel's derived state (the Colors area). */
-  const PALETTE_KEYS = [['bg', ta('palette.bg'), ta('palette.bgShort')], ['surface', ta('palette.surface'), ta('palette.surfaceShort')], ['text', ta('palette.text'), ta('palette.textShort')], ['accent', ta('palette.accent'), ta('palette.accentShort')], ['accent-text', ta('palette.accentText'), ta('palette.accentTextShort')]];
+  /** A change to the theme, one undo step. */
+  const change = (fn) => ed.siteMutate('theme', () => fn(ed.siteDraft.theme));
 
-  const dualMode = $derived(!!siteDraft?.theme.alt);
-
-  const altAuto = $derived(siteDraft?.theme.alt?.auto === true);
-
-  const stdMode = $derived(siteDraft?.theme.scheme === 'dark' ? 'dark' : 'light');
-
-  const lightPal = $derived(siteDraft?.theme.tokens.color ?? {});
-
-  const darkPal = $derived({ ...(siteDraft?.theme.tokens.color ?? {}), ...(siteDraft?.theme.alt?.tokens?.color ?? {}) });
-
-  function setColorToken(name, value) {
-    siteMutate(`edit:theme-color-${name}`, () => {
-      siteDraft.theme.tokens.color[name] = value;
-      // An auto-derived dark theme follows the light colors automatically.
-      if (siteDraft.theme.alt?.auto) siteDraft.theme.alt.tokens.color = suggestAltColors();
-    });
+  // The colours a press takes away are kept for this visit, so trying a mode, or «Follow light», loses none.
+  const keep = () => { pair = pairOf($state.snapshot(ed.siteDraft.theme), pair); };
+  function setSiteMode(v) {
+    keep();
+    change((t) => setMode(t, v, pair));
   }
-
-  /** The value a palette cell shows when the token is absent: black or white against the accent for the text on it, else the background. */
-  function paletteFallback(key, pal) {
-    if (key === 'accent-text') return readableOn(themeHex(pal.accent ?? '#000000', pal));
-    return pal.bg;
-  }
-
-  /** Auto = no accent-text token in either theme: the browser chooses the text colour. */
-  const accentTextAuto = $derived(!siteDraft?.theme?.tokens?.color?.['accent-text'] && !siteDraft?.theme?.alt?.tokens?.color?.['accent-text']);
-
-  function setAccentTextAuto(auto) {
-    siteMutate('edit:theme-color-accent-text', () => {
-      if (auto) {
-        delete siteDraft.theme.tokens.color['accent-text'];
-        if (siteDraft.theme.alt?.tokens?.color) delete siteDraft.theme.alt.tokens.color['accent-text'];
-      } else {
-        siteDraft.theme.tokens.color['accent-text'] = paletteFallback('accent-text', lightPal);
-        if (siteDraft.theme.alt?.auto) siteDraft.theme.alt.tokens.color = suggestAltColors();
-      }
-    });
-  }
-
-  function setFontToken(name, value) {
-    siteMutate('theme', () => { siteDraft.theme.tokens.font[name] = value; });
-  }
-
-  /** The site's long words (`theme.words`): kept whole, the standard, which takes the field away, or hyphenated. */
-  function setWords(value) {
-    siteMutate('theme', () => {
-      if (value === 'hyphenate') siteDraft.theme.words = 'hyphenate';
-      else delete siteDraft.theme.words;
-    });
-  }
-
-  function setRadiusToken(name, value) {
-    siteMutate('theme', () => { siteDraft.theme.tokens.radius[name] = value; });
-  }
-
-  function setAltColorToken(name, value) {
-    siteMutate(`edit:theme-alt-${name}`, () => {
-      siteDraft.theme.alt.tokens.color[name] = value;
-      // Setting a dark color yourself turns off the auto derivation.
-      siteDraft.theme.alt.auto = false;
-    });
-  }
-
-  function setThemeScheme(value) {
-    siteMutate('theme', () => {
-      if (value === 'light') delete siteDraft.theme.scheme;
-      else siteDraft.theme.scheme = value;
-    });
-  }
-
-  /** Light and dark mode on/off: creates (auto-derived) or removes the alt theme. */
-  function setDualMode(on) {
-    siteMutate('theme', () => {
-      if (on) siteDraft.theme.alt = { auto: true, tokens: { color: suggestAltColors() } };
-      else delete siteDraft.theme.alt;
-    });
-  }
-
-  /** Dark colors: Auto (derived from the light ones) or Custom (set manually). */
-  function setAltAuto(auto) {
-    siteMutate('theme', () => {
-      siteDraft.theme.alt ??= { tokens: { color: suggestAltColors() } };
-      siteDraft.theme.alt.auto = auto;
-      if (auto) siteDraft.theme.alt.tokens.color = suggestAltColors();
-    });
+  function setSiteFollows(follows) {
+    if (follows) keep();
+    change((t) => setFollows(t, follows, pair));
   }
 
   /** The font dropdown's options: known stacks + any current custom one, each drawn in its own face. */
   function fontOptions(which) {
-    const cur = siteDraft.theme.tokens.font[which];
+    const cur = theme.tokens.font[which];
     return fontChoices(ta, FONT_STACKS.some(([, v]) => v === cur) ? [] : [[cur, ta('opt.customFont'), null, { font: cur }]]);
   }
 
-  /** Corner radius from a slider (px). */
-  const radiusNum = (v) => parseInt(v, 10) || 0;
+  /** The site's long words (`theme.words`): kept whole, the standard, which takes the field away, or hyphenated. */
+  const setWords = (value) => change((t) => {
+    if (value === 'hyphenate') t.words = 'hyphenate';
+    else delete t.words;
+  });
 
-  function setRadiusPx(name, n) { setRadiusToken(name, `${n}px`); }
-
-  const T = 'theme';
+  const px = (name) => parseInt(theme.tokens.radius[name], 10) || 0;
+  const setCorners = (name, n) => change((t) => { t.tokens.radius[name] = `${n}px`; });
 </script>
 
-<div class="panel-body">
-  {#snippet themePreview(pal, cap)}
-    <div class="theme-pvw">
-      {#if cap}<div class="mini-label tpv-cap">{cap}</div>{/if}
-      <div class="tpv-demo" style="--tv-bg:{themeHex(pal.bg, pal)};--tv-surface:{themeHex(pal.surface, pal)};--tv-text:{themeHex(pal.text, pal)};--tv-accent:{themeHex(pal.accent, pal)};--tv-accent-ink:{themeHex(pal['accent-text'] ?? paletteFallback('accent-text', pal), pal)}">
-        <div class="tpv-h">{ta('preview.heading')}</div>
-        <div class="tpv-card">{ta('preview.cardBody')}</div>
-        <div class="tpv-row"><span class="tpv-btn">{ta('preview.button')}</span><span class="tpv-lnk">{ta('preview.link')}</span></div>
-      </div>
-    </div>
-  {/snippet}
+<script module>
+  /** Both modes as the site last had them (pairOf). */
+  let pair = null;
+</script>
 
+{#snippet firstHelp()}<HelpMark title={ta('lbl.shownFirst')} lines={[ta('hint.theme.shownFirst.1'), ta('hint.theme.shownFirst.2')]} />{/snippet}
+{#snippet darkHelp()}<HelpMark title={ta('lbl.darkColors')} lines={[ta('hint.theme.darkColors.1'), ta('hint.theme.darkColors.2')]} />{/snippet}
+{#snippet wordsHelp()}<HelpMark title={ta('lbl.longWords')} lines={[ta('tip.theme.longWords')]} />{/snippet}
+{#snippet smallHelp()}<HelpMark title={ta('lbl.smallCorners')} lines={[ta('tip.theme.radiusSm')]} />{/snippet}
+{#snippet largeHelp()}<HelpMark title={ta('lbl.largeCorners')} lines={[ta('tip.theme.radiusMd')]} />{/snippet}
+
+<div class="panel-body">
   <ThemeSummary />
 
-  <!-- The ready-made themes: a press sets the colours in light and dark, and which of the two a visitor sees first -->
-  <Fold id="presets" surface={T} title={ta('lbl.themePresets')} value={FOLD_VALUES.theme.presets(ed)}>
-    <div class="theme-presets">
-      {#each THEME_PRESETS as pr (pr.id)}
-        <button type="button" class="theme-preset" class:sel={activeThemePreset === pr.id} aria-pressed={activeThemePreset === pr.id}
-          data-tip={`${pr.name} - ${pr.note}`} onclick={() => applyThemePreset(pr)}>
-          <span class="tp-band pic">
-            <i style="background:{pr.light.bg}"></i><i style="background:{pr.light.surface}"></i><i style="background:{pr.light.accent}"></i><i style="background:{pr.light.text}"></i>
-            {#if activeThemePreset === pr.id}<ChosenTick />{/if}
-          </span>
-          <small>{pr.name}</small>
-        </button>
-      {/each}
-    </div>
-  </Fold>
+  <Group id="presets" title={ta('lbl.themePresets')}><ThemePresets /></Group>
 
-  <!-- The colours: the light palette, and with light and dark on, the dark one, derived or the owner's own, and which of the two a visitor sees first -->
-  <Fold id="colours" surface={T} title={ta('theme.allColours')} value={FOLD_VALUES.theme.colours(ed)}>
-    <SwitchRow label={ta('lbl.dualMode')} title={ta('tip.theme.dualMode')} checked={dualMode} onchange={(on) => setDualMode(on)} />
-    {#if dualMode}
-      <ChoiceRow label={ta('lbl.darkColors')} title={ta('hint.theme.autoDark')} value={altAuto ? 'auto' : 'custom'}
-        options={[['auto', ta('opt.auto')], ['custom', ta('opt.custom')]]} onchange={(v) => setAltAuto(v === 'auto')} />
-      <ChoiceRow label={ta('lbl.shownFirst')} title={ta('tip.theme.defaultScheme')} value={stdMode}
-        options={[['light', ta('lbl.light')], ['dark', ta('lbl.dark')]]} onchange={(v) => setThemeScheme(v)} />
+  <!-- The modes the site has, and with both, the one a new visitor sees first and where the dark colours come from -->
+  <Group bare id="modes" title={ta('lbl.dualMode')}>
+    <ChoiceRow label={ta('lbl.dualMode')} value={mode} options={[['light', ta('lbl.light')], ['dark', ta('lbl.dark')], ['both', ta('opt.mode.both'), ta('tip.theme.dualMode')]]}
+      onchange={setSiteMode} />
+    {#if mode === 'both'}
+      <ChoiceRow label={ta('lbl.shownFirst')} aside={firstHelp} value={theme.first ?? 'device'} options={[['device', ta('opt.first.device')], ['light', ta('lbl.light')], ['dark', ta('lbl.dark')]]}
+        onchange={(v) => change((t) => setFirst(t, v))} />
+      <ChoiceRow label={ta('lbl.darkColors')} aside={darkHelp} value={followsLight(theme) ? 'follow' : 'own'} options={[['follow', ta('opt.dark.follow')], ['own', ta('opt.dark.own')]]}
+        onchange={(v) => setSiteFollows(v === 'follow')} />
     {/if}
-    {#if dualMode}<span class="mini-label">{ta('lbl.light')}</span>{/if}
-    <div class="palcells">
-      {#each PALETTE_KEYS as [key, full, short] (key)}
-        <div class="palcol">
-          <ColorPicker value={siteDraft.theme.tokens.color[key] ?? paletteFallback(key, lightPal)}
-            tokens={themeSwatches()} label={full} onchange={(hex) => setColorToken(key, hex)} />
-          <span class="palcap">{short}</span>
-          <b class="palhex">{bare(themeHex(siteDraft.theme.tokens.color[key] ?? paletteFallback(key, lightPal), lightPal))}</b>
-        </div>
-      {/each}
-    </div>
-    {#if dualMode}
-      <span class="mini-label">{ta('lbl.dark')}</span>
-      <div class="palcells" class:autopal={altAuto}>
-        {#each PALETTE_KEYS as [key, full, short] (key)}
-          <div class="palcol">
-            <ColorPicker value={siteDraft.theme.alt.tokens.color[key] ?? darkPal[key] ?? paletteFallback(key, darkPal)}
-              tokens={themeSwatches()} label={ta('theme.darkColorLabel', { name: full })} onchange={(hex) => setAltColorToken(key, hex)} />
-            <span class="palcap">{short}</span>
-            <b class="palhex">{bare(themeHex(siteDraft.theme.alt.tokens.color[key] ?? darkPal[key] ?? paletteFallback(key, darkPal), darkPal))}</b>
-          </div>
-        {/each}
-      </div>
-    {/if}
-    <!-- The text on the accent chosen by the browser, black or white against the accent (contrast-color()), in light and dark alike -->
-    <SwitchRow label={ta('lbl.accentTextAuto')} title={ta('tip.theme.accentTextAuto')} checked={accentTextAuto} onchange={(on) => setAccentTextAuto(on)} />
-    <div class="theme-previews">
-      {@render themePreview(lightPal, dualMode ? ta('lbl.light') : '')}
-      {#if dualMode}{@render themePreview(darkPal, ta('lbl.dark'))}{/if}
-    </div>
-  </Fold>
+  </Group>
 
-  <Fold id="typography" surface={T} title={ta('theme.fonts')} value={FOLD_VALUES.theme.typography(ed)}>
-    <DropdownRow label={ta('lbl.headings')} title={ta('tip.theme.headingFont')} value={siteDraft.theme.tokens.font.heading} options={fontOptions('heading')}
-      onchange={(v) => setFontToken('heading', v)} />
-    <DropdownRow label={ta('lbl.bodyText')} title={ta('tip.theme.bodyFont')} value={siteDraft.theme.tokens.font.body} options={fontOptions('body')}
-      onchange={(v) => setFontToken('body', v)} />
+  <Group bare id="accent" title={ta('palette.accent')}><ThemeAccent /></Group>
+
+  <Group id="typography" title={ta('theme.fonts')}>
+    <DropdownRow inline label={ta('lbl.headings')} title={ta('tip.theme.headingFont')} value={theme.tokens.font.heading} options={fontOptions('heading')}
+      onchange={(v) => change((t) => { t.tokens.font.heading = v; })} />
+    <DropdownRow inline label={ta('lbl.bodyText')} title={ta('tip.theme.bodyFont')} value={theme.tokens.font.body} options={fontOptions('body')}
+      onchange={(v) => change((t) => { t.tokens.font.body = v; })} />
     <!-- Long words in the site's texts: kept whole, the standard, or hyphenated (ADR-0034); a text block can have its own -->
-    <Setting own={siteDraft.theme.words === 'hyphenate'} reset={() => setWords('whole')}>
-      <ChoiceRow label={ta('lbl.longWords')} title={ta('tip.theme.longWords')} value={siteDraft.theme.words === 'hyphenate' ? 'hyphenate' : 'whole'}
-        options={[['whole', ta('opt.longWords.whole')], ['hyphenate', ta('opt.longWords.hyphenate')]]}
-        onchange={(v) => setWords(v)} />
+    <Setting own={theme.words === 'hyphenate'} reset={() => setWords('whole')}>
+      <ChoiceRow label={ta('lbl.longWords')} aside={wordsHelp} value={theme.words === 'hyphenate' ? 'hyphenate' : 'whole'}
+        options={[['whole', ta('opt.longWords.whole')], ['hyphenate', ta('opt.longWords.hyphenate')]]} onchange={setWords} />
     </Setting>
-    <div class="sample typo-sample">
-      <div class="ts-h" style="font-family:{siteDraft.theme.tokens.font.heading}">{ta('preview.heading')}</div>
-      <div class="ts-b" style="font-family:{siteDraft.theme.tokens.font.body}">{ta('preview.bodySample')}</div>
-    </div>
-  </Fold>
+  </Group>
 
-  <Fold id="shape" surface={T} title={ta('group.shape')} value={FOLD_VALUES.theme.shape(ed)}>
-    <div class="sample form-prev" style="--r-sm:{siteDraft.theme.tokens.radius.sm};--r-md:{siteDraft.theme.tokens.radius.md}">
-      <span class="fp-btn">{ta('preview.button')}</span>
-      <span class="fp-card">{ta('preview.card')}</span>
-    </div>
-    <SliderRow label={ta('lbl.smallCorners')} title={ta('tip.theme.radiusSm')} value={radiusNum(siteDraft.theme.tokens.radius.sm)} min={0} max={24} step={1}
-      unit="px" oninput={(v) => setRadiusPx('sm', v)} />
-    <SliderRow label={ta('lbl.largeCorners')} title={ta('tip.theme.radiusMd')} value={radiusNum(siteDraft.theme.tokens.radius.md)} min={0} max={40} step={1}
-      unit="px" oninput={(v) => setRadiusPx('md', v)} />
-  </Fold>
+  <Group id="shape" title={ta('group.shape')}>
+    <SliderRow label={ta('lbl.smallCorners')} aside={smallHelp} value={px('sm')} min={0} max={24} step={1} unit="px" oninput={(v) => setCorners('sm', v)} />
+    <SliderRow label={ta('lbl.largeCorners')} aside={largeHelp} value={px('md')} min={0} max={40} step={1} unit="px" oninput={(v) => setCorners('md', v)} />
+  </Group>
+
+  <Group bare id="colours" title={ta('theme.allColours')}><ThemeColours /></Group>
 </div>

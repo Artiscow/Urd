@@ -16,14 +16,25 @@ test('the index is what the panels draw: run node scripts/search-index.mjs after
   assert.ok(SEARCH_FOLDS.length >= 30);
 });
 
-test('every fold the search finds has its value worked out where the fold draws it too', () => {
-  for (const f of SEARCH_FOLDS) assert.equal(typeof FOLD_VALUES[f.panel]?.[f.fold], 'function', `${f.panel}/${f.fold}`);
-  for (const panel of ['theme', 'site', 'footer', 'phone']) {
-    const src = readFileSync(new URL(`../editor/src/panels/${{ theme: 'ThemePanel', site: 'SitePanel', footer: 'FooterPanel', phone: 'PhonePanel' }[panel]}.svelte`, import.meta.url), 'utf8');
-    for (const f of SEARCH_FOLDS.filter((x) => x.panel === panel && x.fold !== 'presets')) {
-      assert.match(src, new RegExp(`FOLD_VALUES\\.${panel}(?:\\.${f.fold}|\\['${f.fold}'\\])\\(ed\\)`), `${panel}/${f.fold} draws the shared value`);
+test('every fold the search finds has its value worked out where the fold draws it too; a group that always stands shows its rows and has none', () => {
+  const names = { theme: 'ThemePanel', nav: 'NavPanel', site: 'SitePanel', footer: 'FooterPanel', phone: 'PhonePanel', legal: 'LegalPanel', access: 'AccessPanel' };
+  let flat = 0;
+  for (const f of SEARCH_FOLDS) {
+    const src = readFileSync(new URL(`../editor/src/panels/${names[f.panel]}.svelte`, import.meta.url), 'utf8');
+    if (new RegExp(`<Group (?:bare )?id="${f.fold}"`).test(src)) {
+      flat += 1;
+      continue;
+    }
+    assert.equal(typeof FOLD_VALUES[f.panel]?.[f.fold], 'function', `${f.panel}/${f.fold}`);
+    if (['site', 'footer', 'phone'].includes(f.panel) && f.fold !== 'presets') {
+      assert.match(src, new RegExp(`FOLD_VALUES\\.${f.panel}(?:\\.${f.fold}|\\['${f.fold}'\\])\\(ed\\)`), `${f.panel}/${f.fold} draws the shared value`);
     }
   }
+  assert.equal(flat, SEARCH_FOLDS.filter((f) => f.panel === 'theme').length, 'the Theme panel stands open in groups');
+});
+
+test('the rows that stand in what «All colours» opens are found in its group', () => {
+  assert.deepEqual(SEARCH_FOLDS.find((f) => f.panel === 'theme' && f.fold === 'colours').rows, ['lbl.accentTextAuto']);
 });
 
 test('the phone\'s folds hold only their own rows, and an icon button\'s name is no row', () => {

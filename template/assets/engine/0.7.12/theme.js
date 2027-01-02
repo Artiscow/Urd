@@ -16,16 +16,24 @@ let unkept = null;
 export const MODE_EVENT = 'urd-theme-mode';
 
 /**
- * Pure mode resolution: a stored choice wins, otherwise the OS preference.
- * @param {string|undefined} scheme theme.scheme ('light'/'dark', default light)
+ * The mode a new visitor sees whatever the device asks for, or null where the device decides; only a theme with both modes has one.
+ * @param {{first?: string, alt?: {tokens: object}}|null|undefined} theme
+ * @returns {'light'|'dark'|null}
+ */
+export function firstMode(theme) {
+  return theme?.alt?.tokens && (theme.first === 'light' || theme.first === 'dark') ? theme.first : null;
+}
+
+/**
+ * Pure mode resolution: a stored choice wins, then the mode the site shows first, then the OS preference.
+ * @param {'light'|'dark'|null} first The mode shown first (firstMode)
  * @param {string|null} stored Stored choice ('light'/'dark') or null
  * @param {boolean} prefersDark The visitor's prefers-color-scheme
  * @returns {'light'|'dark'}
  */
-export function resolveThemeMode(scheme, stored, prefersDark) {
+export function resolveThemeMode(first, stored, prefersDark) {
   if (stored === 'light' || stored === 'dark') return stored;
-  // Else the OS preference, with an alt theme or without; `scheme` is not read here.
-  return prefersDark ? 'dark' : 'light';
+  return first ?? (prefersDark ? 'dark' : 'light');
 }
 
 /**
@@ -84,7 +92,7 @@ export function safeCssValue(value) {
 
 /**
  * The theme as static CSS (content/theme.css at publish), including the main tokens as single values and the colours that differ by mode as light-dark().
- * @param {{tokens: object, scheme?: string, alt?: {tokens: object}}} theme
+ * @param {{tokens: object, scheme?: string, first?: string, alt?: {tokens: object}}} theme
  * @returns {string}
  */
 export function buildThemeCss(theme) {
@@ -125,7 +133,8 @@ export function buildThemeCss(theme) {
     }
   }
 
-  // Tokens that differ by mode give color-scheme 'light dark', which a manual choice overrides via [data-urd-theme]; else it is locked to the main scheme.
+  // Tokens that differ by mode give the mode shown first, or 'light dark' where the device decides, which a manual choice overrides via [data-urd-theme].
+  const first = firstMode(theme);
   const hasDual = dualColor.length > 0 || altNonColor.length > 0;
   // With an accent and no accent-text token, the bg colour stands as accent-text for the role sets, and contrast-color() replaces it where supported.
   const hasAccentText = [main, light, dark].some((t) => safeCssValue(t.color?.['accent-text']));
@@ -135,7 +144,7 @@ export function buildThemeCss(theme) {
     fallback.push(`  --urd-base-accent-text: ${main.color.bg};`);
   }
   for (const [name, value] of Object.entries(wordsVars(theme))) fallback.push(`  ${name}: ${value};`);
-  let css = `:root {\n  color-scheme: ${hasDual ? 'light dark' : mainScheme};\n${fallback.join('\n')}\n}\n`;
+  let css = `:root {\n  color-scheme: ${hasDual ? first ?? 'light dark' : mainScheme};\n${fallback.join('\n')}\n}\n`;
   if (wantsContrast) {
     css += '@supports (color: contrast-color(#000)) {\n  :root {\n'
       + '    --urd-color-accent-text: contrast-color(var(--urd-color-accent));\n'
@@ -157,7 +166,8 @@ export function buildThemeCss(theme) {
   if (altNonColor.length) {
     // Non-color cannot use light-dark(): steer per mode via media + attribute.
     const rows = (pick) => altNonColor.map((t) => `    --urd-${t.group}-${t.name}: ${pick(t)};`).join('\n');
-    css += `  @media (prefers-color-scheme: dark) {\n    :root {\n${altNonColor.map((t) => `      --urd-${t.group}-${t.name}: ${t.dv};`).join('\n')}\n    }\n  }\n`;
+    css += first ? `  :root {\n${rows((t) => (first === 'dark' ? t.dv : t.lv))}\n  }\n`
+      : `  @media (prefers-color-scheme: dark) {\n    :root {\n${altNonColor.map((t) => `      --urd-${t.group}-${t.name}: ${t.dv};`).join('\n')}\n    }\n  }\n`;
     css += `  :root[data-urd-theme="light"] {\n${rows((t) => t.lv)}\n  }\n`;
     css += `  :root[data-urd-theme="dark"] {\n${rows((t) => t.dv)}\n  }\n`;
   }
@@ -177,7 +187,7 @@ function supportsLightDark() {
 export function applyTheme(theme, root = document.documentElement) {
   const stored = readStoredMode();
   activeMode = resolveThemeMode(
-    theme.scheme,
+    firstMode(theme),
     stored,
     window.matchMedia('(prefers-color-scheme: dark)').matches,
   );
@@ -233,7 +243,7 @@ export function toggleThemeMode(theme) {
 export function rereadThemeMode(theme) {
   const stored = readStoredMode();
   const chosen = stored === 'light' || stored === 'dark';
-  const mode = resolveThemeMode(theme.scheme, stored, window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const mode = resolveThemeMode(firstMode(theme), stored, window.matchMedia('(prefers-color-scheme: dark)').matches);
   const root = document.documentElement;
   if (supportsLightDark()) {
     if (chosen) root.setAttribute('data-urd-theme', stored);

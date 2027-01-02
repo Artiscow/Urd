@@ -1,9 +1,10 @@
 <script>
   /* A group of settings that always stands: its name over its rows, flat, with «Reset group» at its right while something in it holds a value of its own. */
+  // With `bare` its name is read and never drawn, over rows that name themselves.
   import { getContext } from 'svelte';
   import GroupHead from './GroupHead.svelte';
   /** `id` names the group for the search and the bar's tools. */
-  let { id, title, reset = null, children } = $props();
+  let { id, title, bare = false, reset = null, children } = $props();
   const head = getContext('menu-head');
   const headOwner = Symbol('group');
   // In a small window of this group the window's own head has its name and its way back.
@@ -14,8 +15,8 @@
   });
 </script>
 
-<div class="flat-group" role="group" aria-label={title} data-fold={id}>
-  <GroupHead name={title} {reset} />
+<div class="flat-group" class:bare role="group" aria-label={title} data-fold={id}>
+  {#if !bare}<GroupHead name={title} {reset} />{/if}
   <div class="rows">{@render children()}</div>
 </div>
 

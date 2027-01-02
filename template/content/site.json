@@ -75,6 +75,7 @@
   },
   "theme": {
     "words": "whole",
+    "first": "device",
     "version": 1,
     "tokens": {
       "color": {

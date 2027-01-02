@@ -3,9 +3,11 @@
  */
 export const SEARCH_FOLDS = [
   { panel: 'theme', fold: 'presets', key: 'lbl.themePresets', rows: [] },
-  { panel: 'theme', fold: 'colours', key: 'theme.allColours', rows: ['lbl.dualMode', 'lbl.darkColors', 'lbl.shownFirst', 'lbl.accentTextAuto'] },
+  { panel: 'theme', fold: 'modes', key: 'lbl.dualMode', rows: ['lbl.shownFirst', 'lbl.darkColors'] },
+  { panel: 'theme', fold: 'accent', key: 'palette.accent', rows: [] },
   { panel: 'theme', fold: 'typography', key: 'theme.fonts', rows: ['lbl.headings', 'lbl.bodyText', 'lbl.longWords'] },
   { panel: 'theme', fold: 'shape', key: 'group.shape', rows: ['lbl.smallCorners', 'lbl.largeCorners'] },
+  { panel: 'theme', fold: 'colours', key: 'theme.allColours', rows: ['lbl.accentTextAuto'] },
   { panel: 'nav', fold: 'items', key: 'group.menuItems', rows: ['lbl.name', 'lbl.link', 'ph.nav.itemDescription', 'lbl.navItemLook', 'lbl.design', 'lbl.sideSubs', 'lbl.sideSubArrow', 'lbl.subOpen', 'lbl.subPillColor', 'lbl.columns'] },
   { panel: 'nav', fold: 'logo', key: 'group.logo', rows: ['lbl.logoShow', 'common.type', 'ph.nav.logoName', 'calendar.fieldFont', 'lbl.navPhoneLogoText', 'lbl.height', 'lbl.rounding', 'lbl.order'] },
   { panel: 'nav', fold: 'layout', key: 'group.navLayoutSize', rows: ['lbl.navVariant', 'lbl.navPillWidth', 'lbl.navPlacement', 'lbl.navGlow', 'lbl.navTopGap', 'lbl.navOverlay', 'lbl.navInset', 'lbl.textAlign', 'lbl.navColWidth', 'lbl.size'] },
