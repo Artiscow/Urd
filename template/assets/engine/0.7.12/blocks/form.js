@@ -203,10 +203,10 @@ function renderFormBlock(el, props, ctx) {
   // The editor draws the form empty each time; only a visitor's words are carried.
   renderForm(host, props, ctx, ctx.preview ? undefined : el.dataset.blockId);
 
-  if (ctx.preview && ctx.viewport !== 'mobile') {
-    // Help chip (ADR-0008): the send modes and the field conventions need explaining.
+  if (ctx.preview) {
+    // The block's help (ADR-0008): the send modes and the field conventions need explaining.
     Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-      if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+      if (!el.isConnected) return;
       attachHint(el, {
         title: ta('hintForm.title'),
         lines: [ta('hintForm.l1'), ta('hintForm.l2'), ta('hintForm.l3'), ta('hintForm.l4'), ta('hintForm.l5')],

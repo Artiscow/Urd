@@ -173,7 +173,7 @@ test('slugs, colour codes, addresses and shortcuts stand in the fixed-width font
   assert.deepEqual(shorthand, [], 'a font shorthand resets the figures, so its rule sets them even again');
   const proportional = ADMIN.filter(([, , b]) => [...b.matchAll(/font-variant-numeric:\s*([^;}]+)/g)].some((m) => m[1].trim() !== 'tabular-nums')).map(([f, sel]) => `${f} ${sel}`);
   assert.deepEqual(proportional, []);
-  assert.match(PREVIEW, /\.urd-preview \.urd-ctx-item kbd \{[^}]*font-family: var\(--urd-chrome-mono\);/);
+  assert.match(PREVIEW, /\.urd-preview \.urd-ctx-item > :is\(kbd, small\) \{[^}]*font-family: var\(--urd-chrome-mono\);/);
   for (const readout of ['urd-edit-readout', 'urd-seam-readout', 'urd-spacer-size', 'urd-phone-num']) {
     assert.match(PREVIEW, new RegExp(`\\.${readout} \\{[^}]*font-variant-numeric: tabular-nums;`), readout);
   }

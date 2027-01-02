@@ -95,9 +95,11 @@ export const tableBlock = {
           });
         }
       }
-      // The help chip (ADR-0008): cells on the canvas plus rows/columns in the panel.
+    }
+    if (ctx.preview) {
+      // The block's help (ADR-0008): cells on the canvas plus rows/columns in the panel.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintTable.title'),
           lines: [ta('hintTable.l1'), ta('hintTable.l2'), ta('hintTable.l3')],

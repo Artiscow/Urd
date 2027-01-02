@@ -122,10 +122,10 @@ export const faqBlock = {
       }
     });
 
-    if (editable) {
-      // The help chip (ADR-0008), loaded with adminLocaleReady, since the first render can come before boot has loaded the dictionary.
+    if (ctx.preview) {
+      // The block's help (ADR-0008), loaded with adminLocaleReady, since the first render can come before boot has loaded the dictionary.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintFaq.title'),
           lines: [

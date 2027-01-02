@@ -229,7 +229,8 @@ test('the parts that show icons at 20 px: the rail\'s icons and the phone layout
   ]);
 });
 
-test('the help chip «?» is the set\'s drawn mark, in the admin and on the canvas, never a typed question mark', () => {
+test('help is a row with words in a block\'s and a section\'s menu, and everywhere else a «?», the set\'s drawn mark and never a typed question mark', () => {
+  assert.match(readFileSync(join(ENGINE, 'preview-edit.js'), 'utf8'), /if \(help\) add\.item\(ta\('canvas\.ctx\.help'\), '', \(\) => openHintCard\(el, help,/);
   const hint = readFileSync(join(ENGINE, 'hint.js'), 'utf8');
   assert.match(hint, /chip\.innerHTML = adminIcon\('help'\);\s*chip\.dataset\.tip = ta\('hint\.how', \{ title \}\);\s*chip\.setAttribute\('aria-label', chip\.dataset\.tip\);/, 'named for a screen reader by its tooltip');
   assert.doesNotMatch(hint, /textContent = '\?'/);

@@ -510,10 +510,10 @@ export const privacyBlock = {
       // In the editor a new privacy page's fit measures it now that it stands (add-fit.js).
       if (ctx.preview) el.dispatchEvent(new CustomEvent('urd-drawn'));
     });
-    if (Boolean(ctx.preview) && ctx.viewport !== 'mobile') {
-      // The help chip (ADR-0008): where the page's facts come from, and when another page's change shows.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): where the page's facts come from, and when another page's change shows.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintPrivacy.title'),
           lines: [ta('hintPrivacy.l1'), ta('hintPrivacy.l2'), ta('hintPrivacy.l3')],

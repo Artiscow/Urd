@@ -72,10 +72,10 @@ export const audioBlock = {
     audio.src = props.src;
     host.appendChild(audio);
 
-    if (editable) {
-      // Help chip (ADR-0008): file choice and size considerations need explaining.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): file choice and size considerations need explaining.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintAudio.title'),
           lines: [ta('hintAudio.l1'), ta('hintAudio.l2'), ta('hintAudio.l3')],

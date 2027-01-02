@@ -122,7 +122,6 @@ export const toolOf = (btn) => ({
   pressed: btn.hasAttribute('aria-pressed') ? btn.getAttribute('aria-pressed') === 'true' : null,
   danger: btn.classList.contains('urd-edit-delete') || btn.classList.contains('urd-sec-delete'),
   more: Boolean(btn._urdMenu),
-  help: btn.classList.contains('urd-hint-chip'),
   opensMenu: btn.hasAttribute('data-opens-menu'),
   pagePop: btn.matches('.urd-sec-add-block, .urd-layout-btn, .urd-hidden-chip'),
   tag: btn.classList.contains('urd-anchor-tag') || btn.classList.contains('urd-multi-count'),

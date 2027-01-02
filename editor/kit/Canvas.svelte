@@ -1,7 +1,6 @@
 <script>
   /* The pieces drawn on the canvas and over it. The engine's stand in scenes with the engine's own stylesheet, the editor's over a stage of their own. */
   import { setContext } from 'svelte';
-  import { ta } from '$engine/i18n.js';
   import Handle from '../src/lib/kit/Handle.svelte';
   import Frame from './Frame.svelte';
   import Piece from './Piece.svelte';
@@ -9,7 +8,7 @@
 
   setContext('kit-level', 'canvas');
 
-  const FORMS = ['groups', 'full', 'panels', 'short'];
+  const FORMS = [['groups', 'Every group'], ['full', 'Every action'], ['panels', 'Essentials'], ['short', 'Minimal']];
   const PHONE = { view: 'phone' };
 </script>
 
@@ -18,9 +17,9 @@
 {/snippet}
 
 <Piece name="Bar over an element" from="block-bar.js, in the engine">
-  {#each FORMS as form (form)}{@render scene(ta(`opt.toolbar.${form}`), 116, 'block-bar', { form })}{/each}
+  {#each FORMS as [form, name] (form)}{@render scene(name, 116, 'block-bar', { form })}{/each}
   {@render scene('On an image', 184, 'block-bar', { form: 'panels', type: 'image' })}
-  {@render scene('On a calendar, with its help', 120, 'block-bar', { type: 'calendar', help: '1' })}
+  {@render scene('On a calendar', 120, 'block-bar', { type: 'calendar' })}
   {@render scene('In the phone view', 116, 'block-bar', PHONE)}
   {@render scene('Pinned in the phone view', 116, 'block-bar', { ...PHONE, pinned: '1' })}
   {@render scene('Every look', 1360, 'block-bar-looks')}
@@ -28,7 +27,7 @@
 </Piece>
 
 <Piece name="Bar on a section" from="section-bar.js, in the engine">
-  {#each FORMS as form (form)}{@render scene(ta(`opt.toolbar.${form}`), 124, 'section-bar', { form })}{/each}
+  {#each FORMS as [form, name] (form)}{@render scene(name, 124, 'section-bar', { form })}{/each}
   {@render scene('A section that takes another card', 124, 'section-bar', { item: 'Card' })}
   {@render scene('In the phone view', 124, 'section-bar', PHONE)}
   {@render scene('Showing its phone layout', 124, 'handoff')}
@@ -42,6 +41,8 @@
 
 <Piece name="Menu on the canvas" from="canvas-menu.js, in the engine">
   {@render scene('An element\'s', 600, 'block-bar', { open: '1' })}
+  {@render scene('With the menu beside a row', 600, 'block-bar', { open: '1', beside: 'canvas.ctx.align' })}
+  {@render scene('On a calendar, with its help', 600, 'block-bar', { open: '1', type: 'calendar', help: '1' })}
   {@render scene('A section\'s', 490, 'section-bar', { open: '1' })}
 </Piece>
 

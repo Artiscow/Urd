@@ -267,11 +267,11 @@ export const collectionBlock = {
         pagesNow = [];
       }
 
-      // The help chip (ADR-0008): the block has special functions and explains itself.
-      if (ctx.preview && ctx.viewport !== 'mobile') {
+      // The block's help (ADR-0008): the block has special functions and explains itself.
+      if (ctx.preview) {
         // adminLocaleReady: the first render can happen before boot has loaded the dictionary.
         Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-          if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+          if (!el.isConnected) return;
           attachHint(el, {
             title: ta('hintCollection.title'),
             lines: [

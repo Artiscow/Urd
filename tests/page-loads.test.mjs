@@ -159,7 +159,7 @@ const DRAWN_LATER = {
   'qr.js': 'a contact block in the QR design',
   'vcard.js': 'a contact block\'s QR or save button',
   'map-links.js': 'a contact block\'s directions link',
-  'hint.js': 'the editor\'s help chips, in the preview',
+  'hint.js': 'the help of a block and a section, in the preview',
   'preview-edit.js': 'the editor\'s preview',
   'preview-queue.js': 'the editor\'s preview',
   'sections/presets.js': 'the editor\'s preview',

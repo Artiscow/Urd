@@ -218,11 +218,10 @@ test('the editor opens exactly what the bar asks for', () => {
   }
 });
 
-test('a block\'s help chip is its bar\'s last tool, so a bar wider than its block never stands over it', () => {
-  // The bar gives its buttons a position of their own (preview.css), so the chip's offsets off the bar are taken back too, or it would stand above its slot.
-  const hint = read(`../template/assets/engine/${ENGINE}/hint.js`);
-  assert.match(hint, /const bar = host\.querySelector\(':scope > \.urd-edit-toolbar > \.urd-bar-body'\);\s*\(bar \?\? host\)\.appendChild\(chip\);/, 'a chip drawn after the bar goes into it');
+test('no bar holds a «?»: a block\'s and a section\'s help stands in the menu their ⋮ opens, on the full bar too', () => {
+  for (const file of ['block-bar.js', 'section-bar.js', 'set-bar.js', 'canvas-bar.js']) assert.doesNotMatch(read(`../template/assets/engine/${ENGINE}/${file}`), /hint|attachHint/i, file);
   const bar = read(`../template/assets/engine/${ENGINE}/block-bar.js`);
-  assert.match(bar, /const hintChip = el\.querySelector\(':scope > \.urd-hint-chip'\);\s*if \(hintChip\) body\.appendChild\(hintChip\);\s*return \{ toolbar, grip \};/, 'a chip drawn before the bar is taken in, after the bar\'s last tool');
-  assert.match(hint, /\.urd-edit-toolbar \.urd-bar-body > \.urd-hint-chip,\s*\.urd-section-toolbar > \.urd-hint-chip \{\s*position: static; inset: auto; transform: none; width: auto;\s*opacity: 1; pointer-events: auto;/, 'standing in the bar\'s row, at the bar\'s size, a section\'s bar\'s too');
+  const full = bar.slice(bar.indexOf("} else if (form === 'full') {"), bar.indexOf('  } else {', bar.indexOf("} else if (form === 'full') {")));
+  assert.match(full, /body\.appendChild\(bin\(\)\);\s*body\.appendChild\(moreButton\(act\.menu\)\);\s*$/);
+  assert.match(read(`../template/assets/engine/${ENGINE}/section-bar.js`), /bar\.appendChild\(moreButton\(act\.menu\)\);\s*return bar;/, 'the bar of a section showing its phone layout');
 });

@@ -55,7 +55,7 @@ function connect(url) {
 }
 
 /**
- * Opens `html` as a file in the browser at `width` and hands back evaluate() and close().
+ * Opens `html` as a file in the browser at `width` and hands back evaluate(), hover() and close().
  * @param {string} program From findBrowser
  * @param {string} html A whole page
  * @param {{width?: number}} [opts]
@@ -104,5 +104,10 @@ export async function openPage(program, html, { width = 1280 } = {}) {
     await close();
     throw err;
   }
-  return { evaluate: cdp.evaluate, close };
+  /** Moves the mouse to a point of the window, and waits for what fades in under it. */
+  const hover = async (x, y) => {
+    await cdp.send('Input.dispatchMouseEvent', { type: 'mouseMoved', x, y });
+    await wait(400);
+  };
+  return { evaluate: cdp.evaluate, hover, close };
 }

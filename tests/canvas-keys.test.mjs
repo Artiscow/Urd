@@ -7,7 +7,8 @@ import { readFileSync } from 'node:fs';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
 
 const source = readFileSync(new URL('preview-edit.js', ENGINE_DIR), 'utf8');
-const { groupDelta } = await engineImport('selection.js');
+const { groupDelta, alignInSection } = await engineImport('selection.js');
+const { layerStep, layerChanges } = await engineImport('layer-order.js');
 
 /** The source from `start` to the line that closes it, `end`. */
 function cut(start, end) {
@@ -38,13 +39,14 @@ function canvas({ clean = false, set = [], width = 1200 } = {}) {
     document: { body: { classList: { contains: () => clean } }, querySelector: () => blocks.a, addEventListener() {} },
     isMobile: () => false, lastPointer: null, selectedBlockId: 'a', multiIds: new Set(set), clipboard: { kind: 'blocks' }, selectedEls: () => set.map((id) => blocks[id]), settleFrames: () => null,
     canvasOf: () => ({ clientWidth: width }), yFloor: () => -Infinity, post: (msg) => posted.push(msg),
-    ...Object.fromEntries(['pasteClipboard', 'deleteSelection', 'copySelection', 'duplicateBlock', 'duplicateSelection', 'copyBlockStyle', 'pasteBlockStyle', 'selectBlock', 'bumpBlockZ', 'openBlockMenuAt'].map((name) => [name, () => done.push(name)])),
-  }, cut("// The keys on a selected block or set, never in text or fields", '\n});'));
+    ...Object.fromEntries(['pasteClipboard', 'deleteSelection', 'copySelection', 'duplicateBlock', 'duplicateSelection', 'copyBlockStyle', 'pasteBlockStyle', 'selectBlock', 'openBlockMenuAt'].map((name) => [name, () => done.push(name)])),
+    bumpBlockZ: (host, section, block, el, dir, one) => done.push('bumpBlockZ', `${dir}${one ? ' one layer' : ''}`),
+  }, `${cut('const bracketOf = ', ';\n')}${cut("// The keys on a selected block or set, never in text or fields", '\n});')}`);
   const press = (key, more = {}) => heard({ key, target: {}, preventDefault() { done.push('kept'); }, ...more });
   return { press, posted, done, blocks };
 }
 
-const CHANGES = [['Delete'], ['Backspace'], ['v', { ctrlKey: true }], ['x', { ctrlKey: true }], ['c', { ctrlKey: true }], ['d', { ctrlKey: true }], ['v', { ctrlKey: true, altKey: true }], ['ArrowUp', { ctrlKey: true, shiftKey: true }], ['ArrowLeft'], ['/']];
+const CHANGES = [['Delete'], ['Backspace'], ['v', { ctrlKey: true }], ['x', { ctrlKey: true }], ['c', { ctrlKey: true }], ['d', { ctrlKey: true }], ['v', { ctrlKey: true, altKey: true }], ['ArrowUp', { ctrlKey: true, shiftKey: true }], [']', { ctrlKey: true }], ['ArrowLeft'], ['/']];
 
 test('no key in the Clean view changes a block that is out of sight, and the browser keeps its own', () => {
   for (const set of [[], ['a', 'b']]) {
@@ -157,4 +159,37 @@ test('a drag broken off draws the blocks back before the pinning measures them, 
     assert.deepEqual(order, moves ? ['let go', 15, 45, 10, 40, 'pin'] : ['let go', 'pin']);
   }
   assert.match(cut('function wireDrag(', '\n  }'), /const onCancel = \(\) => \{[^]*?if \(started\) \{\s+drawFrame\(el, block\.frames\[frameKey\] \?\? orig\);[^}]*\}\s+dropSticky\(\);/);
+});
+
+test('Ctrl+] and Ctrl+[ move the block one layer, on a keyboard without the brackets by the keys at their place, and a key that is the browser\'s stays its own', () => {
+  const layers = (key, more) => { const c = canvas(); c.press(key, { ctrlKey: true, ...more }); return c.done.join(' '); };
+  assert.equal(layers(']', { code: 'BracketRight' }), 'kept bumpBlockZ 1 one layer');
+  assert.equal(layers('[', { code: 'BracketLeft' }), 'kept bumpBlockZ -1 one layer');
+  assert.equal(layers(']', { code: 'Digit9', altKey: true }), 'kept bumpBlockZ 1 one layer', 'AltGr and 9');
+  assert.equal(layers('å', { code: 'BracketLeft' }), 'kept bumpBlockZ -1 one layer', 'a Norwegian keyboard');
+  assert.equal(layers('Dead', { code: 'BracketRight' }), 'kept bumpBlockZ 1 one layer');
+  assert.equal(layers('¨', { code: 'BracketRight' }), 'kept bumpBlockZ 1 one layer', 'an accent the browser gives as itself');
+  assert.equal(layers('+', { code: 'BracketRight' }), '', 'the browser\'s zoom on a German keyboard');
+  assert.equal(layers('ArrowUp', { shiftKey: true }), 'kept bumpBlockZ 1');
+  assert.equal(layers(']', { ctrlKey: false }), '');
+});
+
+test('a layer step on the desktop is an undo step of its own, and a press that changes no layer writes none', () => {
+  const posted = [];
+  const block = { id: 'a', frames: { desktop: { z: 1 } } };
+  const section = { id: 's', blocks: [block, { id: 'b', frames: { desktop: { z: 1 } } }] };
+  const el = { style: { setProperty() {} } };
+  const bump = run({ layerStep, layerChanges, makeId: (kind) => `${kind}-${posted.length}`, post: (msg) => posted.push(msg) }, `${cut('function bumpBlockZ(', '\n}')}; return bumpBlockZ;`);
+  bump({ querySelector: () => el }, section, block, el, 1);
+  bump({ querySelector: () => el }, section, block, el, 1);
+  assert.deepEqual(posted.map((m) => [m.blockId, m.frame.z]), [['a', 2]], 'in front already at the second press');
+  bump({ querySelector: () => el }, section, block, el, -1, true);
+  assert.equal(new Set(posted.map((m) => m.groupKey)).size, 2);
+});
+
+test('«Align» reckons with the height a block is drawn at, where that is less than its frame', () => {
+  const moved = [];
+  const align = run({ alignInSection, settleFrames: () => null, shownHeight: () => 40, canvasOf: () => ({ clientHeight: 400 }), applySelectionMoves: (moves) => moved.push(...moves) }, `${cut('function alignBlock(', '\n}')}; return alignBlock;`);
+  align({}, {}, { id: 'a', frames: { desktop: { x: 0, y: 0, w: 30, h: 100 } } }, {}, 'bottom');
+  assert.deepEqual(moved, [{ id: 'a', y: 360 }]);
 });

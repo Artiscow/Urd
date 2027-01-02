@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
 
-const { blocksInRect, alignMoves, distributeMoves, groupDelta } = await engineImport('selection.js');
+const { blocksInRect, alignMoves, alignInSection, distributeMoves, groupDelta } = await engineImport('selection.js');
 
 test('blocksInRect: partial overlap counts, neighbours outside are not hit', () => {
   const blocks = [
@@ -81,4 +81,13 @@ test('groupDelta: the group is clamped as a whole without distorting the layout'
   assert.deepEqual(groupDelta(frames, -70, -50), { dx: -60, dy: -40 });
   // An empty selection is a zero point.
   assert.deepEqual(groupDelta([], 5, 5), { dx: 0, dy: 0 });
+});
+
+test('alignInSection: one block across its section\'s width and down its height, and null where it stands there', () => {
+  const frame = { x: 10, y: 30, w: 33.33, h: 81 };
+  assert.deepEqual(['left', 'center', 'right'].map((mode) => alignInSection(frame, 400, mode)), [{ x: 0 }, { x: 33.34 }, { x: 66.67 }]);
+  assert.deepEqual(['top', 'middle', 'bottom'].map((mode) => alignInSection(frame, 400, mode)), [{ y: 0 }, { y: 160 }, { y: 319 }]);
+  assert.equal(alignInSection({ ...frame, x: 0 }, 400, 'left'), null);
+  assert.equal(alignInSection({ ...frame, y: 160 }, 400, 'middle'), null);
+  assert.deepEqual(alignInSection({ ...frame, h: 500 }, 400, 'bottom'), { y: 0 }, 'taller than its section');
 });

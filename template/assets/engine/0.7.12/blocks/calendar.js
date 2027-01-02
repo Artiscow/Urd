@@ -162,7 +162,7 @@ function imageUrl(occ, width = 800) {
 let editing = null;
 
 /**
- * Attaches the preview's editing: the words written in place, their hints, the help chip, the example events and the block menu's variants.
+ * Attaches the preview's editing: the words written in place, their hints, the block's help, the example events and the block menu's variants.
  * @param {object} api
  */
 export function attachEditing(api) {
@@ -1237,8 +1237,8 @@ function drawCalendar(ics, cd, cf, maps, links, mod, weekMod, phoneMod, cardMod,
     const focused = host.contains(document.activeElement) ? document.activeElement.dataset.calKey : null;
     host.replaceChildren();
     closeOrphanCards();
-    // Help chip (ADR-0008) in the preview (calendar-edit.js).
-    if (ctx.preview && ctx.viewport !== 'mobile') editing?.helpChip(el);
+    // The block's help (ADR-0008) in the preview (calendar-edit.js).
+    if (ctx.preview) editing?.helpChip(el);
     // With the switcher on, the window reaches back to the start of the week and the month; the block's own design still shows what is coming.
     const own = mode === 'own';
     const soon = ui.today().getTime() - 6 * 3600 * 1000;

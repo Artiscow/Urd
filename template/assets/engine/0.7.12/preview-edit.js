@@ -12,7 +12,7 @@ import { applicableLayouts, layoutFrames } from './section-layouts.js';
 import { phoneLayouts, phoneLayoutChange, phoneLayoutSketch, phoneSameWidths } from './phone-layouts.js';
 import { presetThumb } from './preset-thumb.js';
 import { embedUrl } from './embed-cover.js';
-import { stackOrder, phoneSetupOf } from './phone-order.js';
+import { stackOrder, phoneSetupOf, phoneParts } from './phone-order.js';
 import { phoneStep, hasPhonePlace, phoneTree, phoneDropAt, phoneAfterLine, phoneDropChange, phoneSetDropChange, phoneSpaceDragged, phoneSpaceFloor, phoneHomeSpan, phoneStackOf, phoneChangeApplied, phoneKeyDrops, leastWordsCols, phoneHeightSnap, phoneTooNarrow, phoneUngroup, phoneGroup, phoneUngroupAll, phoneAlignCells } from './phone-moves.js';
 import { closeColorPicker } from './color-picker.js';
 import { closeDropdowns } from './dropdown.js';
@@ -23,14 +23,14 @@ import { frameAtPoint, toolbarAnchor, menuFit, shiftInto } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
 import { snapTolerance, edgeSnap, gapSnap, lockAxis, gridLookOf, gridLine, SNAP_SHARES, guideShares, strongShare, dragMarks, measureAt } from './snap-model.js';
 import { guideVars, gapLookOf, fitDash } from './guide-colours.js';
-import { blocksInRect, alignMoves, distributeMoves, groupDelta } from './selection.js';
+import { blocksInRect, alignMoves, alignInSection, distributeMoves, groupDelta } from './selection.js';
 import { suspendSticky, resumeSticky, dockInset } from './sticky.js';
 import { PALETTE_GROUPS, PALETTE_KINDS, EXTRA_GROUP_PICTURES, shopOn, addedKinds, blocksFirst, firstKinds, noteKind } from './block-palette.js';
 import { styleOf, pasteStyle } from './block-style.js';
 import { BLOCK_DESIGNS } from './block-designs.js';
 import { pluginBlockDesigns } from './plugins.js';
 import { nearestDock } from './sticky-model.js';
-import { layerChanges, phoneLayerChanges } from './layer-order.js';
+import { layerChanges, phoneLayerChanges, layerStep } from './layer-order.js';
 import { resolveLink, linkAttrs, LINK_RELS } from './nav-model.js';
 import { pasteCommand } from './sanitize.js';
 import { pathTo, nodeAt } from './caret-path.js';
@@ -50,6 +50,7 @@ import { adminIcon } from './admin-icons.js';
 import { textDesign } from './doc-designs.js';
 import { addedFloor, narrowestWidth, fittedFrame, pluginFits, DRAWS_LATE } from './add-fit.js';
 import { installTips } from './tip.js';
+import { helpOf, openHintCard } from './hint.js';
 
 // The rows of the menu beside the phone, as the editor's messages reach them (urd.js).
 export { runPhoneMenu, phoneMenuClosed } from './canvas-menu.js';
@@ -94,23 +95,29 @@ function writeAt(el, x, y, pressed = null) {
   selection?.addRange(range);
 }
 
-/** Puts the block in front of the section's other blocks or behind them all (layer-order.js), from the toolbar's arrows, the right-click menu and the keys. */
-function bumpBlockZ(host, section, block, el, dir) {
-  const changes = layerChanges(section.blocks, block.id, dir);
+/**
+ * Puts the block in front of the section's other blocks or behind them all, or with `one` a single layer on (layer-order.js), in one undo step.
+ */
+function bumpBlockZ(host, section, block, el, dir, one = false) {
+  const changes = one ? layerStep(section.blocks, [block.id], dir) : layerChanges(section.blocks, block.id, dir);
+  const groupKey = makeId('z');
   for (const other of section.blocks) {
-    if (!changes.has(other.id)) continue;
+    if (!changes.has(other.id) || changes.get(other.id) === other.frames.desktop.z) continue;
     const frame = { ...other.frames.desktop, z: changes.get(other.id) };
     other.frames.desktop = frame;
     const node = other.id === block.id ? el : host.querySelector(`[data-block-id="${other.id}"]`);
     node?.style.setProperty('z-index', String(frame.z));
     // groupKey collects the whole reordering into ONE undo step in the editor.
-    post({ type: 'urd-move', sectionId: section.id, blockId: other.id, frame, coalesce: true, groupKey: `z-${block.id}` });
+    post({ type: 'urd-move', sectionId: section.id, blockId: other.id, frame, coalesce: true, groupKey });
   }
 }
 
-/** Puts the pinned blocks among `ids` in front of or behind the section's other pinned blocks on the phone (phoneLayerChanges), in one undo step. */
-function bumpPhoneZ(section, ids, dir) {
-  const layers = Object.fromEntries(phoneLayerChanges(section.blocks, ids, dir));
+/** The section's blocks as the phone draws them, one over the other on equal z (render.js). */
+const phoneDrawn = (section) => phoneParts(section.blocks, phoneSetupOf(section)).order;
+
+/** Puts the pinned blocks among `ids` in front of or behind the section's other pinned blocks on the phone, or with `one` a single layer, in one undo step. */
+function bumpPhoneZ(section, ids, dir, one = false) {
+  const layers = Object.fromEntries(one ? layerStep(phoneDrawn(section), ids, dir, true) : phoneLayerChanges(phoneDrawn(section), ids, dir));
   if (Object.keys(layers).length) post({ type: 'urd-phone-layout', sectionId: section.id, change: { layers } });
 }
 
@@ -364,7 +371,29 @@ export function openBlockSettingsById(blockId) {
  */
 const keysHere = (key) => (isMobile() ? '' : key);
 
-/** The block's right-click menu: «Settings», then its actions, each greyed where it acts on nothing; in the phone view a set's member acts on the set. */
+/** The help of a section while it shows its phone layout on the desktop: why it does, and where it is edited. */
+const handoffHelp = (host) => ({ title: ta('canvas.handoff'), lines: [ta('canvas.handoffWhy', { n: host.dataset.urdHandoff ?? '' }), ta('canvas.handoffEdit')] });
+
+/** «Help» in a menu, where `el` has any (attachHint): its card stands where the menu stood, or by `el` where the editor drew the menu. */
+function helpRow(add, el, x, y, help = helpOf(el)) {
+  if (help) add.item(ta('canvas.ctx.help'), '', () => openHintCard(el, help, phoneBars() ? null : { x, y }), { back: true });
+}
+
+/** The block's place in its section: left, middle or right, top, middle or bottom, and on the phone in its row's cells. */
+const ALIGNS = [
+  ['left', 'canvas.ctx.left'], ['center', 'canvas.ctx.centre'], ['right', 'canvas.ctx.right'], null,
+  ['top', 'canvas.ctx.top'], ['middle', 'canvas.ctx.middle'], ['bottom', 'canvas.ctx.bottom'],
+];
+
+/** One block aligned in its section, by the height it is drawn with (shownHeight), one undo step. */
+function alignBlock(host, section, block, el, mode) {
+  const settle = settleFrames(host, section, [block.id]);
+  const frame = block.frames.desktop;
+  const to = alignInSection({ ...frame, h: shownHeight(el, frame.h) }, canvasOf(host).clientHeight, mode);
+  applySelectionMoves(to ? [{ id: block.id, ...to }] : [], settle, section);
+}
+
+/** The block's right-click menu: «Settings» first and «Delete» last, each row greyed where it acts on nothing; in the phone view a set's member acts on the set. */
 function openContextMenu(el, x, y, from = null) {
   const ctx = el._urdCtx;
   if (!ctx || document.body.classList.contains('urd-chrome-off')) return;
@@ -376,36 +405,79 @@ function openContextMenu(el, x, y, from = null) {
   const select = () => selectBlock(el, { keepMulti: keep });
   if (from?.rest) from.select = select;
   else select();
-  showContextMenu(el, x, y, ta('canvas.ctx.label'), (item, sep) => {
-    item(ta('canvas.ctx.settings'), 'Enter', () => openBlockSettings(el, section, block)).classList.add('urd-ctx-first');
-    sep();
-    item(ta('canvas.ctx.cut'), keysHere('Ctrl+X'), () => copyBlocks(section, [block.id], true));
-    item(ta('canvas.ctx.copy'), keysHere('Ctrl+C'), () => copyBlocks(section, [block.id]));
-    item(ta('canvas.ctx.duplicate'), keysHere('Ctrl+D'), () => duplicateBlock(section, block));
-    sep();
+  const setup = phoneSetupOf(section);
+  // Blocks land in this section, on the phone right after this block, or last where it is pinned; a copied section lands below this one.
+  const paste = () => {
+    if (clipboard?.kind === 'section') pasteSection(host);
+    else pasteClipboard(clipboard, phone ? { host, drop: phoneDropAfter(section, block.id) } : { host });
+  };
+  const style = ({ item }) => {
     item(ta('canvas.ctx.copyStyle'), keysHere('Ctrl+Alt+C'), () => copyBlockStyle(block));
     item(ta('canvas.ctx.pasteStyle'), keysHere('Ctrl+Alt+V'), () => pasteBlockStyle(section, block), { disabled: !styleClipboard });
+  };
+  const align = ({ item, sep, coming }) => {
+    for (const row of ALIGNS) {
+      if (!row) { sep(); continue; }
+      const [mode, label] = row;
+      const side = { left: 'left', center: 'middle', right: 'right' }[mode];
+      const still = phone && !(side && phoneAlignCells(section.blocks, setup, set, side));
+      item(ta(label), '', () => (phone ? alignOnPhone(section, set, side) : alignBlock(host, section, block, el, mode)), { disabled: still });
+    }
     sep();
-    item(ta('canvas.ctx.toFront'), 'Ctrl+Shift+↑', () => (phone ? bumpPhoneZ(section, set, 1) : bumpBlockZ(host, section, block, el, 1)), { disabled: phone && !phoneLayerChanges(section.blocks, set, 1).size });
-    item(ta('canvas.ctx.toBack'), 'Ctrl+Shift+↓', () => (phone ? bumpPhoneZ(section, set, -1) : bumpBlockZ(host, section, block, el, -1)), { disabled: phone && !phoneLayerChanges(section.blocks, set, -1).size });
+    coming(ta('canvas.ctx.toBlocks'), 'v0.8');
+  };
+  const order = ({ item }) => {
+    const layer = (dir, one) => (phone ? bumpPhoneZ(section, set, dir, one) : bumpBlockZ(host, section, block, el, dir, one));
+    const drawn = phone ? phoneDrawn(section) : section.blocks;
+    const top = !layerStep(drawn, set, 1, phone).size;
+    const low = !layerStep(drawn, set, -1, phone).size;
+    item(ta('canvas.ctx.toFront'), 'Ctrl+Shift+↑', () => layer(1), { disabled: top });
+    item(ta('canvas.ctx.forward'), 'Ctrl+]', () => layer(1, true), { disabled: top });
+    item(ta('canvas.ctx.backward'), 'Ctrl+[', () => layer(-1, true), { disabled: low });
+    item(ta('canvas.ctx.toBack'), 'Ctrl+Shift+↓', () => layer(-1), { disabled: low });
+  };
+  const onPhones = ({ item, sep }) => {
     item(ta(block.hideMobile ? 'canvas.ctx.showMobile' : 'canvas.ctx.hideMobile'), '', () => {
       block.hideMobile = !block.hideMobile;
       post({ type: 'urd-block-flag', sectionId: section.id, blockId: block.id, hideMobile: block.hideMobile });
     });
-    const setup = phoneSetupOf(section);
-    const grouped = phoneTree(section.blocks, setup).some((node) => node.children?.some((c) => c.id === block.id));
-    const takeOut = () => {
-      const change = phoneUngroup(section.blocks, setup, block.id, false);
-      if (change) post({ type: 'urd-phone-order', sectionId: section.id, blockId: block.id, change });
-    };
+    item(ta(block.hideDesktop ? 'canvas.ctx.allScreens' : 'canvas.ctx.phoneOnly'), '', () => {
+      post({ type: 'urd-block-flag', sectionId: section.id, blockId: block.id, hideDesktop: !block.hideDesktop });
+      // The desktop view draws the block no more.
+      if (!phone && !block.hideDesktop) selectBlock(null);
+    });
+    sep();
     // The keys for grouping are the phone view's (Ctrl+G and Ctrl+Shift+G), so the desktop view's items stand without them.
     item(ta('canvas.ctx.groupPhone'), phone ? 'Ctrl+G' : '', () => groupOnPhone(section, set), { disabled: !phoneGroup(section.blocks, setup, set) });
-    item(ta('canvas.ctx.takeOutPhone'), '', takeOut, { disabled: !grouped });
-    item(ta('canvas.ctx.ungroupPhone'), phone ? 'Ctrl+Shift+G' : '', () => ungroupOnPhone(section, set), { disabled: !phoneUngroupAll(section.blocks, setup, set) });
+    if (phoneTree(section.blocks, setup).some((node) => node.children?.some((c) => c.id === block.id))) {
+      item(ta('canvas.ctx.takeOutPhone'), '', () => {
+        const change = phoneUngroup(section.blocks, setup, block.id, false);
+        if (change) post({ type: 'urd-phone-order', sectionId: section.id, blockId: block.id, change });
+      });
+    }
+    if (phoneUngroupAll(section.blocks, setup, set)) item(ta('canvas.ctx.ungroupPhone'), phone ? 'Ctrl+Shift+G' : '', () => ungroupOnPhone(section, set));
+    sep();
     // Pinned on the phone where it stands, which only the phone view measures, or unpinned from either view.
     if (Number.isFinite(block.frames?.mobile?.row)) item(ta('canvas.ctx.unpinPhone'), '', () => post({ type: 'urd-phone-unpin', sectionId: section.id, blockId: block.id }));
     else item(ta('canvas.ctx.pinPhone'), '', () => el._urdPinOnPhone?.(), { disabled: !phone || block.hideMobile || !el._urdPinOnPhone });
+  };
+  showContextMenu(el, x, y, ta('canvas.ctx.label'), (add) => {
+    const { item, sep, sub, coming } = add;
+    item(ta('canvas.ctx.settings'), '', () => openBlockSettings(el, section, block));
+    sep();
+    item(ta('canvas.ctx.cut'), keysHere('Ctrl+X'), () => copyBlocks(section, [block.id], true));
+    item(ta('canvas.ctx.copy'), keysHere('Ctrl+C'), () => copyBlocks(section, [block.id]));
+    item(ta('canvas.ctx.paste'), keysHere('Ctrl+V'), paste, { disabled: clipboard?.kind !== 'section' && !clipboard?.blocks?.length });
+    item(ta('canvas.ctx.duplicate'), keysHere('Ctrl+D'), () => duplicateBlock(section, block));
+    sep();
+    sub(ta('canvas.ctx.style'), style);
+    sub(ta('canvas.ctx.align'), align);
+    sub(ta('canvas.ctx.order'), order);
+    sub(ta('canvas.ctx.onPhones'), onPhones);
+    sep();
     item(ta('canvas.ctx.saveTemplate'), '', () => post({ type: 'urd-save-template', kind: 'blocks', blocks: [JSON.parse(JSON.stringify(block))] }));
+    coming(ta('canvas.ctx.lock'), 'v0.7.47');
+    helpRow(add, el, x, y);
     sep();
     item(ta('canvas.ctx.delete'), keysHere('Delete'), () => {
       post({ type: 'urd-delete', sectionId: section.id, blockId: block.id });
@@ -440,8 +512,8 @@ function openNavContextMenu(nav, target, x, y) {
   const at = navPartAt(target);
   const here = isMobile() && (!at.fold || at.fold === 'logo' || at.fold === 'items') ? { fold: 'mobile' } : at;
   const open = (fold, part = null) => post({ type: 'urd-open-panel', panel: 'nav', fold, part });
-  showContextMenu(nav, x, y, ta('canvas.ctx.navLabel'), (item, sep) => {
-    item(ta('canvas.ctx.settings'), 'Enter', () => open(here.fold, here.part)).classList.add('urd-ctx-first');
+  showContextMenu(nav, x, y, ta('canvas.ctx.navLabel'), ({ item, sep }) => {
+    item(ta('canvas.ctx.settings'), '', () => open(here.fold, here.part));
     sep();
     for (const [fold, title] of NAV_FOLDS) item(ta(title), '', () => open(fold));
   });
@@ -467,10 +539,11 @@ function openSectionContextMenu(host, x, y, from = null) {
     while (n && !n.classList.contains('urd-add-section')) n = n.nextElementSibling;
     return n?.querySelector('button') ?? null;
   };
-  showContextMenu(host, x, y, ta('canvas.ctx.sectionLabel'), (item, sep) => {
+  showContextMenu(host, x, y, ta('canvas.ctx.sectionLabel'), (add) => {
+    const { item, sep } = add;
     // From the bar the editor draws beside the phone «here» has no point, and the new block lands first; otherwise it is where the menu was opened.
     const here = from?.editor ? null : { x, y };
-    item(ta('canvas.ctx.newBlockHere'), keysHere('/'), () => (here ? openBlockMenuAt(host, here.x, here.y) : openBlockMenuAt(host)), { disabled: handoff }).classList.add('urd-ctx-first');
+    item(ta('canvas.ctx.newBlockHere'), keysHere('/'), () => (here ? openBlockMenuAt(host, here.x, here.y) : openBlockMenuAt(host)), { disabled: handoff });
     // One clipboard: blocks paste at this section, a section lands below it.
     if (clipboard?.kind === 'section') item(ta('canvas.ctx.pasteSection'), keysHere('Ctrl+V'), () => pasteSection(host));
     else item(ta('canvas.ctx.paste'), keysHere('Ctrl+V'), () => pasteClipboard(clipboard, { ...here, host }), { disabled: handoff || !clipboard?.blocks?.length });
@@ -486,6 +559,7 @@ function openSectionContextMenu(host, x, y, from = null) {
     item(ta('canvas.ctx.copySection'), keysHere('Ctrl+C'), () => copySection(host));
     item(ta('canvas.ctx.duplicateSection'), '', () => post({ type: 'urd-duplicate-section', sectionId: section.id }));
     item(ta('canvas.ctx.saveSection'), '', () => post({ type: 'urd-save-template', kind: 'section', section: JSON.parse(JSON.stringify(section)) }));
+    helpRow(add, host, x, y, handoff ? handoffHelp(host) : undefined);
     sep();
     item(ta('canvas.ctx.deleteSection'), '', () => deleteSection(section.id), { danger: true, arm: ta('canvas.ctx.pressAgain') });
   }, from);
@@ -3272,7 +3346,7 @@ function addNextItem(section, def, btn) {
  * @param {object} section
  */
 function addHandoffBar(host, section) {
-  const bar = drawHandoffBar(host.dataset.urdHandoff ?? '', {
+  const bar = drawHandoffBar({
     // The section is the one at work as the phone view opens, as a press on it would make it.
     editOnPhone: () => {
       setActiveSection(section.id);
@@ -3788,6 +3862,10 @@ window.addEventListener('keydown', (event) => {
   post({ type: 'urd-save-key' });
 });
 
+/** The bracket a press gives, or where the keyboard has a letter or an accent at the brackets' place, the one that place stands for. */
+const bracketOf = (event) => (['[', ']'].includes(event.key) ? event.key
+  : !event.altKey && /^(\p{L}|\p{Sk}|Dead)$/u.test(event.key ?? '') ? { BracketLeft: '[', BracketRight: ']' }[event.code] : undefined);
+
 // The keys on a selected block or set, never in text or fields: arrows move, Delete deletes, Esc deselects, and Ctrl+C, X, V and D copy, cut, paste and duplicate.
 window.addEventListener('keydown', (event) => {
   const target = event.target;
@@ -3927,11 +4005,13 @@ window.addEventListener('keydown', (event) => {
   // The set, or the selected block alone, that the phone view's grouping and layer order act on.
   const phoneSet = multiIds.size > 1 ? [...multiIds] : [selectedBlockId];
 
-  // z-order from the keyboard: Ctrl+Shift+Up to the front, Ctrl+Shift+Down to the back; on the phone among the blocks pinned there (bumpPhoneZ).
-  if (ctrl && event.shiftKey && (event.key === 'ArrowUp' || event.key === 'ArrowDown')) {
+  // z-order from the keyboard: Ctrl+Shift+Up and Down to the front and the back, Ctrl+] and Ctrl+[ one layer; on the phone among the pinned blocks (bumpPhoneZ).
+  const end = event.shiftKey ? { ArrowUp: 1, ArrowDown: -1 }[event.key] : 0;
+  const layer = end || { ']': 1, '[': -1 }[bracketOf(event)];
+  if (ctrl && layer) {
     event.preventDefault();
-    if (isMobile()) bumpPhoneZ(ctx.section, phoneSet, event.key === 'ArrowUp' ? 1 : -1);
-    else bumpBlockZ(ctx.host, ctx.section, ctx.block, el, event.key === 'ArrowUp' ? 1 : -1);
+    if (isMobile()) bumpPhoneZ(ctx.section, phoneSet, layer, !end);
+    else bumpBlockZ(ctx.host, ctx.section, ctx.block, el, layer, !end);
     return;
   }
 
@@ -4447,7 +4527,7 @@ function updatePhoneSetBar() {
   const ids = [...multiIds];
   const setup = phoneSetupOf(section);
   const aligns = (side) => Boolean(phoneAlignCells(section.blocks, setup, ids, side));
-  const layers = (dir) => phoneLayerChanges(section.blocks, ids, dir).size > 0;
+  const layers = (dir) => phoneLayerChanges(phoneDrawn(section), ids, dir).size > 0;
   phoneSetBar.show(els.length, {
     group: Boolean(phoneGroup(section.blocks, setup, ids)),
     ungroup: Boolean(phoneUngroupAll(section.blocks, setup, ids)),
@@ -4514,8 +4594,8 @@ function selectionItems() {
     .filter(Boolean);
 }
 
-/** Records a list of moves as one undo step (a shared groupKey), with the frames a settle wrote before them. */
-function applySelectionMoves(moves, settle = null) {
+/** Records a list of moves in a section, the set's where none is named, as one undo step (a shared groupKey), with the frames a settle wrote before them. */
+function applySelectionMoves(moves, settle = null, section = selectedEls()[0]?._urdCtx?.section) {
   if (!moves.length) {
     settle?.undo();
     return;
@@ -4523,8 +4603,7 @@ function applySelectionMoves(moves, settle = null) {
   // The geometry is written straight onto the elements without a re-render, so the pinning lets go first.
   suspendSticky();
   suspendPush();
-  const key = makeId('malign');
-  const section = selectedEls()[0]?._urdCtx?.section;
+  const key = makeId('align');
   if (section) postSettled(section, settle, moves.map((m) => m.id), key);
   for (const move of moves) {
     const el = document.querySelector(`.urd-block[data-block-id="${CSS.escape(move.id)}"]`);
@@ -4565,7 +4644,7 @@ function copySelection(ctx, cut = false) {
 }
 
 /**
- * Ctrl+V: pastes the clipboard's blocks with their layout, one offset for all, as one undo step into the active, source, visible or first section, or at `point`.
+ * Ctrl+V: pastes the clipboard's blocks with their layout, one undo step, into the active, source, visible or first section, or at `point` (`drop` on the phone).
  */
 function pasteClipboard(source = clipboard, point = null) {
   if (source?.kind === 'section') {
@@ -4602,7 +4681,8 @@ function pasteClipboard(source = clipboard, point = null) {
   const minBottom = Math.max(...blocks.map((b) => b.frames.desktop.y + b.frames.desktop.h));
   // In the phone view the blocks stand on the phone only: at the point the menu was opened at, first from the bar beside the phone, else last.
   const drop = !isMobile() || !point?.host ? null
-    : Number.isFinite(point.x) ? phoneDropAtPoint(host, host._urdSection, point.x, point.y) : phoneDropFirst(host);
+    : 'drop' in point ? point.drop
+      : Number.isFinite(point.x) ? phoneDropAtPoint(host, host._urdSection, point.x, point.y) : phoneDropFirst(host);
   post({ type: 'urd-add-blocks', sectionId, blocks, minBottom, moves: [], ...phoneAdd(drop) });
   // The next paste continues from the pasted content (no stacking on top of each other).
   if (source === clipboard) clipboard = { kind: 'blocks', sectionId, blocks: JSON.parse(JSON.stringify(blocks)) };

@@ -262,7 +262,7 @@ test('the scrollbars follow the theme: a slim thumb at 3:1 on the panels and the
   }
   const preview = readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8');
   assert.equal((preview.match(/scrollbar-width: thin;\s*scrollbar-color: var\(--urd-admin-thumb, #6b7280\) transparent;/g) ?? []).length, 2, 'the chrome\'s lists on the canvas too');
-  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'quiet-field', 'edge', 'raised', 'thumb', 'select'/);
+  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /'quiet', 'quiet-field', 'quiet-chosen', 'chosen', 'coming', 'edge', 'raised', 'thumb', 'select'/);
 });
 
 test('«The phone view» draws the phone Plain, in its Outline (the default) or with its island, the page standing under the status bar', () => {
@@ -361,17 +361,18 @@ test('a step of quiet text named beside a fill, a wash or a mix holds on it over
 test('on the removal\'s red and in a row that cannot be used, a quiet word takes the row\'s own colour', () => {
   const rule = (file, selector) => adminRules().find((r) => r.file === file && r.selector === selector)?.body;
   assert.match(rule('panels/collections/CollectionMenu.svelte', '.cm-card > .cm-danger .cm-val'), /color: inherit;/);
-  assert.match(rule('lib/CanvasBar.svelte', ".cm-row[aria-disabled='true']"), /--urd-color-quiet: currentColor;/);
+  assert.match(rule('lib/kit/MenuRow.svelte', ".menu-line:disabled, .menu-line[aria-disabled='true']"), /--urd-color-quiet: currentColor;/);
 });
 
 test('the canvas\'s own bars and menus write their quiet words in the admin\'s quiet colour', () => {
   const preview = withoutCssComments(readFileSync(new URL('preview.css', ENGINE_DIR), 'utf8'));
-  for (const selector of ['.urd-multi-count', '.urd-preview .urd-ctx-item kbd', '.urd-cp-label']) {
+  for (const selector of ['.urd-multi-count', '.urd-preview .urd-ctx-item > :is(kbd, small, svg:last-child)', '.urd-cp-label']) {
     const body = preview.slice(preview.indexOf(`${selector} {`)).match(/\{([^}]*)\}/)[1];
     assert.match(body, /(?<![-\w])color: var\(--urd-admin-quiet, #[0-9a-f]{6}\);/, selector);
     assert.doesNotMatch(body, /(?<![-\w])opacity:/, selector);
   }
-  assert.match(preview, /\.urd-ctx-item:is\(:hover, \.urd-ctx-danger, \[aria-disabled='true'\]\) kbd \{\s*color: inherit;/, 'on the accent, on red and on what is off, a shortcut takes its row\'s colour');
+  assert.match(preview, /\.urd-ctx-item:is\(\.urd-ctx-danger, \[aria-disabled='true'\]\) > :is\(kbd, small\) \{\s*color: inherit;/, 'on red, on what is off and on what comes later, the words at the right take their row\'s colour');
+  assert.match(preview, /\.urd-ctx-item:is\(:hover, \[aria-expanded='true'\]\) > :is\(kbd, svg:last-child\) \{\s*color: var\(--urd-admin-quiet-chosen, #[0-9a-f]{6}\);/, 'and on the chosen fill and the pointer\'s the quiet colour that stands on them');
   // The menus for a new block and a new section stand on the panel and on the Background, so they take the field's step.
   assert.match(preview, /\.urd-preview \.urd-add-block,\s*\.urd-preview \.urd-add-section \{[^}]*--urd-color-quiet: var\(--urd-admin-quiet-field, #[0-9a-f]{6}\);/);
   const t = deriveTokens(THEMES.ember.dark);

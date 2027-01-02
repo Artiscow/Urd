@@ -303,10 +303,6 @@ test('the bar on a seam between two sections shows while the keyboard is on a bu
   assert.match(shown?.[1] ?? '', /opacity: 1;/);
 });
 
-test('the help chip on a section\'s bar takes the line on its edge, though the round one on a block takes it inside its unseen bridge', () => {
-  assert.match(CANVAS.find(([sel]) => sel === '.urd-section-toolbar > .urd-hint-chip')?.[1] ?? '', /--urd-line-in: -2px;/);
-});
-
 test('a typed field on the canvas takes the thinner line the admin sends, a search on the frame round it', () => {
   assert.match(CANVAS.find(([one]) => one === '.urd-cp-fields input')[1], /--urd-line-w: var\(--urd-admin-field-line, 1px\);/);
   assert.match(PREVIEW, /:is\(\.urd-block-search, \.urd-preset-search\):has\(input:focus-visible\) \{\s*outline: var\(--urd-admin-field-line, 1px\) solid var\(--urd-admin-focus, #e8e8e8\);/);

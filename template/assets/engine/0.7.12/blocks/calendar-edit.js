@@ -1,5 +1,5 @@
 /**
- * The preview's editing of the calendar: its words written in place, their hints, the help chip, the example events and the block menu's variants.
+ * The preview's editing of the calendar: its words written in place, their hints, the block's help, the example events and the block menu's variants.
  */
 import { ta, adminLocaleReady } from '../i18n.js';
 import { attachEditing, loadCard } from './calendar.js';
@@ -137,10 +137,10 @@ function wireText(node, key, env) {
   });
 }
 
-/** The help chip on a calendar in the preview (ADR-0008): the sources, the conventions and the subscribe buttons need explaining. */
+/** A calendar's help in the preview (ADR-0008): the sources, the conventions and the subscribe buttons need explaining. */
 function helpChip(el) {
   Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-    if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+    if (!el.isConnected) return;
     attachHint(el, {
       title: ta('hintCalendar.title'),
       lines: [

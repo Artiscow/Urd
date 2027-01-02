@@ -274,10 +274,10 @@ export const cartBlock = {
       drawer.refresh();
     });
 
-    if (editable) {
-      // The help chip (ADR-0008): the basket works in the preview too.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): the basket works in the preview too.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintCart.title'),
           lines: [ta('hintCart.l1'), ta('hintCart.l2'), ta('hintCart.l3')],

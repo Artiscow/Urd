@@ -8,7 +8,7 @@ Core block: map. Privacy-friendly OpenStreetMap embedding: the owner
 types an address (looked up through /api/geocode in admin), coordinates
 or an OSM link, and the block embeds OSM's official iframe (no tracking,
 no third-party tiles). The settings live in the Properties panel; the
-help chip explains them (ADR-0008). Urd's own \_headers allows the host;
+block's help explains them (ADR-0008). Urd's own \_headers allows the host;
 on a host that blocks it the block says which frame-src line is missing.
 
 ## `watchCspBlock`

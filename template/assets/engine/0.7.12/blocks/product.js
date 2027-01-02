@@ -578,15 +578,14 @@ export const productBlock = {
       // Per-card animation (animPerCard): the block's entrance animation plays per card with a staggered start, and the pointer effect lifts card by card.
       if (block) renderCardAnimations(el, cards, block, ctx);
 
-      if (editable) {
+      if (ctx.preview) {
         Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
           if (!el.isConnected) return;
           // The adder only when the grid is not truncated by limit, since a new entry past it falls outside the view and the click looks dead.
-          if (!(props.limit > 0 && all.length >= props.limit)) {
+          if (editable && !(props.limit > 0 && all.length >= props.limit)) {
             grid.appendChild(adderCard(props.collection));
           }
-          // The help chip (ADR-0008): the catalog lives in the Collections panel.
-          if (el.querySelector('.urd-hint-chip')) return;
+          // The block's help (ADR-0008): the catalog lives in the Collections panel.
           attachHint(el, {
             title: ta('hintProduct.title'),
             lines: [ta('hintProduct.l1'), ta('hintProduct.l2'), ta('hintProduct.l3'), ta('hintProduct.l4')],

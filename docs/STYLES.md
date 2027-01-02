@@ -246,9 +246,9 @@ The draft view's mark (?draft=1): the owner's unpublished changes are on the pag
 
 Printing an order: the confirmation alone, at the top of the sheet, in black on white. Everything beside the confirmation's own ancestors is left out, and those ancestors are taken out of the canvas's absolute layout, so the confirmation stands at the top of the first sheet at the sheet's width.
 
-### The help chip (no rule here: engine/hint.js)
+### The help card and its «?» (no rule here: engine/hint.js)
 
-The help chip (ADR-0008) styles itself: engine/hint.js injects its own style tag, so the chip can never end up unstyled with an outdated base.css.
+The help card and the «?» (ADR-0008) style themselves: engine/hint.js injects its own style tag, so neither can end up unstyled with an outdated base.css.
 
 ### `.urd-anim-fade-in, .urd-anim-slide-up, .urd-anim-zoom-in`
 

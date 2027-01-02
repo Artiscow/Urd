@@ -98,26 +98,84 @@ test('the canvas\'s pieces stand in scenes in the page\'s look, each drawn by th
   }
 });
 
-test('the sample menus on the page hold the rows the engine gives them, with their keys', async () => {
-  const { MENUS } = await import('../editor/kit/menu-rows.js');
+/** The rows a menu of preview-edit.js gives with `names` in reach, as [words, keys, {disabled, danger, arm, rows, coming}]. */
+function menuRows(from, names, ...args) {
   const engine = readFileSync(new URL('preview-edit.js', ENGINE_DIR), 'utf8');
+  const cut = (start, end) => { const i = engine.indexOf(start); assert.ok(i > 0, start); return engine.slice(i, engine.indexOf(end, i) + end.length); };
+  let rows = null;
+  const fill = (build) => {
+    const list = [];
+    build({
+      item: (words, keys, run, more = {}) => list.push([words, keys, more]),
+      sep: () => list.push(null),
+      sub: (words, inner) => list.push([words, '', { rows: fill(inner) }]),
+      coming: (words, coming) => list.push([words, '', { coming }]),
+    });
+    return list;
+  };
+  const known = { ta: (key) => key, showContextMenu: (el, x, y, label, build) => { rows = fill(build); }, document: { body: { classList: { contains: () => false } } }, multiIds: new Set(), selectBlock() {}, markActiveVisual() {}, clipboard: null, styleClipboard: null, args, ...names };
+  const scope = new Proxy(known, { has: (t, k) => typeof k === 'string' && !(k in globalThis && !(k in t)), get: (t, k) => (k === Symbol.unscopables ? undefined : k in t ? t[k] : () => null) });
+  const body = [cut('const keysHere = ', ';'), cut('function helpRow(', '\n}'), cut('const ALIGNS = [', '\n];'), cut(`function ${from}(`, '\n}')].join('\n');
+  new Function('scope', `with (scope) { ${body}\n${from}(...args); }`)(scope);
+  return rows;
+}
+
+test('what the scenes ask the engine for is there: each name they import is one its module gives out, and each text key they write is in the dictionary', async () => {
   const { default: words } = await import(new URL('locales/admin/en-GB.js', ENGINE_DIR));
-  for (const [name, from] of [['block', 'function openContextMenu('], ['section', 'function openSectionContextMenu(']]) {
-    const body = engine.slice(engine.indexOf(from), engine.indexOf('\n}\n', engine.indexOf(from)));
-    const given = [...body.matchAll(/ item\(ta\(([^\n]*?)\), /g)].map((m) => [...m[1].matchAll(/'(canvas\.[\w.]+)'/g)].map((key) => key[1]));
-    // A row with two names, by what it does now, and a paste that follows what was copied, are shown once.
-    for (const row of MENUS[name].rows.filter(Boolean)) assert.ok(given.some((keys) => keys.includes(row[0])), `${name}: ${row[0]}`);
-    const twins = { 'canvas.ctx.showMobile': true, 'canvas.ctx.unpinPhone': true, 'canvas.ctx.pasteSection': true };
-    assert.deepEqual(given.flat().filter((key) => !twins[key]), MENUS[name].rows.filter(Boolean).map(([key]) => key), `${name}'s rows, in their order`);
-    for (const row of MENUS[name].rows.filter(Boolean)) assert.ok(JSON.stringify(words).includes(`"${row[0]}"`), row[0]);
-    // The keys beside a row, on the desktop and in the phone view, and the rows that delete.
-    for (const [key, keys, more = {}] of MENUS[name].rows.filter(Boolean)) {
-      const row = body.slice(body.lastIndexOf(' item(ta(', body.indexOf(`'${key}'`))).split(/\n\s*(?:sep|item|if|else|const|\/\/)/)[0];
-      const [, both, desktop, , onPhone] = row.match(/\), (?:'([^']*)'|keysHere\('([^']*)'\)|(phone) \? '([^']*)' : ''), /);
-      assert.deepEqual([keys, more.phone ?? ''], [both ?? desktop ?? '', both ?? onPhone ?? ''], `${key}'s keys`);
-      assert.equal(Boolean(more.danger), /danger: true/.test(row), `${key} deletes`);
+  for (const file of ['editor/kit/canvas.js', 'editor/kit/stage.js', 'editor/kit/Canvas.svelte']) {
+    const source = text(file);
+    for (const [, names, module] of source.matchAll(/^\s*import \{([^}]+)\} from '\$engine\/([^']+)'/gm)) {
+      const given = readFileSync(new URL(module, ENGINE_DIR), 'utf8');
+      for (const name of names.split(',').map((n) => n.trim().split(' as ')[0])) {
+        assert.match(given, new RegExp(`^export (?:(?:async )?function|const|let|class) ${name}\\b|^export \\{[^}]*\\b${name}\\b`, 'm'), `${file}: ${name} from ${module}`);
+      }
+    }
+    for (const [, key] of source.matchAll(/\bta\('([^']+)'/g)) assert.ok(key in words, `${file}: ${key}`);
+    assert.doesNotMatch(source, /\bta\(`/, `${file} writes its keys outright`);
+  }
+});
+
+test('the sample menus on the page hold the rows the engine gives them, with their keys, in both views and with help where there is any', async () => {
+  const { MENUS } = await import('../editor/kit/menu-rows.js');
+  const { default: words } = await import(new URL('locales/admin/en-GB.js', ENGINE_DIR));
+  /** A sample's rows as the engine gives them: its keys in that view, «Help» only where there is some. */
+  const shown = (rows, phone, help) => rows.filter((row) => !row?.[2]?.help || help).map((row) => {
+    if (!row) return null;
+    const [key, keys, { phone: there = '', rows: inner, coming, danger = false } = {}] = row;
+    assert.ok(words.translations?.[key] ?? JSON.stringify(words).includes(`"${key}"`), key);
+    return [key, phone ? there : keys, inner ? { rows: shown(inner, phone, help) } : coming ? { coming } : danger];
+  });
+  const given = (rows) => rows.map((row) => row && [row[0], row[1], row[2].rows ? { rows: given(row[2].rows) } : row[2].coming ? { coming: row[2].coming } : Boolean(row[2].danger)]);
+  const handed = { layerStep: () => new Map(), phoneTree: () => [] };
+  for (const phone of [false, true]) {
+    for (const help of [false, true]) {
+      const names = { ...handed, isMobile: () => phone, helpOf: () => (help ? { title: 'Calendar' } : null) };
+      const el = { _urdCtx: { section: { blocks: [] }, block: { id: 'a', frames: {} } } };
+      assert.deepEqual(given(menuRows('openContextMenu', names, el, 0, 0)), shown(MENUS.block.rows, phone, help), `an element's, phone ${phone}, help ${help}`);
+      // A section's help is its own, or why it shows its phone layout while it does.
+      for (const handoff of [false, true]) {
+        const host = { _urdSection: { id: 's', blocks: [] }, _urdGrid: {}, classList: { contains: (name) => handoff && name === 'urd-handoff' }, nextElementSibling: null };
+        const why = { ...names, handoffHelp: () => ({ title: 'Phone layout' }) };
+        assert.deepEqual(given(menuRows('openSectionContextMenu', why, host, 0, 0)), shown(MENUS.section.rows, phone, help || handoff), `a section's, phone ${phone}, help ${help}, handoff ${handoff}`);
+      }
     }
   }
+});
+
+test('a block\'s menu: what it can take back stands in place of what it can do, and a row that would act on nothing is greyed', () => {
+  const open = (block, more = {}) => menuRows('openContextMenu', { isMobile: () => false, helpOf: () => null, layerStep: () => new Map(), phoneTree: () => [], ...more }, { _urdCtx: { section: { blocks: [] }, block: { id: 'a', frames: {}, ...block } } }, 0, 0);
+  const row = (rows, key) => rows.flatMap((r) => [r, ...(r?.[2]?.rows ?? [])]).find((r) => r?.[0] === `canvas.ctx.${key}`);
+  const phones = (rows) => row(rows, 'onPhones')[2].rows.filter(Boolean).map(([key]) => key.replace('canvas.ctx.', ''));
+  assert.deepEqual(phones(open({})), ['hideMobile', 'phoneOnly', 'groupPhone', 'pinPhone']);
+  const grouped = { phoneTree: () => [{ children: [{ id: 'a' }] }], phoneUngroupAll: () => ({}) };
+  assert.deepEqual(phones(open({ hideDesktop: true, frames: { mobile: { row: 2 } } }, grouped)), ['hideMobile', 'allScreens', 'groupPhone', 'takeOutPhone', 'ungroupPhone', 'unpinPhone']);
+  assert.deepEqual(phones(open({ hideMobile: true })), ['showMobile', 'phoneOnly', 'groupPhone', 'pinPhone']);
+  const off = (rows, ...keys) => keys.map((key) => Boolean(row(rows, key)[2].disabled));
+  assert.deepEqual(off(open({}), 'paste', 'pasteStyle', 'toFront', 'forward', 'backward', 'toBack'), [true, true, true, true, true, true]);
+  const between = { clipboard: { kind: 'section' }, styleClipboard: {}, layerStep: () => new Map([['a', 2]]) };
+  assert.deepEqual(off(open({}, between), 'paste', 'pasteStyle', 'toFront', 'forward', 'backward', 'toBack', 'left', 'middle'), [false, false, false, false, false, false, false, false]);
+  const phone = open({}, { ...between, isMobile: () => true, phoneAlignCells: (blocks, setup, ids, side) => (side === 'middle' ? {} : null) });
+  assert.deepEqual(off(phone, 'left', 'centre', 'right', 'top', 'middle', 'bottom'), [true, false, true, true, true, true], 'the phone view aligns across its cells');
 });
 
 test('the admin never reads the page: its build starts in src/main.js, and nothing under editor/src/ names the page\'s folder', () => {

@@ -68,10 +68,10 @@ export const shareBlock = {
       host.appendChild(empty);
     }
 
-    if (editable) {
-      // The help chip (ADR-0008): where the links come from, and that nothing is loaded.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): where the links come from, and that nothing is loaded.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintShare.title'),
           lines: [ta('hintShare.l1'), ta('hintShare.l2'), ta('hintShare.l3')],

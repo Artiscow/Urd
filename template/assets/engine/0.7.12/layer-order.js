@@ -1,5 +1,5 @@
 /**
- * The layer order of a section's blocks: blocks put in front of the others or behind them all, on the desktop or the phone.
+ * The layer order of a section's blocks: to the front, to the back or one layer on, on the desktop or the phone.
  * Pure: it returns each changed z by id.
  */
 
@@ -61,5 +61,41 @@ export function layerChanges(blocks, id, dir) {
   // A z never goes below 1: with another block already there, the others move one step up and this one takes 1.
   for (const other of others) changes.set(other.id, zOf(other) + 1);
   changes.set(id, 1);
+  return changes;
+}
+
+/**
+ * One layer forward or back: each block among `ids` goes past the block next to it in the order they are drawn in, by z and then by place in the list.
+ * @param {Array<{id: string, hideDesktop?: boolean, frames?: {desktop?: {z?: number}, mobile?: {row?: number, z?: number}|null}}>} blocks The section's blocks, for the phone in its own order (phoneParts)
+ * @param {Iterable<string>} ids The blocks to move
+ * @param {number} dir Above zero forward, else back
+ * @param {boolean} [phone] Among the blocks pinned on the phone, by their z there
+ * @returns {Map<string, number>} The new z by block id, empty where nothing is left to pass
+ */
+export function layerStep(blocks, ids, dir, phone = false) {
+  const z = phone ? phoneZOf : zOf;
+  const wanted = new Set(ids);
+  const place = new Map(blocks.map((b, i) => [b, i]));
+  const order = blocks.filter((b) => (phone ? Number.isFinite(b.frames?.mobile?.row) : !b.hideDesktop)).sort((a, b) => z(a) - z(b));
+  const changes = new Map();
+  let moved = false;
+  const pass = (i, next) => {
+    if (!wanted.has(order[i].id) || wanted.has(order[next].id)) return;
+    [order[i], order[next]] = [order[next], order[i]];
+    moved = true;
+  };
+  // The one nearest its goal goes first, so a set keeps its own order.
+  if (dir > 0) for (let i = order.length - 2; i >= 0; i--) pass(i, i + 1);
+  else for (let i = 1; i < order.length; i++) pass(i, i - 1);
+  if (!moved) return changes;
+  let under = null;
+  let at = 1;
+  for (const block of order) {
+    // On equal z the later block in the list is drawn in front, so a z is raised only where the list's order does not do it.
+    if (under && place.get(block) < place.get(under)) at += 1;
+    at = Math.max(at, wanted.has(block.id) ? 1 : z(block));
+    if (at !== z(block)) changes.set(block.id, at);
+    under = block;
+  }
   return changes;
 }

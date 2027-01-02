@@ -1,5 +1,5 @@
 /**
- * Multi-selection: marquee hits, align and distribute, and a group's offset on paste, on frame values (x/w in percent, y/h in px).
+ * Marquee hits, align and distribute, a group's offset on paste, and one block aligned in its section: x/w in percent, y/h in px.
  * Pure and tested.
  */
 
@@ -40,6 +40,27 @@ export function alignMoves(items, mode) {
     }
   }
   return moves;
+}
+
+/**
+ * One block aligned in its section: left, center and right across its width, top, middle and bottom down its height.
+ * @param {{ x: number, y: number, w: number, h: number }} frame
+ * @param {number} height The section's height in px
+ * @param {'left'|'center'|'right'|'top'|'middle'|'bottom'} mode
+ * @returns {{ x?: number, y?: number } | null} the block's new place, null where it stands there
+ */
+export function alignInSection(frame, height, mode) {
+  const across = mode === 'left' || mode === 'center' || mode === 'right';
+  const room = across ? 100 - frame.w : height - frame.h;
+  const share = { left: 0, top: 0, center: 0.5, middle: 0.5, right: 1, bottom: 1 }[mode];
+  // A block wider or taller than its section stands at its start.
+  const pos = Math.max(0, room * share);
+  if (across) {
+    const x = Math.round(pos * 100) / 100;
+    return x === frame.x ? null : { x };
+  }
+  const y = Math.round(pos);
+  return y === frame.y ? null : { y };
 }
 
 /**

@@ -431,10 +431,10 @@ export const contactBlock = {
       host.append(empty);
     }
 
-    if (Boolean(ctx.preview) && ctx.viewport !== 'mobile') {
-      // The help chip (ADR-0008): where the details come from, and that they are the same everywhere.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): where the details come from, and that they are the same everywhere.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintContact.title'),
           lines: [ta('hintContact.l1'), ta('hintContact.l2'), ta('hintContact.l3'), ta('hintContact.l4')],

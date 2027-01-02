@@ -35,7 +35,7 @@ test('every token is a named key, a drawn arrow, a pointer action or a character
       assert.ok(row.ways.length, `${row.labelKey} has a way to press it`);
       for (const way of row.ways) {
         for (const token of way) {
-          assert.ok(KEY_LABELS[token] || /^([A-Z0-9/?]|F\d{1,2})$/.test(token), `${row.labelKey}: ${token}`);
+          assert.ok(KEY_LABELS[token] || /^([A-Z0-9/?[\]]|F\d{1,2})$/.test(token), `${row.labelKey}: ${token}`);
         }
       }
     }

@@ -1,7 +1,6 @@
 [
   "app.css",
   "lib/AttentionCards.svelte",
-  "lib/CanvasBar.svelte",
   "lib/LinkDialog.svelte",
   "lib/PictureEditor.svelte",
   "lib/ReadingWindow.svelte",

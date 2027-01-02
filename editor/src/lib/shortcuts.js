@@ -59,6 +59,8 @@ export const SHORTCUT_GROUPS = [
     { labelKey: 'shortcuts.nudge', ways: [['arrows']] },
     { labelKey: 'shortcuts.nudgeFine', ways: [['shift', 'arrows']] },
     { labelKey: 'canvas.ctx.toFront', ways: [['ctrl', 'shift', 'up']] },
+    { labelKey: 'canvas.ctx.forward', ways: [['ctrl', ']']] },
+    { labelKey: 'canvas.ctx.backward', ways: [['ctrl', '[']] },
     { labelKey: 'canvas.ctx.toBack', ways: [['ctrl', 'shift', 'down']] },
     { labelKey: 'shortcuts.copyStyle', ways: [['ctrl', 'alt', 'C']] },
     { labelKey: 'shortcuts.pasteStyle', ways: [['ctrl', 'alt', 'V']] },
@@ -72,6 +74,8 @@ export const SHORTCUT_GROUPS = [
     { labelKey: 'shortcuts.phoneGroup', ways: [['ctrl', 'G']] },
     { labelKey: 'shortcuts.phoneUngroup', ways: [['ctrl', 'shift', 'G']] },
     { labelKey: 'canvas.ctx.toFront', tipKey: 'tip.shortcuts.phoneLayer', ways: [['ctrl', 'shift', 'up']] },
+    { labelKey: 'canvas.ctx.forward', tipKey: 'tip.shortcuts.phoneLayer', ways: [['ctrl', ']']] },
+    { labelKey: 'canvas.ctx.backward', tipKey: 'tip.shortcuts.phoneLayer', ways: [['ctrl', '[']] },
     { labelKey: 'canvas.ctx.toBack', tipKey: 'tip.shortcuts.phoneLayer', ways: [['ctrl', 'shift', 'down']] },
   ] },
   { id: 'sections', labelKey: 'shortcuts.group.sections', tipKey: 'tip.shortcuts.sections', rows: [

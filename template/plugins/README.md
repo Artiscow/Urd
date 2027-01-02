@@ -71,7 +71,7 @@ plugins/lang-sv/locales/admin/sv.js    the admin chrome (ta())
 - **The language becomes available when the pack is switched on** in the Plugins panel. The visitor language (the Site panel) follows the draft at once; the admin language picker offers the pack after publishing, since the admin reads the published plugin list when it starts.
 - **Dates, plurals and relative time need no translation**: they go through `Intl` with your language code, as long as the browser has CLDR data for it.
 
-**The help chip rule (ADR-0008)**: if your block has special functions (panels of its own, conventions in the content, automation), it MUST have a «?» chip that explains them. Use the shared helper, in the preview only:
+**The help card rule (ADR-0008)**: if your block has special functions (panels of its own, conventions in the content, automation), it MUST have a help card that explains them. Use the shared helper, in the preview only:
 
 ```js
 if (ctx.preview) {
@@ -81,7 +81,7 @@ if (ctx.preview) {
 }
 ```
 
-Give it the block's own element, the first one `render` gets: the chip then stands as the last tool on the block's toolbar, clear of the other tools.
+Give it the block's own element, the first one `render` gets, or a part inside it: the block's right-click menu and the ⋮ on its bar then have the row «Help», just above «Delete», which opens the card.
 
 Plugin blocks and section templates show up by themselves in «Plugins» sections of their own in «+ New block», «+ New section» and the Blocks panel. A block definition can also have `variants: [{ label, props }, …]`: it then becomes a fold-out menu in the block menus (the core's calendar block uses it for its views).
 

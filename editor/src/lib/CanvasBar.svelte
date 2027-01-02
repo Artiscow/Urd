@@ -11,6 +11,11 @@
   import { menuMotion } from './motion.svelte.js';
   import { chromeZoomState } from './zoom-state.svelte.js';
   import { ICONS } from './icons.js';
+  import { rowsOf, walkMenu } from './menu-walk.js';
+  import MenuRow from './kit/MenuRow.svelte';
+  import SubMenu from './kit/SubMenu.svelte';
+  import MenuDivider from './kit/MenuDivider.svelte';
+  import Coming from './kit/Coming.svelte';
 
   const ed = getContext('urd-editor');
 
@@ -191,7 +196,7 @@
     armed = null;
     overMenu = false;
     if (!m || m.rest) return;
-    tick().then(() => menuEl?.querySelector('[role="menuitem"]:not([aria-disabled="true"])')?.focus());
+    tick().then(() => rowsOf(menuEl)[0]?.focus());
   });
 
   // A menu a rest opened closes a moment after the mouse has left it and the ⋮ that opened it.
@@ -261,16 +266,12 @@
     cb.run(row.run);
   }
 
-  /** The keys in the menu: the arrows walk the rows and wrap, Home and End jump, Escape and Tab close it. */
+  /** The keys in the menu: its rows are walked as every menu's are, and Escape and Tab close it. */
   function menuKey(event) {
-    const rows = [...(menuEl?.querySelectorAll('[role="menuitem"]') ?? [])];
-    const i = rows.indexOf(document.activeElement);
-    const focusAt = (n) => rows[(n + rows.length) % rows.length]?.focus();
-    if (event.key === 'ArrowDown') { event.preventDefault(); focusAt(i + 1); }
-    else if (event.key === 'ArrowUp') { event.preventDefault(); focusAt(i - 1); }
-    else if (event.key === 'Home') { event.preventDefault(); focusAt(0); }
-    else if (event.key === 'End') { event.preventDefault(); focusAt(-1); }
-    else if (event.key === 'Escape' || event.key === 'Tab') { event.preventDefault(); cb.close(true); }
+    walkMenu(event);
+    if (event.key !== 'Escape' && event.key !== 'Tab') return;
+    event.preventDefault();
+    cb.close(true);
   }
 
   /** A press on a bar leaves the focus where it is, on the page, so its keys go on working there. */
@@ -340,21 +341,24 @@
   </div>
 {/if}
 
+{#snippet menuRows(rows)}
+  {#each rows as row, i (i)}
+    {#if row.sep}
+      <MenuDivider />
+    {:else if row.coming}
+      <Coming name={row.text} version={row.coming} />
+    {:else if row.rows}
+      <SubMenu label={row.text}>{@render menuRows(row.rows)}</SubMenu>
+    {:else}
+      <MenuRow stays keys={row.key} danger={row.danger} armed={armed === row.run} icon={row.danger ? ICONS.bin : ''} aria-disabled={row.disabled ? 'true' : undefined} onclick={() => choose(row)}>{armed === row.run ? row.arm : row.text}</MenuRow>
+    {/if}
+  {/each}
+{/snippet}
+
 {#if menuOpen && menuPlace}
-  <div class="canvas-menu" role="menu" aria-label={cb.menu.label} tabindex="-1" data-canvas-tool bind:this={menuEl} bind:offsetWidth={mw} bind:offsetHeight={mh}
-    style="left: {menuPlace.left / zoom.value}px; top: {menuPlace.top / zoom.value}px" onkeydown={menuKey} onpointerenter={menuEnter} onpointerleave={menuLeave} transition:menuMotion>
-    {#each cb.menu.rows as row, i (i)}
-      {#if row.sep}
-        <div class="cm-sep" role="separator"></div>
-      {:else}
-        <button type="button" role="menuitem" tabindex="-1" class="cm-row" class:first={row.first} class:danger={row.danger} class:armed={armed === row.run}
-          aria-disabled={row.disabled ? 'true' : undefined} onclick={() => choose(row)}>
-          {#if row.danger}{@html ICONS.bin}{/if}
-          <span>{armed === row.run ? row.arm : row.text}</span>
-          {#if row.key}<kbd>{row.key}</kbd>{/if}
-        </button>
-      {/if}
-    {/each}
+  <div class="canvas-menu" role="group" aria-label={cb.menu.label} tabindex="-1" data-menu data-canvas-tool bind:this={menuEl} bind:offsetWidth={mw} bind:offsetHeight={mh}
+    style="anchor-name: --urd-pop-card; left: {menuPlace.left / zoom.value}px; top: {menuPlace.top / zoom.value}px" onkeydown={menuKey} onpointerenter={menuEnter} onpointerleave={menuLeave} transition:menuMotion>
+    {@render menuRows(cb.menu.rows)}
   </div>
 {/if}
 
@@ -496,95 +500,18 @@
   .canvas-menu {
     position: fixed;
     z-index: 317;
-    min-width: 214px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+    width: 230px;
     padding: 6px;
     box-sizing: border-box;
     background: var(--urd-color-surface);
     color: var(--urd-color-text);
-    border: 1px solid color-mix(in srgb, var(--urd-color-text) 20%, transparent);
-    border-radius: 10px;
+    border: 1px solid var(--urd-color-edge);
+    border-radius: var(--urd-radius-float);
     box-shadow: var(--urd-shadow-menu);
-    font: 500 13px/1.3 var(--urd-font-ui);
+    font: 400 var(--urd-text-body)/1.3 var(--urd-font-ui);
     font-variant-numeric: tabular-nums;
-  }
-
-  .cm-row {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    gap: 8px;
-    width: 100%;
-    min-height: 32px;
-    padding: 0 8px;
-    box-sizing: border-box;
-    background: transparent;
-    border: 0;
-    border-radius: 6px;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-
-  .cm-row kbd {
-    margin-left: auto;
-    padding-left: 16px;
-    font: inherit;
-    font-family: var(--urd-font-mono);
-    font-size: var(--urd-text-small);
-    color: var(--urd-color-quiet);
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .cm-row:not([aria-disabled='true']):hover {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    background: var(--urd-color-accent);
-    --urd-color-quiet: currentColor;
-    color: var(--urd-color-accent-text);
-  }
-
-  .cm-row.first {
-    font-weight: 700;
-  }
-
-  /* What cannot be done now still takes focus, so its words are faint and its focus line is not */
-  .cm-row[aria-disabled='true'] {
-    background: transparent;
-    --urd-color-quiet: currentColor;
-    color: color-mix(in srgb, var(--urd-color-text) 45%, transparent);
-    cursor: default;
-  }
-
-  /* A removal: the bin and its words on the removal's red, lighter under the pointer, brightest while a second press waits */
-  .cm-row.danger {
-    --urd-line: currentColor;
-    --urd-line-in: -4px;
-    color: var(--urd-color-on-danger);
-    background: var(--urd-color-danger);
-    --urd-color-quiet: currentColor;
-  }
-
-  .cm-row.danger:hover {
-    color: var(--urd-color-on-danger);
-    background: var(--urd-color-danger-hover);
-  }
-
-  .cm-row.danger.armed {
-    color: var(--urd-color-on-danger-armed);
-    background: var(--urd-color-danger-armed);
-    font-weight: 700;
-  }
-
-  .cm-row :global(svg) {
-    flex: none;
-  }
-
-  .cm-sep {
-    height: 1px;
-    margin: 4px 6px;
-    background: color-mix(in srgb, currentColor 12%, transparent);
   }
 </style>

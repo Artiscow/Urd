@@ -27,7 +27,7 @@
     ]
   },
   "lib/AttentionCards.svelte": { "opens": ["review-card"] },
-  "lib/CanvasBar.svelte": { "button": 6, "opens": ["canvas-bar", "canvas-bar cb-nav", "canvas-bar", "canvas-menu"], "look": [".cb-tool.danger", ".cm-row:not([aria-disabled='true']):hover", ".cm-row.danger"] },
+  "lib/CanvasBar.svelte": { "button": 5, "opens": ["canvas-bar", "canvas-bar cb-nav", "canvas-bar", "canvas-menu"], "look": [".cb-tool.danger"] },
   "lib/LinkDialog.svelte": { "button": 5, "tick": 1, "opens": ["ld-overlay dx"], "look": [".ld-rail", ":global(:root[data-admin-small-tabs='accent']) .ld-kind.on", ".ld-body :global(.ld-address)"] },
   "lib/PictureEditor.svelte": { "button": 5, "opens": ["pe dx dx-large"], "look": [".pe-own :global(.cp-swatch:not(.pop *))", ".pe-own:not(.on) :global(.cp-swatch:not(.pop *))"] },
   "lib/ReadingWindow.svelte": { "opens": ["rw-overlay dx dx-large"] },

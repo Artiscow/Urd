@@ -26,9 +26,12 @@ function blockTools() {
 const sectionTools = () => [...drawSectionBar({ id: 'section', blocks: [] }, { phone: true }, nothing).querySelectorAll('button')].map(toolOf);
 
 /** A menu's rows as the canvas tells them, with the keys that act in the phone view. */
-const rowsOf = (name) => MENUS[name].rows.map((row, i) => (row
-  ? { text: ta(row[0]), key: row[2]?.phone ?? '', run: i, disabled: Boolean(row[2]?.disabled), danger: Boolean(row[2]?.danger), arm: row[2]?.arm ? ta(row[2].arm) : '', first: i === 0 }
-  : { sep: true }));
+const told = (rows) => rows.filter((row) => !row?.[2]?.help).map((row) => {
+  if (!row) return { sep: true };
+  const [words, , { phone: key = '', rows: inner, coming, disabled = false, danger = false } = {}] = row;
+  if (inner) return { text: ta(words), rows: told(inner) };
+  return coming ? { text: ta(words), coming } : { text: ta(words), key, run: 0, disabled, danger, arm: '' };
+});
 
 const SCENES = {
   text: async ({ words }) => {
@@ -43,7 +46,7 @@ const SCENES = {
     await tick();
     if (!asked.has('open')) return;
     // The menu a rest on the element's ⋮ opens, which leaves the focus where it is and stands while the mouse is on that ⋮.
-    canvasBarState.onCtxMenu({ label: ta(MENUS.block.label), rows: rowsOf('block'), at: { x: 0, y: 0 }, editor: 'block', rest: true });
+    canvasBarState.onCtxMenu({ label: ta(MENUS.block.label), rows: told(MENUS.block.rows), at: { x: 0, y: 0 }, editor: 'block', rest: true });
     canvasBarState.onCtxHover({ over: true });
   },
   nav: async ({ nav }) => canvasBarState.onNavBar({ on: true, rect: nav }),

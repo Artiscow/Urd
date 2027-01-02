@@ -1,5 +1,5 @@
 /**
- * The help chip (ADR-0008): the set's «?» in the preview, which opens a help card until a click outside or Escape.
+ * Help on the canvas (ADR-0008): a card open until a press outside it or Escape, from «Help» in a menu or from a «?».
  * Plugins import it from /assets/urd/hint.js.
  */
 
@@ -12,7 +12,10 @@ let openCard = null;
 let openAt = null;
 let teardown = null;
 
-/* The chip shows while the pointer is over its block, left of and above the rotate handle, and counter-scales and counter-rotates like the block chrome. */
+/** The help of each block and section that has any, for its menu (helpOf). */
+const helps = new WeakMap();
+
+/* The chip shows while the pointer is over its host, above the host's top right corner, and counter-scales and counter-rotates like the block chrome. */
 const HINT_CSS = `
 .urd-hint-chip {
   position: absolute; top: -32px; z-index: 1001;
@@ -22,7 +25,7 @@ const HINT_CSS = `
   width: 32px; height: 32px;
   display: inline-flex; align-items: center; justify-content: center;
   padding: 0; border-radius: 50%;
-  /* A transparent border is an invisible bridge down to the block edge, so hover survives the trip up */
+  /* A transparent border is an invisible bridge down to the host's edge, so hover survives the trip up */
   border: 6px solid transparent;
   background: color-mix(in srgb, var(--urd-admin-accent, #5f6a75) 80%, black);
   background-clip: padding-box;
@@ -32,17 +35,10 @@ const HINT_CSS = `
   opacity: 0; pointer-events: none; transition: opacity 0.15s;
 }
 .urd-hint-chip .urd-i { width: var(--urd-icon, 16px); height: var(--urd-icon, 16px); }
-.urd-block:hover .urd-hint-chip,
+:hover > .urd-hint-chip,
 .urd-hint-chip:focus-visible {
   opacity: 0.92; pointer-events: auto;
 }
-/* On a block's bar the chip is the bar's last tool, after the tools, so a bar wider than its block never stands over it: it takes the bar's look, size and colours as the tools do, and shows with the bar. A section's bar holds it the same way. */
-.urd-edit-toolbar .urd-bar-body > .urd-hint-chip,
-.urd-section-toolbar > .urd-hint-chip {
-  position: static; inset: auto; transform: none; width: auto;
-  opacity: 1; pointer-events: auto;
-}
-.urd-section-toolbar > .urd-hint-chip { --urd-line-in: -2px; }
 .urd-hint-card {
   position: fixed; z-index: 100003;
   /* Help text at 16 px on lines of 1.5, about 60 characters wide (ADR-0038 decision 5) */
@@ -86,9 +82,10 @@ export function closeHint() {
  * Opens the help card under an anchor, or above where the room below is short, closing any card already open; the admin's «?» buttons use it too.
  * @param {HTMLElement} anchor The element the card is placed by
  * @param {{title: string, lines?: string[]}} help
+ * @param {{x: number, y: number}|null} [at] Where the card stands instead, as the menu that opened it stood; a press on the anchor then closes it too
  * @returns {HTMLDivElement} the card
  */
-export function openHintCard(anchor, { title, lines = [] }) {
+export function openHintCard(anchor, { title, lines = [] }, at = null) {
   injectCss();
   closeHint();
   const card = document.createElement('div');
@@ -106,15 +103,20 @@ export function openHintCard(anchor, { title, lines = [] }) {
     words.textContent = line;
     list.appendChild(words);
   }
+  // A press in the card is none on the page, so what is selected stays.
+  card.addEventListener('pointerdown', (event) => event.stopPropagation());
   document.body.appendChild(card);
   openCard = card;
   openAt = anchor;
-  anchor.setAttribute('aria-expanded', 'true');
-  anchor.setAttribute('aria-controls', card.id);
+  // Only a «?» is a control that opens and closes the card.
+  const mark = anchor.tagName === 'BUTTON';
+  if (mark) {
+    anchor.setAttribute('aria-expanded', 'true');
+    anchor.setAttribute('aria-controls', card.id);
+  }
 
-  // A chip on a bar the page does not show (the phone view's, which the editor draws) places the card by its block.
   const shown = anchor.getClientRects().length > 0;
-  const rect = (shown ? anchor : anchor.closest('.urd-block') ?? anchor).getBoundingClientRect();
+  const rect = at ? { left: at.x, top: at.y, bottom: at.y - 8 } : anchor.getBoundingClientRect();
   // The drawn size, set by the counter-scale: offsetWidth and offsetHeight never see a transform.
   const scale = Number.parseFloat(
     getComputedStyle(document.documentElement).getPropertyValue('--urd-chrome-scale'),
@@ -133,14 +135,14 @@ export function openHintCard(anchor, { title, lines = [] }) {
   const over = rect.top - 16;
   const under = clientHeight - rect.bottom - 16;
   const room = Math.max(over, under);
-  if (shown && clientWidth - w < 24 && h > room && room > 120 * scale) {
+  if (shown && !at && clientWidth - w < 24 && h > room && room > 120 * scale) {
     card.style.maxHeight = `${room / scale}px`;
     top = under >= over ? rect.bottom + 8 : 8;
   }
   card.style.top = `${top}px`;
 
   const onDown = (ev) => {
-    if (!card.contains(ev.target) && !anchor.contains(ev.target)) closeHint();
+    if (!card.contains(ev.target) && !(mark && anchor.contains(ev.target))) closeHint();
   };
   // Escape closes the card alone, so what stands under it stays open.
   const onKey = (ev) => {
@@ -155,8 +157,10 @@ export function openHintCard(anchor, { title, lines = [] }) {
   }, 0);
   teardown = () => {
     clearTimeout(timer);
-    anchor.setAttribute('aria-expanded', 'false');
-    anchor.removeAttribute('aria-controls');
+    if (mark) {
+      anchor.setAttribute('aria-expanded', 'false');
+      anchor.removeAttribute('aria-controls');
+    }
     document.removeEventListener('pointerdown', onDown, true);
     document.removeEventListener('keydown', onKey, true);
   };
@@ -173,13 +177,16 @@ export function toggleHintCard(anchor, help) {
   else openHintCard(anchor, help);
 }
 
+/** The help a block or a section was given (attachHint), or null. */
+export const helpOf = (el) => helps.get(el) ?? null;
+
 /**
- * @param {HTMLElement} host The element the chip is added to (should have position: relative/absolute)
+ * Gives a part of the page its help: «Help» in the menu of a block, or of a section, and on anything else a «?» that shows under the pointer.
+ * @param {HTMLElement} host The block's element as its render gets it, a part inside it, a section, or another element with a position of its own
  * @param {{title: string, lines?: string[]}} help
- * @returns {HTMLButtonElement} the chip (for custom positioning when needed)
+ * @returns {HTMLButtonElement} the «?», in the page only where the host has no such menu
  */
 export function attachHint(host, { title, lines = [] }) {
-  injectCss();
   const chip = document.createElement('button');
   chip.type = 'button';
   chip.className = 'urd-hint-chip';
@@ -193,8 +200,11 @@ export function attachHint(host, { title, lines = [] }) {
     toggleHintCard(chip, { title, lines });
   });
 
-  // A block with a bar has the chip as the bar's last tool; drawBlockBar in block-bar.js takes in a chip drawn before the bar.
-  const bar = host.querySelector(':scope > .urd-edit-toolbar > .urd-bar-body');
-  (bar ?? host).appendChild(chip);
+  const owner = host.closest('.urd-block') ?? (host.matches('.urd-section') ? host : null);
+  if (owner) helps.set(owner, { title, lines });
+  else {
+    injectCss();
+    host.appendChild(chip);
+  }
   return chip;
 }

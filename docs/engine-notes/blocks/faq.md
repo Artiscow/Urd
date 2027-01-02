@@ -37,5 +37,5 @@ so the native toggle (click) still fires.
 
 ## `faqBlock › render › Promise.all([import('../hint.js'),`
 
-The help chip (ADR-0008): the block has special functions and explains itself.
+The block's help (ADR-0008): the block has special functions and explains itself.
 adminLocaleReady: the first render can happen before boot has loaded the dictionary.

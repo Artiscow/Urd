@@ -128,6 +128,7 @@ export function drawBlockBar(el, block, { phone, flows, designs, picture }, act)
     if (designs) body.appendChild(designButton(false));
     body.appendChild(gear());
     body.appendChild(bin());
+    body.appendChild(moreButton(act.menu));
   } else {
     // The shorter bars: the acts the full bar holds besides these stand in the right-click menu under ⋮.
     const place = toolPlacer(body, look);
@@ -150,8 +151,5 @@ export function drawBlockBar(el, block, { phone, flows, designs, picture }, act)
     body.appendChild(bin());
     body.appendChild(moreButton(act.menu));
   }
-  // The block's help chip, drawn before its bar, is the bar's last tool, as one drawn after it is (attachHint in hint.js).
-  const hintChip = el.querySelector(':scope > .urd-hint-chip');
-  if (hintChip) body.appendChild(hintChip);
   return { toolbar, grip };
 }

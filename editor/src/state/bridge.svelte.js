@@ -264,21 +264,25 @@ function handleBlockStyle(msg) {
   if (pageState.selectedBlock?.blockId === msg.blockId) pageState.syncSelectedBlock();
 }
 
-/** Block flags from the preview: decor (the entrance wave), hideMobile, and hideDesktop taken away from the desktop section bar's list. */
+/** Block flags from the preview: decor (the entrance wave), hideMobile, and hideDesktop, from the block's menu or the desktop section bar's list. */
 function handleBlockFlag(msg) {
   const section = pageState.store.data.sections.find((s) => s.id === msg.sectionId);
   const block = section?.blocks.find((b) => b.id === msg.blockId);
   if (!block) return;
-  historyState.pushHistory('block-flag');
-  const phoneOnly = Boolean(block.hideDesktop);
+  historyState.pushHistory(typeof msg.hideDesktop === 'boolean' ? 'hide-desktop' : 'block-flag');
+  const wasPhoneOnly = Boolean(block.hideDesktop);
   if (typeof msg.decor === 'boolean') block.decor = msg.decor;
   if (typeof msg.hideMobile === 'boolean') block.hideMobile = msg.hideMobile;
-  // Hidden on phones and shown on phones only cannot both hold: hiding on phones lifts the other, as the menu's switch does (setBlockHideMobile).
+  // Hidden on phones and shown on phones only cannot both hold: each lifts the other, as the menu's switches do (setBlockHideMobile, setBlockHideDesktop).
   if (msg.hideMobile === true || msg.hideDesktop === false) delete block.hideDesktop;
+  if (msg.hideDesktop === true) {
+    block.hideDesktop = true;
+    delete block.hideMobile;
+  }
   pageState.store.save();
   historyState.updateDirty();
   // hideMobile changes the mobile render and hideDesktop the desktop's; in that view the section must be redrawn for the block to actually appear or disappear.
-  if ((typeof msg.hideMobile === 'boolean' && previewState.viewMode === 'mobile') || (phoneOnly && !block.hideDesktop && previewState.viewMode === 'desktop')) {
+  if ((typeof msg.hideMobile === 'boolean' && previewState.viewMode === 'mobile') || wasPhoneOnly !== Boolean(block.hideDesktop)) {
     previewState.bridge?.sendSection(pageState.pageId, section);
   }
   if (pageState.selectedBlock?.blockId === msg.blockId) pageState.syncSelectedBlock();

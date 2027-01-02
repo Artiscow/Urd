@@ -6,6 +6,31 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.6 - The right-click menu in its chosen rows, one block aligned to its section, and one layer forward and back - 2 January 2027
+
+- The menu of a right-click and of a bar's ⋮ had every row on one level. «Style», «Align», «Order» and «On phones» each open their rows in a menu beside them, by a press, the right arrow or a rest of the mouse, and «Paste» and «Only on phones» are new (`canvas-menu.js`, `openContextMenu` in `preview-edit.js`).
+- «Lock» and «To other blocks» stand as outlines with the version they come in.
+- One block could not be lined up with its section. «Align» puts it at the left, centre, right, top, middle or bottom, and on the phone in its row (`alignInSection` in `selection.js`).
+- A block could only go to the front or to the back. «Bring forward» and «Send backward» move it one layer, as do Ctrl+] and Ctrl+[, by the keys' place where a keyboard has a letter or an accent there (`layerStep` in `layer-order.js`).
+- A block's help opened from a «?» on its bar. It opens from «Help», just above «Delete», in the phone view too, and no bar has a «?». A plugin that calls `attachHint` gets the row without a change (`helpOf` in `hint.js`, ADR-0008).
+- Help lines about writing or clicking on the page say that it is done in the desktop view.
+- The rows of a section's menu have shorter names, and the bar with every action has its ⋮.
+- A press in the menu or in a help card took the selection off the block. The selection stays.
+- The canvas's bars and menus on the UI kit's page were empty since 0.7.43.1.12, as the page asked for a name that commit removed. They are drawn, and a test holds the names the page asks for (`kit-page.test.mjs`).
+- The user guides, ARCHITECTURE, the plugins' README, ADR-0008 and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- In the phone view «Order» went by the order of the section's list, not the one the phone draws in, so a block behind another could not be brought forward, and a hidden block counted. It goes by the phone's own order (`phoneDrawn`).
+- Escape closed the whole menu while the mouse's rest had opened one beside it. It closes that one first.
+- «Paste» on a block pinned on the phone put the copy first in the section. It lands last, as «Duplicate» does.
+- «Align» reckoned with the frame of a block drawn shorter than it, so «Bottom» left a gap. It goes by the height drawn (`alignBlock`).
+- Several layer steps on the desktop were one undo step, and a press that changed nothing wrote one. Each is a step of its own, and none is written where nothing changes (`bumpBlockZ`).
+- Ctrl with the key right of Å did nothing in a browser that gives the accent itself. It moves the block forward.
+- In Turkish, two rows under «Align» had the same name. They are «Yatay orta» and «Dikey orta».
+- Help given to a section was shown nowhere unless the section showed its phone layout, and the «?» on what is no block or section did not show under the mouse. Both show.
+- The user guides named rows of the menu by their old words. They have the new ones, under «On phones».
+
 ### 0.7.0.134 - Bug Fixes: the image gallery that fills the background, what leads to a hidden page, the contents of a long text, and phone links - 2 January 2027
 
 - «Image gallery» as a background was never drawn with the style «Fills the background», in release 0.7.12 too, and the section stood without its pictures. They are drawn (`slideshow.js`).

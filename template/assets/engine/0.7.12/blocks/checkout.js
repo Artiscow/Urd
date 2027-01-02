@@ -566,10 +566,10 @@ export const checkoutBlock = {
     });
     host.appendChild(form);
 
-    if (editable) {
-      // The help chip (ADR-0008): the send methods and the honeypot explain themselves.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): the send methods and the honeypot explain themselves.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintCheckout.title'),
           lines: [ta('hintCheckout.l1'), ta('hintCheckout.l2'), ta('hintCheckout.l3'), ta('hintCheckout.l4')],

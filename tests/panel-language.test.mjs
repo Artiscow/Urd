@@ -203,15 +203,14 @@ test('every deletion draws a bin on the removal\'s red, in the admin and on the 
   assert.match(engineText('section-bar.js'), /armedButton\(\{ icon: adminIcon\('bin'\), label: ta\('canvas\.deleteSection'\)/, 'the section\'s bar');
   assert.match(engineText('set-bar.js'), /tool\('bin', 'canvas\.deleteSelected', act\.remove,/, 'the selection\'s bar');
   assert.match(engineText('preview-edit.js'), /del\.className = 'urd-template-delete';\s*del\.innerHTML = BIN_SVG;/, 'a section template');
-  assert.match(engineText('canvas-menu.js'), /if \(opts\.danger\) b\.insertAdjacentHTML\('beforeend', adminIcon\('bin'\)\);/, 'the right-click menu\'s deletions');
+  assert.match(engineText('canvas-menu.js'), /if \(row\.danger\) b\.insertAdjacentHTML\('beforeend', adminIcon\('bin'\)\);/, 'the right-click menu\'s deletions');
   assert.match(readFileSync(new URL(`../template/assets/engine/${ENGINE}/color-picker.js`, import.meta.url), 'utf8'), /del\.innerHTML = BIN_SVG;/, 'a saved colour on the canvas');
   const base = readStyles();
   assert.match(base, /\.urd-preview \.urd-ctx-danger \{\s*color: var\(--urd-admin-on-danger, #ffd4d4\);\s*background: var\(--urd-admin-danger, #5e1c22\);/);
   // The phone view's bar and menus the editor draws for the canvas (CanvasBar.svelte): the block's bin and a menu's removal on the removal's red, the menu's drawing the bin.
   const canvasBar = readFileSync(new URL('../editor/src/lib/CanvasBar.svelte', import.meta.url), 'utf8');
   assert.match(canvasBar, /\.cb-tool\.danger \{[^}]*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'the bin on the bar beside the phone');
-  assert.match(canvasBar, /\.cm-row\.danger \{[^}]*color: var\(--urd-color-on-danger\);\s*background: var\(--urd-color-danger\);/, 'a removal in the menu beside the phone');
-  assert.match(canvasBar, /\{#if row\.danger\}\{@html ICONS\.bin\}\{\/if\}/, 'the menu\'s removal draws the bin');
+  assert.match(canvasBar, /<MenuRow [^>]*danger=\{row\.danger\}[^>]*icon=\{row\.danger \? ICONS\.bin : ''\}/, 'the menu\'s removal draws the bin on the kit\'s removal row');
   assert.match(base, /\.urd-cp-del \{[^}]*background: var\(--urd-admin-danger, #5e1c22\);/);
 });
 

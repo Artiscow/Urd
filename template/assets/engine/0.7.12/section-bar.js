@@ -4,7 +4,6 @@ import { adminIcon } from './admin-icons.js';
 import { BAR_ICONS, SECTION_TOOLS } from './bar-tools.js';
 import { isAnchorName } from './nav-model.js';
 import { applicableLayouts } from './section-layouts.js';
-import { attachHint } from './hint.js';
 import { armedButton, barButton, barForm, barGear, barSize, opensMenu } from './canvas-bar.js';
 import { moreButton } from './canvas-menu.js';
 
@@ -89,10 +88,9 @@ export function drawSectionBar(section, { phone, item = '' }, act) {
 
 /**
  * Draws the bar of a section showing its phone layout on the desktop (urd-handoff): what it shows, how to edit it on the phone, its settings and menu.
- * @param {string} width The window's width in px at which it goes over to the phone layout, for its help
  * @param {object} act What a press does, as addHandoffBar gives it
  */
-export function drawHandoffBar(width, act) {
+export function drawHandoffBar(act) {
   const bar = document.createElement('div');
   bar.className = `urd-section-toolbar urd-handoff-bar urd-bar-size-${barSize()}`;
   const mark = document.createElement('span');
@@ -100,7 +98,6 @@ export function drawHandoffBar(width, act) {
   mark.innerHTML = adminIcon('phone');
   mark.append(ta('canvas.handoff'));
   bar.appendChild(mark);
-  attachHint(bar, { title: ta('canvas.handoff'), lines: [ta('canvas.handoffWhy', { n: width }), ta('canvas.handoffEdit')] });
   bar.appendChild(barButton({ words: ta('canvas.editOnPhone'), run: act.editOnPhone, className: 'urd-handoff-edit' }));
   bar.appendChild(gear(act));
   bar.appendChild(moreButton(act.menu));

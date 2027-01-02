@@ -135,10 +135,10 @@ export const countdownBlock = {
         }, location.origin);
       });
     }
-    if (editable) {
-      // The help chip (ADR-0008): the target and the done state need explaining.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): the target and the done state need explaining.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintCountdown.title'),
           lines: [ta('hintCountdown.l1'), ta('hintCountdown.l2'), ta('hintCountdown.l3')],

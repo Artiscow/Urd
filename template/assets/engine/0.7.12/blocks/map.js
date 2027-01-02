@@ -104,10 +104,10 @@ export const mapBlock = {
       host.appendChild(empty);
     }
 
-    if (ctx.preview && ctx.viewport !== 'mobile') {
-      // Help chip (ADR-0008): the three ways to give a place, and the CSP line.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): the three ways to give a place, and the CSP line.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintMap.title'),
           lines: [ta('hintMap.l1'), ta('hintMap.l2'), ta('hintMap.l3'), ta('hintMap.l4'), ta('hintMap.l5')],

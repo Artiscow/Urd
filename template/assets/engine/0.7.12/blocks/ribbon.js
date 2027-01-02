@@ -376,10 +376,10 @@ export const ribbonBlock = {
         });
       }
     }
-    if (editable) {
-      // The help chip (ADR-0008): the band has special functions and explains itself.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): the band has special functions and explains itself.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintRibbon.title'),
           lines: [ta('hintRibbon.l1'), ta('hintRibbon.l2'), ta('hintRibbon.l3')],

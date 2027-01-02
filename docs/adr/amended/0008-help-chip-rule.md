@@ -2,6 +2,12 @@
 
 The earlier wording of [ADR-0008](../0008-help-chip-rule.md), newest first. Each section names an amendment and holds the wording it replaced: the whole ADR as it stood, for the amendments made until 27 November 2026, and the decisions that changed, for those made since.
 
+## Until 2027-01-02
+
+Decision 2 amended 2 January 2027 (the row «Help» stands in the menus, so no card opens from a «?» in a bar).
+
+2. **One shared helper owns the form**: [hint.js](../../../template/assets/urd/hint.js) (stable plugin API path, ADR-0013). On a block or a section the card opens from «Help», the row just above «Delete» in the menu that «More» on its bar and a right-click open, so no «?» stands in a bar, and what has no help card has no such row. On a host without a bar a «?» shows on hover. The help is shown only with the editing chrome in the preview, never in Clean view, never for visitors. Nobody makes their own variants. The row comes with the right-click menu of BACKLOG 0.7.43.2; until then the card opens from a «?», the last tool on the bar.
+
 ## Until 2026-12-25
 
 Decisions 1 to 4 and the consequences amended 25 December 2026 (a block's help opens from «Help» in its bar's «More» in place of a «?» in the bar; decided 25 December 2026, since the admin is not to have too many «?» and none of the drawings of the blocks' settings agreed 24 December 2026 has one in the bar). The title was «The help chip rule («?» on everything with special functions)».

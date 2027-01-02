@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.6): The right-click menu in its chosen rows
+
+Where an older item here asks for the «?» on a block's or a section's bar, or for «To the front» and «To the back», look for «Help» in the menu, and for «Bring to front» and «Send to back» under «Order».
+
+In the admin, in the Desktop view:
+
+- [ ] Right-click a button: the menu has «Settings», then «Cut», «Copy», «Paste» and «Duplicate», then «Style», «Align», «Order» and «On phones», then «Save as template» and «Lock», marked v0.7.47, and «Delete» last on red. Press ⋮ on its bar: the same menu opens
+- [ ] Rest the mouse on «Align»: its rows open beside it. Move the mouse to them at a slant: they stay open. Press «Centre»: the block stands at the middle of its section's width. «Middle» puts it at the middle of the section's height. Undo takes back one at a time
+- [ ] «To other blocks» stands last under «Align», marked v0.8, and a press on it does nothing
+- [ ] Lay three blocks over each other and select the lowest. «Bring forward» under «Order» puts it over one of them, and Ctrl+] over the next. Ctrl+[ takes it one back. On a Norwegian keyboard it is Ctrl with the key right of Å, and Ctrl+Å
+- [ ] Copy a block, right-click another and press «Paste»: the copy lands in that section
+- [ ] «Only on phones» under «On phones»: the block goes from the Desktop view and stands in the Phone view, where the row says «Show on all screens»
+- [ ] Right-click a calendar and press «Help», just above «Delete»: the card opens, and the calendar stays selected. Press in the card: it stays. Press outside it, or Escape: it closes. A line has no «Help»
+- [ ] Open the menu with Shift+F10 and walk it with the arrow keys: the right arrow opens the menu beside a row, and the left arrow or Escape closes that one alone
+- [ ] Right-click a block near the foot and the right edge of the page: the whole menu, and the one beside it, stand inside the window
+- [ ] Narrow the page until a section shows its phone layout, and press ⋮ on that section's bar: «Help» says why it is shown so
+
+In the Phone view, and on a phone and a tablet:
+
+- [ ] Open the menu of a calendar and press «Help»: the card opens, and scrolls
+- [ ] «Align» moves a block that is narrower than the phone to the left, the middle and the right of its row, and «Top», «Middle» and «Bottom» are greyed
+- [ ] On a phone, press ⋮ on a selected block and then «Order»: its rows open over or under the row, inside the screen
+
 ### Test batch (0.7.0.134): the image gallery as a background, hidden pages, the contents of a long text and phone links
 
 In the admin:

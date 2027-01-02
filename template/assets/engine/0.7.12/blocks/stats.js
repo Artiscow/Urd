@@ -123,10 +123,10 @@ export const statsBlock = {
         });
       }
     }
-    if (editable) {
-      // The help chip (ADR-0008): count-up is a special function.
+    if (ctx.preview) {
+      // The block's help (ADR-0008): count-up is a special function.
       Promise.all([import('../hint.js'), adminLocaleReady]).then(([{ attachHint }]) => {
-        if (!el.isConnected || el.querySelector('.urd-hint-chip')) return;
+        if (!el.isConnected) return;
         attachHint(el, {
           title: ta('hintStats.title'),
           lines: [ta('hintStats.l1'), ta('hintStats.l2'), ta('hintStats.l3')],
