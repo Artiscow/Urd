@@ -4,7 +4,7 @@
  */
 
 import { navItems, navClasses, navSurface, navSubSurface, navLayerVeil, hostClasses, clampSideWidth, clampBorderWidth, navScrollState, scrollClear, resolveLink, linkAttrs, navSizeVars, logoParts, effectiveNav, subOpenMode, mobileMenuMode, mobileSubMode, phoneMenuModel, sheetMotion, announcementModel, launcherModel, toolOrder, isSafeImage, burgerModel, navHidden, hideMode, tabModel, subGrouped, keepsSheet, subsAfterRender } from './nav-model.js';
-import { themeMode, toggleThemeMode, resolveColor } from './theme.js';
+import { themeMode, toggleThemeMode, resolveColor, MODE_EVENT } from './theme.js';
 import { renderBackgroundLayers } from './render.js';
 import { feature } from './features.js';
 import { iconSvg } from './icons.js';
@@ -482,6 +482,7 @@ export function renderNav(site, host, pageId) {
       toggleThemeMode(site.theme);
       paintToggle();
     }, { signal });
+    document.addEventListener(MODE_EVENT, paintToggle, { signal });
     toolEls.theme = themeBtn;
   }
 
@@ -892,6 +893,7 @@ export function renderNav(site, host, pageId) {
     grip.dataset.tip = ta('tip.nav.colResize');
     const rightSide = hc.host.includes('urd-nav-side-host-right');
     grip.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
       event.preventDefault();
       grip.setPointerCapture(event.pointerId);
       const startX = event.clientX;

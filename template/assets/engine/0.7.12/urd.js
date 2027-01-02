@@ -4,7 +4,7 @@
  */
 import { createRegistry } from './registry.js';
 import { liftPageFile, liftSiteFile, PAGE_SCHEMA_VERSION } from './migrate.js';
-import { applyTheme, onlyColoursChanged, sameData } from './theme.js';
+import { applyTheme, followThemeMode, onlyColoursChanged, sameData } from './theme.js';
 import { applySiteLayout, renderPage, renderSection, visitorHeights, updateFrames } from './render.js';
 import { loadStylesheet } from './sheets.js';
 import { renderNav, refreshNavScroll, clearAnnounceDismissal, holdNavForJump } from './nav.js';
@@ -588,7 +588,7 @@ function enablePreview(state, opts, queue) {
       // The editor's clipboard for the page just loaded: a copy made on another page pastes here.
       window.UrdPreviewEdit?.setClipboard?.(msg.clipboard ?? null);
     } else if (msg?.type === 'urd-duplicate') {
-      // Ctrl+D with focus in the admin panels: duplicate the selected block in the preview.
+      // Ctrl+D with focus in the admin panels: duplicate what is selected in the preview.
       window.UrdPreviewEdit?.duplicateSelected();
     } else if (msg?.type === 'urd-select' && msg.blockId) {
       // The editor built a block itself (the + New block menu), or one was picked in its lists (the Phone panel's order, `picked`): select it.
@@ -928,6 +928,8 @@ export async function boot(opts) {
   }
 
   const state = { page, site, engine, viewport };
+  // The mode follows the device, and a choice made on another page while this one stood ready.
+  followThemeMode(() => state.site.theme);
 
   // The menu, given the page id for nav.hideOn, «Back to top» (totop.js) and the page are drawn in one task, so they stand in the same frame.
   if (opts.nav) renderNav(site, opts.nav, entry.id);

@@ -4,8 +4,9 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { engineImport, readStyles } from './_engine.mjs';
-const { frameToCss, mobilePlacementToCss, phoneCells, phoneHeight, phoneCellCss, PHONE_COLUMNS, autoGrows, anchorTargets, EDITOR_ONLY } = await engineImport('render.js');
+import { readFileSync } from 'node:fs';
+import { engineImport, readStyles, ENGINE_DIR } from './_engine.mjs';
+const { frameToCss, mobilePlacementToCss, redrawnPlacementCss, phoneCells, phoneHeight, phoneCellCss, PHONE_COLUMNS, autoGrows, anchorTargets, EDITOR_ONLY } = await engineImport('render.js');
 const { galleryBlock } = await engineImport('blocks/gallery.js');
 const { MOBILE_ROW, MOBILE_GAP } = await engineImport('migrate.js');
 
@@ -50,6 +51,21 @@ test('mobilePlacementToCss: an auto-growing flow block gets its natural height',
   const css = mobilePlacementToCss(null, desktop, { autoGrow: true });
   assert.equal(css.height, undefined);
   assert.equal(css.gridRow, undefined);
+});
+
+test('a block drawn in another design on the phone keeps no height the first design stood at', () => {
+  const style = {};
+  // A ribbon stands at its frame's height, and the grid that is its phone design grows with its pictures.
+  Object.assign(style, redrawnPlacementCss(null, desktop, { autoGrow: false }));
+  assert.equal(style.height, '120px');
+  Object.assign(style, redrawnPlacementCss(null, desktop, { autoGrow: true }));
+  assert.deepEqual([style.height, style.gridRow], ['', ''], 'the grid stands at its own height');
+  // Placed by hand, both designs fill the same rows.
+  const pinned = { row: 4, rows: 9, x: 0, w: 50 };
+  assert.deepEqual(redrawnPlacementCss(pinned, desktop, { autoGrow: true }), mobilePlacementToCss(pinned, desktop, { autoGrow: true }));
+  const render = readFileSync(new URL('render.js', ENGINE_DIR), 'utf8');
+  assert.match(render, /const css = redrawnPlacementCss\(placement, phoneFrame\(state\.block\), \{/, 'a width crossed writes it so, at the phone\'s own size');
+  assert.match(render, /Object\.assign\(el\.style, redrawnPlacementCss\(placement, phoneFrame\(block\), \{/, 'and so does the first draw');
 });
 
 test('mobilePlacementToCss: a partial override touches only the fields present', () => {

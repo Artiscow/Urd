@@ -150,7 +150,7 @@ The editor drives the real page in its iframe (`?preview=1`) over `postMessage`,
 - `{ type: 'urd-plugins', enabled }`: The plugin draft's enabled list; loaded live in the preview
 - `{ type: 'urd-collections', collections }`: The collection drafts: id → data; the preview uses them instead of the server files
 - `{ type: 'urd-viewport', mode }`: The editor's viewport choice: desktop/mobile
-- `{ type: 'urd-duplicate' }`: Ctrl+D in admin: duplicate the selected block
+- `{ type: 'urd-duplicate' }`: Ctrl+D in admin: duplicate the selected block, or every block of the selected set
 - `{ type: 'urd-clipboard', clipboard }`: The last copy or cut, for the page just loaded
 - `{ type: 'urd-active-section', sectionId }`: A section the editor selected itself: new, duplicated or pasted
 - `{ type: 'urd-caret', blockId, offset }`: An undo of typing: the caret back in the block's text

@@ -149,7 +149,9 @@
   let hexText = $state('#000000');
 
   function hexToRgb(hex) {
-    const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(String(hex).trim());
+    // A short hex (#f00, #f008) is its digits doubled.
+    const full = String(hex).trim().replace(/^#?([0-9a-f]{3,4})$/i, (_, short) => short.replace(/./g, '$&$&'));
+    const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(full);
     if (!m) return null;
     const n = parseInt(m[1], 16);
     const alpha = m[2] ? parseInt(m[2], 16) / 255 : 1;
@@ -271,6 +273,7 @@
   }
 
   function svDown(e) {
+    if (e.button !== 0) return;
     const area = e.currentTarget;
     const apply = (ev) => {
       const r = area.getBoundingClientRect();

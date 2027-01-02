@@ -34,7 +34,9 @@ const el2 = (tag, className, textContent) => {
 };
 
 const hexToRgb = (hex) => {
-  const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(String(hex).trim());
+  // A short hex (#f00, #f008) is its digits doubled.
+  const full = String(hex).trim().replace(/^#?([0-9a-f]{3,4})$/i, (_, short) => short.replace(/./g, '$&$&'));
+  const m = /^#?([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(full);
   if (!m) return null;
   const n = parseInt(m[1], 16);
   const alpha = m[2] ? parseInt(m[2], 16) / 255 : 1;
@@ -82,6 +84,11 @@ const readStore = (key) => {
   } catch {
     return [];
   }
+};
+
+/** A list kept in this browser; without storage it holds for this opening only. */
+const keep = (key, list) => {
+  try { localStorage.setItem(key, JSON.stringify(list)); } catch { /* blocked or full */ }
 };
 
 export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
@@ -173,6 +180,7 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   };
 
   area.addEventListener('pointerdown', (event) => {
+    if (event.button !== 0) return;
     event.preventDefault();
     area.setPointerCapture(event.pointerId);
     const apply = (ev) => {
@@ -291,7 +299,7 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
       del.setAttribute('aria-label', del.dataset.tip);
       del.addEventListener('click', (event) => {
         saved = saved.filter((c) => c !== hex);
-        localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+        keep(SAVED_KEY, saved);
         renderSaved();
         // Pressed with a key, the focus goes on to the colour that takes its place, or to the button that saves one.
         if (event.detail === 0) ((savedRow.children[at] ?? savedRow.lastChild)?.firstChild ?? addSaved).focus();
@@ -304,7 +312,7 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
     const color = currentColor();
     if (saved.includes(color)) return;
     saved = [color, ...saved].slice(0, 12);
-    localStorage.setItem(SAVED_KEY, JSON.stringify(saved));
+    keep(SAVED_KEY, saved);
     renderSaved();
   });
   renderSaved();
@@ -325,7 +333,7 @@ export function openColorPicker(anchor, { value = '#ffffff', onpick } = {}) {
   const saveRecent = () => {
     if (!lastPicked) return;
     const next = [lastPicked, ...readStore(RECENT_KEY).filter((c) => c !== lastPicked)].slice(0, 8);
-    localStorage.setItem(RECENT_KEY, JSON.stringify(next));
+    keep(RECENT_KEY, next);
   };
   const dismiss = () => {
     saveRecent();

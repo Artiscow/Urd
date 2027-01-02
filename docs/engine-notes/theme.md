@@ -14,6 +14,11 @@ A first visit follows prefers-color-scheme; an active choice made with
 the toggle (in the nav) is remembered in localStorage and wins on the
 next visit.
 
+## `let unkept`
+
+The toggle's choice where the browser does not keep it: blocked or full storage.
+The stored choice, or none, is then not what the page shows, so `readStoredMode` answers with this one, and a mode read again keeps what the visitor chose until the page is left.
+
 ## `activeTokens`
 
 Pure token selection for a mode: the main tokens, overridden group by
@@ -77,6 +82,13 @@ Modern path: the CSS carries light-dark(). Inject the draft's/site's
 tokens as a \<style> (so preview and live changes work), and let a
 stored choice override the OS via data-urd-theme. No inline
 --urd-color-\* (it would clobber light-dark()).
+
+## `followThemeMode`
+
+The page's mode is set at boot from the stored choice and the OS, and can change before the page is done booting, which the read as it starts to listen takes in, and under an open page in three ways:
+the OS goes from light to dark by itself, a page prerendered before the visitor pressed the toggle on the one before it is shown, and a page comes back from the back-forward cache after the toggle was pressed on another.
+Each reads both again (`rereadThemeMode`). With light-dark() the colours follow the OS in CSS alone; what is read is the `data-urd-theme` of the stored choice and the mode the toggle stands at, and the document's `urd-theme-mode` event has the nav draw the toggle anew.
+A choice made in another open window is not followed.
 
 ## `onlyColoursChanged`
 

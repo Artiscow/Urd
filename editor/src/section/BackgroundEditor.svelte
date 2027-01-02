@@ -124,6 +124,7 @@
 
   /* The focal-point drag on an image layer: dragging in a small preview box sets x and y (0 to 1) at once. */
   function startFocalDrag(event, bg, i, axes = 'xy') {
+    if (event.button !== 0) return;
     event.preventDefault();
     const pad = event.currentTarget;
     // Pointer capture keeps the drag on the pad until release, also across the preview iframe.

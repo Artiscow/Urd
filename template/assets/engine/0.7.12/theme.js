@@ -9,6 +9,12 @@ const MODE_KEY = 'urd-theme-mode';
 /** Current mode in this session (null before the first applyTheme). */
 let activeMode = null;
 
+/** A choice the browser would not keep, which holds while the page is open. */
+let unkept = null;
+
+/** Sent on the document when the mode is read again and has changed. */
+export const MODE_EVENT = 'urd-theme-mode';
+
 /**
  * Pure mode resolution: a stored choice wins, otherwise the OS preference.
  * @param {string|undefined} scheme theme.scheme ('light'/'dark', default light)
@@ -41,6 +47,7 @@ export function activeTokens(theme, mode) {
 
 function readStoredMode() {
   // localStorage may be disabled (private mode); then the OS preference is followed.
+  if (unkept) return unkept;
   try { return localStorage.getItem(MODE_KEY); } catch { return null; }
 }
 
@@ -207,7 +214,8 @@ export function themeMode() {
  */
 export function toggleThemeMode(theme) {
   activeMode = themeMode() === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem(MODE_KEY, activeMode); } catch { /* private mode */ }
+  unkept = null;
+  try { localStorage.setItem(MODE_KEY, activeMode); } catch { unkept = activeMode; }
   const root = document.documentElement;
   if (supportsLightDark()) {
     // color-scheme (via data-urd-theme) decides which side light-dark() picks.
@@ -216,6 +224,39 @@ export function toggleThemeMode(theme) {
     applyTokens(activeTokens(theme, activeMode), root);
   }
   return activeMode;
+}
+
+/**
+ * Reads the visitor's choice and the OS's preference again, draws the page in the mode they give, and says so on the document when it has changed.
+ * @param {{tokens: object, scheme?: string, alt?: object}} theme
+ */
+export function rereadThemeMode(theme) {
+  const stored = readStoredMode();
+  const chosen = stored === 'light' || stored === 'dark';
+  const mode = resolveThemeMode(theme.scheme, stored, window.matchMedia('(prefers-color-scheme: dark)').matches);
+  const root = document.documentElement;
+  if (supportsLightDark()) {
+    if (chosen) root.setAttribute('data-urd-theme', stored);
+    else root.removeAttribute('data-urd-theme');
+  } else if (mode !== activeMode) {
+    applyTokens(activeTokens(theme, mode), root);
+  }
+  if (mode === activeMode) return;
+  activeMode = mode;
+  document.dispatchEvent(new CustomEvent(MODE_EVENT));
+}
+
+/**
+ * Keeps an open page's mode with the OS, and with a choice made on another page while this one was prerendered or in the back-forward cache.
+ * @param {() => object} theme The theme as it stands when asked
+ */
+export function followThemeMode(theme) {
+  const reread = () => rereadThemeMode(theme());
+  window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', reread);
+  if (document.prerendering) document.addEventListener('prerenderingchange', reread, { once: true });
+  window.addEventListener('pageshow', (event) => { if (event.persisted) reread(); });
+  // What changed between the page's first colours and here.
+  reread();
 }
 
 /** Whether two pieces of the drafts' plain data are the same: a walk that stops at the first difference, never writing the data out as text. */

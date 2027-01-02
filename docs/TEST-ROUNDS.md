@@ -2,6 +2,24 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.132): the canvas's drags and keys, a phone design of its own, and the device's theme
+
+In the admin, on a page with several blocks:
+
+- [ ] Drag a block, and a set of two, and press Escape before you let go: they stand where they stood. The same when you turn a block, and when you drag one docked to the window
+- [ ] Scroll until a block that pins while scrolling is pinned, drag it and press Escape: it stands pinned where it was, also when you scroll on
+- [ ] In the phone view, drag a block pinned there and press Escape: it goes back
+- [ ] Press the right mouse button on a block and move the mouse: the block stays, and its menu opens
+- [ ] Select a block, press «Preview» and then Delete: the block is still there when you come back
+- [ ] Select two blocks, press a button in a panel, then Ctrl+D: both are copied
+- [ ] Move a block ten steps with the right arrow and ten with the left: it stands where it stood
+- [ ] Write `#f00` as a colour's code: the colour turns red
+
+On the page itself:
+
+- [ ] On a phone, a gallery with another design on the phone than on the desktop: every picture shows, and what stands under it is not covered
+- [ ] With a page open that you have chosen no theme on, change the device between light and dark: the page follows, and one press on the theme button changes it
+
 ### Test batch (0.7.0.129): a Google script gets what a form sends
 
 On a published site, with a Google Apps Script in a Google sheet that adds a row for each message, and `script.google.com` and `script.googleusercontent.com` in connect-src in `_headers`:

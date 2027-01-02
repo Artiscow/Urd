@@ -175,7 +175,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendClipboard(clipboard) {
       post({ type: 'urd-clipboard', clipboard });
     },
-    /** Ctrl+D with focus in the admin panels: duplicate the selected block in the preview. */
+    /** Ctrl+D with focus in the admin panels: duplicate what is selected in the preview. */
     sendDuplicate() {
       draftPost({ type: 'urd-duplicate' });
     },

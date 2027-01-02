@@ -124,6 +124,7 @@
 
   const putMark = (x, y, run) => emit({ icon: [clamp(x, 12, 88), clamp(y, 12, 88)] }, run);
   function markDown(e) {
+    if (e.button !== 0) return;
     e.stopPropagation();
     const run = `icon-${++press}`;
     follow(e, mark, (x, y) => putMark(x, y, run));
@@ -156,6 +157,7 @@
     emit({ points }, run);
   }
   function pointDown(e, i) {
+    if (e.button !== 0) return;
     sel = i;
     const mate = mirror ? partnerOf(shape.points, i) : -1;
     const run = `point-${i}-${++press}`;

@@ -1286,7 +1286,8 @@ export function placeBlock(block, root) {
     frame.x = Math.round(((100 - frame.w) / 2) * 100) / 100;
     post({ type: 'urd-add-block', sectionId: host.dataset.sectionId, block, fit: true });
   }
-  // The new block is selected at once: the redraw after urd-add-block reads selectedBlockId, and the editor follows urd-select-block.
+  // The new block is selected at once, in place of a set: the redraw after urd-add-block reads selectedBlockId, and the editor follows urd-select-block.
+  clearMulti();
   document.querySelectorAll('.urd-block.urd-selected').forEach((b) => b.classList.remove('urd-selected'));
   selectedBlockId = block.id;
   post({ type: 'urd-select-block', sectionId: host.dataset.sectionId, blockId: block.id });
@@ -3450,6 +3451,24 @@ function post(msg) {
   window.parent?.postMessage(msg, location.origin);
 }
 
+/** Escape ends the drag of `el` through `cancel` and reaches nothing under it, until the function given back is called or `el` has left the page. */
+function escapeEnds(el, cancel) {
+  // The keys reach this page alone while it has the focus, not the admin round it.
+  if (!document.hasFocus()) window.focus();
+  const onKey = (event) => {
+    if (!el.isConnected) {
+      document.removeEventListener('keydown', onKey, true);
+      return;
+    }
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    cancel();
+  };
+  document.addEventListener('keydown', onKey, true);
+  return () => document.removeEventListener('keydown', onKey, true);
+}
+
 // The editable texts typed in since they took the focus: their own undo is the browser's, which holds that typing.
 const typedIn = new WeakSet();
 const editableRoot = (node) => (node instanceof HTMLElement ? node.closest('[contenteditable]:not([contenteditable="false"])') : null);
@@ -3776,10 +3795,12 @@ window.addEventListener('keydown', (event) => {
   // An Escape that has closed something standing over the page closes nothing under it.
   if (event.key === 'Escape' && event.defaultPrevented) return;
   const ctrl = event.ctrlKey || event.metaKey;
+  // The Clean view is the published page: no key there changes, copies or moves a block out of sight.
+  const clean = document.body.classList.contains('urd-chrome-off');
 
   // Ctrl+V needs no selection: paste where the active section is.
   if (ctrl && !event.altKey && event.key.toLowerCase() === 'v') {
-    if (isMobile() || !clipboard) return;
+    if (isMobile() || clean || !clipboard) return;
     event.preventDefault();
     pasteClipboard();
     return;
@@ -3787,7 +3808,7 @@ window.addEventListener('keydown', (event) => {
 
   // A set is deleted without a single-block anchor, in the desktop view only, like the other structural shortcuts.
   if ((event.key === 'Delete' || event.key === 'Backspace') && multiIds.size > 1) {
-    if (isMobile()) return;
+    if (isMobile() || clean) return;
     event.preventDefault();
     deleteSelection();
     return;
@@ -3818,7 +3839,7 @@ window.addEventListener('keydown', (event) => {
 
   // "/" opens the + New block menu with its search focused, in the active section or the one under the pointer, landing the block at the pointer there.
   if (event.key === '/' && !ctrl && !event.altKey) {
-    if (isMobile() || document.body.classList.contains('urd-chrome-off')) return;
+    if (isMobile() || clean) return;
     const active = document.querySelector('.urd-section-active');
     const under = lastPointer
       ? document.elementFromPoint(lastPointer.x, lastPointer.y)?.closest?.('.urd-section') ?? null
@@ -3831,6 +3852,8 @@ window.addEventListener('keydown', (event) => {
     else openBlockMenuAt(host);
     return;
   }
+
+  if (clean) return;
 
   if (!selectedBlockId) {
     // Ctrl+C and Ctrl+X: a set left without a single block, else the section chosen as a section.
@@ -3913,7 +3936,7 @@ window.addEventListener('keydown', (event) => {
 
   // Grouping on the phone: Ctrl+G makes the set one stack, Ctrl+Shift+G takes apart the groups the set, or the selected block, stands in.
   if (ctrl && !event.altKey && String(event.key ?? '').toLowerCase() === 'g') {
-    if (!isMobile() || document.body.classList.contains('urd-chrome-off')) return;
+    if (!isMobile()) return;
     event.preventDefault();
     if (event.shiftKey) ungroupOnPhone(ctx.section, phoneSet);
     else groupOnPhone(ctx.section, phoneSet);
@@ -3946,7 +3969,7 @@ window.addEventListener('keydown', (event) => {
   const dirs = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
   const dir = dirs[event.key];
   if (!dir) return;
-  if ((target instanceof Element && target.closest('dialog, [role="dialog"]')) || document.body.classList.contains('urd-chrome-off')) return;
+  if (target instanceof Element && target.closest('dialog, [role="dialog"]')) return;
   if (isMobile()) {
     phoneArrow(event, ctx, el, dir);
     return;
@@ -3955,7 +3978,7 @@ window.addEventListener('keydown', (event) => {
 
   const stepPx = event.shiftKey ? 1 : ctx.grid.size;
   const pctPerPx = 100 / canvasOf(ctx.host).clientWidth;
-  const r1 = (v) => Math.round(v * 10) / 10;
+  const r2 = (v) => Math.round(v * 100) / 100;
 
   if (multiIds.size > 1) {
     // The whole set moves by one delta, clamped to the width; a burst of presses is one undo step, and the axis not moved is never written.
@@ -3964,11 +3987,11 @@ window.addEventListener('keydown', (event) => {
     suspendPush();
     // The frames are settled to their boxes first (settleFrames), so the keys move what the owner sees.
     const settle = settleFrames(ctx.host, ctx.section, parts.map((p) => p.ctx.block.id));
-    const d = dir[0] ? groupDelta(parts.map((p) => p.ctx.block.frames.desktop), r1(dir[0] * stepPx * pctPerPx), 0) : { dx: 0 };
+    const d = dir[0] ? groupDelta(parts.map((p) => p.ctx.block.frames.desktop), r2(dir[0] * stepPx * pctPerPx), 0) : { dx: 0 };
     postSettled(ctx.section, settle, parts.map((p) => p.ctx.block.id), 'multi-arrow');
     for (const [i, p] of parts.entries()) {
       const frame = { ...p.ctx.block.frames.desktop };
-      if (dir[0]) frame.x = r1(frame.x + d.dx);
+      if (dir[0]) frame.x = r2(frame.x + d.dx);
       if (dir[1]) frame.y = frame.y + dir[1] * stepPx;
       p.ctx.block.frames.desktop = frame;
       drawFrame(p.el, frame);
@@ -3984,7 +4007,7 @@ window.addEventListener('keydown', (event) => {
   suspendPush();
   const settle = settleFrames(ctx.host, ctx.section, [ctx.block.id]);
   const frame = { ...ctx.block.frames.desktop };
-  if (dir[0]) frame.x = clamp(r1(frame.x + dir[0] * stepPx * pctPerPx), 0, r1(100 - frame.w));
+  if (dir[0]) frame.x = clamp(r2(frame.x + dir[0] * stepPx * pctPerPx), 0, r2(100 - frame.w));
   if (dir[1]) frame.y = Math.max(yFloor(ctx.host), frame.y + dir[1] * stepPx);
   ctx.block.frames.desktop = frame;
   drawFrame(el, frame);
@@ -4307,6 +4330,7 @@ function startSelectionDrag(event) {
     apply((it) => ({ ...it, x: it.x + delta.dx, y: it.y + delta.dy }));
   };
   const finish = (commit) => {
+    unhearEscape();
     handle.removeEventListener('pointermove', move);
     handle.removeEventListener('pointerup', up);
     handle.removeEventListener('pointercancel', cancel);
@@ -4315,12 +4339,14 @@ function startSelectionDrag(event) {
       settle.undo();
       items = selectionItems();
     }
+    // Drawn back before the pinning measures the blocks anew.
+    if (!moved && settled) apply((it) => it);
     resumeSticky();
     resumePush();
     if (moved) {
       applySelectionMoves(items.map((it) => ({ id: it.id, x: r2(it.x + delta.dx), y: it.y + delta.dy })), settle);
     } else {
-      apply((it) => it);
+      updateMultiToolbar();
     }
   };
   const up = () => finish(true);
@@ -4328,6 +4354,7 @@ function startSelectionDrag(event) {
   handle.addEventListener('pointermove', move);
   handle.addEventListener('pointerup', up);
   handle.addEventListener('pointercancel', cancel);
+  const unhearEscape = escapeEnds(handle, cancel);
 }
 
 /** The phone view's bar above a set (set-bar.js), drawn once and shown while the set stands. */
@@ -4793,11 +4820,13 @@ export function deselectAll() {
   markActiveVisual(null);
 }
 
-/** Duplicates the selected block (the element menu's «Duplicate», Ctrl+D from the admin panels); in the phone view the copy stands on the phone only. */
+/** Duplicates the selected block or set (Ctrl+D from the admin panels), as the key does on the canvas. */
 export function duplicateSelected() {
-  if (!selectedBlockId) return;
+  if (!selectedBlockId || document.body.classList.contains('urd-chrome-off')) return;
   const ctx = document.querySelector(`.urd-block[data-block-id="${selectedBlockId}"]`)?._urdCtx;
-  if (ctx) duplicateBlock(ctx.section, ctx.block);
+  if (!ctx) return;
+  if (multiIds.size > 1) duplicateSelection(ctx);
+  else duplicateBlock(ctx.section, ctx.block);
 }
 
 /** The drop right after the line a block stands on in the phone view (phoneAfterLine), or null where it is not drawn there. */
@@ -4821,7 +4850,8 @@ function duplicateBlock(section, block) {
   };
   // In the phone view the copy stands on the phone only, right after the line its block stands on.
   post({ type: 'urd-add-block', sectionId: section.id, block: copy, ...phoneAdd(isMobile() ? phoneDropAfter(section, block.id) : null) });
-  // The duplicate becomes the selected block, which the re-render after urd-add-block selects, and the editor follows (urd-select-block).
+  // The duplicate becomes the selected block in place of a set, which the re-render after urd-add-block selects, and the editor follows (urd-select-block).
+  clearMulti();
   document.querySelectorAll('.urd-block.urd-selected').forEach((b) => b.classList.remove('urd-selected'));
   selectedBlockId = copy.id;
   post({ type: 'urd-select-block', sectionId: section.id, blockId: copy.id });
@@ -5141,6 +5171,7 @@ function enhanceBlock(el, block, section, grid, host) {
   if (!mobile) {
     const rotHandle = drawTurnHandle(el);
     rotHandle.addEventListener('pointerdown', (event) => {
+      if (event.button !== 0) return;
       event.preventDefault();
       event.stopPropagation();
       markActiveVisual(host);
@@ -5168,11 +5199,12 @@ function enhanceBlock(el, block, section, grid, host) {
         turn(to);
       };
       const letGo = () => {
+        unhearEscape();
         rotHandle.removeEventListener('pointermove', onMove);
         rotHandle.removeEventListener('pointerup', onUp);
         rotHandle.removeEventListener('pointercancel', onCancel);
       };
-      // A drag the browser breaks off turns the block back and posts nothing.
+      // Escape, or a drag the browser breaks off, turns the block back and posts nothing.
       const onCancel = () => {
         letGo();
         turn(orig);
@@ -5187,6 +5219,7 @@ function enhanceBlock(el, block, section, grid, host) {
       rotHandle.addEventListener('pointermove', onMove);
       rotHandle.addEventListener('pointerup', onUp);
       rotHandle.addEventListener('pointercancel', onCancel);
+      const unhearEscape = escapeEnds(el, onCancel);
     });
   }
 
@@ -5797,7 +5830,7 @@ function enhanceBlock(el, block, section, grid, host) {
       document.removeEventListener('pointermove', onMove, true);
       document.removeEventListener('pointerup', onUp, true);
       document.removeEventListener('pointercancel', cancel, true);
-      document.removeEventListener('keydown', onEscape, true);
+      unhearEscape();
       marks?.remove();
       guides?.done();
       band?.remove();
@@ -5810,12 +5843,6 @@ function enhanceBlock(el, block, section, grid, host) {
       if (other(ev)) return;
       finish();
       if (started) post({ type: 'urd-redraw-section', sectionId: section.id });
-    };
-    const onEscape = (ev) => {
-      if (ev.key !== 'Escape') return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      cancel();
     };
     /** Pins the block and its set where they were let go over the room, read on the grid without them, the room keeping the section's height; one undo step. */
     const pinWhereDropped = () => {
@@ -5851,7 +5878,7 @@ function enhanceBlock(el, block, section, grid, host) {
     document.addEventListener('pointermove', onMove, true);
     document.addEventListener('pointerup', onUp, true);
     document.addEventListener('pointercancel', cancel, true);
-    document.addEventListener('keydown', onEscape, true);
+    const unhearEscape = escapeEnds(el, () => cancel());
   }
 
   /**
@@ -6005,7 +6032,7 @@ function enhanceBlock(el, block, section, grid, host) {
       handle.removeEventListener('pointermove', onMove);
       handle.removeEventListener('pointerup', onUp);
       handle.removeEventListener('pointercancel', cancel);
-      document.removeEventListener('keydown', onEscape, true);
+      unhearEscape();
       marks.remove();
       stopMark?.remove();
       showTooNarrow([]);
@@ -6016,12 +6043,6 @@ function enhanceBlock(el, block, section, grid, host) {
       view.show(null);
       finish();
     };
-    const onEscape = (ev) => {
-      if (ev.key !== 'Escape') return;
-      ev.preventDefault();
-      ev.stopPropagation();
-      cancel();
-    };
     const onUp = () => {
       const change = sizeChange();
       if (!change) view.show(null);
@@ -6031,7 +6052,7 @@ function enhanceBlock(el, block, section, grid, host) {
     handle.addEventListener('pointermove', onMove);
     handle.addEventListener('pointerup', onUp);
     handle.addEventListener('pointercancel', cancel);
-    document.addEventListener('keydown', onEscape, true);
+    const unhearEscape = escapeEnds(el, () => cancel());
   }
 
   /**
@@ -6369,6 +6390,7 @@ function enhanceBlock(el, block, section, grid, host) {
     };
 
     const finish = () => {
+      unhearEscape();
       document.removeEventListener('pointermove', onMove, true);
       document.removeEventListener('pointerup', onUp, true);
       document.removeEventListener('pointercancel', cancel, true);
@@ -6379,7 +6401,7 @@ function enhanceBlock(el, block, section, grid, host) {
       guides?.done();
       if (flowHeld) Object.assign(flowEl.style, flowHeld);
     };
-    // A cancelled drag draws the section again, which puts the block back in its place.
+    // A cancelled drag, or Escape in the middle of it, draws the section again, which puts the block back in its place.
     const cancel = (ev) => {
       if (other(ev)) return;
       finish();
@@ -6439,6 +6461,7 @@ function enhanceBlock(el, block, section, grid, host) {
     document.addEventListener('pointermove', onMove, true);
     document.addEventListener('pointerup', onUp, true);
     document.addEventListener('pointercancel', cancel, true);
+    const unhearEscape = escapeEnds(el, () => cancel());
   }
 
   /**
@@ -6484,6 +6507,8 @@ function enhanceBlock(el, block, section, grid, host) {
         // Grabbing ⠿/resize on a set member must not collapse the set.
         selectBlock(el, { keepMulti: multiIds.has(block.id) });
       }
+      // The main button alone drags: a right press opens the block's menu.
+      if (event.button !== 0) return;
       handle.setPointerCapture(event.pointerId);
 
       // A screen-docked block drags its docking, not its frame: it follows the pointer as fixed, and the release picks the nearest of nine anchors (nearestDock).
@@ -6506,6 +6531,7 @@ function enhanceBlock(el, block, section, grid, host) {
           el.style.top = `${orig.top + (ev.clientY - start.y)}px`;
         };
         const finishDock = (commit) => {
+          unhearEscape();
           handle.removeEventListener('pointermove', onDockMove);
           handle.removeEventListener('pointerup', onDockUp);
           handle.removeEventListener('pointercancel', onDockCancel);
@@ -6539,6 +6565,7 @@ function enhanceBlock(el, block, section, grid, host) {
         handle.addEventListener('pointermove', onDockMove);
         handle.addEventListener('pointerup', onDockUp);
         handle.addEventListener('pointercancel', onDockCancel);
+        const unhearEscape = escapeEnds(el, onDockCancel);
         return;
       }
 
@@ -6826,13 +6853,13 @@ function enhanceBlock(el, block, section, grid, host) {
         pushPreview(host, frames, grown, kind === 'move' ? undefined : new Set());
       };
 
-      // An aborted drag (the browser takes the pointer, or the element is swapped out) cleans up and resumes the pinning.
+      // Escape, or a drag the browser takes away, puts the blocks back, draws the push from the section as it is, and posts nothing, so no undo step is left.
       const onCancel = () => {
+        unhearEscape();
         stopEdgeScroll();
         handle.removeEventListener('pointermove', onMove);
         handle.removeEventListener('pointerup', onUp);
         handle.removeEventListener('pointercancel', onCancel);
-        document.removeEventListener('keydown', onEscape, true);
         for (const o of overlays) o.remove();
         marks.done();
         markedTarget?.classList.remove('urd-drop-target');
@@ -6840,27 +6867,22 @@ function enhanceBlock(el, block, section, grid, host) {
         readout?.remove();
         showTooNarrow([]);
         settle?.undo();
+        // Drawn back before the pinning measures the blocks anew; a press that moved nothing has nothing to draw.
+        if (started) {
+          drawFrame(el, block.frames[frameKey] ?? orig);
+          for (const g of groupParts) drawFrame(g.el, g.block.frames.desktop);
+          pushPreview(host, new Map());
+        }
         dropSticky();
-      };
-
-      // Escape puts the blocks back, draws the push from the section as it is, and posts nothing, so no undo step is left.
-      const onEscape = (event) => {
-        if (event.key !== 'Escape') return;
-        event.preventDefault();
-        event.stopPropagation();
-        onCancel();
-        drawFrame(el, block.frames[frameKey] ?? orig);
-        for (const g of groupParts) drawFrame(g.el, g.block.frames.desktop);
-        pushPreview(host, new Map());
         if (groupParts.length) updateMultiToolbar();
       };
 
       const onUp = () => {
+        unhearEscape();
         stopEdgeScroll();
         handle.removeEventListener('pointermove', onMove);
         handle.removeEventListener('pointerup', onUp);
         handle.removeEventListener('pointercancel', onCancel);
-        document.removeEventListener('keydown', onEscape, true);
         for (const o of overlays) o.remove();
         marks.done();
         markedTarget?.classList.remove('urd-drop-target');
@@ -6936,7 +6958,7 @@ function enhanceBlock(el, block, section, grid, host) {
       handle.addEventListener('pointermove', onMove);
       handle.addEventListener('pointerup', onUp);
       handle.addEventListener('pointercancel', onCancel);
-      document.addEventListener('keydown', onEscape, true);
+      const unhearEscape = escapeEnds(el, onCancel);
     });
   }
 }

@@ -401,6 +401,12 @@ Its content's height, or at least its own height on the phone, the content growi
 A fixed height, the span holding the block, its room above it and the gap under it (margin-bottom, `--urd-mobile-gap` in base.css).
 The span holds the standard gap at most: a larger gap grows the row tracks, as a text block's margin does, so a block placed by hand below keeps its distance and no flowing block jumps past it.
 
+## `redrawnPlacementCss`
+
+`mobilePlacementToCss` names only what a placement sets, which is enough for a block drawn once.
+A gallery's ribbon stands at its frame's height and its other designs at their pictures', so a block drawn in its other design has the height and the rows of the one before taken away; left behind, a grid would stand in the ribbon's box and lie over what follows.
+A block placed by hand has its rows in either design, and a height the draw gave it for its slot (`renderSection`) stays.
+
 ## `anchorTargets`
 
 The spots of a section a link can land on, beyond the section's own id: the section's name, each drawn block's name, and the ids and names of the blocks hidden on the screen (on a phone those hidden there, on the desktop those shown on phones only), which land on the section's top instead.
@@ -556,7 +562,7 @@ The blocks drawn in a phone design or watched for one, each with what it is draw
 ## `redrawForWidth`
 
 A watched block drawn again when its width has crossed the line.
-In the editor's preview the editor is asked for the section (urd-redraw-section), since what the owner has typed since the section was drawn lives in the editor's draft; on the published page the block's content is made anew in the other design, its layout marks follow it, the editing handles are kept, and the content push is told of the new content.
+In the editor's preview the editor is asked for the section (urd-redraw-section), since what the owner has typed since the section was drawn lives in the editor's draft; on the published page the block's content is made anew in the other design, its layout marks and its height in the row grid follow it (`redrawnPlacementCss`), the editing handles are kept, and the content push is told of the new content.
 
 ## `renderCardAnimations`
 

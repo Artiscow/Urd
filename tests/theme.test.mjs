@@ -334,3 +334,57 @@ test('theme-init.js reads the light or dark choice under the key theme.js stores
   assert.deepEqual(early.log.read, [key], 'theme-init.js reads the same key');
   assert.equal(html.attrs['data-urd-theme'], 'dark', 'and sets the stored choice on the page');
 });
+
+test('an open page follows the device and a choice made on another page, and says when the mode has changed', async () => {
+  const { applyTheme, followThemeMode, toggleThemeMode, themeMode, MODE_EVENT } = await engineImport('theme.js');
+  const attrs = {};
+  const root = { setAttribute: (k, v) => { attrs[k] = v; }, removeAttribute: (k) => { delete attrs[k]; }, style: { setProperty() {}, removeProperty() {} } };
+  const doc = Object.assign(new EventTarget(), { documentElement: root, prerendering: true, getElementById: () => ({}) });
+  const device = Object.assign(new EventTarget(), { matches: false });
+  const win = Object.assign(new EventTarget(), { matchMedia: () => device, CSS: { supports: () => true } });
+  let stored = null;
+  let full = false;
+  const store = { getItem: () => stored, setItem: (k, v) => { if (full) throw new Error('QuotaExceededError'); stored = v; } };
+  const names = { localStorage: store, document: doc, window: win };
+  const kept = Object.keys(names).map((name) => [name, Object.getOwnPropertyDescriptor(globalThis, name)]);
+  try {
+    for (const [name, value] of Object.entries(names)) Object.defineProperty(globalThis, name, { configurable: true, value });
+    let said = 0;
+    doc.addEventListener(MODE_EVENT, () => { said += 1; });
+    const theme = { tokens: {} };
+    applyTheme(theme, root);
+    stored = 'dark';
+    followThemeMode(() => theme);
+    assert.deepEqual([themeMode(), attrs['data-urd-theme'], said], ['dark', 'dark', 1], 'chosen while this page was booting');
+    stored = null;
+    device.dispatchEvent(new Event('change'));
+    said = 0;
+    device.matches = true;
+    device.dispatchEvent(new Event('change'));
+    assert.deepEqual([themeMode(), attrs['data-urd-theme'], said], ['dark', undefined, 1], 'the device went dark');
+    stored = 'light';
+    doc.dispatchEvent(new Event('prerenderingchange'));
+    assert.deepEqual([themeMode(), attrs['data-urd-theme'], said], ['light', 'light', 2], 'chosen on the page before, while this one was prerendered');
+    stored = 'dark';
+    win.dispatchEvent(new Event('pageshow'));
+    assert.equal(themeMode(), 'light', 'a page shown for the first time is not read again');
+    win.dispatchEvent(Object.assign(new Event('pageshow'), { persisted: true }));
+    assert.deepEqual([themeMode(), attrs['data-urd-theme'], said], ['dark', 'dark', 3], 'chosen elsewhere, and come back to');
+    full = true;
+    toggleThemeMode(theme);
+    device.dispatchEvent(new Event('change'));
+    assert.deepEqual([themeMode(), attrs['data-urd-theme']], ['light', 'light'], 'a choice the browser did not keep holds while the page is open');
+    full = false;
+    toggleThemeMode(theme);
+    toggleThemeMode(theme);
+    assert.equal(stored, 'light');
+  } finally {
+    for (const [name, descriptor] of kept) {
+      if (descriptor) Object.defineProperty(globalThis, name, descriptor);
+      else delete globalThis[name];
+    }
+  }
+  const nav = readFileSync(new URL('nav.js', ENGINE_DIR), 'utf8');
+  assert.match(nav, /document\.addEventListener\(MODE_EVENT, paintToggle, \{ signal \}\);/, 'the nav draws its button again');
+  assert.match(readFileSync(new URL('urd.js', ENGINE_DIR), 'utf8'), /followThemeMode\(\(\) => state\.site\.theme\);/, 'and every page follows');
+});

@@ -75,19 +75,22 @@ test('the side menu\'s edge goes back to where it was, and only a lifted pointer
 });
 
 test('a block being turned goes back to its angle, and only a lifted pointer tells the turn', () => {
-  for (const [last, turned, told] of [['pointercancel', '', []], ['pointerup', 'rotate(90deg)', [90]]]) {
+  for (const [last, turned, told] of [['pointercancel', '', []], ['Escape', '', []], ['pointerup', 'rotate(90deg)', [90]]]) {
     const rotHandle = pressed();
+    let escape = null;
     const posted = [];
     const style = { transform: '', setProperty() {} };
     run({
       rotHandle, el: { style, getBoundingClientRect: () => ({ left: 0, top: 0, width: 60, height: 60 }) }, block: { id: 'b', frames: { desktop: { x: 0 } } }, host: {}, section: {}, multiIds: new Set(),
       markActiveVisual() {}, selectBlock() {}, placeToolbar() {}, post: (msg) => posted.push(msg), window: {}, location: {},
+      escapeEnds: (el, cancel) => { escape = cancel; return () => { escape = null; }; },
     }, pressOn(engine('preview-edit.js'), 'rotHandle'));
     // From straight left of the middle to straight above it, and then on.
     rotHandle.send('pointerdown', 0, { clientY: 30 });
     rotHandle.send('pointermove', 30);
     assert.equal(style.transform, 'rotate(90deg)');
-    rotHandle.send(last, 30);
+    if (last === 'Escape') escape(); else rotHandle.send(last, 30);
+    assert.equal(escape, null, `${last}: Escape is let go of`);
     rotHandle.send('pointermove', 60, { clientY: 30 });
     assert.equal(style.transform, turned, last);
     assert.equal(rotHandle.held, 0, `${last}: no listener is left`);

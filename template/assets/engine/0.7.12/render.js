@@ -881,6 +881,18 @@ export function mobilePlacementToCss(placement, desktop, opts = {}) {
 }
 
 /**
+ * The placement written over the one a block's other design had: a flowing block loses the height it does not set, one placed by hand keeps its rows.
+ * @param {object|null} placement
+ * @param {object} desktop
+ * @param {object} [opts] As mobilePlacementToCss
+ * @returns {object} Style map for Object.assign(el.style, ...)
+ */
+export function redrawnPlacementCss(placement, desktop, opts) {
+  const css = mobilePlacementToCss(placement, desktop, opts);
+  return Number.isFinite(placement?.row) ? css : { height: '', minHeight: '', aspectRatio: '', gridRow: '', ...css };
+}
+
+/**
  * Renders a whole page into root.
  * Each section gets its own <section> element, so renderSection can rerender a single section alone later.
  * @param {object} page Page file (content/pages/*.json), already parsed
@@ -1077,7 +1089,7 @@ export function renderSection(section, site, host, opts = {}) {
       if (phoneHeight(placement)) el.dataset.urdPhoneH = '1';
       const place = (autoGrow) => {
         // The desktop frame with its height at the phone's own size, where the block has one.
-        Object.assign(el.style, mobilePlacementToCss(placement, phoneFrame(block), { ...placing, autoGrow }));
+        Object.assign(el.style, redrawnPlacementCss(placement, phoneFrame(block), { ...placing, autoGrow }));
         if (cells && sticks) Object.assign(el.style, phoneCellCss(cells));
       };
       place(autoGrows(block, Urd.blocks.get(block.type)));
@@ -1321,7 +1333,7 @@ function redrawForWidth(el) {
     const canvas = el.closest('.urd-canvas');
     // The place the row grid gave the block: a stack's other blocks stand in its first block's cells.
     const placement = el._urdPhonePlace ?? state.block.frames.mobile;
-    const css = mobilePlacementToCss(placement, state.block.frames.desktop, {
+    const css = redrawnPlacementCss(placement, phoneFrame(state.block), {
       autoGrow: autoGrows(drawn, state.def), gap: mobileGapOf(state.ctx.section, state.ctx.site),
       byWidth: FIT_BY_WIDTH.has(state.block.type), designWidth: canvas?._urdDesignW,
     });

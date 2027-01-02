@@ -6,6 +6,24 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.132 - Bug Fixes: Escape, the right button and the keys on the canvas, blocks with a phone design of their own, and a page that follows the device's theme - 2 January 2027
+
+- With a page open while the device went from light to dark, the button for light and dark still offered the theme the page had, so the first press did nothing. The button and the page follow the device until the visitor chooses (`followThemeMode` in `theme.js`).
+- A block with a design of its own on the phone kept its desktop height there, so a gallery stood in a box far too low and the text under it lay over its pictures. It gets the height its design needs (`redrawnPlacementCss` in `render.js`).
+- Escape did not break off a drag of several blocks, a turn, a drag of a docked block or one of a block pinned on the phone. Each goes back to where it was (`escapeEnds` in `preview-edit.js`).
+- The right and the middle mouse button dragged, sized and turned blocks, and dragged the side menu's edge, the colour pickers' square, a background picture's focus point and a shape's points. Only the main button does.
+- In the Clean view, Delete took away a block whose selection could not be seen, and other keys changed it. The canvas's keys rest there.
+- Ctrl+D from a panel copied one block of a selected set, and the set stayed selected beside a new block, so Delete took both. The whole set is copied, and a new block stands selected alone.
+- Steps with the arrow keys were rounded so that as many steps back did not lead to the same place. They do.
+- In a browser with its storage full or blocked, saving a colour in the colour picker plugins use stopped with an error. The colour holds while the picker is open (`color-picker.js`).
+- A short colour code such as `#f00` was not taken in the colour pickers. It is.
+- The independent review before the commit found these:
+  - A block pinned on scroll or docked to the window stood in the wrong place after Escape, moved alone, in a set or sized. It is drawn back before the pinning measures it (`startSelectionDrag` and `onCancel` in `preview-edit.js`).
+  - With the focus in a panel, Escape did not reach a set dragged by its bar. The canvas takes the focus as a drag begins.
+  - A section drawn anew during a drag could leave the next Escape doing nothing. It reaches what it should.
+  - A theme chosen while the next page was still loading was not followed there. It is.
+  - ARCHITECTURE said that Ctrl+D from a panel copies one block. It says the set too.
+
 ### 0.7.0.131 - The plan for what those who contribute may change, and how news reaches readers by email - 2 January 2027
 
 - Three ideas in BACKLOG waited to be weighed before the parts they touch are built. Each has its answer, with the reason under «Weighed» in [the record of 0.7.43](backlog/0.7.43-admin-redesign.md#weighed).
