@@ -975,7 +975,7 @@
   }
 
   .emenu-only[data-only-kind='fold'] .emenu-col > details.fold > summary,
-  .emenu-only[data-only-kind='fold'] .emenu-col > .added > .group-head,
+  .emenu-only[data-only-kind='fold'] .emenu-col > :is(.added, .flat-group) > .group-head,
   .emenu-only[data-only-kind='look'] .look-choice > .group-head {
     display: none;
   }

@@ -467,7 +467,6 @@ export default {
     'group.shape': 'Form (hörn)',
     'group.showOnPages': 'Visa på sidor',
     'group.submenu': 'Undermeny',
-    'group.typography': 'Typografi',
     'hint.blocks.intro': 'Nya block läggs mitt i synfältet, i senast klickade sektion.',
     'hint.splitColumn': 'När en kolumn har många länkar delas den i två underkolumner - här väljer du om rubriken står till vänster eller centrerad över paret',
     'hint.collections.empty': 'Inga poster ännu.',

@@ -343,7 +343,7 @@ test('the canvas: in the phone and the tablet layout the bars are drawn at a fin
 
 test('the canvas: in the phone layout a pressed block\'s bar is its name, «Design» and «More», every part 44 px, and no other bar shows', () => {
   const bar = readFileSync(new URL('block-bar.js', ENGINE_DIR), 'utf8');
-  assert.match(bar, /if \(phoneLayout\(\) \|\| \(phone && touchLayout\(\)\)\) return drawPhoneBar\(block, act\);/, 'on the phone\'s page in the tablet layout too');
+  assert.match(bar, /if \(phoneLayout\(\) \|\| \(phone && touchLayout\(\)\)\) return drawPhoneBar\(el, block, act\);/, 'on the phone\'s page in the tablet layout too');
   const drawn = bar.slice(bar.indexOf('function drawPhoneBar'), bar.indexOf('\n}\n', bar.indexOf('function drawPhoneBar')));
   assert.deepEqual([...drawn.matchAll(/act\.(\w+)/g)].map((m) => m[1]), ['up', 'look', 'menu']);
   assert.match(drawn, /grip: null/);

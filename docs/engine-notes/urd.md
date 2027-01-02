@@ -175,10 +175,6 @@ The values are set as separate variables; ONLY the editor chrome reads
 them (preview.css, base.css, the help card in hint.js and the menus in
 dropdown.js), never the page's own content.
 
-## `enablePreview › handle › const field`
-
-A style for the whole text from the text's menu: the field takes focus, which brings the text toolbar, and the style is handed to the toolbar as an event on the field (preview-edit.js).
-
 ## `enablePreview › handle › const needed`
 
 The editor flagged a section for the phone's review, or cleared it: marked live, and kept in the page the preview holds, so the section drawn again (a switch of view) keeps its mark.

@@ -529,14 +529,9 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-open-block-config' && msg.blockId) {
       // The plugin block's settings open from Properties: click the hidden config toggle in the block.
       root.querySelector(`[data-block-id="${msg.blockId}"] .urd-cfg-toggle`)?.click();
-    } else if (msg?.type === 'urd-text-style' && msg.blockId) {
-      // A style for the whole text from the text's menu: the field takes focus, which brings the text toolbar, and gets the style as an `urd-text-style` event.
-      const field = root.querySelector(`[data-block-id="${CSS.escape(msg.blockId)}"] .urd-text[contenteditable="true"]`);
-      if (field) {
-        field.scrollIntoView({ block: 'center', behavior: 'instant' });
-        field.focus({ preventScroll: true });
-        if (msg.style && typeof msg.style === 'object') field.dispatchEvent(new CustomEvent('urd-text-style', { detail: msg.style, bubbles: true }));
-      }
+    } else if (msg?.type === 'urd-ask-looks' && typeof msg.blockId === 'string') {
+      // The settings of a whole text: how the site draws each level in it, measured here and answered with `urd-text-looks`.
+      window.UrdPreviewEdit?.tellLooks?.(msg.blockId);
     } else if (msg?.type === 'urd-attention' && msg.sectionId) {
       // A section flagged for the phone's review, or cleared: marked live and in the page the preview holds, so a redraw keeps the mark.
       const needed = msg.needed !== false;

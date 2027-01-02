@@ -380,7 +380,6 @@ export default {
     'group.shape': 'Hápmi (čiegat)',
     'group.showOnPages': 'Čájet siidduin',
     'group.submenu': 'Vuollefállu',
-    'group.typography': 'Typografiija',
     'hint.blocks.intro': 'Ođđa blohkat biddjojuvvojit oidnosaji gaskii, maŋimuš coahkkaluvvon sekšuvdnii.',
     'hint.splitColumn': 'Go ceakkoraidddus leat ollu liŋkkat, dat juhkkojuvvo guovtti vuolleraidui - dás válljet bajilčállaga gurut beallái dahje gasku bára badjel',
     'hint.collections.empty': 'Eai leat vel oasit.',

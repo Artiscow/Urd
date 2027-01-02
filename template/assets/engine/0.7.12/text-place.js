@@ -86,10 +86,10 @@ export function putRule(field, line) {
 }
 
 /**
- * How the site draws each level in a text: its face, size, weight and letters, measured on a hidden copy beside the text.
+ * How the site draws each level in a text: its face, size, weight and letters, line height and letter spacing, measured on a hidden copy beside the text.
  * @param {HTMLElement} field
  * @param {string[]} levels
- * @returns {Record<string, {font: string, size: number, weight: string, style: string, caps: string, transform: string}>}
+ * @returns {Record<string, {font: string, size: number, weight: string, style: string, caps: string, transform: string, line: number|null, tracking: number}>}
  */
 export function levelLooks(field, levels) {
   const copy = field.cloneNode(false);
@@ -102,7 +102,12 @@ export function levelLooks(field, levels) {
   const out = {};
   levels.forEach((level, i) => {
     const s = getComputedStyle(copy.children[i]);
-    out[level] = { font: s.fontFamily, size: Number.parseFloat(s.fontSize) || 16, weight: s.fontWeight, style: s.fontStyle, caps: s.fontVariantCaps, transform: s.textTransform };
+    const size = Number.parseFloat(s.fontSize) || 16;
+    const line = Number.parseFloat(s.lineHeight);
+    out[level] = {
+      font: s.fontFamily, size, weight: s.fontWeight, style: s.fontStyle, caps: s.fontVariantCaps, transform: s.textTransform,
+      line: Number.isFinite(line) ? Math.round(line / size * 100) / 100 : null, tracking: Math.round((Number.parseFloat(s.letterSpacing) || 0) * 10) / 10,
+    };
   });
   copy.remove();
   return out;

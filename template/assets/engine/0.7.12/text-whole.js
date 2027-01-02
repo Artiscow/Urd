@@ -1,9 +1,35 @@
 /**
- * A font or a size for a whole text, written on each leaf paragraph and list item and taken off the runs inside, in the preview or the editor.
+ * A rich text's lines and runs: the elements that are its lines, the words in them, and a style taken off the elements inside or round the words.
  */
 
 /** The block elements of a text: paragraphs, headings, list items, quotes and divisions. */
 export const TEXT_BLOCKS = 'p,h1,h2,h3,h4,h5,h6,li,blockquote,div';
+
+/** What a text's words stand in: its text nodes with words in them, or for a text with none its innermost lines. */
+export function textRuns(root) {
+  const runs = [];
+  const walker = root.ownerDocument.createTreeWalker(root, 4);
+  while (walker.nextNode()) if (walker.currentNode.data.trim()) runs.push(walker.currentNode);
+  return runs.length ? runs : [...root.querySelectorAll(TEXT_BLOCKS)].filter((el) => !el.querySelector(TEXT_BLOCKS));
+}
+
+/** The line a run stands in, null for words on no line of their own. */
+export function lineOfRun(run, root) {
+  const line = (run.nodeType === 1 ? run : run.parentElement)?.closest(TEXT_BLOCKS);
+  return line && line !== root && root.contains(line) ? line : null;
+}
+
+/** The heading a run stands in, null outside one. */
+export function headingOf(run, root) {
+  const heading = (run.nodeType === 1 ? run : run.parentElement)?.closest('h1,h2,h3,h4,h5,h6');
+  return heading && heading !== root && root.contains(heading) ? heading : null;
+}
+
+/** Whether every line of a text is a heading, which the admin then calls a heading. */
+export function allHeadings(root) {
+  const runs = textRuns(root);
+  return runs.length > 0 && runs.every((run) => headingOf(run, root));
+}
 
 /** Lifts an element's children into its place and removes it. */
 export function unwrap(el) {
@@ -51,34 +77,4 @@ export function liftStyle(node, prop, root) {
     if (el.getAttribute('style') === '') el.removeAttribute('style');
     if (el.tagName === 'SPAN' && !el.attributes.length) unwrap(el);
   }
-}
-
-/**
- * Writes `style` ({ fontFamily?, fontSize? }) on the leaf paragraphs and list items, wrapping loose top-level words first; a non-string value clears it.
- */
-export function applyWholeStyle(field, style) {
-  const loose = [...field.childNodes].filter((n) => (n.nodeType === 3 ? n.textContent.trim() !== '' : n.nodeType === 1 && !n.matches(TEXT_BLOCKS) && !n.querySelector(TEXT_BLOCKS)));
-  if (loose.length) {
-    const p = field.ownerDocument.createElement('p');
-    field.insertBefore(p, loose[0]);
-    p.append(...loose);
-  }
-  const all = [...field.querySelectorAll(TEXT_BLOCKS)];
-  const paragraphs = all.filter((el) => !all.some((o) => o !== el && el.contains(o)));
-  for (const prop of ['fontFamily', 'fontSize']) {
-    if (!(prop in style)) continue;
-    const value = typeof style[prop] === 'string' ? style[prop] : '';
-    for (const el of paragraphs) {
-      el.style[prop] = value;
-      if (el.getAttribute('style') === '') el.removeAttribute('style');
-      stripDescendantProp(el, prop);
-    }
-  }
-}
-
-/** The same on a text's HTML, parsed in a document of its own, which runs and loads nothing; the text comes back as HTML. */
-export function wholeStyleHtml(html, style) {
-  const doc = new DOMParser().parseFromString(html, 'text/html');
-  applyWholeStyle(doc.body, style);
-  return doc.body.innerHTML;
 }

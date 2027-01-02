@@ -36,6 +36,8 @@ menuState.shortcutsPref = 'pinned';
 menuState.capAddPref = 'head';
 const { NO_CHOICE } = await import('../editor/src/lib/quick-row.js');
 const { folds } = await import('../editor/src/lib/folds.svelte.js');
+// The rows a text's group folds away behind «+ 4 more» are drawn, so every test reads them too.
+folds.set('extra', 'whole-text', true);
 const { DESIGN_BLOCK_TYPES } = await engineImport('block-designs.js');
 
 const noop = () => {};
@@ -370,8 +372,7 @@ const SETTING_AREA = {
   'canvas.bar.editImage': 0,
   'ui.quotePortraitEdit': 0,
   'ui.editCover': 0,
-  'lbl.wholeFont': 1,
-  'lbl.wholeSize': 1,
+  'lbl.levelSize': 1,
 };
 
 test('the lightbox, «Ask before loading» and the image editor stand in Content, and the fonts in Design, on every block that has them', () => {

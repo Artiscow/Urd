@@ -17,7 +17,7 @@ import { canvasBarState } from './canvas-bar.svelte.js';
 import { selectionSettings } from './selection-settings.svelte.js';
 import { ta } from '$engine/i18n.js';
 import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneSized, forcesReadable } from '$engine/push-model.js';
-import { wholeStyleHtml } from '$engine/text-whole.js';
+import { wholeHtml } from '../lib/whole-text.js';
 import { phoneOrderOf, phoneSetupOf, stackOrder } from '$engine/phone-order.js';
 import { flowing, phoneStackOf } from '$engine/phone-moves.js';
 import { createPhoneFit } from '../lib/phone-fit.js';
@@ -249,6 +249,8 @@ function syncSelectedBlock() {
     // Whether the block's type can have words of the phone's own, and whether it has some (ADR-0033).
     phoneWordsAble: Boolean(PHONE_WORDS[block.type]),
     phoneWords: Object.keys(phoneWordsOf(block.type, block.phoneProps)).length > 0,
+    // A text's own words on the phone, or null where it has the desktop's.
+    phoneHtml: typeof block.phoneProps?.html === 'string' ? block.phoneProps.html : null,
     entranceMobile: block.entranceMobile !== false,
     anchor: typeof block.anchor === 'string' ? block.anchor : '',
     fit: block.fit === 'shrink' || block.fit === 'both' ? block.fit : undefined,
@@ -825,31 +827,13 @@ function openImageEditor() {
   blockMenu = null;
 }
 
-/** A font or a size for the whole text of the block, applied by the preview's text toolbar (`{fontFamily}` or `{fontSize}`, null takes the theme's). */
-function setTextStyle(style) {
-  // In the phone view the style goes into the desktop's words and the phone's alike, an undo step of its own.
-  if (previewState.viewMode === 'mobile') {
-    const key = `edit:${selectedBlock.blockId}`;
-    historyState.asOwnStep(() => mutateBlock(key, (b) => {
-      b.props.html = wholeStyleHtml(b.props.html ?? '', style);
-      if (typeof b.phoneProps?.html === 'string') b.phoneProps.html = wholeStyleHtml(b.phoneProps.html, style);
-    }));
-    return;
-  }
-  // The preview writes the style into the text and hands it back as the text's edit, which writes it into the phone's words too.
-  historyState.ownStepNext(`edit:${selectedBlock.blockId}`);
-  wholeStyleNext.set(selectedBlock.blockId, style);
-  previewState.bridge?.sendTextStyle(selectedBlock.blockId, style);
-}
-
-/** The whole text's font or size the desktop view asked the preview for, by block, until the preview's edit comes back with it (handleEdit). */
-const wholeStyleNext = new Map();
-
-/** The whole text's style asked for on a block, taken once; handleEdit writes it into the phone's words in the same step (ADR-0033). */
-function takeWholeStyle(blockId) {
-  const style = wholeStyleNext.get(blockId) ?? null;
-  wholeStyleNext.delete(blockId);
-  return style;
+/** A level or a style for every line of the block's text (lib/whole-text.js), in the desktop's words and the phone's own alike (ADR-0033); null takes the site's. */
+function setWholeText(style, props = {}) {
+  mutateBlock(`edit:${selectedBlock.blockId}:whole-${Object.keys(style).join('-')}`, (b) => {
+    b.props.html = wholeHtml(b.props.html ?? '', style);
+    if (typeof b.phoneProps?.html === 'string') b.phoneProps = { ...b.phoneProps, html: wholeHtml(b.phoneProps.html, style) };
+    Object.assign(b.props, props);
+  });
 }
 
 /** The fit of a block whose height follows its content (ADR-0025): after an edit the preview is asked for the height its content needs, desktop frame only. */
@@ -2143,8 +2127,7 @@ export const pageState = {
   ribbonReach,
   RIBBON_MOTIONS,
   openImageEditor,
-  setTextStyle,
-  takeWholeStyle,
+  setWholeText,
   fitTimers,
   fitSeq,
   get fitCount() { return fitCount; },

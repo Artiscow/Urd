@@ -8,7 +8,6 @@ import { duplicatedSection } from '../lib/duplicate.js';
 import { pasteIndex } from '$engine/clipboard-model.js';
 import { ta } from '$engine/i18n.js';
 import { fitMoves, shapeHeight, followsContent, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneWordsChange } from '$engine/push-model.js';
-import { wholeStyleHtml } from '$engine/text-whole.js';
 import { flowing, unpinned } from '$engine/phone-moves.js';
 import { historyState } from './history.svelte.js';
 import { layoutState } from './layout.svelte.js';
@@ -83,11 +82,8 @@ function handleEdit(msg) {
     return;
   }
   historyState.pushHistory(`edit:${msg.blockId}`, { caret });
-  // A font or size for the whole text, set in the desktop view, reaches the phone's words in the same step (ADR-0033) and asks no review.
-  const whole = pageState.takeWholeStyle(msg.blockId);
-  if (whole && typeof block.phoneProps?.html === 'string') block.phoneProps = { ...block.phoneProps, html: wholeStyleHtml(block.phoneProps.html, whole) };
   // The desktop's words changed under words of the phone's own: the section is flagged for the phone's review, naming the block.
-  else if (Object.keys(phoneWordsOf(block.type, block.phoneProps)).length && (PHONE_WORDS[block.type] ?? []).some((key) => msg.props?.[key] !== block.props?.[key])) {
+  if (Object.keys(phoneWordsOf(block.type, block.phoneProps)).length && (PHONE_WORDS[block.type] ?? []).some((key) => msg.props?.[key] !== block.props?.[key])) {
     pageState.markWordsBehind(section, block.id);
   }
   // An edit on the canvas keeps the block's stored design, though a block drawn in its phone design (PHONE_DESIGNS) sends that design back.

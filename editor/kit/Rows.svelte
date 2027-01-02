@@ -10,6 +10,7 @@
   import DropdownRow from '../src/lib/kit/DropdownRow.svelte';
   import ExtraRows from '../src/lib/kit/ExtraRows.svelte';
   import Fold from '../src/lib/kit/Fold.svelte';
+  import Group from '../src/lib/kit/Group.svelte';
   import GroupHead from '../src/lib/kit/GroupHead.svelte';
   import HelpMark from '../src/lib/kit/HelpMark.svelte';
   import LinkRow from '../src/lib/kit/LinkRow.svelte';
@@ -202,6 +203,15 @@
 <Piece name="Head of a group" from="lib/kit/GroupHead.svelte">
   <State name="At rest"><GroupHead name="Colours" /></State>
   <State name="With something changed"><GroupHead name="Colours" reset={() => {}} /></State>
+</Piece>
+
+{#snippet textRows()}
+  <NumberRow label="Line height" value={null} min={0.5} max={4} step={0.05} decimals={2} empty="1.6" onchange={() => {}} />
+  <NumberRow label="Letter spacing" value={0.5} min={-2} max={10} step={0.1} decimals={1} unit="px" onchange={() => {}} />
+{/snippet}
+<Piece name="Group that always stands" from="lib/kit/Group.svelte">
+  <State name="At rest"><Group id="kit-group" title="The whole text">{@render textRows()}</Group></State>
+  <State name="With something changed"><Group id="kit-group-changed" title="The whole text" reset={() => {}}>{@render textRows()}</Group></State>
 </Piece>
 
 <Piece name="Group that was added" from="lib/kit/AddedGroup.svelte">

@@ -21,6 +21,7 @@
   import { stackOrder, phoneSetupOf } from '$engine/phone-order.js';
   import { phonePlaceKeeping, phoneStackOf, flowing, phoneSideCells, phoneHasMiddle } from '$engine/phone-moves.js';
   import { SIZE, SIZE_BY_FRAME, blockSize, sizeRange } from '$engine/push-model.js';
+  import { blockKind } from '../lib/whole-text.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   const { setBlockProp, setBlockProps, setBlockHideMobile, setBlockHideDesktop, setBlockPhoneSize, setBlockPhonePlace, setBlockPhoneCells, setBlockPhoneHeight, resetPhoneWords, handlePhoneUnpin, setStickyPhone, setBlockEntranceMobile, isEntrance } = ed;
@@ -48,7 +49,7 @@
   /** The other flowing blocks it can stand before or after, in the phone's order, each named by its kind and its first words; its own stack's are left out. */
   const phoneNeighbours = $derived(phoneFlow.filter((b) => b.id !== selectedBlock.blockId && !phoneStack?.includes(b.id)).map((b) => {
     const words = blockWords(b);
-    return [b.id, words ? `${ed.blockLabel(b.type)}: ${words}` : ed.blockLabel(b.type)];
+    return [b.id, words ? `${blockKind(b, ed)}: ${words}` : blockKind(b, ed)];
   }));
   /** Before or after: next to the block beside it, so nothing moves where that can be (phonePlaceKeeping), until another block is picked. */
   function pickPhoneSide(side) {

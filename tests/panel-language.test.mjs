@@ -278,7 +278,7 @@ test('the guard that keeps a control\'s rule out of the lib components stands in
 
 /** The short choices that stand as a dropdown, by their file and the key of their name: the design canvas draws them so, and the calendar's five kinds are too wide for one row. */
 const DROPDOWNS = new Set([
-  'menu/BoxStyle.svelte lbl.border', 'menu/Placement.svelte lbl.stickyMode', 'menu/families/Calendar.svelte lbl.view', 'section/BackgroundEditor.svelte lbl.photoSource',
+  'menu/BoxStyle.svelte lbl.border', 'menu/Placement.svelte lbl.stickyMode', 'menu/WholeText.svelte lbl.longWords', 'menu/families/Calendar.svelte lbl.view', 'section/BackgroundEditor.svelte lbl.photoSource',
   'section/BackgroundEditor.svelte lbl.folderOrder', 'section/BackgroundEditor.svelte lbl.motion', 'section/BackgroundEditor.svelte lbl.galleryRepeat', 'section/SectionMenu.svelte lbl.pattern',
 ]);
 

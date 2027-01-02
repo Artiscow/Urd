@@ -92,8 +92,8 @@ export function readParts(container, skip = '') {
       const summary = el.querySelector(':scope > summary');
       const body = el.querySelector(':scope > .fold-rows') ?? el;
       parts.push({ kind: 'group', el, text: summary ? partText(summary) : '', children: readParts(body, 'summary') });
-    } else if (el.matches('.added') && el.querySelector(':scope > .group-head')) {
-      // An added group is named by its head, and its settings are its rows; one of a single switch is a row (lib/kit/AddedGroup.svelte).
+    } else if (el.matches('.added, .flat-group') && el.querySelector(':scope > .group-head')) {
+      // A flat group is named by its head, and its settings are its rows; an added one of a single switch is a row (lib/kit/AddedGroup.svelte).
       const body = el.querySelector(':scope > .rows');
       parts.push({ kind: 'group', el, text: partText(el.querySelector(':scope > .group-head')), children: body ? readParts(body) : [] });
     } else if (el.tagName === 'HR') {

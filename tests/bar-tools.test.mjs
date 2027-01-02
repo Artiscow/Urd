@@ -14,9 +14,13 @@ const { capability } = await import('../editor/src/menu/capabilities.js');
 const { partsOf } = await import('../editor/src/menu/parts.js');
 const ENGINE = JSON.parse(readFileSync(new URL('../template/urd.json', import.meta.url), 'utf8')).engine;
 const read = (path) => readFileSync(new URL(path, import.meta.url), 'utf8');
-const family = (type) => read(`../editor/src/menu/families/${type === 'map' ? 'Fields' : type[0].toUpperCase() + type.slice(1)}.svelte`);
-/** The folds a source draws, by id, with their title keys. */
-const foldsIn = (source) => new Map([...source.matchAll(/<Fold id="([^"]+)"[^>]*?title=\{ta\('([^']+)'\)/gs)].map((m) => [m[1], m[2]]));
+/** A family's source, with the group of the whole text where it draws that. */
+function family(type) {
+  const source = read(`../editor/src/menu/families/${type === 'map' ? 'Fields' : type[0].toUpperCase() + type.slice(1)}.svelte`);
+  return source.includes('<WholeText') ? source + read('../editor/src/menu/WholeText.svelte') : source;
+}
+/** The folds and the flat groups a source draws, by id, with their title keys. */
+const foldsIn = (source) => new Map([...source.matchAll(/<(?:Fold|Group) id="([^"]+)"[^>]*?title=\{ta\('([^']+)'\)/gs)].map((m) => [m[1], m[2]]));
 /** The parts of a block its family draws (menu/Part.svelte), each a fold in a tool's small window, by id, with their names' keys. */
 const partsIn = (source, type) => new Map([...source.matchAll(/<Part id="([^"]+)"/g)].map((m) => [m[1], partsOf({ type }).find((part) => part.id === m[1])?.name]));
 

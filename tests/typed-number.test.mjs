@@ -3,6 +3,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 
 const { typedNumber } = await import(new URL('../editor/src/lib/typed-number.js', import.meta.url).href);
 
@@ -16,4 +17,15 @@ test('a number is read with a comma or a full stop, a sign and its unit', () => 
 
 test('a field left empty, or with no number in it, gives none, so the setting keeps its value', () => {
   for (const text of ['', '  ', 'px', '-', '1.2.3', null, undefined]) assert.equal(typedNumber(text), null, `«${text}»`);
+});
+
+test('Enter keeps the number typed, also in a field nobody hears Enter from', () => {
+  const source = readFileSync(new URL('../editor/src/lib/kit/NumberField.svelte', import.meta.url), 'utf8');
+  const start = source.indexOf('  function onKey(');
+  for (const onenter of [undefined, () => {}]) {
+    let kept = 0;
+    const onKey = new Function('commitTyped', 'stepBy', 'onenter', `${source.slice(start, source.indexOf('\n  }\n', start) + 4)}\nreturn onKey;`)(() => { kept += 1; return true; }, () => {}, onenter);
+    onKey({ key: 'Enter', preventDefault() {} });
+    assert.equal(kept, 1);
+  }
 });

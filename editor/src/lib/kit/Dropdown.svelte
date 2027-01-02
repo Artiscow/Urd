@@ -1,11 +1,12 @@
 <script>
-  /** A themed dropdown (ADR-0009), raised, of [value, label, note?, face?] options, compared as strings. */
+  /** A themed dropdown (ADR-0009), raised, of [value, label, note?, face?] options, compared as strings; `other` is the button's word for a value not among them. */
+  // A face's `look` is a style on the name in the list alone, and `foot` is drawn under the options.
   import { setContext, untrack } from 'svelte';
   import { ICONS } from '../icons.js';
   import MenuRow from './MenuRow.svelte';
   import PopUp from './PopUp.svelte';
 
-  let { value = null, options = [], onchange = undefined, title = null, disabled = false, compact = false, labelledby = null, fit = false, stay = false } = $props();
+  let { value = null, options = [], onchange = undefined, title = null, disabled = false, compact = false, labelledby = null, fit = false, stay = false, other = '', foot = undefined } = $props();
 
   /** With `labelledby` the button is named by that element and its own value, the setting's name before the choice. */
   const uid = $props.id();
@@ -39,14 +40,15 @@
   <PopUp max={320} bind:this={pop}>
     {#snippet trigger(press)}
       <button type="button" class="dd-btn" class:dd-compact={compact} data-tip={title} {disabled} id={labelledby ? btnId : undefined} aria-labelledby={labelledby ? `${labelledby} ${btnId}` : undefined} {...press}>
-        <span class="dd-value">{@render named(current?.[1] ?? '', current?.[3])}</span>
+        <span class="dd-value">{@render named(current?.[1] ?? other, current?.[3])}</span>
         <span class="dd-caret" class:open={press['aria-expanded']} aria-hidden="true">{@html ICONS.chevronDown}</span>
       </button>
     {/snippet}
     <div class="dd-list">
       {#each options as [v, label, note, face] (key(v))}
-        <MenuRow chosen={key(v) === key(value)} {note} data-value={key(v)} {@attach centred} onclick={() => pick(v)}>{@render named(label, face)}</MenuRow>
+        <MenuRow chosen={key(v) === key(value)} {note} data-value={key(v)} {@attach centred} onclick={() => pick(v)}>{#if face?.look}<span style={face.look}>{label}</span>{:else}{@render named(label, face)}{/if}</MenuRow>
       {/each}
+      {@render foot?.()}
     </div>
   </PopUp>
 </span>

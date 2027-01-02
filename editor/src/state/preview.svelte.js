@@ -28,6 +28,7 @@ import { linkState } from './link.svelte.js';
 import { emailLike } from '../lib/link-edit.js';
 import { stoodOf, readStood, keepStood, canvasTop } from '../lib/reload-place.js';
 import { textBarState } from './text-bar.svelte.js';
+import { textLooksState } from './text-looks.svelte.js';
 import { canvasBarState } from './canvas-bar.svelte.js';
 
 let iframeEl = $state(null);
@@ -295,6 +296,7 @@ function onIframeLoad() {
     onHoverBlock: pageState.onHoverBlock,
     onSectionDrawn: pageState.onSectionDrawn,
     onTextState: textBarState.onTextState,
+    onTextLooks: textLooksState.onTextLooks,
     onBlockBar: canvasBarState.onBlockBar,
     onSectionBar: canvasBarState.onSectionBar,
     onNavBar: canvasBarState.onNavBar,

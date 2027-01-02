@@ -18,7 +18,7 @@ import { closeColorPicker } from './color-picker.js';
 import { closeDropdowns } from './dropdown.js';
 import { watchBlends } from './preview-blend.js';
 import { clampSize, stepSize, LINE_HEIGHTS, stepIndent, matchFontStack } from './text-typo.js';
-import { TEXT_BLOCKS, stripDescendantProp, liftStyle, applyWholeStyle } from './text-whole.js';
+import { TEXT_BLOCKS, stripDescendantProp, liftStyle } from './text-whole.js';
 import { lineOf, cutAfter, putRule, levelLooks } from './text-place.js';
 import { frameAtPoint, toolbarAnchor, menuFit, shiftInto } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
@@ -3375,17 +3375,6 @@ function initTextToolbar() {
     saveSelection();
     report();
   });
-  // A font or size for the whole text, from the block's menu (urd-text-style): set on each paragraph and list item and taken off the runs inside (text-whole.js).
-  document.addEventListener('urd-text-style', (event) => {
-    const field = event.target instanceof HTMLElement ? event.target.closest('.urd-text[contenteditable="true"]') : null;
-    const style = event.detail;
-    if (!field || !style || typeof style !== 'object') return;
-    activeText = field;
-    activeBlockId = field.closest('.urd-block')?.dataset.blockId ?? null;
-    applyWholeStyle(field, style);
-    field.dispatchEvent(new Event('input', { bubbles: true }));
-    report();
-  });
   document.addEventListener('focusout', () => {
     // Wait a beat for the focus to land; focus gone out of the canvas's document keeps the writing, which the editor ends itself (urd-text-end).
     requestAnimationFrame(() => {
@@ -5190,6 +5179,12 @@ export function askPictureAt(sectionId, blockId, kind) {
   const el = typeof blockId === 'string' ? document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"]`) : null;
   if (el?._urdAskPicture) el._urdAskPicture(kind);
   else if (typeof sectionId === 'string' && typeof blockId === 'string') post({ type: 'urd-picture-edit', kind, sectionId, blockId });
+}
+
+/** How the site draws each level in a block's text in this view, told to the editor (urd-ask-looks) for the settings of the whole text. */
+export function tellLooks(blockId) {
+  const field = typeof blockId === 'string' ? document.querySelector(`.urd-block[data-block-id="${CSS.escape(blockId)}"] .urd-text`) : null;
+  if (field) post({ type: 'urd-text-looks', blockId, looks: levelLooks(field, ['p', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6']) });
 }
 
 /** Nothing selected (the urd-deselect message: a press on the editor's stage around the canvas): no block, no set of blocks and no section at work. */

@@ -41,6 +41,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-section-drawn') handlers.onSectionDrawn?.(msg);
     if (msg?.type === 'urd-hover-block') handlers.onHoverBlock?.(msg);
     if (msg?.type === 'urd-text-state') handlers.onTextState?.(msg);
+    if (msg?.type === 'urd-text-looks') handlers.onTextLooks?.(msg);
     if (msg?.type === 'urd-block-bar') handlers.onBlockBar?.(msg);
     if (msg?.type === 'urd-section-bar') handlers.onSectionBar?.(msg);
     if (msg?.type === 'urd-nav-bar') handlers.onNavBar?.(msg);
@@ -313,10 +314,9 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendDemoMotion() {
       post({ type: 'urd-demo-motion' });
     },
-    /** Open an image block's editor in the preview, from its menu. */
-    /** A font or a size for the whole text of a block, from its menu. */
-    sendTextStyle(blockId, style) {
-      draftPost({ type: 'urd-text-style', blockId, style });
+    /** How the site draws each level in a block's text, asked for the settings of the whole text and answered with `urd-text-looks`. */
+    sendAskLooks(blockId) {
+      draftPost({ type: 'urd-ask-looks', blockId });
     },
     /** Open a plugin block's settings (the config panel) in the preview. */
     sendOpenConfig(blockId) {

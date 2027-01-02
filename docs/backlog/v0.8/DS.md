@@ -27,7 +27,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: the paragraph and heading styles, which the words pick from.
       Done when: a quote's name set to a text style takes the style's font, size and colour on the published page, and follows the style when it is changed in the Theme panel. A block whose words are left on «The block's own» looks as before.
     - [ ] «own» for a text's font and size: «own» is the choice among a text's styles that lets the text set its font and size itself. The controls for the block's own font and size show only once «own» is chosen. A text that has its own font or size today opens on «own».
-      Exists today: «Font for the whole text» and «Size for the whole text», always shown first in Style (`menu/WholeText.svelte`, `text-whole.js`, under `menu/families/Text.svelte`); line height and letter spacing set from the text tools on the paragraphs or words selected (`lib/TextTools.svelte`, `preview-edit.js`).
+      Exists today: «The whole text», first in a text's Design: the level, size, font, colour, line height and letter spacing of every line at once (`menu/WholeText.svelte`, `lib/whole-text.js`); the same set from the text tools on the paragraphs or words selected (`lib/TextTools.svelte`, `preview-edit.js`).
       Needs: the paragraph and heading styles, whose choice «own» comes with.
       Done when: the controls for a block's own font and size show only after «own» is chosen. A block that has its own font or size today opens on «own» after the update and looks the same as before.
     - [ ] A line clamp on any text: a text kept to a number of lines, ending in an ellipsis.

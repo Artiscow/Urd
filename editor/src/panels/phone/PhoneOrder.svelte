@@ -17,6 +17,7 @@
   import EmptyState from '../../lib/kit/EmptyState.svelte';
   import { zoomOf } from '../../lib/chrome-zoom.js';
   import { adminIcon } from '$engine/admin-icons.js';
+  import { blockKind } from '../../lib/whole-text.js';
   const ed = getContext('urd-editor');
   /** The section the list is of; the section at work where none is named. */
   let { sectionId = null } = $props();
@@ -54,7 +55,7 @@
   /** A block's name: its kind and its first words. */
   function nameOf(block) {
     const words = blockWords(block);
-    return words ? `${ed.blockLabel(block.type)}: ${words}` : ed.blockLabel(block.type);
+    return words ? `${blockKind(block, ed)}: ${words}` : blockKind(block, ed);
   }
   /** A block's width on the phone where it stands in cells (migrate.js phoneCells), as «Width on phones» names it, else null. */
   function cellsMark(block) {

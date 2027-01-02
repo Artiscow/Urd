@@ -3,22 +3,25 @@
  */
 import { tick } from 'svelte';
 import { ta } from '$engine/i18n.js';
+import { isHeading, shownHtml } from '../lib/whole-text.js';
 import { isEntry } from './entries.js';
 import { menu, phoneOpen, partOpen, showTabs } from './state.svelte.js';
 
 /** The kinds of shape that have a name of their own. */
 const SHAPES = ['line', 'arrow', 'circle', 'rect', 'triangle'];
 
-/** What a block is called in its scope line: a shape by its kind, a core block by its type, and one the admin has no name for, a plugin's, as a block. */
+/** What a block is called in its scope line: a shape by its kind, a text of headings alone as a heading, and a plugin's as a block. */
 export function scopeKind(block, ed) {
   if (block.type === 'shape' && SHAPES.includes(block.props?.kind)) return block.props.kind;
+  if (block.type === 'text' && isHeading(shownHtml(block, ed.viewMode))) return 'heading';
   return ed.blockLabel(block.type) === block.type ? 'block' : block.type;
 }
 
-/** What a block is called in the head: a shape by its kind, a plugin's block by the plugin's name for it, any other by its type's name. */
+/** What a block is called in the head: a shape by its kind, a heading as one, a plugin's block by the plugin's name for it, any other by its type's name. */
 export function settingsName(block, ed) {
   const kind = scopeKind(block, ed);
   if (block.type === 'shape' && kind !== 'shape') return ta(`shape.${kind}`);
+  if (kind === 'heading') return ta('blocks.heading');
   return ed.pluginBlocks.find((b) => b.type === block.type)?.label ?? ed.blockLabel(block.type);
 }
 

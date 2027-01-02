@@ -363,7 +363,7 @@ test('the Properties panel renders a section with every setting on, and a select
   body = draw(panels.Properties, 'properties', structuredClone(site), { selectedBlock: textBlock });
   assert.match(body, /emenu-area/, 'the element menu is drawn for the selected block');
   assert.equal([...body.matchAll(/<section class="emenu-col emenu-area"[^>]*><header class="emenu-head">/g)].length, 3, 'the three areas stand under each other with a heading each');
-  assert.doesNotMatch(body, /help-mark/, 'the areas\' headings carry no «?»');
+  for (const [head] of body.matchAll(/<header class="emenu-head">.*?<\/header>/gs)) assert.doesNotMatch(head, /help-mark/, 'the areas\' headings carry no «?»');
 });
 
 test('the dropdown draws a face\'s name in its typeface, and a decorative face\'s in the UI font with its sample beside it', () => {

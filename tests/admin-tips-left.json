@@ -671,7 +671,5 @@
   "tip.video.muted",
   "tip.video.playOnPress",
   "tip.video.title",
-  "tip.webpAutoPublish",
-  "tip.wholeFont",
-  "tip.wholeSize"
+  "tip.webpAutoPublish"
 ]

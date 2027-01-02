@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.11 - The whole text set at once: level, size, font, colour and line height for every line - 2 January 2027
+
+- A text's settings had the font and the size for the whole text, and showed the first line's alone. «The whole text» stands first in Design and sets the level, the size, the font, the colour, the line height and the letter spacing on every line, beside the alignment, the long words and the columns (`WholeText.svelte`, `whole-text.js`).
+- A row shows a value where every line has it, and «Mixed» where they differ. A choice makes the lines alike in one undo step, and the level's list draws each level as the site does (the messages `urd-ask-looks` and `urd-text-looks`).
+- A size, a line height and a letter spacing of the site's own stand in grey, and a row set here has its way back. «Reset group» takes them all back and leaves the level.
+- A choice here was sent through the page as `urd-text-style`. It is written straight into the draft, in the phone's own words too, and the message is gone.
+- A text where every line is a heading is called «Heading» in its settings, on the phone's bar and in the Phone panel's order.
+- The terms of sale have the same group with «Text size» and «Font». The font gives way to «Text font» in their own step.
+- With a text selected, the search suggests «Colour», «Level and size» and «Font».
+- What v0.8 brings to a text stands as outlines in the group.
+- Enter in a number field threw the typed number away unless the field did something more on Enter. The number is kept (`NumberField.svelte`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- A list item or a quote with a size of its own lost it when it was made a heading. The heading takes the look along (`keepLook`).
+- A level set on the whole text put headings inside tables, definition lists and code. They stand outside the levels, and keep their place beside the lines.
+- A link's words counted as the text's own colour, so a text with a link said «Mixed» or the wrong colour. They are read as the site's link colour where the link has none of its own.
+- An old size with a sign, the line height «normal», and one colour written in two ways were read wrongly. They are read as they are drawn.
+- In the small window from the bar, the group's name stood twice and its way back was missing. The window's head has both (`Group.svelte`).
+- In the phone view, a text was named by the desktop's words. It is named by the phone's own.
+
 ### 0.7.43.2.10 - A section's space as named steps, hatched on the page while it is set - 2 January 2027
 
 - The space above and below a section's blocks could only be dragged on the seam. «Space» in the section's Design sets «Top» and «Bottom» as None, S, M, L or XL (0, 32, 64, 96 and 128 px), with the exact number behind the dots, both together or each by itself (`section-space.js`, `SpaceRows.svelte`).

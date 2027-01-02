@@ -32,6 +32,7 @@
   const nothing = () => {};
   const WIDTHS = [['narrow', 'Narrow'], ['normal', 'Normal'], ['wide', 'Wide']];
   const WITH_NOTES = [['all', 'Everyone', 'The page is in the menu and the search engines find it.'], ['link', 'Those with the link', 'The page is in no menu and asks not to be found.']];
+  const LEVELS = [['p', 'Paragraph', undefined, { look: 'font-size: 15px' }], ['h1', 'Heading 1', undefined, { look: 'font-size: 26px; font-weight: 700; line-height: 1.2' }], ['h2', 'Heading 2', undefined, { look: 'font-size: 20px; font-weight: 700; line-height: 1.2' }]];
   const FONTS = [['georgia', 'Georgia', undefined, { font: 'Georgia, serif' }], ['courier', 'Courier New', undefined, { font: '"Courier New", monospace' }]];
   const SETTINGS = [['content', 'Content'], ['design', 'Design'], ['placement', 'Placement']];
   const PICKER = [['theme', 'Theme'], ['custom', 'Custom'], ['palette', 'Palette']];
@@ -125,12 +126,15 @@
   <State name="A mark before it" value={12}>{#snippet children(n, set)}<NumberField icon={ICONS.rotateRight} value={n} min={-180} max={180} unit="°" label="Rotation" onchange={set} />{/snippet}</State>
   <State name="Flat, in a bar of tools" value={34}>{#snippet children(n, set)}<NumberField flat value={n} min={8} max={120} unit="px" label="Size" onchange={set} />{/snippet}</State>
   <State name="Left out, with the word for it" value={null}>{#snippet children(n, set)}<NumberField value={n} min={1} max={100} empty="All" label="Highest number" onchange={set} />{/snippet}</State>
+  <State name="Left out, with the theme's number" value={null}>{#snippet children(n, set)}<NumberField value={n} min={8} max={120} unit="px" empty="16" label="Size" onchange={set} />{/snippet}</State>
+  <State name="Mixed" value={null}>{#snippet children(n, set)}<NumberField strong value={n} min={8} max={120} unit="px" empty="Mixed" label="Size" onchange={set} />{/snippet}</State>
   <State name="Disabled"><NumberField value={24} min={0} max={200} unit="px" label="Space" disabled /></State>
 </Piece>
 
 <Piece name="Dropdown" from="lib/kit/Dropdown.svelte">
   <State name="With a choice" value="normal">{#snippet children(v, set)}<Dropdown value={v} options={WIDTHS} onchange={set} />{/snippet}</State>
   <State name="With nothing chosen">{#snippet children(v, set)}<div style="display: grid; gap: 6px"><span class="mini-label" id="kit-width">Width</span><Dropdown labelledby="kit-width" value={v} options={WIDTHS} onchange={set} /></div>{/snippet}</State>
+  <State name="Mixed, each choice in its look" value="mixed">{#snippet children(v, set)}<Dropdown value={v} options={LEVELS} other="Mixed" onchange={set} />{/snippet}</State>
   <State name="Disabled"><Dropdown value="normal" options={WIDTHS} disabled /></State>
   <State name="Choices with a line under them" value="all">{#snippet children(v, set)}<Dropdown value={v} options={WITH_NOTES} onchange={set} />{/snippet}</State>
   <State name="Fonts, each in its own letters" value="georgia">{#snippet children(v, set)}<Dropdown value={v} options={FONTS} onchange={set} />{/snippet}</State>

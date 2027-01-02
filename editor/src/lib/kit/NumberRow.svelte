@@ -4,11 +4,11 @@
   import { historyState } from '../../state/history.svelte.js';
   import NumberField from './NumberField.svelte';
   import Row from './Row.svelte';
-  let { label, title = undefined, ...field } = $props();
+  let { label, title = undefined, aside = undefined, ...field } = $props();
   const back = $derived(field.empty && !field.disabled && (field.value ?? '') !== '' ? () => historyState.asOwnStep(() => field.onchange(null)) : undefined);
 </script>
 
-<Row {label} {title} off={field.disabled} {back}><NumberField class="in-row" {label} {...field} /></Row>
+<Row {label} {title} {aside} off={field.disabled} {back}><NumberField class="in-row" {label} {...field} /></Row>
 
 <style>
   /* The fields of rows under each other are of one width */

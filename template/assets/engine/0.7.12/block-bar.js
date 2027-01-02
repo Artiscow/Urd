@@ -6,18 +6,37 @@ import { DRAWS_NOTHING, PHONE_DESIGNS } from './push-model.js';
 import { calendarExamples, toggleCalendarExamples } from './blocks/calendar-edit.js';
 import { barButton, barForm, barGear, barLook, barPhone, barSize, opensMenu, phoneLayout, toolPlacer, touchLayout } from './canvas-bar.js';
 import { moreButton } from './canvas-menu.js';
+import { allHeadings } from './text-whole.js';
+
+/** A block's name on the bar: a text whose every line is a heading is a heading, as the editor's settings call it. */
+function barName(el, block) {
+  const text = block.type === 'text' ? el.querySelector('.urd-text') : null;
+  if (text && allHeadings(text)) return ta('blocks.heading');
+  const def = window.Urd?.blocks.get(block.type);
+  return def?.labelKey ? ta(def.labelKey) : (def?.label ?? block.type);
+}
 
 /** The bar in the admin's phone layout, and on the phone's page in its tablet layout: the block's name, which goes up to its section, «Design» and «More». */
-function drawPhoneBar(block, act) {
+function drawPhoneBar(el, block, act) {
   const toolbar = document.createElement('div');
   toolbar.className = 'urd-edit-toolbar urd-bar-phone';
   const body = document.createElement('div');
   body.className = 'urd-bar-body';
-  const def = window.Urd?.blocks.get(block.type);
-  const name = def?.labelKey ? ta(def.labelKey) : (def?.label ?? block.type);
+  const name = barName(el, block);
   const up = barButton({ words: name, label: ta('canvas.bar.up', { name }), tip: '', run: act.up, className: 'urd-bar-name', own: true });
   up.innerHTML = `${adminIcon('chevronLeft')}<span></span>`;
   up.querySelector('span').textContent = name;
+  // A level chosen while the text is written names it again.
+  const rename = () => {
+    if (!up.isConnected) {
+      el.removeEventListener('input', rename);
+      return;
+    }
+    const now = barName(el, block);
+    up.querySelector('span').textContent = now;
+    up.setAttribute('aria-label', ta('canvas.bar.up', { name: now }));
+  };
+  if (block.type === 'text') el.addEventListener('input', rename);
   const design = barButton({ words: ta('canvas.cap.design'), run: act.look, className: 'urd-bar-word', own: true });
   const line = document.createElement('span');
   line.className = 'urd-bar-line';
@@ -36,7 +55,7 @@ function drawPhoneBar(block, act) {
  * @returns {{toolbar: HTMLElement, grip: HTMLButtonElement|null}} No grip on the bar of names
  */
 export function drawBlockBar(el, block, { phone, flows, designs, picture }, act) {
-  if (phoneLayout() || (phone && touchLayout())) return drawPhoneBar(block, act);
+  if (phoneLayout() || (phone && touchLayout())) return drawPhoneBar(el, block, act);
   const form = barForm();
   const look = barLook();
   const toolbar = document.createElement('div');

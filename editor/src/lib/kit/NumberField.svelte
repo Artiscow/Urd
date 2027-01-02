@@ -2,19 +2,23 @@
   /* A sunk field for a number to type or step, a `letter` or an `icon` before it and its unit after it; an arrow held down keeps stepping. */
   // `flat` lies without a frame in a bar of tools, a minus and a plus on either side of the number.
 
+  // `strong` has the word for a number left out in the text's colour, as «Mixed», where one that only says what stands else is quiet.
+
   // `scale` shows the number in another unit than `onchange` gets, `field` names the input, and `onstep` takes a step over, for several numbers at once.
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { typedNumber } from '../typed-number.js';
 
-  let { value, min = -Infinity, max = Infinity, step = 1, scale = 1, decimals = 0, unit = '', letter = '', icon = '', empty = undefined, label = '', title = undefined, disabled = false, wide = false, flat = false, field = undefined, class: own = '', onchange = undefined, oninput = undefined, onstep = undefined, onenter = undefined } = $props();
+  let { value, min = -Infinity, max = Infinity, step = 1, scale = 1, decimals = 0, unit = '', letter = '', icon = '', empty = undefined, strong = false, label = '', title = undefined, disabled = false, wide = false, flat = false, field = undefined, class: own = '', onchange = undefined, oninput = undefined, onstep = undefined, onenter = undefined } = $props();
 
   let typing = $state(null);
 
   /** Whether the number is left out, which `empty` allows: the word the field shows then, as «All». Emptied, it gives `onchange` null. */
   const none = $derived(empty !== undefined && (value ?? '') === '');
+  /** The number an empty field shows, as the theme's, which its unit follows; null where it shows a word. */
+  const emptyNumber = $derived(/^[+-]?\d+([.,]\d+)?$/.test(empty ?? '') ? typedNumber(empty) : null);
   /** Where the arrows start: at the number, and for one left out at the number the empty field shows, else at nothing. */
-  const from = $derived(Number(none ? empty : value) || 0);
+  const from = $derived(Number(none ? emptyNumber : value) || 0);
   const round = (v) => Math.round(v * 10 ** decimals) / 10 ** decimals;
   /** The value as the field shows it, in its display unit. */
   const shown = $derived(none ? '' : String(round((Number(value) || 0) * scale)));
@@ -58,7 +62,8 @@
     } else if (event.key === 'Enter') {
       event.preventDefault();
       // `onenter` is told whether Enter gave a new value.
-      onenter?.(commitTyped());
+      const changed = commitTyped();
+      onenter?.(changed);
     }
   }
 
@@ -84,12 +89,12 @@
     onpointerdown={(e) => hold(e, times)} onpointerup={release} onpointerleave={release} onpointercancel={release}>{@html icon}</button>
 {/snippet}
 
-<span class="kit step-field field-frame {own}" class:wide class:flat class:off={disabled} style:--chars={flat ? flatChars : chars}>
+<span class="kit step-field field-frame {own}" class:wide class:flat class:strong={none && strong} class:off={disabled} style:--chars={flat ? flatChars : chars}>
   {#if flat}{@render arrow(-1, ICONS.minus, ta('ui.decrease'))}{/if}
   {#if letter || icon}<span class="letter" aria-hidden="true">{#if icon}{@html icon}{:else}{letter}{/if}</span>{/if}
   <input type="text" inputmode="decimal" value={typing ?? shown} placeholder={empty} aria-label={label} data-tip={title ?? label} data-field={field} {disabled}
     oninput={(e) => { typing = e.target.value; oninput?.(typedNumber(typing)); }} onkeydown={onKey} onblur={commitTyped} />
-  {#if unit && !none}<span class="unit" aria-hidden="true">{unit}</span>{/if}
+  {#if unit && (!none || emptyNumber !== null)}<span class="unit" aria-hidden="true">{unit}</span>{/if}
   {#if flat}
     {@render arrow(1, ICONS.plus, ta('ui.increase'))}
   {:else}
@@ -155,6 +160,10 @@
     color: inherit;
     background: transparent;
     border: 0;
+  }
+
+  .strong input::placeholder {
+    color: inherit;
   }
 
   .arrows {

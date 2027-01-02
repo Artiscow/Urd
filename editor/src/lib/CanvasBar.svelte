@@ -3,6 +3,7 @@
   import { getContext, tick, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { sectionWords, blockWords } from '$engine/anchor-model.js';
+  import { blockKind } from './whole-text.js';
   import { placeTextBar, placeClearOf, clampPlace } from './menu-place.js';
   import { phoneSizes, phoneStep } from './nav-size.js';
   import { navActions } from '../panels/nav/nav-actions.js';
@@ -88,7 +89,7 @@
     const block = ed.sections.flatMap((s) => s.blocks).find((b) => b.id === cb.block.id);
     if (!block) return '';
     const words = blockWords(block);
-    return words ? `${ed.blockLabel(block.type)}: ${words}` : ed.blockLabel(block.type);
+    return words ? `${blockKind(block, ed)}: ${words}` : blockKind(block, ed);
   });
 
   /** The section's bar beside the phone, level with the section's top or the canvas top; none while out of sight. */

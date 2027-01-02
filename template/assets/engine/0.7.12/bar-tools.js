@@ -109,8 +109,8 @@ export const BAR_GROUPS = {
   share: [fold('share-services', 'group.siteLinks', 'content', 'link'), fold('share-look', 'group.appearance', 'style', 'palette')],
   stats: [fold('stat-number', 'group.number', 'content', 'number'), fold('stat-look', 'group.appearance', 'style', 'palette')],
   table: [fold('table-shape', 'group.rowsColumns', 'content', 'table'), fold('table-lines', 'lbl.tableLines', 'style', 'list')],
-  terms: [fold('terms-design', 'group.appearance', 'style', 'palette'), fold('terms-type', 'group.typography', 'style', 'type')],
-  text: [loose('style', 'group.typography', 'type'), fold('text-box', 'group.textBox', 'style', 'box')],
+  terms: [fold('terms-design', 'group.appearance', 'style', 'palette'), fold('whole-text', 'group.wholeText', 'style', 'type')],
+  text: [fold('whole-text', 'group.wholeText', 'style', 'type'), fold('text-box', 'group.textBox', 'style', 'box')],
   timeline: [fold('tl-events', 'lbl.timelineItems', 'content', 'list'), fold('tl-look', 'group.appearance', 'style', 'palette')],
   video: [loose('content', CONTENT, 'pencil'), fold('video-what', 'blocks.video', 'content', 'film'), fold('video-play', 'group.playback', 'content', 'play'), loose('style', STYLE, 'brush')],
 };

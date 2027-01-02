@@ -7,8 +7,8 @@
   import { rowMotion } from '../motion.svelte.js';
   import { FOCUSABLE } from '../focus-home.js';
   import Link from './Link.svelte';
-  /** `id` names the rows for the session, `count` is how many they are, and `own` shows them while one holds a value of its own. */
-  let { id, count, own = false, children } = $props();
+  /** `id` names the rows for the session, `count` is how many they are, `own` shows them while one holds a value of its own, and `folded` stands while they are away. */
+  let { id, count, own = false, children, folded = undefined } = $props();
   const scope = getContext('menu-capabilities');
   const onlyPanel = getContext('menu-only');
   // A copy that draws every capability, as the search's, and a bar tool's small window draw these rows too.
@@ -29,6 +29,7 @@
   <div class="extra-rows" bind:this={rowsEl} transition:rowMotion>{@render children()}</div>
 {:else}
   <div class="kit more"><Link plain icon={ICONS.plus} aria-expanded="false" onclick={open}>{ta('ui.moreRows', { n: count })}</Link></div>
+  {@render folded?.()}
 {/if}
 
 <style>

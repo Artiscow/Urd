@@ -2,6 +2,33 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.11): The whole text set at once
+
+In older items, «Font for the whole text» and «Size for the whole text» are now «Font» and «Level and size» under «The whole text».
+
+In the admin, in the Desktop view:
+
+- [ ] Select a heading: the settings say «Heading» and «Changes this heading», and «The whole text» stands first in Design with «Level and size», «Font», «Colour» and «Line height»
+- [ ] Choose a colour: every word of the heading has it, also in a preview of the published page
+- [ ] Select a text of two paragraphs and make the first a heading with the text tools: «Level and size» says «Mixed», and so does «Line height». Choose «Heading 2»: both lines are headings, and the settings say «Heading». One undo gives the paragraph back
+- [ ] Open the list of levels: each name is drawn as the site draws that level
+- [ ] Type 34 as the size and press Enter: the text takes it and the number stays. Empty the field: the site's own size is back, in grey
+- [ ] Set a font, a line height and, under «4 more», a letter spacing: each row gets a way back. Press «Reset group» at the group's name: all of them go and the level stays. One undo brings them back
+- [ ] A text with a list, a quote and a table: choose «Heading 3» for the whole text. The lines, the list and the quote become headings, and the table stays as it was
+- [ ] A text with a link and no colour of its own: «Colour» is read as it stands on the page. Choose a colour: the link keeps the site's link colour
+- [ ] Fold the settings away and press «The whole text» on the bar: a small window opens with the name once and «Reset group» in its head when something is set
+- [ ] With a text selected, open the search in the top bar with nothing typed: «Colour», «Level and size» and «Font» stand there, and each leads to its row
+- [ ] The terms of sale: «The whole text» has «Text size» and «Font»
+
+In the Phone view, and on a phone:
+
+- [ ] Change the size of a text without words of its own for phones: both views have it. Give the text words of its own, and change the size from each view: both sets of words take it, in one undo
+- [ ] On a phone, press a heading: the bar says «Heading». Press «Design»: «The whole text» stands there and every row is easy to hit
+
+Everywhere:
+
+- [ ] Type a number in any number field, such as «Columns» or a width, and press Enter: the number stays
+
 ### Test batch (0.7.43.2.10): A section's space
 
 In the admin, in the Desktop view:

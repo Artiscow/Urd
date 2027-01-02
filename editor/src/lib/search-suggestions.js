@@ -32,7 +32,7 @@ const documentRows = (fold, type, read) => {
 
 /** Each kind's ways in, in the order offered; the first three it has now are shown, and those after them stand in for one it lacks. */
 export const SUGGESTED = {
-  text: [row('lbl.wholeSize'), row('lbl.wholeFont'), row('lbl.align')],
+  text: [row('lbl.colour', 'whole-text'), row('lbl.levelSize', 'whole-text'), row('tt.font', 'whole-text')],
   button: [design, row('cap.btn-colours', 'btn-colours'), row('lbl.goesTo', 'btn-link')],
   image: [image, row('group.corners', 'img-look'), row('lbl.altText', 'img-image')],
   gallery: [design, row('lbl.columns', 'gallery-look', (p) => GRID_VIEWS.includes(galleryView(p.view))),

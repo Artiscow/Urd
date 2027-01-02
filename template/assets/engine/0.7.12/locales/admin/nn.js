@@ -455,7 +455,6 @@ export default {
     'group.shape': 'Form (hjørne)',
     'group.showOnPages': 'Vis på sider',
     'group.submenu': 'Undermeny',
-    'group.typography': 'Typografi',
     'hint.blocks.intro': 'Nye blokker blir lagde midt i synsfeltet, i sist klikka seksjon.',
     'hint.splitColumn': 'Når ein kolonne har mange lenkjer blir han delt i to underkolonnar - her vel du om overskrifta står til venstre eller midtstilt over paret',
     'hint.collections.empty': 'Ingen innlegg enno.',
