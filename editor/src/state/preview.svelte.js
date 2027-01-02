@@ -30,6 +30,7 @@ import { stoodOf, readStood, keepStood, canvasTop } from '../lib/reload-place.js
 import { sharedWordsState } from './shared-words.svelte.js';
 import { textBarState } from './text-bar.svelte.js';
 import { textLooksState } from './text-looks.svelte.js';
+import { hardLooksState } from './hard-looks.svelte.js';
 import { canvasBarState } from './canvas-bar.svelte.js';
 
 let iframeEl = $state(null);
@@ -299,6 +300,7 @@ function onIframeLoad() {
     onWordsPressed: sharedWordsState.onWordsPressed,
     onTextState: textBarState.onTextState,
     onTextLooks: textLooksState.onTextLooks,
+    onHardDesigns: hardLooksState.onHardDesigns,
     onBlockBar: canvasBarState.onBlockBar,
     onSectionBar: canvasBarState.onSectionBar,
     onNavBar: canvasBarState.onNavBar,
@@ -320,7 +322,11 @@ function onIframeLoad() {
     onNewFitted: blocksState.handleNewFitted,
     onAddBlocks: (msg) => blocksState.insertBlocks(msg.sectionId, msg.blocks, msg.minBottom, msg.moves, blocksState.phoneOf(msg), blocksState.afterOf(msg)),
     onRequestBlock: blocksState.handleRequestBlock,
-    onCalendarDesigns: (msg) => { pageState.designPicker = { mode: 'add', place: { sectionId: msg.sectionId, at: msg.at, phone: blocksState.phoneOf(msg), after: blocksState.afterOf(msg) } }; },
+    onCalendarDesigns: (msg) => {
+      // On a phone and a tablet they stand in the Add panel's sheet.
+      if (layoutState.touchLayout) shellState.activePanel = 'blocks';
+      pageState.designPicker = { of: 'add', place: { pageId: pageState.pageId, sectionId: msg.sectionId, at: msg.at, phone: blocksState.phoneOf(msg), after: blocksState.afterOf(msg) } };
+    },
     onShortcuts: () => shellState.openShortcuts(),
     onToggleGrid: () => shellState.toggleGrid(),
     onPalette: () => paletteState.openSearch(),
@@ -511,6 +517,11 @@ async function answerReady(round) {
   const waited = pendingRun;
   pendingRun = null;
   if (waited?.pageId === pageState.pageId) waited.run();
+}
+
+/** Brings the page's footer into view, where the open page shows one. */
+function showFooter() {
+  bridge?.sendScrollAnchor('#urd-footer');
 }
 
 /** Internal link clicked in the preview: switch page properly, and jump to the spot the link's fragment names. */
@@ -799,6 +810,7 @@ export const previewState = {
   set previewMode(v) { previewMode = v; },
   onIframeLoad,
   onReady,
+  showFooter,
   onNavigate,
   scrollOnReady,
   onceReady,

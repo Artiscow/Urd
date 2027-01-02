@@ -541,24 +541,16 @@ test('the phone designs: the neutral list first, every design that reads on a ph
       assert.ok(`${d.labelKey}.about` in strings, `${lang}: ${d.labelKey}.about`);
     }
     for (const f of families) assert.ok(f.labelKey in strings, `${lang}: ${f.labelKey}`);
-    for (const key of ['lbl.phoneDesign', 'hint.phoneDesign', 'calendar.picker.phoneTitle', 'calendar.card', 'tip.calendar.card']) assert.ok(key in strings, `${lang}: ${key}`);
+    for (const key of ['lbl.phoneDesign', 'hint.phoneDesign', 'calendar.card', 'tip.calendar.card']) assert.ok(key in strings, `${lang}: ${key}`);
     for (const key of ['calendar.phoneDesign', 'calendar.phone.self', 'calendar.family.shared', 'calendar.cardDesign.plain']) assert.ok(!(key in strings), `${lang}: the retired key ${key} is gone`);
   }
 });
 
-test('every design has a description and a sentence for what its colours paint, every design setting a phrase, and the picker\'s sentences are in the three core admin dictionaries', async () => {
-  const keys = ['calendar.picker.aboutHead', 'calendar.picker.yoursHead', 'calendar.picker.cardOf', 'calendar.picker.h.colours', 'calendar.picker.h.text', 'calendar.picker.h.options', 'calendar.picker.c.settings', 'calendar.picker.c.words', 'calendar.picker.c.theme', 'calendar.picker.c.rewrite', 'calendar.picker.c.phoneNeutral', 'calendar.picker.c.other', 'calendar.picker.c.phoneWords', 'calendar.picker.c.phoneOptions', 'calendar.picker.c.cardNeutral', 'calendar.picker.c.cardOwn', 'calendar.picker.c.cardText', 'calendar.picker.c.cardOptions'];
+test('every design has a description, and the gallery\'s words are in the three core admin dictionaries', async () => {
   for (const lang of ['nb', 'en-GB', 'tr']) {
     const { strings } = (await engineImport(`locales/admin/${lang}.js`)).default;
-    for (const design of CAL_DESIGNS) {
-      assert.ok(`${design.labelKey}.about` in strings, `${lang}: ${design.labelKey}.about`);
-      assert.ok(`${design.labelKey}.colors` in strings, `${lang}: ${design.labelKey}.colors`);
-    }
-    for (const defs of Object.values(CAL_OPTIONS)) for (const def of defs) assert.ok(`${def.labelKey}.phrase` in strings, `${lang}: ${def.labelKey}.phrase`);
-    for (const key of keys) assert.ok(key in strings, `${lang}: ${key}`);
-    for (const key of ['calendar.picker.colorsOf', 'calendar.picker.alsoAll', 'calendar.picker.c.all', 'calendar.picker.c.colours']) assert.ok(!(key in strings), `${lang}: the retired key ${key} is gone`);
-    // What a design's colours paint stands as a sentence of its own after the heading.
-    for (const design of CAL_DESIGNS) assert.match(strings[`${design.labelKey}.colors`], /^\p{Lu}.*\.$/u, `${lang}: ${design.labelKey}.colors is a sentence`);
+    for (const design of CAL_DESIGNS) assert.ok(`${design.labelKey}.about` in strings, `${lang}: ${design.labelKey}.about`);
+    for (const key of ['calendar.picker.preview', 'calendar.picker.previewSample', 'calendar.picker.add']) assert.ok(key in strings, `${lang}: ${key}`);
   }
 });
 
@@ -614,7 +606,7 @@ test('the card designs: the neutral card first, one card per colour set its desi
     }
     for (const set of CAL_SETS) assert.ok(`calendar.cardSet.${set}` in strings, `${lang}: calendar.cardSet.${set}`);
     for (const f of families) assert.ok(f.labelKey in strings, `${lang}: ${f.labelKey}`);
-    for (const key of ['calendar.picker.cardTitle', 'calendar.picker.setName', 'calendar.picker.setNameMore', 'calendar.picker.setAbout', 'calendar.picker.c.setOther']) assert.ok(key in strings, `${lang}: ${key}`);
+    for (const key of ['calendar.picker.cardOf', 'calendar.picker.setName', 'calendar.picker.setNameMore', 'calendar.picker.setAbout']) assert.ok(key in strings, `${lang}: ${key}`);
   }
 });
 

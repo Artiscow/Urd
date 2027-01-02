@@ -16,12 +16,12 @@
   import PropertiesPanel from './panels/PropertiesPanel.svelte';
   import LazyPart from './lib/LazyPart.svelte';
   import { partsState } from './lib/parts.svelte.js';
-  import { calDesign, calPhoneView, calCardDesign } from '$engine/calendar-designs.js';
-  import { calendarDesignSource, blockDesignSource, blockDesigns, footerPresetSource, toTopDesignSource, blockPhoneDesignSource, SAME_DESIGN } from './lib/design-sources.js';
   import Button from './lib/kit/Button.svelte';
   import ColorPicker from './lib/kit/ColorPicker.svelte';
   import IconButton from './lib/kit/IconButton.svelte';
   import PanelHead from './lib/kit/PanelHead.svelte';
+  import DesignsPanel from './menu/DesignsPanel.svelte';
+  import { designChoice } from './menu/design-choice.js';
   import { settingsHead } from './menu/settings-head.js';
   import PhoneScopeLine from './shell/PhoneScopeLine.svelte';
   import ScrollArea from './lib/kit/ScrollArea.svelte';
@@ -103,21 +103,10 @@
       collectionsState.openRequest = { id };
       shellState.activePanel = 'collections';
     },
-    openDesignPicker: () => {
-      pageState.designPicker = { mode: 'set' };
-    },
-    openPhonePicker: () => {
-      pageState.designPicker = { mode: 'phone' };
-    },
-    openCardPicker: () => {
-      pageState.designPicker = { mode: 'card' };
-    },
-    /** The design picker for the selected block's designs (block-designs.js), kept to that block. */
-    openBlockDesignPicker: () => pageState.openDesignPicker(),
-    /** The phone design picker for the selected block (PHONE_DESIGNS in push-model.js): the design it draws while narrow. */
-    openBlockPhonePicker: () => {
-      pageState.designPicker = { kind: 'block', blockId: ed.selectedBlock?.blockId ?? null, phone: true };
-    },
+    openDesignPicker: (event) => pageState.openDesigns('design', event?.currentTarget),
+    openBlockDesignPicker: (event) => pageState.openDesigns('design', event?.currentTarget),
+    openCardPicker: (event) => pageState.openDesigns('card', event?.currentTarget),
+    openPhonePicker: (event) => pageState.openDesigns('phone', event?.currentTarget),
   });
   setContext('urd-editor', ed);
 
@@ -125,6 +114,11 @@
   const stageTable = $derived(ed.chromeVisible && Boolean(ed.csvImport?.view === 'table' || (ed.pageSettingsFor && ed.pageSettingsForm === 'table')
     || (ed.activePanel === 'collections' && ed.collectionsForm === 'table' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection)
 )));
+  /** The designs open in the gallery over the page, which are more than a panel holds; on a phone and a tablet they stand in a sheet. */
+  const gallery = $derived.by(() => {
+    const choice = designChoice(ed);
+    return choice?.many && !ed.touchLayout ? choice : null;
+  });
   for (const part of parts) part.effects?.();
   // Once the canvas has opened, the parts loaded on demand are fetched while the browser is idle (lib/parts.svelte.js).
   $effect(() => {
@@ -136,6 +130,8 @@
   const settings = $derived(ed.activePanel === 'properties' && !ed.sheetView ? settingsHead(ed) : null);
   /** The panel's title: its destination's word, or a loose panel's own name; the phone layout's own views and a selection's settings have names of theirs. */
   const headTitle = $derived(settings ? settings.name : ed.sheetView === 'publish' ? ta('ui.publish') : ed.sheetView === 'person' ? ed.personWords : ed.sheetView ? ta(`shell.${ed.sheetView}`) : ed.activeDestination ? ta(`shell.${ed.activeDestination}`) : ed.PANEL_LABELS[ed.activePanel]);
+  /** A picker that covers a panel in the sheet has its own name in the head, and the way back to the panel; the settings say it in their own head. */
+  const covered = $derived(!settings && menu.covered ? { name: menu.covered.name, back: { name: headTitle, go: menu.covered.go } } : null);
   /** What the panel says of itself behind its «?». */
   const headHelp = $derived(!ed.sheetView && ed.PANEL_INTROS[ed.activePanel] ? { title: headTitle, lines: ed.PANEL_INTROS[ed.activePanel].map((key) => ta(key)) } : undefined);
   /** Whether the tablet layout's sheet stands open, which holds the settings of the selection; its panels lie over the page beside the rail. */
@@ -221,14 +217,14 @@
           {#key ed.tabletLayout && comesFrom}
           <Sheet hidden={!ed.chromeVisible} from={comesFrom} over={ed.tabletLayout} tip={ta('sheet.tip')} tall={ed.sheetTall} height={ed.sheetBox.height} down={ed.sheetBox.down} held={ed.sheetHeld}
             onpull={ed.pullSheet} onend={ed.endPull} bind:el={() => ed.panelEl, (el) => (ed.panelEl = el)} aria-label={headTitle} {...rests}>
-            <PanelHead name={headTitle} detail={settings?.detail} note={settings?.note} help={headHelp} back={settings?.back ?? (ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined)} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
-            {#if ed.activePanel}<DestTabs />{/if}
+            <PanelHead name={covered?.name ?? headTitle} detail={settings?.detail} note={settings?.note} help={covered ? undefined : headHelp} back={settings?.back ?? covered?.back ?? (ed.openedFrom && ed.sheetView ? { name: ta('shell.more'), go: ed.stepOut } : undefined)} tools={headTools} unseen={ed.sheetView === 'person'} {...headEnd} />
+            {#if ed.activePanel && !covered}<DestTabs />{/if}
             {#if settings}<PropertiesPanel />
-            {:else}<ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>
+            {:else}<div class="sheet-room"><ScrollArea class="sheet-body" id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined} {@attach keepScroll(panelPlace)}>
               {#if ed.sheetView === 'publish'}<div class="publish-pop"><PublishMenu onclose={ed.closeView} /></div>
               {:else if ed.sheetView}<MoreRows view={ed.sheetView} />
               {:else}{@render panelBody()}{/if}
-            </ScrollArea>{/if}
+            </ScrollArea>{#if !ed.sheetView}<DesignsPanel panel />{/if}</div>{/if}
           </Sheet>
           {/key}
         {/if}
@@ -251,6 +247,7 @@
 
           <!-- The open panel; under a destination's tabs it is their tab panel -->
           <div id="dest-panel" role={ed.destTabbed ? 'tabpanel' : undefined} aria-labelledby={ed.destTabbed ? `dest-tab-${ed.activePanel}` : undefined}>{@render panelBody()}</div>
+          <DesignsPanel panel />
         </aside>
       {/if}
 
@@ -284,6 +281,8 @@
           <LazyPart name="PageSettingsTable" />
         {:else if ed.activePanel === 'collections' && ed.collectionsForm === 'table' && ed.panelCollection && ed.collectionIds.includes(ed.panelCollection) && ed.chromeVisible}
           <LazyPart name="CollectionsTable" />
+        {:else if gallery && ed.chromeVisible && !ed.looking}
+          {#key ed.designPicker}<LazyPart name="DesignsGallery" choice={gallery} />{/key}
         {/if}
       </div>
       <!-- The settings of what is selected at the window's right edge, away while a table stands over the stage -->
@@ -292,49 +291,6 @@
     {#if ed.phoneLayout}<TabBar />{/if}
   {:else}
     <p class="loading">{ta('ui.loading')}</p>
-  {/if}
-
-  {#if ed.designPicker?.kind === 'block'}
-    <!-- A block's designs, core or plugin: the pick is written to the block's design prop, and the picker closes when the block is gone -->
-    {@const storedSection = ed.selectedBlock && ed.store?.data.sections.find((sec) => sec.id === ed.selectedBlock.sectionId)}
-    {@const stored = storedSection?.blocks.find((blk) => blk.id === ed.selectedBlock.blockId)}
-    {@const designs = ed.selectedBlock ? blockDesigns(ed.selectedBlock.type, ed.pluginBlocks) : null}
-    {#if stored && designs}
-      <!-- The phone form chooses the design the block draws while narrow (phoneDesign), the first entry keeping its own -->
-      {@const phone = ed.designPicker.phone === true && designs.phone}
-      <LazyPart name="DesignPicker" source={phone
-          ? blockPhoneDesignSource({ block: $state.snapshot(stored), site: ed.siteDraft ? $state.snapshot(ed.siteDraft) : null, designs })
-          : blockDesignSource({ block: $state.snapshot(stored), site: ed.siteDraft ? $state.snapshot(ed.siteDraft) : null, designs, sectionWidth: storedSection.size?.maxWidth })}
-        site={ed.siteDraft ? $state.snapshot(ed.siteDraft) : null} page={ed.store?.data ? $state.snapshot(ed.store.data) : null}
-        plugins={$state.snapshot(ed.pluginsView)?.enabled ?? []} collections={$state.snapshot(ed.collectionsView) ?? null}
-        place={`block:${ed.selectedBlock.type}${phone ? ':phone' : ''}`}
-        onpick={(id) => { if (phone) ed.setBlockProp('phoneDesign', id === SAME_DESIGN ? null : id); else ed.setBlockProp(designs.prop, id); ed.designPicker = null; }}
-        onclose={() => (ed.designPicker = null)} />
-    {/if}
-  {:else if ed.designPicker?.kind === 'footer'}
-    <!-- The footer's presets: the picked one sets the footer's look and parts, its own content kept (footer-presets.js) -->
-    <LazyPart name="DesignPicker" source={footerPresetSource({ site: ed.siteDraft ? $state.snapshot(ed.siteDraft) : null })}
-      site={ed.siteDraft ? $state.snapshot(ed.siteDraft) : null} page={ed.store?.data ? $state.snapshot(ed.store.data) : null}
-      plugins={$state.snapshot(ed.pluginsView)?.enabled ?? []} collections={$state.snapshot(ed.collectionsView) ?? null}
-      place="footer"
-      onpick={(id) => { ed.applyFooterPreset(id); ed.designPicker = null; }}
-      onclose={() => (ed.designPicker = null)} />
-  {:else if ed.designPicker?.kind === 'totop'}
-    <!-- The «Back to top» button's designs: the picked one is the site's button's design (site.layout.toTop) -->
-    <LazyPart name="DesignPicker" source={toTopDesignSource({ site: ed.siteDraft ? $state.snapshot(ed.siteDraft) : null })}
-      site={ed.siteDraft ? $state.snapshot(ed.siteDraft) : null} page={ed.store?.data ? $state.snapshot(ed.store.data) : null}
-      plugins={$state.snapshot(ed.pluginsView)?.enabled ?? []} collections={$state.snapshot(ed.collectionsView) ?? null}
-      place="totop"
-      onpick={(id) => { ed.setToTopDesign(id); ed.designPicker = null; }}
-      onclose={() => (ed.designPicker = null)} />
-  {:else if ed.designPicker && ed.designPicker.kind !== 'block' && ed.designPicker.kind !== 'totop'}
-    <LazyPart name="DesignPicker" source={calendarDesignSource({ mode: ed.designPicker.mode,
-      current: ed.designPicker.mode === 'set' ? calDesign(ed.selectedBlock?.props.design).id : ed.designPicker.mode === 'phone' ? calPhoneView(ed.selectedBlock?.props) : ed.designPicker.mode === 'card' ? calCardDesign(ed.selectedBlock?.props) : null,
-      design: calDesign(ed.selectedBlock?.props.design).id, props: ed.selectedBlock ? $state.snapshot(ed.selectedBlock.props) : {} })}
-      site={ed.siteDraft ? $state.snapshot(ed.siteDraft) : null} page={ed.store?.data ? $state.snapshot(ed.store.data) : null}
-      place={`calendar:${ed.designPicker.mode ?? 'set'}`}
-      onpick={(id) => { if (ed.designPicker.mode === 'add') ed.addCalendarDesign(id, ed.designPicker.place); else if (ed.designPicker.mode === 'phone') ed.setCalendarPhoneView(id); else if (ed.designPicker.mode === 'card') ed.setCalendarCard(id); else ed.setCalendarDesign(id); ed.designPicker = null; }}
-      onclose={() => (ed.designPicker = null)} />
   {/if}
 
   {#if ed.linkRequest}
@@ -371,7 +327,7 @@
 </div>
 
 {#if ed.blockMenu && (ed.selectedBlock || (ed.blockMenu.section && ed.activeSectionId))}
-  <FloatingMenu pos={ed.blockMenu} />
+  <FloatingMenu pos={ed.blockMenu} under={Boolean(gallery)} />
 {/if}
 <!-- What floats over the canvas goes out of sight with it, under the tablet layout's Urd settings -->
 <div class="over-canvas" class:covered={ed.settingsOver} inert={ed.settingsOver || ed.signInStand === 'asked'}>

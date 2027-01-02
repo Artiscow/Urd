@@ -219,6 +219,46 @@ function asOwnStep(fn) {
   }
 }
 
+/**
+ * One undo step for all that is chosen while a picker stands open, whatever each choice changes.
+ * @returns {{ run: (fn: () => unknown) => unknown, cancel: () => void }} `run` makes a change in the step; `cancel` puts every draft back as it was before it
+ */
+function pickStep() {
+  let key = null;
+  const isMine = (step) => key !== null && step?.key === key;
+  return {
+    run(fn) {
+      // The step ended by an undo or by another change: what is chosen next begins one of its own.
+      if (key !== null && lastHistoryKey !== key) key = null;
+      const before = ownStepNow;
+      if (ownStepDepth === 0) ownSteps += 1;
+      ownStepNow = key;
+      ownStepDepth += 1;
+      try {
+        return fn();
+      } finally {
+        key = ownStepNow;
+        ownStepDepth -= 1;
+        ownStepNow = before;
+      }
+    },
+    cancel() {
+      if (!isMine(history.at(-1))) return;
+      flushDrafts();
+      pageState.dropFits();
+      const step = history.pop();
+      if (redoAside) {
+        redoStack.splice(0, redoStack.length, ...redoAside);
+        lines = linesAside;
+      } else lines = linesAfter(history.length, 1);
+      redoAside = null;
+      restoreAt(step.snap, step, step.from);
+      lastHistoryKey = null;
+      stepsChanged();
+    },
+  };
+}
+
 /** Makes the next change under `key` a step of its own, for a change the preview hands back later. */
 function ownStepNext(key) {
   ownNext.set(key, null);
@@ -424,8 +464,8 @@ function currentView(caret = null) {
   };
 }
 
-/** Where the keyboard steps through the changes, in their list and on undo and redo: the focus stays there as a block is selected again. */
-const STEPPING = '.steps-pop *, .sheet-steps *, [data-undo-part]:focus-visible';
+/** Where the focus stays as a block is selected again: in the list of changes, on undo and redo by the keyboard, and in the designs that stand open. */
+const STEPPING = '.steps-pop *, .sheet-steps *, [data-undo-part]:focus-visible, .beside-picker, .beside-picker *, .gallery-room *';
 
 /** The selection and the caret of a step put back on the page it was made on: the block selected again, the caret back in its text. */
 function restoreView(view) {
@@ -950,6 +990,7 @@ export const historyState = {
   nameTop,
   startAnew,
   asOwnStep,
+  pickStep,
   ownStepNext,
   restore,
   restoreOn,

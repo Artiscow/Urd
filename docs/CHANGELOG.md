@@ -6,6 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.3.2 - The design picker in the form its number of designs gives - 2 January 2027
+
+- Every block with designs had the same small row of pictures and the same large window. One design shows no row, two to six stand as pictures at the head of Design, and seven to thirty as five pictures and «See all», which opens them in their groups beside the settings. More than thirty, the calendar's, show the one in use with «See all», which opens the full gallery (`LookChoice.svelte`, `look-choice.js`).
+- The full gallery's filters were a row of chips, and its text on what a design lets you change was long. A field, «Show», chooses the group, and the design in use is drawn on the owner's own content with one line about it (`shell/DesignsGallery.svelte`).
+- A design was tried in a window over the page and applied with «Use this design». A press applies it on the page at once, the arrow keys step through the designs, «Cancel» takes everything back in one go and «Done» keeps it as one undo step (`pickStep` in `history.svelte.js`).
+- «Phone design» is a row in «Phone» that says «Same» or the design's name with its picture, with a «?» on when it shows. Its designs open beside the settings with «Same» first.
+- On a phone the designs stand in the half sheet, with the way back at its head.
+- The footer's presets and the calendar's pop-up open in the same panel, and the page goes to the footer, so a preset is seen as it is pressed.
+- A button's «Outline» can be hard to read on its section. Such a design has the warning mark on its picture, and a line says so in words (`readable-designs.js`).
+- The rule on choosing a look in `editor/ADMIN-RULES.md` follows what is built. A step for the menu's designs stands in the backlog, built from a board already agreed.
+- ARCHITECTURE, the UI kit's page, the comparison maps and the guides follow it.
+
+The independent review before the commit found these:
+
+- «Change design» in the search put the focus on the tab «Design» and opened nothing. It opens Design, with the focus on the design in use (`settingIn` in `setting-row.js`).
+- Ctrl+Z while the designs stood open sent the keyboard to the page under them, where Delete would remove the block. The focus stays in the designs (`STEPPING` in `history.svelte.js`).
+- On a tablet the settings' sheet covered the lower half of the full gallery. The designs stand in the sheet there, as on a phone, and a calendar's designs to add open beside «Add» without bringing up the keyboard.
+- «Text size» did not reach the full gallery. It does (`app.css`, `chrome-zoom.js`).
+- With another page opened while a calendar's design was being chosen, the calendar landed on that page. The gallery closes as the page changes.
+- Ctrl+D in the designs made a copy of the block behind them. It rests there.
+- With the settings in a card, the card lay over the gallery, and the first press closed it, so that the focus was lost at «Done». The card is out of sight while the gallery stands open, and is there again after it.
+- «Same» stood in bold, as a choice of the phone's own, on blocks where it had been chosen before. It stands as the other rows do.
+- A design's description opened over the designs at each arrow key. It is for the mouse alone, and is read aloud to a screen reader.
+- Another block of the same kind could show the five pictures in the order of the one before. Each block has its own.
+- The guides told of a row in the Footer tab's menu that is not there. It is taken out.
+
 ### 0.7.43.2.13 - Several blocks selected: their count and what they can do together, in the settings - 2 January 2027
 
 - With several blocks selected, the settings showed the block pressed last, while the bar over them acted on all. The head says «3 selected» and where they stand, and «Align», «Distribute evenly», «Pin as one group», «Duplicate» and «Save as template» stand in words under it (`menu/SetMenu.svelte`). «One setting for all of them» is marked as coming in v0.8.

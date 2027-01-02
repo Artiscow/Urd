@@ -159,10 +159,9 @@
     <SubHeading text={ta('group.toTopLook')} />
     <!-- The design first; what belongs to it stands directly under it -->
     <Setting key="design">
-      <LookChoice label={ta('lbl.design')} value={ta(`toTopDesign.${set.design}`)} picture={`/admin/designs/totop-${set.design}.webp`} current={set.design}
-        designs={() => pictureList(toTopDesignSource({}))}
-        onpick={(id) => ed.setToTopDesign(id)}
-        onopen={() => (ed.designPicker = { kind: 'totop' })} />
+      <LookChoice label={ta('lbl.design')} current={set.design}
+        designs={() => pictureList(toTopDesignSource())}
+        onpick={(id) => ed.setToTopDesign(id)} />
     </Setting>
     {#if worded}
       <!-- The words of the worded designs, the site language's own while empty -->

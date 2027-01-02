@@ -104,7 +104,7 @@
     else if (item.act === 'calendarDesign') addCalendarDesign(item.design);
     else if (item.act === 'plugin') addPluginBlock(item.entry, item.props ?? {});
     else if (item.act === 'template') bridge?.sendInsertTemplate(item.id);
-    else if (item.act === 'designs') ed.designPicker = { mode: 'add' };
+    else if (item.act === 'designs') ed.designPicker = { of: 'add' };
   }
 
   /** + Image: compress to webp and put in the draft as a data URL.
@@ -157,7 +157,7 @@
   {#if def.files}
     <Tile icon={def.picture} files={{ accept: 'image/*', multiple: def.files === 'many', onchange: def.files === 'many' ? addGalleryBlock : addImage }} data-tip={ta(def.tipKey)}>{ta(def.labelKey)}</Tile>
   {:else if def.action === 'designs'}
-    <Tile icon={def.picture} data-tip={ta(def.tipKey)} onclick={() => (ed.designPicker = { mode: 'add' })}>{ta(def.labelKey)}</Tile>
+    <Tile icon={def.picture} data-tip={ta(def.tipKey)} onclick={() => (ed.designPicker = { of: 'add' })}>{ta(def.labelKey)}</Tile>
   {:else}
     <Tile icon={def.picture} data-tip={def.tipKey ? ta(def.tipKey) : undefined} onclick={() => addBlock(kind)}>{ta(def.labelKey)}</Tile>
   {/if}

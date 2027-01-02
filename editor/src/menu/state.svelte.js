@@ -15,8 +15,6 @@ export const menu = $state({
   foldsPref: 'left',
   /** The first setting of a fold and the changed ones with the rest added from a `menu`, or every setting `shown`. */
   extraPref: 'menu',
-  /** How a look is chosen: a `row` that opens the design picker, or the designs' pictures `inline`. */
-  designsPref: 'row',
   /** What stands first: the `search`, or the `pinned` rows over the tabs, or the same rows as `tiles`. */
   shortcutsPref: 'search',
   /** How the list of what a block can take is drawn: a `list`, or `tiles` in two columns. */
@@ -25,10 +23,12 @@ export const menu = $state({
   capAddPref: 'folded',
   /** The tab chosen, for the session, so another block opens at the same one. */
   tab: 'content',
-  /** The block whose phone settings stand open in place of its tabs, by its id, or several blocks' (setPhoneOpen), or null. */
+  /** The block whose phone settings stand open in place of its tabs, by its id, a section's as `section:<id>`, or several blocks' (setPhoneOpen), or null. */
   phoneFor: null,
   /** The part of a block, or the entry of its list, whose settings stand in place of its tabs, as { blockId, id, focus, fresh?, seen? }, or null. */
   partFor: null,
+  /** The picker that covers the settings it was opened from (lib/kit/BesidePicker.svelte), as { name, go }, where `go` is the way back; else null. */
+  covered: null,
   /** The left edge the admin's own panels leave free for the floating menu. */
   min: 8,
   /** What stands in the settings' search. */
@@ -51,6 +51,9 @@ export function openSetPhone() {
   menu.partFor = null;
   menu.phoneFor = SET;
 }
+
+/** Whether a section's phone settings stand open. */
+export const sectionPhoneOpen = (sectionId) => Boolean(sectionId) && menu.phoneFor === `section:${sectionId}`;
 
 /** The part of this block (menu/parts.js), or the entry of its list (menu/entries.js), whose settings stand open, or null. */
 export function partOpen(block) {

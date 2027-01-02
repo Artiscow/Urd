@@ -3,10 +3,8 @@
   import { getContext } from 'svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
-  import HelpMark from '../lib/kit/HelpMark.svelte';
   import NumberRow from '../lib/kit/NumberRow.svelte';
   import OpenRow from '../lib/kit/OpenRow.svelte';
-  import PictureRow from '../lib/kit/PictureRow.svelte';
   import Row from '../lib/kit/Row.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
@@ -14,19 +12,16 @@
   import DesignRow from './DesignRow.svelte';
   import { ownPlaceSide, placeCounts } from './phone-own.js';
   import { ta } from '$engine/i18n.js';
-  import { blockDesigns, calendarDesignSource } from '../lib/design-sources.js';
+  import { blockDesigns } from '../lib/design-sources.js';
+  import { ownPhoneDesign } from './design-choice.js';
   import { blockWords } from '$engine/anchor-model.js';
-  import { calPhoneView } from '$engine/calendar-designs.js';
-  import { phoneDesignIn } from './phone-design.js';
   import { stackOrder, phoneSetupOf } from '$engine/phone-order.js';
   import { phonePlaceKeeping, phoneStackOf, flowing, phoneSideCells, phoneHasMiddle } from '$engine/phone-moves.js';
   import { SIZE, SIZE_BY_FRAME, blockSize, sizeRange } from '$engine/push-model.js';
   import { blockKind } from '../lib/whole-text.js';
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
-  const { setBlockProp, setBlockProps, setBlockHideMobile, setBlockHideDesktop, setBlockPhoneSize, setBlockPhonePlace, setBlockPhoneCells, setBlockPhoneHeight, resetPhoneWords, handlePhoneUnpin, setStickyPhone, setBlockEntranceMobile, isEntrance } = ed;
-  /** The phone design's name, '' while the phone keeps the desktop's. */
-  const phoneDesign = $derived(phoneDesignIn(selectedBlock, ed.pluginBlocks));
+  const { setBlockProp, setBlockHideMobile, setBlockHideDesktop, setBlockPhoneSize, setBlockPhonePlace, setBlockPhoneCells, setBlockPhoneHeight, resetPhoneWords, handlePhoneUnpin, setStickyPhone, setBlockEntranceMobile, isEntrance } = ed;
   const designs = $derived(selectedBlock.type === 'calendar' ? null : blockDesigns(selectedBlock.type, ed.pluginBlocks));
   /** Whether the block's type starts hidden on phones, as the shapes and the icon do. */
   const hiddenStarts = $derived(Boolean(ed.blockStarts(selectedBlock.type, 'hideMobile')));
@@ -170,15 +165,8 @@
 {/if}
 
 {#snippet phoneDesignRow()}
-  {#if selectedBlock.type === 'calendar'}
-    <!-- What the calendar draws on a phone, its design's own until the owner picks another -->
-    {@const own = selectedBlock.props.phoneView != null || selectedBlock.props.phoneDesign != null}
-    <Setting {own} reset={() => setBlockProps('phoneView', { phoneView: undefined, phoneDesign: undefined })}>
-      <PictureRow label={ta('lbl.phoneDesign')} value={phoneDesign || ta('settings.phone.same')} strong={own} aside={phoneDesignHelp}
-        picture={own ? calendarDesignSource({ mode: 'phone' }).picture(calPhoneView(selectedBlock.props)) : ''} onclick={ed.openPhonePicker} />
-    </Setting>
-  {:else if designs?.phone}
-    <Setting own={selectedBlock.props.phoneDesign !== undefined} reset={() => setBlockProp('phoneDesign', undefined)}><DesignRow phone aside={phoneDesignHelp} /></Setting>
+  {#if selectedBlock.type === 'calendar' || designs?.phone}
+    <!-- What the block draws on a phone: the same as on the desktop until the owner picks another -->
+    <Setting own={ownPhoneDesign(selectedBlock)} reset={() => (selectedBlock.type === 'calendar' ? ed.setCalendarPhoneView(null) : setBlockProp('phoneDesign', undefined))}><DesignRow phone /></Setting>
   {/if}
 {/snippet}
-{#snippet phoneDesignHelp()}<HelpMark title={ta('lbl.phoneDesign')} lines={[ta('hint.phoneDesign')]} />{/snippet}

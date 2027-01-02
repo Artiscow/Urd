@@ -1,5 +1,5 @@
 /**
- * Where the admin's large windows were left (editor/src/lib/scroll-place.js): each panel, each block's and section's element menu, each kind of design picker and each collection's table opens where it was left, kept for the tab's life so a reload comes back to it.
+ * Where the admin's large windows were left (editor/src/lib/scroll-place.js): each panel, each block's and section's element menu and each collection's table opens where it was left, kept for the tab's life so a reload comes back to it.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -109,19 +109,15 @@ test('a window that is no longer drawn keeps the place it had, and a scroll to t
   assert.equal(top.scrollTop, 0);
 });
 
-test('the four windows keep their place by what they show', () => {
+test('the large windows keep their place by what they show', () => {
   const src = (path) => readFileSync(new URL(`../editor/src/${path}`, import.meta.url), 'utf8');
   const app = src('App.svelte');
   assert.match(app, /<aside class="panel"[^>]*\{@attach keepScroll\(ed\.activePanel === 'settings' \? null : panelPlace\)\}/, 'the side panel');
   assert.match(src('panels/SettingsPanel.svelte'), /<ScrollArea [^>]*\{@attach keepScroll\(query\.trim\(\) \? null : 'panel:settings'\)\}/, 'and the Urd settings\' own scroll, whose search and way to Updates stand still');
   assert.match(app, /const panelPlace = \$derived\(!ed\.panelDrawn \|\| ed\.settingsInPanel \? null\b/, 'and none while the settings have its place');
-  assert.equal((app.match(/<LazyPart name="DesignPicker" /g) ?? []).length, (app.match(/\n\s+place=/g) ?? []).length, 'every design picker names its kind');
   // The settings keep one place per block and section in every form, as a string, so an edit of the block or a move of the card is no other place.
   assert.match(src('state/selection-settings.svelte.js'), /get settingsOf\(\) \{ return pageState\.selectedBlock \? `menu:\$\{pageState\.selectedBlock\.blockId\}` : pageState\.activeSectionId \? `menu:section:\$\{pageState\.activeSectionId\}` : null; \}/);
   assert.match(src('menu/AreaTabs.svelte'), /<ScrollArea class="settings-scroll" \{@attach searching \|\| bare \? fromTop : keepScroll\(ed\.settingsOf \? `\$\{ed\.settingsOf\}:\$\{whole \|\| open\}` : null\)\}/, 'each tab, and the phone\'s settings; a search and a part from their top');
-  const picker = src('lib/kit/DesignPicker.svelte');
-  assert.match(picker, /const listPlace = \$derived\(place \? `picker:\$\{place\}` : null\);/);
-  assert.match(picker, /class="dp-list"[^\n]*\{@attach keepScroll\(listPlace\)\}/);
   assert.match(src('panels/collections/CollectionsTable.svelte'), /class="ct-scroll" \{@attach keepScroll\(id \? `table:\$\{id\}` : null\)\}/);
   // A page's settings, per page, in each of their three forms.
   assert.match(src('panels/pages/PageSettingsDialog.svelte'), /class="ps-body panel-body" \{@attach keepScroll\(id \? `page-settings:dialog:\$\{id\}` : null\)\}/, 'the dialog');

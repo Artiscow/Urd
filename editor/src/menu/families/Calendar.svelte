@@ -422,16 +422,15 @@
   {/if}
 {:else if area === 'style'}
   {@const calDef = calDesign(selectedBlock.props.design)}
-  <!-- The calendar's two looks, each a row that opens its picker, first in Design as every block's design -->
-  <!-- The design: a row naming it that opens the picker over the whole menu, or its pictures in place -->
+  <!-- The calendar's design, first in Design as every block's: the one in use, with the gallery behind «See all» -->
   <Setting pin="design" own={calDef.id !== 'plain'} reset={() => ed.setCalendarDesign('plain')}>
-    <LookChoice label={ta('calendar.design')} value={ta(calDef.labelKey)} picture={calendarDesignSource({}).picture(calDef.id)} title={ta('tip.calendar.design')} current={calDef.id}
-      designs={() => pictureList(calendarDesignSource({}))} onpick={(id) => ed.setCalendarDesign(id)} onopen={ed.openDesignPicker} />
+    <LookChoice label={ta('calendar.design')} title={ta('tip.calendar.design')} current={calDef.id}
+      designs={() => pictureList(calendarDesignSource({}))} onpick={(id) => ed.setCalendarDesign(id)} onopen={ed.openDesignPicker} opened={ed.designPicker?.of === 'design'} />
   </Setting>
   <!-- The card design: how the card that opens at a press looks, the design's own default until the owner picks another -->
   <Setting pin="card" own={selectedBlock.props.card != null} reset={() => setBlockProp('card', undefined)}>
     <PictureRow label={ta('calendar.card')} value={ta(calCardDesignDef(calCardDesign(selectedBlock.props)).labelKey)}
-      picture={calendarDesignSource({ mode: 'card' }).picture(calCardDesign(selectedBlock.props))} title={ta('tip.calendar.card')} onclick={ed.openCardPicker} />
+      picture={calendarDesignSource({ mode: 'card' }).picture(calCardDesign(selectedBlock.props))} title={ta('tip.calendar.card')} onclick={ed.openCardPicker} opened={ed.designPicker?.of === 'card'} />
   </Setting>
   {@const cm = calMenu()}
   {#snippet calOpts()}

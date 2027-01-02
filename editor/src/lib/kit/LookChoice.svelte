@@ -1,28 +1,26 @@
 <script>
-  /* How a look is chosen: a row that opens the design picker, or the designs' pictures in place, the one in use framed with a tick. */
-  // `across` is how many pictures stand side by side; they stand in place with `inPlace`, and where the menu's `designsPref` says so.
-  /* A design has a `picture` by its address or, as markup, a `drawing`. */
-  import { getContext } from 'svelte';
+  /* How a look is chosen: always from pictures, in the form its number of designs gives it (lib/look-choice.js); «See all» opens the rest. */
+  // `inPlace` stands under a row's own name, `across` side by side; it, and a choice without `onopen`, has every picture.
+  /* Without `designs` it is a row with the one in use, as in Pinned's tiles. `hard` holds the ids of the designs that are hard to read where the block stands. */
+  // `help` is the «?» after the name, and `note` a quiet line under the one in use where it stands alone.
   import { ta } from '$engine/i18n.js';
-  import { menu } from '../../menu/state.svelte.js';
-  import { LOOKS_FEW, looksInPlace } from '../look-choice.js';
-  import ChosenTick from './ChosenTick.svelte';
-  import GroupHead from './GroupHead.svelte';
-  import PictureRow from './PictureRow.svelte';
+  import { lookForm, looksShown } from '../look-choice.js';
+  import { ICONS } from '../icons.js';
   import { zoomOf } from '../chrome-zoom.js';
+  import GroupHead from './GroupHead.svelte';
+  import LookTile from './LookTile.svelte';
+  import PictureRow from './PictureRow.svelte';
 
-  let { label, value, picture = '', title = undefined, current = null, designs = null, onpick = null, onopen, heading = true, across = 2, inPlace = false } = $props();
-  const menuOnly = getContext('menu-only');
-  /** Whether this is the design's own small panel, which shows the pictures in either mode. */
-  const ownPanel = $derived(menuOnly?.only === 'look:design');
-  /** Where the run of a larger choice starts, kept so a press on one of its pictures leaves the run where it stands. */
-  let runStart = null;
+  let { label, value = '', picture = '', title = undefined, current = null, designs = null, onpick = null, onopen = undefined, opened = false, heading = true, across = 2, inPlace = false, hard = [], help = undefined, note = '' } = $props();
+  /** The pictures drawn before, kept so a press on one of them moves none. */
+  let kept = null;
   const shown = $derived.by(() => {
-    if ((menu.designsPref !== 'inline' && !ownPanel && !inPlace) || !designs || !onpick) return null;
+    if (!designs || !onpick) return null;
     const all = designs();
-    const run = looksInPlace(all, current, runStart);
-    runStart = run.start;
-    return { all, more: run.more, inRun: new Set(run.items.map((d) => d.id)) };
+    const form = inPlace || !onopen ? 'all' : lookForm(all.length);
+    const items = form === 'all' ? all : looksShown(all, current, kept);
+    kept = items.map((d) => d.id);
+    return { form, items, hard: all.filter((d) => hard.includes(d.id)) };
   });
 
   /** Where the pictures scroll in a box of their own, the design in use is brought to its middle once laid out, when out of view; the box alone scrolls. */
@@ -40,22 +38,19 @@
   };
 </script>
 
-{#if shown}
-  <div class="kit look-choice" class:in-place={inPlace} role="group" aria-label={label} data-tip={heading ? undefined : title}>
-    {#if heading}<GroupHead name={label} {title} wayBack />{/if}
-    <div class="grid" style:--across={across} {@attach intoView(current)}>
-      {#each shown.all as d (d.id)}
-        <button type="button" class="look" class:on={d.id === current} class:beyond={shown.more && !shown.inRun.has(d.id)} aria-pressed={d.id === current} data-tip={d.about || undefined}
-          onclick={() => { if (d.id !== current) onpick(d.id); }}>
-          <span class="look-picture pic">{#if d.drawing}{@html d.drawing}{:else if d.picture}<img src={d.picture} alt="" onerror={(e) => (e.currentTarget.hidden = true)} />{/if}{#if d.id === current}<ChosenTick />{/if}</span>
-          <span class="name">{d.name}</span>
-        </button>
-      {/each}
-      {#if onopen && (shown.all.length > LOOKS_FEW || ownPanel)}<button type="button" class="all" onclick={onopen}>{ta(shown.more && !ownPanel ? 'lookChoice.all' : 'lookChoice.full')}</button>{/if}
-    </div>
-  </div>
-{:else}
+{#if !shown}
   <PictureRow {label} {value} {picture} {title} onclick={onopen} />
+{:else if shown.form !== 'none'}
+  <div class="kit look-choice" class:in-place={inPlace} role="group" aria-label={label} data-tip={heading ? undefined : title}>
+    {#if heading}<GroupHead name={label} {title} {help} wayBack />{/if}
+    <div class="grid {shown.form}" style:--across={across} data-looks {@attach intoView(current)}>
+      {#each shown.items as d (d.id)}<LookTile look={d} on={d.id === current} hard={hard.includes(d.id)} {onpick} />{/each}
+      {#if note && shown.form === 'gallery'}<p class="note">{note}</p>{/if}
+      {#if onopen && shown.form === 'some'}<button type="button" class="see-all" aria-haspopup="dialog" aria-expanded={opened} onclick={onopen}>{ta('lookChoice.all')}</button>
+      {:else if onopen && shown.form === 'gallery'}<button type="button" class="see-all row" aria-haspopup="dialog" aria-expanded={opened} onclick={onopen}><span>{ta('lookChoice.all')}</span>{@html ICONS.chevronRight}</button>{/if}
+    </div>
+    {#each shown.hard as d (d.id)}<p class="hard-note">{@html ICONS.warn}<span>{ta('lookChoice.hard', { name: d.name })}</span></p>{/each}
+  </div>
 {/if}
 
 <style>
@@ -64,140 +59,98 @@
     grid-template-columns: repeat(var(--across), minmax(0, 1fr));
     gap: 12px;
     padding: 6px 10px 8px;
-    font-size: var(--urd-text-small);
-    line-height: 1.25;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
+  }
+
+  .grid.all {
+    --look-h: 84px;
+  }
+
+  /* The one in use alone, over the whole width */
+  .grid.gallery {
+    --look-h: 92px;
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* In place under a row's own name, in line with it */
   .in-place > .grid {
+    --look-h: 58px;
     gap: 10px 7px;
     padding: 3px 0 2px;
   }
 
   /* A name takes the room between the pictures, so a long word stands whole */
-  .in-place .name {
+  .in-place :global(.name) {
     margin-inline: -3px;
   }
 
-  .look {
-    display: grid;
-    align-content: start;
-    gap: 7px;
-    min-width: 0;
-    margin: 0;
-    padding: 0;
-    font: inherit;
+  .note {
+    margin: -6px 0 0;
     font-size: var(--urd-text-small);
     letter-spacing: var(--urd-small-track);
     word-spacing: var(--urd-small-word);
     text-align: center;
     color: var(--urd-color-quiet);
-    background: transparent;
-    border: 0;
-    cursor: pointer;
   }
 
-  .look:hover,
-  .look.on {
-    color: var(--urd-color-text);
-  }
-
-  .look.on {
-    font-weight: 600;
-  }
-
-  /* A design beyond the run stands only in the design's own small panel, which shows them all */
-  .look.beyond {
-    display: none;
-  }
-
-  :global(.emenu-only[data-only-kind='look']) .look.beyond {
-    display: grid;
-  }
-
-  .name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .look-picture,
-  .all {
+  .see-all {
+    --urd-color-quiet: var(--urd-color-quiet-field);
     display: grid;
     place-items: center;
     width: 100%;
     height: 58px;
     box-sizing: border-box;
-    border-radius: min(var(--urd-radius-control), 8px);
-  }
-
-  .look-picture {
-    --pic-edge: 0px;
-    background: var(--urd-color-fill);
-  }
-
-  .look-picture:not(:has(> :global(.chosen-tick)))::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--urd-color-text) 26%, transparent);
-  }
-
-  .look-picture img {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    object-fit: contain;
-  }
-
-  .look-picture > :global(svg) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    border-radius: inherit;
-    color: var(--urd-color-text);
-  }
-
-  .look-picture :global(img[hidden]) {
-    display: none;
-  }
-
-  .all {
-    --urd-color-quiet: var(--urd-color-quiet-field);
     margin: 0;
     padding: 4px;
     font: inherit;
     font-size: var(--urd-text-body);
     font-weight: 600;
-    letter-spacing: normal;
     color: var(--urd-color-text);
     background: var(--urd-color-raised);
     border: 1px solid transparent;
+    border-radius: min(var(--urd-radius-control), 8px);
     box-shadow: var(--urd-shadow-raised);
     cursor: pointer;
   }
 
-  .all:hover {
+  .see-all.row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    justify-items: start;
+    height: auto;
+    min-height: var(--urd-control);
+    padding: 4px 11px;
+    text-align: start;
+    border-radius: var(--urd-radius-control);
+  }
+
+  .see-all:hover {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-raised-hover);
   }
 
-  /* In the design's own small panel the pictures scroll in a box about three lines high, in Pinned one line high with the next showing */
-  :global(.emenu-pinned) .grid,
-  :global(.emenu-only[data-only-kind='look']) .grid {
+  .hard-note {
+    display: flex;
+    gap: 6px;
+    margin: 0;
+    padding: 2px 8px 8px;
+    font-size: var(--urd-text-small);
+    line-height: 1.35;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    color: var(--urd-color-mark);
+  }
+
+  .hard-note > :global(svg) {
+    flex: none;
+  }
+
+  /* In Pinned the pictures scroll in a box one line high with the next showing */
+  :global(.emenu-pinned) .grid:not(.gallery) {
     grid-auto-rows: max-content;
     align-content: start;
-    max-height: 21.5rem;
+    max-height: 8.6rem;
     scroll-padding: 6px;
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;
-  }
-
-  :global(.emenu-pinned) .grid {
-    max-height: 8.6rem;
   }
 </style>

@@ -4,16 +4,17 @@
   import { adminIcon } from '$engine/admin-icons.js';
   import nb from '$engine/locales/admin/nb.js';
   import { ICONS } from '../src/lib/icons.js';
-  import { toTopDesignSource } from '../src/lib/design-sources.js';
+  import { blockDesigns, lookFamilies, toTopDesignSource } from '../src/lib/design-sources.js';
   import Button from '../src/lib/kit/Button.svelte';
   import ChosenTick from '../src/lib/kit/ChosenTick.svelte';
+  import BesidePicker from '../src/lib/kit/BesidePicker.svelte';
+  import ChoiceRow from '../src/lib/kit/ChoiceRow.svelte';
   import BarTool from '../src/lib/kit/BarTool.svelte';
   import ColorPicker from '../src/lib/kit/ColorPicker.svelte';
   import Swatches from '../src/lib/kit/Swatches.svelte';
   import ColourSetMaker from '../src/lib/kit/ColourSetMaker.svelte';
   import Coming from '../src/lib/kit/Coming.svelte';
   import DatePicker from '../src/lib/kit/DatePicker.svelte';
-  import DesignPicker from '../src/lib/kit/DesignPicker.svelte';
   import Dialog from '../src/lib/kit/Dialog.svelte';
   import EmptyState from '../src/lib/kit/EmptyState.svelte';
   import ErrorLine from '../src/lib/kit/ErrorLine.svelte';
@@ -21,6 +22,7 @@
   import GlyphPicker from '../src/lib/kit/GlyphPicker.svelte';
   import HelpMark from '../src/lib/kit/HelpMark.svelte';
   import IconButton from '../src/lib/kit/IconButton.svelte';
+  import LookGroups from '../src/lib/kit/LookGroups.svelte';
   import MarkPicker from '../src/lib/kit/MarkPicker.svelte';
   import Menu from '../src/lib/kit/Menu.svelte';
   import MenuDivider from '../src/lib/kit/MenuDivider.svelte';
@@ -51,6 +53,7 @@
   setContext('kit-level', 'composite');
 
   const nothing = () => {};
+  const CONTACT = lookFamilies(blockDesigns('contact'));
   const HELP = { title: 'Collections', lines: ['A collection is a list of entries, such as news, products or events, each with the same fields. Blocks on any page show a collection, and an entry can have a page of its own.'] };
   const DENSITY = { title: 'Density', lines: ['Density sets how tall the rows in the panels, menus and lists are. Comfortable gives every row more room, which makes it easier to read and to hit. Compact fits more settings on the screen, so you scroll less. The words keep their size; only the space around them changes.'] };
   const LONG_HELP = { title: 'Space', lines: ['The room between the edge of the section and what stands in it.', 'On a phone it is never more than a sixth of the width.'] };
@@ -308,6 +311,22 @@
   </State>
 </Piece>
 
+<Piece name="Picker beside the settings" from="lib/kit/BesidePicker.svelte">
+  <State name="Opened by a row of the settings" value={{ open: false, v: 'wave', was: 'wave' }}>
+    {#snippet children(s, set)}
+      <div class="panel" style="width: 280px">
+        <Row arrow label="Bottom edge" value={s.v} expanded={s.open} press={{ 'aria-haspopup': 'dialog' }} onpress={() => set({ ...s, open: !s.open, was: s.v })} />
+        {#if s.open}
+          <BesidePicker name="Bottom edge" oncancel={() => set({ ...s, open: false, v: s.was })} ondone={() => set({ ...s, open: false })}>
+            <ChoiceRow label="Shape" value={s.v} options={[['none', 'None'], ['wave', 'Wave'], ['tilt', 'Tilt']]} onchange={(v) => set({ ...s, v })} />
+            <SwitchRow label="Mirror" checked={false} onchange={nothing} />
+          </BesidePicker>
+        {/if}
+      </div>
+    {/snippet}
+  </State>
+</Piece>
+
 <Piece name="Window over the whole admin" from="lib/kit/Dialog.svelte">
   <State name="Opened by a press" value={false}>
     {#snippet children(v, set)}
@@ -437,13 +456,9 @@
   </State>
 </Piece>
 
-<Piece name="Design picker" from="lib/kit/DesignPicker.svelte">
-  <State name="Opened by a press" value={false}>
-    {#snippet children(v, set)}
-      <Button expanded={v} onclick={() => set(true)}>Change design</Button>
-      {#if v}<DesignPicker source={toTopDesignSource({ site: null })} onpick={() => set(false)} onclose={() => set(false)} />{/if}
-    {/snippet}
-  </State>
+<Piece name="Designs in their groups" from="lib/kit/LookGroups.svelte">
+  <State name="Two side by side, with their names" value="lines">{#snippet children(v, set)}<LookGroups families={CONTACT} current={v} onpick={set} />{/snippet}</State>
+  <State name="Closer, as in the gallery" value={null}>{#snippet children(v, set)}<LookGroups fill families={lookFamilies(toTopDesignSource())} current={v} onpick={set} />{/snippet}</State>
 </Piece>
 
 <Piece name="Tick on what is chosen" from="lib/kit/ChosenTick.svelte">

@@ -16,13 +16,13 @@ import { settingIn, controlOf, focusSetting, lightRow, lightFold } from '../lib/
 import { canvasBarState } from './canvas-bar.svelte.js';
 import { selectionSettings } from './selection-settings.svelte.js';
 import { ta } from '$engine/i18n.js';
-import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_DESIGNS, PHONE_WORDS, phoneWordsOf, phoneWordsChange, phoneSized, forcesReadable } from '$engine/push-model.js';
+import { followsContent, FETCHES_CONTENT, blockSize, fitMoves, sizeRange, SIZE, SIZE_TEXT, STRETCHES, PHONE_WORDS, phoneWordsOf, phoneWordsChange, phoneSized, forcesReadable } from '$engine/push-model.js';
 import { wholeHtml } from '../lib/whole-text.js';
 import { typedForPhone, wordsShown } from '../lib/own-words.js';
 import { phoneOrderOf, phoneSetupOf, stackOrder } from '$engine/phone-order.js';
 import { flowing, phoneStackOf } from '$engine/phone-moves.js';
 import { createPhoneFit } from '../lib/phone-fit.js';
-import { calDesign, calView, calPhoneView, calCardDesign, calLimitStart } from '$engine/calendar-designs.js';
+import { calDesign, calView, calCardDesign, calLimitStart } from '$engine/calendar-designs.js';
 import { coreAnimations } from '$engine/animations/core.js';
 import { PAGE_SCHEMA_VERSION, liftPageFile, phoneCells, phoneHeight, MOBILE_ROOM } from '$engine/migrate.js';
 import { makeId } from '$engine/sections/presets.js';
@@ -387,8 +387,8 @@ function measureMenuRoom() {
   measureRoom(previewState.frameWrapEl?.getBoundingClientRect().left ?? 0);
 }
 
-/** The design picker (DesignPicker) over the editor: 'set' changes the selected calendar's design, 'add' adds a calendar in the chosen design; null = closed. */
-let designPicker = $state(null);
+/** The designs open to choose from, or null: { of, blockId?, place?, opener? }, `of` one of those designChoice reads (menu/design-choice.js). */
+let designPicker = $state.raw(null);
 
 /** The block whose menu the element menu's search belongs to; another block, or the floating menu closing, empties it. */
 let searchBlockId = null;
@@ -604,7 +604,7 @@ async function followPage() {
 function showWanted(want) {
   if (want?.held) return;
   if (want?.entry) openEntry(selectedBlock, want.entry, { focus: true, fresh: want.fresh });
-  else if (want?.words) showSetting(want);
+  else if (want?.words || want?.pin) showSetting(want);
   else if (want?.area) {
     menu.query = '';
     chooseArea(want.area, fullMenu());
@@ -629,7 +629,7 @@ async function settled(find) {
 }
 
 /** Brings a setting of the open full menu into view: its group opened, its row shown, lit and given the focus. */
-async function showSetting({ words, fold = '' }) {
+async function showSetting({ words, fold = '', pin = '' }) {
   menu.query = '';
   showTabs();
   // A setting a part folds away behind «+ N more» is drawn before it is looked for.
@@ -638,7 +638,7 @@ async function showSetting({ words, fold = '' }) {
   let row = null;
   const target = await settled(() => {
     const root = fullMenu();
-    const found = root ? settingIn(root, { words, fold }) : { row: null, group: null };
+    const found = root ? settingIn(root, { words, fold, pin }) : { row: null, group: null };
     const { group } = found;
     row = found.row;
     if (group?.localName === 'details' && !group.open) group.open = true;
@@ -651,7 +651,7 @@ async function showSetting({ words, fold = '' }) {
   if (!target) return;
   target.scrollIntoView({ block: row ? 'center' : 'start' });
   const head = target.closest('details:not(.bare)')?.querySelector(':scope > summary');
-  focusSetting(target, { touch: layoutState.touchLayout, head, first: row ? null : head });
+  focusSetting(target, { touch: layoutState.touchLayout, head, first: row ? row.querySelector('[data-look][aria-pressed="true"]') : head });
   if (row || !target.matches('.fold')) lightRow(target);
   else lightFold(target);
 }
@@ -706,18 +706,26 @@ function onSectionMenu(msg) {
   else openFull(msg.rect, msg.sectionId);
 }
 
-/** The design button on a block's toolbar: the block selected and its design picker open; from the phone view, the design it draws on a phone where it has one. */
-function onBlockDesign(msg) {
-  onSelectBlock(msg);
-  if (!selectedBlock) return;
-  const phone = msg.phone === true;
-  if (selectedBlock.type === 'calendar') designPicker = { mode: phone ? 'phone' : 'set' };
-  else designPicker = { kind: 'block', blockId: selectedBlock.blockId, ...(phone && PHONE_DESIGNS[selectedBlock.type] ? { phone: true } : {}) };
+/** Opens the selected block's designs, those for phones, or its pop-up's, from the control pressed (`opener`); asked for again, they close. */
+function openDesigns(of, opener = null) {
+  const blockId = selectedBlock?.blockId ?? null;
+  designPicker = blockId === null || (designPicker?.of === of && designPicker.blockId === blockId) ? null : { of, blockId, opener };
 }
 
-/** The design picker for the selected block, kept to that block; a calendar has a picker of its own. */
-function openDesignPicker() {
-  designPicker = selectedBlock?.type === 'calendar' ? { mode: 'set' } : { kind: 'block', blockId: selectedBlock?.blockId ?? null };
+/** The phone design on a block's bar in the phone view: its settings at the phone's, where they stand, with the designs open beside them. */
+async function onBlockDesign(msg) {
+  onSelectBlock(msg);
+  if (!selectedBlock) return;
+  const id = selectedBlock.blockId;
+  await askFor({ held: true });
+  menu.partFor = null;
+  menu.query = '';
+  menu.phoneFor = id;
+  await tick();
+  const row = document.querySelector('.emenu-phone .phone-design');
+  row?.scrollIntoView({ block: 'nearest' });
+  row?.querySelector('[aria-haspopup]')?.focus({ preventScroll: true });
+  if (selectedBlock?.blockId === id) designPicker = { of: 'phone', blockId: id };
 }
 
 /** The menu's box on screen as the stylesheet sizes it (app.css .block-menu), zoomed with the chrome: the width for its form, the height its ceiling. */
@@ -745,6 +753,15 @@ function fitSmallMenu(size, first) {
 /** The selected block on the page, or the section with no block selected. */
 const onPage = () => previewState.iframeEl?.contentDocument?.querySelector(selectedBlock
   ? `.urd-block[data-block-id="${CSS.escape(selectedBlock.blockId)}"]` : `.urd-section[data-section-id="${CSS.escape(activeSectionId ?? '')}"]`);
+
+/** The box of what is selected, on screen, or null. */
+function selectionOnScreen() {
+  const box = onPage()?.getBoundingClientRect();
+  const frame = previewState.iframeEl?.getBoundingClientRect();
+  if (!box || !frame) return null;
+  const s = previewState.scale;
+  return { left: frame.left + s * box.left, top: frame.top + s * box.top, right: frame.left + s * box.right, bottom: frame.top + s * box.bottom };
+}
 
 /** The box of the bar of what is selected, in the iframe's own coordinates; null where the page draws none. */
 function barOnPage() {
@@ -987,10 +1004,9 @@ function setCalendarDesign(id) {
   setBlockProps('design', { ...next, ...counts, ...limit });
 }
 
-/** The phone design the selected calendar draws on a phone (calPhoneView): stored only when it is not the design's own default, and the legacy switch is cleared. */
+/** The phone design the selected calendar draws on a phone (calPhoneView), or null for what its own design draws there; the legacy switch is cleared. */
 function setCalendarPhoneView(id) {
-  const fallback = calPhoneView({ ...selectedBlock.props, phoneView: undefined, phoneDesign: undefined });
-  setBlockProps('phoneView', { phoneView: id === fallback ? undefined : id, phoneDesign: undefined });
+  setBlockProps('phoneView', { phoneView: id ?? undefined, phoneDesign: undefined });
 }
 
 /** The card design the selected calendar's card wears (calCardDesign): stored only when it is not the design's own default. */
@@ -2068,9 +2084,13 @@ export function effects() {
   });
 
   $effect(() => {
-    if (designPicker?.mode === 'set' && selectedBlock?.type !== 'calendar') designPicker = null;
-    // A block's design picker belongs to the block it was opened for.
-    if (designPicker?.kind === 'block' && selectedBlock?.blockId !== designPicker.blockId) designPicker = null;
+    // The designs of a block belong to the block they were opened for.
+    if (designPicker?.blockId && selectedBlock?.blockId !== designPicker.blockId) designPicker = null;
+  });
+
+  $effect(() => {
+    // A calendar to add at a place on the page belongs to that page.
+    if (designPicker?.place && designPicker.place.pageId !== pageId) designPicker = null;
   });
 
   $effect(() => {
@@ -2117,6 +2137,7 @@ export const pageState = {
   get sections() { return store?.data.sections ?? []; },
   get pageId() { return pageId; },
   set pageId(v) { pageId = v; },
+  selectionOnScreen,
   handleApplyLayout,
   markPinnedBehind,
   pinnedKey,
@@ -2162,7 +2183,7 @@ export const pageState = {
   wordsNote,
   writePhoneWords,
   openSelection,
-  openDesignPicker,
+  openDesigns,
   onMenuArea,
   onOpenPart,
   sendPartsOpen,

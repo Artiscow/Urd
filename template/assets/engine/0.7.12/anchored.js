@@ -34,7 +34,7 @@ export function anchorName(prefix = 'urd-pop') {
  * @param {boolean} open
  */
 export function namePane(el, open) {
-  const pane = el?.closest?.('.panel-body, .block-menu-body');
+  const pane = el?.closest?.('.beside-picker, .panel-body, .block-menu-body');
   if (!pane) return;
   if (open) pane.style.setProperty('anchor-name', '--urd-pane');
   else pane.style.removeProperty('anchor-name');

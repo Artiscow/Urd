@@ -2,6 +2,39 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.3.2): The design picker by the number of designs
+
+In older items, a design is no longer tried in a window and applied with «Use this design»: a press applies it, and «Cancel» takes it back.
+
+In the admin, on a computer, in the Desktop view:
+
+- [ ] Select a button and open Design: its designs stand as pictures at the top. Press one: the button changes on the page at once. With the focus on a picture, the arrow keys step through them
+- [ ] Put an outlined button on a section where the outline does not stand out: «Outline» has a yellow mark, and a line under the designs says that it is hard to read on this section
+- [ ] Select a «Contact details» block: five pictures and «See all». Press «See all»: every design stands beside the settings. Press three of them and then «Cancel»: the block is as it was, and the number beside «Publish» too. Do it again with «Done»: one undo takes it all back
+- [ ] Select a calendar and press «See all» in Design: the full gallery opens. Choose a group in «Show», search for a name, and press a design: it is drawn large with your own events. «Cancel» and Esc both put the old design back
+- [ ] In the calendar's Design, press «Pop-up» and choose another: the row says its name, and the page's pop-up has the new look
+- [ ] In a «Contact details» block, open «Phone» and press «Phone design»: «Same» stands first. Choose another: the row says its name. Look at it in the Phone view
+- [ ] In Design › Footer, open «Presets» and press «See all»: the page goes to the footer. Press two presets: the footer changes each time. «Cancel» puts your own back
+- [ ] In Add › Blocks, press «All calendar designs …», mark a design and press «Add calendar»: the calendar is added in that design, and one undo takes it away
+- [ ] In Design › Theme, press «See all» at the presets and choose one: the colours change, and the list closes
+- [ ] In Site, the «Back to top» button's five designs stand as pictures, and a press changes the button
+
+- [ ] With a button selected, press the top bar's search and choose «Change design»: Design opens with the focus on the design in use
+- [ ] Press «See all» on a calendar, choose a design and press Ctrl+Z: the old design is back, the gallery stands open, and the arrow keys still step through the designs
+- [ ] Set «Text size» larger in Urd settings and open the calendar's gallery: its words and pictures are larger too, and nothing is cut
+- [ ] Press «+ New block» and «All calendar designs …», and change the page in the top bar: the gallery closes, and nothing is added
+
+- [ ] Make the window about 1180 px wide, open a calendar's settings with the gear and press «See all»: the card goes out of sight, and it is back with the focus on «See all» after «Done»
+
+On a tablet, or in a window of its width:
+
+- [ ] Select a calendar and press «See all» in Design: every design stands in the sheet, and the page over it shows the one you press
+
+In a window as narrow as a phone, or on a phone:
+
+- [ ] Select a calendar, open its settings and Design, and press «See all»: the designs stand in the half sheet, two side by side, with the way back at the top. Press one: the page over the sheet shows it
+- [ ] Press «+ New block» on the page and choose «All calendar designs …»: the designs stand in the sheet, and a press on one adds the calendar
+
 ### Test batch (0.7.43.2.13): Several blocks selected
 
 In the admin, on a computer, in the Desktop view:

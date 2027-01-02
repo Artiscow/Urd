@@ -17,6 +17,7 @@
   import ListCard from '../src/lib/kit/ListCard.svelte';
   import ListEditor from '../src/lib/kit/ListEditor.svelte';
   import LookChoice from '../src/lib/kit/LookChoice.svelte';
+  import LookTile from '../src/lib/kit/LookTile.svelte';
   import NumberRow from '../src/lib/kit/NumberRow.svelte';
   import OpenList from '../src/lib/kit/OpenList.svelte';
   import OpenRow from '../src/lib/kit/OpenRow.svelte';
@@ -31,7 +32,6 @@
   import TextField from '../src/lib/kit/TextField.svelte';
   import TextRow from '../src/lib/kit/TextRow.svelte';
   import { folds } from '../src/lib/folds.svelte.js';
-  import { menu } from '../src/menu/state.svelte.js';
   import { settingPicture } from '../src/lib/settings-pictures.js';
   import Piece from './Piece.svelte';
   import State from './State.svelte';
@@ -50,16 +50,14 @@
   const designPicture = (id) => `/admin/designs/block-contact-${id}.webp`;
   const DESIGN = designPicture('card');
   const DESIGNS = [['card', 'Card'], ['lines', 'Lines'], ['tiles', 'Tiles'], ['strip', 'Strip']].map(([id, name]) => ({ id, name, picture: designPicture(id) }));
-  /** More designs than stand in place, so the last tile leads to them all. */
-  const MANY = Array.from({ length: 13 }, (_, i) => ({ ...DESIGNS[i % 4], id: i ? `${DESIGNS[i % 4].id}${i}` : 'card' }));
+  /** More designs than stand in place, which «See all» leads to. */
+  const many = (length) => Array.from({ length }, (_, i) => ({ ...DESIGNS[i % 4], id: i ? `${DESIGNS[i % 4].id}${i}` : 'card' }));
 
   /** The place an added group stands in: the settings of a block that uses it. */
   const settingsOf = (block, page) => ({ 'urd-editor': standInBlock(block, page) });
   const LINKED = { sections: [{ id: 's', blocks: [{ id: 'link', type: 'button', props: { text: 'Opening hours', target: 'hours' } }] }] };
   // A group is folded by its name, so the page draws each group once, and each starts as its state is named.
   for (const id of ['text-box', 'link-target', 'sticky']) folds.set('cap-folded', id, id === 'text-box');
-  // The designs' pictures stand in place here, where the menus open the picker.
-  menu.designsPref = 'inline';
   // The browser keeps which folds stand open, so each starts as its state is named.
   for (const id of ['closed', 'marked', 'open', 'reset', 'twice', 'long']) folds.set('kit', id, !['closed', 'marked'].includes(id));
 </script>
@@ -161,6 +159,14 @@
   <State name="With no picture"><PictureRow label="Phone design" value="Same" /></State>
 </Piece>
 
+<Piece name="A design's picture" from="lib/kit/LookTile.svelte">
+  <State name="Two, one of them chosen" value="card">
+    {#snippet children(v, set)}<div data-looks style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px">{#each DESIGNS.slice(0, 2) as look (look.id)}<LookTile {look} on={look.id === v} onpick={set} />{/each}</div>{/snippet}
+  </State>
+  <State name="Hard to read where it stands"><LookTile look={DESIGNS[0]} hard onpick={() => {}} /></State>
+  <State name="The same as on a computer, in words"><LookTile look={{ id: 'same', name: '', words: ['Same', 'Card'] }} onpick={() => {}} /></State>
+</Piece>
+
 <Piece name="Look choice" from="lib/kit/LookChoice.svelte">
   <State name="As pictures in place, one chosen" value="card">
     {#snippet children(v, set)}
@@ -172,15 +178,21 @@
       <Setting key="kit" own={v !== 'list'} reset={() => set('list')}><LookChoice label="Design" current={v} designs={() => DESIGNS} onpick={set} onopen={() => {}} /></Setting>
     {/snippet}
   </State>
-  <State name="Three side by side, with «See all»" value="card">
+  <State name="Seven or more, the first five with «See all»" value="card">
     {#snippet children(v, set)}
-      <LookChoice label="Design" across={3} current={v} designs={() => MANY} onpick={set} onopen={() => {}} />
+      <LookChoice label="Design" current={v} designs={() => many(13)} onpick={set} onopen={() => {}} />
+    {/snippet}
+  </State>
+  <State name="More than thirty, the one in use with «See all»"><LookChoice label="Design" current="card" designs={() => many(31)} onpick={() => {}} onopen={() => {}} note="Chosen for phones only" /></State>
+  <State name="With a design that is hard to read" value="card">
+    {#snippet children(v, set)}
+      <LookChoice label="Design" current={v} designs={() => DESIGNS.slice(0, 2)} hard={['lines']} onpick={set} onopen={() => {}} />
     {/snippet}
   </State>
   <State name="In place, as drawings, whatever the choice is" value="slot">{#snippet children(v, set)}
     <Row over snug label="Moving rows"><LookChoice inPlace heading={false} across={3} label="Moving rows" current={v} designs={() => ['slot', 'line'].map((id) => ({ id, name: id === 'slot' ? 'Slot' : 'Line', drawing: settingPicture('dragMark', id) }))} onpick={set} /></Row>
   {/snippet}</State>
-  <State name="As a row that opens the picker"><LookChoice label="Design" value="Card" picture={DESIGN} /></State>
+  <State name="As a row that opens the designs"><LookChoice label="Design" value="Card" picture={DESIGN} /></State>
 </Piece>
 
 <Piece name="Fold" from="lib/kit/Fold.svelte">

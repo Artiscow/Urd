@@ -8,6 +8,7 @@
   import TextField from '../lib/kit/TextField.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import LookChoice from '../lib/kit/LookChoice.svelte';
+  import { pickFooterPreset } from '../menu/design-choice.js';
   import { pictureList, footerPresetSource } from '../lib/design-sources.js';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
@@ -194,6 +195,12 @@
   const sharedGroup = () => siteGroup(() => siteDraft.footer, writeFooter, 'footer-shared', Object.fromEntries(sharedParts().map((key) => [key, undefined])));
 
   const F = 'footer';
+  /** Opens the presets with the footer in view on the page, or closes them. */
+  function openPresets(event) {
+    const open = ed.designPicker?.of === 'footer';
+    ed.designPicker = open ? null : { of: 'footer', opener: event.currentTarget };
+    if (!open) ed.showFooter();
+  }
 
   /** The column whose card stands open, held as the column itself so the card moves with it; none once an undo or a preset swaps the columns. */
   let openColumn = $state(null);
@@ -215,12 +222,12 @@
     {/if}
   </Fold>
 
-  <!-- The footer's presets, in the design picker or by their pictures in place: each sets the look and the parts shown, keeping the footer's content -->
+  <!-- The footer's presets by their pictures: each sets the look and the parts shown, keeping the footer's content -->
   <Fold id="presets" surface={F} title={ta('group.footerPresets')} value="">
-    <LookChoice label={ta('group.footerPresets')} value="" title={ta('tip.footer.presets')} current={null} heading={false}
-      designs={() => pictureList(footerPresetSource({}))}
-      onpick={(id) => ed.applyFooterPreset(id)}
-      onopen={() => (ed.designPicker = { kind: 'footer' })} />
+    <LookChoice label={ta('group.footerPresets')} title={ta('tip.footer.presets')} current={null} heading={false}
+      designs={() => pictureList(footerPresetSource())}
+      onpick={(id) => pickFooterPreset(ed, id)}
+      opened={ed.designPicker?.of === 'footer'} onopen={openPresets} />
   </Fold>
 
   <Fold id="appearance" surface={F} title={ta('group.appearance')} value={FOLD_VALUES.footer.appearance(ed)} group={lookGroup()}>

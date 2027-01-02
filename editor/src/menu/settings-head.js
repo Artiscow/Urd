@@ -5,7 +5,7 @@ import { tick } from 'svelte';
 import { ta } from '$engine/i18n.js';
 import { isHeading, shownHtml } from '../lib/whole-text.js';
 import { isEntry } from './entries.js';
-import { menu, phoneOpen, partOpen, setPhoneOpen, showTabs } from './state.svelte.js';
+import { menu, phoneOpen, partOpen, sectionPhoneOpen, setPhoneOpen, showTabs } from './state.svelte.js';
 
 /** The kinds of shape that have a name of their own. */
 const SHAPES = ['line', 'arrow', 'circle', 'rect', 'triangle'];
@@ -50,14 +50,36 @@ function setHead(ed) {
   return { name, detail: ta('set.in', { section: ta('diff.section', { n: ed.sections.findIndex((s) => s.id === section.id) + 1 }) }) };
 }
 
+/** What a section is called in the head: by its place on the page, as its bar and the lists of sections name it. */
+export function sectionName(ed) {
+  // Read again after every change, every undo and every page loaded: the sections themselves are not reactive.
+  void [ed.pageId, ed.edits, ed.restores];
+  const at = ed.sections.findIndex((s) => s.id === ed.activeSectionId);
+  return at < 0 ? ta('lbl.section') : ta('link.section', { n: at + 1 });
+}
+
+/** The head of a section's settings, or of its phone settings. */
+function sectionHead(ed) {
+  const name = sectionName(ed);
+  const what = ta('scope.of.section');
+  if (!sectionPhoneOpen(ed.activeSectionId)) return { name, detail: ta('scope.line', { what }) };
+  return { name: ta('settings.phone.name', { name }), detail: ta('scope.phoneLine', { what }), back: { name, go: leavePhone } };
+}
+
 /**
- * The head of the settings that stand open: several blocks', a block's, its phone settings', a part's or the section's, or «Settings» with nothing selected.
+ * The head of the settings that stand open, with the name of a picker that covers them (`menu.covered`) and the way back from it.
  * @returns {{ name: string, detail: string, note?: string, back?: { name: string, go: () => void } }}
  */
 export function settingsHead(ed) {
+  const head = headOf(ed);
+  return menu.covered ? { name: menu.covered.name, detail: '', back: { name: head.name, go: menu.covered.go } } : head;
+}
+
+/** The head of a block's settings, its phone settings', a part's or a section's, several blocks', or the settings' own name with nothing selected. */
+function headOf(ed) {
   if (ed.selectedSet) return setHead(ed);
   const block = ed.selectedBlock;
-  if (!block) return ed.activeSectionId ? { name: ta('lbl.section'), detail: ta('scope.line', { what: ta('scope.of.section') }) } : { name: ta('panel.properties'), detail: '' };
+  if (!block) return ed.activeSectionId ? sectionHead(ed) : { name: ta('panel.properties'), detail: '' };
   const name = settingsName(block, ed);
   const part = partOpen(block);
   // An entry goes by its own name, and on a phone its second line says that the desktop has it too.

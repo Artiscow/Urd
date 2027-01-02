@@ -110,12 +110,21 @@
     margin: 4px 14px 8px;
   }
 
-  .sheet > :global(.sheet-body) {
+  /* The room under the head, which a picker that covers a panel fills */
+  .sheet > :global(.sheet-room) {
+    position: relative;
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .sheet :global(.sheet-body) {
     flex: 1 1 auto;
     padding: 4px 8px 20px;
   }
 
-  .sheet > :global(.sheet-body:has(> .panel-body)) {
+  .sheet :global(.sheet-body:has(> .panel-body)) {
     padding-inline: 14px;
   }
 

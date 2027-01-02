@@ -60,6 +60,8 @@ import { typedIn, wordsNamed } from './block-words.js';
 // The rows of the menu beside the phone, as the editor's messages reach them (urd.js).
 export { runPhoneMenu, phoneMenuClosed } from './canvas-menu.js';
 export { writeWords } from './block-words.js';
+// The designs of a block that are hard to read where it stands, asked for by the editor.
+export { tellHard } from './readable-designs.js';
 
 // The chrome's tools name themselves in the admin's drawn tooltip, never the browser's title text.
 installTips(document);

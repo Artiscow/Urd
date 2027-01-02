@@ -36,7 +36,7 @@ const TAKE = {
 
 /**
  * The pieces used in one place alone, which ADR-0039 decision 1 keeps out of the kit, by the file and the class each is written with:
- * a login or the owner on a card in Access, a destination in the rail, a colour's stop on the gradient's line, the edge that sizes the page, whose look is the kit's Handle,
+ * a login or the owner on a card in Access, the gallery of more than thirty designs over the page, a destination in the rail, a colour's stop on the gradient's line, the edge that sizes the page, whose look is the kit's Handle,
  * and the one raised button undo, redo and their arrow are parts of.
  */
 const ONE_PLACE = {
@@ -44,6 +44,7 @@ const ONE_PLACE = {
   'shell/Rail.svelte': ['rail-dest'],
   'panels/ThemeSummary.svelte': ['look-part', 'site-look'],
   'section/BackgroundEditor.svelte': ['grad-handle'],
+  'shell/DesignsGallery.svelte': ['gallery'],
   'shell/PreviewStage.svelte': ['stage-handle'],
   'shell/SharedWordsLine.svelte': ['words-line'],
   'shell/SignInWindow.svelte': ['sign-in-window'],

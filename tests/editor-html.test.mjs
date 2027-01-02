@@ -17,7 +17,8 @@ const DRAWN = [
   ['lib/CanvasBar.svelte', 'tool.html', 'the drawing of a tool on the canvas bar, the canvas button\'s own markup sent by the canvas (toolOf in canvas-bar.js)'],
   ['lib/CanvasBar.svelte', 'step.icon', 'an ICONS drawing chosen for a size step'],
   ['lib/CoverArt.svelte', 'coverArt(look)', 'a canvas cover look\'s drawing from the editor\'s own constant strings (canvas-cover.js), any other look read as the rune circle'],
-  ['lib/kit/DesignPicker.svelte', 'source.thumb(d.id)', 'a design\'s picture, drawn by its design source (design-sources.js)'],
+  ['lib/kit/LookTile.svelte', 'look.drawing', 'a setting\'s picture from the editor\'s own drawings'],
+  ['lib/kit/LookTile.svelte', 'look.thumb()', 'a design\'s picture, drawn by its design source (design-sources.js)'],
   ['lib/kit/GlyphPicker.svelte', 'iconSvg(icon)', 'an icon of the engine\'s set by its id (icons.js), null for any other id'],
   ['lib/kit/GlyphPicker.svelte', 'iconSvg(id)', 'an icon of the engine\'s set by its id'],
   ['lib/kit/GlyphPicker.svelte', 'blank', 'a drawing handed in by the picker\'s caller'],
@@ -49,7 +50,6 @@ const DRAWN = [
   ['panels/nav/NavScroll.svelte', "iconSvg(siteDraft.nav.tab.icon) || ''", 'an icon of the engine\'s set by the id the menu keeps'],
   ['panels/phone/PhoneOrder.svelte', 'icon', 'an ICONS drawing chosen for a row'],
   ['shell/Rail.svelte', 'adminIcon(dest.icon, 20)', 'a destination\'s drawing from the set, named in DESTINATIONS (destinations.js)'],
-  ['lib/kit/LookChoice.svelte', 'd.drawing', 'a setting\'s picture from the editor\'s own drawings'],
   ['shell/DraftsWindow.svelte', "doc ? pageThumb(doc, { w: 34, h: 42, max: 4 }) : (PART_KINDS[part.kind]?.icon ?? '')", 'a page\'s schematic picture, its colours checked, or a kind\'s ICONS drawing'],
   ['shell/TabBar.svelte', 'adminIcon(icon, 20)', 'a destination\'s drawing from the set, or that of «More», named in TABS'],
 ];

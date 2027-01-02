@@ -20,7 +20,8 @@
   const ed = getContext('urd-editor');
   const selectedBlock = $derived(ed.selectedBlock);
   /** Where the menu stands, on screen; a press outside it or Escape closes it (state/shell.svelte.js). */
-  let { pos } = $props();
+  /* `under` puts it out of sight while the gallery opened from it stands over the page. */
+  let { pos, under = false } = $props();
   /** The chrome's zoom: the menu's place is kept on screen and set in its own px. */
   const zoom = chromeZoomState();
   const { moveBlockMenu, menuBackToBlock } = ed;
@@ -95,7 +96,7 @@
   </span>
 {/snippet}
 
-<div class="block-menu" transition:menuMotion|global bind:this={rootEl} class:small={Boolean(only)} class:dragging role={only ? undefined : 'region'} aria-label={only ? undefined : ta('panel.properties')} style="--menu-left: {pos.left / zoom.value}px; --menu-top: {pos.top / zoom.value}px; --menu-min: {menu.min / zoom.value}px{only && pos.h ? `; --menu-h: ${pos.h}px` : ''}{only && pos.w ? `; --menu-fit-w: ${pos.w}px` : ''}">
+<div class="block-menu" transition:menuMotion|global bind:this={rootEl} class:small={Boolean(only)} class:dragging style:visibility={under ? 'hidden' : undefined} role={only ? undefined : 'region'} aria-label={only ? undefined : ta('panel.properties')} style="--menu-left: {pos.left / zoom.value}px; --menu-top: {pos.top / zoom.value}px; --menu-min: {menu.min / zoom.value}px{only && pos.h ? `; --menu-h: ${pos.h}px` : ''}{only && pos.w ? `; --menu-fit-w: ${pos.w}px` : ''}">
   {#if only}
     <header class="block-menu-head" data-tip={ta('tip.menu.dragHead')} data-tip-whole onpointerdown={dragHead}>
       {#if onlyIcon}<span class="block-menu-icon" aria-hidden="true">{@html onlyIcon}</span>{/if}

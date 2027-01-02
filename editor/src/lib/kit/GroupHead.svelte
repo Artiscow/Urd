@@ -4,6 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { pressThenHome } from '../focus-home.js';
+  import HelpMark from './HelpMark.svelte';
   import IconButton from './IconButton.svelte';
   import Link from './Link.svelte';
   let {
@@ -14,6 +15,8 @@
     reset = null, onremove = undefined, removeLabel = ta('ui.remove'), locked = false,
     /* The name holds the way back of the setting it stands in (Setting.svelte). */
     wayBack = false,
+    /* The «?» after the name, as HelpMark takes it. */
+    help = undefined,
   } = $props();
   const setting = untrack(() => wayBack) ? getContext('setting-row')?.take() : undefined;
   $effect(() => () => setting?.leave());
@@ -26,7 +29,7 @@
       <span class="turn" aria-hidden="true">{@html ICONS.chevronRight}</span><span class="name">{name}</span>{#if !open && value}<span class="value">{value}</span>{/if}
     </button>
   {:else}
-    <h3 class="name" bind:this={nameEl}>{name}</h3>
+    <h3 class="name" bind:this={nameEl}>{name}{#if help}<HelpMark {...help} />{/if}</h3>
   {/if}
   {#if setting?.first() && setting.own()}<IconButton quiet class="row-back" icon={ICONS.undo} label={setting.tip()} onclick={() => pressThenHome(setting.back, () => nameEl)} />{/if}
   {#if reset}<Link plain class="head-reset" onclick={() => pressThenHome(reset, () => nameEl)}>{ta('menu.reset')}</Link>{/if}

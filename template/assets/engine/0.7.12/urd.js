@@ -532,6 +532,9 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-ask-looks' && typeof msg.blockId === 'string') {
       // The settings of a whole text: how the site draws each level in it, measured here and answered with `urd-text-looks`.
       window.UrdPreviewEdit?.tellLooks?.(msg.blockId);
+    } else if (msg?.type === 'urd-ask-hard' && typeof msg.blockId === 'string') {
+      // The choice of a block's design: which of them are hard to read where it stands, answered with `urd-hard-designs`.
+      window.UrdPreviewEdit?.tellHard?.(msg.blockId);
     } else if (msg?.type === 'urd-attention' && msg.sectionId) {
       // A section flagged for the phone's review, or cleared: marked live and in the page the preview holds, so a redraw keeps the mark.
       const needed = msg.needed !== false;

@@ -26,10 +26,11 @@ export function settingNamed(root, words) {
 /**
  * Where a setting stands in a menu: its row, looked for in its group first, and the group; the group alone where the words are the group's name.
  * @param {Element} root
- * @param {{ words: string, fold?: string }} want
+ * @param {{ words?: string, fold?: string, pin?: string }} want `pin`: the setting by its id in Pinned in place of its words
  * @returns {{ row: HTMLElement|null, group: HTMLElement|null }}
  */
-export function settingIn(root, { words, fold = '' }) {
+export function settingIn(root, { words, fold = '', pin = '' }) {
+  if (pin) return { row: root.querySelector(`.setting[data-pin="${CSS.escape(pin)}"]`), group: null };
   const group = fold ? root.querySelector(`[data-fold="${CSS.escape(fold)}"]`) : null;
   const inGroup = group && settingNamed(group, words);
   const isGroup = group && !group.matches('.bare') && group.querySelector(':scope > .fold-row > .name, :scope > .group-head .name')?.textContent.trim() === words;

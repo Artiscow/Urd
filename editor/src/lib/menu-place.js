@@ -60,6 +60,27 @@ export function placeByBar(bar, size, view, min = 8, gap = 6) {
 }
 
 /**
+ * Where a picker stands beside the settings it was opened from (lib/kit/BesidePicker.svelte): on a side with room, level with its control, in the window.
+ * @param {{left: number, top: number, right: number, bottom: number}} pane The settings' box
+ * @param {{top: number, bottom: number}} at The control's box
+ * @param {{w: number, h: number}} size
+ * @param {{w: number, h: number}} view
+ * @param {{cover?: {left: number, top: number, right: number, bottom: number}|null, gap?: number, margin?: number}} [opts] cover: what is selected, kept in sight where a side can
+ * @returns {{left: number, top: number, side: 'left'|'right'|'over'}} 'over' where neither side has room
+ */
+export function placeBesidePane(pane, at, size, view, { cover = null, gap = 4, margin = 8 } = {}) {
+  const top = clampPlace({ left: 0, top: (at.top + at.bottom - size.h) / 2 }, size, view, margin, margin).top;
+  const sides = [
+    { side: 'left', left: pane.left - gap - size.w, room: pane.left },
+    { side: 'right', left: pane.right + gap, room: view.w - pane.right },
+  ].filter(({ left }) => left >= margin && left + size.w <= view.w - margin)
+    .map((place) => ({ ...place, covers: cover ? overlap({ left: place.left, top }, size, cover) : 0 }));
+  const [best] = sides.sort((a, b) => a.covers - b.covers || b.room - a.room);
+  if (best) return { left: best.left, top, side: best.side };
+  return { ...clampPlace({ left: pane.left, top }, size, view, margin, margin), side: 'over' };
+}
+
+/**
  * Where the text bar stands while a text is written: beside the canvas on the roomier side, level with the block, else above or below it; always in the stage.
  * @param {{left: number, top: number, right: number, bottom: number}} block The text's block in window px, its own bar above it included
  * @param {{w: number, h: number}} size The bar's box

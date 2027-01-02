@@ -15,6 +15,7 @@
   import PinScope from './PinScope.svelte';
   import CapScope from './CapScope.svelte';
   import DesignRow from './DesignRow.svelte';
+  import DesignsPanel from './DesignsPanel.svelte';
   import FitMin from './FitMin.svelte';
   import SizeBounds from './SizeBounds.svelte';
   import BoxStyle from './BoxStyle.svelte';
@@ -126,7 +127,7 @@
     const p = b.props;
     /** A prop's own value against its standard, as the group of its row in its area counts it (menu/groups.js), and the way back to it. */
     const standard = (key, value) => ({ own: p[key] !== undefined && JSON.stringify(p[key]) !== JSON.stringify(value), reset: () => setBlockProp(key, value) });
-    // A block's design, as the calendar's: one id for every block with designs, core or plugin (block-designs.js, the design contract), opening the design picker.
+    // A block's design, as the calendar's: one id for every block with designs, core or plugin (block-designs.js, the design contract).
     if (designs) items.push({ id: 'design', label: ta('lbl.design'), tip: ta('tip.picker.design'), kind: 'open', value: designs.name(designs.read(p)), picture: designs.picture?.(designs.read(p)) ?? '', run: ed.openBlockDesignPicker,
       current: designs.read(p), designs: () => pictureList(designs), pick: (id) => setBlockProp(designs.prop, id),
       own: designs.read(p) !== designs.read({}), reset: () => setBlockProp(designs.prop, undefined) });
@@ -245,7 +246,7 @@
 {/snippet}
 {#snippet menuStyle()}
   {#if designs}
-    <!-- The block's looks, a row that opens the picker; a design other than the block's first is its own -->
+    <!-- The block's looks as pictures; a design other than the block's first is its own -->
     <Setting pin="design" own={designs.read(selectedBlock.props) !== designs.read({})} reset={() => setBlockProp(designs.prop, undefined)}><DesignRow /></Setting>
   {/if}
   <Family area="style" />
@@ -276,7 +277,7 @@
               {#if item.kind === 'open'}
                 <!-- A look is a row among the tiles, which stand two to a line -->
                 <LookChoice label={item.label} title={item.tip} value={item.value} picture={item.picture ?? ''} current={item.current ?? null}
-                  designs={shortcuts === 'tiles' ? null : (item.designs ?? null)} onpick={item.pick ?? null} onopen={item.run} />
+                  designs={shortcuts === 'tiles' ? null : (item.designs ?? null)} onpick={item.pick ?? null} onopen={item.run} opened={item.id === 'design' && ed.designPicker?.of === 'design'} />
               {:else if item.kind === 'slider'}
                 <SliderRow label={item.label} title={item.tip} value={item.value} min={item.min} max={item.max} step={item.step ?? 1} unit={item.unit} oninput={(v) => item.input(v)} onchange={() => item.done?.()} />
               {:else if item.kind === 'link'}
@@ -358,4 +359,5 @@
 </AreaTabs>
 {#if !phone && !part && !searching}<PhoneRow onopen={openPhone} />{/if}
 {/if}
+<DesignsPanel />
 </div>

@@ -38,7 +38,8 @@ const { NO_CHOICE } = await import('../editor/src/lib/quick-row.js');
 const { folds } = await import('../editor/src/lib/folds.svelte.js');
 // The rows a text's group folds away behind «+ 4 more» are drawn, so every test reads them too.
 folds.set('extra', 'whole-text', true);
-const { DESIGN_BLOCK_TYPES } = await engineImport('block-designs.js');
+const { DESIGN_BLOCK_TYPES, blockDesignFamilies } = await engineImport('block-designs.js');
+const { LOOKS_SHOWN, lookForm } = await import('../editor/src/lib/look-choice.js');
 
 const noop = () => {};
 
@@ -119,7 +120,7 @@ function handleFor(selectedBlock, viewMode = 'desktop') {
     buttonTargets: () => [['hjem', 'Hjem'], ['__href', 'Link']], setButtonTarget: noop, openImageEditor: noop,
     compressOrTrim: noop, imageErrorText: () => '', setBlockVideoFile: noop, setBlockVideoPoster: noop,
     addGalleryImages: noop, moveGalleryImage: noop, removeGalleryImage: noop, setGalleryImageField: noop,
-    addCollectionEntry: noop, createCatalogForBlock: noop, openPanel: noop, openCollection: noop, openDesignPicker: noop,
+    addCollectionEntry: noop, createCatalogForBlock: noop, openPanel: noop, openCollection: noop, openDesignPicker: noop, openBlockDesignPicker: noop, openPhonePicker: noop,
   };
 }
 
@@ -412,6 +413,11 @@ test('each way into a selected block the search offers is a setting its menu dra
       for (const { act, fold, words: key, label = key } of ways) {
         if (act) {
           assert.ok(act === 'design' ? type === 'calendar' || DESIGN_BLOCK_TYPES.includes(type) : type === 'image', `${type}: ${act}`);
+          if (act === 'design') {
+            const stands = areas.flatMap((area) => find(area, (n) => hasClass(n, 'setting') && n.attrs['data-pin'] === 'design'));
+            assert.equal(stands.length, 1, `${type} ${JSON.stringify(props)}: the design stands once in the menu`);
+            assert.ok(find(stands[0], (n) => 'data-look' in n.attrs).length, `${type}: as pictures`);
+          }
           continue;
         }
         const stands = fold ? areas.flatMap((area) => find(area, (n) => n.attrs['data-fold'] === fold)) : areas;
@@ -503,7 +509,11 @@ test('a block with designs has its design row first in Design, or in Pinned whil
       if (inPinned) assert.ok(!pinsIn({ children: style }).includes('design'), `${type}: the design stands in Pinned, not again in Design`);
       const first = style[0];
       if (!inPinned) assert.equal(first?.attrs['data-pin'], 'design', `${type}: the design row first in Design`);
-      assert.ok(inPinned || find({ children: [first] }, (n) => hasClass(n, 'row-picture')).length === 1, `${type}: the design row is a picture row`);
+      if (inPinned) continue;
+      const count = blockDesignFamilies(type).reduce((n, f) => n + f.ids.length, 0);
+      const drawn = { none: 0, all: count, some: LOOKS_SHOWN, gallery: 1 }[lookForm(count)];
+      assert.equal(find({ children: [first] }, (n) => n.attrs['data-look'] !== undefined).length, drawn, `${type}: ${drawn} of its ${count} designs as pictures`);
+      assert.equal(find({ children: [first] }, (n) => hasClass(n, 'see-all')).length, drawn < count ? 1 : 0, `${type}: «See all» where there are more`);
     }
     setQuickChoice(type, NO_CHOICE);
   }

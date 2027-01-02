@@ -76,7 +76,7 @@ While no calendar is connected that answers, the block shows sample events in th
 
 ## Designs
 
-**Choosing a design:** «Choose design …» in the Design tab of a calendar (and in the Calendar group of the Blocks panel, where the choice adds a new calendar) opens the design picker over the editor: every design with a picture, grouped by family, with a search on the name and a filter on the view. The marked design is drawn live with sample events in your own theme and language before you use it.
+**Choosing a design:** the Design tab of a calendar shows the design in use, and **See all** under it opens the gallery: every design with a picture, in groups, with a search on the name and a field **Show** that chooses a group. A press on a design shows it on the page at once and draws it large in the gallery with your own events, or with sample events while the calendar has none. **Cancel** puts back the design you had, and **Done** keeps the new one.
 
 The calendar has 41 designs, grouped by what they show. A design is chosen when the block is added, and changed later under **Design** in the block's menu. The events are the same in every design.
 
@@ -93,7 +93,7 @@ The calendar has 41 designs, grouped by what they show. A design is chosen when 
 
 Where to find them:
 
-- **The Blocks panel,** under **Events and places**: **Calendar** adds a calendar, and **All calendar designs …** opens the design picker with a small picture of every design. A press on a design adds a calendar in it.
+- **The Blocks panel,** under **Events and places**: **Calendar** adds a calendar, and **All calendar designs …** opens the gallery with a picture of every design. Mark one and press **Add calendar**; on a phone, a press on the design adds it.
 - **The block search** in the Blocks panel: type a view's or a design's name («Week strip»).
 - **The + New block menu** in a section: the same two under **Events and places**, and the calendar lands in that section.
 - **Section templates:** «What is on» as a list, cards, a month, a week or the next event.

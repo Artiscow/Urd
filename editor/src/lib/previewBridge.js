@@ -43,6 +43,7 @@ export function createPreviewBridge(iframe, handlers = {}) {
     if (msg?.type === 'urd-words-pressed') handlers.onWordsPressed?.(msg);
     if (msg?.type === 'urd-text-state') handlers.onTextState?.(msg);
     if (msg?.type === 'urd-text-looks') handlers.onTextLooks?.(msg);
+    if (msg?.type === 'urd-hard-designs') handlers.onHardDesigns?.(msg);
     if (msg?.type === 'urd-block-bar') handlers.onBlockBar?.(msg);
     if (msg?.type === 'urd-section-bar') handlers.onSectionBar?.(msg);
     if (msg?.type === 'urd-nav-bar') handlers.onNavBar?.(msg);
@@ -322,6 +323,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     /** How the site draws each level in a block's text, asked for the settings of the whole text and answered with `urd-text-looks`. */
     sendAskLooks(blockId) {
       draftPost({ type: 'urd-ask-looks', blockId });
+    },
+    /** Which of a block's designs are hard to read where it stands, answered with `urd-hard-designs`. */
+    sendAskHard(blockId) {
+      draftPost({ type: 'urd-ask-hard', blockId });
     },
     /** Open a plugin block's settings (the config panel) in the preview. */
     sendOpenConfig(blockId) {

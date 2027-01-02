@@ -257,11 +257,11 @@ async function lookOnPhone(id, sectionId) {
   await pageState.selectPage(id);
 }
 
-// A press in the admin outside the block menu closes it; one in a dialog over the menu leaves it open.
+// A press in the admin outside the block menu closes it; one in a dialog over the menu, or in the gallery opened from it, leaves it open.
 function onPointerdownWindow(e) {
   if (!pageState.blockMenu) return;
   // A tool of the phone view's bar that opens the menu (CanvasBar.svelte) leaves it to its press, which closes it at a second one, as on the page.
-  if (e.target instanceof Element && e.target.closest('.block-menu, dialog, [data-opens-menu]')) return;
+  if (e.target instanceof Element && e.target.closest('.block-menu, .gallery-room, dialog, [data-opens-menu]')) return;
   pageState.blockMenu = null;
 }
 
@@ -305,7 +305,7 @@ function onKeydown(e) {
     return;
   }
   if (!(e.ctrlKey || e.metaKey)) return;
-  // A dialog over the editor (the link editor, the design picker) keeps its keys, as Urd settings over the whole window do: the page behind is not changed.
+  // A dialog over the editor, such as the link editor, keeps its keys, as Urd settings over the whole window do: the page behind is not changed.
   if ((e.target instanceof Element && e.target.closest('dialog')) || (settingsOpen && !layoutState.settingsBeside)) return;
   const key = e.key.toLowerCase();
   // Ctrl+S anywhere in the admin saves the ticked drafts (state/drafts.svelte.js), in place of the browser's saving of the page.
@@ -321,12 +321,16 @@ function onKeydown(e) {
     paletteState.openSearch();
     return;
   }
-  // Ctrl+D duplicates the selected block in the preview; only a text field keeps the browser's shortcut.
+  // Ctrl+D duplicates the selected block in the preview; a text field keeps the browser's shortcut, and it rests in the designs that stand open.
   if (key === 'd') {
     const t = e.target;
     const inTextField = t instanceof HTMLElement
       && (t.isContentEditable || t.tagName === 'TEXTAREA'
         || (t.tagName === 'INPUT' && !['number', 'checkbox', 'range', 'color'].includes(t.type)));
+    if (t instanceof Element && t.closest('.beside-picker, .gallery-room')) {
+      e.preventDefault();
+      return;
+    }
     if (inTextField || settingsOpen || !pageState.selectedBlock || previewState.viewMode === 'mobile') return;
     e.preventDefault();
     previewState.bridge?.sendDuplicate();

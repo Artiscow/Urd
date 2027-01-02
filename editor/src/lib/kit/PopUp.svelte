@@ -27,7 +27,7 @@
   const around = getContext('kit-pop');
   const card = `${anchor}-card`;
   setContext('kit-pop', card);
-  const PANES = '.panel-body, .block-menu-body';
+  const PANES = '.beside-picker, .panel-body, .block-menu-body';
   let at = $state(null);
   let el = $state(null);
   let pos = $state({ left: 0, top: 0, at: 0 });

@@ -115,7 +115,7 @@ function buildEntries(ed) {
 const inSentence = (name) => (name === name.toLocaleUpperCase() ? name : name.toLocaleLowerCase());
 
 /** What an act of the selected block runs. */
-const ACTS = { design: () => pageState.openDesignPicker(), image: () => pageState.openImageEditor() };
+const ACTS = { design: () => pageState.openSetting({ pin: 'design' }), image: () => pageState.openImageEditor() };
 
 /** A selection's ways in as the list's rows: its acts, and its settings, each opened in its menu. */
 const waysIn = (ways, section = false) => ways.map(({ words, label = ta(words), fold = '', act }) => ({

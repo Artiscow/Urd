@@ -76,7 +76,7 @@ Så lenge ingen kalender som svarer er koblet til, viser blokken eksempelarrange
 
 ## Design
 
-**Velge design:** «Velg design …» i Design-fanen på en kalender (og i Kalender-gruppen i Blokker-panelet, der valget legger til en ny kalender) åpner designvelgeren over editoren: alle designene med bilde, gruppert etter familie, med søk på navn og filter på visning. Det merkede designet tegnes levende med eksempelarrangementer i ditt eget tema og språk før du bruker det.
+**Velge design:** Design-fanen på en kalender viser designet som er i bruk, og **Se alle** under det åpner galleriet: alle designene med bilde, i grupper, med søk på navn og et felt **Vis** som velger gruppe. Et trykk på et design viser det på siden med en gang og tegner det stort i galleriet med dine egne arrangementer, eller med eksempler når kalenderen ikke har noen. **Avbryt** setter tilbake designet du hadde, og **Ferdig** beholder det nye.
 
 Kalenderen har 41 design, gruppert etter hva de viser. Et design velges når blokken legges til, og byttes senere under **Design** i blokkens meny. Arrangementene er de samme i alle design.
 
@@ -93,7 +93,7 @@ Kalenderen har 41 design, gruppert etter hva de viser. Et design velges når blo
 
 Hvor du finner dem:
 
-- **Panelet Blokker,** under **Arrangementer og steder**: **Kalender** legger til en kalender, og **Alle kalenderdesign …** åpner designvelgeren med et lite bilde av hvert design. Et trykk på et design legger til en kalender i det.
+- **Panelet Blokker,** under **Arrangementer og steder**: **Kalender** legger til en kalender, og **Alle kalenderdesign …** åpner galleriet med et bilde av hvert design. Merk ett og trykk **Legg til kalender**; på telefon legger et trykk på designet det til.
 - **Blokksøket** i panelet Blokker: skriv navnet på en visning eller et design («Ukestripe»).
 - **Menyen + Ny blokk** i en seksjon: de samme to under **Arrangementer og steder**, og kalenderen havner i den seksjonen.
 - **Seksjonsmaler:** «Hva skjer» som liste, kort, måned, uke eller neste arrangement.
