@@ -6,6 +6,32 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.14 - A section's settings whole, in the new form - 2 January 2027
+
+- A section's settings were one list of folds, with duplicate, move and delete at the foot. They stand open in two tabs as a block's do, Design with its space, background, theme, edge shapes and motion, and Placement with its width, readable text, height, grid and link name. Duplicate, move and delete stand on the page alone (`SectionMenu.svelte`).
+- The head said «Section». It says which, as «Section 2», as the lists of sections do (`sectionName` in `settings-head.js`, in the code from 0.7.43.3.2).
+- What a section has of its own on phones stood among the other settings. «Phone» at the foot opens it in their place and says «Same» or what is the phone's own, as a block's does (`phone-open.js`, `phone-own.js`).
+- An edge's shape was chosen in a dropdown, its settings among the others. «Top edge» and «Bottom edge» open «None» and the five shapes as pictures beside the settings, and all that is chosen there is one undo step that «Cancel» takes back (`EdgePicker.svelte`).
+- The section themes were small samples in a grid. They stand as five pictures and «See all», which opens the eight in the same way (`section-pictures.js`).
+- «Space» has «Reset group» where a side stands at an exact number, and the words that link its two sides stand in its head (`SpaceLink.svelte`).
+- An emptied «Minimum height» was ignored. It gives the height back to the blocks (`setSectionHeight`).
+- What comes later stands as dashed lines where it will be: a mesh gradient, side areas, more edge shapes, a height that follows the window, the section as one link, and hiding it.
+- The English «Force readable text on desktop», «Own grid in section» and «Play animation», and the Norwegian «Spill av animasjon», have no article.
+- ARCHITECTURE, the UI kit's page, the comparison maps and the user guides follow it.
+
+The independent review before the commit found these:
+
+- «Reset group» on one section and then on another was one undo step. Every «Reset group» is a step of its own (`GroupHead.svelte`).
+- «Phone» opened with the focus on the arrow that puts a setting back, so that Enter would do so. The setting itself takes the focus, in a block's too.
+- In a browser where a press gives a button no focus, the pictures did not stand level with their row. The row pressed is given to them.
+- The pictures and the head went into the code with 0.7.43.3.2, mended for what was found in them: the head kept the old number after a move, the focus was lost on a phone as the pictures were left, and «Cancel» took nothing back once the keyboard had gone on.
+- Pictures opened again while they faded out answered no press on «Cancel» or «Done». They do (`BesidePicker.svelte`).
+- «Reset group» in «Space» stood in the latest changes with a block's mark. It has the section's (`stepKind` in `history-model.js`).
+- The tools on a section's bar stood in another order than its settings. «Background» comes before «Section theme» in both.
+- The user guides and SCHEMA said that the phone's order, space and readable text stand in «Size and grid». They stand in «Phone».
+- Two messages still named «Force readable text on the desktop» as before.
+- A shape in the section's own colour, written in short form such as #fff, was not seen in its picture (`sameColour`).
+
 ### 0.7.43.3.2 - The design picker in the form its number of designs gives - 2 January 2027
 
 - Every block with designs had the same small row of pictures and the same large window. One design shows no row, two to six stand as pictures at the head of Design, and seven to thirty as five pictures and «See all», which opens them in their groups beside the settings. More than thirty, the calendar's, show the one in use with «See all», which opens the full gallery (`LookChoice.svelte`, `look-choice.js`).

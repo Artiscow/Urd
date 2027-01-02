@@ -432,7 +432,7 @@ test('each way into a selected block the search offers is a setting its menu dra
   assert.deepEqual(button.map((way) => way.words), ['search.suggest.design', 'cap.btn-colours', 'lbl.goesTo']);
   assert.deepEqual(blockSuggestions({ type: 'image', props: {} }).map((way) => way.words), ['canvas.bar.editImage', 'group.corners', 'lbl.altText']);
   const section = readFileSync(new URL('../editor/src/section/SectionMenu.svelte', import.meta.url), 'utf8');
-  for (const { fold, words: key } of SECTION_SUGGESTED) assert.ok(section.includes(`<Fold id="${fold}" title={ta('${key}')}`), `${fold} of a section`);
+  for (const { fold, words: key } of SECTION_SUGGESTED) assert.ok(section.includes(`<Group id="${fold}" title={ta('${key}')}`), `${fold} of a section`);
 });
 
 const BROWSER = findBrowser();

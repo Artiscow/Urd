@@ -18,6 +18,7 @@
   import ListEditor from '../src/lib/kit/ListEditor.svelte';
   import LookChoice from '../src/lib/kit/LookChoice.svelte';
   import LookTile from '../src/lib/kit/LookTile.svelte';
+  import Link from '../src/lib/kit/Link.svelte';
   import NumberRow from '../src/lib/kit/NumberRow.svelte';
   import OpenList from '../src/lib/kit/OpenList.svelte';
   import OpenRow from '../src/lib/kit/OpenRow.svelte';
@@ -225,6 +226,7 @@
 <Piece name="Group that always stands" from="lib/kit/Group.svelte">
   <State name="At rest"><Group id="kit-group" title="The whole text">{@render textRows()}</Group></State>
   <State name="With something changed"><Group id="kit-group-changed" title="The whole text" reset={() => {}}>{@render textRows()}</Group></State>
+  <State name="With a way to link its rows, and what it is for under the pointer"><Group id="kit-group-aside" title="Space" tip="The room over the content and under it" reset={() => {}}>{#snippet aside()}<Link plain onclick={() => {}}>Link top and bottom</Link>{/snippet}{@render textRows()}</Group></State>
   <State name="Without its name, over rows that name themselves"><Group bare id="kit-group-bare" title="The whole text">{@render textRows()}</Group></State>
 </Piece>
 

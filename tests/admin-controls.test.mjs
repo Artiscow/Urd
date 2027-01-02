@@ -238,7 +238,6 @@ const CURRENT = /\.(?:on|active|current|chosen|selected|sel|picked|ticked|today|
 /** What the chosen tick marks in place of a fill, each with the file that draws the tick. */
 const TICKED = {
   'app.css .page-template-card.picked': 'panels/PagesPanel.svelte',
-  'app.css .rs-card.on': 'section/SectionMenu.svelte',
   'app.css .po-card.on': 'section/PhoneSectionRows.svelte',
   'lib/PictureEditor.svelte .pe-look.on': 'lib/PictureEditor.svelte',
   'lib/ShapeWindow.svelte .sw-tile.on': 'lib/ShapeWindow.svelte',

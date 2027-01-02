@@ -4,14 +4,14 @@
   import { ta } from '$engine/i18n.js';
   import { SPACE_STEPS } from '$engine/section-space.js';
   import Coming from '../lib/kit/Coming.svelte';
-  import Link from '../lib/kit/Link.svelte';
+  import SpaceLink from './SpaceLink.svelte';
   import NumberField from '../lib/kit/NumberField.svelte';
   import Row from '../lib/kit/Row.svelte';
   import Segments from '../lib/kit/Segments.svelte';
-  import { stepWord } from './space-words.js';
-  /** @type {{ space: ReturnType<typeof import('./space.svelte.js').sectionSpace> }} */
-  let { space } = $props();
+  /** @type {{ space: ReturnType<typeof import('./space.svelte.js').sectionSpace>, link?: boolean }} `link`: the way to link the sides stands on the first row */
+  let { space, link: linkHere = false } = $props();
   const MOST = 2000;
+  const stepWord = (step) => (step === 'none' ? ta('common.none') : ta(`opt.space.${step}`));
   const off = $derived(!space.now);
   const options = $derived([...SPACE_STEPS.map(([step, px]) => [step, stepWord(step), `${px} px`]), ['own', '', ta('ui.exactNumber'), ta('ui.exactNumber')]]);
   /** The steps chosen, whose px a quiet line says; a number says its own. */
@@ -22,12 +22,11 @@
   });
 </script>
 
-{#snippet link()}<Link plain onclick={space.link} data-tip={space.linked ? ta('ui.spaceUnlink') : undefined}
-  aria-label={space.linked ? `${ta('ui.spaceLinked')}: ${ta('ui.spaceUnlink')}` : undefined}>{ta(space.linked ? 'ui.spaceLinked' : 'ui.spaceLink')}</Link>{/snippet}
+{#snippet spaceLink()}<SpaceLink {space} />{/snippet}
 {#snippet mark(step)}{#if step === 'own'}<span class="dots">{@html adminIcon('destMore')}</span>{/if}{/snippet}
 
 {#each [['top', 'lbl.spaceTop'], ['bottom', 'lbl.spaceBottom']] as [side, key] (side)}
-  <Row over label={ta(key)} {off} value={side === 'top' && !off ? link : undefined}
+  <Row over label={ta(key)} {off} value={linkHere && side === 'top' && !off ? spaceLink : undefined}
     onpointerenter={(e) => { if (e.pointerType === 'mouse') space.show('mouse', side); }} onpointerleave={() => space.show('mouse')}
     onfocusin={(e) => { if (e.target.matches(':focus-visible')) space.show('keys', side); }} onfocusout={() => space.show('keys')}>
     <Segments fill wrap label={ta(key)} value={space.valueOf(side)} {options} {mark} disabled={off} onpoint={(value, by) => space.show(by, side, value)} onchange={(value) => space.pick(side, value)} />

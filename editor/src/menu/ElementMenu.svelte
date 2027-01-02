@@ -41,6 +41,7 @@
   import { onlyGroup } from '../lib/only-group.js';
   import MenuArea from './MenuArea.svelte';
   import PhoneRow from './PhoneRow.svelte';
+  import { openPhoneOf } from './phone-open.js';
   import PhoneSettings from './PhoneSettings.svelte';
   import Text from './families/Text.svelte';
   import Button from './families/Button.svelte';
@@ -204,16 +205,6 @@
   const part = $derived(only ? null : partOpen(selectedBlock));
   const searching = $derived(Boolean(query.trim()));
   let rootEl;
-  /** The phone's settings opened from their row, read from the top, the focus on their first setting. */
-  async function openPhone() {
-    menu.partFor = null;
-    menu.phoneFor = selectedBlock.blockId;
-    menu.query = '';
-    await tick();
-    const scroller = rootEl?.querySelector('.settings-scroll');
-    if (scroller) scroller.scrollTop = 0;
-    rootEl?.querySelector('.emenu-phone [role="switch"]')?.focus({ preventScroll: true });
-  }
   /** The phone's settings and a part are left with the menu they stand in, unless it is drawn anew in another place. */
   $effect(() => () => {
     if (!untrack(() => only)) tick().then(() => { if (!document.querySelector('.emenu-root.whole')) showTabs(); });
@@ -357,7 +348,7 @@
     <PinScope away={() => areaAway} pins={pinnedShown}><MenuArea area="placement" title={ta('props.tabPlacement')} adds>{@render menuPlacement()}</MenuArea></PinScope>
   {/if}
 </AreaTabs>
-{#if !phone && !part && !searching}<PhoneRow onopen={openPhone} />{/if}
+{#if !phone && !part && !searching}<PhoneRow onopen={() => openPhoneOf(selectedBlock.blockId, rootEl)} />{/if}
 {/if}
 <DesignsPanel />
 </div>

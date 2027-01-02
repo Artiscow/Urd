@@ -30,7 +30,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Needs: nothing first.
       Done when: Ctrl+0 zooms to 100 %; and zoom to the selection fills the view with the selected block.
     - [ ] Esc out of a text, «play all» and Ctrl+S to publish (the audit of 22 October 2026): Esc pressed while editing a text leaves the text with the block still selected. A button and a key play every animation on the page. Ctrl+S opens the publish dialog.
-      Exists today: the canvas's keys leave a text being edited alone, with no Esc of their own there (`preview-edit.js`); «Play the animation» plays one block's entrance from its «Motion» (`menu/MotionFold.svelte`); Ctrl+S saves the ticked drafts (`state/shell.svelte.js`, `preview-edit.js`).
+      Exists today: the canvas's keys leave a text being edited alone, with no Esc of their own there (`preview-edit.js`); «Play animation» plays one block's entrance from its «Motion» (`menu/MotionFold.svelte`); Ctrl+S saves the ticked drafts (`state/shell.svelte.js`, `preview-edit.js`).
       Needs: nothing first.
       Done when: the owner presses Esc while editing a text, and the block stays selected. The owner presses «play all», and every entrance animation on the page runs. The owner presses Ctrl+S and the publish dialog opens.
   - [ ] CV-3 A section as tall as the window: a section that follows the height of the window, and a section's height of its own on the phone.

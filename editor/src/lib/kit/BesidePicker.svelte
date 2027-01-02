@@ -116,7 +116,7 @@
 <span hidden bind:this={mark}></span>
 {#if mark}
   <div class="beside-picker" class:covers role="dialog" aria-label={name} tabindex="-1" popover={covers ? undefined : 'manual'} data-tip="" bind:this={el}
-    style={covers ? undefined : `left: ${pos.left}px; top: ${pos.top}px; width: ${width}px`} transition:menuMotion|global onoutrostart={leave} {@attach stand}>
+    style={covers ? undefined : `left: ${pos.left}px; top: ${pos.top}px; width: ${width}px`} transition:menuMotion|global onintrostart={() => (leaving = false)} onoutrostart={leave} {@attach stand}>
     {#if !covers}<h2 class="name">{name}</h2>{/if}
     {#if tools}<div class="tools">{@render tools()}</div>{/if}
     <ScrollArea class="beside-body">{@render children()}</ScrollArea>

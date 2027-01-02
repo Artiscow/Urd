@@ -1457,15 +1457,16 @@ function setBlockAnimProp(name, value) {
   if (selectedBlock) previewState.bridge?.sendDemoAnim(selectedBlock.sectionId, selectedBlock.blockId);
 }
 
-/** Height from the Properties panel: px number or CSS value (40vh, 50%). */
+/** Height from the Properties panel: px number or CSS value (40vh, 50%); nothing typed gives the height back to the blocks. */
 function setSectionHeight(raw) {
   const section = store.data.sections.find((s) => s.id === activeSectionId);
   if (!section) return;
   const value = raw.trim();
-  if (!value) return;
   const minHeight = /^\d+$/.test(value) ? `${value}px` : value;
+  if (minHeight === (section.size?.minHeight ?? '')) return;
   historyState.pushHistory('section-size');
-  section.size = { ...section.size, minHeight };
+  const { minHeight: before, ...size } = section.size ?? {};
+  section.size = minHeight ? { ...size, minHeight } : size;
   sectionMinHeight = minHeight;
   store.save();
   historyState.updateDirty();

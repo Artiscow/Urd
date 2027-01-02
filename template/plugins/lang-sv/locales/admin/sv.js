@@ -658,7 +658,6 @@ export default {
     'ph.footer.ctaHeading': 'Redo att gå med?',
     'ph.footer.ctaLabel': 'Bli medlem',
     'ph.footer.ctaSuccess': 'Tack, du är anmäld!',
-    'ph.minHeight': 't.ex. 400px',
     'ph.nav.logoName': 'Namnet i menyn',
     'ph.newPageName': 'Namn på ny sida',
     'ph.optionalImageLink': 'Valfri (gör bilden klickbar)',

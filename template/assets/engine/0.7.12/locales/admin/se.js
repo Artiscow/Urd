@@ -527,7 +527,6 @@ export default {
     'ph.footer.ctaHeading': 'Gearggus searvat?',
     'ph.footer.ctaLabel': 'Searvva',
     'ph.footer.ctaSuccess': 'Giitu, don leat dieđihuvvon!',
-    'ph.minHeight': 'omd. 400px',
     'ph.nav.logoName': 'Namma fálus',
     'ph.newPageName': 'Ođđa siiddu namma',
     'ph.optionalImageLink': 'Eaktodáhtolaš (dahká gova coahkkalahttin)',

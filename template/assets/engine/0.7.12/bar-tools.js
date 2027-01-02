@@ -145,8 +145,8 @@ export function barTools(type, { designs = false, block = null } = {}) {
 /** A section's tools on the bar in its menu's order, Design then Placement, each a group of section/SectionMenu.svelte. */
 export const SECTION_TOOLS = [
   fold('sec-space', 'group.space', 'style', 'space'),
-  fold('sec-theme', 'lbl.sectionTheme', 'style', 'palette'),
   fold('sec-bg', 'lbl.background', 'style', 'picture'),
+  fold('sec-theme', 'lbl.sectionTheme', 'style', 'palette'),
   fold('sec-edges', 'lbl.sectionDividers', 'style', 'shape'),
   fold('sec-motion', 'group.motion', 'style', 'motion'),
   fold('sec-size', 'group.sectionSize', 'placement', 'arrange'),

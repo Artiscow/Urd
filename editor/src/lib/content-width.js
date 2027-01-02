@@ -61,16 +61,16 @@ export function clampSectionWidth(value, fallback = 1440) {
  * A section's content width as the Properties panel shows it: the site's (no field), `full`, or its own, the slider starting at the site's width.
  * @param {string|undefined} maxWidth The section's `size.maxWidth`
  * @param {number|'full'} siteWidth The site's `layout.contentWidth`
- * @returns {{ mode: 'site'|'full'|'own', px: number, shown: string }} `shown` is the own width as stored, '' for the two other choices
+ * @returns {{ mode: 'site'|'full'|'own', px: number }}
  */
 export function sectionWidthOf(maxWidth, siteWidth) {
   const start = clampSectionWidth(typeof siteWidth === 'number' ? siteWidth : 1440);
-  if (!maxWidth) return { mode: 'site', px: start, shown: '' };
-  if (maxWidth === 'full') return { mode: 'full', px: start, shown: '' };
+  if (!maxWidth) return { mode: 'site', px: start };
+  if (maxWidth === 'full') return { mode: 'full', px: start };
   const px = /^(\d+(?:\.\d+)?)px$/.exec(maxWidth);
   const n = px ? Number(px[1]) : NaN;
-  if (n >= SECTION_WIDTH_MIN && n <= SECTION_WIDTH_MAX) return { mode: 'own', px: clampSectionWidth(n), shown: `${clampSectionWidth(n)} px` };
-  return { mode: 'own', px: start, shown: maxWidth };
+  if (n >= SECTION_WIDTH_MIN && n <= SECTION_WIDTH_MAX) return { mode: 'own', px: clampSectionWidth(n) };
+  return { mode: 'own', px: start };
 }
 
 /**

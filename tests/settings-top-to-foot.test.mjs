@@ -130,6 +130,18 @@ test('the head says what a change reaches, and names the way back from the phone
   assert.equal(menu.query, '', 'what was searched for there is left there');
   assert.equal(menu.phoneFor, null);
   assert.equal(settingsHead(handle(null)).name, 'lbl.section');
+  const onPage = { sections: [{ id: 's0', blocks: [] }, { id: 's1', blocks: [] }] };
+  assert.equal(settingsHead(handle(null, onPage)).name, 'link.section', 'a section by its number on the page');
+  menu.phoneFor = 'section:s1';
+  assert.deepEqual([settingsHead(handle(null, onPage)).name, settingsHead(handle(null, onPage)).back.name], ['settings.phone.name', 'link.section']);
+  menu.phoneFor = null;
+  let gone = 0;
+  menu.covered = { name: 'Bottom edge', go: () => { gone += 1; } };
+  const covered = settingsHead(handle(null, onPage));
+  assert.deepEqual([covered.name, covered.detail, covered.back.name], ['Bottom edge', '', 'link.section'], 'a picker over them by its own name, the way back to them');
+  covered.back.go();
+  assert.equal(gone, 1);
+  menu.covered = null;
   assert.equal(settingsHead(handle(null, { activeSectionId: null })).name, 'panel.properties');
   assert.equal(scopeKind(block('shape', { props: { kind: 'line' } }), ed), 'line');
   const venue = { blockLabel: (type) => type, pluginBlocks: [{ type: 'venue', label: 'Venue' }] };

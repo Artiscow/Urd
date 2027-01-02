@@ -369,8 +369,7 @@ test('the Properties panel renders a section with every setting on, and a select
   assert.match(draw(panels.Properties, 'properties', structuredClone(site), section), />opt\.sectionWidth\.full</);
   const onPhone = draw(panels.Properties, 'properties', structuredClone(site), { ...section, viewMode: 'mobile' });
   assert.match(onPhone, />opt\.sectionWidth\.own</, 'the content width shows in the phone view');
-  assert.match(onPhone, />lbl\.mobileGap</, 'the space between blocks on the phone shows in the phone view');
-  assert.match(body, />lbl\.mobileGap</, 'the space between blocks on the phone shows in the desktop view');
+  for (const drawn of [body, onPhone]) assert.match(drawn, /class="phone-row/, 'the phone\'s own settings stand behind the «Phone» row in both views');
   body = draw(panels.Properties, 'properties', structuredClone(site), { selectedBlock: textBlock });
   assert.match(body, /emenu-area/, 'the element menu is drawn for the selected block');
   assert.equal([...body.matchAll(/<section class="emenu-col emenu-area"[^>]*><header class="emenu-head">/g)].length, 3, 'the three areas stand under each other with a heading each');

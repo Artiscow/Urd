@@ -1,39 +1,47 @@
 <script>
-  /* A section's settings in the same tabs as a block's: Design (its space, theme, background, edges and motion) and Placement (its size and grid, name and actions). */
-  import { getContext } from 'svelte';
+  /* A section's settings: Design (its space, background, theme, edges and motion), Placement (its size, grid and name), and the «Phone» row at their foot. */
+  import { getContext, tick, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import { DIVIDER_SHAPES, DIVIDER_HEIGHT } from '$engine/divider-model.js';
   import { SECTION_THEME_LABELS, sectionThemeVars } from '$engine/theme.js';
   import { sectionWords } from '$engine/anchor-model.js';
   import { matchWords } from '$engine/palette-search.js';
   import { matchAny } from '$engine/search-langs.js';
-  import { mobileGapOf } from '$engine/migrate.js';
   import BackgroundEditor from './BackgroundEditor.svelte';
   import PhoneSectionRows from './PhoneSectionRows.svelte';
+  import SpaceLink from './SpaceLink.svelte';
   import SpaceRows from './SpaceRows.svelte';
   import { sectionSpace } from './space.svelte.js';
-  import { spaceValue } from './space-words.js';
+  import EdgePicker from './EdgePicker.svelte';
+  import { themePicture } from './section-pictures.js';
   import AnchorField from '../lib/AnchorField.svelte';
   import ChoiceRow from '../lib/kit/ChoiceRow.svelte';
-  import Fold from '../lib/kit/Fold.svelte';
+  import BesidePicker from '../lib/kit/BesidePicker.svelte';
+  import Coming from '../lib/kit/Coming.svelte';
+  import Group from '../lib/kit/Group.svelte';
+  import LookChoice from '../lib/kit/LookChoice.svelte';
+  import MenuDivider from '../lib/kit/MenuDivider.svelte';
+  import Row from '../lib/kit/Row.svelte';
+  import TextField from '../lib/kit/TextField.svelte';
   import SliderRow from '../lib/kit/SliderRow.svelte';
-  import ChosenTick from '../lib/kit/ChosenTick.svelte';
   import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import Setting from '../lib/kit/Setting.svelte';
   import DropdownRow from '../lib/kit/DropdownRow.svelte';
-  import ColourRow from '../lib/kit/ColourRow.svelte';
   import NumberRow from '../lib/kit/NumberRow.svelte';
-  import TextRow from '../lib/kit/TextRow.svelte';
-  import ActionRow from '../lib/kit/ActionRow.svelte';
   import Button from '../lib/kit/Button.svelte';
   import AreaTabs from '../menu/AreaTabs.svelte';
   import MenuArea from '../menu/MenuArea.svelte';
+  import PhoneRow from '../menu/PhoneRow.svelte';
+  import { openPhoneOf } from '../menu/phone-open.js';
+  import { sectionPhoneOwn } from '../menu/phone-own.js';
+  import { sectionPhoneOpen, showTabs } from '../menu/state.svelte.js';
+  import { historyState } from '../state/history.svelte.js';
   import { onlyGroup } from '../lib/only-group.js';
   import { ICONS } from '../lib/icons.js';
   import { menuSearch } from '../lib/menu-search.js';
   import { searchLangs } from '../lib/search-langs.svelte.js';
   import { SECTION_WIDTH_MIN, SECTION_WIDTH_MAX, SECTION_WIDTH_STEP, sectionWidthOf, sectionWidthValue } from '../lib/content-width.js';
   const ed = getContext('urd-editor');
+  const uid = $props.id();
   /** `only` draws one group alone, for a tool of the bar (lib/only-group.js). */
   let { query = '', only = null } = $props();
   // A typed query loads the other languages once; the search runs again when they are in.
@@ -51,18 +59,44 @@
   const sectionTheme = $derived(ed.sectionTheme);
   /** The section's content width as a choice and a px width (lib/content-width.js). */
   const sectionWidth = $derived(sectionWidthOf(ed.sectionMaxWidth, ed.layoutWidth));
-  /** The space between the section's blocks on the phone: its own, else the site's, else the standard. */
-  const phoneGap = $derived(mobileGapOf({ size: { mobileGap: ed.sectionMobileGap ?? undefined } }, ed.siteDraft));
-  const sectionWidthWord = $derived(sectionWidth.mode === 'full' ? ta('opt.sectionWidth.full') : sectionWidth.shown);
   /** On a full-width site «Full width» is the site's own width, so it is offered only to a section that has it stored. */
   const sectionWidthOptions = $derived([
     ['site', ta('opt.sectionWidth.site')],
     ...(ed.layoutWidth === 'full' && sectionWidth.mode !== 'full' ? [] : [['full', ta('opt.sectionWidth.full')]]),
     ['own', ta('opt.sectionWidth.own')],
   ]);
-  /** Where the section stands among the page's sections, for its moves up and down. */
-  const sectionIndex = $derived(ed.sections.findIndex((s) => s.id === activeSectionId));
-  const { ENTRANCE_OPTIONS, HOVER_OPTIONS, animObj, isEntrance, mutateSection, normalizeAnim, readableOn, setSectionGrid, setSectionHeight, themeHex, themeSwatches, toggleSectionGrid } = ed;
+  const { ENTRANCE_OPTIONS, HOVER_OPTIONS, animObj, isEntrance, mutateSection, normalizeAnim, readableOn, setSectionGrid, setSectionHeight, themeHex, toggleSectionGrid } = ed;
+  const LATER = 'v0.8';
+  /** What an edge's row is found by: the settings that open from it. */
+  const EDGE_WORDS = ['lbl.height', 'lbl.color', 'lbl.dividerFlip', 'lbl.patternInvert'];
+  const THEMES = [['', 'common.standard'], ...Object.entries(SECTION_THEME_LABELS)];
+  /** What its entrance and the effects under the pointer are now, with the pointer effect an older section keeps as its animation. */
+  const entrance = $derived(isEntrance(sectionAnim) ? sectionAnim : null);
+  const hoverType = $derived(sectionHover?.type ?? (sectionAnim && !entrance ? sectionAnim.type : ''));
+  /** What the section holds of its own for the phone, read again after every change, every undo and every page loaded. */
+  const phoneOwn = $derived.by(() => {
+    void [ed.pageId, ed.edits, ed.restores];
+    return sectionPhoneOwn(ed.sections.find((s) => s.id === activeSectionId));
+  });
+  /** Whether the phone's settings stand in the tabs' place, never in a small window of one group. */
+  const phone = $derived(!only && sectionPhoneOpen(activeSectionId));
+  const searching = $derived(Boolean(query.trim()));
+  let rootEl = $state(null);
+  // The phone's settings are left with the menu they stand in, unless it is drawn anew in another place.
+  $effect(() => () => {
+    if (!untrack(() => only)) tick().then(() => { if (!document.querySelector('.emenu-root.whole')) showTabs(); });
+  });
+
+  /** What stands open beside the settings: an edge's shapes (`top`, `bottom`) or every section theme (`theme`), with the undo step its choices make. */
+  let beside = $state.raw(null);
+  const closeBeside = () => { beside = null; };
+  const toggleBeside = (what, event) => { beside = beside?.what === what ? null : { what, of: activeSectionId, opener: event.currentTarget, step: historyState.pickStep() }; };
+  function cancelBeside() {
+    beside.step.cancel();
+    closeBeside();
+  }
+  // It belongs to the section it was opened for.
+  $effect(() => { if (beside && beside.of !== activeSectionId) closeBeside(); });
 
   /** Ready-made section theme (role set): presentation, no mobile invalidation. */
   function setSectionTheme(role) {
@@ -90,6 +124,16 @@
     };
   }
 
+  /** The themes as pictures, each in its own colours. */
+  const themeLooks = () => THEMES.map(([id, key]) => ({ id, name: ta(key), drawing: themePicture(sectionThemeSample(id)) }));
+
+  /** The colour the section is seen in: its topmost layer of one colour, else its theme's background. */
+  function sectionColour() {
+    const colours = sectionThemeSample(sectionTheme);
+    const layer = sectionBg.findLast(({ type }) => type === 'color');
+    return layer ? colours[layer.props?.value] ?? themeHex(layer.props?.value, ed.previewPalette) : colours.bg;
+  }
+
   function setSectionAnimation(type) {
     mutateSection('section-anim', (s) => {
       normalizeAnim(s);
@@ -98,38 +142,24 @@
     ed.bridge?.sendDemoAnim(activeSectionId);
   }
 
-  /** One field of one edge's divider. A shape of '' removes the edge, and an emptied object the field. */
-  function setSectionDivider(edge, key, value) {
-    mutateSection(`section-divider-${edge}-${key}`, (s) => {
-      const divider = { ...(s.divider ?? {}) };
-      if (key === 'shape' && !value) {
-        delete divider[edge];
-      } else {
-        const own = { ...(divider[edge] ?? { shape: 'wave' }) };
-        if (value === undefined || value === false || value === '') delete own[key];
-        else own[key] = value;
-        divider[edge] = own;
-      }
-      if (Object.keys(divider).length) s.divider = divider;
-      else delete s.divider;
+  /** Both edges straight again, as one undo step. */
+  const resetEdges = () => mutateSection('edit:section-edges', (s) => { delete s.divider; });
+
+  /** No entrance and no effect under the pointer, as one undo step. */
+  const resetMotion = () => mutateSection('edit:section-motion', (s) => {
+    normalizeAnim(s);
+    Object.assign(s, { animation: null, hover: null, blocksHover: null });
+  });
+
+  const sizeOwn = $derived(sectionWidth.mode !== 'site' || !ed.sectionReadable.desktop || Boolean(sectionMinHeight) || Boolean(sectionGrid));
+  /** The site's width and grid, the blocks' own height and readable text, as one undo step. */
+  const resetSize = () => historyState.asOwnStep(() => {
+    mutateSection('edit:section-reset', (s) => {
+      const { maxWidth, minHeight, readableDesktop, ...size } = s.size ?? {};
+      s.size = size;
     });
-  }
-
-  /** What the closed Edge shapes group shows: the shapes of the edges that have one. */
-  function edgesValue() {
-    const shapes = ['top', 'bottom'].map((edge) => sectionDivider[edge]?.shape).filter(Boolean);
-    return shapes.map((shape) => ta(`opt.divider.${shape}`)).join(' · ') || ta('common.none');
-  }
-
-  /** What the closed Motion group shows: the entrance and the effects under the pointer that the section has, its own and the one it gives every element. */
-  function motionValue() {
-    const label = (options, type) => options.find(([id]) => id === type)?.[1];
-    const entrance = isEntrance(sectionAnim) ? label(ENTRANCE_OPTIONS, sectionAnim.type) : null;
-    const hoverType = sectionHover?.type ?? (sectionAnim && !isEntrance(sectionAnim) ? sectionAnim.type : '');
-    const hover = hoverType ? label(HOVER_OPTIONS, hoverType) : null;
-    const blocksHover = sectionBlocksHover?.type ? label(HOVER_OPTIONS, sectionBlocksHover.type) : null;
-    return [entrance, hover, blocksHover].filter(Boolean).join(' · ') || ta('common.none');
-  }
+    if (sectionGrid) toggleSectionGrid(false);
+  });
 
   function setSectionHover(type) {
     mutateSection('section-hover', (s) => {
@@ -162,24 +192,48 @@
   }
 </script>
 
-{#snippet sectionMotion()}
-  <Fold id="sec-motion" title={ta('group.motion')} value={motionValue()}>
-    <DropdownRow label={ta('lbl.animIn')} title={ta('tip.props.sectionAnim')} value={isEntrance(sectionAnim) ? sectionAnim.type : ''}
+{#snippet sectionStyle()}
+  {#snippet spaceLink()}<SpaceLink {space} />{/snippet}
+  <Group id="sec-space" title={ta('group.space')} aside={space.now ? spaceLink : undefined} reset={space.exact ? space.reset : null}>
+    <SpaceRows {space} link={Boolean(only)} />
+  </Group>
+  <MenuDivider />
+  <Group id="sec-bg" title={ta('lbl.background')}>
+    <BackgroundEditor bg={ed.sectionBgCtx} layers={sectionBg} />
+    <Coming strong name={ta('coming.meshLayer')} version={LATER} />
+    <Coming strong name={ta('coming.sideAreas')} version={LATER} />
+  </Group>
+  <MenuDivider />
+  <Group id="sec-theme" title={ta('lbl.sectionTheme')} tip={ta('tip.props.sectionTheme')} reset={sectionTheme ? () => setSectionTheme('') : null}>
+    <LookChoice heading={false} across={3} label={ta('lbl.sectionTheme')} value={ta(SECTION_THEME_LABELS[sectionTheme] ?? 'common.standard')} current={sectionTheme}
+      designs={themeLooks} onpick={setSectionTheme} opened={beside?.what === 'theme'} onopen={(event) => toggleBeside('theme', event)} />
+  </Group>
+  <MenuDivider />
+  <Group id="sec-edges" title={ta('lbl.sectionDividers')} tip={ta('tip.props.dividers')} reset={sectionDivider.top || sectionDivider.bottom ? resetEdges : null}>
+    {#each [['top', 'lbl.dividerTop'], ['bottom', 'lbl.dividerBottom']] as [edge, key] (edge)}
+      {@const shape = sectionDivider[edge]?.shape}
+      <Row arrow label={ta(key)} value={shape ? ta(`opt.divider.${shape}`) : ta('common.none')} strong={Boolean(shape)}
+        data-words={EDGE_WORDS.map((words) => ta(words)).join(' ')} expanded={beside?.what === edge} press={{ 'aria-haspopup': 'dialog' }} onpress={(event) => toggleBeside(edge, event)} />
+    {/each}
+  </Group>
+  <MenuDivider />
+  <Group id="sec-motion" title={ta('group.motion')} reset={entrance || hoverType || sectionBlocksHover ? resetMotion : null}>
+    <DropdownRow label={ta('lbl.animIn')} title={ta('tip.props.sectionAnim')} value={entrance?.type ?? ''}
       options={ENTRANCE_OPTIONS} onchange={(v) => setSectionAnimation(v || null)} />
-    {#if isEntrance(sectionAnim)}
+    {#if entrance}
       <!-- Plays the entrance once on the canvas -->
-      <Button onclick={() => ed.bridge?.sendDemoAnim(activeSectionId)}>{ta('ui.playEntrance')}</Button>
-      <NumberRow label={ta('lbl.duration')} title={ta('tip.anim.duration')} value={sectionAnim.props.duration} min={100} max={4000} step={100} unit="ms"
+      <div class="play"><Button icon={ICONS.play} onclick={() => ed.bridge?.sendDemoAnim(activeSectionId)}>{ta('ui.playEntrance')}</Button></div>
+      <NumberRow label={ta('lbl.duration')} title={ta('tip.anim.duration')} value={entrance.props.duration} min={100} max={4000} step={100} unit="ms"
         onchange={(v) => setSectionAnimProp('duration', v)} />
-      <NumberRow label={ta('lbl.delay')} title={ta('tip.anim.delay')} value={sectionAnim.props.delay ?? 0} min={0} max={4000} step={100} unit="ms"
+      <NumberRow label={ta('lbl.delay')} title={ta('tip.anim.delay')} value={entrance.props.delay ?? 0} min={0} max={4000} step={100} unit="ms"
         onchange={(v) => setSectionAnimProp('delay', v)} />
-      {#if sectionAnim.type === 'stagger'}
-        <ChoiceRow label={ta('lbl.staggerEffect')} title={ta('tip.props.staggerEffect')} value={sectionAnim.props.effect ?? 'slide-up'}
+      {#if entrance.type === 'stagger'}
+        <ChoiceRow label={ta('lbl.staggerEffect')} title={ta('tip.props.staggerEffect')} value={entrance.props.effect ?? 'slide-up'}
           options={[['fade-in', ta('anim.fadeIn')], ['slide-up', ta('anim.slideUp')], ['zoom-in', ta('anim.zoomIn')]]}
           onchange={(v) => setSectionAnimStr('effect', v)} />
-        <NumberRow label={ta('lbl.step')} title={ta('tip.props.staggerStep')} value={sectionAnim.props.step ?? 90} min={0} max={1000} step={10} unit="ms"
+        <NumberRow label={ta('lbl.step')} title={ta('tip.props.staggerStep')} value={entrance.props.step ?? 90} min={0} max={1000} step={10} unit="ms"
           onchange={(v) => setSectionAnimProp('step', v)} />
-        <DropdownRow label={ta('lbl.pattern')} title={ta('tip.props.staggerPattern')} value={sectionAnim.props.pattern ?? 'sequence'}
+        <DropdownRow label={ta('lbl.pattern')} title={ta('tip.props.staggerPattern')} value={entrance.props.pattern ?? 'sequence'}
           options={[['sequence', ta('opt.stagger.sequence')], ['columns', ta('opt.stagger.columns')], ['rows', ta('opt.stagger.rows')], ['center', ta('opt.stagger.center')]]}
           onchange={(v) => setSectionAnimStr('pattern', v)} />
       {/if}
@@ -187,57 +241,13 @@
     <!-- Two effects under the pointer: every element in the section, each as the pointer is over it, and the section itself with its background -->
     <ChoiceRow label={ta('lbl.blocksOnHover')} title={ta('tip.props.blocksHover')} value={sectionBlocksHover?.type ?? ''}
       options={HOVER_OPTIONS} onchange={(v) => setBlocksHover(v || null)} />
-    <ChoiceRow label={ta('lbl.sectionOnHover')} title={ta('tip.props.sectionHover')} value={sectionHover?.type ?? (sectionAnim && !isEntrance(sectionAnim) ? sectionAnim.type : '')}
+    <ChoiceRow label={ta('lbl.sectionOnHover')} title={ta('tip.props.sectionHover')} value={hoverType}
       options={HOVER_OPTIONS} onchange={(v) => setSectionHover(v || null)} />
-  </Fold>
-{/snippet}
-
-{#snippet sectionStyle()}
-  <Fold id="sec-space" title={ta('group.space')} value={spaceValue(space.now)}>
-    <SpaceRows {space} />
-  </Fold>
-  <Fold id="sec-theme" title={ta('lbl.sectionTheme')} value={ta(SECTION_THEME_LABELS[sectionTheme] ?? 'common.standard')}>
-    <div class="rs-grid">
-      {#each [['', 'common.standard'], ...Object.entries(SECTION_THEME_LABELS)] as [id, key] (id)}
-        {@const c = sectionThemeSample(id)}
-        <button class="rs-card" class:on={sectionTheme === id} aria-pressed={sectionTheme === id}
-          data-tip={ta('tip.props.sectionTheme')} onclick={() => setSectionTheme(id)}>
-          <span class="rs-sample pic" style="background: {c.bg}">
-            <i class="rs-line" style="background: {c.text}"></i>
-            <i class="rs-chip" style="background: {c.surface}"></i>
-            <i class="rs-dot" style="background: {c.accent}"></i>
-            {#if sectionTheme === id}<ChosenTick />{/if}
-          </span>
-          <span class="rs-name">{ta(key)}</span>
-        </button>
-      {/each}
-    </div>
-  </Fold>
-  <Fold id="sec-bg" title={ta('lbl.background')} value={sectionBg.map((layer) => ta(`bgLayer.${layer.type}`)).join(' · ') || ta('common.none')}>
-    <BackgroundEditor bg={ed.sectionBgCtx} layers={sectionBg} />
-  </Fold>
-  <Fold id="sec-edges" title={ta('lbl.sectionDividers')} value={edgesValue()}>
-    {#each [['top', 'lbl.dividerTop'], ['bottom', 'lbl.dividerBottom']] as [edge, key] (edge)}
-      {@const own = sectionDivider[edge]}
-      <DropdownRow label={ta(key)} title={ta('tip.props.dividers')} value={own?.shape ?? ''}
-        options={[['', ta('common.none')], ...DIVIDER_SHAPES.map((id) => [id, ta(`opt.divider.${id}`)])]}
-        onchange={(v) => setSectionDivider(edge, 'shape', v)} />
-      <!-- The edge's own settings, only while it has a shape -->
-      {#if own?.shape}
-        <SliderRow label={ta('lbl.height')} value={own.height ?? DIVIDER_HEIGHT.dflt} min={DIVIDER_HEIGHT.min} max={DIVIDER_HEIGHT.max} step={4}
-          unit="px" oninput={(v) => setSectionDivider(edge, 'height', v)} />
-        <ColourRow label={ta('lbl.color')} title={ta('tip.divider.color')} value={own.color ?? 'bg'} tokens={themeSwatches()}
-          onchange={(hex) => setSectionDivider(edge, 'color', hex)} />
-        <SwitchRow label={ta('lbl.dividerFlip')} title={ta('tip.divider.flip')} checked={own.flip === true} onchange={(on) => setSectionDivider(edge, 'flip', on)} />
-        <SwitchRow label={ta('lbl.patternInvert')} title={ta('tip.divider.invert')} checked={own.invert === true} onchange={(on) => setSectionDivider(edge, 'invert', on)} />
-      {/if}
-    {/each}
-  </Fold>
-  {@render sectionMotion()}
+  </Group>
 {/snippet}
 
 {#snippet sectionPlacement()}
-  <Fold id="sec-size" title={ta('group.sectionSize')} value={[sectionWidthWord, sectionMinHeight || ta('common.auto'), sectionGrid ? `${ta('group.grid')} ${sectionGrid.size} px` : '', ed.sectionMobileGap !== null ? ta('lbl.mobileGapValue', { n: phoneGap }) : ''].filter(Boolean).join(' · ')}>
+  <Group id="sec-size" title={ta('group.sectionSize')} reset={sizeOwn ? resetSize : null}>
     <!-- The content width binds on the desktop: on a phone the content fills the screen whatever is set -->
     <ChoiceRow label={ta('lbl.sectionContentWidth')} title={ta('tip.props.sectionWidth')} value={sectionWidth.mode}
       options={sectionWidthOptions}
@@ -246,38 +256,37 @@
       <SliderRow label={ta('lbl.widthFree')} title={ta('tip.props.sectionWidthPx')} value={sectionWidth.px} min={SECTION_WIDTH_MIN} max={SECTION_WIDTH_MAX} step={SECTION_WIDTH_STEP}
         unit="px" oninput={(v) => ed.setSectionWidth(sectionWidthValue('own', v))} />
     {/if}
-    <!-- «Force readable text on the desktop» (ADR-0034): a text's lines wrap at a measure, and its width stops before its lines get too narrow -->
+    <!-- «Force readable text on desktop» (ADR-0034): a text's lines wrap at a measure, and its width stops before its lines get too narrow -->
     <Setting own={!ed.sectionReadable.desktop} reset={() => ed.setSectionReadable('desktop', true)}>
       <SwitchRow label={ta('lbl.readableDesktop')} title={ta('tip.readableDesktop')} checked={ed.sectionReadable.desktop} onchange={(on) => ed.setSectionReadable('desktop', on)} />
     </Setting>
-    <!-- The section's own settings for the phone, as the Phone panel draws them -->
-    <PhoneSectionRows />
-    <TextRow label={ta('lbl.minHeight')} title={ta('hint.props.minHeight')} value={sectionMinHeight} placeholder={ta('ph.minHeight')} onchange={(e) => setSectionHeight(e.target.value)} />
+    <Row label={ta('lbl.minHeight')} title={ta('hint.props.minHeight')} labelId="{uid}-height">
+      <TextField class="min-height" value={sectionMinHeight} placeholder={ta('common.auto')} aria-labelledby="{uid}-height" onchange={(e) => { setSectionHeight(e.target.value); e.target.value = ed.sectionMinHeight; }} />
+    </Row>
+    <Coming strong name={ta('coming.windowHeight')} version={LATER} />
     <SwitchRow label={ta('lbl.sectionGrid')} title={ta('tip.sectionGrid')} checked={sectionGrid !== null} onchange={(on) => toggleSectionGrid(on)} />
     {#if sectionGrid}
       <SliderRow label={ta('lbl.gridSize')} title={ta('tip.gridSize')} value={sectionGrid.size} min={4} max={96} step={2}
         unit="px" oninput={(v) => setSectionGrid('size', v)} />
     {/if}
-  </Fold>
-  <!-- The section's name for links, typed or suggested from its first heading: one setting, so it stands alone -->
-  <Fold id="sec-link" rows={1} title={ta('group.linkTarget')} value={ed.sectionAnchor ? `#${ed.sectionAnchor}` : ''}>
+  </Group>
+  <MenuDivider />
+  <!-- The section's name for links, typed or suggested from its first heading -->
+  <Group id="sec-link" bare title={ta('group.linkTarget')}>
     {#key activeSectionId}
       <AnchorField value={ed.sectionAnchor} own={activeSectionId} taken={() => ed.anchorsTaken(activeSectionId)}
         words={sectionWords(ed.sections.find((s) => s.id === activeSectionId))} path={ed.pageEntry()?.path ?? '/'}
         onchange={(name) => ed.setSectionAnchor(name)} />
     {/key}
-  </Fold>
-  <!-- The section's actions, as on its bar and in its right-click menu -->
-  <ActionRow label={ta('canvas.ctx.sectionLabel')} actions={[
-    { id: 'duplicate', icon: ICONS.copy, label: ta('canvas.ctx.duplicateSection'), run: () => ed.handleDuplicateSection({ sectionId: activeSectionId }) },
-    { id: 'up', icon: ICONS.up, label: ta('canvas.ctx.sectionUp'), disabled: sectionIndex <= 0, run: () => ed.handleMoveSection({ sectionId: activeSectionId, dir: -1 }) },
-    { id: 'down', icon: ICONS.down, label: ta('canvas.ctx.sectionDown'), disabled: sectionIndex < 0 || sectionIndex >= ed.sections.length - 1,
-      run: () => ed.handleMoveSection({ sectionId: activeSectionId, dir: 1 }) },
-    { id: 'delete', icon: ICONS.bin, danger: true, label: ta('canvas.ctx.deleteSection'), arm: ta('canvas.ctx.pressAgain'), run: () => ed.handleDeleteSection({ sectionId: activeSectionId }) },
-  ]} />
+  </Group>
+  <MenuDivider />
+  <Coming strong name={ta('coming.sectionLink')} version={LATER} />
+  <Coming strong name={ta('coming.sectionHide')} version={LATER} />
 {/snippet}
 
-<div class="emenu-root" class:whole={!only}>
+{#snippet foundPhone()}<section class="emenu-col emenu-area" data-area="phone"><p class="emenu-title">{ta('settings.phone.word')}</p><PhoneSectionRows /><p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
+
+<div class="emenu-root" class:whole={!only} bind:this={rootEl}>
   {#if only}
     <!-- A small panel from a tool on the section's bar: the areas drawn as ever, everything but the one group hidden -->
     <div class="emenu-cols emenu-stack emenu-only" {@attach onlyGroup(only)}>
@@ -286,16 +295,41 @@
     </div>
   {:else}
     {#snippet found()}
-      <!-- The search: a copy of the two areas, narrowed to what matches, each saying when nothing in it matches -->
+      <!-- The search: a copy of the two areas and the phone's settings, narrowed to what matches, each saying when nothing in it matches -->
       {#snippet foundStyle()}<section class="emenu-col" data-area="style"><p class="emenu-title">{ta('props.tabStyle')}</p>{@render sectionStyle()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
       {#snippet foundPlacement()}<section class="emenu-col" data-area="placement"><p class="emenu-title">{ta('props.tabPlacement')}</p>{@render sectionPlacement()}<p class="emenu-none">{ta('menu.noMatch')}</p></section>{/snippet}
       <div class="emenu-cols emenu-search" id="emenu-tab-body" {@attach menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>
-        {@render foundStyle()}{@render foundPlacement()}
+        {@render foundStyle()}{@render foundPlacement()}{@render foundPhone()}
       </div>
     {/snippet}
-    <AreaTabs tabs={[['style', ta('props.tabStyle')], ['placement', ta('props.tabPlacement')]]} of={activeSectionId} {query} {found}>
-      <MenuArea area="style" title={ta('props.tabStyle')}>{@render sectionStyle()}</MenuArea>
-      <MenuArea area="placement" title={ta('props.tabPlacement')}>{@render sectionPlacement()}</MenuArea>
+    <AreaTabs tabs={[['style', ta('props.tabStyle')], ['placement', ta('props.tabPlacement')]]} of={activeSectionId} {query} whole={phone ? 'phone' : ''} {found}>
+      {#if phone}
+        <!-- Everything the section has for the phone, narrowed to what is searched for -->
+        {#key searching}
+          <div class="emenu-cols emenu-stack emenu-tabbed emenu-phone" class:emenu-search={searching} {@attach searching && menuSearch(query, searchLangs.ready ? matchAny : matchWords)}>{@render foundPhone()}</div>
+        {/key}
+      {:else}
+        <MenuArea area="style" title={ta('props.tabStyle')}>{@render sectionStyle()}</MenuArea>
+        <MenuArea area="placement" title={ta('props.tabPlacement')}>{@render sectionPlacement()}</MenuArea>
+      {/if}
     </AreaTabs>
+    {#if !phone && !searching}<PhoneRow own={phoneOwn} onopen={() => openPhoneOf(`section:${activeSectionId}`, rootEl)} />{/if}
+  {/if}
+  {#if beside?.what === 'theme'}
+    <BesidePicker name={ta('lbl.sectionTheme')} opener={beside.opener} oncancel={cancelBeside} ondone={closeBeside}>
+      <LookChoice inPlace heading={false} across={3} label={ta('lbl.sectionTheme')} current={sectionTheme} designs={themeLooks} onpick={(id) => beside.step.run(() => setSectionTheme(id))} />
+    </BesidePicker>
+  {:else if beside}
+    {#key beside.what}<EdgePicker edge={beside.what} opener={beside.opener} step={beside.step} own={sectionDivider[beside.what]} section={sectionColour()} oncancel={cancelBeside} ondone={closeBeside} />{/key}
   {/if}
 </div>
+
+<style>
+  .play {
+    padding-inline: 8px;
+  }
+
+  .emenu-root :global(.min-height) {
+    width: 106px;
+  }
+</style>

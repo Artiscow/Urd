@@ -126,8 +126,8 @@ Saved block groups and templates appear in the same menus under «My templates»
 - a part of a block with several settings of its own, as the ribbon's words and stripes and each text a calendar draws, is a row in Design that says what it is set to and takes the settings column at a press, as does a press on the part on the page (0.7.43.2.5);
 - an entry in a list, a timeline's event, a form's field, a gallery's image, a block's own link or a calendar's own address, is one line in Content with its picture or mark and its first words, moved by pressing and holding it, and takes the settings column at a press, as does a press on the entry on the page (0.7.43.2.8);
 - words of one line, such as a name, a year, a question or a button's words, stand in Content and on the page; a quote, an answer and an event's text are written on the page alone, and Content has a row that puts the caret there (0.7.43.2.12);
-- a section's settings open in the same places, from a gear on its bar or «Settings» in its right-click menu, with Design and Placement;
-- a block's duplicate, alignment in its section, layer order, help and delete stand in its right-click menu (0.7.43.2.6), and a section's duplicate, move and delete at the foot of its Placement;
+- a section's settings open in the same places, from a gear on its bar or «Settings» in its right-click menu: its space, background, theme, edge shapes and motion in Design, its width, height, grid and link name in Placement, and «Phone» at the foot (0.7.43.2.14);
+- a block's duplicate, alignment in its section, layer order, help and delete stand in its right-click menu (0.7.43.2.6), as a section's duplicate, move and delete stand in its own;
 - Placement holds the same settings for every block in the same order, and there is no «Advanced» drawer.
 
 Decided in December 2026 and built with 0.7.43.2 Editing an element ([ADR-0016](../adr/0016-panel-language.md) decision 3): a plugin's setting names its tab and its group.

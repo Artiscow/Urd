@@ -13,14 +13,14 @@ import {
 } from '../editor/src/lib/content-width.js';
 
 test('a section\'s width reads as the site\'s, the full width or its own, and the own width starts at the site\'s', () => {
-  assert.deepEqual(sectionWidthOf(undefined, 1440), { mode: 'site', px: 1440, shown: '' });
-  assert.deepEqual(sectionWidthOf('full', 1200), { mode: 'full', px: 1200, shown: '' });
-  assert.deepEqual(sectionWidthOf('900px', 1440), { mode: 'own', px: 900, shown: '900 px' });
+  assert.deepEqual(sectionWidthOf(undefined, 1440), { mode: 'site', px: 1440 });
+  assert.deepEqual(sectionWidthOf('full', 1200), { mode: 'full', px: 1200 });
+  assert.deepEqual(sectionWidthOf('900px', 1440), { mode: 'own', px: 900 });
   // A length in another unit, or a px width outside the range, keeps its own words, and the slider stands at the site's width; a full-width site starts it at 1440.
-  assert.deepEqual(sectionWidthOf('60rem', 1200), { mode: 'own', px: 1200, shown: '60rem' });
-  assert.deepEqual(sectionWidthOf('2400px', 1440), { mode: 'own', px: 1440, shown: '2400px' });
-  assert.deepEqual(sectionWidthOf('200px', 1440), { mode: 'own', px: 1440, shown: '200px' });
-  assert.deepEqual(sectionWidthOf(undefined, 'full'), { mode: 'site', px: 1440, shown: '' });
+  assert.deepEqual(sectionWidthOf('60rem', 1200), { mode: 'own', px: 1200 });
+  assert.deepEqual(sectionWidthOf('2400px', 1440), { mode: 'own', px: 1440 });
+  assert.deepEqual(sectionWidthOf('200px', 1440), { mode: 'own', px: 1440 });
+  assert.deepEqual(sectionWidthOf(undefined, 'full'), { mode: 'site', px: 1440 });
 });
 
 test('a section\'s width is stored as nothing, full or px, inside its range and on its step', () => {

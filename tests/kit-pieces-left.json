@@ -55,7 +55,6 @@
   "panels/phone/PhoneOrder.svelte": { "button": 8, "opens": ["pp-menu"] },
   "panels/phone/PhoneOutline.svelte": { "button": 1 },
   "section/PhoneSectionRows.svelte": { "button": 4 },
-  "section/SectionMenu.svelte": { "button": 1 },
   "settings/CustomTheme.svelte": { "button": 1 },
   "settings/SettingsDialog.svelte": { "opens": ["st-overlay dx dx-large"] },
   "shell/ConfirmDialog.svelte": { "button": 3, "opens": ["confirm-dialog dx"], "look": [".dest-choice :global(.dd-btn)", ".dest-choice:not(.on) :global(.dd-btn)"] },

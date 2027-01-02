@@ -1,7 +1,8 @@
 /**
- * What a block has of its own for the phone, as the «Phone» row says it and the phone's settings give it a way back.
+ * What a block or a section has of its own for the phone, as the «Phone» row says it and the phone's settings give it a way back.
  */
-import { phoneSetupOf } from '$engine/phone-order.js';
+import { phoneOrderOf, phoneSetupOf } from '$engine/phone-order.js';
+import { forcesReadable } from '$engine/push-model.js';
 import { hasPhonePlace, phoneStackOf } from '$engine/phone-moves.js';
 
 /** Whether a place of the block's own counts: not in a custom order, nor for a block inside a stack, which reads where its stack's first block puts it. */
@@ -35,6 +36,19 @@ const PARTS = [
   ['sticky', (block) => block.sticky?.phone === true && (block.sticky.mode ?? 'scroll') === 'scroll'],
   ['motion', (block, ed) => block.entranceMobile === false && Boolean(ed.isEntrance(block.animation))],
 ];
+
+/** Each of a section's own settings for the phone, in their order there, and whether the section holds a value of its own for it; its blocks' are not counted. */
+const SECTION_PARTS = [
+  ['gap', (section) => Number.isFinite(section.size?.mobileGap)],
+  ['above', (section) => Number.isFinite(section.size?.mobilePadTop)],
+  ['below', (section) => Number.isFinite(section.size?.mobilePadBottom)],
+  ['readable', (section) => !forcesReadable(section, 'mobile')],
+  ['order', (section) => phoneOrderOf(section) !== 'top'],
+  ['list', (section) => Array.isArray(section.phoneList)],
+];
+
+/** The parts of the phone's settings a section holds values of its own for, in their order; none where the phone is as the desktop. */
+export const sectionPhoneOwn = (section) => (section ? SECTION_PARTS.filter(([, own]) => own(section)).map(([id]) => id) : []);
 
 /**
  * The parts of the phone's settings a block holds values of its own for, in their order; none where the phone is as the desktop.

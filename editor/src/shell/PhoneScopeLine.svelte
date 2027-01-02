@@ -2,9 +2,10 @@
   /* The line over the page while a selection's phone settings stand open, and at no other time. */
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
-  import { phoneOpen, setPhoneOpen } from '../menu/state.svelte.js';
+  import { phoneOpen, sectionPhoneOpen, setPhoneOpen } from '../menu/state.svelte.js';
   const ed = getContext('urd-editor');
-  const shown = $derived(ed.chromeVisible && (ed.selectedSet ? setPhoneOpen() : Boolean(ed.selectedBlock) && phoneOpen(ed.selectedBlock)));
+  const open = $derived(ed.selectedSet ? setPhoneOpen() : ed.selectedBlock ? phoneOpen(ed.selectedBlock) : sectionPhoneOpen(ed.activeSectionId));
+  const shown = $derived(ed.chromeVisible && open);
 </script>
 
 <!-- The region stands before its words do, so a screen reader hears them come -->

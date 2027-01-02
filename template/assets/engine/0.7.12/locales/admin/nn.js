@@ -605,7 +605,6 @@ export default {
     'ph.footer.ctaHeading': 'Klar til å bli med?',
     'ph.footer.ctaLabel': 'Bli medlem',
     'ph.footer.ctaSuccess': 'Takk, du er påmeld!',
-    'ph.minHeight': 't.d. 400px',
     'ph.nav.logoName': 'Namnet i menyen',
     'ph.newPageName': 'Namn på ny side',
     'ph.optionalImageLink': 'Valfri (gjer biletet klikkbart)',

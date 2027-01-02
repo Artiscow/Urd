@@ -2,6 +2,29 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.14): A section's settings whole
+
+In older items, a section's groups no longer fold, and its duplicate, move and delete stand on its bar and in its right-click menu, no longer in its settings.
+
+In the admin, on a computer, in the Desktop view:
+
+- [ ] Click in a section beside its blocks: the head says «Section 1», and its groups stand open under «Design» and «Placement», with «Phone» at the foot. Move the section down in its right-click menu: the head says «Section 2»
+- [ ] Press «Bottom edge» and then «Wave»: the shape is on the page at once, and its height, colour, «Mirror» and «Invert» come under the pictures. Change the height and the colour and press «Cancel»: the edge is as before. Do it again with «Done»: one undo takes it all back
+- [ ] Press a theme under «Section theme», and then «See all»: all eight stand beside the settings. Press three of them and then Esc: the theme is the one from before you opened it
+- [ ] With «Bottom edge» open, click a block on the page: the pictures close, the shape stays, and the block's settings open
+- [ ] With «Bottom edge» open, press «Colour»: the colours open over the pictures, and Esc closes the colours alone
+- [ ] Open the three dots at «Top» in «Space» and type 70: «Reset group» stands in the head, and it sets both sides to M. Press the words beside it, «Link top and bottom» or «Top and bottom linked»: the two change together, or each by itself
+- [ ] Choose «Own» under «Content width on large screens»: «Width» comes. Turn on «Own grid in section»: «Cell size» comes. «Reset group» takes both away, and one undo brings them back
+- [ ] Type 600 in «Minimum height», and then empty the field: it says «Auto», and the section is as tall as its blocks
+- [ ] Choose «Stagger (card group)» under «Animation in»: «Play animation» and the settings under it come, and a press plays it on the page
+- [ ] Press «Phone»: what the section has for phones stands in the tabs' place, and the line over the page says that changes here are for phones only. Change «Space between blocks on the phone» and go back: «Phone» names it
+- [ ] Type «mirror» in the settings' search: «Top edge» and «Bottom edge» are found
+- [ ] Press the tool for edge shapes on the section's bar in a window about 1280 px wide: a small window with the two edges opens, and the pictures stand beside it
+
+On a tablet held upright, and in a window as narrow as a phone or on a phone:
+
+- [ ] Open a section's settings and press «Bottom edge»: the pictures stand in the sheet with «‹ Section 1» over them, and a press shows on the page over it. The way back leads to the row
+
 ### Test batch (0.7.43.3.2): The design picker by the number of designs
 
 In older items, a design is no longer tried in a window and applied with «Use this design»: a press applies it, and «Cancel» takes it back.

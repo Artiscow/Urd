@@ -144,7 +144,7 @@
 
   /* A picture takes the line on its own edge, with a hairline of the panel's colour inside it, so it shows on a picture of any colour */
   .pic { position: relative; }
-  :is(.rs-sample, .sm-pic, .dp-pic, .mp-img, .pe-swatch) { --pic-edge: 1px; }
+  :is(.sm-pic, .dp-pic, .mp-img, .pe-swatch) { --pic-edge: 1px; }
   .pic:focus-visible::before,
   :is(button, a):focus-visible .pic::before {
     content: '';
@@ -1965,75 +1965,6 @@
     position: absolute;
     top: 0.3rem;
     right: 0.3rem;
-  }
-
-  /* The section theme picker: live samples in the site's theme colours, a background with a line of text, a card chip and an accent dot. */
-  .rs-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 0.35rem;
-  }
-
-  .rs-card {
-    display: grid;
-    gap: 0.25rem;
-    min-width: 0;
-    padding: 0.35rem;
-    font: inherit;
-    color: inherit;
-    background: transparent;
-    border: 1px solid transparent;
-    border-radius: var(--urd-radius-float);
-    cursor: pointer;
-  }
-
-  .rs-sample {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 2rem;
-    padding: 0 6px;
-    border-radius: var(--urd-radius-control);
-    border: 1px solid var(--urd-shade-1);
-  }
-
-  .rs-sample i {
-    display: block;
-    border-radius: 2px;
-  }
-
-  .rs-line {
-    flex: 1;
-    height: 3px;
-    opacity: 0.75;
-  }
-
-  .rs-chip {
-    width: 15px;
-    height: 11px;
-    border: 1px solid var(--urd-shade-1);
-  }
-
-  .rs-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 999px;
-  }
-
-  .rs-name {
-    padding-top: 0.15rem;
-    font-size: var(--urd-text-small);
-    font-weight: 400;
-    text-align: center;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    letter-spacing: var(--urd-small-track);
-    word-spacing: var(--urd-small-word);
-  }
-
-  .rs-card.on .rs-name {
-    font-weight: 600;
   }
 
   /* A section's phone order (section/PhoneSectionRows.svelte): each rule a card of its blocks, a picture tall, a heading thick, text thin, a button a pill. */

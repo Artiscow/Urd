@@ -63,6 +63,15 @@ export function sectionSpace(ed) {
 
   return {
     get now() { return now; },
+    /** Whether a side stands at a number between the steps, or has its number open. */
+    get exact() { return ['top', 'bottom'].some((side) => exact[side] || (Number.isFinite(now?.[side]) && !spaceStep(now[side]))); },
+    /** Both sides to the step «M», as one undo step. */
+    reset() {
+      exact = { top: false, bottom: false };
+      const m = SPACE_STEPS.find(([step]) => step === 'm')[1];
+      const change = spaceChange(section(), { top: m, bottom: m }, drawn());
+      if (change) ed.mutateSection('section-space', (s) => writeSpace(s, change));
+    },
     get linked() { return linked; },
     link() { chosen = !linked; },
     /** What a side's row shows: its step, `own` for a number, or '' where the space is not known. */

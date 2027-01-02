@@ -4,6 +4,7 @@
   import { ta } from '$engine/i18n.js';
   import { ICONS } from '../icons.js';
   import { pressThenHome } from '../focus-home.js';
+  import { historyState } from '../../state/history.svelte.js';
   import HelpMark from './HelpMark.svelte';
   import IconButton from './IconButton.svelte';
   import Link from './Link.svelte';
@@ -13,6 +14,8 @@
     onfold = undefined, open = true, value = '',
     /* `locked` keeps the bin from acting, and its tooltip says why. */
     reset = null, onremove = undefined, removeLabel = ta('ui.remove'), locked = false,
+    /* What stands at the name's right, before the way back. */
+    aside = undefined,
     /* The name holds the way back of the setting it stands in (Setting.svelte). */
     wayBack = false,
     /* The «?» after the name, as HelpMark takes it. */
@@ -23,7 +26,7 @@
   let nameEl = $state(null);
 </script>
 
-<header class="kit group-head" class:folds={onfold} data-tip={title}>
+<header class="kit group-head" class:folds={onfold} class:with={aside} data-tip={title}>
   {#if onfold}
     <button type="button" class="fold" aria-expanded={open} onclick={onfold} bind:this={nameEl}>
       <span class="turn" aria-hidden="true">{@html ICONS.chevronRight}</span><span class="name">{name}</span>{#if !open && value}<span class="value">{value}</span>{/if}
@@ -32,7 +35,8 @@
     <h3 class="name" bind:this={nameEl}>{name}{#if help}<HelpMark {...help} />{/if}</h3>
   {/if}
   {#if setting?.first() && setting.own()}<IconButton quiet class="row-back" icon={ICONS.undo} label={setting.tip()} onclick={() => pressThenHome(setting.back, () => nameEl)} />{/if}
-  {#if reset}<Link plain class="head-reset" onclick={() => pressThenHome(reset, () => nameEl)}>{ta('menu.reset')}</Link>{/if}
+  {#if aside}<span class="aside">{@render aside()}</span>{/if}
+  {#if reset}<Link plain class="head-reset" onclick={() => pressThenHome(() => historyState.asOwnStep(reset), () => nameEl)}>{ta('menu.reset')}</Link>{/if}
   {#if onremove}<IconButton danger icon={ICONS.bin} label={removeLabel} aria-disabled={locked ? 'true' : undefined} onclick={() => { if (!locked) onremove(); }} />{/if}
 </header>
 
@@ -69,6 +73,22 @@
     color: var(--urd-color-text);
   }
 
+  /* A name keeps its words whole beside what stands at its right, which goes under it where there is no room */
+  .with {
+    flex-wrap: wrap;
+    row-gap: 0;
+  }
+
+  .with > .name {
+    flex: 1 1 auto;
+    min-width: min-content;
+  }
+
+  .aside {
+    margin-inline-start: auto;
+  }
+
+  .aside > :global(.text-link),
   .group-head > :global(.head-reset) {
     flex: none;
     min-height: var(--urd-part);

@@ -34,6 +34,7 @@ const PICTURES = {
   'panels/nav/NavMobile.svelte': 1, // the site's burger tiles
   'panels/site/SiteToTop.svelte': 1, // the back-to-top button's shape
   'section/PhoneSectionRows.svelte': 1, // the phone's row layouts
+  'section/section-pictures.js': 3, // a section's themes and its edges, an edge's shape a drawing in the drawing
   'shell/PreviewStage.svelte': 1, // the phone view's status bar
   'engine/preview-edit.js': 1, // the drag's measures on the page
 };

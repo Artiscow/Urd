@@ -41,6 +41,11 @@ const ONE = {
   order: 'phone.own.order',
   sticky: 'cap.sticky',
   motion: 'phone.own.motion',
+  gap: 'phone.own.space',
+  above: 'phone.own.space',
+  below: 'phone.own.space',
+  readable: 'phone.own.readable',
+  list: 'phone.own.order',
 };
 
 /**

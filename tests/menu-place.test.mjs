@@ -6,7 +6,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { placeBesideBlock, clampPlace, placeByBar, placeByButton, placeTextBar, placeClearOf } from '../editor/src/lib/menu-place.js';
+import { placeBesideBlock, placeBesidePane, clampPlace, placeByBar, placeByButton, placeTextBar, placeClearOf } from '../editor/src/lib/menu-place.js';
 
 const VIEW = { w: 1600, h: 1000 };
 const SIZE = { w: 400, h: 600 };
@@ -123,4 +123,20 @@ test('placeBesideBlock: kept clear of the whole phone in the phone view, the car
   const phone = { left: 909, top: 110, right: 1302, bottom: 1080 };
   assert.equal(placeBesideBlock(strip, { w: 660, h: 600 }, view, { min: 383 }).side, 'below');
   assert.deepEqual(placeBesideBlock(strip, { w: 360, h: 600 }, view, { min: 383, cover: phone }), { left: 1314, top: 300, side: 'right' });
+});
+
+test('placeBesidePane: 4 px from the settings on a side with room, level with its control, clear of what is selected', () => {
+  const size = { w: 300, h: 400 };
+  const at = { top: 480, bottom: 520 };
+  const right = { left: 1280, top: 48, right: 1600, bottom: 1000 };
+  assert.deepEqual(placeBesidePane(right, at, size, VIEW), { left: 976, top: 300, side: 'left' });
+  const left = { left: 72, top: 48, right: 392, bottom: 1000 };
+  assert.deepEqual(placeBesidePane(left, at, size, VIEW), { left: 396, top: 300, side: 'right' });
+  assert.equal(placeBesidePane(right, { top: 960, bottom: 1000 }, size, VIEW).top, 592, 'inside the window');
+  const card = { left: 600, top: 200, right: 960, bottom: 800 };
+  const cover = { left: 300, top: 200, right: 590, bottom: 800 };
+  assert.equal(placeBesidePane(card, at, size, VIEW, { cover }).side, 'right', 'a card between the block and the room stands the picker away from the block');
+  assert.equal(placeBesidePane(card, at, size, VIEW, { cover: { ...cover, left: 970, right: 1300 } }).side, 'left');
+  const over = placeBesidePane({ left: 100, top: 100, right: 700, bottom: 900 }, at, size, { w: 800, h: 1000 });
+  assert.deepEqual([over.side, over.left], ['over', 100], 'over the settings where neither side has room');
 });
