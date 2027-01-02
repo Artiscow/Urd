@@ -249,6 +249,8 @@ export function privacyModel(site, pages) {
   let calendar = false;
   const siteGeo = Boolean(contact.geo);
   for (const { entry, page } of pages ?? []) {
+    // A page hidden from visitors takes nothing from them.
+    if (entry?.hidden) continue;
     const facts = pageFacts(entry, page, { siteGeo });
     forms.push(...facts.forms);
     if (facts.checkout && !checkout) checkout = facts.checkout;

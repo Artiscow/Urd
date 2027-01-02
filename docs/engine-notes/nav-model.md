@@ -65,9 +65,12 @@ item carries its `description` (one line under the label, '' without
 one), and a top-level item its `look` ('button' for a call to action
 drawn as a button, '' for a plain item).
 
-## `navItems › const hidden`
+## `toHiddenPage`
 
-A hidden page is not on the published site, so no item leads to it: an item to one is left out, or stands as a plain opener while it keeps a submenu of items that still lead somewhere.
+A hidden page is not on the published site, so nothing the site draws on every page leads to it.
+A menu item to one is left out, or stands as a plain opener while it keeps a submenu of items that still lead somewhere; a launcher row and a footer link are left out, a footer's button goes with its heading, and the announcement stands without its link; a basket looks for its checkout as if none were chosen (`visitorLink`).
+A launcher whose every row leads to one is not drawn.
+A link in a page's own content is the owner's, and follows the redirect the page was hidden with.
 
 ## `burgerModel`
 
@@ -120,8 +123,8 @@ translated default word is nav.js's business, not this module's.
 
 ## `launcherModel › const links`
 
-Every row the owner has added is drawn: the launcher stands as soon as it
-is switched on, and a row whose target is not a usable link gets '#' with
+Every row the owner has added is drawn, but one to a page hidden from visitors, which the published site has no page for: the launcher stands as soon as it
+is switched on, unless every row leads to such a page, and a row whose target is not a usable link gets '#' with
 the missing flag, exactly as a menu item pointing at an unknown page does.
 
 ## `launcherModel › mobileMax`
@@ -263,7 +266,8 @@ The phone menu's look (additive from 0.7.13.17): set at every width, since the p
 The announcement bar above the menu (nav.announcement, additive since
 v0.7): null unless `show` is true and there is text, otherwise the
 finished values. The link is a page from the register (`page`) or a
-free `href` through the same guard as menu links; `sticky` defaults to
+free `href` through the same guard as menu links, and a hidden page leaves
+the strip as plain text; `sticky` defaults to
 true (the bar follows the menu), false lets it scroll away while the menu
 stays; `dismiss` (default true) adds a cross for the visitor. `bg` and `color` are
 resolved theme tokens or raw colours, empty when the CSS defaults (the

@@ -125,7 +125,8 @@ export function openLightbox(images, startIndex = 0) {
     else if (event.key === 'ArrowLeft') step(-1);
   });
 
-  show(index);
+  // In the document before the first picture is drawn, since a duotone reads its theme colours from the page.
   document.body.appendChild(dialog);
+  show(index);
   dialog.showModal();
 }

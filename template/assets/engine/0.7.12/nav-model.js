@@ -82,6 +82,21 @@ export function linkAttrs(link, external = ['noopener']) {
 }
 
 /**
+ * Whether a link leads to a page hidden from visitors, which the published site has no page for.
+ * @param {{page?: string}} link
+ * @param {Array<{id: string, hidden?: boolean}>} [pages] The page register (site.pages)
+ * @returns {boolean}
+ */
+export function toHiddenPage(link, pages = []) {
+  return Boolean(link?.page) && pages.some((p) => p.id === link.page && Boolean(p.hidden));
+}
+
+/** A link resolved as visitors meet it (resolveLink), one to a page hidden from them missing like one to a page that is gone. */
+export function visitorLink(link, pages = []) {
+  return toHiddenPage(link, pages) ? { href: '#', external: false, missing: true } : resolveLink(link, pages);
+}
+
+/**
  * A menu item resolved through resolveLink: its label beside the link's address and flags, '#' with `missing` for an unknown page or unsafe href.
  * @param {{label: string, page?: string, target?: string, href?: string, newTab?: boolean, rel?: string[]}} item
  * @param {Array<{id: string, path: string}>} pages The page register (site.pages)
@@ -103,13 +118,11 @@ export function navItems(site) {
   // The bar's items and three submenu levels under them; anything deeper is left out.
   const pages = site.pages ?? [];
   // A hidden page is not published: an item to one is left out, or stays a plain opener while its submenu still holds items.
-  const hidden = new Set(pages.filter((p) => p.hidden).map((p) => p.id));
-  const toHidden = (item) => !!item.page && hidden.has(item.page);
   const model = (item, depth) => {
     const children = depth < NAV_DEPTH && Array.isArray(item.children)
       ? item.children.map((child) => model(child, depth + 1)).filter(Boolean)
       : [];
-    if (toHidden(item)) {
+    if (toHiddenPage(item, pages)) {
       if (!children.length) return null;
       const { page: _page, target: _target, ...opener } = item;
       item = opener;
@@ -244,7 +257,7 @@ export const LAUNCHER_BOUNDS = { width: { min: 160, max: 640 }, iconSize: { min:
 const launcherPx = (value, { min, max }) => (typeof value === 'number' && Number.isFinite(value) ? Math.min(max, Math.max(min, Math.round(value))) : null);
 
 /**
- * The link launcher (nav.launcher), null unless shown: its rows resolved like menu links, `view` on the desktop and `mobileView` in the mobile menu.
+ * The link launcher (nav.launcher), its rows resolved like menu links; null unless shown, or where every row leads to a hidden page.
  * @param {object} [launcher] site.nav.launcher
  * @param {Array<{id: string, path: string}>} [pages] The page register, for a row that links a page
  * @returns {{links: Array<object>, view: string, mobileView: string, mobileMax: number, title: string, titleShow: boolean, longNames: 'cut'|'wrap', size: string, width: number|null, iconSize: number|null, textSize: number|null, icon: string, image: string} | null}
@@ -252,8 +265,10 @@ const launcherPx = (value, { min, max }) => (typeof value === 'number' && Number
 export function launcherModel(launcher, pages = []) {
   if (launcher?.show !== true) return null;
   const rows = Array.isArray(launcher.links) ? launcher.links : [];
-  // Every row is drawn; one whose target is not a usable link gets '#' with the missing flag, like a menu item to an unknown page.
-  const links = rows.map((row) => ({
+  const shown = rows.filter((row) => !toHiddenPage(row, pages));
+  if (rows.length && !shown.length) return null;
+  // Every row is drawn but one to a hidden page; one whose target is not a usable link gets '#' with the missing flag, like a menu item to an unknown page.
+  const links = shown.map((row) => ({
     label: typeof row?.label === 'string' ? row.label.trim() : '',
     ...resolveLink(row, pages),
     icon: typeof row?.icon === 'string' ? row.icon : '',
@@ -560,8 +575,8 @@ export function navClasses(site, { mobile = false } = {}) {
 export function announcementModel(announcement, pages = [], pageId = null) {
   const text = typeof announcement?.text === 'string' ? announcement.text.trim() : '';
   if (announcement?.show !== true || !text || announcementHidden(announcement, pageId)) return null;
-  // The strip is a link only when its target resolves: an unknown page or a failing address leaves it as plain text.
-  const link = resolveLink(announcement, pages);
+  // The strip is a link only when its target resolves: an unknown or hidden page or a failing address leaves it as plain text.
+  const link = visitorLink(announcement, pages);
   return {
     text,
     href: link.missing ? null : link.href,

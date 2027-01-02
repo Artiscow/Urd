@@ -23,7 +23,7 @@ with the site name. Null when there is nothing to show.
 ## `footerColumns`
 
 The columns with resolved links (page → path, href → external). Links without
-a label are skipped, and a column with no valid links is not rendered (a lone
+a label, or to a page hidden from visitors, are skipped, and a column with no valid links is not rendered (a lone
 title is not worth a column in the finished footer).
 
 ## `footerPrivacyLink`
@@ -34,7 +34,8 @@ The link to the site's privacy page (`footer.privacyPage`, a page id, additive f
 
 The call to action (CTA, additive since v0.6): normalized or null.
 `kind` is 'button' (button as a link) or 'newsletter' (email field). `big`
-gives the large centered variant. A button CTA requires button text; a
+gives the large centered variant. A button CTA requires button text, and a
+page that is not hidden from visitors where it leads to one; a
 newsletter requires a heading or button text - otherwise the CTA is empty (null).
 
 ## `footerSocial`
@@ -53,6 +54,10 @@ On by default once filled, since most countries ask for them to be easy to find.
 The design (footer.design, additive from v0.7): `chapters` numbers the
 link columns and the contact column under a rule each, `split` gives the brand half the width on
 a tinted panel. '' for the standard footer and for anything unknown.
+
+## `hasRichFooter`
+
+Brand, columns, social links, baseline links, the link row, the call to action and the copyright line each make the footer rich. A link to a page hidden from visitors counts here though it is not drawn, so the footer keeps its shape and its alignment while the page is hidden.
 
 ## `whenSettled`
 

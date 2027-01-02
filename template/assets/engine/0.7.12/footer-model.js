@@ -3,7 +3,7 @@
  * Notes: docs/engine-notes/footer-model.md (Urd repository).
  */
 
-import { resolveItem, isSafeUrl } from './nav-model.js';
+import { resolveItem, isSafeUrl, toHiddenPage } from './nav-model.js';
 import { siteLinks } from './links-model.js';
 
 // The safe-URL guard lives in nav-model (shared with resolveItem); re-exported here for the tests that import it from here.
@@ -29,8 +29,15 @@ export function footerBrand(site) {
   return { title, tagline, logo, mode, logoHeight: brand.logoHeight };
 }
 
+/** A list's links resolved; one without a label, or to a page hidden from visitors, is left out. */
+function shownLinks(list, pages) {
+  return (Array.isArray(list) ? list : [])
+    .filter((l) => str(l.label).trim() && !toHiddenPage(l, pages))
+    .map((l) => resolveItem(l, pages));
+}
+
 /**
- * The columns with resolved links: links without a label are skipped, and a column with no labelled links is left out.
+ * The columns with resolved links (shownLinks), a column with none left out.
  * @param {object} site
  * @returns {Array<{title: string, links: Array<{label: string, href: string, external: boolean, missing: boolean}>}>}
  */
@@ -39,9 +46,7 @@ export function footerColumns(site) {
   const columns = Array.isArray(site.footer?.columns) ? site.footer.columns : [];
   return columns
     .map((col) => {
-      const links = (Array.isArray(col.links) ? col.links : [])
-        .filter((l) => str(l.label).trim())
-        .map((l) => resolveItem(l, pages));
+      const links = shownLinks(col.links, pages);
       return {
         title: str(col.title).trim(),
         links,
@@ -58,9 +63,7 @@ export function footerColumns(site) {
  * @returns {Array<{label: string, href: string, external: boolean, missing: boolean}>}
  */
 export function footerBaselineLinks(site) {
-  const pages = site.pages ?? [];
-  const links = Array.isArray(site.footer?.baseline) ? site.footer.baseline : [];
-  return links.filter((l) => str(l.label).trim()).map((l) => resolveItem(l, pages));
+  return shownLinks(site.footer?.baseline, site.pages ?? []);
 }
 
 /**
@@ -95,13 +98,11 @@ export function sitePageLink(site, id) {
  * @returns {Array<{label: string, href: string, external: boolean, missing: boolean}>}
  */
 export function footerLinkRow(site) {
-  const pages = site.pages ?? [];
-  const row = Array.isArray(site.footer?.linkRow) ? site.footer.linkRow : [];
-  return row.filter((l) => str(l.label).trim()).map((l) => resolveItem(l, pages));
+  return shownLinks(site.footer?.linkRow, site.pages ?? []);
 }
 
 /**
- * The call to action, normalized, or null: a button needs its button text, a newsletter a heading or button text; `big` is the large centred variant.
+ * The call to action, normalized, or null: a button needs a text and no hidden page, a newsletter a heading or button text; `big` is the large centred variant.
  * @param {object} site
  * @returns {{kind: string, heading: string, sub: string, label: string, big: boolean, target: object|null, endpoint: string, recipient: string, success: string}|null}
  */
@@ -114,6 +115,7 @@ export function footerCta(site) {
   if (kind === 'button' && !rawLabel) return null;
   if (kind === 'newsletter' && !heading && !rawLabel) return null;
   const pages = site.pages ?? [];
+  if (kind === 'button' && toHiddenPage(cta, pages)) return null;
   return {
     kind,
     heading,
@@ -185,19 +187,19 @@ export function footerDesign(site) {
 }
 
 /**
- * Does the footer have rich content (brand, columns, social or baseline links, link row, call to action, copyright)?
- * No → footer.js draws the simple shape.
+ * Whether the footer holds more than text, links to hidden pages counted too; if not, footer.js draws the simple shape.
  * @param {object} site
  * @returns {boolean}
  */
 export function hasRichFooter(site) {
+  const stored = { ...site, pages: (site.pages ?? []).map((p) => ({ ...p, hidden: false })) };
   return !!(
     footerBrand(site) ||
-    footerColumns(site).length ||
+    footerColumns(stored).length ||
     footerSocial(site).length ||
-    footerBaselineLinks(site).length ||
-    footerLinkRow(site).length ||
-    footerCta(site) ||
+    footerBaselineLinks(stored).length ||
+    footerLinkRow(stored).length ||
+    footerCta(stored) ||
     str(site.footer?.copyright).trim()
   );
 }

@@ -3,7 +3,7 @@
   import { getContext, tick } from 'svelte';
   import { pressThenHome } from '../../lib/focus-home.js';
   import { RowDrag, slotOut } from '../../lib/kit/row-drag.svelte.js';
-  import { navRowAt as rowAt, navKeyOf as keyOf, navDropAt, navDropOrNull, canonicalDrop, parentKey } from '../../lib/nav-drop.js';
+  import { navRowAt as rowAt, navKeyOf as keyOf, navDropAt, navDropOrNull, canonicalDrop, parentKey, giveTarget } from '../../lib/nav-drop.js';
   import Button from '../../lib/kit/Button.svelte';
   import Tile from '../../lib/kit/Tile.svelte';
   import ChoiceRow from '../../lib/kit/ChoiceRow.svelte';
@@ -62,9 +62,8 @@
     siteMutate('nav', () => {
       src.list.splice(src.index, 1);
       if (src.parent && src.list.length === 0) {
-        // A pure opener left without children has no target and gets the front page, so the item stays valid (the same rule as removeNavAt).
         delete src.parent.children;
-        if (!src.parent.page && !src.parent.href) src.parent.page = siteDraft.pages[0].id;
+        giveTarget(src.parent, siteDraft.pages[0].id);
       }
       if (at.pos === 'into') {
         tgt.node.children ??= [];
@@ -73,8 +72,7 @@
         const idx = tgt.list.indexOf(tgt.node) + (at.pos === 'after' ? 1 : 0);
         tgt.list.splice(idx, 0, moving);
       }
-      // A row that becomes a child needs a target of its own (a pure opener has none).
-      if (!moving.page && moving.href == null && !moving.children?.length) moving.page = siteDraft.pages[0].id;
+      giveTarget(moving, siteDraft.pages[0].id);
     });
     navSel = '';
     return keyOf(siteDraft.nav.items, moving) ?? undefined;
@@ -140,7 +138,7 @@
       list.splice(index, 1);
       if (parent && list.length === 0) {
         delete parent.children;
-        if (!parent.page && !parent.href && !parent.target) parent.page = siteDraft.pages[0].id;
+        giveTarget(parent, siteDraft.pages[0].id);
       }
     });
   }

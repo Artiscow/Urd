@@ -93,3 +93,8 @@ export function canonicalDrop(items, drop) {
   if (drop.pos === 'after' && up !== null && dest.index === dest.list.length - 1) return { key: up, pos: 'into' };
   return drop;
 }
+
+/** An item with no page, address, spot or submenu gets the given page, so it always leads somewhere. */
+export function giveTarget(item, pageId) {
+  if (!item.page && !item.href && !item.target && !item.children?.length) item.page = pageId;
+}

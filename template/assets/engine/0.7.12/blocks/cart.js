@@ -5,7 +5,7 @@
 import { readCart, writeCart, basketKept, cartSetQty, cartRemove, cartCount, cartTotal, formatPrice, onCartChange, lineLimits, limitNote, pageWithCheckout, pageDraft } from '../shop.js';
 import { iconSvg } from '../icons.js';
 import { liftPageFile } from '../migrate.js';
-import { isSafeHref, resolveLink } from '../nav-model.js';
+import { isSafeHref, visitorLink } from '../nav-model.js';
 // Only called in preview (after the admin dictionary has loaded): never at module level.
 import { ta, adminLocaleReady, t } from '../i18n.js';
 
@@ -148,13 +148,13 @@ function emptyRow(body) {
  * The checkout page a basket block's drawer links to: the block's own page or path, else the menu basket's.
  * @param {{page?: string, href?: string}} props The block's props
  * @param {{pages?: Array<{id: string, path: string}>, nav?: {cart?: object}}} site
- * @returns {string} The address, or '' when neither is set
+ * @returns {string} The address, or '' when neither leads to a page visitors can open
  */
 export function cartCheckoutHref(props, site) {
   const pages = site?.pages ?? [];
-  const own = resolveLink(props ?? {}, pages);
+  const own = visitorLink(props ?? {}, pages);
   if (!own.missing) return own.href;
-  const menu = resolveLink(site?.nav?.cart ?? {}, pages);
+  const menu = visitorLink(site?.nav?.cart ?? {}, pages);
   return menu.missing ? '' : menu.href;
 }
 

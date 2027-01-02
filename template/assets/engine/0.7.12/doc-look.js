@@ -134,7 +134,7 @@ export function buildContents(headings, prefix) {
 }
 
 /**
- * Marks the part the reader is in: the last heading that has reached the upper third of the window, by an IntersectionObserver; without one, no mark.
+ * Marks the part the reader is in: the last heading at or above the window's upper third, by an IntersectionObserver on the document; without one, no mark.
  * @param {HTMLElement} nav
  * @param {HTMLElement[]} headings
  */
@@ -152,19 +152,25 @@ function watchCurrent(nav, headings) {
   };
   // A list drawn again leaves the old one out of the page: its watch ends then.
   let shown = false;
-  const observer = new IntersectionObserver((entries) => {
+  const told = (entries, observer) => {
     if (!nav.isConnected) {
       if (shown) observer.disconnect();
       return;
     }
     shown = true;
     for (const entry of entries) {
-      // A heading above the window's upper third has been passed; one below it not yet.
-      if (entry.isIntersecting || entry.boundingClientRect.top < 0) passed.add(entry.target);
+      if (entry.isIntersecting) passed.add(entry.target);
       else passed.delete(entry.target);
     }
     mark();
-  }, { rootMargin: '0px 0px -66% 0px' });
+  };
+  let observer;
+  try {
+    // The observed area ends at the page's upper third and holds all above it, so a heading a jump goes past is seen as passed.
+    observer = new IntersectionObserver(told, { root: document, rootMargin: '1000000px 0px -66% 0px' });
+  } catch {
+    return;
+  }
   for (const h of headings) observer.observe(h);
   mark();
 }

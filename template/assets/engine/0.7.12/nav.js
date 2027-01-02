@@ -3,7 +3,7 @@
  * Notes: docs/engine-notes/nav.md (Urd repository).
  */
 
-import { navItems, navClasses, navSurface, navSubSurface, navLayerVeil, hostClasses, clampSideWidth, clampBorderWidth, navScrollState, scrollClear, resolveLink, linkAttrs, navSizeVars, logoParts, effectiveNav, subOpenMode, mobileMenuMode, mobileSubMode, phoneMenuModel, sheetMotion, announcementModel, launcherModel, toolOrder, isSafeImage, burgerModel, navHidden, hideMode, tabModel, subGrouped, keepsSheet, subsAfterRender } from './nav-model.js';
+import { navItems, navClasses, navSurface, navSubSurface, navLayerVeil, hostClasses, clampSideWidth, clampBorderWidth, navScrollState, scrollClear, visitorLink, linkAttrs, navSizeVars, logoParts, effectiveNav, subOpenMode, mobileMenuMode, mobileSubMode, phoneMenuModel, sheetMotion, announcementModel, launcherModel, toolOrder, isSafeImage, burgerModel, navHidden, hideMode, tabModel, subGrouped, keepsSheet, subsAfterRender } from './nav-model.js';
 import { themeMode, toggleThemeMode, resolveColor, MODE_EVENT } from './theme.js';
 import { renderBackgroundLayers } from './render.js';
 import { feature } from './features.js';
@@ -434,7 +434,7 @@ export function renderNav(site, host, pageId) {
     cartBadge.hidden = true;
     cartBtn.appendChild(cartBadge);
     // The checkout page: a page in the register (cart.page) or a path (cart.href).
-    const checkoutLink = resolveLink(cartCfg, site.pages ?? []);
+    const checkoutLink = visitorLink(cartCfg, site.pages ?? []);
     // The basket's drawer is the cart block's, loaded with its sheet only when a nav with a basket is drawn; a press while it loads opens it as it comes.
     let drawer = null;
     const drawerReady = Promise.all([import('./blocks/cart.js'), loadBlockSheet('cart')]).then(([{ createCartDrawer }]) => {

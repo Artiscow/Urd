@@ -3,6 +3,7 @@
   import { getContext } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { holdsCheckout } from '$engine/shop.js';
+  import { toHiddenPage } from '$engine/nav-model.js';
   import LinkRow from './kit/LinkRow.svelte';
   import { linkOf, linkText } from './link-edit.js';
   import { checkoutChosen } from './basket-check.js';
@@ -10,9 +11,10 @@
   /** `from` holds the basket's own link, `scope` as the link field takes it, and `found(page)` hears of the page a basket with none chosen leads to. */
   let { from, label, scope = 'page', onchange, found = undefined } = $props();
   const pages = $derived(ed.siteDraft?.pages ?? []);
-  /** The menu basket's page, which a basket on a page follows. */
-  const menuText = $derived(scope === 'site' ? '' : linkText(linkOf(ed.siteDraft?.nav?.cart ?? {}), { pages, here: ed.pageId }));
-  const chosen = $derived(checkoutChosen(from, scope === 'site' ? null : ed.siteDraft?.nav?.cart));
+  const menu = $derived(scope === 'site' ? null : ed.siteDraft?.nav?.cart);
+  /** The menu basket's page, which a basket on a page follows while visitors can open it. */
+  const menuText = $derived(!menu || toHiddenPage(menu, pages) ? '' : linkText(linkOf(menu), { pages, here: ed.pageId }));
+  const chosen = $derived(checkoutChosen(from, menu, pages));
   /** What the search below rests on: whether the open page holds a checkout, and the pages with their titles; a word typed changes neither. */
   const here = $derived.by(() => {
     void ed.edits;

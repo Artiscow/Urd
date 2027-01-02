@@ -92,6 +92,7 @@ function draw(el, props, options) {
     time: normalizeMotionTime(props.motionSpeed),
     dwell: normalizePictureTime(props.interval),
     dpr: window.devicePixelRatio || 1,
+    first: options?.first === true,
   };
   STYLES[style](ctx);
   // After the style has drawn, since the fill's blur sets the layer's inset.
@@ -109,7 +110,7 @@ function paint(face, images, index, width, slot) {
 
 /* ---------- Fill: one picture, cross-fading to the next ---------- */
 
-function renderFill({ el, props, images, motion, reduced, dpr, dwell }) {
+function renderFill({ el, props, images, motion, reduced, dpr, dwell, first: early }) {
   const demo = !images.length;
   // Three drawn example pictures, so the cross-fade can be seen while it is being set up.
   const list = demo ? placeholderPhotos(3) : images;
@@ -142,7 +143,7 @@ function renderFill({ el, props, images, motion, reduced, dpr, dwell }) {
 
   // Same load guard as the image layer: keep the layer invisible until the first image has finished loading, so it never appears in stripes.
   const probe = new Image();
-  if (options?.first) probe.setAttribute('fetchpriority', 'high');
+  if (early) probe.setAttribute('fetchpriority', 'high');
   probe.src = demo ? list[0].src : photoSrcAt(list[0].src, width);
   if (!probe.complete) {
     el.style.visibility = 'hidden';

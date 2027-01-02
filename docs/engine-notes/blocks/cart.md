@@ -20,7 +20,7 @@ drawer's close button), and «Keep it» puts the button back with the focus on i
 
 ## `cartCheckoutHref`
 
-The checkout page a basket block's drawer links to: the block's own page or path, or else the menu basket's, so a basket dropped on a page leads to the same checkout without a setting of its own.
+The checkout page a basket block's drawer links to: the block's own page or path, or else the menu basket's, so a basket dropped on a page leads to the same checkout without a setting of its own. A page hidden from visitors counts as not chosen.
 
 ## `createCartDrawer`
 

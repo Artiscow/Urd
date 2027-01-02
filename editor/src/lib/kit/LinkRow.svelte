@@ -1,6 +1,6 @@
 <script>
   /* Where a link goes: the name over a field for a page's name or an address, and the chain at the field's right, which opens the link editor. */
-  // `lack` is what an empty field leaves undone, by the yellow mark; `onchange` gets the link, null on removal; `bare` leaves the name to a screen reader.
+  // `lack` is what the field leaves undone, by the yellow mark; `onchange` gets the link, null on removal; `bare` leaves the name to a screen reader.
   import { getContext, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
   import { pageSpots, takenAnchors } from '$engine/anchor-model.js';
@@ -43,10 +43,10 @@
 
   const summary = $derived(linkSummary(link, { pages, spotLabel }));
   const problem = $derived(linkProblem(link, { pages, taken: spotsTaken, reserved: ed.RESERVED_SLUGS }));
-  /** What the field says when its link's page, spot or address is missing, or what an empty field leaves undone. */
+  /** What the field says when its link's page, spot or address is missing, or what the field leaves undone. */
   const missing = $derived(problem === 'page' ? ta('link.missingPage')
     : problem === 'spot' ? ta('link.missingSpot', { page: pages.find((p) => p.id === link.page)?.title ?? link.page })
-      : problem === 'address' ? ta('link.missingAddress', { url: link.url }) : summary ? '' : lack);
+      : problem === 'address' ? ta('link.missingAddress', { url: link.url }) : lack);
 
   /** The words while they are typed, and whether they were left as something no link can be made of. */
   let typed = $state(null);

@@ -6,6 +6,25 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.0.134 - Bug Fixes: the image gallery that fills the background, what leads to a hidden page, the contents of a long text, and phone links - 2 January 2027
+
+- «Image gallery» as a background was never drawn with the style «Fills the background», in release 0.7.12 too, and the section stood without its pictures. They are drawn (`slideshow.js`).
+- The link launcher, the footer and the announcement still led to a page hidden from visitors, and the privacy page told of what it collects. They leave it out, the announcement stands as plain text, and a launcher with nothing else in it is not drawn (`toHiddenPage` in `nav-model.js`).
+- The mark in the contents of a long text stood on the wrong part after a jump past several parts. It follows the part the reader is in (`watchCurrent` in `doc-look.js`).
+- A picture with the look «Duotone» was grey when first opened large from a gallery or an image (`lightbox.js`).
+- A phone number written as «+44 (0)20 7946 0958» gave a link that called a wrong number. The zero in parentheses is left out where the country code stands (`telHref` in `contact-model.js`).
+- A menu item that names only a spot, with no page, as the site file can hold it, got the front page in place of it when its submenu was emptied by a drag. It keeps its link (`giveTarget` in `nav-drop.js`).
+
+The independent review before the commit found these:
+
+- The basket's checkout button could lead to a hidden page. It leads to another shown page with a checkout, and the question before a publish asks where there is none (`visitorLink`).
+- «Checkout page» showed a hidden page without a word, though no page visitors can see had a checkout. It has the yellow mark.
+- In the admin's canvas, the contents' mark lost the headings scrolled out of view. It is measured on the page itself.
+- Numbers from Italy and Ukraine, such as «+39 (0)6 …» and «+38 (044) …», lost a zero they need. It stays.
+- A phone number with words or a parenthesis before its country code, and one written «+44 (020) …», kept the zero. It is left out.
+- The footer changed its shape and alignment when the only page it linked to was hidden. It keeps them.
+- A menu item that names only a spot lost it also when it was moved itself.
+
 ### 0.7.43.1.26 - Saved points in the list of changes - 2 January 2027
 
 - There was no way to keep the drafts as they stand before trying something larger. «Keep in browser cache» under «Latest changes» keeps them as a point, under a name the owner gives or the day and the time (`saved-points.svelte.js`, `point-store.js`).

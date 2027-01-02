@@ -6,6 +6,7 @@
   import Setting from '../../lib/kit/Setting.svelte';
   import { ta } from '$engine/i18n.js';
   import { makeGroupHelpers } from '../groups.js';
+  import { toHiddenPage } from '$engine/nav-model.js';
   import CheckoutPageField from '../../lib/CheckoutPageField.svelte';
   import { linkOf, linkText } from '../../lib/link-edit.js';
   const ed = getContext('urd-editor');
@@ -16,10 +17,10 @@
   let { area } = $props();
   /** The title of the page the basket leads to by itself. */
   let found = $state('');
+  /** A checkout link in words, empty where its page is hidden from visitors. */
+  const shownText = (from) => (toHiddenPage(from, siteDraft.pages) ? '' : linkText(linkOf(from), { pages: siteDraft.pages, here: ed.pageId }));
   /** The checkout the drawer links to, in words: the block's own page, else the menu basket's, else the one found, else none. */
-  const checkoutText = () => linkText(linkOf(selectedBlock.props), { pages: siteDraft.pages, here: ed.pageId })
-    || linkText(linkOf(siteDraft.nav?.cart ?? {}), { pages: siteDraft.pages, here: ed.pageId })
-    || found || ta('common.none');
+  const checkoutText = () => shownText(selectedBlock.props) || shownText(siteDraft.nav?.cart ?? {}) || found || ta('common.none');
 </script>
 
 {#if area === 'content'}

@@ -2,6 +2,20 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.134): the image gallery as a background, hidden pages, the contents of a long text and phone links
+
+In the admin:
+
+- [ ] Give a section the background «Image gallery» with two pictures and the style «Fills the background»: the pictures fill the section and change, on the desktop and on the phone
+- [ ] Link the link launcher, a footer column and the announcement to a page, and hide that page: the launcher and the footer leave it out, and the announcement stands without a link
+- [ ] Hide the only page with a checkout while the cart's «Checkout page» names it: the field has the yellow mark «No page visitors can see has a checkout block yet», and Publish asks before it goes out
+
+On the page itself:
+
+- [ ] Open a long text with the contents beside it and press its last part, then scroll up into the one before: the mark follows
+- [ ] Open a gallery picture with the look «Duotone» large: it has its colours at once
+- [ ] On a phone, press a phone number written as «+44 (0)20 7946 0958»: the phone shows +44 20 7946 0958
+
 ### Test batch (0.7.43.1.26): Saved points in the list of changes
 
 In the admin, on a computer:

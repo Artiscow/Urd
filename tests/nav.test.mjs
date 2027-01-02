@@ -859,6 +859,19 @@ const LAUNCHER = {
   ],
 };
 
+test('launcherModel and announcementModel: nothing leads to a hidden page', () => {
+  const pages = [{ id: 'kaker', path: '/kaker', hidden: true }, { id: 'shop', path: '/shop' }];
+  const row = (label, page) => ({ label, page });
+  assert.deepEqual(launcherModel({ show: true, links: [row('Kaker', 'kaker'), row('Butikk', 'shop'), row('Borte', 'borte')] }, pages).links.map((l) => [l.label, l.href]), [['Butikk', '/shop'], ['Borte', '#']]);
+  assert.equal(launcherModel({ show: true, links: [row('Kaker', 'kaker')] }, pages), null, 'nothing left to show');
+  assert.deepEqual(launcherModel({ show: true, links: [] }, pages).links, [], 'an empty one stands for the owner to fill');
+  const strip = announcementModel({ show: true, text: 'Nyhet', page: 'kaker' }, pages);
+  assert.equal(strip.text, 'Nyhet', 'the strip still says its words');
+  assert.equal(strip.href, null);
+  assert.equal(strip.link, null);
+  assert.equal(announcementModel({ show: true, text: 'Nyhet', page: 'shop' }, pages).href, '/shop');
+});
+
 test('launcherModel: every row is drawn, an unusable target points at # and is flagged', () => {
   const { links } = launcherModel(LAUNCHER);
   assert.deepEqual(links.map((l) => l.label), ['Kaker', '', 'Uten mal', 'Farlig', 'Instagram']);

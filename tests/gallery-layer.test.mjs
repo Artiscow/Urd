@@ -1,14 +1,15 @@
 /**
  * The image gallery background layer: the pure model (gallery-layout.js) and
- * the layer's def contract. The DOM building (backgrounds/slideshow.js) and
- * the motions are tested in the browser; what is tested here is the promise
- * the whole layer rests on, that the same seed always gives the same layout,
+ * the layer itself. The motions are tested in the browser; what is tested
+ * here is that every style draws its pictures, the promise the whole layer
+ * rests on, that the same seed always gives the same layout,
  * the clamps that keep an unusable value out of the CSS, and that a style
  * never runs a motion it has no animation for.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
+import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
 
 const {
   hash32, photoLayout, mosaicSpans, mosaicRows, frameCount, frameSize, galleryStyle, styleMotion,
@@ -266,4 +267,31 @@ test('the image gallery layer: the def contract', () => {
   assert.equal(lifted.motion, 'none');
   assert.equal(lifted.order, 'random');
   assert.equal(lifted.interval, 6);
+});
+
+test('every style draws its pictures, and the fill asks for its first picture early where the section is the first', () => {
+  const probes = [];
+  const letGo = holdGlobals({
+    document: stubDocument(),
+    window: { innerWidth: 1200, devicePixelRatio: 1, matchMedia: () => ({ matches: false }) },
+    Image: class extends StubElement { constructor() { super('img'); this.complete = false; probes.push(this); } },
+    setInterval: () => 0,
+  });
+  try {
+    const drawn = (style, options) => {
+      const el = new StubElement('div');
+      slideshowLayer.render(el, { ...slideshowLayer.defaults(), images: pics(3), style }, options);
+      return el;
+    };
+    for (const style of GALLERY_STYLES) assert.ok(drawn(style).childElementCount > 0, style);
+    probes.length = 0;
+    const slides = drawn('fill', { first: true }).children;
+    assert.equal(slides.length, 2, 'the picture shown, and the one the cross-fade brings in');
+    assert.match(slides[0].style.backgroundImage, /photo-0/);
+    assert.equal(probes[0].getAttribute('fetchpriority'), 'high');
+    drawn('fill', {});
+    assert.equal(probes[1].getAttribute('fetchpriority'), null);
+  } finally {
+    letGo();
+  }
 });

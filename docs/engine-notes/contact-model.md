@@ -27,6 +27,10 @@ A profile only warns where the check digit fails, since some registers issue num
 The legal line's parts, in order: the legal name, each number as the profile writes it, the VAT number or status, and the representative.
 The words a language adds (the representative's title, and the VAT number's label where the country's profile has none, which the part names by its labelKey) come from the render layer, so a part names its kind.
 
+## `telHref`
+
+A number is often written with its country code and the zero dialled at home, «+44 (0)20 7946 0958». The zero is not part of the number where the country code stands, so a zero that opens a parenthesis, «(0)» or «(020)», is left out of a number whose digits begin with + or 00, whatever words stand before them. Italy (39), San Marino (378), Ivory Coast (225) and Congo (242) dial it from abroad too, so theirs keeps it. A Ukrainian number is often written «+38 (044) 490-12-34», where the zero is the last digit of the country code +380, so a zero right after +38 stays.
+
 ## `contactParts`
 
 The address and the ways to reach the site's owner, for the footer, the contact block and the checkout's seller.

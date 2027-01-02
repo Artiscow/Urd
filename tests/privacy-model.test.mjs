@@ -117,3 +117,12 @@ test('cloudflareBeacon: Cloudflare Web Analytics\' script found by its parsed ad
   assert.equal(cloudflareBeacon(['', 'not a url', null]), false);
   assert.equal(cloudflareBeacon(undefined), false);
 });
+
+test('privacyModel: a page hidden from visitors takes nothing from them', () => {
+  const form = { type: 'form', props: { mode: 'mailto', recipient: 'post@kake.no', fields: [{ label: 'Navn' }] } };
+  const file = page([form, { type: 'checkout', props: { payments: { vipps: true } } }, { type: 'video', props: { url: 'https://vimeo.com/123456' } }]);
+  const facts = (hidden) => privacyModel(site, [{ entry: { id: 'kontakt', title: 'Kontakt', path: '/kontakt', ...(hidden ? { hidden: true } : {}) }, page: file }]);
+  assert.equal(facts(false).forms.length, 1);
+  const off = facts(true);
+  assert.deepEqual([off.forms, off.checkout, off.embeds, off.browser.shop], [[], null, [], false]);
+});

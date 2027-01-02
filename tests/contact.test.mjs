@@ -147,6 +147,22 @@ test('legalParts: the name, each number as the country writes it, the VAT number
 test('telHref and contactParts: the address lines, and links only where they are usable', () => {
   assert.equal(telHref('+47 73 59 00 00'), 'tel:+4773590000');
   assert.equal(telHref('ring oss'), null);
+  // The zero in parentheses is dialled only without the country code.
+  assert.equal(telHref('+44 (0)20 7946 0958'), 'tel:+442079460958');
+  assert.equal(telHref('0046 (0)8 123 456'), 'tel:00468123456');
+  assert.equal(telHref('(0) 20 7946 0958'), 'tel:02079460958');
+  assert.equal(telHref('(020) 7946 0958'), 'tel:02079460958');
+  assert.equal(telHref('(+44) (0)20 7946 0958'), 'tel:+442079460958');
+  assert.equal(telHref('+44 (020) 7946 0958'), 'tel:+442079460958');
+  assert.equal(telHref('Tel. +46 (0)8 123 456'), 'tel:+468123456');
+  assert.equal(telHref('(00 44) (0)20 7946 0958'), 'tel:00442079460958');
+  assert.equal(telHref('+39 (0)6 6982 1234'), 'tel:+390669821234', 'Italy dials its zero from abroad too');
+  assert.equal(telHref('+225 (07) 07 12 34 56'), 'tel:+2250707123456');
+  assert.equal(telHref('+38 (044) 490-12-34'), 'tel:+380444901234', 'the zero is the end of Ukraine\'s country code');
+  assert.equal(telHref('0038 (067) 123 45 67'), 'tel:00380671234567');
+  assert.equal(telHref('+380 (0)44 490 12 34'), 'tel:+380444901234');
+  assert.equal(telHref('+381 (0)11 123 4567'), 'tel:+381111234567');
+  assert.equal(telHref('+44 (020-7946) 0958'), 'tel:+442079460958');
   assert.deepEqual(contactParts(siteContact(siteWith(NO))), {
     address: ['Høgskoleringen 5', '7034 Trondheim'],
     phone: { label: '+47 73 59 00 00', href: 'tel:+4773590000' },

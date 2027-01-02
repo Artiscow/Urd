@@ -23,6 +23,9 @@ test('a checkout page is chosen by a link that points somewhere, the basket\'s o
   assert.equal(checkoutChosen(undefined, { show: true, href: '' }), false);
   assert.equal(checkoutChosen({ page: 'kasse' }, undefined), true);
   assert.equal(checkoutChosen({}, { show: true, href: '/kjop' }), true);
+  const pages = [{ id: 'kasse', path: '/kasse', hidden: true }, { id: 'butikk', path: '/butikk' }];
+  assert.equal(checkoutChosen({ page: 'kasse' }, undefined, pages), false, 'visitors cannot open a hidden page');
+  assert.equal(checkoutChosen({ page: 'kasse' }, { page: 'butikk' }, pages), true, 'the menu\'s takes over');
 });
 
 test('a basket on a page or in the menu leads nowhere when it names no page and no shown page holds a checkout', async () => {
@@ -30,6 +33,9 @@ test('a basket on a page or in the menu leads nowhere when it names no page and 
   assert.deepEqual(await ask({}, { cart: { show: true } }), [true, 3]);
   assert.equal((await ask({ butikk: pageOf('cart', { page: 'borte' }) }))[0], true, 'a page that is gone');
   assert.equal((await ask({ butikk: pageOf('cart'), kasse: pageOf('checkout') }, {}, PAGES.map((p) => ({ ...p, hidden: p.id === 'kasse' }))))[0], true, 'a hidden checkout page');
+  const pages = PAGES.map((p) => ({ ...p, hidden: p.id === 'kasse' }));
+  assert.equal((await ask({ butikk: pageOf('cart', { page: 'kasse' }) }, {}, pages))[0], true, 'a hidden page named by the basket');
+  assert.equal((await ask({}, { cart: { show: true, page: 'kasse' } }, pages))[0], true, 'a hidden page named by the menu');
 });
 
 test('nothing is asked where the basket has somewhere to lead, or where there is no basket', async () => {

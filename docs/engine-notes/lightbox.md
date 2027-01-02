@@ -18,3 +18,7 @@ body:has(dialog:modal) in base.css, no JS bookkeeping.
 
 A picture's settings in the full view: its look (a duotone's colours too), adjustments, turn and flips follow it (picture.js); the framing (fit, focus point, zoom) does not, since the lightbox shows the whole picture.
 A quarter turn lays the picture across, so its largest width and height swap.
+
+## `openLightbox`
+
+The view is on the page before its first picture is drawn, since a duotone reads its colours from the element as the page draws it (picture.js duotoneAt), and an element outside the page has none.

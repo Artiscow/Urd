@@ -187,10 +187,16 @@ export function legalParts(contact) {
   return parts;
 }
 
-/** A phone number as a tel: address (the digits, with a leading + kept), or null when it holds fewer than three digits. */
+/** A phone number's digits, with a + where it leads. */
+const dialled = (text) => text.replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
+
+/** A phone number as a tel: address, without the zero in parentheses a country code makes needless; null when it holds fewer than three digits. */
 export function telHref(phone) {
-  const compact = str(phone).replace(/[^\d+]/g, '').replace(/(?!^)\+/g, '');
-  return /\d{3,}/.test(compact) ? `tel:${compact}` : null;
+  const text = str(phone);
+  // Italy, San Marino, Ivory Coast and Congo keep the zero behind their country codes, and «+38 (0» is the start of Ukraine's +380.
+  const abroad = /^(?:\+|00)(?!39|378|225|242)/.test(dialled(text));
+  const number = dialled(abroad ? text.replace(/\(\s*0(?!0)(?=[\d\s-]*\))/g, (zero, at) => (/^(?:\+|00)38$/.test(dialled(text.slice(0, at))) ? zero : '(')) : text);
+  return /\d{3,}/.test(number) ? `tel:${number}` : null;
 }
 
 /** A plausible email address: the mailto: link is only made for one. */

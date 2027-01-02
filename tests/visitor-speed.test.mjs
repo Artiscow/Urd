@@ -62,7 +62,7 @@ test('the first image block of the first section is fetched at once and first, e
   assert.match(image, /if \(ctx\?\.first && !ctx\.preview && !ctx\.firstPictureTaken\) \{\s+ctx\.firstPictureTaken = true;\s+img\.loading = 'eager';\s+img\.setAttribute\('fetchpriority', 'high'\);\s+\} else \{\s+img\.loading = 'lazy';/, 'one picture alone takes the high priority');
   assert.ok(image.indexOf("img.loading = 'eager'") < image.indexOf('img.src = props.src'), 'set before the source');
   assert.match(source('backgrounds/image.js'), /if \(options\?\.first\) probe\.setAttribute\('fetchpriority', 'high'\);\s+probe\.src = src;/);
-  assert.match(source('backgrounds/slideshow.js'), /if \(options\?\.first\) probe\.setAttribute\('fetchpriority', 'high'\);\s+probe\.src = demo/);
+  assert.match(source('backgrounds/slideshow.js'), /if \(early\) probe\.setAttribute\('fetchpriority', 'high'\);\s+probe\.src = demo/);
   for (const file of ['backgrounds/image.js', 'backgrounds/slideshow.js']) assert.match(source(file), /pictures: true,/, file);
   const render = source('render.js');
   assert.match(render, /renderSection\(section, site, host, \{ \.\.\.opts, first: i === 0, gutter, side \}\);/);

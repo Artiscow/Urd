@@ -192,6 +192,21 @@ test('the footer\'s presets: each has its name and its description in nb, en-GB 
   }
 });
 
+test('the footer leads to no hidden page, in its columns, its rows or its call to action', () => {
+  const pages = [{ id: 'kaker', path: '/kaker' }, { id: 'skjult', path: '/skjult', hidden: true }];
+  const links = [{ label: 'Kaker', page: 'kaker' }, { label: 'Skjult', page: 'skjult' }, { label: 'Ut', href: 'https://example.org' }];
+  const site = { pages, footer: { columns: [{ title: 'A', links }, { title: 'B', links: [links[1]] }], baseline: links, linkRow: links } };
+  const labels = (list) => list.map((l) => l.label);
+  assert.deepEqual(footerColumns(site).map((c) => [c.title, labels(c.links)]), [['A', ['Kaker', 'Ut']]], 'a column left without links goes');
+  assert.deepEqual(labels(footerBaselineLinks(site)), ['Kaker', 'Ut']);
+  assert.deepEqual(labels(footerLinkRow(site)), ['Kaker', 'Ut']);
+  const cta = (more) => footerCta({ pages, footer: { cta: { heading: 'Bli med', label: 'Her', ...more } } });
+  assert.equal(cta({ page: 'skjult' }), null);
+  assert.equal(cta({ page: 'kaker' }).target.href, '/kaker');
+  assert.equal(hasRichFooter({ pages, footer: { linkRow: [links[1]] } }), true, 'the footer keeps its shape');
+  assert.ok(cta({ kind: 'newsletter', page: 'skjult' }), 'a sign-up leads nowhere, so an old link in it does not hide it');
+});
+
 test('footerPrivacyLink: the chosen page by its title, nothing for no choice, a page that is gone or one hidden', () => {
   const pages = [{ id: 'personvern', title: 'Personvern', path: '/personvern' }, { id: 'skjult', title: 'Skjult', path: '/skjult', hidden: true }];
   assert.deepEqual(footerPrivacyLink({ pages, footer: { privacyPage: 'personvern' } }), { label: 'Personvern', href: '/personvern' });

@@ -30,6 +30,7 @@ Each heading gets an id the list links to, so a link is a plain jump the page's 
 
 Marks the part the reader is in: the last heading that has reached the upper third of the window, the first while none has.
 An IntersectionObserver for the logic (ADR-0011); without one the list stands without a mark.
+The observed area reaches from far above the window down to its upper third: an observer tells only when a heading goes in or out of that area, so a heading a jump carries from below the window to above it is told of too. The area is measured on the document the contents stand in, not on the browser's window, since the admin's canvas is a frame: measured on the window, a heading scrolled out of the frame would be out of the area. A browser that cannot measure on a document marks no part.
 
 ## `foldParts`
 

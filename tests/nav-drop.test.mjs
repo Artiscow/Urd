@@ -4,7 +4,7 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { navLevel, parentKey, navRowAt, navDepthOf, navKeyOf, landLevel, navDropAt, navDropOrNull, canonicalDrop } from '../editor/src/lib/nav-drop.js';
+import { navLevel, parentKey, navRowAt, navDepthOf, navKeyOf, landLevel, navDropAt, navDropOrNull, canonicalDrop, giveTarget } from '../editor/src/lib/nav-drop.js';
 
 const DEPTH = 3;
 
@@ -83,4 +83,14 @@ test('one name for one place: before a row is after the row above it, and after 
   assert.deepEqual(canonicalDrop(items, { key: '2.1', pos: 'after' }), { key: '2', pos: 'into' });
   assert.deepEqual(canonicalDrop(items, { key: '2.0', pos: 'after' }), { key: '2.0', pos: 'after' });
   assert.equal(canonicalDrop(items, null), null);
+});
+
+test('an item is given a page only where it leads nowhere and holds no submenu', () => {
+  const given = (item) => { giveTarget(item, 'hjem'); return item.page; };
+  assert.equal(given({ label: 'A' }), 'hjem');
+  assert.equal(given({ label: 'A', href: '', children: [] }), 'hjem');
+  assert.equal(given({ label: 'A', page: 'om' }), 'om');
+  assert.equal(given({ label: 'A', href: '/x' }), undefined);
+  assert.equal(given({ label: 'A', target: 'priser' }), undefined, 'a spot on the page is somewhere to lead');
+  assert.equal(given({ label: 'A', children: [{ label: 'B', page: 'om' }] }), undefined);
 });

@@ -182,6 +182,9 @@ test('a basket block without a checkout page of its own links to the menu basket
   assert.equal(cartCheckoutHref({ href: '/egen' }, site), '/egen', 'the block\'s own path');
   assert.equal(cartCheckoutHref({ page: 'gone' }, site), '/kasse', 'a page that is gone falls back');
   assert.equal(cartCheckoutHref({}, { pages: site.pages, nav: { cart: { show: true, href: '/checkout' } } }), '/checkout', 'the menu basket\'s path');
+  const hidden = (id) => ({ ...site, pages: site.pages.map((p) => ({ ...p, hidden: p.id === id })) });
+  assert.equal(cartCheckoutHref({ page: 'butikk' }, hidden('butikk')), '/kasse', 'a page hidden from visitors falls back');
+  assert.equal(cartCheckoutHref({}, hidden('kasse')), '', 'the menu basket\'s page is hidden');
   assert.equal(cartCheckoutHref({}, { pages: site.pages, nav: {} }), '', 'neither: the drawer looks for the page itself');
 });
 
