@@ -591,6 +591,9 @@ function enablePreview(state, opts, queue) {
     } else if (msg?.type === 'urd-duplicate') {
       // Ctrl+D with focus in the admin panels: duplicate what is selected in the preview.
       window.UrdPreviewEdit?.duplicateSelected();
+    } else if (msg?.type === 'urd-place-set') {
+      // «Align» and «Distribute evenly» in the editor's settings for several blocks.
+      window.UrdPreviewEdit?.placeSelection?.(msg);
     } else if (msg?.type === 'urd-select' && msg.blockId) {
       // The editor built a block itself (the + New block menu), or one was picked in its lists (the Phone panel's order, `picked`): select it.
       window.UrdPreviewEdit?.selectById(msg.blockId, msg.picked === true);

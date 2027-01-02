@@ -129,7 +129,7 @@ const waysIn = (ways, section = false) => ways.map(({ words, label = ta(words), 
  */
 function suggestions(entries) {
   const block = pageState.selectedBlock;
-  if (pageState.selectedCount > 1 || previewState.looking) return [];
+  if (pageState.selectedSet || previewState.looking) return [];
   if (block?.type) {
     const plugins = pluginsState.pluginBlocks;
     const name = blocksState.BLOCK_LABELS[block.type] ?? plugins.find((b) => b.type === block.type)?.label ?? block.type;

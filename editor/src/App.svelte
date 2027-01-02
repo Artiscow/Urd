@@ -154,7 +154,7 @@
 {#snippet headTools()}
   <!-- In the sheet with a block's settings their way to add a capability (ADR-0031), as in their head on a computer -->
   <span class="head-tools">
-    {#if ed.activePanel === 'properties' && ed.selectedBlock && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
+    {#if ed.activePanel === 'properties' && ed.selectedBlock && !ed.selectedSet && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
     {#if ed.panelHasGroups}
       <IconButton class={ed.panelAllOpen ? 'fold-toggle collapse' : 'fold-toggle'} icon={ICONS.foldToggle} label={ta(ed.panelAllOpen ? 'ui.collapseAll' : 'ui.expandAll')} onclick={ed.togglePanelGroups} />
     {/if}

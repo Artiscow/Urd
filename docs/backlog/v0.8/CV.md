@@ -22,7 +22,7 @@ A v0.8 milestone, listed in [BACKLOG.md](../../BACKLOG.md).
       Done when: the owner chooses «The page from above» in «Zoom», sees the page's sections together, moves the third above the first by a drag and by the keys, and leaves the overview at the zoom it was opened from. One undo takes each move back. The cheat sheet lists its key.
     - [x] Cut, and one clipboard for blocks and sections across pages DELIVERED 0.7.10.30 (3 November 2026)
     - [ ] One setting for a whole set (the audit of 22 October 2026): with several blocks selected as a set, the owner edits a setting once, and it changes on every block of the set.
-      Exists today: a selected set has a bar with its count, align and distribute (`set-bar.js`), and the settings open for one selected block at a time (`menu/ElementMenu.svelte`).
+      Exists today: a selected set has a bar with its count, align and distribute (`set-bar.js`), and its settings hold the same acts in words, with a dashed line where one setting for all of them will stand (`menu/SetMenu.svelte`).
       Needs: nothing first.
       Done when: the owner selects three blocks and sets a colour once; all three change, and one undo step takes the change back on all three.
     - [ ] Zoom keys and zoom to the selection (the audit of 22 October 2026): zoom keys (Ctrl with plus, minus and 0), a one-click 100 %, and zoom to the selected block.

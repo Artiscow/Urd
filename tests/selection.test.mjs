@@ -6,7 +6,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { engineImport } from './_engine.mjs';
 
-const { blocksInRect, alignMoves, alignInSection, distributeMoves, groupDelta } = await engineImport('selection.js');
+const { blocksInRect, alignMoves, alignInSection, distributeMoves, groupDelta, pinnedAsOne, placeMoves } = await engineImport('selection.js');
 
 test('blocksInRect: partial overlap counts, neighbours outside are not hit', () => {
   const blocks = [
@@ -90,4 +90,21 @@ test('alignInSection: one block across its section\'s width and down its height,
   assert.equal(alignInSection({ ...frame, x: 0 }, 400, 'left'), null);
   assert.equal(alignInSection({ ...frame, y: 160 }, 400, 'middle'), null);
   assert.deepEqual(alignInSection({ ...frame, h: 500 }, 400, 'bottom'), { y: 0 }, 'taller than its section');
+});
+
+test('pinnedAsOne: one group shared by every block, neither two groups nor one block left out', () => {
+  const pinned = (group) => ({ sticky: { offset: 16, until: null, group } });
+  assert.equal(pinnedAsOne([pinned('g1'), pinned('g1')]), true);
+  assert.equal(pinnedAsOne([pinned('g1'), pinned('g2')]), false);
+  assert.equal(pinnedAsOne([pinned('g1'), { sticky: null }]), false);
+  assert.equal(pinnedAsOne([{ sticky: { offset: 16 } }, { sticky: { offset: 16 } }]), false, 'each pinned by itself');
+  assert.equal(pinnedAsOne([]), false);
+});
+
+test('placeMoves: each way to line up, both ways to space evenly, and nothing for what it does not know', () => {
+  const items = [{ id: 'a', x: 0, y: 0, w: 10, h: 10 }, { id: 'b', x: 20, y: 30, w: 10, h: 10 }, { id: 'c', x: 80, y: 90, w: 10, h: 10 }];
+  for (const align of ['left', 'center', 'right', 'top', 'middle', 'bottom']) assert.deepEqual(placeMoves(items, { align }), alignMoves(items, align), align);
+  assert.deepEqual(placeMoves(items, { distribute: 'x' }), [{ id: 'b', x: 40 }]);
+  assert.deepEqual(placeMoves(items, { distribute: 'y' }), [{ id: 'b', y: 45 }]);
+  for (const how of [{}, { align: 'x' }, { distribute: 'left' }, { align: null, distribute: undefined }]) assert.deepEqual(placeMoves(items, how), []);
 });

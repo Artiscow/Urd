@@ -9,8 +9,8 @@
   import { menu } from './state.svelte.js';
   const ed = getContext('urd-editor');
   /** `of` names what the settings are of, whose areas are read anew when it changes or `reread` does; an area with nothing in it has no tab. */
-  // `found` is what a `query` finds, drawn in the areas' place, `above` what stands over them, `whole` names settings without tabs, and `bare` has no search.
-  let { tabs = [], of, reread = null, query = '', whole = '', bare = false, found = undefined, above = undefined, children } = $props();
+  // `found` is what a `query` finds, `above` stands over the areas, `whole` names settings without tabs, and `bare` ones have no search, but a line with `rule`.
+  let { tabs = [], of, reread = null, query = '', whole = '', bare = false, rule = true, found = undefined, above = undefined, children } = $props();
 
   let empty = $state.raw(new Set());
   const full = $derived(tabs.filter(([area]) => !empty.has(area)));
@@ -53,7 +53,7 @@
   }
 </script>
 
-{#if bare}<div class="emenu-rule"></div>{:else}<div class="emenu-top">
+{#if bare}{#if rule}<div class="emenu-rule"></div>{/if}{:else}<div class="emenu-top">
   {#if !whole && full.length > 1}
     <Tabs class="emenu-tabs" label={ta('menu.areas')} tabs={full} value={searching ? null : open} onpick={pick} idOf={(area) => `emenu-tab-${area}`} controls="emenu-tab-body" />
   {/if}

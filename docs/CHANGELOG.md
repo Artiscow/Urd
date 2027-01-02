@@ -6,6 +6,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.2.13 - Several blocks selected: their count and what they can do together, in the settings - 2 January 2027
+
+- With several blocks selected, the settings showed the block pressed last, while the bar over them acted on all. The head says «3 selected» and where they stand, and «Align», «Distribute evenly», «Pin as one group», «Duplicate» and «Save as template» stand in words under it (`menu/SetMenu.svelte`). «One setting for all of them» is marked as coming in v0.8.
+- What several blocks can do on phones stood on their bar in the phone view alone. «Phone» opens it from both views: «Group on phones», «In the row» and «Order» (`menu/set-phone.js`).
+- The page told the editor only how many blocks were selected. It tells which they are (`urd-select-set`), and the editor asks it to line them up or space them evenly (`urd-place-set`).
+- «Pin» on the bar took the pinning away from blocks pinned in different groups. It makes them one group, and takes the pinning away where they already share one (`pinnedAsOne` in `selection.js`).
+- An undo step for several blocks pinned together, or laid out on the phone together, named one of them. It counts them, as «Pin as one group: 3 blocks» (`step-name.js`).
+- A button that greyed under its own press left the focus nowhere. Where a press says where the focus goes next, it goes there then too (`focus-home.js`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- «Across» and «Down» put the blocks at the same middle height, since a request without `align` was read as one. They space the blocks evenly, and a test runs the choice itself (`placeMoves` in `selection.js`).
+- Where the settings stand in a card, opening them let go of all but one block. They stay selected, and the card opens with the focus on its first button.
+- «In the row» could show «Centre» as chosen for blocks that stood elsewhere. Only the blocks that can move there are asked where they stand, and a side that would move nothing is left out.
+- Blocks that show on phones only were counted in the Desktop view, which does not draw them.
+- «Phone» closed each time a block joined the others or was let go. It stays open.
+- The settings opened from the search left the focus nowhere with several blocks selected. Their first button takes it.
+- In the phone view, a section's settings did not open while several blocks were selected. The blocks are let go, and they open.
+- The line over the page that says that changes are for phones only was missing while several blocks' «Phone» stood open. It stands there.
+- «Duplicate» in the Desktop view took along blocks that show on phones only, or did nothing. It copies the blocks the view draws, as Ctrl+D does.
+
 ### 0.7.43.2.12 - A block's words in the settings and on the page - 2 January 2027
 
 - A quote had its words in a field in Content, and a FAQ's answers had no way there from the settings. «The quote» and «The answers» are rows that put the caret in the words on the page, and an event's «The text» does it in the phone view too (`writeOnPage`).

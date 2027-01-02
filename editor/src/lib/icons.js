@@ -31,6 +31,9 @@ export const ICONS = from({
   pin: 'pin', pinOn: 'pinOn', unpin: 'unpinBlock', livePhone: 'livePhone', layoutFoot: 'layoutFoot', layoutSide: 'layoutSide', scrollTogether: 'scrollTogether', liveFloat: 'liveFloat',
   liveDock: 'liveDock', download: 'download', upload: 'upload', save: 'save', navThickness: 'spacer', navLogo: 'navLogo', navText: 'letter',
   sameHeight: 'sameHeight', sameWidth: 'sameWidth', bin: 'bin', keyboard: 'keyboard', gear: 'gear', guides: 'guides', image: 'image',
+  // What several blocks can do together, drawn as on the bar over them.
+  alignLeft: 'alignLeft', alignCentre: 'alignCentre', alignRight: 'alignRight', alignTop: 'alignTop', alignMiddle: 'alignMiddle', alignBottom: 'alignBottom',
+  distributeAcross: 'distributeAcross', distributeDown: 'distributeDown', pinBlock: 'pinBlock', group: 'group', ungroup: 'ungroup', toFront: 'toFront', toBack: 'toBack',
   book: 'book', bookmark: 'bookmark', expand: 'expand', fit: 'fit', gridToggle: 'grid', reset: 'reset', restore: 'restore',
   person: 'person', organisation: 'organisation', shield: 'shield', signOut: 'signOut', external: 'external',
   // The target devices in the canvas's switcher.

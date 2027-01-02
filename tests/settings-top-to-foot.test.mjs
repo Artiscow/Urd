@@ -32,7 +32,7 @@ const block = (type = 'text', extra = {}) => ({
 });
 const noop = () => {};
 const handle = (selectedBlock, extra = {}) => new Proxy({
-  selectedBlock, activeSectionId: 's1', chromeVisible: true, viewMode: 'desktop', siteDraft: null, sections: [], pluginBlocks: [], collectionIds: [], collectionsView: {}, bridge: null,
+  selectedBlock, selectedSet: null, activeSectionId: 's1', chromeVisible: true, viewMode: 'desktop', siteDraft: null, sections: [], pluginBlocks: [], collectionIds: [], collectionsView: {}, bridge: null,
   wordsIn: (name) => selectedBlock.props[name] ?? '', blockLabel: (t) => `blocks.${t}`, blockEntranceOptions: () => [], blockHoverOptions: () => [], isEntrance: (a) => a?.type === 'fade-in',
   blockStarts: (type, flag) => type === 'shape' && ['decor', 'hideMobile'].includes(flag), themeSwatches: () => [], designWidth: () => 1440, canStretch: () => true, ...extra,
 }, { get: (o, k) => (k in o ? o[k] : noop) });
@@ -155,6 +155,11 @@ test('the line stands over the page while the selected block\'s phone settings a
   assert.equal(line(handle(block('text', { blockId: 'b2' }))), false, 'another block');
   assert.equal(line(handle(null)), false, 'nothing selected');
   assert.equal(line(handle(block(), { chromeVisible: false })), false, 'in Preview');
+  const set = { selectedSet: { section: { id: 's1' }, blocks: [{ id: 'b1' }, { id: 'b2' }] } };
+  assert.equal(line(handle(block(), set)), false, 'several blocks selected, with one of them open there before');
+  menu.phoneFor = 'set';
+  assert.equal(line(handle(block(), set)), true, 'several blocks\' own');
+  menu.phoneFor = 'b1';
   assert.equal(phoneOpen(block()), true);
   chooseArea('style');
   assert.equal(phoneOpen(block()), false, 'a tab chosen by its key leaves them');
@@ -162,7 +167,7 @@ test('the line stands over the page while the selected block\'s phone settings a
 
 test('another selection leaves the phone\'s settings, and nothing but a press chooses another tab', () => {
   const page = readFileSync(new URL('../editor/src/state/page.svelte.js', import.meta.url), 'utf8');
-  assert.match(page, /searchBlockId = id;\s*menu\.phoneFor = null;/);
+  assert.match(page, /searchBlockId = id;\s*(?:\/\/[^\n]*\s*)?if \(!\(setPhoneOpen\(\) && selectedSet\)\) menu\.phoneFor = null;/, 'but several blocks\' stay while one joins them');
   const areas = readFileSync(new URL('../editor/src/menu/AreaTabs.svelte', import.meta.url), 'utf8');
   assert.equal((areas.match(/menu\.tab = /g) ?? []).length, 1, 'the tab pressed');
 });

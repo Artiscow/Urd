@@ -45,8 +45,8 @@
   /* The head is the handle: a press held on it and moved moves the menu for the session; a press on a control in the head is never a drag. */
   let dragging = $state(false);
   let rootEl;
-  /* The card opens ready to type in, with the focus in its search, where 1, 2 and 3 still choose the areas, unless the focus is `held` for a field. */
-  onMount(() => { if (!pos.held) rootEl?.querySelector('.menu-search input')?.focus({ preventScroll: true }); });
+  /* The card opens with the focus in its search, where 1, 2 and 3 still choose the areas, or on several blocks' first button, unless it is `held` for a field. */
+  onMount(() => { if (!pos.held) (rootEl?.querySelector('.menu-search input') ?? (ed.selectedSet && rootEl?.querySelector('.settings-groups button:not(:disabled)')))?.focus({ preventScroll: true }); });
   /* A small panel is placed by its own size, measured as it opens (`opened`) and as it grows or shrinks (fitSmallMenu in state/page.svelte.js). */
   const opened = $derived(pos?.opened);
   $effect(() => {
@@ -90,7 +90,7 @@
 
 {#snippet tools()}
   <span class="head-tools">
-    {#if !pos.section && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
+    {#if !pos.section && !ed.selectedSet && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
     {@render wayBack()}
   </span>
 {/snippet}

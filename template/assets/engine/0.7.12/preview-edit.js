@@ -24,7 +24,7 @@ import { frameAtPoint, toolbarAnchor, menuFit, shiftInto } from './place.js';
 import { seamDrag, phoneSeamDrag } from './section-size.js';
 import { snapTolerance, edgeSnap, gapSnap, lockAxis, gridLookOf, gridLine, SNAP_SHARES, guideShares, strongShare, dragMarks, measureAt } from './snap-model.js';
 import { guideVars, gapLookOf, fitDash } from './guide-colours.js';
-import { blocksInRect, alignMoves, alignInSection, distributeMoves, groupDelta } from './selection.js';
+import { blocksInRect, alignInSection, placeMoves, groupDelta, pinnedAsOne } from './selection.js';
 import { suspendSticky, resumeSticky, dockInset } from './sticky.js';
 import { PALETTE_GROUPS, PALETTE_KINDS, EXTRA_GROUP_PICTURES, shopOn, addedKinds, blocksFirst, firstKinds, noteKind } from './block-palette.js';
 import { styleOf, pasteStyle } from './block-style.js';
@@ -124,7 +124,7 @@ const phoneDrawn = (section) => phoneParts(section.blocks, phoneSetupOf(section)
 /** Puts the pinned blocks among `ids` in front of or behind the section's other pinned blocks on the phone, or with `one` a single layer, in one undo step. */
 function bumpPhoneZ(section, ids, dir, one = false) {
   const layers = Object.fromEntries(one ? layerStep(phoneDrawn(section), ids, dir, true) : phoneLayerChanges(phoneDrawn(section), ids, dir));
-  if (Object.keys(layers).length) post({ type: 'urd-phone-layout', sectionId: section.id, change: { layers } });
+  if (Object.keys(layers).length) post({ type: 'urd-phone-layout', sectionId: section.id, change: { layers }, about: ids });
 }
 
 /** The set made one stack on the phone (phone-moves.js phoneGroup), one undo step; the set stays selected. */
@@ -142,7 +142,7 @@ function ungroupOnPhone(section, ids) {
 /** The set's blocks in cells moved to one side of the phone's row, each keeping its width (phoneAlignCells), one undo step. */
 function alignOnPhone(section, ids, side) {
   const change = phoneAlignCells(section.blocks, phoneSetupOf(section), ids, side);
-  if (change) post({ type: 'urd-phone-layout', sectionId: section.id, change });
+  if (change) post({ type: 'urd-phone-layout', sectionId: section.id, change, about: ids });
 }
 
 /** Whether a block has designs to choose among: the calendar's, a core block's in the catalogue (block-designs.js), or a plugin block's (the design contract). */
@@ -170,9 +170,9 @@ function openBlockTool(el, section, block, only, title = '', icon = '') {
   post({ type: 'urd-block-menu', sectionId: section.id, blockId: block.id, only, title, icon, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
 }
 
-/** The block menu in the editor, opened at the block (the toolbar's gear and the right-click menu's «Settings»). */
+/** The block menu in the editor, opened at the block (the toolbar's gear and the right-click menu's «Settings»); a set the block is in stays selected. */
 function openBlockSettings(el, section, block) {
-  selectBlock(el);
+  selectBlock(el, { keepMulti: multiIds.size > 1 && multiIds.has(block.id) });
   const r = el.getBoundingClientRect();
   post({ type: 'urd-block-menu', sectionId: section.id, blockId: block.id, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
 }
@@ -3425,6 +3425,7 @@ function fitSectionHeight(host, section, grid) {
 
 /** A tool of the section's bar with small panels: the editor opens the section's menu beside it narrowed to one group. */
 function openSectionTool(host, section, only, title = '', icon = '') {
+  clearMulti();
   markActiveVisual(host);
   const r = host.getBoundingClientRect();
   post({ type: 'urd-section-menu', sectionId: section.id, only, title, icon, rect: { left: r.left, top: r.top, right: r.right, bottom: r.bottom } });
@@ -3532,6 +3533,7 @@ function openSectionGalleryBelow(host) {
 
 /** The section's settings in the editor's floating menu, opened beside the section (its bar's gear and its right-click menu's «Settings»). */
 function openSectionSettings(host, section) {
+  clearMulti();
   markActiveVisual(host);
   keepClear();
   const r = host.getBoundingClientRect();
@@ -3749,14 +3751,16 @@ let selectedBlockId = null;
  */
 let multiIds = new Set();
 let multiSectionId = null;
-/** The size of the set as the editor was last told of it. */
-let toldSet = 0;
+/** The set as the editor was last told of it: its blocks' ids in one line. */
+let toldSet = '';
 
-/** Tells the editor how many blocks the set holds, each time that changes. */
+/** Tells the editor which blocks the set holds, each time that changes. */
 function tellSet() {
-  if (toldSet === multiIds.size) return;
-  toldSet = multiIds.size;
-  post({ type: 'urd-select-set', count: toldSet });
+  const blockIds = [...multiIds];
+  const now = blockIds.join('\n');
+  if (toldSet === now) return;
+  toldSet = now;
+  post({ type: 'urd-select-set', sectionId: blockIds.length ? multiSectionId : null, blockIds });
 }
 
 /** The section the owner last pressed on (markActiveVisual), by id, so the mark survives the section being drawn again. */
@@ -4611,8 +4615,8 @@ function buildMultiBar() {
     return blocks.length < 2 ? null : blocks;
   };
   multiBar = drawSetBar({
-    align: applyAlign,
-    distribute: applyDistribute,
+    align: (align) => placeSet({ align }),
+    distribute: (distribute) => placeSet({ distribute }),
     // The set is saved as a reusable block group, named and stored by the editor, and shown in the block menus.
     save: () => {
       const blocks = blocksOfSet();
@@ -4621,7 +4625,7 @@ function buildMultiBar() {
     // The set gets one group id and is pinned as one unit, keeping the blocks' placement; a set already pinned as a group is unpinned.
     pin: () => {
       const blocks = blocksOfSet();
-      if (blocks) post({ type: 'urd-sticky-group', sectionId: multiSectionId, blockIds: blocks.map((b) => b.id), on: !blocks.every((b) => b.sticky?.group) });
+      if (blocks) post({ type: 'urd-sticky-group', sectionId: multiSectionId, blockIds: blocks.map((b) => b.id), on: !pinnedAsOne(blocks) });
     },
     drag: startSelectionDrag,
     remove: deleteSelection,
@@ -4835,14 +4839,16 @@ function settleSelection() {
   return settleFrames(ctx.host, ctx.section, selectedEls().map((el) => el._urdCtx?.block?.id).filter(Boolean));
 }
 
-function applyAlign(mode) {
+/** The set lined up, `{ align }`, or spaced evenly, `{ distribute }` (placeMoves), one undo step. */
+function placeSet(how) {
   const settle = settleSelection();
-  applySelectionMoves(alignMoves(selectionItems(), mode), settle);
+  applySelectionMoves(placeMoves(selectionItems(), how), settle);
 }
 
-function applyDistribute(axis) {
-  const settle = settleSelection();
-  applySelectionMoves(distributeMoves(selectionItems(), axis), settle);
+/** «Align» and «Distribute evenly» in the editor's settings for a set, measured on the page as a press on the set's bar is; the desktop's layout alone. */
+export function placeSelection(how) {
+  if (multiIds.size < 2 || isMobile() || document.body.classList.contains('urd-chrome-off')) return;
+  placeSet(how);
 }
 
 /** Ctrl+C and Ctrl+X: the set (or the single selected block) to the clipboard. */
@@ -4927,9 +4933,9 @@ export function insertTemplate(id) {
   insertBlocksTemplate(tpl, host.dataset.sectionId, null, phoneAdd(isMobile() ? phoneDropMid(host) : null));
 }
 
-/** Ctrl+D with a multi-selection: duplicate the set (via the paste flow). */
+/** Ctrl+D with a multi-selection: duplicate the set's blocks that the view draws (via the paste flow). */
 function duplicateSelection(ctx) {
-  const ids = [...multiIds];
+  const ids = selectedEls().map((el) => el.dataset.blockId);
   const blocks = ctx.section.blocks.filter((b) => ids.includes(b.id));
   pasteClipboard({ sectionId: ctx.section.id, blocks: JSON.parse(JSON.stringify(blocks)) });
 }
@@ -5202,7 +5208,7 @@ export function deselectAll() {
 /** Duplicates the selected block or set (Ctrl+D from the admin panels), as the key does on the canvas. */
 export function duplicateSelected() {
   if (!selectedBlockId || document.body.classList.contains('urd-chrome-off')) return;
-  const ctx = document.querySelector(`.urd-block[data-block-id="${selectedBlockId}"]`)?._urdCtx;
+  const ctx = (document.querySelector(`.urd-block[data-block-id="${selectedBlockId}"]`) ?? selectedEls()[0])?._urdCtx;
   if (!ctx) return;
   if (multiIds.size > 1) duplicateSelection(ctx);
   else duplicateBlock(ctx.section, ctx.block);

@@ -90,6 +90,29 @@ export function distributeMoves(items, axis) {
   return moves;
 }
 
+const ALIGN_MODES = ['left', 'center', 'right', 'top', 'middle', 'bottom'];
+
+/**
+ * The moves «Align» or «Distribute evenly» in the editor's settings asks for (urd-place-set); none for anything else.
+ * @param {Array<{ id: string, x: number, y: number, w: number, h: number }>} items
+ * @param {{ align?: string, distribute?: string }} how
+ * @returns {Array<{ id: string, x?: number, y?: number }>}
+ */
+export function placeMoves(items, { align, distribute }) {
+  if (ALIGN_MODES.includes(align)) return alignMoves(items, align);
+  return distribute === 'x' || distribute === 'y' ? distributeMoves(items, distribute) : [];
+}
+
+/**
+ * Whether a set's blocks are pinned as one group: they all share one, so «Pin as one group» takes the pinning away.
+ * @param {Array<{ sticky?: { group?: string } | null }>} blocks
+ * @returns {boolean}
+ */
+export function pinnedAsOne(blocks) {
+  const group = blocks[0]?.sticky?.group;
+  return Boolean(group) && blocks.every((b) => b.sticky?.group === group);
+}
+
 /**
  * Clamps a group's offset on paste or duplicate so the whole selection stays within the section's width and below its top, each block moved alike.
  * @param {Array<{ x: number, y: number, w: number, h: number }>} frames

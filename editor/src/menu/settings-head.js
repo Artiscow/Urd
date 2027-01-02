@@ -5,7 +5,7 @@ import { tick } from 'svelte';
 import { ta } from '$engine/i18n.js';
 import { isHeading, shownHtml } from '../lib/whole-text.js';
 import { isEntry } from './entries.js';
-import { menu, phoneOpen, partOpen, showTabs } from './state.svelte.js';
+import { menu, phoneOpen, partOpen, setPhoneOpen, showTabs } from './state.svelte.js';
 
 /** The kinds of shape that have a name of their own. */
 const SHAPES = ['line', 'arrow', 'circle', 'rect', 'triangle'];
@@ -42,11 +42,20 @@ async function leavePart() {
   (row?.closest('details:not([open])')?.querySelector('summary') ?? row)?.focus({ preventScroll: true });
 }
 
+/** The head over several blocks: how many they are and where, or the way back from their phone settings. */
+function setHead(ed) {
+  const { section, blocks } = ed.selectedSet;
+  const name = ta('canvas.selectedCount', { n: blocks.length });
+  if (setPhoneOpen()) return { name: ta('settings.phone.name', { name }), detail: ta('scope.phoneLine', { what: ta('scope.of.set') }), back: { name, go: leavePhone } };
+  return { name, detail: ta('set.in', { section: ta('diff.section', { n: ed.sections.findIndex((s) => s.id === section.id) + 1 }) }) };
+}
+
 /**
- * The head of the settings that stand open: a block's, its phone settings', a part's, the section's, or the settings' own name with nothing selected.
+ * The head of the settings that stand open: several blocks', a block's, its phone settings', a part's or the section's, or «Settings» with nothing selected.
  * @returns {{ name: string, detail: string, note?: string, back?: { name: string, go: () => void } }}
  */
 export function settingsHead(ed) {
+  if (ed.selectedSet) return setHead(ed);
   const block = ed.selectedBlock;
   if (!block) return ed.activeSectionId ? { name: ta('lbl.section'), detail: ta('scope.line', { what: ta('scope.of.section') }) } : { name: ta('panel.properties'), detail: '' };
   const name = settingsName(block, ed);

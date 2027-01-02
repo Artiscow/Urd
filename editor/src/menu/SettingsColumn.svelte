@@ -15,7 +15,7 @@
 </script>
 
 {#snippet tools()}
-  {#if ed.selectedBlock && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
+  {#if ed.selectedBlock && !ed.selectedSet && !menu.query.trim() && !partOpen(ed.selectedBlock)}<CapabilityAdd />{/if}
 {/snippet}
 
 {#snippet settings()}

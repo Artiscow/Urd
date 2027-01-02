@@ -92,13 +92,13 @@ test('with nothing typed a selection has its three ways in, the same each time f
 
 test('several blocks selected have «Recent» alone, and with nothing recent the list says what to do', () => {
   select('button');
-  pageState.onSelectSet({ count: 2 });
+  pageState.onSelectSet({ sectionId: 's1', blockIds: ['b-button', 'b-image'] });
   assert.deepEqual(list().read, []);
   assert.match(list().html, /role="status">search\.empty</);
   searchState.openSearchEntry({ id: 'panel:nav' });
   searchState.openSearchEntry({ id: 'undo' });
   assert.deepEqual(list().read, ['search.group.recent', `shortcuts.undo | ${action}`, 'panel.nav | shell.design'], 'a setting with its destination, the newest first');
-  pageState.onSelectSet({ count: 0 });
+  pageState.onSelectSet({ sectionId: null, blockIds: [] });
   assert.equal(list().read.at(-4), 'search.suggest.for', 'one block again');
 });
 

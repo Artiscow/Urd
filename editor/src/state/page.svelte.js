@@ -4,7 +4,7 @@
 import { tick, untrack } from 'svelte';
 import { capability } from '../menu/capabilities.js';
 import { keepCapability } from '../menu/capabilities.svelte.js';
-import { measureMenuRoom as measureRoom, menu, MENU_CARD_W, MENU_SMALL_W, chooseArea, MENU_AREAS, openEntry, followEntry, openPart, partOpen, phoneOpen, showTabs } from '../menu/state.svelte.js';
+import { measureMenuRoom as measureRoom, menu, MENU_CARD_W, MENU_SMALL_W, chooseArea, MENU_AREAS, openEntry, followEntry, openPart, partOpen, phoneOpen, setPhoneOpen, showTabs } from '../menu/state.svelte.js';
 import { partsOf } from '../menu/parts.js';
 import { entriesOf, isEntry } from '../menu/entries.js';
 import { folds } from '../lib/folds.svelte.js';
@@ -235,9 +235,14 @@ function syncSelectedBlock() {
     selectedBlock = null;
     return;
   }
-  selectedBlock = {
-    sectionId: selectedBlock.sectionId,
-    blockId: selectedBlock.blockId,
+  selectedBlock = blockView(section, block);
+}
+
+/** A block of the draft as its settings read it, with what it has of its own for the phone told apart from what it shares with the desktop. */
+function blockView(section, block) {
+  return {
+    sectionId: section.id,
+    blockId: block.id,
     type: block.type,
     decor: Boolean(block.decor),
     hideMobile: Boolean(block.hideMobile),
@@ -296,13 +301,24 @@ function onSelectBlock(msg) {
   syncSelectedBlock();
 }
 
-/** How many blocks a multi-selection on the canvas holds; 0 with one block selected or none. */
-let selectedCount = $state(0);
+/** The set of a multi-selection as the canvas last told of it: its section, and its blocks' ids, none with one block selected or none. */
+let toldSet = $state.raw({ sectionId: null, blockIds: [] });
 
-/** The canvas tells how many blocks its set holds. */
+/** The canvas tells which blocks its set holds. */
 function onSelectSet(msg) {
-  selectedCount = Number.isInteger(msg.count) ? msg.count : 0;
+  toldSet = { sectionId: msg.sectionId ?? null, blockIds: Array.isArray(msg.blockIds) ? msg.blockIds : [] };
 }
+
+/** The set with its section and blocks as the draft holds them now, read again after every change and every undo; null where fewer than two are there. */
+const selectedSet = $derived.by(() => {
+  void historyState.edits;
+  void historyState.restores;
+  if (toldSet.blockIds.length < 2) return null;
+  const section = store?.data.sections.find((s) => s.id === toldSet.sectionId);
+  // The desktop draws no block that shows on phones only.
+  const blocks = section?.blocks.filter((b) => toldSet.blockIds.includes(b.id) && (previewState.viewMode === 'mobile' || !b.hideDesktop)) ?? [];
+  return blocks.length > 1 ? { section, blocks } : null;
+});
 
 /** A press on the stage around the canvas clears the selection and closes the floating menu; with the Phone panel open, its section stays at work. */
 function clearSelection() {
@@ -444,7 +460,7 @@ async function revealInMenu(only, { focus = false } = {}) {
 /** The block whose Design or Content stands drawn with parts or a list in it, the area, and what of them is open: a press on the page opens another. */
 const partsShown = $derived.by(() => {
   const drawn = selectionSettings.settingsStanding || (blockMenu && !blockMenu.only && !blockMenu.section);
-  if (!drawn || phoneOpen(selectedBlock) || menu.query.trim()) return '[]';
+  if (!drawn || selectedSet || phoneOpen(selectedBlock) || menu.query.trim()) return '[]';
   const has = menu.tab === 'style' ? partsOf(selectedBlock).length : menu.tab === 'content' && entriesOf(selectedBlock).length;
   return has ? JSON.stringify([selectedBlock.blockId, menu.tab, partOpen(selectedBlock)?.id ?? null]) : '[]';
 });
@@ -584,7 +600,7 @@ async function followPage() {
   }
 }
 
-/** What was asked for in the settings that now stand open; with nothing named, their search takes the focus, or the open part, and on a touch screen nothing. */
+/** What was asked for, in the settings that now stand open; with nothing named, their search, the open part or the first button takes the focus. */
 function showWanted(want) {
   if (want?.held) return;
   if (want?.entry) openEntry(selectedBlock, want.entry, { focus: true, fresh: want.fresh });
@@ -596,7 +612,7 @@ function showWanted(want) {
   else if (!layoutState.touchLayout) {
     const root = fullMenu();
     const part = root?.querySelector('.part');
-    (root?.querySelector('.menu-search input') ?? (part && controlOf(part)))?.focus({ preventScroll: true });
+    (root?.querySelector('.menu-search input') ?? (part && controlOf(part)) ?? root?.querySelector('.settings-groups button:not(:disabled)'))?.focus({ preventScroll: true });
   }
 }
 
@@ -1525,11 +1541,11 @@ function setSectionPhoneFollows(on) {
  * @param {string} [key] The history key: a burst of keys joins under one
  * @returns {boolean} Whether the section took the change
  */
-function changeSectionPhone(sectionId, change, key = 'phone-order') {
+function changeSectionPhone(sectionId, change, key = 'phone-order', about = []) {
   const section = store?.data.sections.find((s) => s.id === sectionId);
   if (!section || !change || typeof change !== 'object') return false;
   const ids = new Set(section.blocks.map((b) => b.id));
-  historyState.pushHistory(key);
+  historyState.pushHistory(key, { about });
   for (const [id, place] of Object.entries(change.places ?? {})) {
     const block = section.blocks.find((b) => b.id === id);
     if (!block) continue;
@@ -2062,7 +2078,8 @@ export function effects() {
     const id = selectedBlock?.blockId ?? (activeSectionId ? `section:${activeSectionId}` : null);
     if (id === searchBlockId) return;
     searchBlockId = id;
-    menu.phoneFor = null;
+    // What several blocks do on phones stays open while another block joins them or one is let go.
+    if (!(setPhoneOpen() && selectedSet)) menu.phoneFor = null;
     if (menu.partFor?.blockId !== selectedBlock?.blockId) menu.partFor = null;
     menu.query = '';
   });
@@ -2125,7 +2142,8 @@ export const pageState = {
   readBlock,
   syncSelectedBlock,
   onSelectBlock,
-  get selectedCount() { return selectedCount; },
+  get selectedSet() { return selectedSet; },
+  blockView,
   onSelectSet,
   clearSelection,
   resetPhoneWords,

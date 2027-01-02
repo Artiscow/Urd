@@ -123,6 +123,12 @@ function pageStep(kind, step, before, after, pages) {
     const spaced = (after.sections ?? []).find((section) => was.has(section.id) && differs(was.get(section.id), section));
     return spaced ? { act: 'setting', of: 'section', ...sectionNamed(spaced), settingKey: 'group.space' } : null;
   }
+  // What several blocks are given together is told by their number.
+  if (step.key.startsWith('sticky-group:') && other.length > 1) return { ...blocks('setting', other), settingKey: 'set.pin' };
+  // A block put in another layer can move the others', so those the step is about are counted where it says which.
+  const acted = other.filter((id) => step.about?.includes(id));
+  const laid = acted.length ? acted : other;
+  if (step.key.startsWith('phone-layout') && laid.length > 1) return blocks('phone', laid);
   const selected = meant(other, step, step.view?.caret?.blockId ?? step.view?.blockId);
   // The arrow keys and the fields of the place move a block under the block's own key.
   const placed = (id) => id && !step.setting && !differs({ ...was.get(id), frames: null }, { ...is.get(id), frames: null }) && !turned(was.get(id), is.get(id));

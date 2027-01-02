@@ -285,7 +285,7 @@
     cursor: pointer;
   }
 
-  .row.pressed:hover {
+  .row.pressed:not(.off):hover {
     --urd-color-quiet: var(--urd-color-quiet-chosen);
     background: var(--urd-color-fill-hover);
   }

@@ -25,7 +25,7 @@ export const menu = $state({
   capAddPref: 'folded',
   /** The tab chosen, for the session, so another block opens at the same one. */
   tab: 'content',
-  /** The block whose phone settings stand open in place of its tabs, by its id, or null. */
+  /** The block whose phone settings stand open in place of its tabs, by its id, or several blocks' (setPhoneOpen), or null. */
   phoneFor: null,
   /** The part of a block, or the entry of its list, whose settings stand in place of its tabs, as { blockId, id, focus, fresh?, seen? }, or null. */
   partFor: null,
@@ -40,6 +40,16 @@ export const menu = $state({
 /** Whether a block's phone settings stand open. */
 export function phoneOpen(block) {
   return menu.phoneFor !== null && menu.phoneFor === block?.blockId;
+}
+
+/** What `phoneFor` holds while the phone settings of several blocks stand open. */
+const SET = 'set';
+export const setPhoneOpen = () => menu.phoneFor === SET;
+
+/** Opens what several blocks can do on phones in place of what they can do at all. */
+export function openSetPhone() {
+  menu.partFor = null;
+  menu.phoneFor = SET;
 }
 
 /** The part of this block (menu/parts.js), or the entry of its list (menu/entries.js), whose settings stand open, or null. */

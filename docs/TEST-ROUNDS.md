@@ -2,6 +2,30 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.13): Several blocks selected
+
+In the admin, on a computer, in the Desktop view:
+
+- [ ] Click a block and Shift+click two more in the same section: the settings say «3 selected» and «Blocks in Section 1», without tabs and without a search
+- [ ] Press each of the six under «Align»: all three line up as on the page's own bar. Undo each: the blocks are back, and the undo button said what had moved
+- [ ] Press «Across» and then «Down»: the spaces between the blocks are alike. With two blocks selected both are greyed
+- [ ] Press «Pin as one group»: the switch is on, and the undo button says «Pin as one group: 3 blocks». Press it again: it is off
+- [ ] Press «Duplicate»: three new blocks are selected. Press «Save as template» and give it a name: it stands under «My templates»
+- [ ] Shift+click one of the three: «2 selected». Shift+click one more: the last one's own settings are back
+- [ ] Make the window about 1370 px wide, select three blocks and press 1: a card with «3 selected» opens, and all three are still selected
+
+Under «Phone» in the same settings:
+
+- [ ] Press «Phone» and then «Group on phones»: «Ungroup on phones» comes, and the line over the page says that changes here are for phones only. Go back: the row «Phone» says «Their own». Open it again and Shift+click a fourth block: it stays open
+- [ ] Give two blocks half the phone's width, select both and press «Right» under «In the row»: both go to the right side on the phone, and the desktop is as it was
+- [ ] Pin three blocks on the phone over each other, select two of them and press «Send to back» and «Bring to front»: they go behind the third and in front of it
+
+- [ ] In the Phone view, select three blocks and press the gear on the section: the section's settings open, and the blocks are let go
+
+In a window as narrow as a phone, with a mouse:
+
+- [ ] Shift+click two blocks and open their settings: the sheet says «2 selected», and «Align» is greyed there
+
 ### Test batch (0.7.43.2.12): A block's words in the settings and on the page
 
 In older items, a word that is emptied shows its name while its block is selected, not only while its event is open, and an event's text is a row in the phone view too, not a field.

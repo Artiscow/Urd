@@ -1,5 +1,5 @@
 <script>
-  /* The «Phone» row at the foot of a block's settings: what the phone has of its own, and the way into its settings. */
+  /* The «Phone» row at the foot of a block's settings: what the phone has of its own, or the `value` given, and the way into its settings. */
   import { getContext } from 'svelte';
   import Row from '../lib/kit/Row.svelte';
   import { ta } from '$engine/i18n.js';
@@ -7,10 +7,11 @@
   import { phoneOwn } from './phone-own.js';
   import { phoneDesignIn } from './phone-design.js';
   import { phoneSays } from './shared-rows.js';
-  let { onopen } = $props();
+  let { onopen, value = undefined } = $props();
   const ed = getContext('urd-editor');
   /** Read again after every change and every undo, since a place in the phone's order is the section's to hold. */
   const says = $derived.by(() => {
+    if (value !== undefined) return { text: value };
     void ed.edits;
     void ed.restores;
     return phoneSays(ed.selectedBlock, phoneOwn(ed.selectedBlock, ed), phoneDesignIn(ed.selectedBlock, ed.pluginBlocks));

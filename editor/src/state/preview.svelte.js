@@ -455,7 +455,7 @@ function liftCover() {
 async function answerReady(round) {
   // A canvas drawn anew holds no text being written, no set and no bar or menu of its own, and reports its review cards again.
   textBarState.reset();
-  pageState.onSelectSet({ count: 0 });
+  pageState.onSelectSet({ blockIds: [] });
   canvasBarState.reset();
   attentionCards = [];
   await pageState.pageLoading;

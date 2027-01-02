@@ -216,9 +216,9 @@ function handlePhoneOrder(msg) {
   pageState.changeSectionPhone(msg.sectionId, msg.change, msg.coalesce ? `edit:phone-step-${msg.blockId}` : 'phone-order');
 }
 
-/** A preset of the phone view's «Phone layout» strip (phone-layouts.js): its cells, and the order it reads, one undo step. */
+/** A preset of the phone view's «Phone layout» strip (phone-layouts.js): its cells, and the order it reads, or what blocks do there (`about`), one undo step. */
 function handlePhoneLayout(msg) {
-  pageState.changeSectionPhone(msg.sectionId, msg.change, msg.follow ? 'phone-layout:then' : 'phone-layout');
+  pageState.changeSectionPhone(msg.sectionId, msg.change, msg.follow ? 'phone-layout:then' : 'phone-layout', msg.about);
   // A preset makes the blocks it puts side by side the same height, as part of its step.
   if (msg.preset) previewState.bridge?.sendPhoneSameHeight(msg.sectionId, true);
 }

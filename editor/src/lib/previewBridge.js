@@ -191,6 +191,10 @@ export function createPreviewBridge(iframe, handlers = {}) {
     sendDuplicate() {
       draftPost({ type: 'urd-duplicate' });
     },
+    /** Lines up the blocks of the selected set (`align`) or spaces them evenly (`distribute`, across `x` or down `y`), measured as the page draws them. */
+    sendPlaceSet(how) {
+      draftPost({ type: 'urd-place-set', ...how });
+    },
     sendShowGrid(visible) {
       post({ type: 'urd-show-grid', visible });
     },
