@@ -171,10 +171,7 @@ Before the UI kit is built:
 - [x] **What the UI kit draws one way** DECIDED 0.7.43.5.10 (27 December 2026): each difference between the agreed boards has one answer, written into the step that builds its piece; all of them stand in [the record of 0.7.43](backlog/0.7.43-admin-redesign.md#one-way-for-each-piece)
 - [x] **The pickers built in one step each** DECIDED 0.7.43.5.10 (27 December 2026): «The composite pieces» takes today's pickers into the UI kit as they are, and the steps of 0.7.43.3 give each its new design there
 - [x] **The draft of «Raised to press, sunk to type» as decided** DONE 0.7.43.5.10 (27 December 2026): rule 2 in [AGENTS-RULES.md](AGENTS-RULES.md) has the shadow chosen, the chosen tab with no shadow and the two outlined buttons, and waits for its build step alone
-- [ ] **What is not drawn, and what is not weighed**: one part of 0.7.43 has no drawing of its own, and three ideas are to be weighed before the parts they would touch are built.
-  Exists today: the open steps of «The undo history said and shown» in 0.7.43.1, drawn (UH1 to UH6); the content-only editing mode (0.7.43.9.8) and the wheel of settings (in 0.7.43.9.7), both to be weighed; and how a story reaches readers by email, whose two ways stand under «Fuller feeds» in v0.8 ([backlog/v0.8/other.md](backlog/v0.8/other.md)), and which decides whether a news collection's settings or a published story's ⋮ show it as coming.
-  Needs: nothing first.
-  Done when: the undo history is drawn and agreed and its steps' «Drawing:» lines name the boards, and each of the three ideas is a step with its own criterion or is left out with the reason.
+- [x] **What is not drawn, and what is not weighed** DONE 0.7.0.131 (2 January 2027): the undo history is drawn and agreed (UH1 to UH6), content-only editing is drawn and agreed (CE1 to CE5, 0.7.43.9.8), a newsletter service reads the news from the feed («Fuller feeds» in [backlog/v0.8/other.md](backlog/v0.8/other.md)), and the wheel of settings is left out, with the reason in [the record of 0.7.43](backlog/0.7.43-admin-redesign.md)
 
 At any time, beside the drawing and the building:
 
