@@ -2,7 +2,7 @@
  * What waits to be published, one part for each thing a publish would write, as the History panel's «Not published yet» lists it.
  * Pure, node-tested.
  */
-import { stepKind } from './history-model.js';
+import { noindexStep, stepKind } from './history-model.js';
 
 /**
  * @typedef {{ kind: 'page'|'site'|'collections'|'collection'|'templates'|'plugins'|'redirects', id?: string, name?: string }} UnpublishedPart
@@ -40,7 +40,7 @@ export function unpublishedParts(state) {
 
 /** The step kinds of the site file; a page's search visibility is the site file's too. */
 const SITE_KINDS = new Set(['pages', 'nav', 'footer', 'theme', 'legal', 'site']);
-const siteStep = (step, name) => SITE_KINDS.has(name) || step.key === 'edit:page-noindex';
+const siteStep = (step, name) => SITE_KINDS.has(name) || noindexStep(step.key);
 
 /**
  * The steps made on a part since the last publish, newest first: a page's own, the site file's, or by kind.

@@ -3,7 +3,7 @@
  * Pure, node-tested.
  */
 import { blockWords, sectionWords } from '$engine/anchor-model.js';
-import { stepKind, stepPage } from './history-model.js';
+import { settingsPage, stepKind, stepPage } from './history-model.js';
 import { readableFrom } from './redirects-model.js';
 
 /**
@@ -156,7 +156,7 @@ function pagesStep(kind, step, before, after) {
   const is = byId(after);
   const title = (page) => ({ name: page.title || page.id });
   if (kind === 'pageSettings') {
-    const id = /^page-meta:([^:]+):/.exec(step.key)?.[1] ?? step.pageId;
+    const id = settingsPage(step.key) ?? step.pageId;
     return is.has(id) ? changed('page', title(is.get(id)), step) : null;
   }
   const added = [...is.values()].find((page) => !was.has(page.id));

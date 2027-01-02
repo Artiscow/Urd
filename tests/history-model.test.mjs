@@ -7,7 +7,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import './_svelte-loader.mjs';
 
-const { joinsLast, emptyTail, stepKind, stepRows, walkSteps, heldPages, stepTyped, stepPage, keptHolds, lineAfterDrop, lineAfter, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
+const { joinsLast, emptyTail, stepKind, stepRows, rowsOnPage, walkSteps, heldPages, stepTyped, stepPage, madeOn, keptHolds, lineAfterDrop, lineAfter, MERGE_MS, FOLLOW_MS, HISTORY_LIMIT, ownStepKey } = await import('../editor/src/lib/history-model.js');
 import { engineImport } from './_engine.mjs';
 const dict = (await engineImport('locales/admin/en-GB.js')).default.strings;
 const { ICONS } = await import('../editor/src/lib/icons.js');
@@ -90,6 +90,7 @@ test('stepKind: each kind of change named in words with an icon, a page change m
   assert.equal(stepKind('site-width').labelKey, 'history.step.site');
   assert.equal(stepKind('site-width:mobileGap:own-step-3').onPage, false);
   assert.equal(stepKind('page-meta:kaker:searchTitle').labelKey, 'history.step.pageSettings');
+  assert.equal(stepKind('edit:page-noindex:kaker').labelKey, 'history.step.pageSettings');
   assert.equal(stepKind('move-block').labelKey, 'history.step.moveBlock');
   assert.equal(stepKind('edit:multi-arrow').labelKey, 'history.step.moveBlock');
   assert.equal(stepKind('duplicate-section').labelKey, 'history.step.duplicateSection');
@@ -121,6 +122,32 @@ test('stepRows: the newest change first and the site before them all last, each 
   assert.deepEqual(told(all), ['d undone forward 4', 'c undone forward 3', 'b undone forward 2', 'a undone forward 1', 'before now']);
   assert.deepEqual(all.map((row) => row.id), rows.map((row) => row.id));
   assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
+});
+
+test('rowsOnPage: the open page\'s changes alone, each run of the others counted where it lies', () => {
+  const on = (pageId, key = 'move-block', pages = []) => ({ key, pageId, pages });
+  const told = (steps, page = 'hjem') => rowsOnPage(stepRows(steps), page)
+    .map((row) => `${row.published ? '| ' : ''}${row.hidden ? `${row.hidden} hidden` : row.step?.key ?? 'before'}${row.undone ? ' undone' : ''}${row.now ? ' now' : ''}`);
+  const [colour, moved, cake, theme, typed] = [on('hjem', 'block-colour'), on('hjem'), on('kaker'), on('hjem', 'theme'), on('hjem', 'edit:x')];
+
+  assert.deepEqual(told({ undo: [colour, moved, cake, theme, typed], redo: [] }), ['block-colour now', 'move-block', '2 hidden', 'edit:x', 'before'], 'the theme\'s is no page\'s, wherever it was made');
+  assert.deepEqual(told({ undo: [typed], redo: [theme, cake, moved, colour] }), ['block-colour undone', 'move-block undone', '2 hidden undone', 'edit:x now', 'before']);
+  assert.deepEqual(told({ undo: [cake, theme, moved], redo: [cake] }), ['1 hidden undone', '2 hidden now', 'move-block', 'before'], 'those undone apart from the rest, and the site stands on one that is hidden');
+  assert.deepEqual(told({ undo: [cake, theme, cake, moved], redo: [], published: { at: 7, over: 3 } }), ['1 hidden now', '| 2 hidden', 'move-block', 'before'], 'the line of a publish stands between them');
+  assert.deepEqual(told({ undo: [], redo: [cake] }), ['1 hidden undone', 'before now']);
+
+  const rows = rowsOnPage([...stepRows({ undo: [cake, theme], redo: [] }).flatMap((row, i) => (i === 1 ? [{ id: 'p', point: {} }, row] : [row]))], 'hjem');
+  assert.deepEqual(rows.map((row) => (row.point ? 'point' : row.hidden ?? 'before')), [1, 'point', 1, 'before'], 'a point always stands, between those on each side of it');
+  assert.equal(new Set(rows.map((row) => row.id)).size, rows.length);
+});
+
+test('madeOn: a page\'s settings are that page\'s, also where another page was open, and what is the whole site\'s is no page\'s', () => {
+  const at = (key, pages = []) => ['hjem', 'kaker'].filter((page) => madeOn({ key, pageId: 'hjem', pages }, page));
+  assert.deepEqual(at('move-block'), ['hjem']);
+  assert.deepEqual(at('page-meta:kaker:searchTitle', ['kaker', 'hjem']), ['kaker']);
+  assert.deepEqual(at('edit:page-noindex:kaker'), ['kaker']);
+  assert.deepEqual(at('edit:page-noindex'), ['hjem'], 'a step from before the key named the page');
+  assert.deepEqual(['nav', 'pages', 'collections', 'discard', 'point:1', 'other-tab:hjem'].flatMap((key) => at(key)), []);
 });
 
 /* A state as the history's snapshot shapes it: the open page, the site, and the drafts of other pages a step wrote. */

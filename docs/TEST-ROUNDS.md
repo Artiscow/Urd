@@ -2,6 +2,19 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.1.27): «This page only» over the latest changes
+
+- [ ] Open the list beside undo and redo before anything is changed: there is no switch. Make a change: «This page only» stands over the list
+- [ ] Move a block on the front page, change a colour in the theme, move a block on another page, and go back to the front page and move one more. Turn on «This page only»: the front page's two changes stand without the page's name, with «2 hidden changes» between them
+- [ ] Press the older of the two: the line at the foot says «Undone: 3 changes», and the row says «2 hidden changes, undone». «Redo everything» brings them all back
+- [ ] Open the other page with the switch on: the list shows that page's change, and counts the others
+- [ ] Make a change on the other page and go back to the front page: «1 hidden change» stands on top, on the fill of what is chosen
+- [ ] Keep a point and publish everything: the point and the line «Published» stand in the list with the switch on too
+- [ ] In Pages, turn on «Hide from search engines» for a page that is not open: the change is named by that page, and is hidden from the open page's list
+- [ ] Change the front page's search title, move a block on another page, go back to the front page and press the search title's row: the front page stays open
+- [ ] Reload: the switch stands as it was left
+- [ ] On a phone and a tablet, open «More» and «Latest changes»: the switch stands over the list, and a press anywhere on its row turns it
+
 ### Test batch (0.7.43.2.7): The text strip
 
 Where an older item here asks for the text bar or the text toolbar over a text, look for the strip over the page. To see the box, choose «Over the text» under «Text tools» in Urd settings.

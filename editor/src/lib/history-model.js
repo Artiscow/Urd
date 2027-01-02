@@ -42,6 +42,12 @@ export const ownStepKey = (key, n) => `${key}:own-step-${n}`;
 /** The mark a step of its own's key ends with (ownStepKey). */
 const OWN_STEP = /:own-step-\d+$/;
 
+/** Whether a step's key is that of «Hide from search engines», which the site file holds: `edit:page-noindex:<page>`, and without the page in an older step. */
+export const noindexStep = (key) => key === 'edit:page-noindex' || key.startsWith('edit:page-noindex:');
+
+/** The page whose settings a step's key says it changed, or null where it says none. */
+export const settingsPage = (key) => /^(?:page-meta|edit:page-noindex):([^:]+)/.exec(key)?.[1] ?? null;
+
 /**
  * What kind of change a step was, from its key, as the list of steps names it: a dictionary key, an icon, and whether it was made on a page.
  * @param {string} key The step's key (the history's pushHistory)
@@ -56,7 +62,7 @@ export function stepKind(key, { typed = false } = {}) {
   if (k.startsWith(OTHER_TAB)) return kind('otherTab', 'stack', false);
   if (k === 'use-saved') return kind('useSaved', 'save', false);
   if (k.startsWith('point:')) return kind('point', 'bookmark', false);
-  if (k.startsWith('page-meta:') || k === 'edit:page-noindex') return kind('pageSettings', 'gear', true);
+  if (k.startsWith('page-meta:') || noindexStep(k)) return kind('pageSettings', 'gear', true);
   if (k === 'pages') return kind('pages', 'panel_pages', false);
   if (k === 'nav' || k.startsWith('nav-') || k.startsWith('edit:nav-')) return kind('nav', 'panel_nav', false);
   if (k === 'footer' || k.startsWith('footer-')) return kind('footer', 'panel_footer', false);
@@ -122,11 +128,34 @@ export function stepRows({ undo, redo, published = null }) {
   return [...ahead.reverse(), ...behind].map((row) => ({ ...row, published: published?.over === row.id ? published.at : 0 }));
 }
 
+/**
+ * The rows with the open page's changes alone: each run of the others is one row that counts them, parted by a point, a publish's line and what is undone.
+ * @param {Array<object>} rows The list's rows, a point's among them (rowsWithPoints in saved-points.js)
+ * @param {string} pageId The open page
+ * @returns {Array<object>} A row that counts has the number as `hidden`, and `now` where the site stands on the newest of them
+ */
+export function rowsOnPage(rows, pageId) {
+  const out = [];
+  for (const row of rows) {
+    const last = out.at(-1);
+    if (!row.step || madeOn(row.step, pageId)) out.push(row);
+    else if (last?.hidden && last.undone === row.undone && !row.published) last.hidden += 1;
+    else out.push({ id: `hidden-${row.id}`, hidden: 1, undone: row.undone, now: row.now, published: row.published });
+  }
+  return out;
+}
+
 /** Whether a step was typing: its own mark, or for a step kept by an older session, its view's caret. */
 export const stepTyped = (step) => !!(step.typed ?? step.view?.caret);
 
 /** The page a step was made on: its own mark, or its view's. */
 export const stepPage = (step) => step.pageId ?? step.view?.pageId ?? null;
+
+/** Whether a change was made on a page: in it, or in its settings, which may be changed while another page is open. */
+export function madeOn(step, pageId) {
+  if (!stepKind(step.key, { typed: stepTyped(step) }).onPage) return false;
+  return (settingsPage(step.key) ?? stepPage(step)) === pageId;
+}
 
 /** The page a change is seen on; null for one seen on no page, such as the theme's, or a page's own settings. */
 export function stepHome(step) {

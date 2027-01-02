@@ -6,6 +6,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and
 
 Commits are numbered in ascending order. Each entry inherits the number of the backlog item the work belongs under, plus one digit for order (0.6.6.5 → 0.6.6.5.1, 0.6.6.5.2 …). The digit is added only when the milestone actually gets more than one commit: if the whole milestone lands in one commit, the number is the milestone's own (0.7.1, not 0.7.1.1), and if the milestone is reopened later, the new commits continue at 0.7.1.2, 0.7.1.3 … so the flat number reads as 0.7.1.1. Work that belongs under no milestone (workflow, code reviews, maintenance) belongs under the phase's standing «Løpende» item in the backlog and is numbered 0.7.0.1, 0.7.0.2 … (0.6.0.x in the phase before), and is always four-part, since the item never closes. Flat phase numbers (0.6.34, 0.6.35) are no longer handed out, since they read wrongly as a milestone's place, but the historical ones stand, since commit titles in git cannot be rewritten. Releases carry the phase's minor with a running patch number (0.7.1, 0.7.2 ...; three numbers or more, see Versioning in [DEVELOPMENT.md](DEVELOPMENT.md#versioning)), independent of the milestone numbers in the backlog; the phase release at the gate is simply the last of them (decided 15 September 2026). Push entries inherit the commit span since the previous push with a p suffix: one commit gives 0.6.0.4p, several commits (0.6.7.2 to 0.6.7.5) give 0.6.7.2-5p. The short form is used only when the first and last commit share a prefix; with mixed series both are written in full (0.6.6.5.11-0.6.0.1p). The span is unambiguous: all the commit entries above the previous p-entry.
 
+### 0.7.43.1.27 - «This page only» over the latest changes - 2 January 2027
+
+- The list of the latest changes always showed the whole site's. «This page only» over it leaves the changes made on the open page, without the page's name after them, and stays as it was left over a reload (`StepsList.svelte`, `rowsOnPage` in `history-model.js`).
+- The changes elsewhere are counted where they lie, as «2 hidden changes», and «2 hidden changes, undone» once they are undone. The row stands on the chosen fill where the site stands on one of them, and saved points always stand.
+- A change to a page's settings counts as that page's, also when another page was open as it was made (`madeOn`).
+- «Hide from search engines», set while another page was open, was named as a change to the open page, and pressed on two pages in a row it was one undo step. It is named by its own page, and each page has a step of its own (`setPageNoindex`).
+- The user guides, ARCHITECTURE and the comparison maps follow it.
+
+The independent review before the commit found these:
+
+- A press on a change to a page's settings, to the theme or on «Before these changes» could open another page, and with «This page only» on, the row pressed then left the list. The open page stays open (`goSteps`).
+- The keyboard's focus was lost where the row it stood on left the list. It goes to the row the site stands on.
+- The list scrolled back to that row when a saved point got another name. It stands still.
+- No test held that «Hide from search engines» names its page. One does, on the real state (`step-jump.test.mjs`).
+
 ### 0.7.43.2.7 - The text strip: the tools of a text in one row over the canvas, with «Insert» - 2 January 2027
 
 - The tools of a text stood in a box over it. They stand in one strip over the canvas while a text is written, and its arrow folds it to a tab under the top bar (`TextStrip.svelte`, `TextTools.svelte`).

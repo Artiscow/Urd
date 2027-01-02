@@ -42,7 +42,7 @@ test('stepsForPart: a page\'s steps are those made on it, the site\'s are the si
     { key: 'nav', at: 450, pageId: 'home', typed: false },
     { key: 'move-block', at: 400, pageId: 'home', typed: false },
     { key: 'page-meta:title', at: 350, pageId: 'home', pages: ['about'], typed: false },
-    { key: 'edit:page-noindex', at: 320, pageId: 'home', typed: false },
+    { key: 'edit:page-noindex:about', at: 320, pageId: 'home', typed: false },
     { key: 'edit:collection:news:e-1:title', at: 310, pageId: 'home', typed: false },
     { key: 'collections', at: 300, pageId: 'home', typed: false },
     { key: 'add-block', at: 100, pageId: 'home', typed: false },

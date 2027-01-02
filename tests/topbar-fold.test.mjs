@@ -76,6 +76,9 @@ test('in the latest changes only the rows scroll, a long name wraps, and the one
   const fade = src('lib/kit/ScrollArea').match(/--urd-fade: (\d+px)/)[1];
   assert.match(list, new RegExp(`\\.steps-list > :global\\(\\*\\) \\{\\s*scroll-margin-block-end: ${fade};`), 'as far up as the fade is high');
   assert.match(list, /ta\(ed\.dirty \? 'history\.noneKept' : 'history\.none'\)/, 'drafts without a step kept are not «No changes yet»');
+  assert.match(list, /\{#if changes\.length\}<SwitchRow label=\{ta\('history\.thisPage'\)\} [^\n]*\{\/if\}\s*\{#if rows\.length\}\s*<div class="steps-rows">/, '«This page only» stands still over the rows, and only where there are changes');
+  assert.match(list, /class="steps-hidden"[^>]* aria-current=\{row\.now \? 'step' : undefined\} tabindex="-1"/, 'the row of hidden changes the site stands on says so, and can take the focus a button leaves');
+  assert.match(readFileSync(new URL('../editor/src/state/shell.svelte.js', import.meta.url), 'utf-8'), /keepChoice\(PAGE_CHANGES_KEY, on \? 'on' : 'off', 'off'\);/, 'kept as it was left');
   assert.match(src('shell/MoreRows'), /:has\(> \.sheet-steps\)\) \{\s*display: flex;\s*flex-direction: column;/, 'in the sheet and the pop-up too');
   assert.match(src('lib/kit/MenuDivider'), /\.menu-divider \{\s*flex: none;/, 'the line keeps its height where the rows give way');
 });

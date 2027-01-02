@@ -12,6 +12,7 @@ globalThis.window = globalThis;
 globalThis.innerWidth = 1440;
 globalThis.innerHeight = 900;
 globalThis.addEventListener ??= () => {};
+globalThis.requestAnimationFrame ??= (run) => setTimeout(run, 0);
 globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
 globalThis.location = { search: '', hash: '', pathname: '/admin/', origin: 'http://localhost', href: 'http://localhost/admin/' };
 globalThis.history = { state: null, pushState() {}, replaceState() {} };
@@ -33,7 +34,7 @@ await import('../editor/src/App.svelte');
 const { siteState } = await import('../editor/src/state/site.svelte.js');
 const { pageState } = await import('../editor/src/state/page.svelte.js');
 const { historyState } = await import('../editor/src/state/history.svelte.js');
-const { stepHome } = await import('../editor/src/lib/history-model.js');
+const { madeOn, stepHome } = await import('../editor/src/lib/history-model.js');
 const { shellState } = await import('../editor/src/state/shell.svelte.js');
 const { createDraftStore, flushDrafts } = await import('../editor/src/lib/draftStore.js');
 
@@ -294,4 +295,36 @@ test('a jump to a change of a page\'s settings opens no other page for it', () =
   const step = (key) => ({ key, pageId: 'hjem' });
   assert.deepEqual(['page-meta:kaker:title', 'theme', 'phone-order'].map((key) => stepHome(step(key))), [null, null, 'hjem']);
   assert.equal(stepHome(undefined), null);
+});
+
+test('a press on a change that stands on no page, and on the row under them all, leaves the open page open', async () => {
+  for (const key of ['page-meta:hjem:searchTitle', 'edit:page-noindex:hjem', 'theme']) {
+    await start();
+    historyState.pushHistory(key);
+    pageState.store.data.meta = { searchTitle: 'Kaker i byen' };
+    pageState.store.save();
+    await pageState.selectPage('kaker');
+    change('v3');
+    await pageState.selectPage('hjem');
+    await historyState.goSteps('back', 1);
+    await settle();
+    assert.deepEqual([pageState.pageId, drafts()], ['hjem', { hjem: 'hjem v2', kaker: 'kaker v2', butikk: null }], key);
+    assert.equal(pageState.store.data.meta.searchTitle, 'Kaker i byen', 'the change pressed stands');
+    await historyState.goSteps('back', historyState.steps.undo.length);
+    await settle();
+    assert.deepEqual([pageState.pageId, pageState.store.data.title, drafts().kaker], ['hjem', 'v0', null], 'the first change was made on Kaker');
+    await historyState.goSteps('forward', historyState.steps.redo.length);
+    await settle();
+    assert.deepEqual(drafts(), { hjem: 'hjem v2', kaker: 'kaker v3', butikk: null }, 'and all of it comes back');
+  }
+});
+
+test('«Hide from search engines» is a step of the page it is set on, one for each page', async () => {
+  await start();
+  const made = historyState.steps.undo.length;
+  siteState.setPageNoindex(true, 'kaker');
+  siteState.setPageNoindex(true, 'butikk');
+  const [second, first] = historyState.steps.undo;
+  assert.equal(historyState.steps.undo.length, made + 2);
+  assert.deepEqual([first, second].map((step) => ['hjem', 'kaker', 'butikk'].filter((id) => madeOn(step, id))), [['kaker'], ['butikk']]);
 });

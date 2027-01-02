@@ -1,24 +1,28 @@
 <script>
-  /* The latest changes, newest first, each row a jump to it, the last publish a line and the saved points rows among them, and the buttons at the foot. */
+  /* The latest changes, newest first, each row a jump to it, the last publish a line and the saved points rows among them, and what stands over and under them. */
   import { getContext, onDestroy, tick } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { ICONS } from '../lib/icons.js';
   import { pressThenHome } from '../lib/focus-home.js';
   import { whenDone } from '../lib/time-ago.js';
   import { stepWords } from '../lib/step-words.js';
-  import { stepRows } from '../lib/history-model.js';
+  import { rowsOnPage, stepRows } from '../lib/history-model.js';
   import { rowsWithPoints, POINT_LIMIT } from '../lib/saved-points.js';
   import Button from '../lib/kit/Button.svelte';
   import MenuDivider from '../lib/kit/MenuDivider.svelte';
   import MenuRow from '../lib/kit/MenuRow.svelte';
   import ScrollArea from '../lib/kit/ScrollArea.svelte';
+  import SwitchRow from '../lib/kit/SwitchRow.svelte';
   import PointName from './PointName.svelte';
   import PointRow from './PointRow.svelte';
 
   const ed = getContext('urd-editor');
   const steps = $derived(ed.steps);
   const changes = $derived(stepRows(steps));
-  const rows = $derived(rowsWithPoints(changes, ed.savedPoints, [...[...steps.undo].reverse(), ...steps.redo].map((step) => step.made)));
+  const all = $derived(rowsWithPoints(changes, ed.savedPoints, [...[...steps.undo].reverse(), ...steps.redo].map((step) => step.made)));
+  const rows = $derived(ed.pageChangesOnly ? rowsOnPage(all, ed.pageId) : all);
+  /** The changes elsewhere, counted: «2 hidden changes». */
+  const hiddenWords = ({ hidden, undone }) => ta(`history.hidden${undone ? 'Undone' : ''}${hidden === 1 ? '.one' : ''}`, { n: String(hidden) });
   // Another tab may have kept or deleted some.
   void ed.loadPoints();
   const TIPS = { back: 'tip.stepBack', forward: 'tip.stepForward' };
@@ -44,8 +48,18 @@
   let list = $state(null);
   const nowRow = () => list?.querySelector('[aria-current]');
   $effect(() => {
-    void steps;
+    void [steps, ed.pageChangesOnly, ed.pageId];
     keepInSight();
+  });
+  /** The focus goes to that row where the one it stood on leaves the list. */
+  let focused = false;
+  $effect.pre(() => {
+    void rows;
+    focused = Boolean(list?.contains(document.activeElement));
+  });
+  $effect(() => {
+    void rows;
+    if (focused && document.activeElement === document.body) nowRow()?.focus();
   });
   const keepInSight = () => nowRow()?.scrollIntoView({ block: 'nearest' });
 
@@ -90,6 +104,7 @@
 </script>
 
 {#if !changes.length}<p class="steps-none">{ta(ed.dirty ? 'history.noneKept' : 'history.none')}</p>{/if}
+{#if changes.length}<SwitchRow label={ta('history.thisPage')} checked={ed.pageChangesOnly} onchange={ed.setPageChangesOnly} />{/if}
 {#if rows.length}
   <div class="steps-rows"><ScrollArea bind:el={list}><div class="steps-list">
     {#each rows as row (row.id)}
@@ -97,11 +112,13 @@
       {#if row.published}<MenuDivider>{ta('save.publishedAt', { time: whenDone(row.published, adminLang()) })}</MenuDivider>{/if}
       {#if row.point}
         <div data-point={row.id}><PointRow point={row.point} end={when(row.point.at)} ondelete={deletePoint} /></div>
+      {:else if row.hidden}
+        <div class="steps-hidden" class:now={row.now} aria-current={row.now ? 'step' : undefined} tabindex="-1">{hiddenWords(row)}</div>
       {:else}
         <MenuRow icon={said ? said.icon : ICONS.restore} end={row.undone ? ta('history.undone') : row.step ? when(row.step.at) : ''} current={row.now ? 'step' : undefined} undone={row.undone}
           data-tip={row.now ? undefined : ta(row.step ? TIPS[row.way] : 'tip.stepStart')} onclick={() => press(row)}
           onpointerenter={(e) => light(e, row.step)} onpointerleave={(e) => light(e, null)}>
-          <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
+          <span class="step-words">{said ? said.text : ta('history.before')}{#if said?.page && !ed.pageChangesOnly}<span class="step-page">{` · ${said.page}`}</span>{/if}</span>
         </MenuRow>
       {/if}
     {/each}
@@ -157,6 +174,23 @@
   .step-page {
     font-weight: 400;
     color: var(--urd-color-quiet);
+  }
+
+  /* The changes elsewhere stand quietly in line with the words of the others, and on the chosen fill where the site stands on one of them */
+  .steps-hidden {
+    padding: 5px 8px 5px 32px;
+    font-size: var(--urd-text-small);
+    line-height: 1.3;
+    letter-spacing: var(--urd-small-track);
+    word-spacing: var(--urd-small-word);
+    color: var(--urd-color-quiet);
+    border-radius: var(--urd-radius-control);
+  }
+
+  .steps-hidden.now {
+    --urd-color-quiet: var(--urd-color-quiet-chosen);
+    font-weight: 700;
+    background: var(--urd-color-chosen);
   }
 
   .steps-none {

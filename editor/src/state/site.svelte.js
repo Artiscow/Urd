@@ -361,7 +361,7 @@ function renamePage(entry, rawTitle) {
 function setPageNoindex(checked, id = pageState.pageId) {
   const entry = siteDraft.pages.find((p) => p.id === id);
   if (!entry) return;
-  siteMutate('edit:page-noindex', () => {
+  siteMutate(`edit:page-noindex:${id}`, () => {
     if (checked) entry.noindex = true;
     else delete entry.noindex;
   });

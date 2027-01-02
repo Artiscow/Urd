@@ -1104,6 +1104,15 @@ function setTextTools(v) {
 
 const TEXT_TOOLS_OPTIONS = $derived([['strip', ta('opt.textTools.strip')], ['over', ta('opt.textTools.over')]]);
 
+/** «This page only» over the latest changes: off by default; kept per browser. */
+const PAGE_CHANGES_KEY = 'urd-changes-this-page';
+let pageChangesOnly = $state(localStorage.getItem(PAGE_CHANGES_KEY) === 'on');
+
+function setPageChangesOnly(on) {
+  pageChangesOnly = on;
+  keepChoice(PAGE_CHANGES_KEY, on ? 'on' : 'off', 'off');
+}
+
 /** «The text editor»: the strip solid by default, or see-through with the page blurred under it; kept per browser. */
 const TEXT_EDITOR_KEY = 'urd-text-editor';
 let textEditor = $state(localStorage.getItem(TEXT_EDITOR_KEY) === 'see' ? 'see' : 'solid');
@@ -1751,6 +1760,8 @@ export const shellState = {
   get textTools() { return textTools; },
   setTextTools,
   get TEXT_TOOLS_OPTIONS() { return TEXT_TOOLS_OPTIONS; },
+  get pageChangesOnly() { return pageChangesOnly; },
+  setPageChangesOnly,
   get textEditor() { return textEditor; },
   setTextEditor,
   get TEXT_EDITOR_OPTIONS() { return TEXT_EDITOR_OPTIONS; },

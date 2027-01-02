@@ -75,6 +75,7 @@ test('the words of each kind of change, in English', async () => {
     ['Added the page Nytt', { key: 'pages' }, (s) => { s.site.pages.push({ id: 'nytt', title: 'Nytt' }); }],
     ['Renamed the page Boller', { key: 'pages' }, (s) => { s.site.pages[1].title = 'Boller'; }],
     ['Deleted the page Kaker', { key: 'pages' }, (s) => { s.site.pages.pop(); }],
+    ['Hide from search engines of Kaker', { key: 'edit:page-noindex:kaker', setting: 'Hide from search engines' }],
     ['Search title of Kaker', { key: 'page-meta:kaker:searchTitle', setting: 'Search title' }],
     ['Price of Sjokoladekake', { key: 'edit:collection:produkter:e-1:price', setting: 'Price' }, (s) => { entries(s)[0].price = 360; }],
     ['Added the entry Årsmøte', { key: 'collection:produkter:add-entry' }, (s) => { entries(s).push({ id: 'e-9', title: 'Årsmøte' }); }],

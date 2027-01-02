@@ -669,8 +669,8 @@ function takeIn(withIt, drafts, paths) {
   }
 }
 
-/** Puts a state back and ends on the page the step was made on; the other pages' drafts it wrote go where they are the pages as the site has them. */
-const restoreAt = (state, step, from) => restoreOn(state, stepPlace(step)?.pageId ?? stepHome(step), from);
+/** Puts a state back, the other pages' drafts too, and ends on the page the step was made on, or on `otherwise` where it stands on none. */
+const restoreAt = (state, step, from, otherwise = null) => restoreOn(state, stepPlace(step)?.pageId ?? stepHome(step) ?? otherwise, from);
 
 /** Puts a state back and ends on the page named; `keys` are the drafts of it that were begun as `from` tells, every one where none are given. */
 function restoreOn(state, endOn, from, keys = keysIn(JSON.parse(state))) {
@@ -893,7 +893,8 @@ function goSteps(way, count, { fromList = true } = {}) {
   const walk = walkSteps(steps, { state: snapshot(), view: currentView(), from: updaterState.began() }, readDraft, media.stringify);
   to.push(...walk.passed.map(withId));
   const shown = fromList ? history.at(-1) : steps.at(-1);
-  restoreAt(walk.state, shown, walk.from);
+  // A change that stands on no page, pressed in the list, leaves the open page open.
+  restoreAt(walk.state, shown, walk.from, fromList ? pageState.goingTo : null);
   if (!fromList) restoreView(walk.view);
   lastHistoryKey = null;
   stepsChanged(() => tellSteps(way, steps));
