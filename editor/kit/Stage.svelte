@@ -6,8 +6,9 @@
   import TextToolbar from '../src/lib/TextToolbar.svelte';
   import { SWATCHES, standIn } from './stand-in.svelte.js';
 
-  /** @type {{phone?: boolean, room?: number, over?: boolean, see?: boolean}} `room` is the free page over the words, in px, and `over` and `see` are the text tools' choices */
-  let { phone = false, room = 20, over = false, see = false } = $props();
+  /** @type {{phone?: boolean, room?: number, over?: boolean, see?: boolean, width?: number}} `room` is the free page over the words, in px, and `over` and `see` are the text tools' choices */
+  // `width` is how wide the strip stands, in px, 0 for the whole stage.
+  let { phone = false, room = 20, over = false, see = false, width = 0 } = $props();
   let stage = $state(null);
   let canvas = $state(null);
 
@@ -44,7 +45,7 @@
     </section>
   </div>
 </div>
-<TextStrip />
+<div class="strip-room" style:width={width ? `${width}px` : null}><TextStrip /></div>
 <TextToolbar />
 <CanvasBar />
 
@@ -55,6 +56,11 @@
     box-sizing: border-box;
     overflow: hidden;
     background: var(--urd-color-stage);
+  }
+
+  .strip-room {
+    position: absolute;
+    inset: 0 0 auto;
   }
 
   .stage-page {

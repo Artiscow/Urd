@@ -8,8 +8,11 @@
   import { ICONS } from '../icons.js';
   let { icon = '', note = '', keys = '', reason = '', end = undefined, chosen = false, danger = false, armed = false, expanded = undefined, stays = false, href = undefined, onclick = undefined, class: own = '', el = $bindable(null), children,
     /* In a list of changes: the one the site stands on, as an `aria-current` word, and one taken back. */
-    current = undefined, undone = false, ...rest } = $props();
+    current = undefined, undone = false,
+    /* Whether it keeps room at its left for a tick, as its menu does. */
+    ticks = undefined, ...rest } = $props();
   const menu = getContext('kit-menu');
+  const roomy = $derived(ticks ?? menu?.ticks);
 
   /** A press on a row of a menu closes the menu, unless the row `stays` or cannot be used. */
   function press(event) {
@@ -20,19 +23,19 @@
 </script>
 
 {#snippet inner()}
-  {#if menu?.ticks}<span class="tick-room">{#if chosen}{@html ICONS.check}{/if}</span>{/if}
+  {#if roomy}<span class="tick-room">{#if chosen}{@html ICONS.check}{/if}</span>{/if}
   {@html icon}
   <span class="line">
     <span class="words">{@render children?.()}{#if note}<span class="note">{note}</span>{/if}{#if reason}<span class="note reason">{reason}</span>{/if}</span>
     {#if keys}<kbd class="end keys">{spacedKeys(keys)}</kbd>{:else if typeof end === 'function'}<span class="end">{@render end()}</span>{:else if end}<span class="end">{end}</span>{/if}
   </span>
-  {#if chosen && !menu?.ticks}{@html ICONS.check}{/if}
+  {#if chosen && !roomy}{@html ICONS.check}{/if}
 {/snippet}
 
 {#if href}
   <a {href} target="_blank" rel="noopener" bind:this={el} class="kit menu-line {own}" onclick={press} {...rest}>{@render inner()}</a>
 {:else}
-  <button type="button" bind:this={el} class="kit menu-line {own}" class:chosen class:ticked={chosen && menu?.ticks} class:current class:undone class:danger class:armed aria-current={current ?? (chosen ? 'true' : undefined)} aria-expanded={expanded} aria-disabled={reason ? 'true' : undefined} onclick={press} {...rest}>{@render inner()}</button>
+  <button type="button" bind:this={el} class="kit menu-line {own}" class:chosen class:ticked={chosen && roomy} class:current class:undone class:danger class:armed aria-current={current ?? (chosen ? 'true' : undefined)} aria-expanded={expanded} aria-disabled={reason ? 'true' : undefined} onclick={press} {...rest}>{@render inner()}</button>
 {/if}
 
 <style>

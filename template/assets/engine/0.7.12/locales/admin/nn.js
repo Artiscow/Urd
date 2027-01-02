@@ -914,6 +914,7 @@ export default {
     'tt.lineHeight': 'Linjeavstand',
     'tt.looks': 'Utsjånader',
     'tt.mixed': 'Ulike',
+    'tt.more': 'Fleire tekstverktøy',
     'tt.ol': 'Nummerert liste',
     'tt.outdent': 'Mindre innrykk',
     'tt.paragraph': 'Avsnitt',

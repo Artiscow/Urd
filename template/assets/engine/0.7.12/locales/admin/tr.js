@@ -3631,6 +3631,7 @@ export default {
     'tt.link': 'Bağlantı (Ctrl+K)',
     'tt.looks': 'Görünümler',
     'tt.mixed': 'Farklı',
+    'tt.more': 'Diğer metin araçları',
     'tt.ol': 'Numaralı liste',
     'tt.outdent': 'Girintiyi azalt',
     'tt.paragraph': 'Paragraf',

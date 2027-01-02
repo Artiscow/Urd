@@ -29,7 +29,7 @@ The source marks, the ID scheme and the status words are explained in [README.md
 - **AI writing** (write, shorten, change tone) is in nearly every hosted editor; see [16. AI and agents](#16-ai-and-agents).
 
 **Urd today.**
-- **Click and write on the canvas.** The text tools stand in one strip over the canvas while a text is written, or in a box of two rows over the text, as chosen in Urd settings (0.7.43.2.7; code: `editor/src/lib/TextTools.svelte`, `TextStrip.svelte`, `preview-edit.js`). They offer:
+- **Click and write on the canvas.** The text tools stand in one strip over the canvas while a text is written, or in a box of two rows over the text, as chosen in Urd settings; where the strip has little room its least used tools stand in its «⋯» menu (0.7.43.2.7, 0.7.43.2.9; code: `editor/src/lib/TextTools.svelte`, `TextStrip.svelte`, `preview-edit.js`). They offer:
   - paragraph and headings H1 to H6
   - bold, italic, underline, strikethrough, subscript and superscript
   - theme colours and a custom colour with a pipette, plus highlight
@@ -2299,7 +2299,7 @@ Note: the enumeration's last AI row («AI image tasks in the editor») points ba
 
 | Function | Builders | How it works | Urd | Where |
 |---|---|---|---|---|
-| Inline on-canvas text editing | EL, SH, WP, DV | Click to type; contextual toolbar | Has: click-and-write with the text tools in a strip over the canvas or in a box over the text (0.7.43.2.7), the caret where the first click lands on a block not yet selected (Delivered 0.7.0.90) | - |
+| Inline on-canvas text editing | EL, SH, WP, DV | Click to type; contextual toolbar | Has: click-and-write with the text tools in a strip over the canvas or in a box over the text (0.7.43.2.7, 0.7.43.2.9), the caret where the first click lands on a block not yet selected (Delivered 0.7.0.90) | - |
 | Bold, italic, underline | WS, WE, WH, SQ, WP | ⌘B / I / U | Has | - |
 | Heading or paragraph shortcuts | SQ, WP | ⌘⌥0-6; Shift+Alt+1-6 | Missing: the six levels are in the text tools (0.7.9.5), without shortcuts | v0.8 WR-1 (Paste and text input) |
 | Text alignment shortcuts | SQ | ⇧⌘L / E / R | Missing | v0.8 WR-1 (Paste and text input) |

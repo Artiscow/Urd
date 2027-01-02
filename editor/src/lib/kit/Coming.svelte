@@ -70,7 +70,6 @@
     min-width: 28px;
     height: 30px;
     min-height: 0;
-    margin: 0 3px;
   }
 
   .coming.bar.beside {

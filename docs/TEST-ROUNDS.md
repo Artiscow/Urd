@@ -2,6 +2,24 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.43.2.9): The text strip as the canvas narrows
+
+Where the batch of 0.7.43.2.7 says that the strip stands in two rows, look for «⋯» near the strip's end.
+
+In the admin, in the Desktop view:
+
+- [ ] Click in a text with the window 1,320 px wide and no panel open: «Line», «Spacing», «Insert» and «Writing mode» stand in words
+- [ ] Make the window narrower, or open Pages beside the page: the four turn to marks one at a time, then the level's and the font's names get shorter, and then «⋯» comes, with «Quote» and «Clear formatting» in it. Nothing is cut or lies over anything
+- [ ] Mark a few words and press «Strikethrough» in «⋯»: the words are struck out. Open «⋯» again: the row has its tick
+- [ ] In «⋯», open «Letter spacing», type 2 and press Enter: the letters stand further apart. Try «Highlight», «Alignment» and «Insert» from «⋯» where they stand there
+- [ ] Open «⋯» with the keys and walk it with the arrow keys: the right arrow opens the menu beside a row, and the left arrow or Escape closes that one alone. From the colours of «Highlight» it is Escape that goes back
+- [ ] In «⋯», open «Insert» and then «Special characters»: the three stand beside each other, and none covers another where the window has room
+- [ ] Open «⋯» and make the window wide: the menu closes, and the text can be written on
+
+On a tablet:
+
+- [ ] Click in a text with the tablet upright and on its side: the strip stands in one row, and every menu in «⋯» opens inside the screen
+
 ### Test batch (0.7.43.1.27): «This page only» over the latest changes
 
 - [ ] Open the list beside undo and redo before anything is changed: there is no switch. Make a change: «This page only» stands over the list

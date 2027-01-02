@@ -3631,6 +3631,7 @@ export default {
     'tt.link': 'Link (Ctrl+K)',
     'tt.looks': 'Looks',
     'tt.mixed': 'Mixed',
+    'tt.more': 'More text tools',
     'tt.ol': 'Numbered list',
     'tt.outdent': 'Decrease indent',
     'tt.paragraph': 'Paragraph',

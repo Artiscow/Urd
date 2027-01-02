@@ -52,6 +52,10 @@
   {@render scene('Its levels open', 480, 'text', { open: 'level' }, 'stage')}
   {@render scene('Its fonts open', 400, 'text', { open: 'font' }, 'stage')}
   {@render scene('«Insert» open', 340, 'text', { open: 'insert' }, 'stage')}
+  {@render scene('Every tool a mark', 200, 'text', { width: '1000' }, 'stage')}
+  {@render scene('The names cut', 200, 'text', { width: '940' }, 'stage')}
+  {@render scene('With «⋯»', 200, 'text', { width: '720' }, 'stage')}
+  {@render scene('At its narrowest, with «⋯» open', 540, 'text', { width: '440', open: 'more' }, 'stage')}
   {@render scene('Folded', 200, 'text', { open: 'fold' }, 'stage')}
 </Piece>
 

@@ -7,18 +7,40 @@ import { readFileSync } from 'node:fs';
 import { ENGINE_DIR } from './_engine.mjs';
 import { findBrowser, openPage } from './_browser.mjs';
 
-const { LAST_STEP, wordsAt, boxWords, nameSize, standClear, faceName } = await import('../editor/src/lib/text-strip.js');
+const { LAST_STEP, wordsAt, inMore, boxWords, nameSize, standClear, faceName } = await import('../editor/src/lib/text-strip.js');
 
-test('as the strip narrows the words turn to marks one at a time, before the tools stand in two rows', () => {
-  const words = (step) => Object.entries(wordsAt(step)).filter(([name, on]) => on && !['rows', 'wraps'].includes(name)).map(([name]) => name);
+test('as the strip narrows the words turn to marks one at a time, then the names are cut, and only then do tools go into «⋯»', () => {
+  const words = (step) => ['line', 'spacing', 'insert', 'writing'].filter((name) => wordsAt(step)[name]);
   assert.deepEqual([0, 1, 2, 3, 4].map(words), [['line', 'spacing', 'insert', 'writing'], ['spacing', 'insert', 'writing'], ['insert', 'writing'], ['writing'], []]);
-  for (let step = 0; step <= 4; step += 1) assert.equal(wordsAt(step).rows, false, `step ${step} is one row`);
-  assert.deepEqual(wordsAt(5), { line: true, spacing: true, insert: true, writing: false, rows: true, wraps: false });
+  assert.deepEqual([3, 4, 5].map((step) => wordsAt(step).cut), [false, false, true]);
+  for (let step = 0; step <= 5; step += 1) assert.deepEqual(wordsAt(step).away, [], `every tool stands on the strip at step ${step}`);
+  for (let step = 0; step < LAST_STEP; step += 1) assert.equal(wordsAt(step).rows, false, `step ${step} is one row`);
   assert.equal(wordsAt(LAST_STEP).wraps, true, 'the last step fits any width');
+});
+
+test('clear formatting and the quote go into «⋯» together, and the next tools one at a time, the least used first', () => {
+  const went = [];
+  for (let step = 6; step < LAST_STEP; step += 1) went.push(wordsAt(step).away.slice(wordsAt(step - 1).away.length));
+  assert.deepEqual(went, [['clear', 'quote'], ['indents'], ['scripts'], ['strike'], ['spacing'], ['line'], ['insert'], ['highlight'], ['numbers'], ['align'], ['bullets'], ['font']]);
+  assert.deepEqual(inMore(8), ['scripts', 'indents', 'quote', 'clear'], 'the likeliest stands first in the menu');
+  assert.deepEqual(inMore(5), []);
+  assert.deepEqual(inMore(LAST_STEP), inMore(LAST_STEP - 1));
+});
+
+test('each tool that goes into «⋯» is hidden on the strip and has its row in the menu', () => {
+  const source = readFileSync(new URL('../editor/src/lib/TextTools.svelte', import.meta.url), 'utf8');
+  const rows = source.slice(source.indexOf('{#snippet moreRow(tool)}'), source.indexOf('{#snippet arrowRight()}'));
+  const toggles = source.match(/const TOGGLES = \{(.*)\};/)[1];
+  for (const tool of inMore(LAST_STEP)) {
+    assert.ok(rows.includes(`tool === '${tool}'`) || toggles.includes(`${tool}: `), `${tool} has a row`);
+    if (!['bullets', 'numbers'].includes(tool)) assert.ok(source.includes(`away('${tool}')}`), `${tool} is hidden on the strip`);
+  }
+  assert.match(source, /\{#each LISTS as [^}]*\}<BarTool [^/]*hidden=\{away\(icon\)\}/, 'the two lists go by their icons\' names');
 });
 
 test('the box over the text stands in two rows, and runs on from line to line in a narrow place', () => {
   assert.equal(boxWords(900).rows, true);
+  assert.deepEqual(boxWords(374).away, [], 'the box holds every tool');
   assert.equal(boxWords(900).wraps, false);
   assert.equal(boxWords(374).wraps, true);
 });

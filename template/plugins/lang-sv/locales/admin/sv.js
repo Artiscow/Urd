@@ -1092,6 +1092,7 @@ export default {
     'tt.lineHeight': 'Radavstånd',
     'tt.looks': 'Utseenden',
     'tt.mixed': 'Olika',
+    'tt.more': 'Fler textverktyg',
     'tt.ol': 'Numrerad lista',
     'tt.outdent': 'Mindre indrag',
     'tt.paragraph': 'Stycke',

@@ -3632,6 +3632,7 @@ export default {
     'tt.link': 'Lenke (Ctrl+K)',
     'tt.looks': 'Utseender',
     'tt.mixed': 'Ulike',
+    'tt.more': 'Flere tekstverktøy',
     'tt.ol': 'Nummerert liste',
     'tt.outdent': 'Mindre innrykk',
     'tt.paragraph': 'Avsnitt',

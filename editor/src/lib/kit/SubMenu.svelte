@@ -1,12 +1,15 @@
 <script>
   /* A row of a menu that opens another menu beside it: on a press, on the mouse's rest, or on the arrow to the right, and the arrow to the left goes back. */
-  import { tick } from 'svelte';
+  import { getContext, setContext, tick } from 'svelte';
   import { ICONS } from '../icons.js';
   import { enterMenu, walkMenu } from '../menu-walk.js';
   import { goesIn } from '../pop-rules.js';
   import MenuRow from './MenuRow.svelte';
   import PopUp from './PopUp.svelte';
-  let { icon = '', label, children, width = 210 } = $props();
+  // With `ticks` its own rows keep room for one, whatever the menu it stands in does.
+  let { icon = '', label, children, width = 210, ticks = undefined } = $props();
+  const around = getContext('kit-menu');
+  setContext('kit-menu', { close: () => around?.close(), get ticks() { return ticks ?? around?.ticks; } });
   let pop = $state(null);
   let owner = $state(null);
   let list = $state(null);
@@ -57,7 +60,7 @@
 
 <PopUp beside {width} bind:open bind:this={pop}>
   {#snippet trigger(held)}
-    <MenuRow {icon} stays end={arrow} bind:el={owner} onkeydown={onKey} onpointerenter={(e) => rest(e, true)} onpointerleave={(e) => rest(e, false)} {...held}
+    <MenuRow {icon} stays ticks={around?.ticks} end={arrow} bind:el={owner} onkeydown={onKey} onpointerenter={(e) => rest(e, true)} onpointerleave={(e) => rest(e, false)} {...held}
       onclick={press}>{label}</MenuRow>
   {/snippet}
   <!-- svelte-ignore a11y_no_static_element_interactions -->

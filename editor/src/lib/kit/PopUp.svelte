@@ -1,7 +1,7 @@
 <script>
   /* What opens at a control: the frame, the place and the ways to close that a menu, a dropdown's list and a picker share. */
   // `trigger` draws the control and spreads `press` on its button. With a `width` the pop-up keeps inside the pane the control stands in.
-  import { flushSync, tick, untrack } from 'svelte';
+  import { flushSync, getContext, setContext, tick, untrack } from 'svelte';
   import { createAttachmentKey } from 'svelte/attachments';
   import { lingering, menuMotion } from '../motion.svelte.js';
   import { nativeAnchoring, anchorName, namePane } from '$engine/anchored.js';
@@ -23,6 +23,10 @@
   const native = nativeAnchoring();
   const anchor = anchorName('urd-pop');
   const popId = anchor.slice(2);
+  /** The pop-up its control is in, which one `beside` it stands at; each has a name of its own, since a menu can open from a menu beside another. */
+  const around = getContext('kit-pop');
+  const card = `${anchor}-card`;
+  setContext('kit-pop', card);
   const PANES = '.panel-body, .block-menu-body';
   let at = $state(null);
   let el = $state(null);
@@ -176,7 +180,7 @@
 {#if native}
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
   <div class="pop anchored {own}" class:fades class:bar class:sized={width} class:end class:beside class:grows class:over-page={overPage} id={popId} popover="auto" data-tip="" bind:this={el}
-    style="{sizes}position-anchor: {anchor}{beside ? '' : '; anchor-name: --urd-pop-card'}" onbeforetoggle={beforeToggle} ontoggle={(event) => { if (event.target === el) (event.newState === 'open' ? begin : shut)(); }} onclick={keepClick} {...rest}>
+    style="{sizes}position-anchor: {anchor}; anchor-name: {card}{beside && around ? `; --pop-beside: ${around}` : ''}" onbeforetoggle={beforeToggle} ontoggle={(event) => { if (event.target === el) (event.newState === 'open' ? begin : shut)(); }} onclick={keepClick} {...rest}>
     {#if drawn.shown}{@render children()}{/if}
   </div>
 {:else if open}
@@ -305,7 +309,7 @@
     /* Its first row is level with the row that opens it, the frame's edge and padding standing above */
     .anchored.sized.beside {
       top: anchor(top);
-      left: anchor(--urd-pop-card right);
+      left: anchor(var(--pop-beside, --urd-pop-card) right);
       margin: -7px 0 0 4px;
     }
 

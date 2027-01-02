@@ -41,7 +41,7 @@ const SCENES = {
   text: async ({ words }) => {
     textBarState.onTextState({ blockId: 'heading', rect: words, state: { level: 'h1', quote: false, marks: { bold: true, justifyLeft: true }, size: 34, font: '', colour: '', highlight: '', spacing: { line: 1.12, ownLine: '', tracking: 0, ownTracking: null }, looks: LOOKS, linkable: true }, caret: words });
     await tick();
-    const open = { level: 'tt.level', font: 'tt.font', spacing: 'tt.letterSpacing', insert: 'tt.insert', fold: 'tt.fold' }[asked.get('open')];
+    const open = { level: 'tt.level', font: 'tt.font', spacing: 'tt.letterSpacing', insert: 'tt.insert', more: 'tt.more', fold: 'tt.fold' }[asked.get('open')];
     if (open) document.querySelector(`.text-strip button[aria-label^="${ta(open)}"]`).click();
   },
   bars: async ({ section, button }) => {
@@ -59,7 +59,7 @@ const SCENES = {
 drawLook(document.documentElement, tokens, { density: look.density, smallTabs: look.tabs, touch: matchMedia('(pointer: coarse)').matches });
 initAdminLocale('en-GB').then(async () => {
   installTips(document);
-  mount(Stage, { target: document.getElementById('urd-scene'), props: { phone, room: phone ? 20 : 110, over: asked.has('over'), see: asked.has('see') } });
+  mount(Stage, { target: document.getElementById('urd-scene'), props: { phone, room: phone ? 20 : 110, over: asked.has('over'), see: asked.has('see'), width: Number(asked.get('width')) } });
   flushSync();
   /** The marked parts of the canvas, each by its box in the canvas's own px. */
   const canvas = document.querySelector('[data-canvas]').getBoundingClientRect();

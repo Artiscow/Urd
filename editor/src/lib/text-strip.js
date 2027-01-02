@@ -1,26 +1,34 @@
 /** The text strip's reckoning: which of its tools stand in words, how large a level's name is drawn in its menu, and how the page stands clear of the strip. */
 
-/** The strip's steps from wide to narrow: one more of the worded tools as its mark at each, then two rows, and last the marks alone from line to line. */
-export const LAST_STEP = 6;
-const ROWS = 5;
+/** The tools that go into «⋯» as the strip narrows, the least used first, one at a time but for the first two, since «⋯» takes the room of one. */
+const AWAY = [['clear', 'quote'], ['indents'], ['scripts'], ['strike'], ['spacing'], ['line'], ['insert'], ['highlight'], ['numbers'], ['align'], ['bullets'], ['font']];
+
+/** The step the level's and the font's names are cut from, and the last, where the tools left run on from line to line. */
+const CUT = 5;
+export const LAST_STEP = CUT + AWAY.length + 1;
 
 /**
- * Which tools stand in words at a step: line height turns to its mark first, then letter spacing, «Insert» and «Writing mode».
+ * How the tools stand at a step: words turn to marks one tool at a time, then the level's and the font's names are `cut`, and then tools go `away`.
  * @param {number} step 0 for all in words
  */
 export const wordsAt = (step) => ({
-  line: step < 1 || step === ROWS,
-  spacing: step < 2 || step === ROWS,
-  insert: step < 3 || step === ROWS,
+  line: step < 1,
+  spacing: step < 2,
+  insert: step < 3,
   writing: step < 4,
-  rows: step >= ROWS,
+  cut: step >= CUT && step < LAST_STEP,
+  away: AWAY.slice(0, Math.max(0, step - CUT)).flat(),
+  rows: step === LAST_STEP,
   wraps: step === LAST_STEP,
 });
 
+/** The tools in «⋯» in the order they stand there, the likeliest first. */
+export const inMore = (step) => wordsAt(step).away.reverse();
+
 /** The narrowest place the box over the text stands in its two rows in, in px. */
 const BOX_ROOM = 600;
-/** Which tools stand in words in the box over the text: as in the strip's two rows, run on from line to line where its place is narrower. */
-export const boxWords = (room) => ({ ...wordsAt(ROWS), wraps: room < BOX_ROOM });
+/** How the tools stand in the box over the text: every one of them in two rows, run on from line to line where its place is narrower. */
+export const boxWords = (room) => ({ line: true, spacing: true, insert: true, writing: false, cut: false, away: [], rows: true, wraps: room < BOX_ROOM });
 
 /** The largest and the smallest a level's name is drawn in the menu, in px. */
 const NAME_MAX = 28;

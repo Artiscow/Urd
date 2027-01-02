@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { placePop } from '../editor/src/lib/menu-place.js';
-import { menuStep } from '../editor/src/lib/menu-walk.js';
+import { menuStep, rowsOf, walkMenu } from '../editor/src/lib/menu-walk.js';
 import { followPointer } from '../editor/src/lib/follow-pointer.js';
 import { closesPop, goesIn, keptFromLabel, markAt, tabStep } from '../editor/src/lib/pop-rules.js';
 import { ENGINE_DIR, engineImport } from './_engine.mjs';
@@ -309,8 +309,8 @@ test('a menu opens on the row in use, else the first, and shows the focus line o
   const heard = {};
   globalThis.addEventListener = (name, fn) => { heard[name] = fn; };
   const { enterMenu } = await import('../editor/src/lib/menu-walk.js?heard').finally(() => { globalThis.addEventListener = was; });
-  const list = {};
-  const row = (inUse) => ({ closest: () => list, hasAttribute: () => inUse, focus(how) { this.how = how; } });
+  const list = { closest: () => null };
+  const row = (inUse) => ({ closest: (what) => (what === '.pop' ? null : list), hasAttribute: () => inUse, focus(how) { this.how = how; } });
   const opened = (...rows) => {
     list.querySelectorAll = () => rows;
     enterMenu(list);
@@ -322,4 +322,23 @@ test('a menu opens on the row in use, else the first, and shows the focus line o
   heard.pointerdown();
   assert.deepEqual(opened(row(false), row(true)), [undefined, quiet]);
   assert.deepEqual(opened(row(false), row(false)), [quiet, undefined]);
+});
+
+test('the keys of a menu leave a picker that opened from one of its rows alone', () => {
+  const [own, picker] = [{}, {}];
+  const focused = [];
+  const list = { closest: () => own };
+  const row = (name, pop) => ({ closest: (what) => (what === '.pop' ? pop : list), matches: () => false, focus: () => focused.push(name) });
+  const [first, cell, last] = [row('first', own), row('cell', picker), row('last', own)];
+  list.querySelectorAll = () => [first, cell, last];
+  const press = (key, target) => {
+    let taken = false;
+    walkMenu({ key, target, currentTarget: list, preventDefault: () => { taken = true; } });
+    return taken;
+  };
+  assert.deepEqual(rowsOf(list), [first, last]);
+  assert.equal(press('ArrowDown', first), true);
+  assert.deepEqual(focused, ['last'], 'past the picker');
+  for (const key of ['ArrowDown', 'ArrowUp', 'Home', 'End']) assert.equal(press(key, cell), false, key);
+  assert.deepEqual(focused, ['last']);
 });

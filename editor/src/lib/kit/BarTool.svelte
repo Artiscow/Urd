@@ -1,6 +1,8 @@
 <script>
   /* A tool in a bar of tools: flat, drawn as its mark or its words, with a small arrow where it opens a menu, and on the chosen fill while it is on or open. */
-  // `words` stand in the mark's place or after it, bold unless `light`, a quiet `name` before them says what they set, and `cut` lets them end in an ellipsis.
+  // `words` stand in the mark's place or after it, bold unless `light`, a quiet `name` before them.
+
+  // `cut` lets them end in an ellipsis, down to a button `--bar-name-least` wide.
   import { ICONS } from '../icons.js';
   let { label, icon = '', words = '', name = '', arrow = false, light = false, cut = false, pressed = undefined, expanded = undefined, class: own = '', el = $bindable(null), children = undefined, ...rest } = $props();
   const said = $derived(words && words !== label ? `${label}: ${words}` : label);
@@ -48,7 +50,12 @@
     padding-right: 5px;
   }
 
+  .bar-tool.worded.arrowed:not(.cut) {
+    padding: 0 4px 0 6px;
+  }
+
   .bar-tool.worded.light {
+    gap: 3px;
     font-weight: 500;
   }
 
@@ -59,6 +66,11 @@
 
   .bar-tool.cut {
     flex: 0 1 auto;
+    min-width: var(--bar-name-least, 28px);
+  }
+
+  .bar-tool[hidden] {
+    display: none;
   }
 
   .cut .words {
@@ -100,6 +112,10 @@
     --urd-icon-line: 1.2;
     min-width: 44px;
     height: 44px;
+  }
+
+  :global([data-admin-touch='on']) .bar-tool.cut {
+    min-width: max(44px, var(--bar-name-least, 44px));
   }
 
   @media (prefers-reduced-motion: reduce) {

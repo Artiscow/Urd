@@ -1,7 +1,7 @@
 <script>
   /* The text tools, in the strip over the canvas and in the box over the text: each is sent to the preview as a command on the selection there. */
-  // `words` says which of them stand in words (text-strip.js wordsAt), and `mark` leaves «Writing mode» its mark alone.
-  import { getContext } from 'svelte';
+  // `words` says how they stand (text-strip.js wordsAt), `more` which stand in «⋯», and `mark` leaves «Writing mode» its mark alone.
+  import { getContext, tick } from 'svelte';
   import { ta, adminLang } from '$engine/i18n.js';
   import { fontChoices } from '$engine/fonts.js';
   import { SIZE_MIN, SIZE_MAX, LINE_HEIGHTS } from '$engine/text-typo.js';
@@ -21,7 +21,7 @@
   import { faceName, nameSize } from './text-strip.js';
   import { textBarState as bar } from '../state/text-bar.svelte.js';
 
-  let { words, mark = false } = $props();
+  let { words, more = [], mark = false } = $props();
   const ed = getContext('urd-editor');
 
   const LOOKS = 'v0.8';
@@ -33,6 +33,9 @@
   const SCRIPTS = [['subscript', 'tt.subscript', 'subscript'], ['superscript', 'tt.superscript', 'superscript']];
   const ALIGNS = [['justifyLeft', 'tt.alignLeft', 'textLeft'], ['justifyCenter', 'tt.alignCenter', 'textCentre'], ['justifyRight', 'tt.alignRight', 'textRight'], ['justifyFull', 'tt.alignJustify', 'textJustify']];
   const LISTS = [['insertUnorderedList', 'tt.ul', 'bullets'], ['insertOrderedList', 'tt.ol', 'numbers']];
+  /** The marks and the lists that go into «⋯», each a row that is pressed there as on the strip, and the group of tools that can go whole. */
+  const TOGGLES = { strike: MARKS[3], bullets: LISTS[0], numbers: LISTS[1] };
+  const LINES = ['align', 'bullets', 'numbers', 'indents', 'quote'];
   const decimal = new Intl.NumberFormat(adminLang(), { maximumFractionDigits: 2 });
 
   let recent = $state(readRecentGlyphs());
@@ -41,6 +44,7 @@
   let ownHighlight = $state('#ffe066');
 
   const sel = $derived(bar.selection);
+  const away = (tool) => words.away.includes(tool);
   const on = (cmd) => Boolean(sel?.marks?.[cmd]);
   const press = (cmd) => bar.run('mark', cmd, true);
   const aligned = $derived(ALIGNS.find(([cmd]) => on(cmd)) ?? ALIGNS[0]);
@@ -88,6 +92,15 @@
   /** Whether the focus stands in the tools, where a step by the keys leaves it; an arrow pressed with the mouse leaves it in the text. */
   let rowsEl = $state(null);
   const inTools = () => Boolean(rowsEl?.contains(document.activeElement));
+  /** The arrow to the right opens the picker beside its row and goes into it, as it does a menu's; Escape goes back. */
+  function intoPicker(event) {
+    if (event.key !== 'ArrowRight' || event.target !== event.currentTarget) return;
+    event.preventDefault();
+    const row = event.currentTarget;
+    if (row.getAttribute('aria-expanded') !== 'true') row.click();
+    tick().then(() => row.parentElement.querySelector(':scope > .pop button:not(:disabled, [tabindex="-1"])')?.focus());
+  }
+
   /** The focus back to the text, for the owner to go on typing. */
   const toText = () => bar.run('focus', null, true);
 </script>
@@ -98,7 +111,91 @@
   <div class="tt-glyphs">{#each list as g, i (`${g}-${i}`)}<Button kind="quiet" onclick={() => glyph(g)}>{g}</Button>{/each}</div>
 {/snippet}
 
-<div class="text-tools" class:rows={words.rows} class:wraps={words.wraps} bind:this={rowsEl}>
+{#snippet fontRows()}
+  <MenuRow chosen={!sel.font} end={themeFace} onclick={() => bar.run('font', '', true)}>{ta('tt.fromTheme')}</MenuRow>
+  <MenuDivider />
+  {#each faces as [stack, name, , face] (stack)}
+    <MenuRow chosen={stack === sel.font} end={face.sample} onclick={() => bar.run('font', stack, true)}><span style:font-family={face.sample ? undefined : face.font}>{name}</span></MenuRow>
+  {/each}
+{/snippet}
+
+{#snippet lineRows()}
+  <MenuRow chosen={!spacing.ownLine} onclick={() => bar.run('lineHeight', '', true)}>{ta('tt.fromTheme')}</MenuRow>
+  <MenuDivider />
+  {#each lines as [value] (value)}
+    <MenuRow chosen={value === spacing.ownLine} onclick={() => bar.run('lineHeight', value, true)}>{decimal.format(Number(value))}</MenuRow>
+  {/each}
+{/snippet}
+
+{#snippet tracking(named)}
+  <div class="tt-tracking">
+    {#if named}<span>{ta('tt.letterSpacing')}</span>{/if}
+    <NumberField wide={!named} min={-2} max={10} step={0.1} decimals={1} unit="px" empty={ta('tt.fromTheme')} value={spacing.ownTracking} label={ta('tt.letterSpacingTitle')}
+      onchange={(n) => bar.run('letterSpacing', n ?? '')} onenter={toText} />
+  </div>
+{/snippet}
+
+{#snippet scriptRows()}
+  {#each SCRIPTS as [cmd, key, icon] (cmd)}<MenuRow icon={adminIcon(icon)} chosen={on(cmd)} onclick={() => press(cmd)}>{ta(key)}</MenuRow>{/each}
+{/snippet}
+
+{#snippet alignRows()}
+  {#each ALIGNS as [cmd, key, icon] (cmd)}<MenuRow icon={adminIcon(icon)} chosen={cmd === aligned[0]} onclick={() => press(cmd)}>{ta(key)}</MenuRow>{/each}
+{/snippet}
+
+{#snippet indentRows()}
+  <MenuRow icon={adminIcon('outdent')} onclick={() => bar.run('indent', -1, true)}>{ta('tt.outdent')}</MenuRow>
+  <MenuRow icon={adminIcon('indent')} onclick={() => bar.run('indent', 1, true)}>{ta('tt.indent')}</MenuRow>
+{/snippet}
+
+{#snippet insertRows()}
+  <MenuRow icon={adminIcon('image')} style="min-width: 188px" onclick={() => fileEl.click()}>{ta('blocks.image')}</MenuRow>
+  <MenuRow icon={adminIcon('table')} onclick={() => bar.run('block', { kind: 'table' })}>{ta('blocks.table')}</MenuRow>
+  <Coming beside icon={adminIcon('footnote')} name={ta('tt.footnote')} version={LOOKS} />
+  <MenuRow icon={adminIcon('rule')} disabled={!sel.ruled} onclick={rule}>{ta('tt.rule')}</MenuRow>
+  <MenuDivider />
+  <SubMenu icon={adminIcon('characters')} label={ta('tt.characters')} width={316}>
+    <div class="tt-characters">
+      {#if recent.length}<SubHeading text={ta('common.recent')} />{@render glyphs(recent)}{/if}
+      {#each GLYPH_CATEGORIES as [name, list] (name)}<SubHeading text={ta(name)} />{@render glyphs(list.split(' '))}{/each}
+    </div>
+  </SubMenu>
+  <MenuDivider />
+  <MenuRow icon={adminIcon('plus')} onclick={() => bar.run('blockMenu', null, true)}>{ta('tt.aBlock')}</MenuRow>
+{/snippet}
+
+{#snippet highlight(trigger)}
+  <ColorPicker value={sel.highlight ?? ownHighlight} tokens={ed.themeSwatches()} label={ta('tt.highlight')} onchange={(v) => { ownHighlight = v; bar.run('highlight', v); }}
+    none={sel.highlight ? { label: ta('tt.hlNone'), pick: () => bar.run('highlight', '', true) } : undefined} {trigger} />
+{/snippet}
+
+{#snippet moreRow(tool)}
+  {#if tool === 'font'}<SubMenu icon={adminIcon('letter')} label={ta('tt.font')} width={250}>{@render fontRows()}</SubMenu>
+  {:else if tool === 'align'}<SubMenu icon={adminIcon(aligned[2])} label={ta('tt.align')}>{@render alignRows()}</SubMenu>
+  {:else if tool === 'highlight'}{@render highlight(highlightRow)}
+  {:else if tool === 'insert'}<SubMenu icon={adminIcon('insert')} label={ta('tt.insert')} width={224} ticks={false}>{@render insertRows()}</SubMenu>
+  {:else if tool === 'line'}<SubMenu icon={adminIcon('lineHeight')} label={ta('tt.lineHeight')} width={170}>{@render lineRows()}</SubMenu>
+  {:else if tool === 'spacing'}<SubMenu icon={adminIcon('letterSpacing')} label={ta('tt.letterSpacing')} width={170}>{@render tracking(false)}</SubMenu>
+  {:else if tool === 'scripts'}<SubMenu icon={adminIcon('superscript')} label={ta('tt.scripts')}>{@render scriptRows()}</SubMenu>
+  {:else if tool === 'indents'}<SubMenu icon={adminIcon('indent')} label={ta('tt.indents')} ticks={false}>{@render indentRows()}</SubMenu>
+  {:else if tool === 'quote'}<MenuRow icon={adminIcon('blockquote')} chosen={Boolean(sel.quote)} onclick={() => bar.run('quote', null, true)}>{ta('tt.quote')}</MenuRow>
+  {:else if tool === 'clear'}<MenuRow icon={adminIcon('clearFormat')} onclick={() => bar.run('clear', null, true)}>{ta('tt.clearFormat')}</MenuRow>
+  {:else}
+    {@const [cmd, key, icon] = TOGGLES[tool]}
+    <MenuRow icon={adminIcon(icon)} chosen={on(cmd)} onclick={() => press(cmd)}>{ta(key)}</MenuRow>
+  {/if}
+{/snippet}
+
+{#snippet arrowRight()}{@html adminIcon('chevronRight')}{/snippet}
+{#snippet highlightRow({ press: held })}
+  <MenuRow icon={adminIcon('highlighter')} stays end={arrowRight} {...held} onkeydown={intoPicker}
+    onclickcapture={(event) => event.currentTarget.focus({ focusVisible: false })} style="{held.style ?? ''}; --urd-icon-ink: {drawn(sel.highlight ?? ownHighlight)}">{ta('tt.highlight')}</MenuRow>
+{/snippet}
+{#snippet highlightTool({ press: held })}
+  <BarTool icon={adminIcon('highlighter')} label={ta('tt.highlight')} hidden={away('highlight')} {...held} style="{held.style ?? ''}; --urd-icon-ink: {drawn(sel.highlight ?? ownHighlight)}" />
+{/snippet}
+
+<div class="text-tools" class:cut={words.cut} class:rows={words.rows} class:wraps={words.wraps} bind:this={rowsEl}>
   <div class="tt-row">
     <Menu label={ta('tt.level')} width={0} ticks overPage>
       {#snippet trigger(held)}<BarTool arrow cut label={ta('tt.level')} words={levels.find(([id]) => id === sel.level)?.[1]} {...held} />{/snippet}
@@ -111,41 +208,29 @@
       <Coming name={ta('tt.styles')} version={LOOKS} />
     </Menu>
     <Menu label={ta('tt.font')} width={0} ticks overPage>
-      {#snippet trigger(held)}<BarTool arrow cut label={ta('tt.font')} words={faces.find(([stack]) => stack === sel.font)?.[1] ?? ta('tt.fromTheme')} {...held} />{/snippet}
-      <MenuRow chosen={!sel.font} end={themeFace} onclick={() => bar.run('font', '', true)}>{ta('tt.fromTheme')}</MenuRow>
-      <MenuDivider />
-      {#each faces as [stack, name, , face] (stack)}
-        <MenuRow chosen={stack === sel.font} end={face.sample} onclick={() => bar.run('font', stack, true)}><span style:font-family={face.sample ? undefined : face.font}>{name}</span></MenuRow>
-      {/each}
+      {#snippet trigger(held)}<BarTool arrow cut label={ta('tt.font')} words={faces.find(([stack]) => stack === sel.font)?.[1] ?? ta('tt.fromTheme')} hidden={away('font')} {...held} />{/snippet}
+      {@render fontRows()}
     </Menu>
     <NumberField flat min={SIZE_MIN} max={SIZE_MAX} unit="px" empty={ta('tt.mixed')} value={sel.size} label={ta('tt.size')}
       onchange={setSize} onstep={(n) => bar.run('sizeStep', n, !inTools())} onenter={toText} />
     <span class="tt-lead">
-      {@render sep()}
+      {#if !away('line')}{@render sep()}{/if}
       <Menu label={ta('tt.lineHeight')} width={0} ticks overPage>
-        {#snippet trigger(held)}<BarTool arrow label={ta('tt.lineHeight')} icon={words.line ? '' : adminIcon('lineHeight')} name={words.line ? ta('tt.line') : ''} words={words.line && spacing.line ? decimal.format(spacing.line) : ''} {...held} />{/snippet}
-        <MenuRow chosen={!spacing.ownLine} onclick={() => bar.run('lineHeight', '', true)}>{ta('tt.fromTheme')}</MenuRow>
-        <MenuDivider />
-        {#each lines as [value] (value)}
-          <MenuRow chosen={value === spacing.ownLine} onclick={() => bar.run('lineHeight', value, true)}>{decimal.format(Number(value))}</MenuRow>
-        {/each}
+        {#snippet trigger(held)}<BarTool arrow label={ta('tt.lineHeight')} icon={words.line ? '' : adminIcon('lineHeight')} name={words.line ? ta('tt.line') : ''} words={words.line && spacing.line ? decimal.format(spacing.line) : ''} hidden={away('line')} {...held} />{/snippet}
+        {@render lineRows()}
       </Menu>
     </span>
     <PopUp overPage>
-      {#snippet trigger(held)}<BarTool arrow label={ta('tt.letterSpacing')} icon={words.spacing ? '' : adminIcon('letterSpacing')} name={words.spacing ? ta('tt.spacingWord') : ''} words={words.spacing ? decimal.format(spacing.tracking) : ''} {...held} />{/snippet}
-      <div class="tt-tracking">
-        <span>{ta('tt.letterSpacing')}</span>
-        <NumberField min={-2} max={10} step={0.1} decimals={1} unit="px" empty={ta('tt.fromTheme')} value={spacing.ownTracking} label={ta('tt.letterSpacingTitle')}
-          onchange={(n) => bar.run('letterSpacing', n ?? '')} onenter={toText} />
-      </div>
+      {#snippet trigger(held)}<BarTool arrow label={ta('tt.letterSpacing')} icon={words.spacing ? '' : adminIcon('letterSpacing')} name={words.spacing ? ta('tt.spacingWord') : ''} words={words.spacing ? decimal.format(spacing.tracking) : ''} hidden={away('spacing')} {...held} />{/snippet}
+      {@render tracking(true)}
     </PopUp>
   </div>
   {#if !words.rows}{@render sep()}{/if}
   <div class="tt-row">
-    {#each MARKS as [cmd, key, icon] (cmd)}<BarTool icon={adminIcon(icon)} label={ta(key)} pressed={on(cmd)} onclick={() => press(cmd)} />{/each}
+    {#each MARKS as [cmd, key, icon] (cmd)}<BarTool icon={adminIcon(icon)} label={ta(key)} pressed={on(cmd)} hidden={icon === 'strike' && away('strike')} onclick={() => press(cmd)} />{/each}
     <Menu label={ta('tt.scripts')} width={0} ticks overPage>
-      {#snippet trigger(held)}<BarTool arrow icon={adminIcon(on('subscript') ? 'subscript' : 'superscript')} label={ta('tt.scripts')} pressed={on('subscript') || on('superscript')} {...held} />{/snippet}
-      {#each SCRIPTS as [cmd, key, icon] (cmd)}<MenuRow icon={adminIcon(icon)} chosen={on(cmd)} onclick={() => press(cmd)}>{ta(key)}</MenuRow>{/each}
+      {#snippet trigger(held)}<BarTool arrow icon={adminIcon(on('subscript') ? 'subscript' : 'superscript')} label={ta('tt.scripts')} pressed={on('subscript') || on('superscript')} hidden={away('scripts')} {...held} />{/snippet}
+      {@render scriptRows()}
     </Menu>
     <span class="tt-lead">
       {@render sep()}
@@ -153,45 +238,33 @@
         {#snippet trigger({ press: held })}<BarTool icon={adminIcon('textInk')} label={ta('tt.textColour')} {...held} style="{held.style ?? ''}; --urd-icon-ink: {drawn(sel.colour) ?? 'currentColor'}" />{/snippet}
       </ColorPicker>
     </span>
-    <ColorPicker value={sel.highlight ?? ownHighlight} tokens={ed.themeSwatches()} label={ta('tt.highlight')} onchange={(v) => { ownHighlight = v; bar.run('highlight', v); }}
-      none={sel.highlight ? { label: ta('tt.hlNone'), pick: () => bar.run('highlight', '', true) } : undefined}>
-      {#snippet trigger({ press: held })}<BarTool icon={adminIcon('highlighter')} label={ta('tt.highlight')} {...held} style="{held.style ?? ''}; --urd-icon-ink: {drawn(sel.highlight ?? ownHighlight)}" />{/snippet}
-    </ColorPicker>
+    {@render highlight(highlightTool)}
     <BarTool icon={adminIcon('link')} label={ta('tt.link')} disabled={!sel.linkable} onclick={() => bar.run('link')} />
     <span class="tt-lead">
-      {@render sep()}
+      {#if !LINES.every(away)}{@render sep()}{/if}
       <Menu label={ta('tt.align')} width={0} ticks overPage>
-        {#snippet trigger(held)}<BarTool arrow icon={adminIcon(aligned[2])} label={ta('tt.align')} {...held} />{/snippet}
-        {#each ALIGNS as [cmd, key, icon] (cmd)}<MenuRow icon={adminIcon(icon)} chosen={cmd === aligned[0]} onclick={() => press(cmd)}>{ta(key)}</MenuRow>{/each}
+        {#snippet trigger(held)}<BarTool arrow icon={adminIcon(aligned[2])} label={ta('tt.align')} hidden={away('align')} {...held} />{/snippet}
+        {@render alignRows()}
       </Menu>
     </span>
-    {#each LISTS as [cmd, key, icon] (cmd)}<BarTool icon={adminIcon(icon)} label={ta(key)} pressed={on(cmd)} onclick={() => press(cmd)} />{/each}
+    {#each LISTS as [cmd, key, icon] (cmd)}<BarTool icon={adminIcon(icon)} label={ta(key)} pressed={on(cmd)} hidden={away(icon)} onclick={() => press(cmd)} />{/each}
     <Menu label={ta('tt.indents')} width={0} overPage>
-      {#snippet trigger(held)}<BarTool arrow icon={adminIcon('indent')} label={ta('tt.indents')} {...held} />{/snippet}
-      <MenuRow icon={adminIcon('outdent')} onclick={() => bar.run('indent', -1, true)}>{ta('tt.outdent')}</MenuRow>
-      <MenuRow icon={adminIcon('indent')} onclick={() => bar.run('indent', 1, true)}>{ta('tt.indent')}</MenuRow>
+      {#snippet trigger(held)}<BarTool arrow icon={adminIcon('indent')} label={ta('tt.indents')} hidden={away('indents')} {...held} />{/snippet}
+      {@render indentRows()}
     </Menu>
-    <BarTool icon={adminIcon('blockquote')} label={ta('tt.quote')} pressed={Boolean(sel.quote)} onclick={() => bar.run('quote', null, true)} />
+    <BarTool icon={adminIcon('blockquote')} label={ta('tt.quote')} pressed={Boolean(sel.quote)} hidden={away('quote')} onclick={() => bar.run('quote', null, true)} />
     <span class="tt-lead">
       {@render sep()}
       <Menu label={ta('tt.insert')} width={0} overPage>
-        {#snippet trigger(held)}<BarTool arrow light icon={adminIcon('insert')} label={ta('tt.insert')} words={words.insert ? ta('tt.insert') : ''} {...held} />{/snippet}
-        <MenuRow icon={adminIcon('image')} style="min-width: 188px" onclick={() => fileEl.click()}>{ta('blocks.image')}</MenuRow>
-        <MenuRow icon={adminIcon('table')} onclick={() => bar.run('block', { kind: 'table' })}>{ta('blocks.table')}</MenuRow>
-        <Coming beside icon={adminIcon('footnote')} name={ta('tt.footnote')} version={LOOKS} />
-        <MenuRow icon={adminIcon('rule')} disabled={!sel.ruled} onclick={rule}>{ta('tt.rule')}</MenuRow>
-        <MenuDivider />
-        <SubMenu icon={adminIcon('characters')} label={ta('tt.characters')} width={316}>
-          <div class="tt-characters">
-            {#if recent.length}<SubHeading text={ta('common.recent')} />{@render glyphs(recent)}{/if}
-            {#each GLYPH_CATEGORIES as [name, list] (name)}<SubHeading text={ta(name)} />{@render glyphs(list.split(' '))}{/each}
-          </div>
-        </SubMenu>
-        <MenuDivider />
-        <MenuRow icon={adminIcon('plus')} onclick={() => bar.run('blockMenu', null, true)}>{ta('tt.aBlock')}</MenuRow>
+        {#snippet trigger(held)}<BarTool arrow light icon={adminIcon('insert')} label={ta('tt.insert')} words={words.insert ? ta('tt.insert') : ''} hidden={away('insert')} {...held} />{/snippet}
+        {@render insertRows()}
       </Menu>
     </span>
-    <BarTool icon={adminIcon('clearFormat')} label={ta('tt.clearFormat')} onclick={() => bar.run('clear', null, true)} />
+    <BarTool icon={adminIcon('clearFormat')} label={ta('tt.clearFormat')} hidden={away('clear')} onclick={() => bar.run('clear', null, true)} />
+    <Menu label={ta('tt.more')} width={0} ticks overPage>
+      {#snippet trigger(held)}<BarTool icon={adminIcon('moreAcross')} label={ta('tt.more')} hidden={!words.away.length} {...held} />{/snippet}
+      {#each more as tool (tool)}{@render moreRow(tool)}{/each}
+    </Menu>
     <span class="tt-lead">
       {@render sep()}
       <Coming beside={!mark && words.writing} alone={mark || !words.writing} bar icon={adminIcon('writing')} name={ta('tt.writing')} version={SOON} />
@@ -213,6 +286,12 @@
 
   .tt-row {
     display: contents;
+  }
+
+  /* The level's and the font's names take the room the other tools leave, down to three letters and the ellipsis */
+  .text-tools.cut {
+    --bar-name-least: 5.35em;
+    width: 100%;
   }
 
   .text-tools.rows {
@@ -251,6 +330,10 @@
 
   .wraps .tt-sep {
     margin: 0 0 0 -1px;
+  }
+
+  .wraps .tt-lead:last-child {
+    gap: 3px;
   }
 
   .tt-sep {

@@ -1,5 +1,5 @@
 <script>
-  /* The text tools as a strip over the canvas while a text is written: words turn to marks as it narrows, and an arrow at its end folds it to a tab. */
+  /* The text tools as a strip over the canvas while a text is written: it makes room as it narrows, and an arrow at its end folds it to a tab. */
   // It lies over the page, which slides down from under it only where the line being written would stand there.
   import { flushSync, getContext, tick, untrack } from 'svelte';
   import { ta } from '$engine/i18n.js';
@@ -8,7 +8,7 @@
   import TextTools from './TextTools.svelte';
   import { ICONS } from './icons.js';
   import { menuMotion } from './motion.svelte.js';
-  import { LAST_STEP, standClear, wordsAt } from './text-strip.js';
+  import { inMore, LAST_STEP, standClear, wordsAt } from './text-strip.js';
   import { textBarState as bar } from '../state/text-bar.svelte.js';
 
   const ed = getContext('urd-editor');
@@ -20,16 +20,26 @@
   let roomEl = $state(null);
   let h = $state(0);
   let step = $state(0);
+  /** The tools in «⋯», set once a step is found, so that its menu stands still while the steps are tried. */
+  let more = $state([]);
 
   /** The first step whose tools fit the strip's room, tried from the widest within one frame. */
   function fit() {
     const tools = roomEl?.firstElementChild;
     if (!tools) return;
+    const held = tools.contains(document.activeElement);
     for (let n = 0; n <= LAST_STEP; n += 1) {
       step = n;
       flushSync();
-      if (tools.offsetWidth <= roomEl.clientWidth) return;
+      if (Math.max(tools.offsetWidth, tools.scrollWidth) <= roomEl.clientWidth) break;
     }
+    more = inMore(step);
+    // A tool that went away takes the menu it had open with it, and the text has the focus again.
+    const gone = tools.querySelector('button[hidden][aria-expanded="true"]');
+    gone?.click();
+    flushSync();
+    const on = document.activeElement;
+    if (gone || (held && (!tools.contains(on) || on.closest('[hidden]')))) bar.run('focus', null, true);
   }
 
   function watchRoom(node) {
@@ -94,7 +104,7 @@
   <!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
   <div class="text-strip" class:see-through={ed.textEditor === 'see'} role="toolbar" aria-label={ta('tt.toolbar')} tabindex="-1" bind:this={stripEl} bind:offsetHeight={h}
     onmousedown={keepFocus} transition:menuMotion>
-    <div class="ts-room" bind:this={roomEl} {@attach watchRoom}><TextTools words={wordsAt(step)} /></div>
+    <div class="ts-room" bind:this={roomEl} {@attach watchRoom}><TextTools words={wordsAt(step)} {more} /></div>
     <span class="ts-sep" aria-hidden="true"></span>
     <BarTool icon={ICONS.chevronUp} label={ta('tt.fold')} onclick={() => fold(true)} />
   </div>

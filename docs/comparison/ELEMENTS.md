@@ -132,7 +132,7 @@ Decided 23 and 24 December 2026 and built with 0.7.43.2 Editing an element ([ADR
 
 Every block has its groups (0.7.20.5), settings have pins (0.7.20.3), the card stands beside the block and is dragged by its head (0.7.20.6), a setting holding its own value has a reset (0.7.20.7), blocks and sections have right-click menus and a style clipboard (0.7.20.8), and 1, 2 and 3 reach the menu's areas (0.7.20.9).
 
-On the canvas, text is edited by clicking and writing. The text tools stand in a strip over the canvas while a text is written, or in a box over the text (0.7.43.2.7), with headings, font and size, B/I/U/S, colours, highlight, links (external, internal, mailto), alignment, lists, quote and «Insert». Explanations live in «?» tooltips and the block's help card, never in panel prose ([ADR-0008](../adr/0008-help-chip-rule.md)), and every choice list is a themed dropdown or segment buttons ([ADR-0009](../adr/0009-themed-ui-rule.md)).
+On the canvas, text is edited by clicking and writing. The text tools stand in a strip over the canvas while a text is written, or in a box over the text (0.7.43.2.7, 0.7.43.2.9), with headings, font and size, B/I/U/S, colours, highlight, links (external, internal, mailto), alignment, lists, quote and «Insert». Explanations live in «?» tooltips and the block's help card, never in panel prose ([ADR-0008](../adr/0008-help-chip-rule.md)), and every choice list is a themed dropdown or segment buttons ([ADR-0009](../adr/0009-themed-ui-rule.md)).
 
 ### Structure and layers
 
