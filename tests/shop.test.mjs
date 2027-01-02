@@ -3,11 +3,12 @@
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { engineImport } from './_engine.mjs';
+import { readFile } from 'node:fs/promises';
+import { ENGINE_DIR, engineImport } from './_engine.mjs';
 import { StubElement, stubDocument, holdGlobals } from './_dom.mjs';
 
 const {
-  cartAdd, readCart, writeCart, cartSetQty, cartRemove, cartCount, cartTotal, itemKey, variantLabel, formatPrice,
+  cartAdd, readCart, writeCart, basketKept, cartSetQty, cartRemove, cartCount, cartTotal, itemKey, variantLabel, formatPrice,
   quantityLimits, lineLimits, limitNote, cartRelimit, cartReprice, cartDrop,
   isEmail, orderLines, orderSummary, buildOrderBody, buildOrderMailto, buildOrderPayload,
   methodText, shownMethods, paymentsOf, orderRecord, saveOrder, readOrder, ORDER_KEY,
@@ -379,11 +380,14 @@ test('where the browser\'s storage is full or blocked, the basket holds what is 
     localStorage: { getItem: (k) => { fail(); return store.get(k) ?? null; }, setItem: (k, v) => { fail(); store.set(k, v); } },
   });
   try {
+    assert.equal(basketKept(), false, 'told at a checkout nothing was put in from');
     writeCart(cartAdd(readCart(), CAKE));
     writeCart(cartAdd(readCart(), CAKE));
     assert.equal(cartCount(readCart()), 2);
     blocked = false;
+    assert.equal(basketKept(), false, 'a basket the storage did not take stands on this page alone');
     writeCart(readCart());
+    assert.equal(basketKept(), true);
     store.clear();
     assert.equal(cartCount(readCart()), 0, 'the storage is read again once it takes the basket');
   } finally {
@@ -391,28 +395,57 @@ test('where the browser\'s storage is full or blocked, the basket holds what is 
   }
 });
 
-test('a press in the basket\'s drawer leaves the focus on the control pressed, or on one that is still there', async () => {
-  const { createCartDrawer } = await engineImport('blocks/cart.js');
-  const doc = stubDocument();
-  /** The stub with a focus, and the selectors the drawer asks with: a class, a tag, and a control that is not disabled. */
-  class Live extends StubElement {
-    focus() { doc.activeElement = this; }
+/** The stub with a focus, and the selectors the drawer asks with: a class, a tag, and a control that is not disabled. */
+class Live extends StubElement {
+  focus() { globalThis.document.activeElement = this; }
 
-    contains(node) { for (let at = node; at; at = at.parent) if (at === this) return true; return false; }
+  get parentElement() { return this.parent; }
 
-    fits(selector) {
-      const [name, rest] = selector.split(':not(');
-      return (name.startsWith('.') ? this.classList.contains(name.slice(1)) : this.tagName === name.toUpperCase()) && !(rest && this.disabled);
+  removeAttribute(name) { delete this.attributes[name]; }
+
+  remove() { this.parent.children = this.parent.children.filter((c) => c !== this); }
+
+  insert(nodes, at) {
+    for (const node of nodes) {
+      if (node.parent) node.parent.children = node.parent.children.filter((c) => c !== node);
+      node.parent = this.parent;
     }
-
-    closest(selector) { for (let at = this; at; at = at.parent) if (at.fits(selector)) return at; return null; }
-
-    querySelectorAll(selector) {
-      return this.children.filter((c) => c instanceof Live).flatMap((c) => [...(c.fits(selector) ? [c] : []), ...c.querySelectorAll(selector)]);
-    }
+    this.parent.children.splice(this.parent.children.indexOf(this) + at, 0, ...nodes);
   }
+
+  before(...nodes) { this.insert(nodes, 0); }
+
+  after(...nodes) { this.insert(nodes, 1); }
+
+  append(...nodes) {
+    for (const node of nodes) if (node.parent) node.parent.children = node.parent.children.filter((c) => c !== node);
+    super.append(...nodes);
+  }
+
+  contains(node) { for (let at = node; at; at = at.parent) if (at === this) return true; return false; }
+
+  fits(selector) {
+    const [name, rest] = selector.split(':not(');
+    return (name.startsWith('.') ? this.classList.contains(name.slice(1)) : this.tagName === name.toUpperCase()) && !(rest && this.disabled);
+  }
+
+  closest(selector) { for (let at = this; at; at = at.parent) if (at.fits(selector)) return at; return null; }
+
+  querySelectorAll(selector) {
+    return this.children.filter((c) => c instanceof Live).flatMap((c) => [...(c.fits(selector) ? [c] : []), ...c.querySelectorAll(selector)]);
+  }
+}
+
+function liveDocument() {
+  const doc = stubDocument();
   doc.createElement = (tag) => new Live(tag);
   doc.dispatchEvent = () => {};
+  return doc;
+}
+
+test('a press in the basket\'s drawer leaves the focus on the control pressed, or on one that is still there', async () => {
+  const { createCartDrawer } = await engineImport('blocks/cart.js');
+  const doc = liveDocument();
   const store = new Map([['urd-cart', JSON.stringify([{ ...CAKE, qty: 1, max: 2 }, { key: 'b', id: 'b', title: 'Boller', price: 20, qty: 1 }])]]);
   const release = holdGlobals({ document: doc, window: { addEventListener() {} }, localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) } });
   try {
@@ -432,6 +465,57 @@ test('a press in the basket\'s drawer leaves the focus on the control pressed, o
     press(0, 1);
     assert.equal(doc.activeElement, drawer.dialog.querySelectorAll('.urd-cart-line')[0].querySelectorAll('button')[0], 'the minus has it where the plus is at its most');
     assert.deepEqual(press(0, 2), [true, null, 'urd-cart-close'], 'a line taken out gives it to the close button');
+  } finally {
+    release();
+  }
+});
+
+test('the quick view stands in the middle of the window, its margin set against the reset\'s', async () => {
+  const css = await readFile(new URL('blocks/product.css', ENGINE_DIR), 'utf8');
+  assert.match(css.match(/\.urd-product-dialog \{[^}]*\}/)[0], /margin: auto;/);
+});
+
+test('where the browser keeps no basket, the first product put in says so under its button, and the basket says so with goods in it and without', async () => {
+  const { productBlock } = await engineImport('blocks/product.js');
+  const { createCartDrawer } = await engineImport('blocks/cart.js');
+  const { t } = await engineImport('i18n.js');
+  const doc = liveDocument();
+  let blocked = true;
+  const store = new Map();
+  const fail = () => { if (blocked) throw new Error('blocked'); };
+  const entries = ['boller', 'kaker'].map((id) => ({ id, price: 20 }));
+  const release = holdGlobals({
+    document: doc, window: { addEventListener() {} }, setTimeout: () => 0, fetch: async () => Response.json({ kind: 'products', entries }),
+    DOMParser: class { parseFromString() { return { body: new Live('body') }; } },
+    localStorage: { getItem: (k) => { fail(); return store.get(k) ?? null; }, setItem: (k, v) => { fail(); store.set(k, v); } },
+  });
+  try {
+    const drawer = createCartDrawer({ href: '/kasse' });
+    drawer.dialog.showModal = () => { drawer.dialog.open = true; };
+    const words = () => drawer.dialog.querySelectorAll('.urd-cart-unkept').map((note) => note.textContent);
+    drawer.open();
+    assert.deepEqual(words(), [t('shop.basketNotKept')], 'an empty basket says why');
+
+    const block = new Live('div');
+    block.className = 'urd-block';
+    productBlock.render(block, { collection: 'products' }, { preview: true, viewport: 'mobile' });
+    await new Promise((done) => setImmediate(done));
+    const buttons = block.querySelectorAll('.urd-product-buy');
+    assert.equal(buttons.length, 2);
+    buttons[0].focus();
+    for (const button of buttons) button.listeners.click();
+    const notes = block.querySelectorAll('.urd-product-unkept');
+    assert.deepEqual(notes.map((note) => [note.textContent, note.getAttribute('role')]), [[t('shop.basketNotKept'), 'status']], 'said once');
+    assert.deepEqual(notes[0].parent.children, [buttons[0], notes[0]], 'under the button, in the button\'s row');
+    assert.equal(notes[0].parent.className, 'urd-product-buyrow');
+    assert.equal(doc.activeElement, buttons[0]);
+    drawer.refresh();
+    assert.deepEqual(words(), [t('shop.basketNotKept')]);
+
+    blocked = false;
+    buttons[1].listeners.click();
+    drawer.refresh();
+    assert.deepEqual([block.querySelectorAll('.urd-product-unkept').length, words()], [0, []], 'gone once the browser keeps it');
   } finally {
     release();
   }

@@ -8,7 +8,7 @@ import { applyEntryImageStyle, clampLines } from './collection.js';
 import { renderCardAnimations } from '../render.js';
 import { setRichHtml, plainText } from '../sanitize.js';
 import { iconSvg } from '../icons.js';
-import { readCart, writeCart, cartAdd, itemKey, variantLabel, formatPrice, quantityLimits, limitNote } from '../shop.js';
+import { readCart, writeCart, basketKept, cartAdd, itemKey, variantLabel, formatPrice, quantityLimits, limitNote } from '../shop.js';
 // Only called in preview (after the admin dictionary is loaded): never at module level.
 import { ta, adminLocaleReady, t } from '../i18n.js';
 
@@ -192,6 +192,28 @@ function quantityRow(limits, price, currency) {
   return { row, get: () => qty };
 }
 
+/** Under the first buy button pressed in the block or the quick view, where the browser keeps no basket: why it is gone on the next page, and how to order. */
+function tellUnkept(buy) {
+  const told = (buy.closest('dialog') ?? buy.closest('.urd-block') ?? buy.parentElement)?.querySelector('.urd-product-unkept');
+  if (basketKept()) {
+    told?.remove();
+    return;
+  }
+  if (told) return;
+  const note = el2('p', 'urd-product-unkept');
+  note.setAttribute('role', 'status');
+  // In a card the two share the button's row (base.css).
+  if (buy.parentElement?.classList.contains('urd-product-card')) {
+    const focused = document.activeElement === buy;
+    const row = el2('div', 'urd-product-buyrow');
+    buy.before(row);
+    row.append(buy);
+    if (focused) buy.focus({ preventScroll: true });
+  }
+  buy.after(note);
+  note.textContent = t('shop.basketNotKept');
+}
+
 /**
  * The buy button, with an «added» receipt: it asks for open choices and puts the quantity typed, else one, in the basket.
  * A button held by holdBuy does nothing.
@@ -217,6 +239,7 @@ function buyButton(entry, getChoice, ready, getQty = () => 1) {
       variant: variant || undefined,
       image: chosen?.image || entry.image || undefined,
     }));
+    tellUnkept(buy);
     buy.textContent = t('shop.added');
     buy.classList.add('urd-product-added');
     setTimeout(() => {

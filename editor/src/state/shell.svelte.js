@@ -30,6 +30,7 @@ import { layoutState } from './layout.svelte.js';
 import { savedState } from './saved.svelte.js';
 import { forgetReset } from './settings.svelte.js';
 import { draftsState } from './drafts.svelte.js';
+import { otherTabsState } from './other-tabs.svelte.js';
 import { pageState } from './page.svelte.js';
 import { paletteState } from './palette.svelte.js';
 import { touchState } from './touch.svelte.js';
@@ -357,6 +358,7 @@ async function init() {
   window.addEventListener('storage', (event) => {
     if (event.key === RENEW_KEY && Boolean(event.newValue) !== Boolean(auth?.loggedIn)) checkAuth();
   });
+  otherTabsState.listen();
   // The saved drafts are met before any store is built (ADR-0032, meetOnLoad), and the site is set together with its draft.
   const meeting = savedState.meetOnLoad();
   const siteFile = fetch('/content/site.json').then((res) => res.json());
@@ -388,6 +390,7 @@ async function init() {
   ]);
   // The steps kept from the last session in this browser, taken up when the drafts are the ones they were kept with.
   await historyState.loadKept();
+  otherTabsState.begin();
   await signedIn;
   // Behind the sign-in window nothing more is read: whoever signs in comes back to a new start.
   if (signInStand === 'window') return;

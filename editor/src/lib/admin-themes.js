@@ -395,6 +395,7 @@ export function canvasColours(t, { selection = 'blue', corners = 'medium', more 
     'danger-edge-hover': t.dangerEdgeHover,
     focus: t.focus,
     'field-line': more ? '2px' : '1px',
+    'field-edge': more ? t.edge : `color-mix(in srgb, ${t.text} 20%, transparent)`,
     'shadow-menu': cssVars(t)['--urd-shadow-menu'],
     'radius-control': CORNERS[corners].control,
     'radius-float': CORNERS[corners].float,

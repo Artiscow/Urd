@@ -1,115 +1,9 @@
 /**
- * Two tabs of the admin over one browser storage: each draft is as old as the commit it was begun from, whichever tab wrote it, publishes it or is reloaded.
- * Each tab is the editor's modules loaded anew, by a mark in the address that every module it imports takes after it.
+ * Two tabs of the admin over one browser storage (_two-tabs.mjs): each draft is as old as the commit it was begun from, whichever tab wrote it, publishes it or is reloaded.
  */
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
-import { registerHooks } from 'node:module';
-import './_svelte-loader.mjs';
-
-registerHooks({
-  resolve(specifier, context, next) {
-    const found = next(specifier, context);
-    const mark = /\?tab=\d+$/.exec(context.parentURL ?? '')?.[0];
-    return mark && found.url.includes('/editor/src/') && !found.url.includes('?') ? { ...found, url: found.url + mark } : found;
-  },
-});
-
-const memory = new Map();
-globalThis.localStorage = { getItem: (k) => memory.get(k) ?? null, setItem: (k, v) => memory.set(k, String(v)), removeItem: (k) => memory.delete(k), key: (i) => [...memory.keys()][i] ?? null, get length() { return memory.size; } };
-globalThis.window = globalThis;
-globalThis.innerWidth = 1600;
-globalThis.innerHeight = 900;
-globalThis.matchMedia ??= () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
-globalThis.location ??= { search: '', origin: 'http://localhost', href: 'http://localhost/admin/' };
-globalThis.navigator ??= { language: 'nb' };
-globalThis.document ??= { documentElement: { dataset: {}, style: { setProperty() {} }, classList: { add() {}, remove() {}, toggle() {} } }, addEventListener() {}, removeEventListener() {}, querySelector: () => null, querySelectorAll: () => [] };
-
-const { liftSiteFile } = await import('$engine/migrate.js');
-const { ta } = await import('$engine/i18n.js');
-const content = (path) => JSON.parse(readFileSync(new URL(`../template/content/${path}`, import.meta.url), 'utf8'));
-const SITE = liftSiteFile(content('site.json'));
-const ABOUT = 'content/pages/om-oss.json';
-const FRONT = 'content/pages/hjem.json';
-
-/** The commits in order, each with the files it changed; the site answers a page as the repository began. */
-let commits = [];
-/** Whether the publishing layer answers. */
-let reached = true;
-globalThis.fetch = async (url, init = {}) => {
-  const path = String(url);
-  if (path === '/index.html') return new Response('<!doctype html><title>Site</title>');
-  if (path.startsWith('/api/github/latest')) {
-    if (!reached) return new Response('', { status: 502 });
-    const base = new URL(path, 'http://localhost').searchParams.get('base');
-    const since = base ? commits.slice(commits.findIndex(([sha]) => sha === base) + 1) : [];
-    return Response.json({ head: commits.at(-1)[0], changedFiles: [...new Set(since.flatMap(([, files]) => files))] });
-  }
-  if (path === '/api/github/commit') {
-    const sha = `o${commits.length}`;
-    // The files every publish builds anew come out as they were, so the comparison leaves them out.
-    commits.push([sha, JSON.parse(init.body).files.map((f) => f.path).filter((file) => file.startsWith('content/'))]);
-    return Response.json({ sha });
-  }
-  if (path.startsWith('/content/pages/')) return Response.json(content(path.slice('/content/'.length)));
-  return new Response('', { status: 404 });
-};
-const kari = (sha, ...files) => commits.push([sha, files]);
-
-let tabs = 0;
-/** The admin opened in a tab, or reloaded: a page open, the drafts met, and HEAD read. */
-async function opened(page = 'hjem') {
-  const mark = `?tab=${tabs += 1}`;
-  const load = (path) => import(`../editor/src/${path}.js${mark}`);
-  const { publishState } = await load('state/publish.svelte');
-  const { siteState } = await load('state/site.svelte');
-  const { pageState } = await load('state/page.svelte');
-  const { shellState } = await load('state/shell.svelte');
-  const { updaterState } = await load('state/updater.svelte');
-  const { historyState } = await load('state/history.svelte');
-  const { collectionsState } = await load('state/collections.svelte');
-  const { createDraftStore, flushDrafts } = await load('lib/draftStore');
-  updaterState.awaitPublishDeploy = () => {};
-  updaterState.meetDrafts();
-  siteState.site = JSON.parse(JSON.stringify(SITE));
-  siteState.siteStore = createDraftStore('urd-draft-site', () => siteState.site);
-  siteState.linkSiteDraft();
-  await pageState.selectPage(page);
-  await updaterState.refreshBaseSha();
-  return {
-    updaterState,
-    open: (id) => pageState.selectPage(id),
-    store: createDraftStore,
-    collections: collectionsState,
-    write(words) {
-      historyState.pushHistory(`t:${words}`);
-      pageState.store.data.title = words;
-      pageState.store.save();
-      flushDrafts();
-    },
-    async undo() { await historyState.undo(); flushDrafts(); },
-    async redo() { await historyState.redo(); flushDrafts(); },
-    /** Publishes the parts named and gives the files the question before it named, «not known» where it could not tell, or null where nothing was asked. */
-    async asks(...parts) {
-      let named = null;
-      shellState.askConfirm = async ({ sections }) => {
-        named = sections.filter((s) => s.heading === ta('confirm.conflict.title')).flatMap((s) => s.lines.filter((line) => line.startsWith('• ')));
-        if (sections.some((s) => s.heading === ta('confirm.conflictUnknown.title'))) named.push('not known');
-        return true;
-      };
-      const before = commits.length;
-      await publishState.publish({ parts: new Set(parts) });
-      assert.equal(commits.length, before + 1, 'the publish went');
-      return named;
-    },
-  };
-}
-function begin() {
-  memory.clear();
-  commits = [['h1', []]];
-  reached = true;
-}
+import { ABOUT, FRONT, answers, begin, content, kari, memory, opened } from './_two-tabs.mjs';
 
 test('a page opened before another\'s publish and changed after a second tab is opened is asked about, also when it is reloaded first', async () => {
   for (const reload of [false, true]) {
@@ -251,9 +145,9 @@ test('a draft written before HEAD could be read is as old as the newest commit o
   begin();
   await opened('hjem');
   kari('k1', FRONT);
-  reached = false;
+  answers(false);
   const first = await opened('hjem');
-  reached = true;
+  answers(true);
   // Another tab reads HEAD before the draft is written.
   await opened('om-oss');
   first.write('Mine');
@@ -264,10 +158,10 @@ test('a draft written before HEAD could be read is as old as the newest commit o
   assert.equal(await first.asks('page-hjem'), null);
 
   begin();
-  reached = false;
+  answers(false);
   const alone = await opened('hjem');
   alone.write('Mine');
-  reached = true;
+  answers(true);
   await alone.updaterState.refreshBaseSha();
   kari('k1', FRONT);
   assert.deepEqual(await (await opened('om-oss')).asks('page-hjem'), [`• ${FRONT}`]);
@@ -275,9 +169,9 @@ test('a draft written before HEAD could be read is as old as the newest commit o
 
 test('a draft written before HEAD was ever read in this browser is asked about from another tab', async () => {
   begin();
-  reached = false;
+  answers(false);
   const first = await opened('hjem');
-  reached = true;
+  answers(true);
   kari('k1', FRONT);
   await opened('om-oss');
   first.write('Mine');

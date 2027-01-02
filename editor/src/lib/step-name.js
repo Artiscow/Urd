@@ -19,7 +19,7 @@ const SITE_PARTS = new Set(['nav', 'footer', 'theme', 'site', 'legal']);
 /** The drafts each kind of step is found in; a kind left out is named without them. */
 const DRAFTS = { collections: ['collectionsIndex', 'collections'], templates: ['templatesIndex', 'templates'], plugins: ['plugins'], redirects: ['redirects'], pages: ['site'], pageSettings: ['site'] };
 const PAGE_DRAFTS = ['page', 'site'];
-const NO_DRAFTS = new Set([...SITE_PARTS, 'discard', 'useSaved']);
+const NO_DRAFTS = new Set([...SITE_PARTS, 'discard', 'useSaved', 'otherTab']);
 
 const kindOf = (step) => stepKind(step.key, { typed: step.typed }).labelKey.slice('history.step.'.length);
 
@@ -231,7 +231,7 @@ function listStep(of, was, is, nameIn) {
  */
 export function stepName(step, before, after) {
   const kind = kindOf(step);
-  if (kind === 'discard' || kind === 'useSaved') return null;
+  if (['discard', 'useSaved', 'otherTab'].includes(kind)) return null;
   if (SITE_PARTS.has(kind)) return step.setting ? { act: 'part', part: kind, setting: step.setting } : null;
   if (draftsFor(step).some((draft) => !before?.[draft] || !after?.[draft])) return null;
   if (kind === 'pages' || kind === 'pageSettings') return pagesStep(kind, step, before.site.pages, after.site.pages);

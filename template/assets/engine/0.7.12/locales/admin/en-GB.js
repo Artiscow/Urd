@@ -3036,6 +3036,7 @@ export default {
     'confirm.discardSavedLine.one': 'The draft you saved for other devices goes too',
     'confirm.discardSavedLine': 'The {n} drafts you saved for other devices go too',
     'history.step.useSaved': 'Used a saved draft',
+    'history.step.otherTab': 'Changed in another tab',
     'shortcuts.save': 'Save the ticked drafts',
     'lbl.view.both': 'Both',
     'lbl.zoom.show': 'Show',

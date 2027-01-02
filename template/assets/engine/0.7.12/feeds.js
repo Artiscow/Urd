@@ -43,16 +43,16 @@ export function buildRobotsTxt(origin) {
 export const FEED_KINDS = ['news', 'notices', 'publications'];
 
 /**
- * RSS 2.0 feed for a collection, its entries in plain text from the caller.
- * Their dates must be parsable.
- * @param {{title: string, description?: string, origin: string, path: string,
- *   items: {title: string, text?: string, date?: string, href?: string}[]}} feed
+ * RSS 2.0 feed for a collection, its entries in plain text from the caller, their dates parsable.
+ * @param {{title: string, description?: string, origin: string, path: string, page?: string,
+ *   items: {title: string, text?: string, date?: string, href?: string}[]}} feed `page`: the page that shows the collection, where what has no link of its own leads
  * @returns {string}
  */
 export function buildRssXml(feed) {
   const base = String(feed.origin ?? '').replace(/\/+$/, '');
+  const home = new URL(feed.page || '/', base + '/').href;
   const items = (feed.items ?? []).map((item) => {
-    const link = item.href ? new URL(item.href, base + '/').href : base + '/';
+    const link = item.href ? new URL(item.href, base + '/').href : home;
     const date = item.date ? new Date(item.date) : null;
     const pubDate = date && !Number.isNaN(date.getTime())
       ? `\n      <pubDate>${date.toUTCString()}</pubDate>` : '';
@@ -65,7 +65,7 @@ export function buildRssXml(feed) {
   return `<?xml version="1.0" encoding="UTF-8"?>\n`
     + `<rss version="2.0">\n  <channel>\n`
     + `    <title>${escapeXml(feed.title)}</title>\n`
-    + `    <link>${escapeXml(base + '/')}</link>\n`
+    + `    <link>${escapeXml(home)}</link>\n`
     + `    <description>${escapeXml(feed.description ?? feed.title)}</description>\n`
     + `${items}${items ? '\n' : ''}  </channel>\n</rss>\n`;
 }

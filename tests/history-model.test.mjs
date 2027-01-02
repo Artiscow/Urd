@@ -17,6 +17,7 @@ test('joinsLast: a text typed joins at any pause, a slider dragged joins while i
   assert.equal(joinsLast(null, 'nav', 0), false, 'nothing to join');
   assert.equal(joinsLast({ key: 'edit:blk-1', at: 0 }, 'edit:blk-1', 60_000), true, 'typing after a long pause is the same step');
   assert.equal(joinsLast({ key: 'grid:sec-1', at: 0 }, 'grid:sec-1', 60_000), true);
+  assert.equal(joinsLast({ key: 'other-tab:', at: 0 }, 'other-tab:', 60_000), true, 'what another tab goes on writing');
   assert.equal(joinsLast({ key: 'nav', at: 1000 }, 'nav', 1000 + 16), true, 'a slider tick');
   assert.equal(joinsLast({ key: 'nav', at: 1000 }, 'nav', 1000 + MERGE_MS), false, 'a change after the window is its own step');
   assert.equal(joinsLast({ key: 'nav', at: 1000 }, 'footer', 1001), false, 'another kind of change');
@@ -72,6 +73,7 @@ test('stepKind: each kind of change named in words with an icon, a page change m
   // The phone's own choices are phone changes: hiding, showing only there, its entrance and its pinning.
   for (const key of ['hide-mobile', 'hide-desktop', 'edit:entrance-mobile-blk-1', 'edit:sticky-phone-blk-1', 'phone-place', 'edit:phone-place-blk-1', 'edit:phone-order:sec-1', 'phone-order', 'phone-follows', 'phone-custom', 'phone-unpin', 'edit:phone-step-blk-1', 'edit:phone-cells-blk-1', 'phone-layout', 'mobile-order']) assert.equal(stepKind(key).labelKey, 'history.step.phone', key);
   assert.equal(stepKind('nav').labelKey, 'history.step.nav');
+  assert.deepEqual(stepKind('other-tab:om-oss'), { labelKey: 'history.step.otherTab', icon: 'stack', onPage: false });
   assert.equal(stepKind('edit:nav-style-padY').labelKey, 'history.step.nav');
   assert.equal(stepKind('theme').onPage, false);
   for (const key of ['theme-colour-set-add', 'theme-colour-set-colour', 'theme-colour-set-delete', 'edit:theme-colour-set-name:set-1a2b3c4d']) assert.deepEqual(stepKind(key), { labelKey: 'history.step.theme', icon: 'panel_theme', onPage: false }, `${key}: the site's colour sets are the theme's`);

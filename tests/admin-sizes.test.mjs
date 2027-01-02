@@ -105,7 +105,7 @@ test('no drop shadow is written out in the admin, whatever its blur: every float
     const sent = canvasColours(t, { corners });
     assert.deepEqual([sent['shadow-menu'], sent['radius-control'], sent['radius-float']], [cssVars(t)['--urd-shadow-menu'], CORNERS[corners].control, CORNERS[corners].float], corners);
   }
-  assert.match(readFileSync(join(ENGINE, 'urd.js'), 'utf8'), /'field-line', 'shadow-menu', 'radius-control', 'radius-float'\]/);
+  assert.match(readFileSync(join(ENGINE, 'urd.js'), 'utf8'), /'field-line', 'field-edge', 'shadow-menu', 'radius-control', 'radius-float'\]/);
 });
 
 test('«Corners» draws in app.css the corners the canvas is sent', () => {

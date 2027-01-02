@@ -73,6 +73,11 @@ test('buildRssXml: channel, items, dates and escaping', () => {
   assert.equal((xml.match(/<pubDate>/g) ?? []).length, 1);
 });
 
+test('buildRssXml: the channel and an entry without a link lead to the page that shows the collection, and one with a link to its own', () => {
+  const xml = buildRssXml({ title: 'X', origin: 'https://x.no/', path: '/f.xml', page: '/nyheter', items: [{ id: 'a', title: 'A' }, { id: 'b', title: 'B', href: '/om-oss#styret' }] });
+  assert.deepEqual([...xml.matchAll(/<link>([^<]+)/g)].map((m) => m[1]), ['https://x.no/nyheter', 'https://x.no/nyheter', 'https://x.no/om-oss#styret']);
+});
+
 test('buildRssXml: an invalid date gives no pubDate, an empty list gives a valid channel', () => {
   const bad = buildRssXml({
     title: 'X', origin: 'https://x.no', path: '/f.xml',

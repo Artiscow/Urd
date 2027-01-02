@@ -5,6 +5,7 @@ import { ta, taApiError } from '$engine/i18n.js';
 import { awaitServed, deployTargets } from '../lib/deploy-wait.js';
 import { TEST_CASES, testUpdate, runsLocally } from '../lib/test-update.js';
 import { baseBefore, begunBefore, begunThen, draftKeyOf, heldBack, keepBase, keepBegun, keepMine, keptBegun, publishedBefore, UNKNOWN } from '../lib/publish-base.js';
+import { contentHash } from '$engine/imageTools.js';
 import { onDraftGone, onDraftStored } from '../lib/draftStore.js';
 import { partOfKey } from '../lib/saved-model.js';
 import { shellState } from './shell.svelte.js';
@@ -117,11 +118,42 @@ function begunAt(keys) {
   return (older.size > 1 ? null : [...older][0] ?? baseSha) || null;
 }
 
-/** One's own publish of `went` is out as `sha`: it is the baseline, and what is held here under `keys` stays on the commit it was begun from. */
-function publishedAs(sha, keys, went = []) {
+/** Whether another tab's publish took this text of a draft away: it sent the very same. */
+function wentElsewhere(key, text) {
+  const last = publishedBefore()[key];
+  return Boolean(last?.of) && last.at !== mine[key]?.at && last.of === contentHash(text);
+}
+
+/** Drafts another tab stored are as old as it kept them, and those in `went` are published as its publish left them. */
+function takenFrom(keys, went) {
+  const last = publishedBefore();
+  for (const key of went) {
+    mine = { ...mine, [key]: last[key] };
+    readAt = { ...readAt, [key]: last[key]?.sha ?? UNKNOWN };
+  }
+  const kept = keptBegun();
+  let next = begun;
+  for (const key of keys) {
+    const sha = kept[key] ?? readAt[key];
+    next = sha === undefined ? without(next, key) : { ...next, [key]: sha };
+  }
+  takeBegun(next);
+}
+
+/** A new page went out and keeps its draft until the deploy: another tab knows it by the draft's text as it went. */
+function keptAs(key, text) {
+  mine = { ...mine, [key]: { ...mine[key], of: contentHash(text) } };
+  keepMine({ [key]: mine[key] });
+}
+
+/**
+ * One's own publish of `went` is out as `sha`: it is the baseline, and what is held here under `keys` stays on the commit it was begun from.
+ * @param {Map<string, string>} [texts] The hash of what went of each, as it is left for the other tabs (wentElsewhere)
+ */
+function publishedAs(sha, keys, went = [], texts = new Map()) {
   takeStored();
   const at = Date.now();
-  const gone = Object.fromEntries(went.map((key) => [key, { sha: sha ?? null, at }]));
+  const gone = Object.fromEntries(went.map((key) => [key, { sha: sha ?? null, at, of: texts.get(key) }]));
   mine = { ...mine, ...gone };
   keepMine(gone);
   readAt = heldBack(readAt, baseSha, keys);
@@ -294,11 +326,11 @@ function silenceDeploy() {
  * @param {Array<object>} files The committed files
  * @param {() => void} [onLive]
  */
-async function awaitPublishDeploy(files, onLive) {
-  const wave = ++publishWave;
+async function awaitPublishDeploy(files, onLive, { quiet = false } = {}) {
+  const wave = quiet ? 0 : ++publishWave;
   const live = await awaitServed(deployTargets(files));
   if (live) onLive?.();
-  if (wave !== publishWave) return;
+  if (quiet || wave !== publishWave) return;
   shellState.setStatus(ta(live ? 'status.publishLive' : 'status.publishDeployTimeout'), live ? 'ok' : 'warn', null, { about: 'publish' });
 }
 
@@ -385,6 +417,9 @@ export const updaterState = {
   began,
   begunAgain,
   begunAt,
+  wentElsewhere,
+  takenFrom,
+  keptAs,
   publishedAs,
   checkConflict,
   get historyList() { return historyList; },

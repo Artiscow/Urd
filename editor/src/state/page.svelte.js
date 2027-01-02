@@ -183,6 +183,12 @@ function markPending(id, text) {
   pendingSent.set(id, text);
 }
 
+/** Takes the mark off a page a publish deleted. */
+function dropPending(id) {
+  pendingPublished.delete(id);
+  pendingSent.delete(id);
+}
+
 /** Whether a page waiting for its deploy was edited since it went: the open page by its store, another by its stored draft. */
 function pendingChanged(id) {
   const sent = pendingSent.get(id);
@@ -1916,6 +1922,7 @@ export const pageState = {
   set store(v) { store = v; },
   pendingPublished,
   markPending,
+  dropPending,
   pendingChanged,
   pendingSentText,
   held,

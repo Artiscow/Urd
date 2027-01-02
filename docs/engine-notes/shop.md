@@ -63,6 +63,11 @@ Payload for an optional endpoint: the contact fields plus the order lines
 as data, their total, and the way to pay the buyer chose among the block's instructions
 (`payment`, additive from 0.7.28.4) when there is one.
 
+## `basketKept`
+
+Whether the browser keeps the basket to the next page: false where its storage is blocked, and where the last
+write did not go in (storage that is full). The product, the basket and the checkout then tell the visitor, with `shop.basketNotKept`.
+
 ## `onCartChange`
 
 Basket listener for the blocks and the menu's cart button: calls handler on urd-cart-change and on

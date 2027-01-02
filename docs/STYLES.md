@@ -1400,6 +1400,10 @@ A choice the product asks for (its requireSize, requireColor) and the buyer left
 
 The quantity the buyer types (product.js quantityRow) stands with the buy button in one row of the card: its name, the basket's steps around the number, the limits beside it and the line's sum under it.
 
+### `.urd-product-cardlist:has(.urd-product-unkept) > .urd-product-card > :is(.urd-product-buy, .urd-product-buyrow)`
+
+Where the browser keeps no basket, the words about it stand under the button pressed first and make the cards' last row taller: the buttons stand at the top of that row, so none of them moves from under the pointer.
+
 ### `.urd-product-opener`
 
 Quick view (visitors only): the product details in a native `<dialog>`. display is set ONLY in the open state, otherwise the built-in dialog:not([open]) { display: none } would be overridden.

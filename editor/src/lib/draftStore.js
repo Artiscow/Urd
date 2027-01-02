@@ -48,11 +48,15 @@ export function dropDraft(key) {
   tellGone(key);
 }
 
-/** Lets go of every waiting write: the drafts are being discarded as a whole (a revert of the site). */
-export function cancelWaitingDrafts() {
+/**
+ * Lets go of the waiting writes, as the drafts are discarded as a whole (a revert of the site) or another tab has stored them.
+ * @param {string[]} [keys] The drafts whose writes go, or none for all of them
+ */
+export function cancelWaitingDrafts(keys) {
+  for (const store of [...waiting]) if (!keys || keys.includes(store.key)) store.cancel(Boolean(keys));
+  if (waiting.size) return;
   clearTimeout(timer);
   timer = 0;
-  for (const store of [...waiting]) store.cancel();
 }
 
 /** Calls `fn` each time waiting writes have gone out; returns the way to stop. */
@@ -115,9 +119,10 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
     get data() {
       return data;
     },
-    /** Lets go of a waiting write (dropDraft). */
-    cancel() {
+    /** Lets go of a waiting write (dropDraft); `over`: also of changes that could not be stored, as another tab's stand in their place. */
+    cancel(over = false) {
       due = false;
+      if (over) held = false;
       waiting.delete(store);
     },
     /** Marks the draft changed: it is written with the other waiting stores once the changes pause (flushDrafts). */
@@ -168,6 +173,10 @@ export function createDraftStore(key, loadPublished, onSaveError, legacyKey) {
       fn(base);
       baseline = JSON.stringify(base);
       if (onItsWay.has(key)) fn(onItsWay.get(key));
+    },
+    /** Takes another published state to compare against; the draft stands. */
+    rebase(next) {
+      baseline = JSON.stringify(next);
     },
     /** The published state the draft is compared against, as a fresh object. */
     published() {

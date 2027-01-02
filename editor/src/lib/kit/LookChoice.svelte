@@ -76,6 +76,11 @@
     padding: 3px 0 2px;
   }
 
+  /* A name takes the room between the pictures, so a long word stands whole */
+  .in-place .name {
+    margin-inline: -3px;
+  }
+
   .look {
     display: grid;
     align-content: start;

@@ -203,6 +203,7 @@ export default {
     'shop.memberPrice': 'Üye: {price}',
     'shop.cart': 'Sepet',
     'shop.cartEmpty': 'Sepetiniz boş.',
+    'shop.basketNotKept': 'Tarayıcınız bu site için sepeti saklayamıyor, bu yüzden sepet her yeni sayfada boş olur. Sipariş vermek için tarayıcı ayarlarından sitenin veri saklamasına izin verip ürünleri yeniden ekleyin ya da bize başka bir yoldan ulaşın.',
     'shop.total': 'Toplam',
     'shop.emptyCart': 'Sepeti boşalt',
     'shop.emptyCartAsk': 'Tüm sepet boşaltılsın mı?',

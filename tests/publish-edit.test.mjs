@@ -227,6 +227,57 @@ test('a picture put in meanwhile keeps its data until its own file goes out, whi
   assert.deepEqual(waiting(), []);
 });
 
+test('an undo past a publish that sent pictures leaves only the part that step changed in waiting, and a redo the same', async () => {
+  await editing();
+  const plainTitle = collectionsState.plainTitle;
+  collectionsState.plainTitle = (title) => title;
+  const cakes = { schemaVersion: 1, id: 'cakes', name: 'Cakes', kind: 'custom', entries: [{ id: 'e1', title: 'Apple', text: '' }] };
+  const hero = { schemaVersion: 1, mal: { name: 'Hero', kind: 'blocks' }, blocks: [{ id: 'h1', type: 'image', props: { src: '', alt: 'hero' } }] };
+  collectionsState.collectionIds = ['cakes'];
+  collectionsState.publishedCollections = { cakes: clone(cakes) };
+  collectionsState.collectionsIndexStore = createDraftStore('urd-draft-collections:index', () => ({ version: 1, samlinger: ['cakes'] }));
+  collectionsState.collectionStores = { cakes: createDraftStore('urd-draft-collection-cakes', () => cakes) };
+  templatesState.templateIds = ['hero'];
+  templatesState.publishedTemplates = { hero: clone(hero) };
+  templatesState.templatesIndexStore = createDraftStore('urd-draft-templates', () => ({ version: 1, maler: ['hero'] }));
+  templatesState.templateStores = { hero: createDraftStore('urd-draft-template-hero', () => hero) };
+  const ready = [collectionsState.collectionsReady, templatesState.templatesReady];
+  collectionsState.collectionsReady = templatesState.templatesReady = true;
+  // Long enough to be kept apart as a token, and short enough to stand in the step as it is.
+  const long = `data:image/png;base64,${'iVBORw0K'.repeat(400)}`;
+
+  const left = () => { flushDrafts(); return waiting(); };
+
+  historyState.pushHistory('site-icon');
+  siteState.siteDraft.site.icon = PICTURE;
+  siteState.siteStore.save();
+  collectionsState.collectionStores.cakes.data.entries[0].image = long;
+  collectionsState.collectionStores.cakes.save();
+  templatesState.templateStores.hero.data.blocks[0].props.src = OTHER_PICTURE;
+  templatesState.templateStores.hero.save();
+  const picture = clone(pageOf('a', '', long).sections[0].blocks[1]);
+  pageState.store.data.sections[0].blocks.push(picture);
+  type('before');
+  type('last before', 'edit:more');
+  await publishState.publish();
+  assert.deepEqual(left(), []);
+  type('after', 'edit:after');
+
+  await historyState.undo();
+  assert.deepEqual(left(), [], 'back at what was published');
+  await historyState.undo();
+  assert.equal(words(pageState.store.data), '<p>before</p>');
+  assert.deepEqual(left(), ['page-a'], 'past the publish');
+  assert.match(pageState.store.data.sections[0].blocks[1].props.src, /^\/media\//);
+  await historyState.redo();
+  assert.deepEqual(left(), []);
+  await historyState.redo();
+  assert.deepEqual(left(), ['page-a']);
+
+  [collectionsState.collectionsReady, templatesState.templatesReady] = ready;
+  collectionsState.plainTitle = plainTitle;
+});
+
 test('a height measured while the publish is on its way is no change', async () => {
   await editing();
   type('one');
@@ -473,6 +524,35 @@ test('collections, templates, plugins and redirects changed meanwhile wait each 
   assert.deepEqual(waiting(), []);
   pluginsState.pluginsStore = null;
   redirectsState.discardRedirects();
+});
+
+test('a feed leads to the page that shows its collection, as that page goes out, and a story with a link to its own', async () => {
+  await editing();
+  const plainTitle = collectionsState.plainTitle;
+  collectionsState.plainTitle = (title) => title ?? '';
+  const news = { schemaVersion: 1, id: 'news', name: 'News', kind: 'news', entries: [] };
+  collectionsState.collectionIds = ['news'];
+  collectionsState.publishedCollections = { news: clone(news) };
+  collectionsState.collectionsIndexStore = createDraftStore('urd-draft-collections:index', () => ({ version: 1, samlinger: ['news'] }));
+  collectionsState.collectionStores = { news: createDraftStore('urd-draft-collection-news', () => news) };
+  const write = (entries) => {
+    collectionsState.collectionStores.news.data.entries = entries;
+    collectionsState.collectionStores.news.save();
+    historyState.updateDirty();
+  };
+  const links = () => [...sent('content/samlinger/news.xml').content.matchAll(/<link>([^<]+)/g)].map((m) => m[1].slice('http://localhost'.length));
+
+  write([{ id: 'e1', title: 'One' }]);
+  await publishState.publish();
+  assert.deepEqual(links(), ['/', '/'], 'no page shows it');
+
+  const shown = pageOf('b', 'news');
+  shown.sections[0].blocks.push({ id: 'c-b', type: 'collection', version: 1, props: { collection: 'news' }, frames: { desktop: { x: 0, y: 5, w: 20, h: 4 } } });
+  memory.set('urd-draft-b', JSON.stringify(shown));
+  write([{ id: 'e1', title: 'One' }, { id: 'e2', title: 'Two', page: 'c' }]);
+  await publishState.publish();
+  assert.deepEqual(links(), ['/b', '/b', '/c']);
+  collectionsState.plainTitle = plainTitle;
 });
 
 test('a collection and a template whose deletions are undone meanwhile go out again with their files', async () => {

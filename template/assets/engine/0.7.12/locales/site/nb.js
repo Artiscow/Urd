@@ -204,6 +204,7 @@ export default {
     'shop.memberPrice': 'Medlem: {price}',
     'shop.cart': 'Handlekurv',
     'shop.cartEmpty': 'Handlekurven er tom.',
+    'shop.basketNotKept': 'Nettleseren din kan ikke ta vare på handlekurven for dette nettstedet, så den er tom på hver ny side. For å bestille kan du la nettstedet lagre data i nettleserens innstillinger og legge varene i kurven på nytt, eller kontakte oss på en annen måte.',
     'shop.total': 'Sum',
     'shop.emptyCart': 'Tøm handlekurven',
     'shop.emptyCartAsk': 'Tømme hele handlekurven?',

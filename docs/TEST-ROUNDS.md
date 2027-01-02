@@ -2,6 +2,26 @@
 
 What has been delivered and waits for manual testing, in production or locally. **Items are struck only by whoever tests**; the assistant adds new items when something is delivered, but never removes anything here unless asked. A new delivery gets a «Test batch» section of its own at the top (newest first), and the batches are gathered into the areas below when asked. [BACKLOG.md](BACKLOG.md) owns the tasks; this list owns the testing of what is already delivered. Where something has been removed, it was checked and solved, listed as a known bug, or replaced by a later change (gathered by area on 28 October 2026: items already confirmed by use, repeated in another item or covered by a broader one were removed, and the rest merged).
 
+### Test batch (0.7.0.128): two tabs, undo after a publish, the feed and the basket
+
+On a published site, in any window:
+
+- [ ] Open the same page in two tabs of the admin and write a word in one: it stands in the other when you look there, and its list of changes says «Changed in another tab». Publish from either tab: the word goes out, nothing waits in either, and nothing is asked
+- [ ] The same with a change in the site's settings and a story in a collection
+- [ ] Write a word in the one tab, and press «Undo» in the other: the word is gone from both, and «Redo» brings it back
+- [ ] Put a new icon on the site and a new picture on a page, publish, and write a word on another page. Undo the word: only what you changed since waits, and «Site settings» does not
+- [ ] Publish a news collection, and open its feed (`/content/samlinger/<id>.xml`): the feed and each story without a link lead to the page that shows the collection
+
+In the admin:
+
+- [ ] In «Colour theme», choose each theme, in Norwegian, English and Turkish, on a computer and on a phone: no name has its last letter on a line of its own
+- [ ] Turn on «More contrast» and open the block menu, the section presets and a text's colour picker on the page: each field has a clear edge. Turned off, they look as before
+
+On a published site with a shop:
+
+- [ ] Block what the site may keep in the browser's settings and put two products in the basket: the first says under its button why the basket is gone on the next page, and how to order. So do the basket and the checkout. Allow it again, and nothing is said
+- [ ] Press a product's title: it opens in the middle of the window
+
 ### Test batch (0.7.0.127): «Custom» tells what is hard to see
 
 These take the place of what the batches 0.7.43.5.4 and 0.7.43.5.11 say of «Passes», «Fails» and «All pass».

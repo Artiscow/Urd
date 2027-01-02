@@ -106,3 +106,25 @@ export function materializeSiteImages(site, files = []) {
   publishHeldFiles(site, files);
   return files;
 }
+
+/** A template's pictures: its section's, its blocks' or its page's. */
+export function materializeTemplate(template, files) {
+  if (template?.section) materializeSection(template.section, files);
+  for (const block of template?.blocks ?? []) materializeBlockImages(block, files);
+  for (const section of template?.page?.sections ?? []) materializeSection(section, files);
+}
+
+/**
+ * The pictures of every draft a state of the undo history holds, in place.
+ * @param {object} state As the history's stateObject gives it, other pages' drafts under `others`
+ * @param {Array<object>|Set<string>} files
+ * @param {(title: string) => string} plainTitle An entry's title without its markup
+ */
+export function materializeState(state, files, plainTitle) {
+  for (const page of [state.page, ...Object.values(state.others ?? {})]) if (page?.sections) materializeImages(page, files);
+  if (state.site) materializeSiteImages(state.site, files);
+  for (const collection of Object.values(state.collections ?? {})) {
+    for (const entry of collection?.entries ?? []) materializeEntryImages(entry, files, plainTitle(entry.title));
+  }
+  for (const template of Object.values(state.templates ?? {})) materializeTemplate(template, files);
+}

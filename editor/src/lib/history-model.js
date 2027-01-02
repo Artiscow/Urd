@@ -11,12 +11,15 @@ export const MERGE_MS = 500;
 /** How long after a change a change that follows it as part of it (`<key>:then`) still joins its step, in ms: the preview's measuring after a redraw. */
 export const FOLLOW_MS = 3000;
 
+/** What the key of a step taken in from another tab starts with (takeIn in state/history.svelte.js); the pages it holds beside the open one follow. */
+export const OTHER_TAB = 'other-tab:';
+
 /** The keys a burst joins within MERGE_MS: the panels' settings, where a slider writes on every tick; an action is one step each however fast they come. */
 const TIME_JOINED = new Set(['nav', 'footer', 'theme', 'site', 'legal', 'section-size', 'section-theme', 'section-hover', 'section-anim']);
 const TIME_JOINED_PREFIX = ['section-divider-', 'sticky-group:', 'sticky-dock:', 'page-meta:'];
 
 /**
- * Whether a change joins the step before it: the same `edit:`, `grid:` or own-step key at any pause, the same panel setting's key within MERGE_MS.
+ * Whether a change joins the step before it: the same `edit:`, `grid:`, other-tab or own-step key at any pause, the same panel setting's key within MERGE_MS.
  * @param {{key: string, at: number, closed?: boolean}|null} last The step the history ended on, when it last grew, and whether it went out in a publish, which only its own part joins
  * @param {string} key The change's key
  * @param {number} now The time of the change, in ms
@@ -25,7 +28,7 @@ export function joinsLast(last, key, now) {
   // A change that follows another as part of it (`<key>:then`: a preset's heights, measured once it stands drawn) joins it shortly after.
   if (last && key === `${last.key}:then`) return now - last.at < FOLLOW_MS;
   if (!last || last.closed || last.key !== key) return false;
-  if (key.startsWith('edit:') || key.startsWith('grid:') || OWN_STEP.test(key)) return true;
+  if (key.startsWith('edit:') || key.startsWith('grid:') || key.startsWith(OTHER_TAB) || OWN_STEP.test(key)) return true;
   if (!TIME_JOINED.has(key) && !TIME_JOINED_PREFIX.some((prefix) => key.startsWith(prefix))) return false;
   return now - last.at < MERGE_MS;
 }
@@ -50,6 +53,7 @@ export function stepKind(key, { typed = false } = {}) {
   const kind = (labelKey, icon, onPage) => ({ labelKey: `history.step.${labelKey}`, icon, onPage });
   if (typed) return kind('typed', 'text', true);
   if (k === 'discard') return kind('discard', 'restore', false);
+  if (k.startsWith(OTHER_TAB)) return kind('otherTab', 'stack', false);
   if (k === 'use-saved') return kind('useSaved', 'save', false);
   if (k.startsWith('page-meta:') || k === 'edit:page-noindex') return kind('pageSettings', 'gear', true);
   if (k === 'pages') return kind('pages', 'panel_pages', false);

@@ -14,6 +14,7 @@ test('normalize: lowercase and diacritics stripped', () => {
   assert.equal(normalize('Galleri'), 'galleri');
   assert.equal(normalize('Gallerí'), 'galleri');
   assert.equal(normalize('BÖLÜM'), 'bolum');
+  assert.equal(normalize('Egen\u00ADdefinert'), 'egendefinert');
   assert.equal(normalize(undefined), '');
 });
 

@@ -4,10 +4,11 @@
 import { ta, taApiError } from '$engine/i18n.js';
 import { liftPageFile } from '$engine/migrate.js';
 import { buildThemeCss } from '$engine/theme.js';
+import { contentHash } from '$engine/imageTools.js';
 import { resolveLink } from '$engine/nav-model.js';
 import { FEED_KINDS, buildRssXml, buildSitemapXml, buildRobotsTxt } from '$engine/feeds.js';
 import { createDraftStore, dropDraft, flushDrafts, onItsWay, storeAfterPublish } from '../lib/draftStore.js';
-import { materializeField, materializeImages, materializeSiteImages, materializeEntryImages, materializeBackground, materializeSection, materializeBlockImages } from '../lib/materialize.js';
+import { materializeField, materializeImages, materializeSiteImages, materializeEntryImages, materializeBackground, materializeSection, materializeBlockImages, materializeTemplate } from '../lib/materialize.js';
 import { tidyMedia as planTidy, rootMediaFiles, tidyRoom } from '../lib/media-tidy.js';
 import {
   INDEX_PATH, LEGACY_INDEX_PATH, INDEX_DRAFT_KEY, LEGACY_DELETED_KEY, fetchIndex, indexPending, planIndexPublish,
@@ -22,6 +23,7 @@ import { storedDrafts } from '../lib/publish-base.js';
 import { keepRemovedPage } from '../lib/removed-pages.js';
 import { readNotLive, stillNotLive, writeNotLive } from '../lib/not-live.js';
 import { draftsState } from './drafts.svelte.js';
+import { otherTabsState } from './other-tabs.svelte.js';
 import { pageState } from './page.svelte.js';
 import { pluginsState } from './plugins.svelte.js';
 import { previewState } from './preview.svelte.js';
@@ -35,6 +37,7 @@ import { updaterState } from './updater.svelte.js';
 import { pageFills } from '../lib/fill-in.js';
 import { hasSellerDetails } from '../lib/site-seed.js';
 import { basketLeadsNowhere } from '../lib/basket-check.js';
+import { pageOfCollection } from '../lib/collection-page.js';
 
 /**
  * The tidy of media/: the files at its root move into the folder of their kind, the rewritten documents into the drafts, and the moves ride on the next publish.
@@ -341,13 +344,6 @@ async function publish(opts) {
 
 const copyJSON = (value) => JSON.parse(JSON.stringify(value));
 
-/** A template's pictures: its section's, its blocks' or its page's. */
-function materializeTemplate(template, files) {
-  if (template?.section) materializeSection(template.section, files);
-  for (const block of template?.blocks ?? []) materializeBlockImages(block, files);
-  for (const section of template?.page?.sections ?? []) materializeSection(section, files);
-}
-
 /** Whether a page is the one in the store: open, and not still on its way there. */
 const standsOpen = (id) => id === pageState.pageId && !pageState.pageOpening;
 
@@ -400,7 +396,7 @@ function standNew(entry, page) {
 function keepRemoved(entry, before) {
   const { id } = entry;
   const key = `urd-draft-${id}`;
-  pageState.pendingPublished.delete(id);
+  pageState.dropPending(id);
   const open = standsOpen(id);
   const page = open ? copyJSON(pageState.store.data) : before.get(id);
   const text = page ? JSON.stringify(page) : localStorage.getItem(key);
@@ -411,6 +407,18 @@ function keepRemoved(entry, before) {
   keepRemovedPage(id, text);
   if (back) shellState.writeDraftKey(key, text);
   if (open) standNew(entry, page);
+}
+
+/** Takes away a draft that went, and leaves what went as the last text under its key, for the other tabs to read as published. */
+function sendOff(key, text) {
+  for (const room of text === undefined ? [] : [false, true]) {
+    if (room) localStorage.removeItem(key);
+    try {
+      localStorage.setItem(key, text);
+      break;
+    } catch { /* the storage is full: the draft's own room is made first */ }
+  }
+  localStorage.removeItem(key);
 }
 
 /** A page whose file went: that is its published state, and a change made since its draft; a new page keeps its draft until the deploy, marked with what went. */
@@ -431,12 +439,14 @@ function landPage(id, page, isNew, before, paths) {
       if (redraw) previewState.bridge?.sendPage(id, pageState.store.data);
     }
     pageState.markPending(id, kept ? went : page.raw ?? '');
-  } else if (open) {
+    if (kept || page.raw) updaterState.keptAs(key, kept ? went : page.raw);
+    return;
+  }
+  sendOff(key, went);
+  if (open) {
     pageState.store = storeAfterPublish(key, page.out, now, shellState.draftSaveError);
   } else if (now && JSON.stringify(now) !== went) {
     shellState.writeDraftKey(key, JSON.stringify(now));
-  } else {
-    localStorage.removeItem(key);
   }
 }
 
@@ -453,8 +463,9 @@ async function publishOnce({ parts = null } = {}) {
   // A sign-in due for renewal is renewed before publishing reaches GitHub.
   await shellState.renewIfDue();
   await savedState.loadMeeting;
-  // What goes out is read from the stored drafts.
+  // What goes out is read from the stored drafts, those of another tab among them.
   flushDrafts();
+  await otherTabsState.taken();
   if (updaterState.revertedSinceLoad) {
     sayPublish(ta('status.revertReloadBeforePublish'), 'error');
     return;
@@ -572,30 +583,15 @@ async function publishOnce({ parts = null } = {}) {
   /** The collections that go, by id, and every collection as the publish was read. */
   const sentCollections = new Map();
   const listedCollections = [...collectionsState.collectionIds];
+  /** A page's data as the commit leaves it. */
+  const pageGoing = async (entry) => sentPages.get(entry.id)?.out ?? pageState.readPagePublished(entry);
   if (!collectionsState.collectionsUnavailable && (changedCollections.length || (indexGoes && (indexPending(collectionsState.collectionsIndexStore?.hasDraft() ?? false, collectionsState.legacyIndexIds) || collectionsState.legacyIndexIds !== null)))) {
     for (const [id, st] of changedCollections) {
       const out = copyJSON(st.data);
       sentCollections.set(id, out);
       for (const entry of out.entries) materializeEntryImages(entry, files, collectionsState.plainTitle(entry.title));
       files.push({ path: `content/samlinger/${id}.json`, content: JSON.stringify(out, null, 2) + '\n', encoding: 'utf-8' });
-      // A dated collection gets its RSS feed in the same publish, its addresses from the admin's origin.
-      if (FEED_KINDS.includes(out.kind)) {
-        files.push({
-          path: `content/samlinger/${id}.xml`,
-          content: buildRssXml({
-            title: out.name ?? id,
-            origin: location.origin,
-            path: `/content/samlinger/${id}.xml`,
-            // An entry's link as the page draws it (resolveLink): a page, a spot on it or an address; one that goes nowhere gives the feed's own link.
-            items: out.entries.map((e) => {
-              // A spot without a page belongs to the page the block stands on, which a feed does not know: such an entry links the feed's own address.
-              const link = e.page || e.href ? resolveLink(e, siteGoing.pages ?? []) : null;
-              return { id: e.id, title: collectionsState.plainTitle(e.title), text: collectionsState.plainTitle(e.text), date: e.date, href: link && !link.missing ? link.href : undefined };
-            }),
-          }),
-          encoding: 'utf-8',
-        });
-      } else if (FEED_KINDS.includes(collectionsState.publishedCollections[id]?.kind)) {
+      if (!FEED_KINDS.includes(out.kind) && FEED_KINDS.includes(collectionsState.publishedCollections[id]?.kind)) {
         // A collection changed to a kind without a feed loses the feed it had.
         files.push({ path: `content/samlinger/${id}.xml`, delete: true });
       }
@@ -608,6 +604,26 @@ async function publishOnce({ parts = null } = {}) {
       published: (await fetchIndex(INDEX_PATH))?.samlinger ?? null,
       legacy: collectionsState.legacyIndexIds,
     });
+    // A dated collection gets its RSS feed in the same publish, its addresses from the admin's origin.
+    for (const [id, out] of sentCollections) {
+      if (!FEED_KINDS.includes(out.kind)) continue;
+      files.push({
+        path: `content/samlinger/${id}.xml`,
+        content: buildRssXml({
+          title: out.name ?? id,
+          origin: location.origin,
+          path: `/content/samlinger/${id}.xml`,
+          page: (await pageOfCollection(id, siteGoing.pages ?? [], pageGoing))?.path,
+          // An entry's link as the page draws it (resolveLink): a page, a spot on it or an address; one that goes nowhere leads to the collection's page.
+          items: out.entries.map((e) => {
+            // A spot without a page is on the page the block stands on, and the entry leads to that page.
+            const link = e.page || e.href ? resolveLink(e, siteGoing.pages ?? []) : null;
+            return { id: e.id, title: collectionsState.plainTitle(e.title), text: collectionsState.plainTitle(e.text), date: e.date, href: link && !link.missing ? link.href : undefined };
+          }),
+        }),
+        encoding: 'utf-8',
+      });
+    }
     if (indexGoes && plan.writeIndex) {
       // The list as it goes out: without a new collection that stays behind.
       indexOut = index;
@@ -757,8 +773,6 @@ async function publishOnce({ parts = null } = {}) {
     });
   }
   // A basket that leads nowhere, read from the pages as they go out.
-  const outPages = new Map(files.filter((f) => f.encoding === 'utf-8').map((f) => [f.path, f.content]));
-  const pageGoing = async (entry) => (outPages.has(entry.file) ? JSON.parse(outPages.get(entry.file)) : pageState.readPagePublished(entry));
   if (await basketLeadsNowhere(siteGoing, pageGoing)) {
     warnings.push({ heading: ta('confirm.basket.title'), lines: [ta('confirm.basket.line')] });
   }
@@ -827,13 +841,20 @@ async function publishOnce({ parts = null } = {}) {
     const { sha } = await res.json().catch(() => ({}));
     // What stands now is set against what went: a change made while the commit was on its way still waits.
     const before = await readUndone(sentPages, removed);
+    otherTabsState.take();
     const paths = new Set(files.map((f) => f.path));
     const deleted = new Set(files.filter((f) => f.delete).map((f) => f.path));
     // New HEAD = our commit: the conflict baseline moves forward, for what went; what stays here is as old as it was.
     const went = new Set([...draftKeys, ...[...sentPages.keys()].map((id) => `urd-draft-${id}`)]);
-    updaterState.publishedAs(sha, [...new Set([...storedDrafts(), ...heldStores().map((store) => store.key)])].filter((key) => !went.has(key)), [...went]);
+    const texts = new Map([
+      ['urd-draft-site', siteOut], ['urd-draft-redirects', redirectsOut], ['urd-draft-plugins', pluginsOut?.index], [INDEX_DRAFT_KEY, indexOut], ['urd-draft-templates', templatesOut],
+      ...[...sentPages].map(([id, page]) => [`urd-draft-${id}`, page.out]),
+      ...[...sentCollections].map(([id, out]) => [`urd-draft-collection-${id}`, out]),
+      ...[...sentTemplates].map(([id, out]) => [`urd-draft-template-${id}`, out]),
+    ].filter(([, out]) => out).map(([key, out]) => [key, JSON.stringify(out)]));
+    updaterState.publishedAs(sha, [...new Set([...storedDrafts(), ...heldStores().map((store) => store.key)])].filter((key) => !went.has(key)), [...went], new Map([...texts].map(([key, text]) => [key, contentHash(text)])));
     setMoves([]);
-    for (const key of draftKeys) localStorage.removeItem(key);
+    for (const key of draftKeys) sendOff(key, texts.get(key));
     // The pages that went count as checked on the phone as they went (lib/phone-check.js).
     for (const [id, sections] of goneOut) pageState.phoneChecked(id, sections);
     // Each store that went takes what went out as its baseline, and the paths of the pictures that went; a store kept back keeps its own.
@@ -900,6 +921,7 @@ async function publishOnce({ parts = null } = {}) {
     siteState.grid = { snap: true, ...siteState.siteDraft.grid };
     for (const [id, page] of sentPages) landPage(id, page, newPageIds.includes(id), before, paths);
     for (const entry of removed) keepRemoved(entry, before);
+    historyState.picturesSent(paths);
     // A page whose file went is live; one not live yet left behind while the site settings went out stands hidden in them, and is marked not live until its file goes.
     const notLive = new Set([...notLiveIds].filter((id) => !sentPages.has(id) && siteState.siteDraft.pages.some((p) => p.id === id)));
     if (siteOut) for (const id of left.pages) notLive.add(id);

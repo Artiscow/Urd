@@ -221,7 +221,7 @@
   font: 12px/1.3 var(--urd-chrome-mono);
   color: inherit;
   background: color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 6%, transparent);
-  border: 1px solid color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent);
+  border: 1px solid var(--urd-admin-field-edge, color-mix(in srgb, var(--urd-admin-text, #e8eaf0) 20%, transparent));
   border-radius: 5px;
   padding: 4px 5px;
   min-width: 0;
@@ -2799,7 +2799,7 @@ body.urd-preview.urd-mobile.urd-bars-beside .urd-block > .urd-edit-toolbar {
   display: flex;
   align-items: center;
   gap: 6px;
-  border: 1px solid color-mix(in srgb, var(--urd-color-text) 20%, transparent);
+  border: 1px solid var(--urd-admin-field-edge, color-mix(in srgb, var(--urd-color-text) 20%, transparent));
   border-radius: 7px;
   color: var(--urd-color-text);
   padding: 5px 8px;

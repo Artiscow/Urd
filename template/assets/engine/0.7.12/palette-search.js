@@ -2,12 +2,12 @@
  * The block search and the element menu's search: plain matching against the labels the menus show, ignoring case and diacritics.
  */
 
-/** Comparable form: lower case without diacritical marks. */
+/** Comparable form: lower case without diacritical marks or the soft hyphens a long word may break at. */
 export function normalize(str) {
   return String(str ?? '')
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '');
+    .replace(/[̀-ͯ\u00AD]/g, '');
 }
 
 /**

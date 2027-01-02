@@ -313,6 +313,21 @@ test('a typed field on the canvas takes the thinner line the admin sends, a sear
   assert.match(PREVIEW, /:is\(\.urd-add-block-menu \.urd-block-search, \.urd-preset-menu \.urd-preset-search\) input:focus-visible \{\s*outline: none !important;/);
 });
 
+test('a field on the canvas has the clear edge under more contrast, and the soft one the admin sends without', () => {
+  for (const id of THEME_IDS) {
+    for (const scheme of ['dark', 'light']) {
+      for (const more of [false, true]) {
+        const t = deriveTokens(fiveFor({ theme: id, scheme }), { more });
+        assert.equal(canvasColours(t, { more })['field-edge'], more ? t.edge : `color-mix(in srgb, ${t.text} 20%, transparent)`, `${id} ${scheme}`);
+      }
+    }
+  }
+  assert.match(readFileSync(join(ENGINE, 'urd.js'), 'utf8'), /'field-line', 'field-edge'/);
+  for (const field of ['.urd-cp-fields input', '.urd-preview :is(.urd-block-search, .urd-preset-search)']) {
+    assert.match(CANVAS.find(([one]) => one === field)[1], /border: 1px solid var\(--urd-admin-field-edge, color-mix\(in srgb, var\([^)]*\) 20%, transparent\)\);/, field);
+  }
+});
+
 test('the block menu\'s walked row is framed as the focus, never filled, and one row at a time', () => {
   const walked = CANVAS.filter(([sel]) => /\.urd-pick-active/.test(sel));
   assert.equal(walked.length, 1);

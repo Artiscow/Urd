@@ -2,7 +2,7 @@
  * Core block: basket, a button with a count badge opening a native `<dialog>` drawer of the basket in localStorage (shop.js), following urd-cart-change.
  * Notes: docs/engine-notes/blocks/cart.md (Urd repository).
  */
-import { readCart, writeCart, cartSetQty, cartRemove, cartCount, cartTotal, formatPrice, onCartChange, lineLimits, limitNote, pageWithCheckout, pageDraft } from '../shop.js';
+import { readCart, writeCart, basketKept, cartSetQty, cartRemove, cartCount, cartTotal, formatPrice, onCartChange, lineLimits, limitNote, pageWithCheckout, pageDraft } from '../shop.js';
 import { iconSvg } from '../icons.js';
 import { liftPageFile } from '../migrate.js';
 import { isSafeHref, resolveLink } from '../nav-model.js';
@@ -22,6 +22,7 @@ function renderDrawer(body, props, currency) {
   const items = readCart();
   if (!items.length) {
     body.appendChild(el2('p', 'urd-cart-empty', t('shop.cartEmpty')));
+    if (!basketKept()) body.appendChild(el2('p', 'urd-cart-unkept', t('shop.basketNotKept')));
     return;
   }
   const list = el2('div', 'urd-cart-lines');
@@ -76,6 +77,8 @@ function renderDrawer(body, props, currency) {
   foot.appendChild(el2('span', null, t('shop.total')));
   foot.appendChild(el2('strong', null, formatPrice(cartTotal(items), currency)));
   body.appendChild(foot);
+
+  if (!basketKept()) body.appendChild(el2('p', 'urd-cart-unkept', t('shop.basketNotKept')));
 
   // The checkout link only through the shared safe-URL gate.
   if (isSafeHref(props.href)) {

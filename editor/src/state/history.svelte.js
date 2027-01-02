@@ -4,7 +4,7 @@
  */
 import { untrack } from 'svelte';
 import { createDraftStore, dropDraft, flushDrafts, onDraftsWritten } from '../lib/draftStore.js';
-import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepHome, stepTold, heldPages, keptHolds, lineAfter, lineAfterDrop, HISTORY_LIMIT, ownStepKey } from '../lib/history-model.js';
+import { joinsLast, emptyTail, walkSteps, stepTyped, stepPage, stepHome, stepTold, heldPages, keptHolds, lineAfter, lineAfterDrop, HISTORY_LIMIT, OTHER_TAB, ownStepKey } from '../lib/history-model.js';
 import { stepName, draftsFor, namedByPage, stepPlace } from '../lib/step-name.js';
 import { passedWords } from '../lib/step-words.js';
 import { pressedSetting, watchPresses } from '../lib/pressed-setting.js';
@@ -15,6 +15,7 @@ import { unpublishedParts } from '../lib/unpublished.js';
 import { outSite } from '../lib/publish-pick.js';
 import { forgetRemovedPages, keepRemovedPage, removedPages } from '../lib/removed-pages.js';
 import { readNotLive, stillNotLive } from '../lib/not-live.js';
+import { materializeState } from '../lib/materialize.js';
 import { partName } from '../lib/saved-model.js';
 import { keysIn } from '../lib/publish-base.js';
 import { sameJSON } from '../lib/json-copy.js';
@@ -99,6 +100,25 @@ function markPublished(parts = null, { whole = !parts, readAt = Date.now() } = {
   try {
     localStorage.setItem('urd-published-at-parts', JSON.stringify(publishedParts));
   } catch { /* the storage is full: the times hold for this session */ }
+}
+
+/**
+ * A publish gave pictures files of their own: the steps hold them by their paths too, as the drafts do from then on.
+ * @param {Set<string>} paths The paths the publish sent
+ */
+function picturesSent(paths) {
+  if (![...paths].some((path) => path.startsWith('media/'))) return;
+  for (const step of [...history, ...redoStack, ...(redoAside ?? [])]) {
+    if (!step.snap.includes('"data:') && !media.tokensIn(step.snap).length) continue;
+    const state = media.parse(step.snap);
+    materializeState(state, paths, collectionsState.plainTitle);
+    const snap = media.stringify(state);
+    if (snap === step.snap) continue;
+    step.snap = snap;
+    rewritten.add(step.id);
+  }
+  topBefore = { id: null, state: null };
+  scheduleKeep();
 }
 
 /** When a part last went out, for the steps its row lists. */
@@ -236,10 +256,13 @@ let keptTaken = false;
 
 /** Keeps the steps a moment after they change; the state they lead to is marked again as the page goes (keepOnLeave). */
 function scheduleKeep() {
-  if (!keptTaken) return;
+  if (!keptTaken || takingIn) return;
   clearTimeout(keepTimer);
   keepTimer = setTimeout(keep, 100);
 }
+
+/** While what another tab stored is taken in: the steps kept for a reload stay that tab's, until a change is made here. */
+let takingIn = false;
 
 /** What runs once, at the next change to the steps: a line's «Undo» stands while its step is the last. */
 let nextStep = [];
@@ -247,8 +270,8 @@ function atNextStep(run) {
   nextStep.push(run);
 }
 
-/** The steps given a new name since they were last kept, by id. */
-let renamed = new Set();
+/** The steps given a new name or other pictures since they were last kept, by id. */
+let rewritten = new Set();
 /** The drafts the newest step holds, parsed once for its id. */
 let topBefore = { id: null, state: null };
 
@@ -276,7 +299,7 @@ function nameTop() {
   if (label) Object.assign(name, { name: label, type: undefined });
   if (sameJSON(name, top.name ?? null)) return;
   top.name = name;
-  renamed.add(top.id);
+  rewritten.add(top.id);
   stepsTick = untrack(() => stepsTick) + 1;
   scheduleKeep();
 }
@@ -318,8 +341,8 @@ function keep() {
   nameTop();
   clearTimeout(keepTimer);
   keepTimer = 0;
-  writeKept({ history, redoStack, renamed }, media);
-  renamed = new Set();
+  writeKept({ history, redoStack, rewritten }, media);
+  rewritten = new Set();
   // The pictures no step holds any longer are let go; the redo steps a step set aside hold theirs, since they come back when that step changed nothing.
   media.keepOnly(new Set([...history, ...redoStack, ...(redoAside ?? [])].flatMap((step) => media.tokensIn(step.snap))));
   writeMark();
@@ -415,11 +438,12 @@ function restoreView(view) {
 /**
  * The state of every draft as one string: what a step holds and an undo compares.
  * @param {string[]} [pageIds] Pages beside the open one whose drafts the state holds (a change made to a page that is not open)
+ * @param {Record<string, object|null>} [drafts] Those of them that are not as stored now
  */
-function snapshot(pageIds = []) {
+function snapshot(pageIds = [], drafts = {}) {
   return media.stringify({
     ...stateObject(),
-    ...(pageIds?.length ? { others: Object.fromEntries(pageIds.map((id) => [id, readDraft(id)])) } : {}),
+    ...(pageIds?.length ? { others: Object.fromEntries(pageIds.map((id) => [id, id in drafts ? drafts[id] : readDraft(id)])) } : {}),
   });
 }
 
@@ -467,9 +491,9 @@ function startAnew() {
 /**
  * Records the state before a change as a step; a change that joins the step before records nothing, and a step that changed nothing gives way.
  * @param {string} key The kind of change, which decides what joins
- * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], about?: string[]}} [options] The caret the change was typed at, pages beside the open one the change writes, whose drafts the step holds, and the ids of what it moves
+ * @param {{caret?: {blockId: string, offset: number}|null, pages?: string[], drafts?: Record<string, object|null>, about?: string[]}} [options] `pages`: beside the open one, whose drafts the step holds; `drafts`: theirs before, where written already; `about`: what it moves
  */
-function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
+function pushHistory(key, { caret = null, pages = [], drafts = {}, about = [] } = {}) {
   if (ownStepDepth > 0) key = ownStepNow ??= ownStepKey(key, ownSteps);
   else if (ownNext.delete(key)) key = ownStepKey(key, (ownSteps += 1));
   const now = Date.now();
@@ -493,7 +517,7 @@ function pushHistory(key, { caret = null, pages = [], about = [] } = {}) {
     return;
   }
   nameTop();
-  const snap = snapshot(pages);
+  const snap = snapshot(pages, drafts);
   const top = history.at(-1);
   // The state now as the step before holds it: the same string unless either names other pages.
   if (top && redoAside && top.snap === (!top.pages?.length && !pages.length ? snap : snapshot(top.pages))) {
@@ -589,6 +613,28 @@ function restore(snap, endOn = null) {
     siteState.pushSiteToPreview({ page: pageChanged });
   } else if (pageChanged) {
     previewState.bridge?.sendPage(pageState.pageId, pageState.store.data);
+  }
+}
+
+/**
+ * What another tab of the admin stored, put in place here as a step of its own.
+ * @param {(state: object) => object} withIt The state of every draft with it in place
+ * @param {Record<string, object|null>} drafts The pages not open here it stored, as they were before
+ * @param {Set<string>} paths The pictures' paths in what its publish sent: one that stands here by its content is no change
+ */
+function takeIn(withIt, drafts, paths) {
+  const now = snapshot();
+  const state = media.stringify(withIt(media.parse(now)));
+  const same = media.parse(now);
+  if (paths.size) materializeState(same, paths, collectionsState.plainTitle);
+  const pages = Object.keys(drafts).sort();
+  takingIn = true;
+  try {
+    if (pages.length || state !== media.stringify(same)) pushHistory(OTHER_TAB + pages.join(), { pages, drafts });
+    if (state !== now) restore(state);
+    picturesSent(paths);
+  } finally {
+    takingIn = false;
   }
 }
 
@@ -837,6 +883,7 @@ export const historyState = {
   publishEnds,
   dropPublishedLine,
   markPublished,
+  picturesSent,
   get edits() { return edits; },
   atNextStep,
   updateDirty,
@@ -859,6 +906,7 @@ export const historyState = {
   asOwnStep,
   ownStepNext,
   restore,
+  takeIn,
   restoreCollections,
   restoreTemplates,
   restorePlugins,

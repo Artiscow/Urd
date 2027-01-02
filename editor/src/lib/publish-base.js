@@ -3,7 +3,7 @@
  */
 import { INDEX_PATH, LEGACY_INDEX_PATH, INDEX_DRAFT_KEY } from './collection-index.js';
 
-const KEY = 'urd-publish-base';
+export const BASE_KEY = 'urd-publish-base';
 
 /** The commit of a draft begun where the baseline could not be read. */
 export const UNKNOWN = '';
@@ -15,7 +15,7 @@ export const storedDrafts = () => Array.from({ length: localStorage.length }, (_
 function readKept() {
   const held = (value) => (value && typeof value === 'object' ? value : {});
   try {
-    const kept = JSON.parse(localStorage.getItem(KEY) ?? 'null');
+    const kept = JSON.parse(localStorage.getItem(BASE_KEY) ?? 'null');
     return { base: typeof kept?.base === 'string' ? kept.base : null, begun: held(kept?.begun), mine: held(kept?.mine) };
   } catch {
     return { base: null, begun: {}, mine: {} };
@@ -30,7 +30,7 @@ function change(fn) {
   const after = JSON.stringify(kept);
   if (after === before) return;
   try {
-    localStorage.setItem(KEY, after);
+    localStorage.setItem(BASE_KEY, after);
   } catch { /* the storage is full: it holds for this session */ }
 }
 

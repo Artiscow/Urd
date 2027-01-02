@@ -86,7 +86,7 @@ export async function readKept(media) {
 
 /**
  * Keeps the history for the next session: the steps and the redo steps, each with an id, and the pictures they hold from `media`.
- * @param {{history: object[], redoStack: object[], renamed?: Set<string>}} kept `renamed` names the steps given a new name since the last keep
+ * @param {{history: object[], redoStack: object[], rewritten?: Set<string>}} kept `rewritten` names the steps changed since the last keep
  * @param {ReturnType<import('./history-media.js').createMediaTable>} media
  * @returns {Promise<void>}
  */
@@ -95,7 +95,7 @@ export function writeKept(kept, media) {
   return keeping;
 }
 
-async function write({ history, redoStack, renamed = new Set() }, media) {
+async function write({ history, redoStack, rewritten = new Set() }, media) {
   const db = await open();
   if (!db) return;
   try {
@@ -110,7 +110,7 @@ async function write({ history, redoStack, renamed = new Set() }, media) {
     const tx = db.transaction(STORE, 'readwrite');
     const store = tx.objectStore(STORE);
     const newest = history.at(-1);
-    for (const step of steps) if (!written.steps.has(step.id) || step === newest || renamed.has(step.id)) store.put(step, stepKey(step.id));
+    for (const step of steps) if (!written.steps.has(step.id) || step === newest || rewritten.has(step.id)) store.put(step, stepKey(step.id));
     for (const token of tokens) {
       const address = media.get(token);
       if (!written.media.has(token) && address) store.put(address, mediaKey(token));

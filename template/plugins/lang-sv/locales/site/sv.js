@@ -44,6 +44,7 @@ export default {
     'shop.memberPrice': 'Medlem: {price}',
     'shop.cart': 'Kundvagn',
     'shop.cartEmpty': 'Kundvagnen är tom.',
+    'shop.basketNotKept': 'Din webbläsare kan inte spara kundvagnen för den här webbplatsen, så den är tom på varje ny sida. För att beställa kan du låta webbplatsen lagra data i webbläsarens inställningar och lägga varorna i kundvagnen igen, eller kontakta oss på ett annat sätt.',
     'shop.total': 'Summa',
     'shop.emptyCart': 'Töm kundvagnen',
     'shop.emptyCartAsk': 'Tömma hela kundvagnen?',

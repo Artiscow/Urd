@@ -345,6 +345,17 @@ export function readCart() {
   }
 }
 
+/** Whether the basket follows the visitor to the next page: the browser took it, and lets the site read what it keeps. */
+export function basketKept() {
+  if (held) return false;
+  try {
+    localStorage.getItem(CART_KEY);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** Writes the basket and notifies the listeners (urd-cart-change on document). */
 export function writeCart(items) {
   try {

@@ -3,7 +3,7 @@
  * Notes: docs/engine-notes/blocks/checkout.md (Urd repository).
  */
 import {
-  readCart, writeCart, cartTotal, formatPrice, orderLines, orderSummary,
+  readCart, writeCart, basketKept, cartTotal, formatPrice, orderLines, orderSummary,
   buildOrderBody, buildOrderMailto, buildOrderPayload, isEmail, onCartChange,
   paymentsOf, anyProvider, currencyWord, PAY_PROVIDERS, methodText, shownMethods,
   orderRecord, saveOrder, readOrder, cartRelimit, cartReprice, cartDrop,
@@ -52,6 +52,7 @@ function renderSummary(box, currency) {
   const items = readCart();
   if (!items.length) {
     box.appendChild(el2('p', 'urd-checkout-empty', t('shop.cartEmpty')));
+    if (!basketKept()) box.appendChild(el2('p', 'urd-checkout-unkept', t('shop.basketNotKept')));
     return;
   }
   const list = el2('ul', 'urd-checkout-lines');

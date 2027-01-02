@@ -203,6 +203,7 @@ export default {
     'shop.memberPrice': 'Member: {price}',
     'shop.cart': 'Basket',
     'shop.cartEmpty': 'Your basket is empty.',
+    'shop.basketNotKept': 'Your browser cannot keep a basket for this site, so it is empty on every new page. To order, allow the site to store data in your browser\'s settings and add the goods again, or contact us another way.',
     'shop.total': 'Total',
     'shop.emptyCart': 'Empty the basket',
     'shop.emptyCartAsk': 'Empty the whole basket?',
